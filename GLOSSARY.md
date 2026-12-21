@@ -1,0 +1,41 @@
+# Glossary
+
+- **Farmer** (_bonde_): the person who keeps the sheep and gets the alerts.
+  The first farmer is Mads.
+- **Ewe** (_søye_): a female sheep. **Lamb** (_lam_): her young.
+- **Lambing** (_lamming_): a ewe giving birth, from the first straining to
+  the last lamb. **Lambing season** (_lammetida_): the 4–6 weeks in April and
+  May when the flock lambs.
+- **Pen** (_binge_): the enclosure in the barn a camera watches. One camera
+  may see one pen or several.
+- **Water bag** (_vannblære_): the sac that shows before the first lamb. The
+  Nortura limits count from it.
+- **Nortura limits** (_Nortura-grensene_): when to help a ewe: straining for
+  more than 2–3 hours without the water bag, more than 30 minutes from water
+  bag to lamb, more than an hour between lambs. The app says how long it has
+  gone on; the farmer judges.
+- **Hourly check** (_timesjekken_): the farmer opening the camera app about
+  once an hour through the night. What Lammevakt replaces.
+- **Alert** (_varsel_): a message that needs the farmer now. It always
+  carries a picture, so the farmer can decide in seconds. A **blind alert**
+  says the system cannot see (no pictures, 4G down, black or fogged image).
+- **Sign of life** (_tegn på liv_): a short status, such as «alt rolig, sist
+  sjekket 02:14», that shows the system is watching without an alert.
+- **Silence** (_stillhet_): no alert. Under job 3 it must mean nothing is
+  happening, never that the system is blind.
+- **Camera** (_kamera_): the farmer's own camera in the barn. We never
+  install one.
+- **Source** (_kilde_): how pictures reach us from a camera: an FTP upload
+  today, later a webhook, e-mail or a vendor cloud (ADR 0003). The rest of
+  the system sees only a picture with a camera ID and a time.
+- **Picture** (_bilde_): one still from a camera, stored with its camera and
+  time. Pictures are personal data: never in the repo.
+- **FTP receiver** (_FTP-mottaket_): our own program that takes the camera's
+  uploads (ADR 0002). One upload-only account per camera.
+- **Mark** (_merking_): the farmer's «Lam født nå» or «Måtte hjelpe» on a
+  moment, used as the answer key for detection.
+- **POC**: a small, self-contained app in `pocs/<name>/` that tests one idea
+  for one of the three jobs in `GOAL.md`, kept or dropped after use at the
+  first farm (ADR 0001).
+- **Verdict**: the owner's keep or drop on a POC, with a date, in its README.
+- **First farm** (_pilotgården_): Mads's barn, where every POC runs first.
