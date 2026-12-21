@@ -1,0 +1,262 @@
+<title>Tavla-ønsker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one narrow column, the request box first and the list of requests under it. Tavla's own tokens. */
+:root {
+  --bg: oklch(0.985 0.004 185);
+  --fg: oklch(0.24 0.02 185);
+  --card: oklch(1 0 0);
+  --muted: oklch(0.46 0.02 185);
+  --line: oklch(0.9 0.01 185);
+  --field: oklch(0.87 0.012 185);
+  --primary: oklch(0.46 0.1 184);
+  --on-primary: oklch(0.99 0.004 85);
+  --ring: oklch(0.6 0.09 184);
+  --ok: oklch(0.48 0.11 152);
+  --ok-bg: oklch(0.96 0.035 152);
+  --warn: oklch(0.5 0.11 65);
+  --warn-bg: oklch(0.965 0.045 85);
+  --agent: oklch(0.5 0.14 250);
+  --agent-bg: oklch(0.96 0.025 245);
+  --bad: oklch(0.52 0.19 25);
+  --bad-bg: oklch(0.965 0.025 25);
+  --soft: oklch(0.955 0.008 185);
+  --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+  --radius: 0.75rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: oklch(0.16 0.02 184); --fg: oklch(0.95 0.015 85); --card: oklch(0.205 0.02 184);
+    --muted: oklch(0.76 0.015 150); --line: oklch(1 0 0 / 10%); --field: oklch(1 0 0 / 14%);
+    --primary: oklch(0.78 0.12 181); --on-primary: oklch(0.2 0.03 185); --ring: oklch(0.73 0.1 183);
+    --ok: oklch(0.82 0.15 152); --ok-bg: oklch(0.3 0.05 152); --warn: oklch(0.82 0.12 75);
+    --warn-bg: oklch(0.32 0.05 75); --agent: oklch(0.82 0.08 240); --agent-bg: oklch(0.3 0.06 250);
+    --bad: oklch(0.7 0.17 25); --bad-bg: oklch(0.3 0.06 25); --soft: oklch(0.26 0.02 184);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: oklch(0.16 0.02 184); --fg: oklch(0.95 0.015 85); --card: oklch(0.205 0.02 184);
+  --muted: oklch(0.76 0.015 150); --line: oklch(1 0 0 / 10%); --field: oklch(1 0 0 / 14%);
+  --primary: oklch(0.78 0.12 181); --on-primary: oklch(0.2 0.03 185); --ring: oklch(0.73 0.1 183);
+  --ok: oklch(0.82 0.15 152); --ok-bg: oklch(0.3 0.05 152); --warn: oklch(0.82 0.12 75);
+  --warn-bg: oklch(0.32 0.05 75); --agent: oklch(0.82 0.08 240); --agent-bg: oklch(0.3 0.06 250);
+  --bad: oklch(0.7 0.17 25); --bad-bg: oklch(0.3 0.06 25); --soft: oklch(0.26 0.02 184);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 40rem; margin: 0 auto; display: grid; gap: 32px; }
+header { display: grid; gap: 6px; }
+h1 { font-size: 1.75rem; line-height: 1.2; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 1rem; margin: 0; }
+.lead { margin: 0; color: var(--muted); max-width: 34rem; }
+form { display: grid; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+label { font-weight: 600; }
+textarea {
+  font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--field);
+  border-radius: calc(var(--radius) - 4px); padding: 12px; min-height: 8rem; resize: vertical; width: 100%;
+}
+textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.hint { color: var(--muted); font-size: 0.875rem; margin: 0; }
+button {
+  font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 10px 18px; min-height: 44px;
+  background: var(--primary); color: var(--on-primary); cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+.notice { margin: 0; padding: 10px 12px; border-radius: calc(var(--radius) - 4px); font-size: 0.9375rem; }
+.notice.ok { background: var(--ok-bg); color: var(--ok); }
+.notice.warn { background: var(--warn-bg); color: var(--warn); }
+.notice.bad { background: var(--bad-bg); color: var(--bad); }
+section { display: grid; gap: 12px; }
+ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.item { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); min-width: 0; }
+.item.waiting { border-color: var(--warn); }
+.top { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between; }
+.title { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.pill { font-size: 0.8125rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; white-space: nowrap; background: var(--soft); color: var(--muted); }
+.pill.agent { background: var(--agent-bg); color: var(--agent); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.bad { background: var(--bad-bg); color: var(--bad); }
+.request { margin: 0; color: var(--muted); font-size: 0.9375rem; white-space: pre-wrap; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.note { margin: 0; font-size: 0.9375rem; overflow-wrap: anywhere; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.meta a { color: var(--primary); }
+.question { display: grid; gap: 8px; padding: 12px; border-radius: calc(var(--radius) - 4px); background: var(--warn-bg); }
+.question p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.question textarea { min-height: 5rem; background: var(--card); }
+.empty { padding: 20px 16px; border: 1px dashed var(--field); border-radius: var(--radius); color: var(--muted); margin: 0; }
+@media (prefers-reduced-motion: no-preference) { button { transition: opacity 0.15s; } }
+</style>
+
+<main>
+  <header>
+    <h1>Tavla-ønsker</h1>
+    <p class="lead">Skriv hva du vil ha i Tavla, eller hva som er feil. Factoryen begynner på det med en gang og sier fra her hvis den lurer på noe.</p>
+  </header>
+
+  <form id="ask" novalidate>
+    <label for="idea">Hva vil du ha?</label>
+    <textarea id="idea" name="idea" placeholder="For eksempel: Jeg vil se hvilke salgsmuligheter som ikke er rørt på 30 dager, øverst i «I dag»." required></textarea>
+    <div class="row">
+      <button id="send" type="submit" disabled>Send til factoryen</button>
+      <p class="hint" id="hint">Kobler til …</p>
+    </div>
+    <p class="notice" id="notice" role="status" hidden></p>
+  </form>
+
+  <section aria-labelledby="list-title">
+    <h2 id="list-title">Ønskene</h2>
+    <p class="empty" id="empty">Ingen ønsker ennå. Det første du sender, dukker opp her med status når factoryen har tatt det.</p>
+    <ol id="list"></ol>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var STATUS = {
+    mottatt:    { label: "Mottatt", tone: "" },
+    undersoker: { label: "Undersøkes", tone: "agent" },
+    spec:       { label: "Planlegges", tone: "agent" },
+    bygges:     { label: "Bygges", tone: "agent" },
+    test:       { label: "Testes", tone: "agent" },
+    venter:     { label: "Venter på deg", tone: "warn" },
+    ko:         { label: "I kø", tone: "" },
+    ferdig:     { label: "Ferdig", tone: "ok" },
+    stoppet:    { label: "Stoppet", tone: "bad" }
+  };
+  var comments = null, rows = [], pending = [], sending = false;
+  var form = document.getElementById("ask"), idea = document.getElementById("idea");
+  var send = document.getElementById("send"), hint = document.getElementById("hint");
+  var notice = document.getElementById("notice"), list = document.getElementById("list");
+  var empty = document.getElementById("empty");
+
+  function say(text, tone) {
+    notice.textContent = text; notice.className = "notice " + (tone || "ok"); notice.hidden = !text;
+  }
+  function when(iso) {
+    if (!iso) return "";
+    var d = new Date(iso); if (isNaN(d)) return "";
+    return d.toLocaleString("nb-NO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e;
+  }
+
+  async function availability() {
+    if (!comments) { send.disabled = true; hint.textContent = "Siden må åpnes på claude.ai, innlogget i Bredvid."; return false; }
+    var state = "off";
+    try { state = await comments.canSendToClaude(); } catch (e) { state = "off"; }
+    var ok = state === "available";
+    send.disabled = !ok || sending;
+    hint.textContent = ok ? "Factoryen tar det med en gang."
+      : state === "writers_only" ? "Du må ha redigeringstilgang til siden for å sende. Spør Lars Erik."
+      : state === "no_session" ? "Factoryen lytter ikke akkurat nå. Prøv igjen om en liten stund."
+      : "Sending er ikke tilgjengelig her.";
+    return ok;
+  }
+
+  function render() {
+    list.textContent = "";
+    var all = pending.filter(function (p) {
+      return !rows.some(function (r) { return r.thread && r.thread === p.thread; });
+    }).concat(rows);
+    empty.hidden = all.length > 0;
+    all.forEach(function (r) {
+      var s = STATUS[r.status] || STATUS.mottatt;
+      var li = el("li", "item" + (r.status === "venter" ? " waiting" : ""));
+      var top = el("div", "top");
+      top.appendChild(el("span", "title", r.title || "Nytt ønske"));
+      top.appendChild(el("span", "pill " + s.tone, s.label));
+      li.appendChild(top);
+      if (r.request) li.appendChild(el("p", "request", r.request));
+      if (r.note) li.appendChild(el("p", "note", r.note));
+      if (r.status === "venter" && r.question) li.appendChild(questionBox(r));
+      var meta = el("div", "meta");
+      if (r.updatedAt) meta.appendChild(el("span", "", "Oppdatert " + when(r.updatedAt)));
+      if (r.issue && r.url) {
+        var a = el("a", "", "Sak #" + r.issue); a.href = r.url; a.target = "_blank"; a.rel = "noopener"; meta.appendChild(a);
+      }
+      if (meta.childNodes.length) li.appendChild(meta);
+      list.appendChild(li);
+    });
+  }
+
+  function questionBox(r) {
+    var box = el("div", "question");
+    box.appendChild(el("strong", "", "Factoryen lurer på:"));
+    box.appendChild(el("p", "", r.question));
+    var id = "answer-" + r.issue;
+    var lab = el("label", "", "Ditt svar"); lab.htmlFor = id; box.appendChild(lab);
+    var t = el("textarea"); t.id = id; box.appendChild(t);
+    var b = el("button", "", "Send svar"); b.type = "button";
+    b.addEventListener("click", function () { answer(r, t, b, box); });
+    box.appendChild(b);
+    return box;
+  }
+
+  async function answer(r, field, button, box) {
+    var text = field.value.trim();
+    if (!text) { field.focus(); return; }
+    if (!(await availability())) { say(hint.textContent, "warn"); return; }
+    button.disabled = true;
+    var body = "Svar på #" + r.issue + ":\n\n" + text;
+    try {
+      if (r.thread) await comments.sendToClaude({ threadId: r.thread, text: body });
+      else await comments.sendToClaude({ anchor: await comments.anchorFor(box), text: body });
+      field.value = ""; say("Svaret er sendt. Factoryen fortsetter.", "ok");
+    } catch (e) {
+      say(e && e.code === "claude_unavailable" ? "Factoryen fikk ikke svaret. Teksten står der fortsatt, prøv igjen om litt."
+        : "Svaret ble ikke sendt. Prøv igjen.", "bad");
+    } finally { button.disabled = false; }
+  }
+
+  form.addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    var text = idea.value.trim();
+    if (!text) { idea.focus(); say("Skriv først hva du vil ha.", "warn"); return; }
+    if (sending || !(await availability())) return;
+    sending = true; send.disabled = true; say("", "ok");
+    try {
+      var res = await comments.sendToClaude({ anchor: await comments.anchorFor(form), text: "Nytt ønske:\n\n" + text });
+      pending.unshift({ thread: res.threadId, title: text.split("\n")[0].slice(0, 80), request: text,
+                        status: "mottatt", note: "Factoryen lager saken nå.", updatedAt: new Date().toISOString() });
+      idea.value = ""; render();
+      say("Sendt. Factoryen har begynt, og status kommer i listen under.", "ok");
+    } catch (e) {
+      say(e && e.code === "claude_unavailable" ? "Factoryen fikk ikke ønsket. Teksten står der fortsatt, prøv igjen om litt."
+        : e && e.code === "not_granted" ? "Du må tillate kommentarer for siden for å sende."
+        : "Ønsket ble ikke sendt. Prøv igjen.", "bad");
+    } finally { sending = false; availability(); }
+  });
+
+  async function start() {
+    var c = await claude.use("comments").catch(function () { return null; });
+    comments = c; availability();
+    setInterval(availability, 30000);
+    var db = await claude.use("db").catch(function () { return null; });
+    if (!db) { empty.textContent = "Listen kan bare vises på claude.ai, innlogget i Bredvid."; return; }
+    var timer = setTimeout(function () { empty.textContent = "Fikk ikke hentet listen. Last siden på nytt."; }, 10000);
+    db.collection("wishes").orderBy("createdAt", "desc").limit(100).onSnapshot(function (snap) {
+      clearTimeout(timer);
+      rows = snap.docs.map(function (d) { return d.data() || {}; });
+      render();
+    }, function () { clearTimeout(timer); empty.textContent = "Fikk ikke hentet listen. Last siden på nytt."; });
+  }
+  (function boot(tries) {
+    if (window.claude && typeof window.claude.use === "function") start();
+    else if (tries < 50) setTimeout(function () { boot(tries + 1); }, 100);
+    else hint.textContent = "Siden må åpnes på claude.ai, innlogget i Bredvid.";
+  })(0);
+})();
+</script>

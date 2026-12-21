@@ -1,0 +1,1150 @@
+<title>Fabrikkpanelet</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["menu-bar", "notifications", "shortcuts"]}</script>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600&display=swap">
+<style>
+/* VOICE work: a control room for one factory, crisp and dense
+   IDEA a production line's dispatch board: the queue is the line, each issue a ticket moving through stations
+   PICTURE the ranked queue itself, every row carrying its eight-station track, draggable into a new order
+   COLOUR Bredvid teal band, white ground, agent blue for running, Bredvid orange for "waits on you", green for done
+   TYPE Inter Tight for the title and figures, Inter for everything else
+   LAYOUT laptop: teal band with status and controls, then queue (wide) beside waits and live sessions; phone: band, waits, queue */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1716);--ink:light-dark(#10211e,#eef3ef);--muted:light-dark(#5b6d69,#9fb2ad);
+--line:light-dark(#e3e9e7,#22302d);--soft:light-dark(#f4f7f6,#14201e);--card:light-dark(#ffffff,#111d1b);
+--band:light-dark(#0d4d3f,#0a2d26);--band-ink:#f3efe3;--band-muted:light-dark(#b9d3cb,#9dbdb3);
+--agent:light-dark(#2457d6,#8fb0ff);--agent-bg:light-dark(#edf2ff,#18234a);
+--wait:light-dark(#c8461e,#ff8a63);--wait-bg:light-dark(#fff1eb,#3a1d14);
+--ok:light-dark(#1f7a4d,#6fdca4);--ok-bg:light-dark(#e8f6ee,#123326);
+--pause:light-dark(#6c7a77,#8d9c98);--pause-bg:light-dark(#eef1f0,#1b2725);
+--ring:light-dark(#2457d6,#8fb0ff);
+--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--r:12px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.pad{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap;transition:transform 160ms var(--ease-out),background-color 160ms ease,opacity 160ms ease}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn.quiet{background:var(--soft);color:var(--ink)}
+.btn.warn{background:var(--wait);color:#fff}
+.btn.cream{background:var(--band-ink);color:#0d4d3f}
+.btn.ghost{background:color-mix(in srgb,var(--band-ink) 14%,transparent);color:var(--band-ink)}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+header.band{background:var(--band);color:var(--band-ink);padding-block:22px 18px}
+.bandrow{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;max-width:1320px;margin:0 auto}
+h1{font:600 clamp(28px,3.4vw,40px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+.sub{color:var(--band-muted);font-size:14px;margin-top:4px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.switch{display:inline-flex;align-items:center;gap:10px;min-height:36px;padding:0 14px 0 6px;border-radius:999px;background:color-mix(in srgb,var(--band-ink) 14%,transparent);font-weight:600;font-size:14px;transition:transform 160ms var(--ease-out)}
+.switch:active{transform:scale(.97)}
+.knob{width:38px;height:24px;border-radius:999px;background:color-mix(in srgb,var(--band-ink) 30%,transparent);position:relative;transition:background-color 200ms ease}
+.knob::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--band-ink);transition:transform 200ms var(--ease-out)}
+.switch[aria-checked=true] .knob{background:#5fd39b}
+.switch[aria-checked=true] .knob::after{transform:translateX(14px)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 28px;max-width:1320px;margin:18px auto 0;font-variant-numeric:tabular-nums}
+.stat b{font:600 26px/1 "Inter Tight",Inter,sans-serif;display:block}
+.stat span{font-size:13px;color:var(--band-muted)}
+.stat.alert b{color:#ffb79c}
+.deskbar{max-width:1320px;margin:14px auto 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 14px;border-radius:var(--r);background:color-mix(in srgb,var(--band-ink) 10%,transparent);color:var(--band-ink);font-size:14px;transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
+@starting-style{.deskbar{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.deskbar{transition:opacity 200ms ease}@starting-style{.deskbar{transform:none}}}
+.deskbar span{flex:1 1 260px;color:var(--band-muted)}.deskbar b{color:var(--band-ink);font-weight:600}
+.deskbar.alarm{background:var(--wait-bg);color:var(--wait)}.deskbar.alarm span{color:var(--wait)}.deskbar.alarm b{color:var(--wait)}
+.live{margin-left:auto;align-self:flex-end;font-size:13px;color:var(--band-muted);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:#5fd39b;flex:none}
+.dot.stale{background:#e7b84a}.dot.off{background:#8a9894}
+main{max-width:1320px;margin:0 auto;padding-block:24px 80px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr) 360px;grid-template-areas:"queue side"}
+#queueArea{grid-area:queue}#side{grid-area:side;display:grid;gap:28px;align-content:start}
+h2{font:600 18px/1.2 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;margin:0}
+.sechead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.hint{color:var(--muted);font-size:13px}
+.notice{border-radius:var(--r);padding:12px 14px;font-size:14px;background:var(--soft);display:grid;gap:8px}
+.notice.bad{background:var(--wait-bg);color:var(--wait)}
+ol.queue{list-style:none;margin:0;padding:0;display:grid;gap:6px;position:relative}
+.row{display:grid;grid-template-columns:22px 30px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 12px 10px 6px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);cursor:pointer;transition:border-color 160ms ease,box-shadow 200ms ease,transform 200ms var(--ease-out);touch-action:pan-y}
+.row.paused{opacity:.62}
+.row.run{border-color:color-mix(in srgb,var(--agent) 30%,var(--line));box-shadow:inset 3px 0 0 var(--agent)}
+.row.wait{border-color:color-mix(in srgb,var(--wait) 35%,var(--line));box-shadow:inset 3px 0 0 var(--wait)}
+.row.dragging{z-index:5;box-shadow:0 12px 32px -12px rgb(0 0 0/.35);transition:box-shadow 200ms ease;cursor:grabbing}
+.handle{width:22px;height:34px;display:grid;place-items:center;color:var(--muted);cursor:grab;touch-action:none;border-radius:6px}
+.handle svg{width:10px;height:16px}
+.rank{font:600 15px/1 "Inter Tight",Inter,sans-serif;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.title{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.title small{font-weight:500;color:var(--muted);margin-right:6px;font-variant-numeric:tabular-nums}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:13px;color:var(--muted);margin-top:4px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.pill.run{background:var(--agent-bg);color:var(--agent)}
+.pill.wait,.pill.blocked{background:var(--wait-bg);color:var(--wait)}
+.pill.paused{background:var(--pause-bg);color:var(--pause)}
+.pill.done{background:var(--ok-bg);color:var(--ok)}
+.pulse{width:6px;height:6px;border-radius:50%;background:currentColor}
+@media (prefers-reduced-motion:no-preference){.pulse{animation:pulse 1.6s ease-in-out infinite}}
+.runline{color:var(--agent);text-decoration:none;overflow-wrap:anywhere}
+@media (hover:hover) and (pointer:fine){.runline:hover{text-decoration:underline}}
+@keyframes pulse{50%{opacity:.25}}
+.track{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:min(220px,30vw)}
+.track i{height:6px;border-radius:3px;background:var(--line)}
+.track i.done{background:color-mix(in srgb,var(--ok) 70%,transparent)}
+.track i.now{background:var(--agent)}
+.track.wait i.now{background:var(--wait)}
+.track.paused i.now{background:var(--pause)}
+.track.idle i.done{background:color-mix(in srgb,var(--muted) 28%,transparent)}
+.track.idle i.now{background:color-mix(in srgb,var(--agent) 38%,transparent)}
+.rowside{display:grid;justify-items:end;gap:6px}
+.stagename{font-size:12px;color:var(--muted);white-space:nowrap}
+.quick{display:flex;gap:4px}
+.icon{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--muted);transition:transform 160ms var(--ease-out),background-color 160ms ease}
+.icon:active{transform:scale(.94)}
+.icon svg{width:16px;height:16px}
+@media (hover:hover) and (pointer:fine){.row:hover{border-color:color-mix(in srgb,var(--ink) 22%,var(--line))}.icon:hover{background:var(--soft);color:var(--ink)}.btn.quiet:hover{background:var(--line)}}
+.placeholder{border:1.5px dashed var(--line);border-radius:var(--r);background:var(--soft)}
+.cards{display:grid;gap:8px}
+a.wcard{color:inherit;text-decoration:none}
+.wcard{border:1px solid color-mix(in srgb,var(--wait) 40%,var(--line));box-shadow:inset 3px 0 0 var(--wait);background:var(--card);border-radius:var(--r);padding:12px 14px 12px 16px;display:grid;gap:6px;cursor:pointer;text-align:left;transition:transform 160ms var(--ease-out),border-color 160ms ease}
+.wcard .go{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--wait)}
+.wcard .go span:last-child{color:var(--muted);font-weight:500}
+@media (hover:hover) and (pointer:fine){.wcard:hover{border-color:var(--wait)}}
+.legend{margin:0 0 10px;font-size:12px;color:var(--muted)}
+.legend b{font-weight:600}
+details.stuck{border:1px solid var(--line);border-radius:var(--r);padding:0 12px}
+details.stuck>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;font-size:14px;font-weight:600}
+details.stuck>summary::-webkit-details-marker{display:none}
+.srow{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.srow p{margin:0;color:var(--muted);font-size:13px}
+.chev{width:16px;height:16px;flex:none;color:var(--muted);transition:transform 200ms var(--ease-out)}
+details[open]>summary .chev{transform:rotate(90deg)}
+.wcard:active{transform:scale(.985)}
+.wcard p{margin:0;font-size:14px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.scard{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:grid;gap:2px;font-size:14px}
+.scard a{color:var(--agent);text-decoration:none;font-weight:600}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:14px;color:var(--muted);font-size:14px;margin:0}
+details.more{margin-top:22px}
+details.more>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:8px 0;font:600 16px/1.2 "Inter Tight",Inter,sans-serif}
+details.more>summary>span:first-child{display:inline-flex;align-items:center;gap:6px}
+details.more>summary::-webkit-details-marker{display:none}
+.plain{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.plain li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer}
+@media (hover:hover) and (pointer:fine){.plain li:hover{background:var(--soft)}}
+.scrim{position:fixed;inset:0;background:rgb(6 18 16/.32);opacity:0;transition:opacity 200ms ease;z-index:20}
+.scrim.open{opacity:1}
+.scrim[hidden],.drawer[hidden]{display:none}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:var(--bg);z-index:21;display:flex;flex-direction:column;transform:translateX(100%);transition:transform 200ms var(--ease-out);box-shadow:-16px 0 40px -24px rgb(0 0 0/.4);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.drawer.open{transform:none;transition:transform 300ms var(--ease-drawer)}
+@media (prefers-reduced-motion:reduce){.drawer,.drawer.open{transition:opacity 200ms ease;transform:none;opacity:0}.drawer.open{opacity:1}}
+.dhead{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:18px 20px 12px;border-bottom:1px solid var(--line)}
+.dhead h3{font:600 22px/1.2 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;margin:4px 0 0;overflow-wrap:anywhere}
+.dbody{overflow-y:auto;padding:16px 20px 32px;display:grid;gap:22px;align-content:start;overscroll-behavior:contain}
+.stations{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.stations div{display:grid;gap:6px;font-size:11px;color:var(--muted);text-align:center}
+.stations i{height:8px;border-radius:4px;background:var(--line)}
+.stations .done i{background:color-mix(in srgb,var(--ok) 70%,transparent)}
+.stations .now{color:var(--ink);font-weight:600}
+.stations .now i{background:var(--agent)}
+.box{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;gap:8px}
+.box.wait{border-color:color-mix(in srgb,var(--wait) 45%,var(--line));background:var(--wait-bg)}
+.box h4{margin:0;font-size:14px}
+.qtext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;max-height:280px;overflow:auto;margin:0}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
+textarea,input[type=text]{width:100%;font-size:16px;font-weight:400;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px}
+textarea{min-height:88px;resize:vertical}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.timeline{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:14px}
+.timeline li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.timeline li span:not(:first-child){color:var(--muted);white-space:nowrap}
+.budget{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.budget i{display:block;height:100%;background:var(--agent);border-radius:4px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;overflow-wrap:anywhere}
+a.ext{color:var(--agent);font-weight:600;text-decoration:none}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px}
+.seg button{padding:6px 14px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted);transition:background-color 160ms ease,color 160ms ease}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0/.12)}
+.toasts{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:grid;gap:8px;z-index:40;width:min(440px,calc(100vw - 32px))}
+.toast{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;font-size:14px;box-shadow:0 10px 30px -12px rgb(0 0 0/.45);transition:opacity 240ms ease,transform 240ms var(--ease-out)}
+@starting-style{.toast{opacity:0;transform:translateY(12px)}}
+.toast.out{opacity:0;transform:translateY(8px);transition-duration:160ms}
+.toast button{color:var(--bg);font-weight:700;text-decoration:underline}
+.aud{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.aud.dev{background:light-dark(#efe9ff,#2a2150);color:light-dark(#5b35c9,#c4b2ff)}
+.aud.any{background:var(--ok-bg);color:var(--ok)}
+.decide{display:grid;gap:14px;border:1px solid color-mix(in srgb,var(--wait) 45%,var(--line));background:var(--wait-bg);border-radius:var(--r);padding:16px}
+.decide h4{font:600 19px/1.25 "Inter Tight",Inter,sans-serif;margin:0;letter-spacing:-.01em}
+.decide .lead{margin:0;font-size:15px}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.yesno{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.yesno div{background:var(--card);border-radius:10px;padding:10px 12px;font-size:14px;display:grid;gap:4px}
+.yesno b{font-size:13px}
+.risk{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--soft)}
+.risk.lav{background:var(--ok-bg);color:var(--ok)}.risk.middels{background:light-dark(#fff6dd,#3a2f12);color:light-dark(#8a6200,#f1c96b)}.risk.høy{background:var(--wait-bg);color:var(--wait)}
+.files{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.files li{background:var(--card);border-radius:10px;padding:10px 12px;display:grid;gap:4px}
+.files .fh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:space-between}
+.files code,.mono{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;color:var(--muted)}
+.delta{font:600 12px ui-monospace,Menlo,monospace;white-space:nowrap}.delta .a{color:var(--ok)}.delta .d{color:var(--wait)}
+.files details summary{cursor:pointer;font-size:13px;color:var(--agent);font-weight:600}
+.diff{margin:6px 0 0;max-height:320px;overflow:auto;font:12px/1.45 ui-monospace,Menlo,monospace;background:var(--soft);border-radius:8px;padding:8px 0;white-space:pre}
+.diff span{display:block;padding:0 10px}.diff .add{background:color-mix(in srgb,var(--ok) 14%,transparent)}.diff .del{background:color-mix(in srgb,var(--wait) 14%,transparent)}.diff .hunk{color:var(--muted)}
+.facts{font-size:14px;margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "queue"}#side{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}}
+@media (max-width:600px){.controls{gap:6px}.controls .btn{padding:0 12px}.switch{padding-right:12px;gap:8px}.track{display:none}.quick .top{display:none}.row{grid-template-columns:22px 22px minmax(0,1fr) auto;padding:10px 8px 10px 4px;gap:4px 8px}.stats{gap:6px 20px}.stat b{font-size:22px}.live{margin-left:0;width:100%}.dhead{padding:14px 16px 10px}.dbody{padding:14px 16px 28px}}
+
+/* production line */
+.lineband{background:var(--soft);border-bottom:1px solid var(--line)}
+.linewrap{max-width:1320px;margin:0 auto;padding-block:18px 16px}
+.pline{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0;position:relative}
+.st{display:grid;gap:8px;align-content:start;padding:0 10px;position:relative}
+.st+.st{border-left:1px dashed color-mix(in srgb,var(--muted) 30%,transparent)}
+.st header{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.st header b{font:600 13px/1.2 Inter,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st header span{font:600 20px/1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.st.none header span{color:color-mix(in srgb,var(--muted) 50%,transparent)}
+.st.hot header b{color:var(--ink)}
+.rail{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.rail i{display:block;height:100%;width:0;background:var(--agent);border-radius:2px;transition:width 400ms var(--ease-out)}
+.st.waiting .rail i{background:var(--wait)}
+.dots{display:flex;flex-wrap:wrap;gap:6px;min-height:14px}
+.dotb{width:14px;height:14px;border-radius:50%;border:2px solid color-mix(in srgb,var(--muted) 45%,transparent);background:transparent;transition:transform 160ms var(--ease-out)}
+.dotb:active{transform:scale(.9)}
+.dotb.started{background:color-mix(in srgb,var(--muted) 35%,transparent);border-color:transparent}
+.dotb.run{background:var(--agent);border-color:transparent;box-shadow:0 0 0 3px color-mix(in srgb,var(--agent) 22%,transparent)}
+.dotb.wait{background:var(--wait);border-color:transparent;box-shadow:0 0 0 3px color-mix(in srgb,var(--wait) 22%,transparent)}
+.dotb.paused{border-style:dashed}
+@media (prefers-reduced-motion:no-preference){.dotb.run{animation:ring 1.8s ease-in-out infinite}}
+@keyframes ring{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--agent) 6%,transparent)}}
+@media (hover:hover) and (pointer:fine){.dotb:hover{transform:scale(1.25)}}
+.more-dots{font-size:12px;color:var(--muted);align-self:center}
+.legendline{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:12px;font-size:12px;color:var(--muted)}
+.legendline span{display:inline-flex;align-items:center;gap:6px}
+.legendline .dotb{width:10px;height:10px;pointer-events:none}
+/* board */
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(180px,1fr);gap:10px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.col{background:var(--soft);border-radius:var(--r);padding:10px;display:grid;gap:8px;align-content:start;scroll-snap-align:start;min-height:120px}
+.col h3{margin:0 2px 2px;font:600 13px/1.2 Inter,sans-serif;display:flex;justify-content:space-between;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.bcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:6px;text-align:left;transition:transform 160ms var(--ease-out),border-color 160ms ease}
+.bcard:active{transform:scale(.98)}
+.bcard.run{box-shadow:inset 3px 0 0 var(--agent)}.bcard.wait{box-shadow:inset 3px 0 0 var(--wait)}.bcard.paused{opacity:.62}
+.bcard .title{font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+@media (hover:hover) and (pointer:fine){.bcard:hover{border-color:color-mix(in srgb,var(--ink) 22%,var(--line))}}
+/* run trail on rows and cards */
+.trail{display:inline-flex;gap:3px;align-items:center}
+.trail i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--ok) 75%,transparent)}
+.trail i.back{background:light-dark(#d39b1d,#f1c96b)}.trail i.stop{background:var(--wait)}
+.age{font-weight:500}.age.warm,.age.hot{font-weight:600}.age.warm{color:light-dark(#a86a00,#f1c96b)}.age.hot{color:var(--wait)}
+/* numbers */
+.kpis{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:0 14px}
+.kpi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.kpi:first-child{border-top:0}
+.kl{display:block;font-size:12px;color:var(--muted);line-height:1.3}
+.knum{display:flex;align-items:baseline;gap:6px;font:600 20px/1.15 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.knum small{font:500 12px/1 Inter,sans-serif;color:var(--muted)}
+.knote{margin:-4px 0 10px;font-size:12px;color:var(--wait)}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart .bar{fill:var(--agent)}.chart .bar.zero{fill:var(--line)}
+.chart .base{stroke:var(--line);stroke-width:1}
+.meter{position:relative;height:8px;border-radius:4px;background:var(--line);overflow:visible}
+.meter i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--agent)}
+.meter i.hold{background:var(--wait)}
+.meter b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:1px}
+details.ktok{border-top:1px solid var(--line)}
+details.ktok>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:13px;color:var(--muted)}
+details.ktok>summary::-webkit-details-marker{display:none}
+details.ktok>summary>span:first-child{display:inline-flex;align-items:center;gap:6px}
+details.ktok .hbars{padding:0 0 12px}
+.hbars{display:grid;gap:6px;font-size:13px}
+.hbars div{display:grid;grid-template-columns:44px minmax(0,1fr) 52px;gap:8px;align-items:center;cursor:pointer}
+.hbars span:first-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.hbars span:last-child{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.hbars i{display:block;height:8px;border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--agent) 75%,transparent);min-width:2px}
+.viewbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media (max-width:900px){.pline{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:16px}.st:nth-child(4n+1){border-left:0}}
+@media (max-width:600px){.st.none{display:none}.pline{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}.st{padding:0 8px}.st:nth-child(4n+1){border-left:1px dashed color-mix(in srgb,var(--muted) 30%,transparent)}.st:first-child,.st.none+.st{border-left:0}}
+/* awaiting release */
+.relband{border-bottom:1px solid var(--line)}
+.relwrap{max-width:1320px;margin:0 auto;padding-block:14px;display:grid;gap:10px}
+.relhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.relhead h2{font-size:16px}
+.relhead .hint{font-variant-numeric:tabular-nums}
+.relhead .btn{margin-left:auto;min-height:32px;padding:0 12px;font-size:13px;text-decoration:none}
+.relquiet{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:14px;color:var(--muted)}
+.relquiet b{font-weight:600;color:var(--ok)}
+.rellist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:4px 16px}
+.rellist a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:6px 10px;margin:0 -10px;border-radius:8px;color:inherit;text-decoration:none;font-size:14px}
+.rellist .title{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rellist .hint{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (hover:hover) and (pointer:fine){.rellist a:hover{background:var(--soft)}.rellist a:hover .title{text-decoration:underline}}
+.relmore{justify-self:start;font-size:13px;font-weight:600;color:var(--agent)}
+@media (max-width:600px){.relhead .btn{margin-left:0}}
+</style>
+
+<header class="band pad">
+  <div class="bandrow">
+    <div>
+      <h1>Fabrikkpanelet</h1>
+      <div class="sub">Bredvid/tavla: rekkefølge, fremdrift og alt som venter på deg</div>
+    </div>
+    <div class="controls">
+      <button class="switch" id="factorySwitch" role="switch" aria-checked="false" disabled><span class="knob"></span><span id="switchLabel">Fabrikken</span></button>
+      <button class="btn ghost" id="runNow" disabled>Kjør nå</button>
+      <button class="btn ghost" id="installApp" hidden>Installer som app</button>
+      <button class="btn cream" id="newTask">Ny oppgave</button>
+    </div>
+  </div>
+  <div class="stats" id="stats" aria-live="polite">
+    <div class="stat"><b id="sRunning">–</b><span>kjører</span></div>
+    <div class="stat" id="sWaitBox"><b id="sWaiting">–</b><span>venter på deg</span></div>
+    <div class="stat"><b id="sQueued">–</b><span>i køen</span></div>
+    <div class="stat"><b id="sPaused">–</b><span>pauset</span></div>
+    <div class="stat"><b id="sNext">–</b><span>neste runde</span></div>
+    <div class="live"><span class="dot off" id="liveDot"></span><span id="liveText">Henter status …</span></div>
+  </div>
+  <div class="deskbar alarm" id="staleBar" role="alert" hidden><span id="staleText"></span><button class="btn cream" id="staleBtn">Kjør nå</button></div>
+  <div class="deskbar" id="deskBar" hidden><span id="deskText"></span><button class="btn cream" id="deskBtn"></button></div>
+</header>
+
+<section class="relband pad" id="relBand" aria-labelledby="rh" hidden><div class="relwrap" id="rel"></div></section>
+
+<section class="lineband pad" aria-labelledby="lh"><div class="linewrap">
+  <div class="sechead"><h2 id="lh">Produksjonslinjen</h2><span class="hint" id="lineHint"></span></div>
+  <div class="pline" id="pline"></div>
+  <div class="legendline" aria-hidden="true"><span><i class="dotb run"></i>Kjører</span><span><i class="dotb wait"></i>Venter på deg</span><span><i class="dotb started"></i>Startet, i kø</span><span><i class="dotb"></i>Ikke startet</span><span><i class="dotb paused"></i>Pauset</span></div>
+</div></section>
+
+<main class="pad">
+  <section id="queueArea" aria-labelledby="qh">
+    <div class="sechead"><div class="viewbar"><h2 id="qh">Køen</h2><div class="seg" id="viewSeg" role="group" aria-label="Visning"><button data-v="list" aria-pressed="true">Liste</button><button data-v="board" aria-pressed="false">Tavle</button></div></div><span class="hint" id="orderHint">Dra i håndtaket for å endre rekkefølgen. Fabrikken tar dem ovenfra.</span></div>
+    <div id="ghNotice"></div>
+    <ol class="queue" id="queue"></ol>
+    <div class="board" id="board" hidden></div>
+    <p class="empty" id="queueEmpty" hidden>Ingenting i køen. Legg til en oppgave, eller start en fra backloggen under.</p>
+    <details class="more" id="propBox" hidden><summary><span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>Forslag fra fabrikken</span><span class="hint" id="propCount"></span></summary><ul class="plain" id="proposals"></ul></details>
+    <details class="more" id="backlogBox"><summary><span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>Backlog, ikke startet</span><span class="hint" id="backlogCount"></span></summary><ul class="plain" id="backlog"></ul></details>
+  </section>
+  <aside id="side">
+    <section aria-labelledby="wh"><div class="sechead"><h2 id="wh">Venter på deg</h2><span class="hint" id="waitHint"></span></div>
+      <p class="legend" id="legend" hidden><b>Teknisk</b> gjelder koden: les forklaringen før du svarer. <b>Produktvalg</b> gjelder hva appen skal gjøre.</p>
+      <div class="cards" id="waits"></div></section>
+    <section aria-labelledby="th"><div class="sechead"><h2 id="th">Tall</h2><span class="hint">siste 14 dager</span></div><div class="tiles" id="tiles"></div></section>
+  </aside>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden>
+  <div class="dhead"><div><span class="hint" id="dNum"></span><h3 id="dTitle"></h3></div><button class="icon" id="dClose" aria-label="Lukk"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+  <div class="dbody" id="dBody"></div>
+</aside>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+{
+const CCR = "Claude Code Remote";
+const STAGES = [["explore","Undersøk"],["spec","Spec"],["design","Design"],["architecture","Arkitektur"],["implement","Bygg"],["review","Review"],["qa","QA"],["merge","Merge"]];
+const $ = id => document.getElementById(id);
+const S = { snap: null, items: [], order: null, sessions: null, trigger: null, ccrError: null, pending: new Map(), explain: new Map(), seenDone: new Set(), open: null, dragging: false, canSend: "off", thread: null };
+let db = null, mcp = null, user = null;
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : String(kid));
+  return el;
+}
+function ago(iso) {
+  const d = (Date.now() - new Date(iso)) / 1000; if (!isFinite(d)) return "";
+  if (d < 60) return "nå"; if (d < 3600) return Math.round(d / 60) + " min siden";
+  if (d < 86400) return Math.round(d / 3600) + " t siden"; return Math.round(d / 86400) + " d siden";
+}
+const clock = iso => new Date(iso).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" });
+const repoUrl = () => "https://github.com/" + ((S.snap && S.snap.repo) || "Bredvid/tavla");
+const issueUrl = n => repoUrl() + "/issues/" + n;
+const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+function toast(text, undo) {
+  const t = h("div", { class: "toast", role: "status" }, h("span", {}, text));
+  if (undo) t.append(h("button", { onclick: () => { undo(); dismiss(); } }, "Angre"));
+  $("toasts").append(t);
+  const dismiss = () => { t.classList.add("out"); setTimeout(() => t.remove(), 200); };
+  setTimeout(dismiss, undo ? 7000 : 4200);
+}
+function ccrCopy(e) {
+  const c = e && e.code;
+  if (c === "server_not_connected" || c === "selection_required") return "Claude Code Remote er ikke koblet til for deg her.";
+  if (c === "needs_reauth") return "Koble Claude Code Remote til på nytt i claude.ai under Settings → Connectors.";
+  if (c === "not_in_manifest" || c === "consent_required" || c === "approval_required") return "Tillat Claude Code Remote for denne siden for å se sesjoner og styre fabrikken.";
+  if (c === "blocked_by_policy") return "Organisasjonen slipper ikke sider til sesjonene direkte.";
+  if (c === "not_granted" || c === "capability_disabled" || c === "capability_removed") return "Åpne panelet på claude.ai for å se sesjoner.";
+  return "Sesjonene svarer ikke akkurat nå.";
+}
+
+/* ---------- model ---------- */
+const repoName = () => ((S.snap && S.snap.repo) || "Bredvid/tavla").split("/").pop();
+const ours = s => (s.tags || []).includes("factory:" + repoName()) && !(s.tags || []).includes("factory:dispatcher");
+const titleRe = () => new RegExp("^Factory " + repoName().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " #(\\d+)\\b");
+const STATUS = { run: ["run", "Kjører"], wait: ["wait", "Venter på deg"], blocked: ["blocked", "Står fast"], paused: ["paused", "Pauset"], queued: ["", "I kø"], idle: ["", "Ingen oppgave"] };
+function build() {
+  if (!S.snap) { S.items = []; return; }
+  const items = S.snap.items.map(it => Object.assign({}, it));
+  const live = new Map();
+  for (const s of S.sessions || []) { const m = ours(s) && titleRe().exec(s.title || ""); if (m && /WORKING/.test(s.status_bucket || "")) live.set(+m[1], s); }
+  for (const it of items) {
+    const s = live.get(it.n);
+    if (s) { it.session = { id: s.id, summary: s.task_summary, updated: s.updated_at }; if (it.status === "queued" || it.status === "idle") it.status = "run"; }
+    for (const c of S.pending.values()) {
+      if (c.n !== it.n) continue;
+      if (c.kind === "pause") it.status = "paused";
+      if (c.kind === "resume" && it.status === "paused") it.status = "queued";
+      if (c.kind === "answer") it.status = "queued", it.question = null;
+    }
+  }
+  if (S.order) {
+    const place = new Map(S.order.map((n, i) => [n, i]));
+    items.sort((a, b) => (place.has(a.n) ? place.get(a.n) : 1e9) - (place.has(b.n) ? place.get(b.n) : 1e9));
+  }
+  S.items = items;
+}
+
+/* ---------- render ---------- */
+const svg = (vb, inner, fill) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", vb); if (fill) s.setAttribute("fill", "currentColor"); else { s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "1.7"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); } s.innerHTML = inner; return s; };
+const handleSvg = () => svg("0 0 10 16", '<circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/>', true);
+const ICON_TOP = '<path d="M3 3h10M8 13V6M5 9l3-3 3 3"/>', ICON_PAUSE = '<path d="M6 4v8M10 4v8"/>', ICON_PLAY = '<path d="M5 3.5v9l7-4.5z"/>';
+function pill(status) { const [cls, label] = STATUS[status] || STATUS.idle; return h("span", { class: "pill " + cls }, status === "run" ? h("span", { class: "pulse" }) : null, label); }
+function track(it) {
+  const idle = (it.status === "queued" || it.status === "idle") && !(it.runs || []).length;
+  const t = h("div", { class: "track " + (it.status === "wait" || it.status === "blocked" ? "wait" : it.status === "paused" ? "paused" : idle ? "idle" : ""), "aria-hidden": "true" });
+  STAGES.forEach((_, i) => t.append(h("i", { class: i < it.stage ? "done" : i === it.stage ? "now" : "" })));
+  return t;
+}
+const stageName = it => it.task === "update-branch" ? "Oppdaterer branch" : it.stage >= 0 ? STAGES[it.stage][1] : it.status === "run" ? "Første runde" : "Ikke startet";
+const TASK_NAME = { explore: "Undersøk", spec: "Spec", design: "Design", architecture: "Arkitektur", implement: "Bygg", "update-branch": "Oppdater branch", review: "Review", qa: "QA", merge: "Merge", human: "venter på deg", none: "ferdig", done: "ferdig" };
+const taskName = t => TASK_NAME[t] || t || "";
+const plain = t => String(t || "").replace(/^#+\s*/gm, "").replace(/[`*_]+/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+const REASON = {
+  "gate:merge": ["Godkjenn sammenslåing", "dev", "PR-en er ferdig bygget, testet og har grønne sjekker. Den endrer filer som en person skal lese før fabrikken slår den sammen."],
+  "gate:spec": ["Godkjenn planen", "any", "Fabrikken har skrevet hva den skal bygge og venter på ja før den begynner."],
+  "gate:implement": ["Se over og slå sammen", "dev", "QA har godkjent PR-en. Prosjektet krever at en person slår sammen."],
+  "door": ["Godkjenn et valg som er vanskelig å reversere", "dev", "Fabrikken har tatt et valg som er dyrt å gå tilbake på, og vil ha ditt ja først."],
+  "limit": ["Budsjettet er brukt opp", "any", "Saken har brukt tokenbudsjettet sitt. Et ja gir den en runde til."],
+  "blocked": ["Fabrikken står fast", "dev", "En runde kom ikke videre og trenger et svar."]
+};
+const reasonOf = w => w ? (REASON[w.reason + ":" + w.resume] || REASON[w.reason] || REASON.blocked) : REASON.blocked;
+const GUARDS = [
+  [/^drizzle\/roles\//, "Databaserettigheter", "Hva appen får lese, skrive og slette i databasen."],
+  [/^drizzle\/migrations\//, "Databasemigrering", "Endrer tabellene i databasen."],
+  [/^test\/security\//, "Sikkerhetstest", "En vakt som stopper usikker kode. Nye linjer gjør vakten strengere; fjernede linjer kan svekke den."],
+  [/^\.github\//, "CI og GitHub", "Hva som kjøres ved hver PR og deploy."],
+  [/^\.claude\//, "Agentenes regler", "Skills, hooks og tillatelser agentene følger."],
+  [/^infra\//, "Infrastruktur", "Oppsettet i Azure."],
+  [/^eslint\.config/, "Lint-regler", "Regler som vokter koden automatisk."],
+  [/^(AGENTS|CLAUDE)\.md$/, "Agentinstruksjoner", "Reglene alle agentene leser først."],
+  [/^(pnpm-workspace\.yaml|\.npmrc)$/, "Pakkeoppsett", "Hvilke avhengigheter som slipper inn, og karantenen deres."],
+  [/^REVIEW\.md$/, "Review-regler", "Hva review sjekker."],
+  [/^docs\/agents\/factory\.md$/, "Fabrikkens innstillinger", "Hvordan fabrikken jobber."]];
+const guardOf = path => GUARDS.find(g => g[0].test(path)) || [null, "Vaktfil", "En fil prosjektet krever at en person leser."];
+const audBadge = a => a === "any" || a === "anyone" ? h("span", { class: "aud any" }, "Produktvalg") : h("span", { class: "aud dev" }, "Teknisk");
+const explainOf = it => it && it.wait && it.wait.key && S.explain.get(it.wait.key);
+const pendingFor = n => [...S.pending.values()].some(c => c.n === n);
+
+// The factory writes the snapshot on every scheduled run (hourly), and takes
+// queued commands in that run. A snapshot older than two runs, or a command
+// no run has taken for over an hour, means the dispatcher is not doing its
+// job, and the page says so plainly rather than with a small yellow dot.
+const STALE_SNAP_MIN = 135, STALE_CMD_MIN = 75;
+function health() {
+  if (!S.snap || !S.snap.at) return null;
+  if (S.trigger && !S.trigger.enabled) return null; // paused on purpose
+  const age = (Date.now() - new Date(S.snap.at)) / 60000;
+  const old = [...S.pending.values()].filter(c => c.createdAt && (Date.now() - new Date(c.createdAt)) / 60000 > STALE_CMD_MIN);
+  if (age > STALE_SNAP_MIN) return { key: "snap:" + S.snap.at, text: `Fabrikken har ikke oppdatert panelet siden kl. ${clock(S.snap.at)} (${ago(S.snap.at)}). Den skal skrive hver time, så timeskjøringen går trolig ikke som den skal. Det panelet viser kan være utdatert.` };
+  if (old.length) return { key: "cmd:" + old.map(c => c.createdAt).sort()[0], text: `${old.length === 1 ? "En endring" : old.length + " endringer"} du sendte for over en time siden er ikke tatt av fabrikken ennå. Timeskjøringen går trolig ikke som den skal.` };
+  return null;
+}
+function renderHealth() {
+  const bad = health(), bar = $("staleBar");
+  bar.hidden = !bad;
+  if (!bad) return;
+  $("staleText").textContent = bad.text;
+  $("staleBtn").disabled = !S.trigger;
+  $("staleBtn").title = S.trigger ? "Starter en runde nå. Står panelet fortsatt stille etterpå, må noen se på dispatcheren." : "Den planlagte oppgaven er ikke tilgjengelig her.";
+}
+function render() {
+  build(); renderStats(); renderLine(); renderQueue(); renderBoard(); renderSide(); renderRelease(); renderTiles(); renderLists(); deskSync();
+  if (S.open > 0 && !$("drawer").hidden && !$("dBody").contains(document.activeElement)) fillDrawer(S.open);
+}
+function renderStats() {
+  const c = k => S.items.filter(i => i.status === k).length, has = !!S.snap;
+  const liveCount = (S.sessions || []).filter(s => ours(s) && /WORKING/.test(s.status_bucket || "")).length;
+  $("sRunning").textContent = has ? Math.max(c("run"), liveCount) : "–";
+  const w = c("wait") + c("blocked");
+  $("sWaiting").textContent = has ? w : "–"; $("sWaitBox").classList.toggle("alert", w > 0);
+  $("sQueued").textContent = has ? c("queued") : "–";
+  $("sPaused").textContent = has ? c("paused") : "–";
+  const t = S.trigger;
+  $("sNext").textContent = t ? (t.enabled ? clock(t.next_run_at) : "pauset") : "–";
+  const sw = $("factorySwitch");
+  sw.disabled = !t; sw.setAttribute("aria-checked", t && t.enabled ? "true" : "false");
+  $("switchLabel").textContent = !t ? (S.trigErr ? "Bryteren er ikke tilgjengelig her" : "Fabrikken") : t.enabled ? "Fabrikken går" : "Fabrikken er pauset";
+  sw.title = !t && S.trigErr ? ccrCopy(S.trigErr) : "";
+  $("runNow").disabled = !t;
+  $("runNow").textContent = S.pending.size ? `Kjør nå · ${S.pending.size} endring${S.pending.size > 1 ? "er" : ""}` : "Kjør nå";
+  $("runNow").title = t ? "" : "Den planlagte oppgaven er ikke tilgjengelig her. Fabrikken tar endringene ved neste runde.";
+  if (has) {
+    const stale = (Date.now() - new Date(S.snap.at)) / 60000 > 75;
+    $("liveDot").className = "dot " + (S.pending.size ? "stale" : stale ? "stale" : "");
+    $("liveText").textContent = S.pending.size ? `${S.pending.size} endring${S.pending.size > 1 ? "er" : ""} sendt til fabrikken …` : "Oppdatert " + ago(S.snap.at);
+  }
+  renderHealth();
+}
+function renderQueue() {
+  const q = $("queue"); if (S.dragging) return;
+  q.textContent = "";
+  $("queueEmpty").hidden = !S.snap || S.items.length > 0;
+  S.items.forEach((it, i) => {
+    const row = h("li", { class: "row" + (it.status === "paused" ? " paused" : it.status === "run" ? " run" : it.status === "wait" || it.status === "blocked" ? " wait" : ""), "data-n": it.n, tabindex: "0", "aria-label": `${i + 1}. #${it.n} ${it.title}, ${STATUS[it.status][1]}, ${stageName(it)}` },
+      h("button", { class: "handle", "aria-label": `Flytt #${it.n}. Bruk piltastene opp og ned.`, onclick: e => e.stopPropagation(), onkeydown: e => keyMove(e, it.n), onpointerdown: e => startDrag(e, row) }, handleSvg()),
+      h("span", { class: "rank" }, i + 1),
+      h("div", {},
+        h("div", { class: "title" }, h("small", {}, "#" + it.n), it.title),
+        h("div", { class: "meta" }, pill(it.status), h("span", {}, stageName(it)), it.pr ? h("span", {}, "PR #" + it.pr.n) : null,
+          pendingFor(it.n) ? h("span", { class: "pill" }, "Sendt")
+            : it.status === "run" && it.session && it.session.summary ? h("a", { class: "runline", href: it.session.id ? "https://claude.ai/code/" + it.session.id : null, target: "_blank", rel: "noopener", onclick: e => e.stopPropagation() }, it.session.summary.slice(0, 90))
+            : age(it), trail(it))),
+      h("div", { class: "rowside" }, track(it),
+        h("div", { class: "quick" },
+          i > 0 ? h("button", { class: "icon top", title: "Øverst i køen", "aria-label": `Flytt #${it.n} øverst`, onclick: e => { e.stopPropagation(); moveTo(it.n, 0); } }, svg("0 0 16 16", ICON_TOP)) : null,
+          h("button", { class: "icon", title: it.status === "paused" ? "Fortsett" : "Pause", "aria-label": (it.status === "paused" ? "Fortsett #" : "Pause #") + it.n, onclick: e => { e.stopPropagation(); togglePause(it); } }, svg("0 0 16 16", it.status === "paused" ? ICON_PLAY : ICON_PAUSE)))));
+    row.addEventListener("click", () => openDrawer(it.n));
+    row.addEventListener("keydown", e => { if (e.key === "Enter" && e.target === row) openDrawer(it.n); });
+    q.append(row);
+  });
+}
+function renderSide() {
+  const w = $("waits"); w.textContent = "";
+  const waits = S.items.filter(i => i.status === "wait" || i.status === "blocked");
+  const stuck = (S.snap && S.snap.stuck) || [];  // one rule, the conductor's: this repo's sessions, stuck on open work
+  if (!S.snap) w.append(h("p", { class: "empty" }, "Henter fra fabrikken …"));
+  else if (!waits.length) w.append(h("p", { class: "empty" }, "Ingenting venter på deg. Fabrikken klarer seg selv nå."));
+  $("legend").hidden = !waits.length;
+  for (const it of waits) {
+    const [what, aud] = reasonOf(it.wait), ex = explainOf(it);
+    w.append(h("button", { class: "wcard", onclick: () => openDrawer(it.n) },
+      h("div", { class: "meta" }, h("span", { class: "pill wait" }, what), audBadge(ex && ex.audience || aud), ex && ex.risk ? h("span", { class: "risk " + ex.risk }, "Risiko: " + ex.risk) : null),
+      h("div", { class: "title" }, h("small", {}, "#" + it.n), it.title),
+      h("p", {}, plain(ex && ex.plain || it.question || "Trykk for å se hva du skal ta stilling til.").replace(/\s+/g, " ").slice(0, 280)),
+      h("div", { class: "go" }, h("span", {}, "Se og svar →"), h("span", {}, "venter " + ago(it.updated).replace(" siden", "")))));
+  }
+  if (stuck.length) {
+    const box = h("details", { class: "stuck" }, h("summary", {}, h("span", { style: "display:inline-flex;gap:6px;align-items:center" }, svg("0 0 16 16", '<path d="M6 4l4 4-4 4"/>'), "Sesjoner som har stoppet (" + stuck.length + ")"), audBadge("developer")),
+      h("p", { class: "hint", style: "margin:0 0 4px" }, "Sesjonen venter inne i seg selv, oftest på lov til å kjøre en kommando. Arkiver den, så starter neste runde saken på nytt."));
+    box.querySelector("summary svg").classList.add("chev");
+    for (const x of stuck) box.append(h("div", { class: "srow" },
+      h("div", { class: "title" }, x.title, h("span", { class: "hint", style: "font-weight:400;margin-left:8px" }, ago(x.updated))),
+      x.needs ? h("p", {}, "«" + plain(x.needs).slice(0, 160) + "»") : null,
+      h("div", { class: "acts" },
+        h("a", { class: "btn quiet", href: "https://claude.ai/code/" + x.id, target: "_blank", rel: "noopener" }, "Åpne"),
+        h("button", { class: "btn quiet", disabled: [...S.pending.values()].some(c => c.session === x.id), onclick: () => send({ kind: "archive", session: x.id }, "Sesjonen arkiveres og låsen på saken slippes. Neste runde starter saken på nytt.") }, "Arkiver og prøv på nytt"))));
+    w.append(box);
+  }
+  $("waitHint").textContent = waits.length ? waits.length + " sak" + (waits.length > 1 ? "er" : "") : "";
+}
+const prUrl = n => repoUrl() + "/pull/" + n;
+function renderRelease() {
+  const band = $("relBand"), box = $("rel"), r = S.snap && S.snap.release;
+  band.hidden = !r; box.textContent = "";
+  if (!r) return;
+  const pending = r.pending || [], extra = (r.more || 0);
+  const link = h("a", { class: "btn quiet", href: r.workflow_url, target: "_blank", rel: "noopener", title: "Åpner " + r.workflow + " i GitHub Actions. Trykk «Run workflow» der." }, "Kjør deploy i GitHub ↗");
+  const since = r.prod_at ? h("span", { class: "hint", title: new Date(r.prod_at).toLocaleString("nb-NO") + (r.prod_sha ? " · " + r.prod_sha.slice(0, 7) : "") }, "sist i prod: " + ago(r.prod_at)) : null;
+  const stage = r.stage ? h("span", { class: "hint" }, r.stage.current ? "stage har siste main" : "stage henger etter main") : null;
+  if (!r.prod_sha) {
+    box.append(h("div", { class: "relhead" }, h("h2", { id: "rh" }, "Venter på prod"), h("span", { class: "hint" }, "Ingen vellykket deploy til prod ennå, så alt på main venter."), link));
+    return;
+  }
+  if (!pending.length && !r.truncated) {
+    box.append(h("p", { class: "relquiet" }, h("b", { id: "rh" }, "Alt på main er i prod"), since, stage));
+    return;
+  }
+  const count = (r.truncated ? "minst " : "") + (pending.length + extra) + " PR" + (pending.length + extra === 1 ? "" : "-er");
+  box.append(h("div", { class: "relhead" }, h("h2", { id: "rh" }, "Venter på prod"), h("span", { class: "pill wait" }, count), since, stage, link));
+  if (!pending.length) return;
+  const open = S.relOpen, shown = open ? pending : pending.slice(0, 4), list = h("ul", { class: "rellist" });
+  for (const p of shown) list.append(h("li", {}, h("a", { href: p.url || prUrl(p.n), target: "_blank", rel: "noopener", title: p.title + (p.issue ? ` (sak #${p.issue})` : "") },
+    h("span", { class: "title" }, h("small", {}, "#" + p.n), p.title),
+    h("span", { class: "hint", title: new Date(p.merged_at).toLocaleString("nb-NO") }, "merget " + ago(p.merged_at)))));
+  box.append(list);
+  const hidden = pending.length - shown.length;
+  if (pending.length > 4) box.append(h("button", { class: "relmore", "aria-expanded": String(!!open), onclick: () => { S.relOpen = !open; renderRelease(); } }, open ? "Vis færre" : `Vis ${hidden} til`));
+  if (extra && (open || pending.length <= 4)) box.append(h("span", { class: "hint" }, `+ ${extra} eldre`));
+}
+function renderLists() {
+  const b = $("backlog"); b.textContent = "";
+  const bl = (S.snap && S.snap.backlog) || [];
+  $("backlogCount").textContent = bl.length + " saker";
+  for (const is of bl) b.append(h("li", { onclick: () => openDrawer(is.n) },
+    h("span", { class: "title" }, h("small", {}, "#" + is.n), is.title),
+    h("button", { class: "btn quiet", disabled: pendingFor(is.n), onclick: e => { e.stopPropagation(); send({ kind: "start", n: is.n, task: "spec" }, `#${is.n} startes ved neste runde.`); } }, pendingFor(is.n) ? "Sendt" : "Start")));
+  const p = $("proposals"); p.textContent = "";
+  const pl = (S.snap && S.snap.proposals) || [];
+  $("propBox").hidden = !pl.length; $("propCount").textContent = pl.length + " forslag";
+  for (const is of pl) p.append(h("li", { onclick: () => openDrawer(is.n) },
+    h("span", { class: "title" }, h("small", {}, "#" + is.n), is.title),
+    h("button", { class: "btn quiet", disabled: pendingFor(is.n), onclick: e => { e.stopPropagation(); send({ kind: "start", n: is.n, task: "spec" }, `Forslag #${is.n} går til spec.`); } }, pendingFor(is.n) ? "Sendt" : "Bygg")));
+}
+
+
+/* ---------- visual: line, board, trail, numbers ---------- */
+S.view = ls.get("factoryView") === "board" ? "board" : "list";
+function setView(v) {
+  S.view = v; ls.set("factoryView", v);
+  for (const b of $("viewSeg").children) b.setAttribute("aria-pressed", b.dataset.v === v ? "true" : "false");
+  $("queue").hidden = v !== "list"; $("board").hidden = v !== "board";
+  $("orderHint").textContent = v === "list" ? "Dra i håndtaket for å endre rekkefølgen. Fabrikken tar dem ovenfra." : "Sakene står ved stasjonen de er på. Bytt til Liste for å endre rekkefølgen.";
+  render();
+}
+for (const b of $("viewSeg").children) b.addEventListener("click", () => setView(b.dataset.v));
+for (const b of $("viewSeg").children) b.setAttribute("aria-pressed", b.dataset.v === S.view ? "true" : "false");
+$("queue").hidden = S.view !== "list"; $("board").hidden = S.view !== "board";
+if (S.view === "board") $("orderHint").textContent = "Sakene står ved stasjonen de er på. Bytt til Liste for å endre rekkefølgen.";
+const started = it => (it.runs || []).length > 0 || it.status === "run";
+const dotClass = it => it.status === "run" ? "run" : it.status === "wait" || it.status === "blocked" ? "wait" : it.status === "paused" ? "paused" + (started(it) ? " started" : "") : started(it) ? "started" : "";
+const stationOf = it => it.stage >= 0 ? it.stage : -1;
+function renderLine() {
+  const el = $("pline"); el.textContent = "";
+  const cols = STAGES.map(([, label], i) => ({ label, items: S.items.filter(it => stationOf(it) === i) }));
+  const before = S.items.filter(it => stationOf(it) < 0);
+  if (before.length) cols.unshift({ label: "Ikke startet", items: before });
+  el.style.setProperty("--n", cols.length);
+  const max = Math.max(1, ...cols.map(c => c.items.length));
+  for (const c of cols) {
+    const run = c.items.some(i => i.status === "run"), wait = c.items.some(i => i.status === "wait" || i.status === "blocked");
+    const st = h("div", { class: "st" + (c.items.length ? "" : " none") + (run || wait ? " hot" : "") + (wait ? " waiting" : "") },
+      h("header", {}, h("b", { title: c.label }, c.label), h("span", {}, c.items.length)),
+      h("div", { class: "rail" }, h("i")));
+    st.querySelector(".rail i").style.width = (c.items.length / max * 100) + "%";
+    const dots = h("div", { class: "dots" });
+    const shown = c.items.slice(0, 14);
+    for (const it of shown) dots.append(h("button", { class: "dotb " + dotClass(it), title: `#${it.n} ${it.title}`, "aria-label": `#${it.n} ${it.title}, ${STATUS[it.status][1]}`, onclick: () => openDrawer(it.n) }));
+    if (c.items.length > shown.length) dots.append(h("span", { class: "more-dots" }, "+" + (c.items.length - shown.length)));
+    st.append(dots); el.append(st);
+  }
+  const run = S.items.filter(i => i.status === "run").length, wait = S.items.filter(i => i.status === "wait" || i.status === "blocked").length;
+  $("lineHint").textContent = S.snap ? `${S.items.length} saker på linjen · ${run} kjører · ${wait} venter på deg` : "";
+}
+function trail(it) {
+  const runs = (it.runs || []).slice(-8);
+  if (!runs.length) return null;
+  const t = h("span", { class: "trail", title: runs.map(r => taskName(r.task) + " → " + taskName(r.next || r.outcome)).join("\n") });
+  for (const r of runs) t.append(h("i", { class: r.outcome === "back" ? "back" : r.outcome === "blocked" || r.next === "human" ? "stop" : "" }));
+  return t;
+}
+function age(it) {
+  if (it.status === "run" || !it.updated) return null;
+  const d = (Date.now() - new Date(it.updated)) / 864e5;
+  const label = it.status === "wait" || it.status === "blocked" ? "venter " : started(it) ? "stille " : "i kø ";
+  const waits = it.status === "wait" || it.status === "blocked";
+  const heat = waits ? (d >= 2 ? " hot" : d >= 0.5 ? " warm" : "") : started(it) && it.status !== "paused" && d >= 2 ? " warm" : "";
+  return h("span", { class: "age" + heat }, label + ago(it.updated).replace(" siden", ""));
+}
+function renderBoard() {
+  const b = $("board"); if (b.hidden) return; b.textContent = "";
+  const cols = [["Ikke startet", -1]].concat(STAGES.map(([, l], i) => [l, i]));
+  for (const [label, i] of cols) {
+    const items = S.items.filter(it => stationOf(it) === i);
+    if (!items.length) continue;
+    const col = h("section", { class: "col", "aria-label": label }, h("h3", {}, h("span", {}, label), h("span", {}, items.length)));
+    for (const it of items) col.append(h("button", { class: "bcard " + (it.status === "run" ? "run" : it.status === "wait" || it.status === "blocked" ? "wait" : it.status === "paused" ? "paused" : ""), onclick: () => openDrawer(it.n) },
+      h("div", { class: "title" }, h("small", {}, "#" + it.n), it.title),
+      h("div", { class: "meta" }, pill(it.status), it.pr ? h("span", {}, "PR #" + it.pr.n) : null),
+      h("div", { class: "meta" }, trail(it), age(it))));
+    b.append(col);
+  }
+  if (!b.children.length) b.append(h("p", { class: "empty" }, "Ingenting på linjen."));
+}
+function svgEl(tag, attrs, ...kids) { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v); for (const k of kids) e.append(k); return e; }
+const fmtTok = t => t >= 1e6 ? (t / 1e6).toFixed(1).replace(".", ",") + " M" : Math.round(t / 1e3) + " k";
+const fmtDur = hrs => hrs < 24 ? Math.round(hrs) + " t" : (hrs / 24).toFixed(1).replace(".", ",") + " d";
+function renderTiles() {
+  const box = $("tiles"); box.textContent = "";
+  if (!S.snap) return;
+  const done = S.snap.done || [], card = h("div", { class: "kpis" });
+  const row = (label, value, note, viz) => card.append(h("div", { class: "kpi" }, h("div", {}, h("span", { class: "kl" }, label), h("b", { class: "knum" }, value, note ? h("small", {}, note) : null)), viz || h("span")));
+  // merged per day, last 14 local days
+  const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 13 + i); return d; });
+  const counts = days.map(d => done.filter(x => { const m = new Date(x.merged); return m >= d && m < new Date(d.getTime() + 864e5); }).length);
+  const total = counts.reduce((a, b) => a + b, 0), mx = Math.max(1, ...counts);
+  const W = 200, H = 32, gap = 2, bw = (W - gap * 13) / 14;
+  const chart = svgEl("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${total} PR-er merget de siste 14 dagene` });
+  counts.forEach((c, i) => {
+    const hgt = c ? Math.max(3, c / mx * H) : 2, x = i * (bw + gap), y = H - hgt, r = Math.min(3, bw / 2, hgt);
+    const d = c ? `M${x},${H}V${y + r}Q${x},${y} ${x + r},${y}H${x + bw - r}Q${x + bw},${y} ${x + bw},${y + r}V${H}Z` : `M${x},${H - 2}H${x + bw}V${H}H${x}Z`;
+    const p = svgEl("path", { d, class: "bar" + (c ? "" : " zero") });
+    p.append(svgEl("title", {}, days[i].toLocaleDateString("nb-NO", { weekday: "short", day: "numeric", month: "short" }) + ": " + c + " merget"));
+    chart.append(p);
+  });
+  row("Merget", total, "PR-er", chart);
+  // lead time
+  const leads = done.filter(x => x.opened).map(x => (new Date(x.merged) - new Date(x.opened)) / 36e5).sort((a, b) => a - b);
+  if (leads.length) {
+    const med = leads[Math.floor(leads.length / 2)], lmax = Math.max(...leads);
+    const strip = svgEl("svg", { class: "chart", viewBox: "0 0 200 16", role: "img", "aria-label": `Tid fra PR til merget, median ${fmtDur(med)}, lengst ${fmtDur(lmax)}` });
+    strip.append(svgEl("line", { x1: 0, x2: 200, y1: 8.5, y2: 8.5, class: "base" }));
+    for (const v of leads) { const c = svgEl("circle", { cx: 5 + v / lmax * 190, cy: 8, r: 4, class: "bar", "fill-opacity": ".5" }); c.append(svgEl("title", {}, fmtDur(v))); strip.append(c); }
+    strip.append(svgEl("line", { x1: 5 + med / lmax * 190, x2: 5 + med / lmax * 190, y1: 1, y2: 15, stroke: "var(--ink)", "stroke-width": 2, "stroke-linecap": "round" }));
+    row("PR til merget", fmtDur(med), "median", strip);
+  }
+  // quota
+  const u = S.snap.usage;
+  if (u && u.known && u.seven_day != null) {
+    const used = u.seven_day, pace = u.weekly_pace, held = u.hold || u.hold_new;
+    const meter = h("div", { class: "meter", role: "img", "aria-label": `${Math.round(used * 100)} % av ukekvoten brukt` + (pace != null ? `, tempoet tillater ${Math.round(pace * 100)} %` : "") }, h("i", { class: held ? "hold" : "" }));
+    meter.firstChild.style.width = Math.min(100, used * 100) + "%";
+    if (pace != null) { const b = h("b", { title: `Tempoet uka så langt tillater ${Math.round(pace * 100)} %` }); b.style.left = `calc(${Math.min(100, pace * 100)}% - 1px)`; meter.append(b); }
+    row("Ukekvoten", Math.round(used * 100) + " %", u.five_hour != null ? `5 t: ${Math.round(u.five_hour * 100)} %` : null, meter);
+    if (held) card.append(h("p", { class: "knote" }, u.hold ? "Fabrikken holder igjen alt arbeid nå." : "Fabrikken starter ikke nye saker før tempoet tar igjen."));
+  }
+  // tokens on open items, folded away
+  const top = S.items.filter(i => i.tokens > 0).sort((a, b) => b.tokens - a.tokens).slice(0, 6);
+  if (top.length) {
+    const tm = top[0].tokens, list = h("div", { class: "hbars" }), sum = S.items.reduce((a, i) => a + (i.tokens || 0), 0);
+    for (const it of top) { const bar = h("i"); bar.style.width = (it.tokens / tm * 100) + "%"; list.append(h("div", { title: it.title, onclick: () => openDrawer(it.n) }, h("span", {}, "#" + it.n), bar, h("span", {}, fmtTok(it.tokens)))); }
+    const chev = svg("0 0 16 16", '<path d="M6 4l4 4-4 4"/>'); chev.setAttribute("class", "chev");
+    card.append(h("details", { class: "ktok" }, h("summary", {}, h("span", {}, chev, "Tokens på åpne saker"), h("span", { class: "hint" }, fmtTok(sum))), list));
+  }
+  box.append(card);
+}
+
+/* ---------- commands: queued in the page's db, applied by the factory ---------- */
+function id() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+async function send(cmd, okText, undo) {
+  if (!db) { toast("Panelet må åpnes på claude.ai for å sende endringer."); return false; }
+  const doc = Object.assign({ status: "pending", createdAt: new Date().toISOString() }, cmd);
+  try { if (user) doc.by = await user.id(); } catch { /* the factory signs it without a name */ }
+  const key = id();
+  S.pending.set(key, doc); render();
+  try { await db.collection("commands").doc(key).set(doc); }
+  catch (e) { S.pending.delete(key); render(); toast(e && e.code === "permission_denied" ? "Du har ikke lov til å styre fabrikken herfra." : "Endringen ble ikke lagret. Prøv igjen."); return false; }
+  if (okText) toast(okText + " " + whenTaken(), undo);
+  return true;
+}
+// Nothing wakes a session per click: the factory takes the queue at its next run,
+// or now when someone presses «Kjør nå».
+function whenTaken() {
+  return S.trigger && S.trigger.enabled ? `Fabrikken tar det kl. ${clock(S.trigger.next_run_at)}, eller nå med «Kjør nå».` : "Fabrikken tar det ved neste runde.";
+}
+function watchCommands() {
+  db.collection("commands").orderBy("createdAt", "desc").limit(60).onSnapshot(snap => {
+    for (const d of snap.docs) {
+      const c = d.data() || {}, key = d.id;
+      if (c.status === "pending") { S.pending.set(key, c); continue; }
+      const was = S.pending.has(key); S.pending.delete(key);
+      if (was && !S.seenDone.has(key)) {
+        S.seenDone.add(key);
+        if (c.status === "failed") toast("Fabrikken kunne ikke gjøre det: " + String(c.message || "ukjent feil").slice(0, 160));
+      }
+    }
+    render();
+  }, () => {});
+}
+
+/* ---------- actions ---------- */
+function togglePause(it) {
+  const on = it.status !== "paused";
+  send({ kind: on ? "pause" : "resume", n: it.n }, on ? (it.status === "run" ? `#${it.n} stopper etter runden som går nå.` : `#${it.n} er pauset.`) : `#${it.n} er tilbake i køen.`);
+}
+let saveTimer = null, before = null;
+function currentOrder() { return S.items.map(i => i.n); }
+function moveTo(n, index, quiet) {
+  const prev = currentOrder();
+  const next = prev.filter(x => x !== n); next.splice(index, 0, n);
+  if (before == null) before = prev;
+  S.order = next; render();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const undoTo = before; before = null;
+    send({ kind: "order", order: S.order.slice() }, quiet ? null : "Rekkefølgen er sendt. Fabrikken følger den fra neste runde.",
+      () => { S.order = undoTo; render(); send({ kind: "order", order: undoTo }, "Rekkefølgen er satt tilbake."); });
+  }, 700);
+}
+function keyMove(e, n) {
+  if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+  e.preventDefault(); e.stopPropagation();
+  const order = currentOrder(), i = order.indexOf(n), j = i + (e.key === "ArrowUp" ? -1 : 1);
+  if (j < 0 || j >= order.length) return;
+  moveTo(n, j, true);
+  const btn = document.querySelector(`.row[data-n="${n}"] .handle`); if (btn) btn.focus();
+  announce(`#${n} er nå nummer ${j + 1}`);
+}
+function announce(t) { let a = $("sr"); if (!a) { a = h("div", { id: "sr", class: "sr", "aria-live": "assertive" }); document.body.append(a); } a.textContent = t; }
+
+/* drag: the row follows the pointer; siblings slide out of its way */
+function startDrag(e, row) {
+  if (e.button !== 0 || S.dragging) return;
+  e.preventDefault();
+  const rows = [...$("queue").children], from = rows.indexOf(row);
+  const rects = rows.map(r => r.getBoundingClientRect());
+  const step = rects.length > 1 ? rects[1].top - rects[0].top : rects[0].height + 6;
+  const startY = e.clientY; let to = from, moved = false;
+  S.dragging = true; row.classList.add("dragging");
+  const handle = e.currentTarget; handle.setPointerCapture(e.pointerId);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = "transform 200ms cubic-bezier(.23,1,.32,1)";
+  rows.forEach(r => { if (r !== row) r.style.transition = reduce ? "none" : ease; });
+  const onMove = ev => {
+    const dy = ev.clientY - startY; if (Math.abs(dy) > 3) moved = true;
+    const min = -from * step - 12, max = (rows.length - 1 - from) * step + 12;
+    const y = dy < min ? min + (dy - min) * .25 : dy > max ? max + (dy - max) * .25 : dy;
+    row.style.transform = `translateY(${y}px) scale(1.01)`;
+    to = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / step)));
+    rows.forEach((r, i) => { if (r === row) return; let s = 0; if (from < to && i > from && i <= to) s = -step; if (from > to && i >= to && i < from) s = step; r.style.transform = s ? `translateY(${s}px)` : ""; });
+  };
+  const onUp = () => {
+    handle.removeEventListener("pointermove", onMove); handle.removeEventListener("pointerup", onUp); handle.removeEventListener("pointercancel", onUp);
+    row.style.transition = reduce ? "none" : ease;
+    row.style.transform = `translateY(${(to - from) * step}px)`;
+    setTimeout(() => {
+      rows.forEach(r => { r.style.transform = ""; r.style.transition = ""; });
+      row.classList.remove("dragging"); S.dragging = false;
+      if (moved && to !== from) moveTo(+row.dataset.n, to); else render();
+    }, reduce ? 0 : 200);
+  };
+  handle.addEventListener("pointermove", onMove); handle.addEventListener("pointerup", onUp); handle.addEventListener("pointercancel", onUp);
+}
+
+/* ---------- drawer ---------- */
+let lastFocus = null;
+function showDrawer() {
+  const d = $("drawer"), sc = $("scrim"); sc.hidden = false; d.hidden = false;
+  requestAnimationFrame(() => { sc.classList.add("open"); d.classList.add("open"); });
+}
+function openDrawer(n) {
+  S.open = n; lastFocus = document.activeElement;
+  fillDrawer(n); showDrawer();
+  setTimeout(() => $("dClose").focus(), 60);
+}
+function closeDrawer() {
+  const d = $("drawer"), sc = $("scrim");
+  d.classList.remove("open"); sc.classList.remove("open"); S.open = null;
+  setTimeout(() => { if (!d.classList.contains("open")) { d.hidden = true; sc.hidden = true; } }, 220);
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+$("dClose").addEventListener("click", closeDrawer);
+$("scrim").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && S.open != null) closeDrawer(); });
+function fillDrawer(n) {
+  const it = S.items.find(i => i.n === n);
+  const other = !it && ((S.snap && S.snap.backlog) || []).concat((S.snap && S.snap.proposals) || []).find(b => b.n === n);
+  $("dNum").textContent = "#" + n; $("dTitle").textContent = it ? it.title : other ? other.title : "";
+  const body = $("dBody"); body.textContent = "";
+  if (!it) {
+    body.append(h("p", { class: "hint" }, "Ikke startet. Velg hvordan fabrikken skal begynne."),
+      h("div", { class: "acts" },
+        h("button", { class: "btn primary", onclick: () => { send({ kind: "start", n, task: "spec" }, `#${n} går til spec ved neste runde.`); closeDrawer(); } }, "Start med spec"),
+        h("button", { class: "btn quiet", onclick: () => { send({ kind: "start", n, task: "explore" }, `#${n} undersøkes ved neste runde.`); closeDrawer(); } }, "Undersøk først"),
+        h("a", { class: "btn quiet", href: issueUrl(n), target: "_blank", rel: "noopener" }, "Åpne på GitHub")));
+    return;
+  }
+  const st = h("div", { class: "stations", role: "img", "aria-label": "Stasjon: " + stageName(it) });
+  STAGES.forEach(([, label], i) => st.append(h("div", { class: i < it.stage ? "done" : i === it.stage ? "now" : "" }, h("i"), label)));
+  body.append(st);
+  body.append(h("dl", { class: "kv" },
+    h("dt", {}, "Status"), h("dd", {}, pill(it.status)),
+    h("dt", {}, "Plass i køen"), h("dd", {}, (S.items.indexOf(it) + 1) + " av " + S.items.length),
+    it.pr ? h("dt", {}, "PR") : null, it.pr ? h("dd", {}, h("a", { class: "ext", href: it.pr.url, target: "_blank", rel: "noopener" }, `#${it.pr.n} ${it.pr.title}`)) : null,
+    it.session ? h("dt", {}, "Sesjon") : null, it.session ? h("dd", {}, h("a", { class: "ext", href: "https://claude.ai/code/" + it.session.id, target: "_blank", rel: "noopener" }, it.session.summary || "Åpne sesjonen")) : null,
+    h("dt", {}, "GitHub"), h("dd", {}, h("a", { class: "ext", href: issueUrl(n), target: "_blank", rel: "noopener" }, "Åpne issue #" + n))));
+  if (it.status === "wait" || it.status === "blocked") body.append(decision(it));
+  body.append(changeForm(it));
+  body.append(h("div", { class: "acts" },
+    S.items.indexOf(it) > 0 ? h("button", { class: "btn quiet", onclick: () => { moveTo(n, 0); fillDrawer(n); } }, "Øverst i køen") : null,
+    h("button", { class: "btn quiet", onclick: () => { togglePause(it); closeDrawer(); } }, it.status === "paused" ? "Fortsett" : "Pause"),
+    !it.task && !it.pr ? h("button", { class: "btn quiet", onclick: () => { send({ kind: "start", n, task: "spec" }, `#${n} går til spec.`); closeDrawer(); } }, "Start") : null));
+  const budget = (S.snap && S.snap.budget) || 6000000, total = it.tokens || 0;
+  const tl = h("div", { class: "box" }, h("div", { class: "sechead" }, h("h4", {}, "Runder"), h("span", { class: "hint" }, `${(total / 1e6).toFixed(2)} av ${(budget / 1e6).toFixed(0)} M tokens`)));
+  const bar = h("div", { class: "budget", role: "img", "aria-label": `Brukt ${Math.round(total / budget * 100)} % av budsjettet` }, h("i"));
+  bar.firstChild.style.width = Math.min(100, total / budget * 100) + "%";
+  tl.append(bar);
+  const ul = h("ul", { class: "timeline" });
+  if (!(it.runs || []).length) ul.append(h("li", {}, h("span", {}, "Ingen runder ennå.")));
+  for (const r of (it.runs || []).slice().reverse()) ul.append(h("li", {},
+    h("span", {}, taskName(r.task), " → ", taskName(r.next || r.outcome)),
+    h("span", {}, Math.round((r.tokens || 0) / 1000) + " k"), h("span", {}, ago(r.at))));
+  tl.append(ul); body.append(tl);
+}
+function diffView(patch) {
+  const pre = h("div", { class: "diff" });
+  for (const line of String(patch || "").split("\n")) pre.append(h("span", { class: line.startsWith("@@") ? "hunk" : line.startsWith("+") ? "add" : line.startsWith("-") ? "del" : "" }, line || " "));
+  return pre;
+}
+function decision(it) {
+  const w = it.wait || {}, ex = explainOf(it), [what, aud, generic] = reasonOf(w);
+  const audience = ex && ex.audience || aud, merge = w.reason === "gate" && w.resume === "merge";
+  const box = h("section", { class: "decide", "aria-label": "Avgjørelse" });
+  box.append(h("div", { class: "who" }, audBadge(audience), ex && ex.risk ? h("span", { class: "risk " + ex.risk }, "Risiko: " + ex.risk) : null,
+    h("span", {}, audience === "any" || audience === "anyone" ? "Et valg om hva appen skal gjøre." : "Et valg om koden. Forklaringen under sier hva det betyr og hva fabrikken anbefaler.")));
+  box.append(h("h4", {}, what + (merge && w.on ? ` av PR #${w.on}` : "")));
+  box.append(h("p", { class: "lead" }, plain(ex && ex.plain || generic)));
+  if (ex && (ex.yes || ex.no)) box.append(h("div", { class: "yesno" },
+    h("div", {}, h("b", {}, "Hvis du sier ja"), h("span", {}, plain(ex.yes || ""))),
+    h("div", {}, h("b", {}, "Hvis du sier nei"), h("span", {}, plain(ex.no || "")))));
+  if (ex && ex.why) box.append(h("p", { class: "hint" }, plain(ex.why)));
+  if (!ex) box.append(h("p", { class: "hint" }, "Fabrikken skriver en forklaring på vanlig norsk ved neste oppdatering. Under står det den faktisk spør om."));
+  const go = async text => { if (!text) return false; if (await send({ kind: "answer", n: it.n, text }, "Svaret er sendt. Fabrikken fortsetter.")) { closeDrawer(); return true; } return false; };
+  box.append(h("div", { class: "acts" },
+    h("button", { class: "btn warn", onclick: () => go(merge ? "Yes, merge it. I have read the guarded files." : "ja") }, merge ? "Godkjenn og slå sammen" : "Svar «ja»"),
+    h("button", { class: "btn quiet", onclick: () => { const t = document.getElementById("ans-" + it.n); if (t) { t.scrollIntoView({ block: "center" }); t.focus(); } } }, merge ? "Nei, endre noe" : "Svar noe annet")));
+  if (w.changed) box.append(h("p", { class: "facts" }, `PR-en endrer ${w.changed.files} filer (+${w.changed.additions} −${w.changed.deletions}). ${(w.files || []).length} av dem er vaktfiler som en person skal lese:`));
+  if ((w.files || []).length) {
+    const ul = h("ul", { class: "files" });
+    for (const f of w.files) {
+      const [, label, about] = guardOf(f.path);
+      ul.append(h("li", {},
+        h("div", { class: "fh" }, h("b", {}, label), h("span", { class: "delta" }, h("span", { class: "a" }, "+" + (f.additions || 0)), " ", h("span", { class: "d" }, "−" + (f.deletions || 0)))),
+        h("code", {}, f.path),
+        h("span", { class: "hint" }, about + (f.deletions ? ` Endringen fjerner ${f.deletions} linje${f.deletions > 1 ? "r" : ""}: sjekk at ingen sjekk forsvinner.` : " Endringen legger bare til linjer.")),
+        f.patch ? h("details", {}, h("summary", {}, "Vis endringen"), diffView(f.patch)) : null));
+    }
+    box.append(ul);
+  }
+  if (w.summary) box.append(h("details", {}, h("summary", { class: "hint" }, "Hva PR-en gjør, med PR-ens egne ord"), h("p", { class: "qtext" }, plain(w.summary))));
+  if (w.danger) box.append(h("details", {}, h("summary", { class: "hint" }, "Risiko, slik PR-en beskriver den"), h("p", { class: "qtext" }, plain(w.danger))));
+  if ((w.recommendations || []).length) box.append(h("div", {}, h("b", {}, "Fabrikken anbefaler"), h("ul", {}, w.recommendations.map(r => h("li", {}, plain(r))))));
+  box.append(h("details", { open: !merge && !ex ? true : null }, h("summary", { class: "hint" }, "Det fabrikken skrev"), h("p", { class: "qtext" }, plain(w.question || it.question || "Les siste kommentar på GitHub."))));
+  const fid = "ans-" + it.n;
+  const ta = h("textarea", { id: fid, placeholder: merge ? "Hva skal endres før den slås sammen? Fabrikken bygger det om." : "Skriv svaret ditt. «ja» godtar alle anbefalingene." });
+  box.append(h("label", { class: "f", for: fid }, merge ? "Ikke klar? Skriv hva som skal endres" : "Eget svar"), ta,
+    h("div", { class: "acts" }, h("button", { class: "btn quiet", onclick: async () => { const t = ta.value.trim(); if (!t) { ta.focus(); return; } if (merge) { if (await send({ kind: "change", n: it.n, text: t }, "Endringen er sendt. Fabrikken bygger den, så review og QA på nytt.")) closeDrawer(); } else go(t); } }, merge ? "Send endringen" : "Send svaret")));
+  return box;
+}
+function changeForm(it) {
+  const fid = "chg-" + it.n, running = it.status === "run";
+  const ta = h("textarea", { id: fid, placeholder: "Hva skal endres? For eksempel: Knappen skal hete «Lagre», og listen sorteres på dato." });
+  return h("div", { class: "box" }, h("label", { class: "f", for: fid }, "Legg til en endring"), ta,
+    h("span", { class: "hint" }, running ? "En runde holder saken nå. Endringen blir en kommentar som neste runde leser." : it.pr ? `Går til PR #${it.pr.n}: fabrikken bygger endringen, så review og QA på nytt.` : "Går til spec: fabrikken tar endringen inn i planen før den bygger."),
+    h("div", { class: "acts" }, h("button", { class: "btn primary", onclick: async () => {
+      const text = ta.value.trim(); if (!text) { ta.focus(); return; }
+      if (await send({ kind: "change", n: it.n, text }, running ? "Endringen er sendt og tas med i neste runde." : "Endringen er sendt.")) ta.value = "";
+    } }, "Be om endring")));
+}
+
+/* ---------- new task ---------- */
+$("newTask").addEventListener("click", () => {
+  S.open = -1; lastFocus = document.activeElement;
+  $("dNum").textContent = "Ny oppgave"; $("dTitle").textContent = "Hva skal fabrikken lage?";
+  const body = $("dBody"); body.textContent = "";
+  let kind = "spec";
+  const seg = h("div", { class: "seg", role: "group", "aria-label": "Type" });
+  for (const [k, l] of [["spec", "Idé eller endring"], ["explore", "Noe er feil"]]) seg.append(h("button", { "aria-pressed": k === kind ? "true" : "false", onclick: e => { kind = k; [...seg.children].forEach(b => b.setAttribute("aria-pressed", b === e.currentTarget ? "true" : "false")); } }, l));
+  const title = h("input", { type: "text", id: "ntTitle", placeholder: "Kort tittel", maxlength: "120" });
+  const desc = h("textarea", { id: "ntDesc", placeholder: "Beskriv hva du vil ha, med vanlige ord. Ingen ekte kundedata." });
+  const top = h("input", { type: "checkbox", id: "ntTop", checked: true });
+  const go = h("button", { class: "btn primary", onclick: async () => {
+    const t = title.value.trim(); if (!t) { title.focus(); return; }
+    go.disabled = true;
+    if (await send({ kind: "create", title: t, text: desc.value.trim(), task: kind, top: top.checked }, "Oppgaven er sendt. Den dukker opp i køen når fabrikken har laget den.")) closeDrawer();
+    else go.disabled = false;
+  } }, "Opprett");
+  body.append(seg, h("label", { class: "f", for: "ntTitle" }, "Tittel"), title, h("label", { class: "f", for: "ntDesc" }, "Beskrivelse"), desc,
+    h("label", { class: "hint", for: "ntTop", style: "display:flex;gap:8px;align-items:center" }, top, "Legg den øverst i køen"),
+    h("div", { class: "acts" }, go));
+  showDrawer(); setTimeout(() => title.focus(), 80);
+});
+
+/* ---------- factory switch, run now, refresh ---------- */
+$("factorySwitch").addEventListener("click", async () => {
+  const t = S.trigger; if (!t || !mcp) return;
+  const on = !t.enabled, sw = $("factorySwitch"); sw.disabled = true;
+  try { await mcp.callTool(CCR, "update_trigger", { trigger_id: t.id, enabled: on }); t.enabled = on; renderStats();
+    toast(on ? "Fabrikken går igjen fra neste runde." : "Fabrikken er pauset. Sesjoner som kjører, gjør ferdig runden sin."); }
+  catch (e) { toast(["server_unavailable", "upstream_error"].includes(e && e.code) ? "Usikkert om bryteren ble endret. Se status om litt." : ccrCopy(e)); }
+  sw.disabled = false; try { await mcp.invalidate(CCR); } catch {}
+});
+$("staleBtn").addEventListener("click", () => $("runNow").click());
+$("runNow").addEventListener("click", async () => {
+  const t = S.trigger; if (!t || !mcp) return; const b = $("runNow"); b.disabled = true;
+  try { await mcp.callTool(CCR, "fire_trigger", { trigger_id: t.id }); toast(S.pending.size ? "Fabrikken starter en runde nå og tar endringene dine først." : "Fabrikken starter en runde nå."); }
+  catch (e) { toast(["server_unavailable", "upstream_error"].includes(e && e.code) ? "Usikkert om runden startet. Se «Kjører nå» om litt." : ccrCopy(e)); }
+  setTimeout(() => { b.disabled = false; }, 5000);
+});
+
+/* ---------- boot ---------- */
+/* ---------- the installed app: menu bar item, notifications, a shortcut ---------- */
+// In the window "Install as app" makes, `desktop` carries the menu bar item (tray),
+// notifications and global shortcuts. Everywhere else it holds at most `install`,
+// and the page works as before.
+const DESK = { api: null, perms: {}, tray: "", badge: null, seen: null, shortcut: false };
+const DESK_PERMS = ["menu-bar", "notifications", "shortcuts"];
+const SHORTCUT = "Alt+Shift+F";
+function drawFactory(g, s, ox, oy) {
+  // a sawtooth roof over a block, with a chimney: the factory
+  g.beginPath(); g.moveTo(ox + 4 * s, oy + 28 * s); g.lineTo(ox + 4 * s, oy + 15 * s); g.lineTo(ox + 10 * s, oy + 19 * s);
+  g.lineTo(ox + 10 * s, oy + 15 * s); g.lineTo(ox + 16 * s, oy + 19 * s); g.lineTo(ox + 16 * s, oy + 15 * s); g.lineTo(ox + 22 * s, oy + 19 * s);
+  g.lineTo(ox + 22 * s, oy + 5 * s); g.lineTo(ox + 27 * s, oy + 5 * s); g.lineTo(ox + 27 * s, oy + 28 * s); g.closePath(); g.fill();
+}
+function appIcon() {
+  const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d");
+  g.fillStyle = "#0d4d3f"; g.beginPath(); g.roundRect(8, 8, 240, 240, 54); g.fill();
+  g.fillStyle = "#f6efe2"; drawFactory(g, 5.2, 45, 42);
+  g.fillStyle = "#0d4d3f"; for (const x of [80, 112, 144]) g.fillRect(x, 150, 18, 18);
+  return c.toDataURL("image/png");
+}
+function trayIcon(alert) {
+  const c = document.createElement("canvas"); c.width = c.height = 36; const g = c.getContext("2d");
+  g.fillStyle = "#000"; drawFactory(g, 1.45, -4.8, -6.3);
+  if (alert) { g.beginPath(); g.arc(8, 7, 6, 0, 7); g.fill(); } // a dot in the empty corner: something waits
+  return c.toDataURL("image/png");
+}
+const showApp = () => DESK.api && DESK.api.window.show().catch(() => {});
+async function deskInit() {
+  const d = await claude.use("desktop").catch(() => null);
+  if (!d) return;
+  if (!d.tray) {
+    // A browser or Claude's main window: offer the install where Claude can do it.
+    const st = await d.install.state().catch(() => "unavailable");
+    if (st !== "available") return;
+    const b = $("installApp"); b.hidden = false;
+    b.onclick = () => d.install.request().then(r => { if (r === "installed") b.hidden = true; }).catch(() => {});
+    return;
+  }
+  DESK.api = d;
+  d.app.dock.setIcon(appIcon()).catch(() => {});
+  DESK.perms = await d.permissions.state().catch(() => ({}));
+  deskBar(); deskSetup(); deskSync();
+}
+function deskBar() {
+  const p = DESK.perms, bar = $("deskBar"), btn = $("deskBtn");
+  const asks = DESK_PERMS.filter(n => p[n] === "prompt"), denied = DESK_PERMS.filter(n => p[n] === "denied");
+  if (asks.length) {
+    $("deskText").replaceChildren(h("b", {}, "Få beskjed når noe venter på deg. "), "Slå på ikonet i menylinjen, varsler og hurtigtasten ⌥⇧F som åpner panelet.");
+    btn.textContent = "Slå på";
+    btn.onclick = async () => {
+      btn.disabled = true;
+      DESK.perms = await DESK.api.permissions.request(DESK_PERMS).catch(() => DESK.perms);
+      btn.disabled = false; deskBar(); deskSetup(); deskSync(true);
+    };
+    bar.hidden = false;
+  } else if (denied.length) {
+    $("deskText").textContent = denied.includes("notifications") ? "Varsler er slått av, så panelet kan ikke si fra når noe venter på deg." : "Noe av app-støtten er slått av.";
+    btn.textContent = "Tillatelser";
+    btn.onclick = () => DESK.api.permissions.manage().then(async () => { DESK.perms = await DESK.api.permissions.state().catch(() => DESK.perms); deskBar(); deskSetup(); deskSync(true); }).catch(() => {});
+    bar.hidden = false;
+  } else bar.hidden = true;
+}
+function deskSetup() {
+  if (DESK.perms.shortcuts === "granted" && !DESK.shortcut) {
+    DESK.shortcut = true;
+    DESK.api.globalShortcut.register(SHORTCUT, showApp).then(ok => { DESK.shortcut = ok; }).catch(() => { DESK.shortcut = false; });
+  }
+}
+// Cut by graphemes, so an emoji is never split in half.
+function cut(text, max) {
+  const g = typeof Intl.Segmenter === "function" ? [...new Intl.Segmenter("nb", { granularity: "grapheme" }).segment(text)].map(x => x.segment) : Array.from(text);
+  return g.length > max ? g.slice(0, max - 1).join("") + "…" : text;
+}
+function waitingItems() { return S.items.filter(i => i.status === "wait" || i.status === "blocked"); }
+function deskSync(force) {
+  if (!DESK.api || !S.snap) return;
+  const waiting = waitingItems(), c = k => S.items.filter(i => i.status === k).length;
+  const live = (S.sessions || []).filter(s => ours(s) && /WORKING/.test(s.status_bucket || "")).length;
+  const running = Math.max(c("run"), live), queued = c("queued"), bad = health();
+  // Dock badge: what waits on you, nothing otherwise.
+  const badge = waiting.length ? String(waiting.length) : "";
+  if (badge !== DESK.badge) { DESK.badge = badge; DESK.api.app.dock.setBadge(badge).catch(() => {}); }
+  // Menu bar item: set only when what it shows changes.
+  if (DESK.perms["menu-bar"] === "granted") {
+    const title = bad ? "står stille" : waiting.length ? `${waiting.length} venter` : running ? `${running} kjører` : "";
+    const menu = [
+      ...(bad ? [{ label: "Fabrikken har ikke oppdatert panelet", click: showApp }, { type: "separator" }] : []),
+      { label: `Kjører: ${running}`, enabled: false },
+      { label: `Venter på deg: ${waiting.length}`, enabled: false },
+      { label: `I køen: ${queued}`, enabled: false },
+      { type: "separator" },
+      ...waiting.slice(0, 6).map(it => ({ label: `#${it.n} ${cut(it.title, 46)}`, click: () => { showApp(); openDrawer(it.n); } })),
+      ...(waiting.length > 6 ? [{ label: `og ${waiting.length - 6} til`, click: showApp }] : []),
+      ...(waiting.length ? [{ type: "separator" }] : []),
+      { label: DESK.shortcut ? "Åpne Fabrikkpanelet (⌥⇧F)" : "Åpne Fabrikkpanelet", click: showApp },
+      { label: "Kjør nå", enabled: !!S.trigger, click: () => $("runNow").click() },
+    ];
+    const key = JSON.stringify([title, menu.map(m => [m.label, m.enabled])]);
+    if (force || key !== DESK.tray) {
+      DESK.tray = key;
+      DESK.api.tray.set({ icon: trayIcon(waiting.length > 0), title, toolTip: waiting.length ? `${waiting.length} venter på deg` : `${running} kjører, ${queued} i køen`, menu }).catch(() => { DESK.tray = ""; });
+    }
+  }
+  // A factory that stands still is told once per episode (the snapshot's time
+  // or the oldest untaken command names it), kept across reloads like the waits.
+  if (bad && DESK.perms.notifications === "granted" && ls.get("factoryStaleNotified") !== bad.key) {
+    ls.set("factoryStaleNotified", bad.key);
+    DESK.api.notification.show({ body: cut(bad.text, 300) }).catch(() => {});
+  }
+  // Notifications: once for each new wait, kept across reloads in this app. A wait's key
+  // carries its time, so a new wait always has a new key; keys are only added, never
+  // dropped while a wait shows, so a wait that leaves for a moment (an answer on its
+  // way) and comes back with the same key stays quiet.
+  const keys = waiting.map(it => `${it.n}:${(it.wait && (it.wait.key || it.wait.at)) || ""}`);
+  if (DESK.seen == null) {
+    let stored = null;
+    try { stored = JSON.parse(ls.get("factoryNotified") || "null"); } catch { /* start fresh */ }
+    // The first time, the waits already there are known, not new.
+    DESK.seen = new Set(Array.isArray(stored) ? stored : keys);
+    if (!Array.isArray(stored)) ls.set("factoryNotified", JSON.stringify([...DESK.seen]));
+  }
+  const fresh = waiting.filter((it, i) => !DESK.seen.has(keys[i]));
+  if (!fresh.length) return;
+  if (DESK.perms.notifications === "granted") {
+    const body = fresh.length === 1 ? `#${fresh[0].n} venter på deg: ${fresh[0].title}` : `${fresh.length} saker venter på deg: ${fresh.map(i => "#" + i.n).join(", ")}`;
+    DESK.api.notification.show({ body: cut(body, 300) }).catch(() => {});
+  }
+  for (const k of keys) DESK.seen.add(k);
+  ls.set("factoryNotified", JSON.stringify([...DESK.seen].slice(-300)));
+}
+
+function pickTrigger(list) {
+  const ours = list.filter(t => /factory-dispatch/.test(((t.derived_state || {}).prompt) || t.prompt || ""));
+  return ours.find(t => t.enabled) || ours.sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0] || null;
+}
+async function boot() {
+  [db, mcp, user] = await Promise.all(["db", "mcp", "user"].map(n => claude.use(n).catch(() => null)));
+  deskInit();
+  if (!db) { $("liveText").textContent = "Åpne panelet på claude.ai, innlogget i Bredvid."; $("ghNotice").append(h("p", { class: "notice" }, "Panelet leser fabrikkens status fra claude.ai. Åpne det der.")); return; }
+  const timer = setTimeout(() => { if (!S.snap) $("ghNotice").append(h("p", { class: "notice" }, "Fikk ikke hentet status. Last siden på nytt.")); }, 10000);
+  db.doc("board/state").onSnapshot(d => {
+    clearTimeout(timer);
+    const v = d.data();
+    if (!v) { $("ghNotice").textContent = ""; $("ghNotice").append(h("p", { class: "notice" }, "Fabrikken har ikke skrevet status hit ennå. Trykk «Oppdater» eller vent til neste runde.")); $("liveText").textContent = "Ingen status ennå"; return; }
+    $("ghNotice").textContent = "";
+    S.snap = v; if (!before && !saveTimer) S.order = null;
+    render();
+  }, () => { $("ghNotice").textContent = ""; $("ghNotice").append(h("p", { class: "notice bad" }, "Fikk ikke hentet status. Last siden på nytt.")); });
+  watchCommands();
+  db.collection("explain").onSnapshot(snap => { S.explain = new Map(snap.docs.map(d => [d.id, d.data() || {}])); render(); }, () => {});
+  if (mcp) {
+    mcp.watchTool(CCR, "list_sessions", { limit: 50, mine: true }, ev => {
+      if (ev.type === "data") { const p = ev.result.payload || {}; S.sessions = (p.ccr || p).data || []; S.ccrError = null; }
+      else { S.ccrError = ev.error; if (["needs_reauth", "server_not_connected", "not_in_manifest", "blocked_by_policy", "approval_required"].includes(ev.error.code)) S.sessions = null; }
+      render();
+    }, { refetchInterval: 30000, cache: { staleTime: 20000, gcTime: 600000 } });
+    mcp.watchTool(CCR, "list_triggers", { recurring: true, limit: 50 }, ev => {
+      if (ev.type === "data") { const p = ev.result.payload || {}; S.trigger = pickTrigger((p.ccr || p).data || []); S.trigErr = null; }
+      else S.trigErr = ev.error;
+      renderStats();
+    }, { refetchInterval: 60000, cache: { staleTime: 30000, gcTime: 600000 } });
+  }
+}
+(function wait(tries) {
+  if (window.claude && typeof window.claude.use === "function") boot();
+  else if (tries < 50) setTimeout(() => wait(tries + 1), 100);
+  else $("liveText").textContent = "Åpne panelet på claude.ai, innlogget i Bredvid.";
+})(0);
+setInterval(() => { if (S.snap && !S.dragging) renderStats(); }, 30000);
+}
+</script>
