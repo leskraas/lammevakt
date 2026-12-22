@@ -153,5 +153,11 @@ def ftp_server(settings, store):
                 return self.respond("550 Outside the account's own folder.")
             return super().ftp_STOR(file, mode)
 
+        def _shutdown_connecting_dtp(self):
+            super()._shutdown_connecting_dtp()
+            if self._in_dtp_queue is not None:  # an upload still waiting for its connection
+                log_not_stored(self._in_dtp_queue[0].camera, "not a whole JPEG")
+                self._in_dtp_queue = None
+
     Session.store = store
     return FTPServer(settings.ftp_address, Session)

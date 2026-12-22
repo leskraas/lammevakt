@@ -380,6 +380,20 @@ class ReceiverTest(unittest.TestCase):
         self.assertNotIn(PASSWORD, self.log())
         self.assertNotIn(KEY, self.log())
 
+    def test_19_an_upload_whose_data_connection_never_opens_is_logged_and_blocks_nothing(self):
+        self.start()
+        ftp = self.camera()
+        ftp.sendcmd("PASV")
+        self.assertEqual(ftp.sendcmd("STOR a.jpg")[:3], "150")
+        self.upload(ftp, "a.jpg", PICTURE)  # the camera tries again in the same login
+        self.assert_not_stored("not a whole JPEG")
+        ftp.sendcmd("PASV")
+        ftp.sendcmd("STOR a.jpg")
+        ftp.close()
+        time.sleep(0.2)
+        self.assert_not_stored("not a whole JPEG", "not a whole JPEG")
+        self.assertEqual(self.files_on_disk(), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
