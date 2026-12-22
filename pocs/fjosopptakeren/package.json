@@ -1,0 +1,8 @@
+{
+  "name": "fjosopptakeren",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "check": "cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t ."
+  }
+}
