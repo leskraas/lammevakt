@@ -3,7 +3,7 @@
 Each POC has its own file in `features/`: how QA launches it, drives it on a
 phone viewport with Playwright, and what counts as evidence.
 
-- `pocs/fjosopptakeren`, the receiver, has no screen. Drive it over HTTP:
+- `pocs/fjosopptakeren`, the receiver, has no screen. Drive it over FTP and HTTP:
   [features/receiver.md](features/receiver.md). The sections below are its own.
 - `pocs/fodselsuret` is the first page. Drive it on a phone viewport with
   Playwright: [features/fodselsuret.md](features/fodselsuret.md).
@@ -13,13 +13,19 @@ phone viewport with Playwright, and what counts as evidence.
 Needs `uv`. From the repo root, with made-up secrets and a free port:
 
 ```bash
-export QA_DIR=$(mktemp -d) PORT=18080 KEY=qa-key
+export QA_DIR=$(mktemp -d) PORT=18080 FTP_PORT=12121 KEY=qa-key
 cat > "$QA_DIR/settings.toml" <<EOF
 key = "$KEY"
+data = "$QA_DIR/data"
 [http]
 port = $PORT
+[ftp]
+port = $FTP_PORT
+passive_address = "127.0.0.1"
+passive_ports = [21000, 21099]
 [cameras]
 cam-1 = "qa-password"
+cam-2 = "qa-password"
 EOF
 (cd pocs/fjosopptakeren/receiver && exec uv run --frozen python -m receiver "$QA_DIR/settings.toml") 2> "$QA_DIR/log" &
 until grep -q "receiver ready" "$QA_DIR/log"; do sleep 0.2; done
@@ -36,9 +42,8 @@ If the loop does not end, `$QA_DIR/log` says why the receiver did not start.
 ## Evidence
 
 The `curl -i` answers and `$QA_DIR/log`, copied to the evidence folder.
-Never use the farm's camera, a real key or production. POC 1 receives
-pictures by FTP later: QA then uploads generated sample images to a local
-receiver.
+Never use the farm's camera, a real key or production: upload generated
+sample images to a local receiver.
 
 ## Budgets
 

@@ -1,3 +1,4 @@
+import ipaddress
 import re
 import tomllib
 from dataclasses import dataclass
@@ -8,11 +9,46 @@ from pathlib import Path
 class Settings:
     key: str
     cameras: dict[str, str]  # account name -> password
+    data: Path
+    ftp_address: tuple[str, int]
     http_address: tuple[str, int]
+    passive_address: str | None  # None: the machine's own
+    passive_ports: range | None  # None: any free port
 
 
 def _filled(value):
     return isinstance(value, str) and value.strip() != ""
+
+
+def _section(raw, name, default_port):
+    """The section itself, and its host and port."""
+    section = raw.get(name, {})
+    if not isinstance(section, dict):
+        raise ValueError(f"[{name}] must be a section with host and port")
+    host, port = section.get("host", "127.0.0.1"), section.get("port", default_port)
+    if not isinstance(host, str):
+        raise ValueError(f"host under [{name}] must be an address in quotes")
+    if type(port) is not int or not 0 <= port <= 65535:
+        raise ValueError(f"port under [{name}] must be a number up to 65535, without quotes")
+    return section, (host, port)
+
+
+def _passive(ftp):
+    address, ports = ftp.get("passive_address"), ftp.get("passive_ports")
+    if address is not None:
+        try:  # the passive reply has no room for a host name
+            ipaddress.IPv4Address(address if isinstance(address, str) else "")
+        except ValueError:
+            raise ValueError("passive_address under [ftp] must be an IPv4 address") from None
+    if ports is None:
+        return address, None
+    if (
+        not isinstance(ports, list)
+        or [type(port) for port in ports] != [int, int]
+        or not 1 <= ports[0] <= ports[1] <= 65535
+    ):
+        raise ValueError("passive_ports under [ftp] must be [first, last], two port numbers")
+    return address, range(ports[0], ports[1] + 1)
 
 
 def load(path):
@@ -44,14 +80,25 @@ def load(path):
                 f"the name of account number {number} under [cameras] may only hold"
                 " small letters, digits and hyphens"
             )
+        if name == "anonymous":
+            raise ValueError(
+                f"account number {number} under [cameras] can't be named anonymous:"
+                " FTP lets that name in with any password"
+            )
         if not _filled(password):
             raise ValueError(f"account number {number} under [cameras] has no password")
-    http = raw.get("http", {})
-    if not isinstance(http, dict):
-        raise ValueError("[http] must be a section with host and port")
-    host, port = http.get("host", "127.0.0.1"), http.get("port", 8080)
-    if not isinstance(host, str):
-        raise ValueError("host under [http] must be an address in quotes")
-    if type(port) is not int or not 0 <= port <= 65535:
-        raise ValueError("port under [http] must be a number up to 65535, without quotes")
-    return Settings(key=raw["key"], cameras=cameras, http_address=(host, port))
+    data = raw.get("data", "data")
+    if not _filled(data):
+        raise ValueError("data must be a folder in quotes")
+    ftp, ftp_address = _section(raw, "ftp", 2121)
+    _, http_address = _section(raw, "http", 8080)
+    passive_address, passive_ports = _passive(ftp)
+    return Settings(
+        key=raw["key"],
+        cameras=cameras,
+        data=Path(data),
+        ftp_address=ftp_address,
+        http_address=http_address,
+        passive_address=passive_address,
+        passive_ports=passive_ports,
+    )
