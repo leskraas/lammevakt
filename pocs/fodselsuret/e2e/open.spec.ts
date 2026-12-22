@@ -27,10 +27,31 @@ test("the farm's code opens the app once per phone, and nothing else does", asyn
   const heading = page.getByRole('heading', { level: 1 })
   const listed = page.waitForRequest((request) => request.method() === 'GET' && request.url().includes('/_serverFn/'))
 
-  await test.step('a wrong code opens nothing', async () => {
+  await test.step('while the code is checked, the button shows it and another tap sends nothing', async () => {
+    let sent = 0
+    let answer = () => {}
+    const held = new Promise<void>((resolve) => (answer = resolve))
+    await page.route('**/_serverFn/**', async (route) => {
+      if (route.request().method() === 'POST') sent++
+      await held
+      await route.continue()
+    })
     await page.goto(url)
     await field.fill('feil')
-    await page.getByRole('button', { name: 'Åpne' }).tap()
+    const button = page.getByRole('button', { name: 'Åpne' })
+    await button.tap()
+    await expect(button).toHaveAttribute('aria-disabled', 'true')
+    await expect(field).not.toBeEditable()
+    await button.tap({ force: true }) // a plain tap() waits until the button is enabled
+    await page.waitForTimeout(200)
+    await expect(button).toHaveAttribute('aria-disabled', 'true')
+    answer()
+    await expect(button).toHaveAttribute('aria-disabled', 'false')
+    expect(sent).toBe(1)
+    await page.unroute('**/_serverFn/**')
+  })
+
+  await test.step('a wrong code opens nothing', async () => {
     await expect(page.getByText('Feil kode. Prøv igjen.')).toBeVisible()
     await expect(field).toHaveValue('feil')
     await expect(field).toBeFocused()

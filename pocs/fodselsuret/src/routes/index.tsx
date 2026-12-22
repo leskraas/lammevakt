@@ -1,5 +1,5 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router'
-import { useRef, useState } from 'react'
+import { useOptimistic, useRef, useState } from 'react'
 import { list, open } from '../api'
 import { NoContact } from '../NoContact'
 
@@ -16,16 +16,17 @@ const Lambings = () => <main><h1 className="lv-top">Ingen fødsler i gang</h1></
 function Code() {
   const router = useRouter()
   const [typed, setTyped] = useState('')
-  const [state, setState] = useState<'ready' | 'busy' | 'wrong' | 'no contact'>('ready')
+  const [state, setState] = useState<'ready' | 'wrong' | 'no contact'>('ready')
+  const [busy, setBusy] = useOptimistic(false) // shows at once and ends with the action, where a plain state would wait for it
   const field = useRef<HTMLInputElement>(null)
-  const wrong = state === 'wrong'
+  const wrong = state === 'wrong' && !busy
 
   // A form action, not onSubmit: React keeps a submit made before the page has woken up.
   async function submit(form: FormData) {
-    if (state === 'busy') return
+    if (busy) return
     const code = String(form.get('code'))
+    setBusy(true)
     setTyped(code)
-    setState('busy')
     try {
       if (await open({ data: code, ...inTime() })) return await router.invalidate()
       setState('wrong')
@@ -42,13 +43,13 @@ function Code() {
       <form action={submit}>
         <label htmlFor="code">Gårdskode</label>
         <input
-          ref={field} id="code" name="code" className="lv-field" defaultValue={typed} required autoFocus maxLength={200}
+          ref={field} id="code" name="code" className="lv-field" defaultValue={typed} required autoFocus readOnly={busy} maxLength={200}
           autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} aria-invalid={wrong} aria-describedby="hint"
         />
         <p id="hint" role="status" className={wrong ? 'wrong' : 'lv-small lv-muted'}>
           {wrong ? <><Alert />Feil kode. Prøv igjen.</> : 'Du skriver den bare én gang på denne telefonen.'}
         </p>
-        <button className="lv-btn lv-main" aria-disabled={state === 'busy'}>Åpne</button>
+        <button className="lv-btn lv-main" aria-disabled={busy}>Åpne</button>
       </form>
     </main>
   )
