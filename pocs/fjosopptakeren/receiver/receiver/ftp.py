@@ -1,9 +1,11 @@
 import io
+import sys
 
 from pyftpdlib.authorizers import DummyAuthorizer
 from pyftpdlib.exceptions import FilesystemError
 from pyftpdlib.filesystems import AbstractedFS
 from pyftpdlib.handlers import DTPHandler, FTPHandler
+from pyftpdlib.log import logger
 from pyftpdlib.servers import FTPServer
 
 
@@ -49,9 +51,14 @@ class Upload(DTPHandler):
         super().enable_receiving("i", cmd)  # bytes as sent, also without TYPE I
 
     def handle_close(self):
-        # The camera has sent everything. Saved here, since pyftpdlib answers
-        # 226 before on_file_received. When save raises, it answers 426.
+        # Saved here, since pyftpdlib answers 226 before on_file_received.
+        # When save raises, it answers 426.
         if not self._closed and self.receive:
+            # pyftpdlib also calls this from its except when the connection
+            # broke: then the camera has not sent everything.
+            if sys.exception():
+                self._resp = ("426 Connection broken; transfer aborted.", logger.warning)
+                return self.close()
             upload = self.file_obj
             self.cmd_channel.store.save(upload.camera, upload.name, upload.getvalue())
         super().handle_close()

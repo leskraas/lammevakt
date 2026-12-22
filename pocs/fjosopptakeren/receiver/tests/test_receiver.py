@@ -6,6 +6,7 @@ import io
 import json
 import shutil
 import socket
+import struct
 import subprocess
 import sys
 import tempfile
@@ -212,6 +213,23 @@ class ReceiverTest(unittest.TestCase):
         with self.assertRaises(ftplib.Error):
             self.upload(self.camera(), "a.jpg", PICTURE)
         self.assertIsNone(self.newest())
+
+    def test_11_an_upload_that_breaks_off_is_not_stored(self):
+        self.start()
+        for how in ("connection reset", "ABOR"):
+            with self.subTest(how):
+                ftp = self.camera()
+                with ftp.transfercmd("STOR a.jpg") as upload:
+                    upload.sendall(PICTURE[:9])
+                    time.sleep(0.2)
+                    if how == "ABOR":
+                        ftp.putcmd("ABOR")
+                    else:  # lingering for 0 seconds makes close() send a reset
+                        upload.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+                        upload.close()
+                    with self.assertRaisesRegex(ftplib.error_temp, "^426"):
+                        ftp.voidresp()
+                self.assertIsNone(self.newest())
 
 
 if __name__ == "__main__":
