@@ -1,6 +1,6 @@
 # Stack and hosting: a TanStack Start app on Vercel, our own FTP receiver on a free VM
 
-Status: Accepted · 2026-12-21 (the owner)
+Status: Accepted · 2026-12-21 (the owner) · narrowed by ADR 0004 (the receiver keeps the pictures and the app asks for them)
 
 ## Context
 

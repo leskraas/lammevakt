@@ -1,0 +1,41 @@
+import hmac
+import json
+import re
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+
+def web_server(settings):
+    class Handler(BaseHTTPRequestHandler):
+        timeout = 10
+
+        def parse_request(self):
+            # Checked here, before the method and the address are looked at.
+            if not super().parse_request():
+                return False
+            sent = self.headers.get("Authorization", "").encode("latin-1", "replace")
+            if hmac.compare_digest(sent, f"Bearer {settings.key}".encode()):
+                return True
+            self._json(401, {"error": "key missing or wrong"})
+            return False
+
+        def do_GET(self):
+            match = re.fullmatch(r"/cameras/([^/]+)/newest", self.path)
+            if not match:
+                return self._json(404, {"error": "unknown address"})
+            camera = match[1]
+            if camera not in settings.cameras:
+                return self._json(404, {"error": "unknown camera"})
+            self._json(200, {"camera": camera, "picture": None})
+
+        def _json(self, status, body):
+            data = json.dumps(body).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def log_message(self, *args):
+            pass  # the page asks every few seconds
+
+    return ThreadingHTTPServer(settings.http_address, Handler)
