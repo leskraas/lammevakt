@@ -1,0 +1,63 @@
+=== broken: newest gives the first picture
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-22 13:33:16,714 receiver ready ftp=127.0.0.1:50301 http=127.0.0.1:41217
+F
+======================================================================
+FAIL: test_6_newest_follows_the_camera_and_a_picture_is_found_only_under_its_own (tests.test_receiver.ReceiverTest.test_6_newest_follows_the_camera_and_a_picture_is_found_only_under_its_own)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/27-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 174, in test_6_newest_follows_the_camera_and_a_picture_is_found_only_under_its_own
+    self.assertEqual([self.picture(id)[2] for id in ids], [b"first", b"second"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [b'first', b'first'] != [b'first', b'second']
+
+First differing element 1:
+b'first'
+b'second'
+
+- [b'first', b'first']
+?              --- ^
+
++ [b'first', b'second']
+?               ^^^^^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.132s
+
+FAILED (failures=1)
+
+=== broken: the camera is not looked at when a picture is read
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-22 13:33:16,937 receiver ready ftp=127.0.0.1:60075 http=127.0.0.1:58281
+F
+======================================================================
+FAIL: test_6_newest_follows_the_camera_and_a_picture_is_found_only_under_its_own (tests.test_receiver.ReceiverTest.test_6_newest_follows_the_camera_and_a_picture_is_found_only_under_its_own)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/27-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 177, in test_6_newest_follows_the_camera_and_a_picture_is_found_only_under_its_own
+    self.assertEqual(self.picture(ids[1], "cam-2"), unknown)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (200, 'image/jpeg', b'second') != (404, 'application/json', b'{"error": "unknown picture"}')
+
+First differing element 0:
+200
+404
+
+- (200, 'image/jpeg', b'second')
++ (404, 'application/json', b'{"error": "unknown picture"}')
+
+----------------------------------------------------------------------
+Ran 1 test in 0.133s
+
+FAILED (failures=1)
+
+=== restored
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-22 13:33:17,201 receiver ready ftp=127.0.0.1:42313 http=127.0.0.1:48763
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.128s
+
+OK
+

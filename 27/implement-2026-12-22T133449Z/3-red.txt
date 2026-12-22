@@ -1,0 +1,48 @@
+=== broken: the picture is saved a second after 226
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-22 13:33:17,426 receiver ready ftp=127.0.0.1:57717 http=127.0.0.1:59703
+2026-12-22 13:33:17,527 receiver ready ftp=127.0.0.1:45221 http=127.0.0.1:57527
+E
+======================================================================
+ERROR: test_7_a_kill_right_after_226_loses_no_picture_and_no_account (tests.test_receiver.ReceiverTest.test_7_a_kill_right_after_226_loses_no_picture_and_no_account)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/27-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 186, in test_7_a_kill_right_after_226_loses_no_picture_and_no_account
+    self.assertEqual(self.picture(newest["id"])[2], PICTURE)
+                                  ~~~~~~^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+----------------------------------------------------------------------
+Ran 1 test in 0.219s
+
+FAILED (errors=1)
+
+=== broken: the index starts empty at every start
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-22 13:33:17,763 receiver ready ftp=127.0.0.1:56831 http=127.0.0.1:54483
+2026-12-22 13:33:17,871 receiver ready ftp=127.0.0.1:53487 http=127.0.0.1:33573
+E
+======================================================================
+ERROR: test_7_a_kill_right_after_226_loses_no_picture_and_no_account (tests.test_receiver.ReceiverTest.test_7_a_kill_right_after_226_loses_no_picture_and_no_account)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/27-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 186, in test_7_a_kill_right_after_226_loses_no_picture_and_no_account
+    self.assertEqual(self.picture(newest["id"])[2], PICTURE)
+                                  ~~~~~~^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+----------------------------------------------------------------------
+Ran 1 test in 0.222s
+
+FAILED (errors=1)
+
+=== restored
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-22 13:33:18,097 receiver ready ftp=127.0.0.1:35431 http=127.0.0.1:52527
+2026-12-22 13:33:18,200 receiver ready ftp=127.0.0.1:47185 http=127.0.0.1:46391
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.226s
+
+OK
+

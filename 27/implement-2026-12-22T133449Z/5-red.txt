@@ -1,0 +1,85 @@
+=== broken: the account gets every permission
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-22 13:33:19,091 receiver ready ftp=127.0.0.1:37131 http=127.0.0.1:33131
+.2026-12-22 13:33:19,221 receiver ready ftp=127.0.0.1:44041 http=127.0.0.1:46447
+FE
+======================================================================
+ERROR: test_9_an_account_can_only_upload (tests.test_receiver.ReceiverTest.test_9_an_account_can_only_upload)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/27-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 206, in test_9_an_account_can_only_upload
+    self.assertIn(str(refused.exception)[:3], ("500", "550", "503"))
+                      ^^^^^^^^^^^^^^^^^
+AttributeError: '_AssertRaisesContext' object has no attribute 'exception'
+
+======================================================================
+FAIL: test_9_an_account_can_only_upload (tests.test_receiver.ReceiverTest.test_9_an_account_can_only_upload) [LIST]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/27-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 204, in test_9_an_account_can_only_upload
+    with self.subTest(command), self.assertRaises(ftplib.Error) as refused:
+                                ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Error not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.243s
+
+FAILED (failures=1, errors=1)
+
+=== broken: APPE, STOU and REST are open
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-22 13:33:19,434 receiver ready ftp=127.0.0.1:50229 http=127.0.0.1:59945
+.2026-12-22 13:33:19,559 receiver ready ftp=127.0.0.1:39281 http=127.0.0.1:35537
+FE
+======================================================================
+ERROR: test_9_an_account_can_only_upload (tests.test_receiver.ReceiverTest.test_9_an_account_can_only_upload)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/27-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 206, in test_9_an_account_can_only_upload
+    self.assertIn(str(refused.exception)[:3], ("500", "550", "503"))
+                      ^^^^^^^^^^^^^^^^^
+AttributeError: '_AssertRaisesContext' object has no attribute 'exception'
+
+======================================================================
+FAIL: test_9_an_account_can_only_upload (tests.test_receiver.ReceiverTest.test_9_an_account_can_only_upload) [STOU]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/27-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 204, in test_9_an_account_can_only_upload
+    with self.subTest(command), self.assertRaises(ftplib.Error) as refused:
+                                ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Error not raised
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.240s
+
+FAILED (failures=1, errors=1)
+
+=== broken: a used name replaces the picture
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-22 13:33:19,781 receiver ready ftp=127.0.0.1:35985 http=127.0.0.1:59549
+E2026-12-22 13:33:19,907 receiver ready ftp=127.0.0.1:48773 http=127.0.0.1:47043
+.
+======================================================================
+ERROR: test_6_newest_follows_the_camera_and_a_picture_is_found_only_under_its_own (tests.test_receiver.ReceiverTest.test_6_newest_follows_the_camera_and_a_picture_is_found_only_under_its_own)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/27-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 172, in test_6_newest_follows_the_camera_and_a_picture_is_found_only_under_its_own
+    self.assertEqual(self.newest()["id"], ids[1])
+                     ~~~~~~~~~~~~~^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.241s
+
+FAILED (errors=1)
+
+=== restored
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-22 13:33:20,135 receiver ready ftp=127.0.0.1:56629 http=127.0.0.1:46839
+.2026-12-22 13:33:20,265 receiver ready ftp=127.0.0.1:45591 http=127.0.0.1:40247
+.
+----------------------------------------------------------------------
+Ran 2 tests in 0.241s
+
+OK
+

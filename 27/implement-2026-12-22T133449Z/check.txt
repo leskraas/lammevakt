@@ -1,0 +1,39 @@
+== pocs/fjosopptakeren
+Already up to date
+
+Done in 231ms using pnpm v10.28.0
+
+> fjosopptakeren@ check /tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/27-implement/pocs/fjosopptakeren
+> cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t .
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-22 13:33:27,879 receiver ready ftp=127.0.0.1:39993 http=127.0.0.1:52307
+2026-12-22 13:33:27,907 unhandled exception in instance <Upload(id=140589765373504, addr='127.0.0.1:52850', user='cam-1', sending-file=<receiver.ftp.Incoming object at 0x7fdd9af6c6d0>, bytes-trans=18)>
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/27-implement/pocs/fjosopptakeren/receiver/.venv/lib/python3.13/site-packages/pyftpdlib/handlers/ftp/data.py", line 275, in handle_read
+    chunk = self.recv(self.ac_in_buffer_size)
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/27-implement/pocs/fjosopptakeren/receiver/.venv/lib/python3.13/site-packages/pyftpdlib/ioloop.py", line 956, in recv
+    self.handle_close()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/27-implement/pocs/fjosopptakeren/receiver/receiver/ftp.py", line 56, in handle_close
+    self.cmd_channel.store.save(upload.camera, upload.name, upload.getvalue())
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/27-implement/pocs/fjosopptakeren/receiver/receiver/store.py", line 55, in save
+    with open(path, "xb") as file:
+         ~~~~^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpajqcxy9f/data/pictures/cam-1/5bd46a0f3c9eb7fc72ac4e17458590d6.jpg'
+2026-12-22 13:33:27,908 127.0.0.1:52850-[cam-1] Internal error; transfer aborted.
+.2026-12-22 13:33:27,999 receiver ready ftp=127.0.0.1:51207 http=127.0.0.1:32793
+.2026-12-22 13:33:28,127 receiver ready ftp=127.0.0.1:55897 http=127.0.0.1:49771
+..2026-12-22 13:33:29,761 receiver ready ftp=127.0.0.1:39595 http=127.0.0.1:52875
+.2026-12-22 13:33:29,913 receiver ready ftp=127.0.0.1:48257 http=127.0.0.1:57621
+.2026-12-22 13:33:30,232 receiver ready ftp=127.0.0.1:56167 http=127.0.0.1:41585
+.2026-12-22 13:33:30,359 receiver ready ftp=127.0.0.1:38359 http=127.0.0.1:48971
+2026-12-22 13:33:30,463 receiver ready ftp=127.0.0.1:32929 http=127.0.0.1:47103
+.2026-12-22 13:33:30,581 receiver ready ftp=127.0.0.1:46977 http=127.0.0.1:56149
+.2026-12-22 13:33:30,685 receiver ready ftp=127.0.0.1:41357 http=127.0.0.1:36375
+.
+----------------------------------------------------------------------
+Ran 10 tests in 2.919s
+
+OK

@@ -1,0 +1,50 @@
+=== broken: the address setting is not used
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-22 13:33:18,444 receiver ready ftp=127.0.0.1:60199 http=127.0.0.1:46785
+F
+======================================================================
+FAIL: test_8_the_passive_reply_gives_the_address_and_a_port_from_the_settings (tests.test_receiver.ReceiverTest.test_8_the_passive_reply_gives_the_address_and_a_port_from_the_settings)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/27-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 193, in test_8_the_passive_reply_gives_the_address_and_a_port_from_the_settings
+    self.assertEqual(address, "127.0.0.2")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '127.0.0.1' != '127.0.0.2'
+- 127.0.0.1
+?         ^
++ 127.0.0.2
+?         ^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.108s
+
+FAILED (failures=1)
+
+=== broken: the port setting is not used
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-22 13:33:18,661 receiver ready ftp=127.0.0.1:34431 http=127.0.0.1:46943
+F
+======================================================================
+FAIL: test_8_the_passive_reply_gives_the_address_and_a_port_from_the_settings (tests.test_receiver.ReceiverTest.test_8_the_passive_reply_gives_the_address_and_a_port_from_the_settings)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/27-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 194, in test_8_the_passive_reply_gives_the_address_and_a_port_from_the_settings
+    self.assertIn(port, range(21000, 21200))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 43789 not found in range(21000, 21200)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.107s
+
+FAILED (failures=1)
+
+=== restored
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-22 13:33:18,875 receiver ready ftp=127.0.0.1:33811 http=127.0.0.1:34527
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.108s
+
+OK
+

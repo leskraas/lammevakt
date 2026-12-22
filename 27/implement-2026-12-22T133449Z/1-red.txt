@@ -1,0 +1,45 @@
+=== broken: the camera is read when the upload ends
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-22 13:33:15,405 receiver ready ftp=127.0.0.1:40827 http=127.0.0.1:54107
+E
+======================================================================
+ERROR: test_5_a_picture_is_stored_under_its_camera_with_the_time_received (tests.test_receiver.ReceiverTest.test_5_a_picture_is_stored_under_its_camera_with_the_time_received)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/27-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 158, in test_5_a_picture_is_stored_under_its_camera_with_the_time_received
+    self.assertTrue(newest["receivedAt"].endswith("Z"))
+                    ~~~~~~^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+----------------------------------------------------------------------
+Ran 1 test in 0.322s
+
+FAILED (errors=1)
+
+=== broken: a fixed time instead of the receiver's clock
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-22 13:33:15,845 receiver ready ftp=127.0.0.1:34875 http=127.0.0.1:36923
+F
+======================================================================
+FAIL: test_5_a_picture_is_stored_under_its_camera_with_the_time_received (tests.test_receiver.ReceiverTest.test_5_a_picture_is_stored_under_its_camera_with_the_time_received)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/27-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 160, in test_5_a_picture_is_stored_under_its_camera_with_the_time_received
+    self.assertLess(abs(age), timedelta(seconds=5))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: datetime.timedelta(days=10217, seconds=48796, microseconds=82452) not less than datetime.timedelta(seconds=5)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.323s
+
+FAILED (failures=1)
+
+=== restored
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-22 13:33:16,284 receiver ready ftp=127.0.0.1:60599 http=127.0.0.1:46393
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.324s
+
+OK
+
