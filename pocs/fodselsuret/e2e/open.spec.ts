@@ -1,28 +1,8 @@
-import { spawn } from 'node:child_process'
-import { expect, test as base } from '@playwright/test'
-
-const CODE = 'lam-eksempel'
-
-/** Runs the built app with a farm code, and keeps what it logs. */
-const test = base.extend<{ serve: (farmCode: string, port: number) => Promise<{ url: string; log: () => string }> }>({
-  serve: async ({ request }, use) => {
-    const stops: (() => void)[] = []
-    await use(async (farmCode, port) => {
-      const env = { ...process.env, FARM_CODE: farmCode, HOST: '127.0.0.1', PORT: String(port) }
-      const server = spawn(process.execPath, ['.output/server/index.mjs'], { env })
-      stops.push(() => server.kill())
-      let log = ''
-      for (const out of [server.stdout, server.stderr]) out.on('data', (text) => (log += text))
-      const url = `http://127.0.0.1:${port}/`
-      await expect.poll(() => request.get(url).then(() => server.exitCode, () => 'no answer'), { message: 'our server is up' }).toBeNull()
-      return { url, log: () => log }
-    })
-    for (const stop of stops) stop()
-  },
-})
+import { expect } from '@playwright/test'
+import { CODE, openFarm, test } from './serve'
 
 test("the farm's code opens the app once per phone, and nothing else does", async ({ page, browser, playwright, serve }) => {
-  const { url } = await serve(` ${CODE}\n`, 4112) // as pasted into a settings page: the spaces around it don't count
+  const { url } = await serve(4112, { FARM_CODE: ` ${CODE}\n` }) // as pasted into a settings page: the spaces around it don't count
   const field = page.getByLabel('Gårdskode')
   const heading = page.getByRole('heading', { level: 1 })
   const listed = page.waitForRequest((request) => request.method() === 'GET' && request.url().includes('/_serverFn/'))
@@ -62,6 +42,7 @@ test("the farm's code opens the app once per phone, and nothing else does", asyn
     await field.fill(CODE)
     await page.getByRole('button', { name: 'Åpne' }).tap()
     await expect(heading).toHaveText('Ingen fødsler i gang')
+    await expect(heading, 'the focus moves on from the code').toBeFocused()
     await page.reload()
     await expect(heading).toHaveText('Ingen fødsler i gang')
     await expect(field).toBeHidden()
@@ -93,7 +74,7 @@ test("the farm's code opens the app once per phone, and nothing else does", asyn
 })
 
 test('when the server fails, the page says so and only the log says why', async ({ page, serve }) => {
-  const { url, log } = await serve('for-kort', 4113)
+  const { url, log } = await serve(4113, { FARM_CODE: 'for-kort' })
   const answers: Promise<string>[] = []
   page.on('response', (answer) => answers.push(answer.text()))
 
@@ -108,4 +89,17 @@ test('when the server fails, the page says so and only the log says why', async 
   await expect(page.getByText('Ingen kontakt.'), 'the page is still there without a network').toBeVisible()
   expect((await Promise.all(answers)).join()).toContain('Ingen kontakt.')
   expect((await Promise.all(answers)).join()).not.toMatch(/FARM_CODE|at least 10/)
+})
+
+test('when the database fails, the page says so and only the log says why', async ({ page, serve }) => {
+  const { url, log } = await serve(4114, { DATABASE_URL: 'postgres://someone:made-up@127.0.0.1:1/nowhere' })
+  const answers: Promise<string>[] = []
+  page.on('response', (answer) => answers.push(answer.text()))
+
+  await openFarm(page, url)
+  await expect(page.getByText('Ingen kontakt.')).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('Ingen kontakt.')).toBeVisible()
+  expect(log()).toContain('NeonDbError')
+  expect((await Promise.all(answers.map((answer) => answer.catch(() => '')))).join()).not.toMatch(/Neon|made-up|connecting/)
 })

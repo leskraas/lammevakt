@@ -1,37 +1,48 @@
 # Fødselsuret
 
-`pocs/fodselsuret/`: open the app with the farm's code.
+`pocs/fodselsuret/`: open the app with the farm's code, start a lambing, see its straining clock, end it.
 
 ## Sub-features
 
 - The code screen: «Gårdskode», once per phone.
-- «Ingen fødsler i gang»: the list, always empty until a lambing can be started.
+- The list of ongoing lambings, nearest limit first, or «Ingen fødsler i gang».
+- «Fødsel i gang» with an optional name, and «Ferdig».
 - «Ingen kontakt.» with «Prøv igjen», when the server can't answer.
 
 ## How to get to it
 
 `pnpm --dir pocs/fodselsuret install --frozen-lockfile`, then
 `PORT=4120 pnpm --dir pocs/fodselsuret dev`, then `http://127.0.0.1:4120/` and the code `lam-eksempel`.
-It is ready when `/` answers 200. Needs no account, key or database.
+It is ready when `/` answers 200. Needs no account or key: the database is in memory, starts empty and is gone
+when the server stops. `SEED="Søye 2417:130,Binge 3:82"` in front starts lambings that many minutes ago.
 
 «Ingen kontakt.»: start it with `FARM_CODE=for-kort`, which is under 10 characters. `/` answers 500, and
-`FARM_CODE must be set` stands in the server's output and nowhere else.
+`FARM_CODE must be set` stands in the server's output and nowhere else. With `DATABASE_URL=` pointing at nothing, such as `postgres://a:b@127.0.0.1:1/c`, the code screen
+shows, and the right code leads to «Ingen kontakt.».
 
 To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
-`FARM_CODE=lam-eksempel HOST=127.0.0.1 PORT=4120 node pocs/fodselsuret/.output/server/index.mjs`.
+`FARM_CODE=lam-eksempel DATABASE_URL=memory HOST=127.0.0.1 PORT=4120 node pocs/fodselsuret/.output/server/index.mjs`.
 
 ## Driving it with Playwright
 
 - `getByLabel('Gårdskode')`, button «Åpne»; the count is the `h1`.
+- `getByLabel('Søye eller binge')`, button «Fødsel i gang». Each ongoing lambing is a `listitem` with its name as
+  an `h2` and a button «Ferdig, <name>». After «Ferdig» its line reads «<name> ferdig 03:12» until a reload or
+  the next start.
 - A second phone, or a phone without the code, is a new browser context.
-- The list's own request is the GET to `/_serverFn/` right after the right code. Replay it with its headers
+- The list's own request is the GET to `/_serverFn/` right after the right code, and each time the page is shown
+  again. A start and a «Ferdig» are POSTs; without the code they answer 401. Replay it with its headers
   but no cookie, or a made-up one: the answer is the same as for nobody, and differs from the farm's.
-- `pocs/fodselsuret/e2e/open.spec.ts` does all of this.
+- `pocs/fodselsuret/e2e/` does all of this.
+- Evidence: screenshots at 390 and 1440 px, and the answers to the replayed requests.
 
 ## Gotchas
 
 - Use a phone context (`isMobile`, `hasTouch`, 390 × 844) before calling `tap()`.
+- «Ferdig» ignores taps for 600 ms after the list changes: wait before tapping.
+- The other phone's changes show after a reload or when the page is shown again, not live.
+- `SEED="A:119"` passes the limit within a minute.
 - Every address but `/` leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 and 4113.
+- `pnpm check` uses the ports 4112 to 4115.

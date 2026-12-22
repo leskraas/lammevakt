@@ -1,5 +1,12 @@
 import { createMiddleware, createServerFn } from '@tanstack/react-start'
+import { setResponseStatus } from '@tanstack/react-start/server'
+import { finishLambing, ongoing, startLambing } from './db.server'
 import { signedIn, signIn } from './farm.server'
+
+export const NAME_LENGTH = 40
+
+/** How long the page waits for an answer. */
+export const inTime = () => ({ signal: AbortSignal.timeout(12_000) })
 
 /** An error's text stays in the server's log: whatever is thrown here ends up in the page source or the answer. */
 const keepErrors = createMiddleware({ type: 'function' }).server(async ({ next }) => {
@@ -11,10 +18,19 @@ const keepErrors = createMiddleware({ type: 'function' }).server(async ({ next }
   }
 })
 
-/** The ongoing lambings, or null when this phone has not given the farm's code. Always empty until one can be started. */
+/** For everything that changes a lambing. */
+const farmOnly = createMiddleware({ type: 'function' })
+  .middleware([keepErrors])
+  .server(({ next }) => {
+    if (signedIn()) return next()
+    setResponseStatus(401)
+    throw new Error('Not signed in')
+  })
+
+/** The ongoing lambings, or null when this phone has not given the farm's code. */
 export const list = createServerFn()
   .middleware([keepErrors])
-  .handler(async (): Promise<[] | null> => (signedIn() ? [] : null))
+  .handler(async () => (signedIn() ? ongoing() : null))
 
 /** Signs this phone in when the code is the farm's. */
 export const open = createServerFn({ method: 'POST' })
@@ -24,3 +40,25 @@ export const open = createServerFn({ method: 'POST' })
     return code
   })
   .handler(async ({ data }) => signIn(data))
+
+export const start = createServerFn({ method: 'POST' })
+  .middleware([farmOnly])
+  .validator((name: string) => {
+    if (typeof name !== 'string' || name.trim().length > NAME_LENGTH) throw new Error(`Expected a name of at most ${NAME_LENGTH} characters`)
+    return name.trim()
+  })
+  .handler(async ({ data }) => {
+    const id = await startLambing(data)
+    return { id, list: await ongoing() }
+  })
+
+export const finish = createServerFn({ method: 'POST' })
+  .middleware([farmOnly])
+  .validator((id: number) => {
+    if (!Number.isInteger(id)) throw new Error('Expected a lambing id')
+    return id
+  })
+  .handler(async ({ data }) => {
+    const at = await finishLambing(data)
+    return { at, list: await ongoing() }
+  })
