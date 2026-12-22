@@ -1,0 +1,35 @@
+Broken on purpose in src/api.ts:
+-     console.error(error)
++ 
+
+
+Running 2 tests using 1 worker
+
+  ✓  1 e2e/open.spec.ts:24:1 › the farm's code opens the app once per phone, and nothing else does (672ms)
+  ✘  2 e2e/open.spec.ts:74:1 › when the server fails, the page says so and only the log says why (5.2s)
+
+
+  1) e2e/open.spec.ts:74:1 › when the server fails, the page says so and only the log says why ─────
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 3
+    Received:   1
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      80 |   await expect(page.getByText('Ingen kontakt.')).toBeVisible()
+      81 |   await page.getByRole('button', { name: 'Prøv igjen' }).tap()
+    > 82 |   await expect.poll(() => log().split('FARM_CODE').length).toBeGreaterThan(3) // up, opened, tried again
+         |                                                            ^
+      83 |   await expect(page.getByText('Ingen kontakt.')).toBeVisible()
+      84 |   expect((await Promise.all(answers)).join()).toContain('Ingen kontakt.')
+      85 |   expect((await Promise.all(answers)).join()).not.toMatch(/FARM_CODE|at least 10/)
+        at pocs/fodselsuret/e2e/open.spec.ts:82:60
+
+    Error Context: test-results/open-when-the-server-fails-80769-o-and-only-the-log-says-why/error-context.md
+
+  1 failed
+    e2e/open.spec.ts:74:1 › when the server fails, the page says so and only the log says why ──────
+  1 passed (6.4s)

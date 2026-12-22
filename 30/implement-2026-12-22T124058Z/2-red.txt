@@ -1,0 +1,53 @@
+Broken on purpose in src/routes/index.tsx:
+-     setTyped(code)
++     setTyped('')
+
+
+Running 2 tests using 1 worker
+
+  ✘  1 e2e/open.spec.ts:24:1 › the farm's code opens the app once per phone, and nothing else does (5.4s)
+  ✓  2 e2e/open.spec.ts:74:1 › when the server fails, the page says so and only the log says why (486ms)
+
+
+  1) e2e/open.spec.ts:24:1 › the farm's code opens the app once per phone, and nothing else does ───
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator:  getByLabel('Gårdskode')
+    Expected: "feil"
+    Received: ""
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveValue" getByLabel('Gårdskode') with timeout 5000ms
+      - waiting for getByLabel('Gårdskode')
+        14 × locator resolved to <input value="" id="code" required="" name="code" autofocus="" maxlength="200" class="lv-field" autocorrect="off" autocomplete="off" spellcheck="false" aria-invalid="true" autocapitalize="none" aria-describedby="hint"/>
+           - unexpected value ""
+
+
+      33 |     await page.getByRole('button', { name: 'Åpne' }).tap()
+      34 |     await expect(page.getByText('Feil kode. Prøv igjen.')).toBeVisible()
+    > 35 |     await expect(field).toHaveValue('feil')
+         |                         ^
+      36 |     await expect(field).toBeFocused()
+      37 |     await expect(heading).toHaveText('Fødselsuret')
+      38 |   })
+        at pocs/fodselsuret/e2e/open.spec.ts:35:25
+        at pocs/fodselsuret/e2e/open.spec.ts:30:3
+
+    Error: page.waitForRequest: Test ended.
+
+      26 |   const field = page.getByLabel('Gårdskode')
+      27 |   const heading = page.getByRole('heading', { level: 1 })
+    > 28 |   const listed = page.waitForRequest((request) => request.method() === 'GET' && request.url().includes('/_serverFn/'))
+         |                       ^
+      29 |
+      30 |   await test.step('a wrong code opens nothing', async () => {
+      31 |     await page.goto(url)
+        at pocs/fodselsuret/e2e/open.spec.ts:28:23
+
+    Error Context: test-results/open-the-farm-s-code-opens-4ab97-phone-and-nothing-else-does/error-context.md
+
+  1 failed
+    e2e/open.spec.ts:24:1 › the farm's code opens the app once per phone, and nothing else does ────
+  1 passed (6.8s)

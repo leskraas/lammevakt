@@ -1,0 +1,32 @@
+Broken on purpose in src/farm.server.ts:
+- export const signedIn = () => isFarmKey(getCookie(COOKIE) ?? '')
++ export const signedIn = () => isFarmKey(getCookie(COOKIE) ?? '') || getRequest().url.includes('/_serverFn/')
+
+
+Running 2 tests using 1 worker
+
+  ✘  1 e2e/open.spec.ts:24:1 › the farm's code opens the app once per phone, and nothing else does (576ms)
+  ✓  2 e2e/open.spec.ts:74:1 › when the server fails, the page says so and only the log says why (481ms)
+
+
+  1) e2e/open.spec.ts:24:1 › the farm's code opens the app once per phone, and nothing else does › without the code, no page or request gives the list 
+
+    Error: expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "{\"t\":10,\"i\":0,\"p\":{\"k\":[\"result\"],\"v\":[{\"t\":9,\"i\":1,\"a\":[],\"o\":0}]},\"o\":0}"
+
+      64 |       expect(stranger.page).not.toContain('Ingen fødsler i gang')
+      65 |       expect(stranger.list).toBe(nobody.list)
+    > 66 |       expect(stranger.list).not.toBe(farm.list)
+         |                                 ^
+      67 |     }
+      68 |     const other = await (await browser.newContext()).newPage()
+      69 |     await other.goto(`${url}enhver/side`)
+        at pocs/fodselsuret/e2e/open.spec.ts:66:33
+        at pocs/fodselsuret/e2e/open.spec.ts:51:3
+
+    Error Context: test-results/open-the-farm-s-code-opens-4ab97-phone-and-nothing-else-does/error-context.md
+
+  1 failed
+    e2e/open.spec.ts:24:1 › the farm's code opens the app once per phone, and nothing else does ────
+  1 passed (1.9s)

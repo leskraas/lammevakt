@@ -1,0 +1,58 @@
+Broken on purpose in src/farm.server.ts:
+- export const signedIn = () => isFarmKey(getCookie(COOKIE) ?? '')
++ export const signedIn = () => Boolean(getCookie(COOKIE))
+
+
+Running 2 tests using 1 worker
+
+  ✘  1 e2e/open.spec.ts:24:1 › the farm's code opens the app once per phone, and nothing else does (581ms)
+  ✘  2 e2e/open.spec.ts:74:1 › when the server fails, the page says so and only the log says why (5.3s)
+
+
+  1) e2e/open.spec.ts:24:1 › the farm's code opens the app once per phone, and nothing else does › without the code, no page or request gives the list 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Gårdskode"
+    Received string:    "<!DOCTYPE html><html lang=\"nb\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\"/><link rel=\"stylesheet\" href=\"/assets/styles-eEnvzY5a.css\" data-precedence=\"default\"/><title>Fødselsuret</title><meta name=\"theme-color\" content=\"#111412\"/><link rel=\"modulepreload\" href=\"/assets/index-7uYN-yaV.js\" fetchPriority=\"low\"/><link rel=\"modulepreload\" href=\"/assets/routes-CVUT6qqf.js\" fetchPriority=\"low\"/><link rel=\"icon\" href=\"data:,\"/></head><body><!--$--><main><h1 class=\"lv-t
+
+      61 |     const nobody = await ask()
+      62 |     for (const stranger of [nobody, await ask(`${name}=${'0'.repeat(key.length)}`), await ask(`${name}=1`)]) {
+    > 63 |       expect(stranger.page).toContain('Gårdskode')
+         |                             ^
+      64 |       expect(stranger.page).not.toContain('Ingen fødsler i gang')
+      65 |       expect(stranger.list).toBe(nobody.list)
+      66 |       expect(stranger.list).not.toBe(farm.list)
+        at pocs/fodselsuret/e2e/open.spec.ts:63:29
+        at pocs/fodselsuret/e2e/open.spec.ts:51:3
+
+    Error Context: test-results/open-the-farm-s-code-opens-4ab97-phone-and-nothing-else-does/error-context.md
+
+  2) e2e/open.spec.ts:74:1 › when the server fails, the page says so and only the log says why ─────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Ingen kontakt.')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Ingen kontakt.') with timeout 5000ms
+      - waiting for getByText('Ingen kontakt.')
+
+
+      78 |
+      79 |   await page.goto(url)
+    > 80 |   await expect(page.getByText('Ingen kontakt.')).toBeVisible()
+         |                                                  ^
+      81 |   await page.getByRole('button', { name: 'Prøv igjen' }).tap()
+      82 |   await expect.poll(() => log().split('FARM_CODE').length).toBeGreaterThan(3) // up, opened, tried again
+      83 |   await expect(page.getByText('Ingen kontakt.')).toBeVisible()
+        at pocs/fodselsuret/e2e/open.spec.ts:80:50
+
+    Error Context: test-results/open-when-the-server-fails-80769-o-and-only-the-log-says-why/error-context.md
+
+  2 failed
+    e2e/open.spec.ts:24:1 › the farm's code opens the app once per phone, and nothing else does ────
+    e2e/open.spec.ts:74:1 › when the server fails, the page says so and only the log says why ──────

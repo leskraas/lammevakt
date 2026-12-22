@@ -1,0 +1,35 @@
+Broken on purpose in src/farm.server.ts:
+- , maxAge: 400 * 86_400
++ 
+
+
+Running 2 tests using 1 worker
+
+  ✘  1 e2e/open.spec.ts:24:1 › the farm's code opens the app once per phone, and nothing else does (542ms)
+  ✓  2 e2e/open.spec.ts:74:1 › when the server fails, the page says so and only the log says why (464ms)
+
+
+  1) e2e/open.spec.ts:24:1 › the farm's code opens the app once per phone, and nothing else does › the right code opens the app, also after a reload 
+
+    Error: kept after the browser is closed
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 1823863103.614
+    Received:   -1
+
+      46 |     await expect(field).toBeHidden()
+      47 |     const [session] = await page.context().cookies()
+    > 48 |     expect(session.expires, 'kept after the browser is closed').toBeGreaterThan(Date.now() / 1000 + 300 * 86_400)
+         |                                                                 ^
+      49 |   })
+      50 |
+      51 |   await test.step('without the code, no page or request gives the list', async () => {
+        at pocs/fodselsuret/e2e/open.spec.ts:48:65
+        at pocs/fodselsuret/e2e/open.spec.ts:40:3
+
+    Error Context: test-results/open-the-farm-s-code-opens-4ab97-phone-and-nothing-else-does/error-context.md
+
+  1 failed
+    e2e/open.spec.ts:24:1 › the farm's code opens the app once per phone, and nothing else does ────
+  1 passed (1.9s)
