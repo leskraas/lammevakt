@@ -31,8 +31,9 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   the next start.
 - A second phone, or a phone without the code, is a new browser context.
 - The list's own request is the GET to `/_serverFn/` right after the right code, and each time the page is shown
-  again. A start and a «Ferdig» are POSTs; without the code they answer 401. Replay it with its headers
-  but no cookie, or a made-up one: the answer is the same as for nobody, and differs from the farm's.
+  again. Replay the list's request with its headers but no cookie, or a made-up one: the answer is the same as
+  for nobody, and differs from the farm's. A start and a «Ferdig» are POSTs; without the code they answer 401.
+- A start carries a key the phone made: replaying one with the farm's cookie gives the same lambing, not a new one.
 - `pocs/fodselsuret/e2e/` does all of this.
 - Evidence: screenshots at 390 and 1440 px, and the answers to the replayed requests.
 
@@ -45,4 +46,4 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Every address but `/` leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4115.
+- `pnpm check` uses the ports 4112 to 4120.
