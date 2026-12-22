@@ -39,7 +39,7 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents
 
 ## Rules for agents
 
-- All work in `pocs/` goes through the factory skills in `.claude/skills/` (`/factory`, and the tasks it runs: spec, design, implement, review, QA), not by hand outside them. A human starts each run.
+- All work in `pocs/` goes through the `bredvid-factory` plugin (`/bredvid-factory:factory`, and the tasks it runs: spec, design, implement, review, QA), not by hand outside it. The owner starts each run, or the one scheduled task the owner approved.
 - Guard files are `.github/`, `.claude/`, `AGENTS.md`, `CLAUDE.md`, `GOAL.md` and `docs/agents/factory.md`. Never weaken one to get green, and name every change to one in the PR.
 - Never read `.env*`, never use a production URL or key locally.
 - Never use `--no-verify` and never force push.
@@ -48,8 +48,9 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents
 - The guard hook in `.claude/hooks/factory-guard.py` enforces these; never
   weaken it to get green.
 - GitHub Actions minutes are scarce: run checks locally, and never add a scheduled, matrix or e2e workflow (see `docs/agents/factory.md`).
-- The factory never runs on its own here: do not create schedules, triggers,
-  routines or dispatch loops (see `docs/agents/factory.md`).
+- The factory's only schedule is the one hourly task the owner approves, as
+  `docs/agents/factory.md` says: do not create any other schedule, trigger,
+  routine or dispatch loop.
 - Camera credentials and FTP passwords are secrets: never in code, issues,
   logs or screenshots. Pictures from the barn are personal data when people
   are in them; keep them out of the repo.
