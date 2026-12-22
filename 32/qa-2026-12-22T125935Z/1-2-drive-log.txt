@@ -1,0 +1,321 @@
+
+=== dev mobile ===
+first {
+  url: '/',
+  h1: 'Fødselsuret',
+  value: '',
+  focus: 'code',
+  hint: 'Du skriver den bare én gang på denne telefonen.',
+  body: 'Fødselsuret | Gårdskode | Du skriver den bare én gang på denne telefonen. | Åpne'
+}
+wrong {
+  url: '/',
+  h1: 'Fødselsuret',
+  value: 'feil kode 1',
+  focus: 'code',
+  hint: 'Feil kode. Prøv igjen.',
+  body: 'Fødselsuret | Gårdskode | Feil kode. Prøv igjen. | Åpne'
+} requests [ 'POST fetch /_serverFn/eyJmaWxlIjoiL3NyYy9hcGkudHM_dHNzLXNlcnZ' ]
+wrong again (Enter) {
+  url: '/',
+  h1: 'Fødselsuret',
+  value: 'feil-2',
+  focus: 'code',
+  hint: 'Feil kode. Prøv igjen.',
+  body: 'Fødselsuret | Gårdskode | Feil kode. Prøv igjen. | Åpne'
+}
+same wrong again {
+  url: '/',
+  h1: 'Fødselsuret',
+  value: 'feil-2',
+  focus: 'code',
+  hint: 'Feil kode. Prøv igjen.',
+  body: 'Fødselsuret | Gårdskode | Feil kode. Prøv igjen. | Åpne'
+}
+cookies after wrong 0
+right {
+  url: '/',
+  h1: 'Ingen fødsler i gang',
+  value: null,
+  focus: 'BODY',
+  hint: null,
+  body: 'Ingen fødsler i gang'
+} requests [
+  'POST fetch /_serverFn/eyJmaWxlIjoiL3NyYy9hcGkudHM_dHNzLXNlcnZ',
+  'GET fetch /_serverFn/eyJmaWxlIjoiL3NyYy9hcGkudHM_dHNzLXNlcnZ'
+]
+cookie {
+  name: 'fodselsuret',
+  httpOnly: true,
+  secure: false,
+  sameSite: 'Lax',
+  days: 400
+}
+reload {
+  url: '/',
+  h1: 'Ingen fødsler i gang',
+  value: null,
+  focus: 'BODY',
+  hint: null,
+  body: 'Ingen fødsler i gang'
+} requests [
+  'GET document /',
+  'GET stylesheet /src/styles.css',
+  'GET stylesheet /@tanstack-start/styles.css',
+  'GET script /src/router.tsx',
+]
+new browser with stored state, other address {
+  url: '/',
+  h1: 'Ingen fødsler i gang',
+  value: null,
+  focus: 'BODY',
+  hint: null,
+  body: 'Ingen fødsler i gang'
+}
+
+=== dev desktop ===
+first {
+  url: '/',
+  h1: 'Fødselsuret',
+  value: '',
+  focus: 'code',
+  hint: 'Du skriver den bare én gang på denne telefonen.',
+  body: 'Fødselsuret | Gårdskode | Du skriver den bare én gang på denne telefonen. | Åpne'
+}
+wrong {
+  url: '/',
+  h1: 'Fødselsuret',
+  value: 'feil kode 1',
+  focus: 'code',
+  hint: 'Feil kode. Prøv igjen.',
+  body: 'Fødselsuret | Gårdskode | Feil kode. Prøv igjen. | Åpne'
+} requests [ 'POST fetch /_serverFn/eyJmaWxlIjoiL3NyYy9hcGkudHM_dHNzLXNlcnZ' ]
+wrong again (Enter) {
+  url: '/',
+  h1: 'Fødselsuret',
+  value: 'feil-2',
+  focus: 'code',
+  hint: 'Feil kode. Prøv igjen.',
+  body: 'Fødselsuret | Gårdskode | Feil kode. Prøv igjen. | Åpne'
+}
+same wrong again {
+  url: '/',
+  h1: 'Fødselsuret',
+  value: 'feil-2',
+  focus: 'code',
+  hint: 'Feil kode. Prøv igjen.',
+  body: 'Fødselsuret | Gårdskode | Feil kode. Prøv igjen. | Åpne'
+}
+cookies after wrong 0
+right {
+  url: '/',
+  h1: 'Ingen fødsler i gang',
+  value: null,
+  focus: 'BODY',
+  hint: null,
+  body: 'Ingen fødsler i gang'
+} requests [
+  'POST fetch /_serverFn/eyJmaWxlIjoiL3NyYy9hcGkudHM_dHNzLXNlcnZ',
+  'GET fetch /_serverFn/eyJmaWxlIjoiL3NyYy9hcGkudHM_dHNzLXNlcnZ'
+]
+cookie {
+  name: 'fodselsuret',
+  httpOnly: true,
+  secure: false,
+  sameSite: 'Lax',
+  days: 400
+}
+reload {
+  url: '/',
+  h1: 'Ingen fødsler i gang',
+  value: null,
+  focus: 'BODY',
+  hint: null,
+  body: 'Ingen fødsler i gang'
+} requests [
+  'GET document /',
+  'GET stylesheet /src/styles.css',
+  'GET stylesheet /@tanstack-start/styles.css',
+  'GET script /src/router.tsx',
+]
+new browser with stored state, other address {
+  url: '/',
+  h1: 'Ingen fødsler i gang',
+  value: null,
+  focus: 'BODY',
+  hint: null,
+  body: 'Ingen fødsler i gang'
+}
+dev typed on clean phone {
+  url: '/',
+  h1: 'Ingen fødsler i gang',
+  value: null,
+  focus: 'BODY',
+  hint: null,
+  body: 'Ingen fødsler i gang'
+}
+
+=== prod mobile ===
+first {
+  url: '/',
+  h1: 'Fødselsuret',
+  value: '',
+  focus: 'code',
+  hint: 'Du skriver den bare én gang på denne telefonen.',
+  body: 'Fødselsuret | Gårdskode | Du skriver den bare én gang på denne telefonen. | Åpne'
+}
+wrong {
+  url: '/',
+  h1: 'Fødselsuret',
+  value: 'feil kode 1',
+  focus: 'code',
+  hint: 'Feil kode. Prøv igjen.',
+  body: 'Fødselsuret | Gårdskode | Feil kode. Prøv igjen. | Åpne'
+} requests [ 'POST fetch /_serverFn/be26086204ac0e9eb939c9fb7dd35d24ff40686' ]
+wrong again (Enter) {
+  url: '/',
+  h1: 'Fødselsuret',
+  value: 'feil-2',
+  focus: 'code',
+  hint: 'Feil kode. Prøv igjen.',
+  body: 'Fødselsuret | Gårdskode | Feil kode. Prøv igjen. | Åpne'
+}
+same wrong again {
+  url: '/',
+  h1: 'Fødselsuret',
+  value: 'feil-2',
+  focus: 'code',
+  hint: 'Feil kode. Prøv igjen.',
+  body: 'Fødselsuret | Gårdskode | Feil kode. Prøv igjen. | Åpne'
+}
+cookies after wrong 0
+right {
+  url: '/',
+  h1: 'Ingen fødsler i gang',
+  value: null,
+  focus: 'BODY',
+  hint: null,
+  body: 'Ingen fødsler i gang'
+} requests [
+  'POST fetch /_serverFn/be26086204ac0e9eb939c9fb7dd35d24ff40686',
+  'GET fetch /_serverFn/5d790bba986c23ffda5d4e57b8d793afcbdc1a8'
+]
+cookie {
+  name: 'fodselsuret',
+  httpOnly: true,
+  secure: true,
+  sameSite: 'Lax',
+  days: 400
+}
+reload {
+  url: '/',
+  h1: 'Ingen fødsler i gang',
+  value: null,
+  focus: 'BODY',
+  hint: null,
+  body: 'Ingen fødsler i gang'
+} requests [
+  'GET document /',
+  'GET stylesheet /assets/styles-gBuyiWSJ.css',
+  'GET script /assets/index-kY2-ooVU.js',
+  'GET script /assets/routes-CRlGoKA9.js'
+]
+new browser with stored state, other address {
+  url: '/',
+  h1: 'Ingen fødsler i gang',
+  value: null,
+  focus: 'BODY',
+  hint: null,
+  body: 'Ingen fødsler i gang'
+}
+
+=== prod desktop ===
+first {
+  url: '/',
+  h1: 'Fødselsuret',
+  value: '',
+  focus: 'code',
+  hint: 'Du skriver den bare én gang på denne telefonen.',
+  body: 'Fødselsuret | Gårdskode | Du skriver den bare én gang på denne telefonen. | Åpne'
+}
+wrong {
+  url: '/',
+  h1: 'Fødselsuret',
+  value: 'feil kode 1',
+  focus: 'code',
+  hint: 'Feil kode. Prøv igjen.',
+  body: 'Fødselsuret | Gårdskode | Feil kode. Prøv igjen. | Åpne'
+} requests [ 'POST fetch /_serverFn/be26086204ac0e9eb939c9fb7dd35d24ff40686' ]
+wrong again (Enter) {
+  url: '/',
+  h1: 'Fødselsuret',
+  value: 'feil-2',
+  focus: 'code',
+  hint: 'Feil kode. Prøv igjen.',
+  body: 'Fødselsuret | Gårdskode | Feil kode. Prøv igjen. | Åpne'
+}
+same wrong again {
+  url: '/',
+  h1: 'Fødselsuret',
+  value: 'feil-2',
+  focus: 'code',
+  hint: 'Feil kode. Prøv igjen.',
+  body: 'Fødselsuret | Gårdskode | Feil kode. Prøv igjen. | Åpne'
+}
+cookies after wrong 0
+right {
+  url: '/',
+  h1: 'Ingen fødsler i gang',
+  value: null,
+  focus: 'BODY',
+  hint: null,
+  body: 'Ingen fødsler i gang'
+} requests [
+  'POST fetch /_serverFn/be26086204ac0e9eb939c9fb7dd35d24ff40686',
+  'GET fetch /_serverFn/5d790bba986c23ffda5d4e57b8d793afcbdc1a8'
+]
+cookie {
+  name: 'fodselsuret',
+  httpOnly: true,
+  secure: true,
+  sameSite: 'Lax',
+  days: 400
+}
+reload {
+  url: '/',
+  h1: 'Ingen fødsler i gang',
+  value: null,
+  focus: 'BODY',
+  hint: null,
+  body: 'Ingen fødsler i gang'
+} requests [
+  'GET document /',
+  'GET stylesheet /assets/styles-gBuyiWSJ.css',
+  'GET script /assets/index-kY2-ooVU.js',
+  'GET script /assets/routes-CRlGoKA9.js'
+]
+new browser with stored state, other address {
+  url: '/',
+  h1: 'Ingen fødsler i gang',
+  value: null,
+  focus: 'BODY',
+  hint: null,
+  body: 'Ingen fødsler i gang'
+}
+prod typed on clean phone {
+  url: '/',
+  h1: 'Ingen fødsler i gang',
+  value: null,
+  focus: 'BODY',
+  hint: null,
+  body: 'Ingen fødsler i gang'
+}
+
+wrong code before hydration {
+  url: '/',
+  h1: 'Fødselsuret',
+  value: 'feil-tidlig',
+  focus: 'code',
+  hint: 'Feil kode. Prøv igjen.',
+  body: 'Fødselsuret | Gårdskode | Feil kode. Prøv igjen. | Åpne'
+}

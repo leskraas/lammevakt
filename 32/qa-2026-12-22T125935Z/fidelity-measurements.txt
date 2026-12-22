@@ -1,0 +1,144 @@
+--- 390 code
+body x=0 y=0 390x406 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgb(17, 20, 18) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+main x=0 y=0 390x406 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+h1 x=16 y=153 358x34 font=28px/600/lh 33.6px/ls -0.28px color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+label x=16 y=215 358x23 font=17px/600/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+input#code x=16 y=246 358x56 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgb(17, 20, 18) border=1px rgb(115, 125, 116) radius=12px outline=solid 3px rgb(238, 241, 236) off 2px
+p#hint x=16 y=310 358x23 font=15px/400/lh 20.25px/ls normal color=rgb(170, 179, 170) bg=rgba(0, 0, 0, 0) border=0px rgb(170, 179, 170) radius=0px outline=none 3px rgb(170, 179, 170) off 0px
+button x=16 y=350 358x56 font=17px/600/lh 20.4px/ls -0.085px color=rgb(17, 20, 18) bg=rgb(219, 227, 217) border=0px rgb(17, 20, 18) radius=12px outline=none 3px rgb(17, 20, 18) off 0px
+meta {
+  theme: '#111412',
+  title: 'Fødselsuret',
+  lang: 'nb',
+  font: '-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif',
+  nums: 'tabular-nums',
+  attrs: {
+    id: 'code',
+    class: 'lv-field',
+    required: '',
+    autofocus: '',
+    maxlength: '200',
+    autocapitalize: 'none',
+    autocorrect: 'off',
+    autocomplete: 'off',
+    spellcheck: 'false',
+    'aria-invalid': 'false',
+    'aria-describedby': 'hint',
+    name: 'code',
+    value: ''
+  },
+  overflowX: false
+}
+--- 390 wrong; button y 349.53125 -> 349.53125
+body x=0 y=0 390x406 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgb(17, 20, 18) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+main x=0 y=0 390x406 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+h1 x=16 y=153 358x34 font=28px/600/lh 33.6px/ls -0.28px color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+label x=16 y=215 358x23 font=17px/600/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+input#code x=16 y=246 358x56 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgb(17, 20, 18) border=2px rgb(238, 241, 236) radius=12px outline=solid 3px rgb(238, 241, 236) off 2px
+p#hint x=16 y=310 358x23 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+svg x=16 y=311 20x20 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+button x=16 y=350 358x56 font=17px/600/lh 20.4px/ls -0.085px color=rgb(17, 20, 18) bg=rgb(219, 227, 217) border=0px rgb(17, 20, 18) radius=12px outline=none 3px rgb(17, 20, 18) off 0px
+--- 390 list
+body x=0 y=0 390x52 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgb(17, 20, 18) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+main x=0 y=0 390x52 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+h1 x=16 y=0 358x52 font=22px/600/lh 27.5px/ls -0.33px color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+--- 1440 code
+body x=0 y=0 1440x406 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgb(17, 20, 18) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+main x=525 y=0 390x406 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+h1 x=541 y=153 358x34 font=28px/600/lh 33.6px/ls -0.28px color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+label x=541 y=215 358x23 font=17px/600/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+input#code x=541 y=246 358x56 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgb(17, 20, 18) border=1px rgb(115, 125, 116) radius=12px outline=solid 3px rgb(238, 241, 236) off 2px
+p#hint x=541 y=310 358x23 font=15px/400/lh 20.25px/ls normal color=rgb(170, 179, 170) bg=rgba(0, 0, 0, 0) border=0px rgb(170, 179, 170) radius=0px outline=none 3px rgb(170, 179, 170) off 0px
+button x=541 y=350 358x56 font=17px/600/lh 20.4px/ls -0.085px color=rgb(17, 20, 18) bg=rgb(219, 227, 217) border=0px rgb(17, 20, 18) radius=12px outline=none 3px rgb(17, 20, 18) off 0px
+meta {
+  theme: '#111412',
+  title: 'Fødselsuret',
+  lang: 'nb',
+  font: '-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif',
+  nums: 'tabular-nums',
+  attrs: {
+    id: 'code',
+    class: 'lv-field',
+    required: '',
+    autofocus: '',
+    maxlength: '200',
+    autocapitalize: 'none',
+    autocorrect: 'off',
+    autocomplete: 'off',
+    spellcheck: 'false',
+    'aria-invalid': 'false',
+    'aria-describedby': 'hint',
+    name: 'code',
+    value: ''
+  },
+  overflowX: false
+}
+--- 1440 wrong; button y 349.53125 -> 349.53125
+body x=0 y=0 1440x406 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgb(17, 20, 18) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+main x=525 y=0 390x406 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+h1 x=541 y=153 358x34 font=28px/600/lh 33.6px/ls -0.28px color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+label x=541 y=215 358x23 font=17px/600/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+input#code x=541 y=246 358x56 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgb(17, 20, 18) border=2px rgb(238, 241, 236) radius=12px outline=solid 3px rgb(238, 241, 236) off 2px
+p#hint x=541 y=310 358x23 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+svg x=541 y=311 20x20 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+button x=541 y=350 358x56 font=17px/600/lh 20.4px/ls -0.085px color=rgb(17, 20, 18) bg=rgb(238, 244, 236) border=0px rgb(17, 20, 18) radius=12px outline=none 3px rgb(17, 20, 18) off 0px
+--- 1440 list
+body x=0 y=0 1440x52 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgb(17, 20, 18) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+main x=420 y=0 600x52 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+h1 x=436 y=0 568x52 font=22px/600/lh 27.5px/ls -0.33px color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+--- 320 code
+body x=0 y=0 320x424 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgb(17, 20, 18) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+main x=0 y=0 320x424 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+h1 x=16 y=153 288x34 font=28px/600/lh 33.6px/ls -0.28px color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+label x=16 y=215 288x23 font=17px/600/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+input#code x=16 y=246 288x56 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgb(17, 20, 18) border=1px rgb(115, 125, 116) radius=12px outline=solid 3px rgb(238, 241, 236) off 2px
+p#hint x=16 y=310 288x41 font=15px/400/lh 20.25px/ls normal color=rgb(170, 179, 170) bg=rgba(0, 0, 0, 0) border=0px rgb(170, 179, 170) radius=0px outline=none 3px rgb(170, 179, 170) off 0px
+button x=16 y=368 288x56 font=17px/600/lh 20.4px/ls -0.085px color=rgb(17, 20, 18) bg=rgb(219, 227, 217) border=0px rgb(17, 20, 18) radius=12px outline=none 3px rgb(17, 20, 18) off 0px
+meta {
+  theme: '#111412',
+  title: 'Fødselsuret',
+  lang: 'nb',
+  font: '-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif',
+  nums: 'tabular-nums',
+  attrs: {
+    id: 'code',
+    class: 'lv-field',
+    required: '',
+    autofocus: '',
+    maxlength: '200',
+    autocapitalize: 'none',
+    autocorrect: 'off',
+    autocomplete: 'off',
+    spellcheck: 'false',
+    'aria-invalid': 'false',
+    'aria-describedby': 'hint',
+    name: 'code',
+    value: ''
+  },
+  overflowX: false
+}
+--- 320 wrong; button y 367.53125 -> 367.53125
+body x=0 y=0 320x424 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgb(17, 20, 18) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+main x=0 y=0 320x424 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+h1 x=16 y=153 288x34 font=28px/600/lh 33.6px/ls -0.28px color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+label x=16 y=215 288x23 font=17px/600/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+input#code x=16 y=246 288x56 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgb(17, 20, 18) border=2px rgb(238, 241, 236) radius=12px outline=solid 3px rgb(238, 241, 236) off 2px
+p#hint x=16 y=310 288x41 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+svg x=16 y=320 20x20 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+button x=16 y=368 288x56 font=17px/600/lh 20.4px/ls -0.085px color=rgb(17, 20, 18) bg=rgb(219, 227, 217) border=0px rgb(17, 20, 18) radius=12px outline=none 3px rgb(17, 20, 18) off 0px
+--- 320 list
+body x=0 y=0 320x52 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgb(17, 20, 18) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+main x=0 y=0 320x52 font=17px/400/lh 22.95px/ls normal color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+h1 x=16 y=0 288x52 font=22px/600/lh 27.5px/ls -0.33px color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) border=0px rgb(238, 241, 236) radius=0px outline=none 3px rgb(238, 241, 236) off 0px
+--- pointer rest bg=rgb(219, 227, 217) img=linear-gradient(rgb(228, 235, 226), rgb(214, 223, 212)) transform=none transition=background-color, transform 0.12s, 0.12s outline=none 3px rgb(17, 20, 18) off 0px
+hover bg=rgb(238, 244, 236) img=none transform=none transition=background-color, transform 0.12s, 0.12s outline=none 3px rgb(17, 20, 18) off 0px
+pressed bg=rgb(185, 196, 183) img=none transform=matrix(0.98, 0, 0, 0.98, 0, 0) transition=background-color, transform 0.12s, 0.12s outline=none 3px rgb(17, 20, 18) off 0px
+keyboard Tab focus on BUTTON bg=rgb(219, 227, 217) img=linear-gradient(rgb(228, 235, 226), rgb(214, 223, 212)) transform=none transition=background-color, transform 0.12s, 0.12s outline=solid 3px rgb(238, 241, 236) off 2px
+--- reduced motion rest bg=rgb(219, 227, 217) img=linear-gradient(rgb(228, 235, 226), rgb(214, 223, 212)) transform=none transition=none 0s outline=none 3px rgb(17, 20, 18) off 0px
+hover bg=rgb(238, 244, 236) img=none transform=none transition=none 0s outline=none 3px rgb(17, 20, 18) off 0px
+pressed bg=rgb(185, 196, 183) img=none transform=none transition=none 0s outline=none 3px rgb(17, 20, 18) off 0px
+keyboard Tab focus on BUTTON bg=rgb(219, 227, 217) img=linear-gradient(rgb(228, 235, 226), rgb(214, 223, 212)) transform=none transition=none 0s outline=solid 3px rgb(238, 241, 236) off 2px
+--- touch rest bg=rgb(219, 227, 217) img=linear-gradient(rgb(228, 235, 226), rgb(214, 223, 212)) transform=none transition=background-color, transform 0.12s, 0.12s outline=none 3px rgb(17, 20, 18) off 0px
+hover media matches on touch: false
+keyboard Tab focus on BUTTON bg=rgb(219, 227, 217) img=linear-gradient(rgb(228, 235, 226), rgb(214, 223, 212)) transform=none transition=background-color, transform 0.12s, 0.12s outline=solid 3px rgb(238, 241, 236) off 2px
+keyboard only (type, Tab, Space): opened

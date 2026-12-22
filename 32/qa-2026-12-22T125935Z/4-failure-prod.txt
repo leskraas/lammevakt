@@ -1,0 +1,74 @@
+=== prod: server with a farm code that is too short ===
+mobile status 500 screen: Ingen kontakt. | Prøv igjen | source leaks: []
+mobile after retry: Ingen kontakt. | Prøv igjen
+mobile responses 5 server answers: [ '/ 500 leaks=[]', '/_serverFn/5d790bba986c23ffda5 200 leaks=[]' ]
+mobile any response with FARM_CODE / "at least 10": []
+mobile console: [
+  'error: Failed to load resource: the server responded with a status of 500 ()',
+  'error: Error: No answer\n' +
+    '    at http://127.0.0.1:4123/:1:1330\n' +
+    '    at http://127.0.0.1:4123/:1:1363',
+  'error: Error: No answer\n' +
+    '    at http://127.0.0.1:4123/:1:1330\n' +
+    '    at http://127.0.0.1:4123/:1:1363',
+  'error: Error: No answer\n' +
+    '    at http://127.0.0.1:4123/:1:1330\n' +
+    '    at http://127.0.0.1:4123/:1:1363',
+  'error: Error: No answer\n' +
+    '    at Object.deserialize (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:30961)\n' +
+    '    at P (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:13751)\n' +
+    '    at F (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:15992)\n' +
+    '    at yl (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:10816)\n' +
+    '    at Sl (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:11285)\n' +
+    '    at Cl (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:11387)\n' +
+    '    at F (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:15614)\n' +
+    '    at bu (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:16699)\n' +
+    '    at xu (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:16803)\n' +
+    '    at ih (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:38573)'
+]
+desktop status 500 screen: Ingen kontakt. | Prøv igjen | source leaks: []
+desktop after retry: Ingen kontakt. | Prøv igjen
+desktop responses 5 server answers: [ '/ 500 leaks=[]', '/_serverFn/5d790bba986c23ffda5 200 leaks=[]' ]
+desktop any response with FARM_CODE / "at least 10": []
+desktop console: [
+  'error: Failed to load resource: the server responded with a status of 500 ()',
+  'error: Error: No answer\n' +
+    '    at http://127.0.0.1:4123/:1:1330\n' +
+    '    at http://127.0.0.1:4123/:1:1363',
+  'error: Error: No answer\n' +
+    '    at http://127.0.0.1:4123/:1:1330\n' +
+    '    at http://127.0.0.1:4123/:1:1363',
+  'error: Error: No answer\n' +
+    '    at http://127.0.0.1:4123/:1:1330\n' +
+    '    at http://127.0.0.1:4123/:1:1363',
+  'error: Error: No answer\n' +
+    '    at Object.deserialize (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:30961)\n' +
+    '    at P (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:13751)\n' +
+    '    at F (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:15992)\n' +
+    '    at yl (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:10816)\n' +
+    '    at Sl (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:11285)\n' +
+    '    at Cl (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:11387)\n' +
+    '    at F (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:15614)\n' +
+    '    at bu (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:16699)\n' +
+    '    at xu (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:16803)\n' +
+    '    at ih (http://127.0.0.1:4123/assets/index-kY2-ooVU.js:11:38573)'
+]
+-- direct requests to the short-code server
+GET list                           200 leaks [] {"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}
+GET list, junk payload             500 leaks [] {"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"Expected property name or '}' in JSON at position 1 (line 1 column 2)"}},"c":"$TSR/Error"}]},"o":0}
+POST open                          200 leaks [] {"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}
+POST open, junk body               500 leaks [] {"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"Seroval SRV008: https://seroval.pages.dev/docs/errors/SRV008"}},"c":"$TSR/Error"}]},"o":0}
+POST open, 300-char code            200 leaks [] {"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}
+unknown server function            500 leaks [] {"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"Server function info not found for nope"}},"c":"$TSR/Error"}]},"o":0}
+-- server that stops answering while the code screen is open
+500 answer -> Ingen kontakt. after 0.1 s
+500 answer after Prøv igjen: Fødselsuret | Gårdskode | Du skriver den bare én gang på denne telefonen. | Åpne typed kept: true
+500 answer then Åpne: opened
+connection refused -> Ingen kontakt. after 0.1 s
+connection refused after Prøv igjen: Fødselsuret | Gårdskode | Du skriver den bare én gang på denne telefonen. | Åpne typed kept: true
+connection refused then Åpne: opened
+never answers -> Ingen kontakt. after 12.4 s
+never answers after Prøv igjen: Fødselsuret | Gårdskode | Du skriver den bare én gang på denne telefonen. | Åpne typed kept: true
+never answers then Åpne: opened
+broken: Ingen kontakt. | Prøv igjen
+server fixed, Prøv igjen: Fødselsuret | Gårdskode | Du skriver den bare én gang på denne telefonen. | Åpne

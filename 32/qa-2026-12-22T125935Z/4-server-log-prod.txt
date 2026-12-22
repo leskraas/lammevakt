@@ -1,0 +1,11 @@
+server log, production build started with FARM_CODE=for-kort:
+Error: FARM_CODE must be set, with at least 10 characters
+    at isFarmKey (file://pocs/fodselsuret/.output/server/_ssr/api-DCwEzL7G.mjs:16:30)
+    at signedIn (file://pocs/fodselsuret/.output/server/_ssr/api-DCwEzL7G.mjs:33:22)
+    at Object.serverFn (file://pocs/fodselsuret/.output/server/_ssr/api-DCwEzL7G.mjs:49:103)
+... 'FARM_CODE must be set' lines in the log: 8
+
+dev server log:
+Error: FARM_CODE must be set, with at least 10 characters
+    at isFarmKey (pocs/fodselsuret/src/farm.server.ts:11:31)
+    at signedIn (pocs/fodselsuret/src/farm.server.ts:25:31)

@@ -1,0 +1,92 @@
+
+=== dev ===
+farm session     GET /                        200 opened-heading: true code-screen: false location: - set-cookie: <redacted>
+farm session     GET /noe/annet               307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+farm session     GET /                        200 opened-heading: true code-screen: false location: - set-cookie: <redacted>
+farm session     GET /favicon.ico             307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+farm session     GET /_serverFn/eyJmaWxlIjoiL 200 opened-heading: false code-screen: false location: - set-cookie: <redacted>"t":10,"i":0,"p":{"k":["result"],"v":[{"t":9,"i":1,"a":[],"o":0}]},"o":0}
+nobody           GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+nobody           GET /noe/annet               307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+nobody           GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+nobody           GET /favicon.ico             307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+nobody           GET /_serverFn/eyJmaWxlIjoiL 200 opened-heading: false code-screen: false location: - set-cookie: <redacted>"t":10,"i":0,"p":{"k":["result"],"v":[{"t":2,"s":0}]},"o":0}
+made-up 64 hex   GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+made-up 64 hex   GET /noe/annet               307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+made-up 64 hex   GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+made-up 64 hex   GET /favicon.ico             307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+made-up 64 hex   GET /_serverFn/eyJmaWxlIjoiL 200 opened-heading: false code-screen: false location: - set-cookie: <redacted>"t":10,"i":0,"p":{"k":["result"],"v":[{"t":2,"s":0}]},"o":0}
+made-up short    GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+made-up short    GET /noe/annet               307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+made-up short    GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+made-up short    GET /favicon.ico             307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+made-up short    GET /_serverFn/eyJmaWxlIjoiL 200 opened-heading: false code-screen: false location: - set-cookie: <redacted>"t":10,"i":0,"p":{"k":["result"],"v":[{"t":2,"s":0}]},"o":0}
+code as cookie   GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+code as cookie   GET /noe/annet               307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+code as cookie   GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+code as cookie   GET /favicon.ico             307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+code as cookie   GET /_serverFn/eyJmaWxlIjoiL 200 opened-heading: false code-screen: false location: - set-cookie: <redacted>"t":10,"i":0,"p":{"k":["result"],"v":[{"t":2,"s":0}]},"o":0}
+key off by one   GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+key off by one   GET /noe/annet               307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+key off by one   GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+key off by one   GET /favicon.ico             307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+key off by one   GET /_serverFn/eyJmaWxlIjoiL 200 opened-heading: false code-screen: false location: - set-cookie: <redacted>"t":10,"i":0,"p":{"k":["result"],"v":[{"t":2,"s":0}]},"o":0}
+bad encoding     GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+bad encoding     GET /noe/annet               307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+bad encoding     GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+bad encoding     GET /favicon.ico             307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+bad encoding     GET /_serverFn/eyJmaWxlIjoiL 200 opened-heading: false code-screen: false location: - set-cookie: <redacted>"t":10,"i":0,"p":{"k":["result"],"v":[{"t":2,"s":0}]},"o":0}
+non-ascii        GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+non-ascii        GET /noe/annet               307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+non-ascii        GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+non-ascii        GET /favicon.ico             307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+non-ascii        GET /_serverFn/eyJmaWxlIjoiL 200 opened-heading: false code-screen: false location: - set-cookie: <redacted>"t":10,"i":0,"p":{"k":["result"],"v":[{"t":2,"s":0}]},"o":0}
+nobody, no hdrs  GET /_serverFn/eyJmaWxlIjoiL 403 opened-heading: false code-screen: false location: - set-cookie: <redacted>
+nobody, POSTlist POST /_serverFn/eyJmaWxlIjoiL 405 opened-heading: false code-screen: false location: - set-cookie: <redacted>
+cookie value is the code? false length 64
+
+=== prod ===
+farm session     GET /                        200 opened-heading: true code-screen: false location: - set-cookie: <redacted>
+farm session     GET /noe/annet               307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+farm session     GET /                        200 opened-heading: true code-screen: false location: - set-cookie: <redacted>
+farm session     GET /favicon.ico             307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+farm session     GET /_serverFn/5d790bba986c2 200 opened-heading: false code-screen: false location: - set-cookie: <redacted>"t":10,"i":0,"p":{"k":["result"],"v":[{"t":9,"i":1,"a":[],"o":0}]},"o":0}
+nobody           GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+nobody           GET /noe/annet               307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+nobody           GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+nobody           GET /favicon.ico             307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+nobody           GET /_serverFn/5d790bba986c2 200 opened-heading: false code-screen: false location: - set-cookie: <redacted>"t":10,"i":0,"p":{"k":["result"],"v":[{"t":2,"s":0}]},"o":0}
+made-up 64 hex   GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+made-up 64 hex   GET /noe/annet               307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+made-up 64 hex   GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+made-up 64 hex   GET /favicon.ico             307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+made-up 64 hex   GET /_serverFn/5d790bba986c2 200 opened-heading: false code-screen: false location: - set-cookie: <redacted>"t":10,"i":0,"p":{"k":["result"],"v":[{"t":2,"s":0}]},"o":0}
+made-up short    GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+made-up short    GET /noe/annet               307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+made-up short    GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+made-up short    GET /favicon.ico             307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+made-up short    GET /_serverFn/5d790bba986c2 200 opened-heading: false code-screen: false location: - set-cookie: <redacted>"t":10,"i":0,"p":{"k":["result"],"v":[{"t":2,"s":0}]},"o":0}
+code as cookie   GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+code as cookie   GET /noe/annet               307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+code as cookie   GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+code as cookie   GET /favicon.ico             307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+code as cookie   GET /_serverFn/5d790bba986c2 200 opened-heading: false code-screen: false location: - set-cookie: <redacted>"t":10,"i":0,"p":{"k":["result"],"v":[{"t":2,"s":0}]},"o":0}
+key off by one   GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+key off by one   GET /noe/annet               307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+key off by one   GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+key off by one   GET /favicon.ico             307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+key off by one   GET /_serverFn/5d790bba986c2 200 opened-heading: false code-screen: false location: - set-cookie: <redacted>"t":10,"i":0,"p":{"k":["result"],"v":[{"t":2,"s":0}]},"o":0}
+bad encoding     GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+bad encoding     GET /noe/annet               307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+bad encoding     GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+bad encoding     GET /favicon.ico             307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+bad encoding     GET /_serverFn/5d790bba986c2 200 opened-heading: false code-screen: false location: - set-cookie: <redacted>"t":10,"i":0,"p":{"k":["result"],"v":[{"t":2,"s":0}]},"o":0}
+non-ascii        GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+non-ascii        GET /noe/annet               307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+non-ascii        GET /                        200 opened-heading: false code-screen: true location: - set-cookie: <redacted>
+non-ascii        GET /favicon.ico             307 opened-heading: false code-screen: false location: / set-cookie: <redacted>
+non-ascii        GET /_serverFn/5d790bba986c2 200 opened-heading: false code-screen: false location: - set-cookie: <redacted>"t":10,"i":0,"p":{"k":["result"],"v":[{"t":2,"s":0}]},"o":0}
+nobody, no hdrs  GET /_serverFn/5d790bba986c2 403 opened-heading: false code-screen: false location: - set-cookie: <redacted>
+nobody, POSTlist POST /_serverFn/5d790bba986c2 405 opened-heading: false code-screen: false location: - set-cookie: <redacted>
+cookie value is the code? false length 64
+browser with made-up session: Fødselsuret
+no farm code or FARM_CODE in client assets

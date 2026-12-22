@@ -1,0 +1,110 @@
+=== dev: server with a farm code that is too short ===
+mobile status 500 screen: Ingen kontakt. | Prøv igjen | source leaks: []
+mobile after retry: Ingen kontakt. | Prøv igjen
+mobile responses 153 server answers: [ '/ 500 leaks=[]', '/_serverFn/eyJmaWxlIjoiL3NyYy9 200 leaks=[]' ]
+mobile any response with FARM_CODE / "at least 10": []
+mobile console: [
+  'error: Failed to load resource: the server responded with a status of 500 ()',
+  'error: %o\n' +
+    '\n' +
+    '%s\n' +
+    '\n' +
+    '%s\n' +
+    ' Error: No answer\n' +
+    '    at http://127.0.0.1:4122/:1:1496\n' +
+    '    at http://127.0.0.1:4122/:1:1529 The above error occurred in the <MatchInnerImpl> component. React will try to recreate this component tree from scratch using the error boundary you provided, CatchBoundary.',
+  'warning: Warning: Error in route match: //',
+  'error: %o\n' +
+    '\n' +
+    '%s\n' +
+    '\n' +
+    '%s\n' +
+    ' Error: No answer\n' +
+    '    at http://127.0.0.1:4122/:1:1496\n' +
+    '    at http://127.0.0.1:4122/:1:1529 The above error occurred in the <MatchInnerImpl> component. React will try to recreate this component tree from scratch using the error boundary you provided, CatchBoundary.',
+  'warning: Warning: Error in route match: //',
+  'error: %o\n' +
+    '\n' +
+    '%s\n' +
+    '\n' +
+    '%s\n' +
+    ' Error: No answer\n' +
+    '    at http://127.0.0.1:4122/:1:1496\n' +
+    '    at http://127.0.0.1:4122/:1:1529 The above error occurred in the <MatchInnerImpl> component. React will try to recreate this component tree from scratch using the error boundary you provided, CatchBoundary.',
+  'warning: Warning: Error in route match: //',
+  'error: %o\n' +
+    '\n' +
+    '%s\n' +
+    '\n' +
+    '%s\n' +
+    ' Error: No answer\n' +
+    '    at Object.deserialize (http://127.0.0.1:4122/node_modules/.pnpm/@tanstack+router-core@1.172.0/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/ShallowErrorPlugin.js?v=a45c931c:27:10)\n' +
+    '    at deserializePlugin (http://127.0.0.1:4122/node_modules/.pnpm/seroval@1.9.5/node_modules/seroval/dist/dev/read-4ripfEpU.js?v=a45c931c:313:27)\n' +
+    '    at deserialize$1 (http://127.0.0.1:4122/node_modules/.pnpm/seroval@1.9.5/node_modules/seroval/dist/dev/read-4ripfEpU.js?v=a45c931c:428:19)\n' +
+    '    at assignProperty (http://127.0.0.1:4122/node_modules/.pnpm/seroval@1.9.5/node_modules/seroval/dist/dev/read-4ripfEpU.js?v=a45c931c:162:63)\n' +
+    '    at deserializeProperties (http://127.0.0.1:4122/node_modules/.pnpm/seroval@1.9.5/node_modules/seroval/dist/dev/read-4ripfEpU.js?v=a45c931c:191:60)\n' +
+    '    at deserializeObject (http://127.0.0.1:4122/node_modules/.pnpm/seroval@1.9.5/node_modules/seroval/dist/dev/read-4ripfEpU.js?v=a45c931c:196:2)\n' +
+    '    at deserialize$1 (http://127.0.0.1:4122/node_modules/.pnpm/seroval@1.9.5/node_modules/seroval/dist/dev/read-4ripfEpU.js?v=a45c931c:414:19)\n' +
+    '    at deserializeTop (http://127.0.0.1:4122/node_modules/.pnpm/seroval@1.9.5/node_modules/seroval/dist/dev/read-4ripfEpU.js?v=a45c931c:458:18)\n' +
+    '    at fromCrossJSON (http://127.0.0.1:4122/node_modules/.pnpm/seroval@1.9.5/node_modules/seroval/dist/dev/read-4ripfEpU.js?v=a45c931c:508:9)\n' +
+    '    at deserialize (http://127.0.0.1:4122/node_modules/.pnpm/@tanstack+start-client-core@1.170.40/node_modules/@tanstack/start-client-core/dist/esm/client-rpc/serverFnFetcher.js?v=a45c931c:39:10) The above error occurred in the <MatchInnerImpl> component. React will try to recreate this component tree from scratch using the error boundary you provided, CatchBoundary.',
+  'warning: Warning: Error in route match: //'
+]
+desktop status 500 screen: Ingen kontakt. | Prøv igjen | source leaks: []
+desktop after retry: Ingen kontakt. | Prøv igjen
+desktop responses 153 server answers: [ '/ 500 leaks=[]', '/_serverFn/eyJmaWxlIjoiL3NyYy9 200 leaks=[]' ]
+desktop any response with FARM_CODE / "at least 10": []
+desktop console: [
+  'error: Failed to load resource: the server responded with a status of 500 ()',
+  'error: %o\n' +
+    '\n' +
+    '%s\n' +
+    '\n' +
+    '%s\n' +
+    ' Error: No answer\n' +
+    '    at http://127.0.0.1:4122/:1:1496\n' +
+    '    at http://127.0.0.1:4122/:1:1529 The above error occurred in the <MatchInnerImpl> component. React will try to recreate this component tree from scratch using the error boundary you provided, CatchBoundary.',
+  'warning: Warning: Error in route match: //',
+  'error: %o\n' +
+    '\n' +
+    '%s\n' +
+    '\n' +
+    '%s\n' +
+    ' Error: No answer\n' +
+    '    at http://127.0.0.1:4122/:1:1496\n' +
+    '    at http://127.0.0.1:4122/:1:1529 The above error occurred in the <MatchInnerImpl> component. React will try to recreate this component tree from scratch using the error boundary you provided, CatchBoundary.',
+  'warning: Warning: Error in route match: //',
+  'error: %o\n' +
+    '\n' +
+    '%s\n' +
+    '\n' +
+    '%s\n' +
+    ' Error: No answer\n' +
+    '    at http://127.0.0.1:4122/:1:1496\n' +
+    '    at http://127.0.0.1:4122/:1:1529 The above error occurred in the <MatchInnerImpl> component. React will try to recreate this component tree from scratch using the error boundary you provided, CatchBoundary.',
+  'warning: Warning: Error in route match: //',
+  'error: %o\n' +
+    '\n' +
+    '%s\n' +
+    '\n' +
+    '%s\n' +
+    ' Error: No answer\n' +
+    '    at Object.deserialize (http://127.0.0.1:4122/node_modules/.pnpm/@tanstack+router-core@1.172.0/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/ShallowErrorPlugin.js?v=a45c931c:27:10)\n' +
+    '    at deserializePlugin (http://127.0.0.1:4122/node_modules/.pnpm/seroval@1.9.5/node_modules/seroval/dist/dev/read-4ripfEpU.js?v=a45c931c:313:27)\n' +
+    '    at deserialize$1 (http://127.0.0.1:4122/node_modules/.pnpm/seroval@1.9.5/node_modules/seroval/dist/dev/read-4ripfEpU.js?v=a45c931c:428:19)\n' +
+    '    at assignProperty (http://127.0.0.1:4122/node_modules/.pnpm/seroval@1.9.5/node_modules/seroval/dist/dev/read-4ripfEpU.js?v=a45c931c:162:63)\n' +
+    '    at deserializeProperties (http://127.0.0.1:4122/node_modules/.pnpm/seroval@1.9.5/node_modules/seroval/dist/dev/read-4ripfEpU.js?v=a45c931c:191:60)\n' +
+    '    at deserializeObject (http://127.0.0.1:4122/node_modules/.pnpm/seroval@1.9.5/node_modules/seroval/dist/dev/read-4ripfEpU.js?v=a45c931c:196:2)\n' +
+    '    at deserialize$1 (http://127.0.0.1:4122/node_modules/.pnpm/seroval@1.9.5/node_modules/seroval/dist/dev/read-4ripfEpU.js?v=a45c931c:414:19)\n' +
+    '    at deserializeTop (http://127.0.0.1:4122/node_modules/.pnpm/seroval@1.9.5/node_modules/seroval/dist/dev/read-4ripfEpU.js?v=a45c931c:458:18)\n' +
+    '    at fromCrossJSON (http://127.0.0.1:4122/node_modules/.pnpm/seroval@1.9.5/node_modules/seroval/dist/dev/read-4ripfEpU.js?v=a45c931c:508:9)\n' +
+    '    at deserialize (http://127.0.0.1:4122/node_modules/.pnpm/@tanstack+start-client-core@1.170.40/node_modules/@tanstack/start-client-core/dist/esm/client-rpc/serverFnFetcher.js?v=a45c931c:39:10) The above error occurred in the <MatchInnerImpl> component. React will try to recreate this component tree from scratch using the error boundary you provided, CatchBoundary.',
+  'warning: Warning: Error in route match: //'
+]
+-- direct requests to the short-code server
+GET list                           200 leaks [] {"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}
+GET list, junk payload             500 leaks [] {"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"Expected property name or '}' in JSON at position 1 (line 1 column 2)"}},"c":"$TSR/Error"}]},"o":0}
+POST open                          200 leaks [] {"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}
+POST open, junk body               500 leaks [] {"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"Seroval SRV008: https://seroval.pages.dev/docs/errors/SRV008"}},"c":"$TSR/Error"}]},"o":0}
+POST open, 300-char code            200 leaks [] {"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}
+unknown server function            500 leaks [] {"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"Invalid server function ID: nope"}},"c":"$TSR/Error"}]},"o":0}
