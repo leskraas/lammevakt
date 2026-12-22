@@ -438,6 +438,23 @@ class ReceiverTest(unittest.TestCase):
         self.assert_not_stored(*["not a whole JPEG"] * 5)
         self.upload(logins[0], "a.jpg", PICTURE)  # and the login still works
 
+    def test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does(self):
+        self.start()
+        for does in ("close", "quit", "upload again"):
+            for camera in ("cam-1", "cam-2"):
+                with self.subTest(does, camera=camera):
+                    old = self.camera()
+                    old.set_pasv(False)
+                    self.upload(old, "a.jpg", PICTURE)
+                    new = self.camera(camera)  # often on the ended upload's file descriptor
+                    if does == "upload again":
+                        self.upload(old, "a.jpg", PICTURE)
+                    else:
+                        getattr(old, does)()
+                    time.sleep(0.2)
+                    new.set_pasv(False)
+                    self.upload(new, "a.jpg", PICTURE)
+
 
 if __name__ == "__main__":
     unittest.main()

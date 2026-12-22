@@ -5,6 +5,7 @@
 - A camera's account uploads by FTP, and can do nothing else.
 - The newest picture of a camera and its time, or "nothing sent yet".
 - The picture itself, at its own address, only under its own camera.
+- Active mode (`PORT`) works too, and a login goes on when an older one ends.
 - A restart keeps every picture and account.
 - An upload that is cut off, not a JPEG, too big, one too many (in a
   minute or at once) or aimed outside its folder is not stored, and the log says why.
@@ -37,6 +38,23 @@ After an upload `newest` gives `{"id": "...", "receivedAt": "...Z"}`, and
 prints nothing. The same id under `cam-2` is `404 {"error": "unknown picture"}`.
 Restart test: `pkill -9 -f "receiver ${QA_DIR:?}"` right after a `226`, then the
 guide's last two lines again.
+
+Active mode, with logins that overlap: each line ends in `226`, within a second.
+
+```bash
+python3 - "$FTP_PORT" <<'EOF'
+import ftplib, io, sys, time
+def camera(name):
+    ftp = ftplib.FTP(); ftp.connect("127.0.0.1", int(sys.argv[1]), timeout=8)
+    ftp.login(name, "qa-password"); ftp.set_pasv(False); return ftp
+def upload(ftp): return ftp.storbinary("STOR a.jpg", io.BytesIO(b"\xff\xd8\xff\xda\x00\x02\xff\xd9"))[:3]
+for ending in ("close", "quit"):
+    for name in ("cam-1", "cam-2"):
+        old = camera("cam-1"); upload(old); new = camera(name)
+        getattr(old, ending)(); time.sleep(0.2)
+        print(ending, name, upload(new))
+EOF
+```
 
 ## What it does not store
 

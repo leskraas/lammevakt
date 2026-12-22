@@ -189,6 +189,15 @@ def ftp_server(settings, store):
                 return self.respond("550 Outside the account's own folder.")
             return super().ftp_STOR(file, mode)
 
+        def _on_dtp_connection(self):
+            # In active mode the upload has taken over the connector's socket.
+            # pyftpdlib 2.2.0 keeps the connector and closes it later, by a file
+            # descriptor that may be another login's by then: that login would
+            # never be answered again. When test_22 passes without this
+            # override, it can go.
+            self._dtp_connector = None
+            super()._on_dtp_connection()
+
         def _shutdown_connecting_dtp(self):
             super()._shutdown_connecting_dtp()
             if self._in_dtp_queue is not None:  # an upload still waiting for its connection
