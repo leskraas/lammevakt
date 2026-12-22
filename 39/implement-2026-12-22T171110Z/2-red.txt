@@ -1,0 +1,25 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+E
+======================================================================
+ERROR: test_20_only_5_uploads_at_once_from_one_account (tests.test_receiver.ReceiverTest.test_20_only_5_uploads_at_once_from_one_account)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/314989690783/scratchpad/run/wt/39-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 424, in test_20_only_5_uploads_at_once_from_one_account
+    uploads.append(again.transfercmd("STOR a.jpg"))
+                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 393, in transfercmd
+    return self.ntransfercmd(cmd, rest)[0]
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 359, in ntransfercmd
+    resp = self.sendcmd(cmd)
+  File "/usr/local/lib/python3.13/ftplib.py", line 281, in sendcmd
+    return self.getresp()
+           ~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 252, in getresp
+    raise error_temp(resp)
+ftplib.error_temp: 450 More than 5 uploads at once.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.321s
+
+FAILED (errors=1)

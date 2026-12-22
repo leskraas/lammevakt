@@ -1,0 +1,31 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+E
+======================================================================
+ERROR: test_20_only_5_uploads_at_once_from_one_account (tests.test_receiver.ReceiverTest.test_20_only_5_uploads_at_once_from_one_account)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/314989690783/scratchpad/run/wt/39-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 419, in test_20_only_5_uploads_at_once_from_one_account
+    self.upload(self.camera("cam-2"), "a.jpg", PICTURE)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/314989690783/scratchpad/run/wt/39-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 104, in upload
+    self.assertEqual(ftp.storbinary(f"STOR {name}", io.BytesIO(data))[:3], "226")
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 495, in storbinary
+    with self.transfercmd(cmd, rest) as conn:
+         ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 393, in transfercmd
+    return self.ntransfercmd(cmd, rest)[0]
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 359, in ntransfercmd
+    resp = self.sendcmd(cmd)
+  File "/usr/local/lib/python3.13/ftplib.py", line 281, in sendcmd
+    return self.getresp()
+           ~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 252, in getresp
+    raise error_temp(resp)
+ftplib.error_temp: 450 More than 5 uploads at once.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.116s
+
+FAILED (errors=1)

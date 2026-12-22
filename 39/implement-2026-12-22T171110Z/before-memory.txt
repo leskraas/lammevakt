@@ -1,0 +1,5 @@
+origin/main 410f941
+before: 26 MB
+taken: 50 refused: 0 set()
+with 50 logins open: 266 MB
+cam-2 uploads: 226 Transfer complete.

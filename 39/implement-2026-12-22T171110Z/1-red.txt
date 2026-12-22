@@ -1,0 +1,18 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+F
+======================================================================
+FAIL: test_20_only_5_uploads_at_once_from_one_account (tests.test_receiver.ReceiverTest.test_20_only_5_uploads_at_once_from_one_account)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/314989690783/scratchpad/run/wt/39-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 417, in test_20_only_5_uploads_at_once_from_one_account
+    self.assert_refused("450", sixth.sendcmd, "STOR a.jpg")
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/314989690783/scratchpad/run/wt/39-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 107, in assert_refused
+    with self.assertRaisesRegex(ftplib.Error, f"^{code}"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Error not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.110s
+
+FAILED (failures=1)

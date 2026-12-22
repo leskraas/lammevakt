@@ -1,0 +1,6 @@
+agent/39-cap-open-uploads
+before: 25 MB
+taken: 5 refused: 45 {'450 More than 5 uploads at once.'}
+with 50 logins open: 50 MB
+cam-2 uploads: 226 Transfer complete.
+cam-1 after one is closed: 226 Transfer complete.
