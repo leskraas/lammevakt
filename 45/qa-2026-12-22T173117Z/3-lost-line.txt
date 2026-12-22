@@ -1,0 +1,18 @@
+$ bash run.sh <PR checkout> 18080 12121 21000 lost
+checkout at 132fdc5fb229cc0f2472e4a96d23c194beae109b
+doctor: GET / without key -> 401
+PASV, never connect: 150 File status okay. About to open data connection.
+PASV, never connect: 150 File status okay. About to open data connection.
+t+  0.0s 5 open: cam-1 one more upload: 450 More than 5 uploads at once.
+t+ 36.0s after 30 s data-connection wait: cam-1 one more upload: 226 Transfer complete.
+   places freed by the two never-opened: ['taken', 'taken', '450 More than 5 uploads at once.']
+   quiet upload answer: 421 Data connection timed out. at t+120s
+   quiet upload answer: 421 Data connection timed out. at t+120s
+   quiet upload answer: 421 Data connection timed out. at t+120s
+t+120s 6 new uploads: ['taken', 'taken', 'taken', 'taken', 'taken', '450 More than 5 uploads at once.']
+--- receiver log (counted by line, times removed)
+      1 `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+      3 picture not stored camera=cam-1 reason=more than 5 uploads at once
+     12 picture not stored camera=cam-1 reason=not a whole JPEG
+      1 receiver ready ftp=127.0.0.1:N http=127.0.0.1:N
+--- secrets in the log: 0

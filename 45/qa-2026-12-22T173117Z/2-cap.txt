@@ -1,0 +1,18 @@
+$ bash run.sh <PR checkout> 18080 12121 21000 cap
+checkout at 132fdc5fb229cc0f2472e4a96d23c194beae109b
+doctor: GET / without key -> 401
+5 uploads under way, half sent
+upload 6: 450 More than 5 uploads at once.
+upload 7: 450 More than 5 uploads at once.
+cam-2 meanwhile: 226 Transfer complete.
+upload 1 finished: 226 Transfer complete. | newest changed: True, bytes equal the sent: True
+upload 2 finished: 226 Transfer complete. | newest changed: True, bytes equal the sent: True
+upload 3 finished: 226 Transfer complete. | newest changed: True, bytes equal the sent: True
+upload 4 finished: 226 Transfer complete. | newest changed: True, bytes equal the sent: True
+upload 5 finished: 226 Transfer complete. | newest changed: True, bytes equal the sent: True
+after they finish, a new upload: 226 Transfer complete.
+--- receiver log (counted by line, times removed)
+      1 `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+      2 picture not stored camera=cam-1 reason=more than 5 uploads at once
+      1 receiver ready ftp=127.0.0.1:N http=127.0.0.1:N
+--- secrets in the log: 0

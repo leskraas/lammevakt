@@ -1,0 +1,77 @@
+$ bash run.sh <origin/main checkout> 18081 12122 22000 memory
+checkout at 8e67dc7d17201d7df7ecf71a1af06c4d1b3501a8
+doctor: GET / without key -> 401
+RSS idle: 25.8 MB
+round 1: 50 logins as cam-1, each STOR 4.9 MB not closed: taken 50, refused 0 []; RSS 260.3 MB; other camera: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  all closed: RSS 26.3 MB; cam-1 again: 226 Transfer complete.
+round 2: 50 logins as cam-1, each STOR 4.9 MB not closed: taken 9, refused 41 ['450 More than 60 files in a minute.']; RSS 73.4 MB; other camera: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  all closed: RSS 26.2 MB; cam-1 again: 450 More than 60 files in a minute.
+round 3: 50 logins as cam-1, each STOR 4.9 MB not closed: taken 0, refused 50 ['450 More than 60 files in a minute.']; RSS 26.2 MB; other camera: 226 Transfer complete.
+  all closed: RSS 30.9 MB; cam-1 again: 450 More than 60 files in a minute.
+--- receiver log (counted by line, times removed)
+      1 3.13.18 interpreter at: /usr/local/bin/python3
+      1 `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+      1 environment at: /tmp/claude-0/s/314989690783/scratchpad/run/venv-qa45main
+      1 packages in 2ms
+     93 picture not stored camera=cam-1 reason=more than 60 files in a minute
+      1 receiver ready ftp=127.0.0.1:N http=127.0.0.1:N
+--- secrets in the log: 0

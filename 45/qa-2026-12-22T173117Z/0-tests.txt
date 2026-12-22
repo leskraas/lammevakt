@@ -1,0 +1,31 @@
+$ uv run --frozen python -m unittest -v   (head 132fdc5, pocs/fjosopptakeren/receiver)
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: /tmp/claude-0/s/314989690783/scratchpad/run/venv-qa45
+Installed 3 packages in 2ms
+test_10_a_picture_that_cannot_be_saved_is_never_answered_226 (tests.test_receiver.ReceiverTest.test_10_a_picture_that_cannot_be_saved_is_never_answered_226) ... ok
+test_11_an_upload_that_breaks_off_is_stored_only_when_the_picture_is_whole (tests.test_receiver.ReceiverTest.test_11_an_upload_that_breaks_off_is_stored_only_when_the_picture_is_whole) ... ok
+test_12_a_picture_that_cannot_be_read_is_answered_500 (tests.test_receiver.ReceiverTest.test_12_a_picture_that_cannot_be_read_is_answered_500) ... ok
+test_13_an_upload_outside_the_accounts_own_folder_is_refused (tests.test_receiver.ReceiverTest.test_13_an_upload_outside_the_accounts_own_folder_is_refused) ... ok
+test_14_a_file_over_5_mb_is_refused_and_the_next_upload_works (tests.test_receiver.ReceiverTest.test_14_a_file_over_5_mb_is_refused_and_the_next_upload_works) ... ok
+test_15_only_a_whole_jpeg_is_stored_and_the_camera_hears_226 (tests.test_receiver.ReceiverTest.test_15_only_a_whole_jpeg_is_stored_and_the_camera_hears_226) ... ok
+test_16_only_60_files_in_a_minute_from_one_account (tests.test_receiver.ReceiverTest.test_16_only_60_files_in_a_minute_from_one_account) ... ok
+test_17_the_rate_is_over_the_last_60_seconds_and_refused_files_do_not_count (tests.test_receiver.ReceiverTest.test_17_the_rate_is_over_the_last_60_seconds_and_refused_files_do_not_count) ... ok
+test_18_no_log_line_holds_a_password_or_the_key (tests.test_receiver.ReceiverTest.test_18_no_log_line_holds_a_password_or_the_key) ... ok
+test_19_an_upload_whose_data_connection_never_opens_is_logged_and_blocks_nothing (tests.test_receiver.ReceiverTest.test_19_an_upload_whose_data_connection_never_opens_is_logged_and_blocks_nothing) ... ok
+test_1_a_camera_that_has_sent_nothing_has_no_picture_yet (tests.test_receiver.ReceiverTest.test_1_a_camera_that_has_sent_nothing_has_no_picture_yet) ... ok
+test_20_only_5_uploads_at_once_from_one_account (tests.test_receiver.ReceiverTest.test_20_only_5_uploads_at_once_from_one_account) ... ok
+test_21_an_upload_whose_data_connection_timed_out_leaves_room_for_another (tests.test_receiver.ReceiverTest.test_21_an_upload_whose_data_connection_timed_out_leaves_room_for_another) ... ok
+test_2_a_camera_without_an_account_is_unknown (tests.test_receiver.ReceiverTest.test_2_a_camera_without_an_account_is_unknown) ... ok
+test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong (tests.test_receiver.ReceiverTest.test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong) ... ok
+test_4_without_the_key_every_address_gives_the_same_401 (tests.test_receiver.ReceiverTest.test_4_without_the_key_every_address_gives_the_same_401) ... ok
+test_5_a_picture_is_stored_under_its_camera_with_the_time_received (tests.test_receiver.ReceiverTest.test_5_a_picture_is_stored_under_its_camera_with_the_time_received) ... ok
+test_6_newest_follows_the_camera_and_a_picture_is_found_only_under_its_own (tests.test_receiver.ReceiverTest.test_6_newest_follows_the_camera_and_a_picture_is_found_only_under_its_own) ... ok
+test_7_a_kill_right_after_226_loses_no_picture_and_no_account (tests.test_receiver.ReceiverTest.test_7_a_kill_right_after_226_loses_no_picture_and_no_account) ... ok
+test_8_the_passive_reply_gives_the_address_and_a_port_from_the_settings (tests.test_receiver.ReceiverTest.test_8_the_passive_reply_gives_the_address_and_a_port_from_the_settings) ... ok
+test_9_an_account_can_only_upload (tests.test_receiver.ReceiverTest.test_9_an_account_can_only_upload) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 13.468s
+
+OK

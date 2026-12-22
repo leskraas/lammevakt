@@ -1,0 +1,30 @@
+$ bash run.sh <PR checkout> 18080 12121 21000 memory
+checkout at 132fdc5fb229cc0f2472e4a96d23c194beae109b
+doctor: GET / without key -> 401
+RSS idle: 26.4 MB
+round 1: 50 logins as cam-1, each STOR 4.9 MB not closed: taken 5, refused 45 ['450 More than 5 uploads at once.']; RSS 49.9 MB; other camera: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  all closed: RSS 26.5 MB; cam-1 again: 226 Transfer complete.
+round 2: 50 logins as cam-1, each STOR 4.9 MB not closed: taken 5, refused 45 ['450 More than 5 uploads at once.']; RSS 57.8 MB; other camera: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  all closed: RSS 30.4 MB; cam-1 again: 226 Transfer complete.
+round 3: 50 logins as cam-1, each STOR 4.9 MB not closed: taken 5, refused 45 ['450 More than 5 uploads at once.']; RSS 54.0 MB; other camera: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  closed one: 226 Transfer complete.
+  all closed: RSS 30.4 MB; cam-1 again: 226 Transfer complete.
+--- receiver log (counted by line, times removed)
+      1 `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+    135 picture not stored camera=cam-1 reason=more than 5 uploads at once
+      1 receiver ready ftp=127.0.0.1:N http=127.0.0.1:N
+--- secrets in the log: 0

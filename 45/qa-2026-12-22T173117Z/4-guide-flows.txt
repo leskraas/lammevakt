@@ -1,0 +1,54 @@
+$ bash guide-flows.sh <PR checkout>
+checkout at 132fdc5fb229cc0f2472e4a96d23c194beae109b
+good upload
+    < 227 Entering passive mode (127,0,0,1,82,25).
+    < 226 Transfer complete.
+    newest: {"camera": "cam-1", "picture": {"id": "aa05eba15ddfff8c9da27de868f40bf8", "receivedAt": "2026-12-22T17:30:29.776Z"}}
+    picture bytes equal
+upload into a folder
+    < 227 Entering passive mode (127,0,0,1,82,79).
+    < 226 Transfer complete.
+list
+    < 227 Entering passive mode (127,0,0,1,82,43).
+    < 550 Not enough privileges.
+DELE a.jpg
+    < 550 Not enough privileges.
+RNFR a.jpg
+    < 550 Not enough privileges.
+APPE a.jpg
+    < 500 Command "APPE" not understood.
+STOU
+    < 500 Command "STOU" not understood.
+REST 3
+    < 500 Command "REST" not understood.
+max.jpg
+    < 227 Entering passive mode (127,0,0,1,82,79).
+    < 226 Transfer complete.
+    stored on disk: 3; log: 
+big.jpg
+    < 227 Entering passive mode (127,0,0,1,82,20).
+    < 552 Picture over 5 MB.
+    stored on disk: 3; log: picture not stored camera=cam-1 reason=over 5 MB
+test.txt
+    < 227 Entering passive mode (127,0,0,1,82,65).
+    < 226 Transfer complete.
+    stored on disk: 3; log: picture not stored camera=cam-1 reason=not a whole JPEG
+cut off
+    < 227 Entering passive mode (127,0,0,1,82,17).
+    < 226 Transfer complete.
+    stored on disk: 3; log: picture not stored camera=cam-1 reason=not a whole JPEG
+above the top
+    < 227 Entering passive mode (127,0,0,1,82,32).
+    < 550 Outside the account's own folder.
+    stored on disk: 3; log: picture not stored camera=cam-1 reason=outside its own folder
+61 in a minute (answers counted)
+     53     < 226 Transfer complete.
+      8     < 450 More than 60 files in a minute.
+    stored on disk: 56; log: picture not stored camera=cam-1 reason=more than 60 files in a minute
+STOR with no PASV first, 5 logins, then one ordinary upload from cam-1 and cam-2 (restart first, for a fresh minute)
+    ['150', '150', '150', '150', '150']
+    cam-1 450 More than 5 uploads at once.
+    cam-2 226 Transfer complete.
+    after those logins close, cam-1 226 Transfer complete.
+secrets in the log: 0
+tracebacks in the log: 0
