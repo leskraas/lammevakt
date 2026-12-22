@@ -1,0 +1,35 @@
+== PR head e2c5131: unauthenticated GET / -> 401
+-- repro.py from the issue
+passive upload (226), old session ends by close: new login's next command -> 200 Type set to: Binary.
+passive upload (226), old session ends by quit: new login's next command -> 200 Type set to: Binary.
+active  upload (226), old session ends by close: new login's next command -> 200 Type set to: Binary.
+active  upload (226), old session ends by quit: new login's next command -> 200 Type set to: Binary.
+-- guide snippet (features/receiver.md)
+close cam-1 226
+close cam-2 226
+quit cam-1 226
+quit cam-2 226
+-- drive.py
+PORT old=close        new=cam-1                            old-upload=226 next-command=200 new-upload=226 stored=True
+PORT old=close        new=cam-2                            old-upload=226 next-command=200 new-upload=226 stored=True
+PORT old=quit         new=cam-1                            old-upload=226 next-command=200 new-upload=226 stored=True
+PORT old=quit         new=cam-2                            old-upload=226 next-command=200 new-upload=226 stored=True
+PORT old=upload again new=cam-1                            old-upload=226 next-command=200 new-upload=226 stored=True
+PORT old=upload again new=cam-2                            old-upload=226 next-command=200 new-upload=226 stored=True
+EPRT old=close        new=cam-1                            old-upload=226 next-command=200 new-upload=226 stored=True
+EPRT old=close        new=cam-2                            old-upload=226 next-command=200 new-upload=226 stored=True
+EPRT old=quit         new=cam-1                            old-upload=226 next-command=200 new-upload=226 stored=True
+EPRT old=quit         new=cam-2                            old-upload=226 next-command=200 new-upload=226 stored=True
+EPRT old=upload again new=cam-1                            old-upload=226 next-command=200 new-upload=226 stored=True
+EPRT old=upload again new=cam-2                            old-upload=226 next-command=200 new-upload=226 stored=True
+PORT to a closed port (425), old=close                     old=425 new: next-command=200 upload=226
+PORT to a closed port (425), old=quit                      old=425 new: next-command=200 upload=226
+PORT connected, no upload, old=close                       old=connected, no STOR new: next-command=200 upload=226
+PORT connected, no upload, old=quit                        old=connected, no STOR new: next-command=200 upload=226
+active upload over 5 MB, old=close                         old=error_perm: 552 Picture over 5 MB. new: next-command=200 upload=226
+active upload over 5 MB, old=quit                          old=error_perm: 552 Picture over 5 MB. new: next-command=200 upload=226
+three active uploads in one login, old=close               old=['226', '226', '226'] new: next-command=200 upload=226
+three active uploads in one login, old=quit                old=['226', '226', '226'] new: next-command=200 upload=226
+passive then active upload, old=close                      old=['226', '226'] new: next-command=200 upload=226
+passive then active upload, old=quit                       old=['226', '226'] new: next-command=200 upload=226
+-- log: tracebacks/errors: 0, key or password lines: 0

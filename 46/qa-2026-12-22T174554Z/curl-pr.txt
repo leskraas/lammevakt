@@ -1,0 +1,24 @@
+== passive (--disable-epsv): curl -T a.jpg
+   > PASV
+   < 227 Entering passive mode (127,0,0,1,83,226).
+   < 200 Type set to: Binary.
+   > STOR a.jpg
+   < 226 Transfer complete.
+   newest: {"camera": "cam-1", "picture": {"id": "14883bff6032671841157bb4c1006999", "receivedAt": "2026-12-22T17:44:45.677Z"}}
+   picture identical to what was sent
+== active PORT: curl -T a.jpg
+   > PORT 127,0,0,1,211,85
+   < 200 Active data connection established.
+   < 200 Type set to: Binary.
+   > STOR a.jpg
+   < 226 Transfer complete.
+   newest: {"camera": "cam-1", "picture": {"id": "897c24dea272ad9e6f1354967c048011", "receivedAt": "2026-12-22T17:44:45.730Z"}}
+   picture identical to what was sent
+== active EPRT: curl -T a.jpg
+   > EPRT |1|127.0.0.1|51719|
+   < 200 Active data connection established.
+   < 200 Type set to: Binary.
+   > STOR a.jpg
+   < 226 Transfer complete.
+   newest: {"camera": "cam-1", "picture": {"id": "06185376efa9b0c2ca271a17b36b6a0a", "receivedAt": "2026-12-22T17:44:45.782Z"}}
+   picture identical to what was sent

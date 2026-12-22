@@ -1,0 +1,6 @@
+== main: unauthenticated GET / -> 401
+-- repro.py from the issue
+passive upload (226), old session ends by close: new login's next command -> 200 Type set to: Binary.
+passive upload (226), old session ends by quit: new login's next command -> 200 Type set to: Binary.
+active  upload (226), old session ends by close: new login's next command -> NO ANSWER in 8 s (TimeoutError)
+active  upload (226), old session ends by quit: new login's next command -> NO ANSWER in 8 s (TimeoutError)

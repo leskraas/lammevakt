@@ -1,0 +1,14 @@
+== pocs/fjosopptakeren
+Already up to date
+
+Done in 267ms using pnpm v10.28.0
+
+> fjosopptakeren@ check /tmp/claude-0/s/579708730627/scratchpad/wt/46-qa/pocs/fjosopptakeren
+> cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t .
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+......................
+----------------------------------------------------------------------
+Ran 22 tests in 13.198s
+
+OK
