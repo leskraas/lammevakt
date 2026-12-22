@@ -33,7 +33,7 @@ class ReceiverTest(unittest.TestCase):
     def start(self):
         self.port = free_port()
         self.settings.write_text(GOOD + f"[http]\nport = {self.port}\n")
-        process = subprocess.Popen(self.command, cwd=ROOT, stderr=subprocess.DEVNULL)
+        process = subprocess.Popen(self.command, cwd=ROOT)
         self.addCleanup(process.wait)
         self.addCleanup(process.kill)
         for _ in range(100):
@@ -102,7 +102,7 @@ class ReceiverTest(unittest.TestCase):
         paths = ("/", "/cameras/cam-1/newest", "/cameras/cam-9/newest")
         wrong = (None, "", "Bearer", "Bearer wrong", KEY)
         answers = {self.ask(path, sent, method)
-                   for path in paths for sent in wrong for method in ("GET", "POST")}  # fmt: skip
+                   for path in paths for sent in wrong for method in ("GET", "POST")}
         self.assertEqual(len(answers), 1, answers)
         status, _, body = answers.pop()
         self.assertEqual((status, body), (401, b'{"error": "key missing or wrong"}'))
