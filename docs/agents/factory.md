@@ -82,6 +82,13 @@ bare name `/factory` before the plugin. When the guard check in
   there as `true` and takes the line out again before it merges. Sketches are
   Claude artifacts and screenshots, so `preview: on` is not affected.
 
+**The panel.** `panel` is Fabrikkpanelet, private to the owner: the queue,
+what waits, and commands the dispatcher applies on its next run. Whoever may
+edit the page can run the factory and answer as the owner. The page's switch
+and «Kjør nå» act only on the scheduled task named exactly "Factory
+lammevakt", because the account runs other factories too: keep that name, and
+keep that filter (`pickTrigger`) when the page is updated from the plugin.
+
 **Live settings.** `live-settings` lets the owner change pace and capacity
 without a merge, inside those bounds, with `conductor.py live-settings`
 (the plugin's `config.md`, "When a change takes effect"). Use it only when
@@ -104,6 +111,7 @@ live-settings: parallel=1..4, wip=1..4, build-parallel=1..2, usage-reserve=2%..5
 schedule: hourly
 scan-every: 0
 preview: on
+panel: https://claude.ai/artifact/64B81kjR1PmYYPwRR1acit
 design: prototype
 skills: plugin
 factory-environment: env_01M3ot71TcXV8wWjJL3dQcqH
