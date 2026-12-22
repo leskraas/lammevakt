@@ -71,12 +71,20 @@ class ReceiverTest(unittest.TestCase):
         for settings, reason in (
             (GOOD.replace("key", "# key"), "the app's key is missing or empty"),
             (GOOD.replace(KEY, ""), "the app's key is missing or empty"),
-            (GOOD.replace(PASSWORD, ""), "camera cam-1 has no password"),
+            (GOOD.replace(KEY, KEY + " "), "the app's key may only hold"),
+            (GOOD.replace(PASSWORD, ""), "account number 1 under [cameras] has no password"),
             (GOOD.replace("cam-1", "Cam_1"), name_rule),
             (GOOD.replace("cam-1", "cam.1"), name_rule),
             (GOOD.replace("cam-1", '"cam/1"'), name_rule),
             # Name and password swapped: the wrong name is the password.
             (f'key = "{KEY}"\n[cameras]\n"{PASSWORD}!" = "cam-1"\n', name_rule),
+            (f'key = "{KEY}"\n[cameras]\n{PASSWORD} = ""\n', "has no password"),
+            # What TOML itself refuses, and would answer with the name in it.
+            (GOOD.replace("cam-1", "cam/1"), "(at line 3, column 4): the key"),
+            (f'key = "{KEY}"\ncameras = {{{PASSWORD} = "a", {PASSWORD} = "b"}}', "each name stands once"),
+            (GOOD.replace("[cameras]", "[camera]"), "no account under [cameras]"),
+            (GOOD + '[http]\nport = "8080"\n', "port under [http]"),
+            (GOOD + "[http]\nport = 99999\n", "port under [http]"),
         ):
             with self.subTest(settings):
                 self.settings.write_text(settings)

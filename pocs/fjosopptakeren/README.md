@@ -24,7 +24,7 @@ uv run --frozen python -m receiver settings.toml
 ```
 
 It is ready when it logs `receiver ready http=127.0.0.1:8080`. With a missing
-key, a missing password or a wrong account name it says which and stops.
+key, a missing password or a wrong account name it says what to fix and stops.
 
 Ask it, with the key from the settings file in `$KEY`:
 

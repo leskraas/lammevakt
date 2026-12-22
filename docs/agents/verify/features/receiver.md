@@ -31,6 +31,6 @@ holds the key or a password.
 
 ## Gotchas
 
-- A wrong account name is named by its place under `[cameras]`, not repeated:
-  it is the password when someone swaps the two.
+- An account is named by its place under `[cameras]`, or by the line in the
+  file, never by its name: that is the password when someone swaps the two.
 - `Date` is the only header that differs between two `401` answers.
