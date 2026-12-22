@@ -1,0 +1,14 @@
+ERROR: test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does (tests.test_receiver.ReceiverTest.test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does) [close] (camera='cam-1')
+TimeoutError: timed out
+ERROR: test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does (tests.test_receiver.ReceiverTest.test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does) [close] (camera='cam-2')
+TimeoutError: timed out
+ERROR: test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does (tests.test_receiver.ReceiverTest.test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does) [quit] (camera='cam-1')
+TimeoutError: timed out
+ERROR: test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does (tests.test_receiver.ReceiverTest.test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does) [quit] (camera='cam-2')
+TimeoutError: timed out
+ERROR: test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does (tests.test_receiver.ReceiverTest.test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does) [upload again] (camera='cam-1')
+TimeoutError: timed out
+ERROR: test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does (tests.test_receiver.ReceiverTest.test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does) [upload again] (camera='cam-2')
+TimeoutError: timed out
+Ran 1 test in 61.415s
+FAILED (errors=6)
