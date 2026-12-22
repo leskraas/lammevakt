@@ -24,6 +24,6 @@ by building small apps that each borrow a known pattern and are judged by use.
 ## Consequences
 
 - Duplicate code across POCs is expected and cheap to delete.
-- The factory runs supervised and by hand (`docs/agents/factory.md`).
+- The factory runs supervised (`docs/agents/factory.md`).
 - Lambing happens once a year (April–May in Norway), so a POC that needs
   real lambings must be at the farm before 1 April.

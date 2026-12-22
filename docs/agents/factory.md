@@ -1,41 +1,36 @@
 # The factory
 
 Settings for `bredvid-factory` in this repo. `agent:<task>` labels on issues
-and PRs ask for work, and `/factory` runs it; `/factory-setup leskraas/lammevakt`
-checks the setup. The `factory` block at the bottom is the project's
-settings, read by `conductor.py config`; the keys are in
-`.claude/skills/factory/references/config.md`.
+and PRs ask for work, and `/bredvid-factory:factory` runs it;
+`/bredvid-factory:factory-setup leskraas/lammevakt` checks the setup. The
+`factory` block at the bottom is the project's settings; the keys are in the
+plugin's `factory` skill, `references/config.md`.
 
-## It never runs on its own
+## When it runs
 
-The owner does not want the factory to spend this subscription unattended.
-So, until the owner says otherwise in this file:
+The owner opened for hourly runs on 2026-12-22 (`schedule: hourly`), before
+any issue had gone through the factory by hand.
 
-- `schedule: none`. No scheduled task, trigger or routine runs `/factory` or
-  `/factory-dispatch`.
-- `/factory-dispatch` is not installed in `.claude/skills/`.
-- The factory runs only when the owner types `/factory <issue>` (or
-  `/factory --scan <scan>`) in a session, and only on that session's account:
-  the private jbg5762 Claude account.
-- No agent may create a schedule, trigger, routine or loop for it, even when
-  a task, a retro or a scan proposes one. Propose it in an issue instead.
+- One scheduled task, "Factory lammevakt", wakes one kept session, "Factory
+  lammevakt (dispatch)", every hour with `/bredvid-factory:factory-dispatch`.
+  It is created only after the owner says yes to turning it on; until then
+  the factory runs only when the owner types `/bredvid-factory:factory <issue>`.
+- The runs may push the factory's branches, open and label PRs, and comment.
+  They never merge (`merge: human`).
+- They run on the private jbg5762 Claude account, which other factories
+  share. `usage-reserve` keeps 30% of its limits for the owner.
+- No agent creates any other schedule, trigger, routine or loop, even when a
+  task, a retro or a scan proposes one. Propose it in an issue instead.
+- To stop it, the owner pauses the scheduled task and sets `schedule: none`.
 
 ## Skills
 
-The factory and the skills its tasks read live in `.claude/skills/`, copied
-from one commit of Bredvid/skills so one session never mixes versions:
-`c5ee4b20` (2026-12-12, bredvid-factory 3.34.0), the same copies as M8. Use
-these copies, also when the plugins are loaded. Where a task says to read a
-skill in a `bredvid-*` plugin, read `.claude/skills/<name>/SKILL.md`.
-
-- `code-review` is `bredvid-code-review` (Bredvid/skills `skills/code-review/`
-  with only `name:` changed), never the built-in `/code-review`.
-- Emil's prototype is `.claude/skills/prototype-ui/`; Matt's is
-  `.claude/skills/prototype/`.
-
-To update, copy the same folders from a newer Bredvid/skills commit and
-change the commit above. Copy `skills/factory-setup/scripts/guard.py` to
-`.claude/hooks/factory-guard.py` unchanged at the same time.
+`skills: plugin`: the factory and the skills its tasks read come from the
+`bredvid-factory` plugin and the plugins it depends on, which the account
+loads. The repo carries no copies: a copy in `.claude/skills/` would take the
+bare name `/factory` before the plugin. When the guard check in
+`factory-setup` turns red, copy its `scripts/guard.py` to
+`.claude/hooks/factory-guard.py` unchanged.
 
 ## This project's choices
 
@@ -58,13 +53,13 @@ change the commit above. Copy `skills/factory-setup/scripts/guard.py` to
 - **Deadline.** Lambing at the first farm starts around 1 April 2027; POC 1
   (issue 1) should run there in February.
 - **Scans off for now** (`scan-every: 0`). Run one by hand with
-  `/factory --scan <scan>`.
+  `/bredvid-factory:factory --scan <scan>`.
 - **GitHub Actions minutes are scarce** (a private repo on the free plan).
   The factory's `check` runs in its own session, and Vercel builds previews
   outside Actions, so CI stays minimal: at most one workflow, on
   `pull_request` only, with a `paths` filter, `concurrency` with
   `cancel-in-progress`, a short `timeout-minutes`, and no e2e or browser
-  jobs. No workflow exists yet. `/factory-setup` will show "CI runs the
+  jobs. No workflow exists yet. `/bredvid-factory:factory-setup` will show "CI runs the
   tests" red; that is accepted.
 - **`check`** runs `scripts/check-pocs.sh` (every folder under `pocs/` with a
   `package.json`; pass a folder name to check one). `start` is set when the
@@ -85,10 +80,12 @@ usage-pace: week
 wip: 1
 parallel: 1
 build-parallel: 1
-schedule: none
+schedule: hourly
 scan-every: 0
 preview: on
 design: prototype
+skills: plugin
+factory-environment: env_01M3ot71TcXV8wWjJL3dQcqH
 po: leskraas
 dev: leskraas
 fallback: leskraas
