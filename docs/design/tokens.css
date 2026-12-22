@@ -1,0 +1,34 @@
+/* Lammevakt design tokens. Rules for their use: README.md. */
+:root {
+  color-scheme: dark;
+  --bg: #111412;
+  --raised: #1a1f1b;
+  --control: #2b332c;
+  --pressed: #3a443b;
+  --line: #2f3630;
+  --track: #39413a;
+  --edge: #737d74;
+  --muted: #aab3aa;
+  --run: #c3ccc2;
+  --fill: #dbe3d9;
+  --text: #eef1ec;
+  --on-fill: #111412;
+  --past: #ffb43d;
+
+  --s-4: 4px;
+  --s-8: 8px;
+  --s-12: 12px;
+  --s-16: 16px;
+  --s-20: 20px;
+  --s-28: 28px;
+  --target: 48px;
+  --target-large: 56px;
+  --r-line: 5px;
+  --r-thumb: 8px;
+  --r-control: 12px;
+  --r-surface: 18px;
+  --shadow-surface: inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.4), 0 10px 28px -12px rgba(0,0,0,.7);
+  --shadow-lifted: inset 0 1px 0 rgba(255,255,255,.08), 0 12px 28px -8px rgba(0,0,0,.8);
+
+  --font-system: -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;
+}
