@@ -1,0 +1,4 @@
+$ step 2.6 restored from origin/main
+FAIL 4 every «steg N» points at a set-up step that exists [4]
+FAIL 4 no step refers to video ['   [oss]. Lyden kan skremme dyra, og bildene og videoen styres i steg 3 og 4.']
+exit 1

@@ -1,0 +1,4 @@
+$ guide restored from origin/main
+FAIL 1 the guide names no memory card ['minnekort hvis kameraet ikke har et.', '- Vil du ha video på minnekort: et kort på 64 GB eller mer [oss]. Manualen sier både', '  32 GB og 128 GB som største kort, så spør oss før du kjøper.', '## 4. Minnekort: video som blir i kameraet', 'Videoen går ikke over 4G. Vi henter kortet etter lammetida.', '1. Sett inn minnekortet, og start kameraet på nytt etterpå [manual]. Kort på 32 GB eller', '   mindre skal være formatert som FAT32, større kort som exFAT [manual].', '3. **Settings → Record → Storage Location**: sett **Recording Location** til **SD card**']
+FAIL 1 sections are numbered 1 to 4 [1, 2, 3, 4, 5]
+exit 1

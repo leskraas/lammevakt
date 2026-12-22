@@ -1,0 +1,6 @@
+ok   1 the guide names no memory card 
+ok   1 sections are numbered 1 to 4 
+ok   2 family and relief workers are told, about pictures only 
+ok   3 no other file relies on the card; an ADR that did says Changed later 
+ok   4 every «steg N» points at a set-up step that exists 
+ok   4 no step refers to video 

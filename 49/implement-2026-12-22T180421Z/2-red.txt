@@ -1,0 +1,3 @@
+$ «og video» put back in the advice
+FAIL 2 family and relief workers are told, about pictures only ['Si fra til familie og avløsere at kameraet tar bilder og video.']
+exit 1

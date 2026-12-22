@@ -1,0 +1,3 @@
+$ docs/ restored from origin/main
+FAIL 3 no other file relies on the card; an ADR that did says Changed later ['docs/adr/0003-pure-software-cameras-call-out.md', 'docs/agents/verify/features/receiver-online.md']
+exit 1
