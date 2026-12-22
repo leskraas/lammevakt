@@ -17,6 +17,7 @@ case $address in
 esac
 
 app=/opt/fjosopptakeren settings=/etc/fjosopptakeren/settings.toml
+passive_first=50000 passive_last=50099 http_port=8080
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
@@ -43,11 +44,11 @@ data = "/var/lib/fjosopptakeren/data"
 host = "0.0.0.0"
 port = 21
 passive_address = ""   # install.sh fills it in from the host name
-passive_ports = [50000, 50099]   # the same ports are open in install.sh
+passive_ports = [$passive_first, $passive_last]   # install.sh opens these ports
 
 [http]
 host = "127.0.0.1"   # only Caddy, on this machine, reaches it
-port = 8080
+port = $http_port
 
 # One line per camera: its account name (small letters, digits, hyphens) and password.
 [cameras]
@@ -67,7 +68,7 @@ cat > /etc/caddy/Caddyfile <<EOF
 	}
 }
 $host {
-	reverse_proxy 127.0.0.1:8080
+	reverse_proxy 127.0.0.1:$http_port
 }
 EOF
 
@@ -80,7 +81,7 @@ for tables in iptables ip6tables; do
   allow -m conntrack --ctstate ESTABLISHED,RELATED
   allow -i lo
   if [ $tables = iptables ]; then allow -p icmp; else allow -p ipv6-icmp; allow -p udp --dport 546; fi
-  allow -p tcp -m multiport --dports "${ssh:-22},21,80,443,50000:50099"
+  allow -p tcp -m multiport --dports "${ssh:-22},21,80,443,$passive_first:$passive_last"
   $tables -A FJOSOPPTAKEREN -j DROP
   $tables -D INPUT -j FJOSOPPTAKEREN 2>/dev/null || true
   $tables -I INPUT -j FJOSOPPTAKEREN
