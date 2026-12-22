@@ -1,0 +1,12 @@
+$ git diff
+diff --git a/pocs/fjosopptakeren/receiver/deploy/install.sh b/pocs/fjosopptakeren/receiver/deploy/install.sh
+index 611ed41..d173cb4 100755
+--- a/pocs/fjosopptakeren/receiver/deploy/install.sh
++++ b/pocs/fjosopptakeren/receiver/deploy/install.sh
+@@ -46 +46 @@ passive_address = ""   # install.sh fills it in from the host name
+-passive_ports = [50000, 50099]   # the same ports are open in install.sh
++passive_ports = [40000, 40099]
+$ try-in-container.sh
+curl: (28) Operation timed out after 10002 milliseconds with 0 bytes received
+FAIL a picture from outside, by host name
+exit 1

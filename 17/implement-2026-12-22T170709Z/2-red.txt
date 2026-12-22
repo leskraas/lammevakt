@@ -1,0 +1,33 @@
+$ git diff
+diff --git a/pocs/fjosopptakeren/receiver/deploy/fjosopptakeren.service b/pocs/fjosopptakeren/receiver/deploy/fjosopptakeren.service
+index cc685ab..6194c5d 100644
+--- a/pocs/fjosopptakeren/receiver/deploy/fjosopptakeren.service
++++ b/pocs/fjosopptakeren/receiver/deploy/fjosopptakeren.service
+@@ -12 +11,0 @@ ExecStart=/opt/fjosopptakeren/.venv/bin/python -B -m receiver /etc/fjosopptakere
+-Restart=always
+$ try-in-container.sh
+ok   a picture sent by FTP from outside comes back over HTTPS
+ok   port 80 only points to HTTPS
+ok   installed: only SSH, FTP with its passive range, and 80 and 443 are open
+ok   install.sh ran again: a picture from cam-1 is taken after 0 s
+ok   install.sh ran again: the earlier picture is still there
+FAIL the receiver was killed: no picture taken from cam-1 within a minute
+exit 1
+$ git diff
+diff --git a/pocs/fjosopptakeren/receiver/deploy/install.sh b/pocs/fjosopptakeren/receiver/deploy/install.sh
+index 611ed41..ff3510e 100755
+--- a/pocs/fjosopptakeren/receiver/deploy/install.sh
++++ b/pocs/fjosopptakeren/receiver/deploy/install.sh
+@@ -92 +92 @@ systemctl daemon-reload
+-systemctl enable fjosopptakeren caddy
++systemctl enable caddy
+$ try-in-container.sh
+ok   a picture sent by FTP from outside comes back over HTTPS
+ok   port 80 only points to HTTPS
+ok   installed: only SSH, FTP with its passive range, and 80 and 443 are open
+ok   install.sh ran again: a picture from cam-1 is taken after 0 s
+ok   install.sh ran again: the earlier picture is still there
+ok   the receiver was killed: a picture from cam-1 is taken after 6 s
+ok   the receiver was killed: the earlier picture is still there
+FAIL the machine restarted: no picture taken from cam-1 within a minute
+exit 1

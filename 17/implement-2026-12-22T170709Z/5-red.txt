@@ -1,0 +1,24 @@
+$ git diff
+diff --git a/pocs/fjosopptakeren/receiver/deploy/install.sh b/pocs/fjosopptakeren/receiver/deploy/install.sh
+index 611ed41..f1affdf 100755
+--- a/pocs/fjosopptakeren/receiver/deploy/install.sh
++++ b/pocs/fjosopptakeren/receiver/deploy/install.sh
+@@ -84 +83,0 @@ for tables in iptables ip6tables; do
+-  $tables -A FJOSOPPTAKEREN -j DROP
+$ try-in-container.sh
+ok   a picture sent by FTP from outside comes back over HTTPS
+ok   port 80 only points to HTTPS
+FAIL installed: port 8080 is open
+exit 1
+$ git diff
+diff --git a/pocs/fjosopptakeren/receiver/deploy/install.sh b/pocs/fjosopptakeren/receiver/deploy/install.sh
+index 611ed41..8605300 100755
+--- a/pocs/fjosopptakeren/receiver/deploy/install.sh
++++ b/pocs/fjosopptakeren/receiver/deploy/install.sh
+@@ -69 +69 @@ cat > /etc/caddy/Caddyfile <<EOF
+-$host {
++http://$host, https://$host {
+$ try-in-container.sh
+ok   a picture sent by FTP from outside comes back over HTTPS
+FAIL port 80 answered 401 
+exit 1

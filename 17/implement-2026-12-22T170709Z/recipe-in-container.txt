@@ -1,0 +1,15 @@
+$ try-in-container.sh
+ok   a picture sent by FTP from outside comes back over HTTPS
+ok   port 80 only points to HTTPS
+ok   installed: only SSH, FTP with its passive range, and 80 and 443 are open
+ok   install.sh ran again: a picture from cam-1 is taken after 0 s
+ok   install.sh ran again: the earlier picture is still there
+ok   the receiver was killed: a picture from cam-1 is taken after 5 s
+ok   the receiver was killed: the earlier picture is still there
+ok   the machine restarted: a picture from cam-1 is taken after 2 s
+ok   the machine restarted: the earlier picture is still there
+ok   the machine restarted: only SSH, FTP with its passive range, and 80 and 443 are open
+ok   an account was added: a picture from cam-2 is taken after 0 s
+ok   its password was changed: a picture from cam-2 is taken after 0 s
+ok   the old password is refused
+exit 0

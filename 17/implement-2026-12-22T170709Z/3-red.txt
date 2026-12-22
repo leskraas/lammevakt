@@ -1,0 +1,20 @@
+$ git diff
+diff --git a/pocs/fjosopptakeren/receiver/deploy/install.sh b/pocs/fjosopptakeren/receiver/deploy/install.sh
+index 611ed41..3821e10 100755
+--- a/pocs/fjosopptakeren/receiver/deploy/install.sh
++++ b/pocs/fjosopptakeren/receiver/deploy/install.sh
+@@ -90,0 +91 @@ cp deploy/fjosopptakeren.service /etc/systemd/system/
++cp -p "$settings" $app/settings.toml; sed -i "s,/etc/fjosopptakeren/settings,/opt/fjosopptakeren/settings," /etc/systemd/system/fjosopptakeren.service
+$ try-in-container.sh
+ok   a picture sent by FTP from outside comes back over HTTPS
+ok   port 80 only points to HTTPS
+ok   installed: only SSH, FTP with its passive range, and 80 and 443 are open
+ok   install.sh ran again: a picture from cam-1 is taken after 1 s
+ok   install.sh ran again: the earlier picture is still there
+ok   the receiver was killed: a picture from cam-1 is taken after 6 s
+ok   the receiver was killed: the earlier picture is still there
+ok   the machine restarted: a picture from cam-1 is taken after 1 s
+ok   the machine restarted: the earlier picture is still there
+ok   the machine restarted: only SSH, FTP with its passive range, and 80 and 443 are open
+FAIL an account was added: no picture taken from cam-2 within a minute
+exit 1
