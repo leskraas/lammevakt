@@ -1,0 +1,39 @@
+Broken on purpose:
+-  await query(`insert into step (lambing_id, kind, at) values ($1, 'finished', $2::timestamptz) on conflict do nothing`, [
++  await query(`insert into step (lambing_id, kind, at) values ($1, 'ended', $2::timestamptz) on conflict do nothing`, [
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (8.1s)
+
+
+  1) e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones › «Ferdig» ends the lambing on both phones 
+
+    Error: its line takes the focus
+
+    expect(locator).toBeFocused() failed
+
+    Locator: getByRole('listitem').filter({ hasText: /^Søye 2417 ferdig \d\d:\d\d$/ })
+    Expected: focused
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - its line takes the focus getByRole('listitem').filter({ hasText: /^Søye 2417 ferdig \d\d:\d\d$/ }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^Søye 2417 ferdig \d\d:\d\d$/ })
+
+
+      69 |     await page.clock.fastForward(700) // taps on the list wait 600 ms after it changes
+      70 |     await lambing(page, 'Søye 2417').getByRole('button', { name: 'Ferdig' }).tap()
+    > 71 |     await expect(page.getByRole('listitem').filter({ hasText: /^Søye 2417 ferdig \d\d:\d\d$/ }), 'its line takes the focus').toBeFocused()
+         |                                                                                                                              ^
+      72 |     await expect(count(page)).toHaveText('1 fødsel i gang')
+      73 |     for (const phone of [page, other]) {
+      74 |       await phone.reload()
+        at /tmp/claude-0/s/575933709005/scratchpad/f/wt/31-implement/pocs/fodselsuret/e2e/lambing.spec.ts:71:126
+        at /tmp/claude-0/s/575933709005/scratchpad/f/wt/31-implement/pocs/fodselsuret/e2e/lambing.spec.ts:68:3
+
+    Error Context: test-results/lambing-the-farmer-starts--c9ee8-and-ends-them-on-two-phones/error-context.md
+
+  1 failed
+    e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones 

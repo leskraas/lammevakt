@@ -1,0 +1,39 @@
+Broken on purpose:
+-const LIMIT = 120
++const LIMIT = 180
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (7.3s)
+
+
+  1) e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones › the straining clock states the time and the limit 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('listitem').filter({ has: getByRole('heading', { name: 'Søye 2417', exact: true }) })
+    Expected substring: "10 min over 2 timer"
+    Received string:    "Søye 2417 startet 12:34Ferdig50 min igjen til 2 timerPressveer i 2 t 10 min Grense 2–3 timer"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('listitem').filter({ has: getByRole('heading', { name: 'Søye 2417', exact: true }) }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ has: getByRole('heading', { name: 'Søye 2417', exact: true }) })
+        14 × locator resolved to <li id="lambing-1" class="lv-lamb">…</li>
+           - unexpected value "Søye 2417 startet 12:34Ferdig50 min igjen til 2 timerPressveer i 2 t 10 min Grense 2–3 timer"
+
+
+      19 |     await expect(count(page)).toHaveText('1 fødsel i gang')
+      20 |     const seeded = lambing(page, 'Søye 2417')
+    > 21 |     await expect(seeded).toContainText('10 min over 2 timer')
+         |                          ^
+      22 |     await expect(seeded).toContainText('Pressveer i 2 t 10 min')
+      23 |     await expect(seeded).toContainText('Grense 2–3 timer')
+      24 |     await page.clock.fastForward('01:00')
+        at /tmp/claude-0/s/575933709005/scratchpad/f/wt/31-implement/pocs/fodselsuret/e2e/lambing.spec.ts:21:26
+        at /tmp/claude-0/s/575933709005/scratchpad/f/wt/31-implement/pocs/fodselsuret/e2e/lambing.spec.ts:16:3
+
+    Error Context: test-results/lambing-the-farmer-starts--c9ee8-and-ends-them-on-two-phones/error-context.md
+
+  1 failed
+    e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones 

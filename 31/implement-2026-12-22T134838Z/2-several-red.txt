@@ -1,0 +1,37 @@
+Broken on purpose:
+-     where not exists (select 1 from step f where f.lambing_id = l.id and f.kind = 'finished')`,
++     where not exists (select 1 from step f where f.lambing_id = l.id and f.kind = 'finished') order by l.id limit 1`,
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (7.7s)
+
+
+  1) e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones › a started lambing is there when the server has answered, and after a reload, without the code 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('listitem').filter({ has: getByRole('heading', { name: 'Binge 3', exact: true }) })
+    Expected substring: "2 t igjen til 2 timer"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('listitem').filter({ has: getByRole('heading', { name: 'Binge 3', exact: true }) }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ has: getByRole('heading', { name: 'Binge 3', exact: true }) })
+
+
+      51 |     await expect(names(page)).toHaveText(['Søye 2417'])
+      52 |     answer()
+    > 53 |     await expect(lambing(page, 'Binge 3')).toContainText('2 t igjen til 2 timer')
+         |                                            ^
+      54 |     await expect(field).toHaveValue('')
+      55 |     expect(saves().length - before, 'two taps start one lambing').toBe(1)
+      56 |     await page.unroute('**/_serverFn/**')
+        at /tmp/claude-0/s/575933709005/scratchpad/f/wt/31-implement/pocs/fodselsuret/e2e/lambing.spec.ts:53:44
+        at /tmp/claude-0/s/575933709005/scratchpad/f/wt/31-implement/pocs/fodselsuret/e2e/lambing.spec.ts:40:3
+
+    Error Context: test-results/lambing-the-farmer-starts--c9ee8-and-ends-them-on-two-phones/error-context.md
+
+  1 failed
+    e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones 

@@ -1,0 +1,31 @@
+Broken on purpose:
+-  .handler(async () => (signedIn() ? ongoing() : null))
++  .handler(async () => (signedIn() || getRequest().url.includes("_serverFn") ? ongoing() : null))
++import { getRequest } from "@tanstack/react-start/server"
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (3.3s)
+
+
+  1) e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones › without the code, no page or request gives lambings or changes them 
+
+    Error: expect(received).not.toMatch(expected)
+
+    Expected pattern: not /Binge 3|startedAt/
+    Received string:      "{\"t\":10,\"i\":0,\"p\":{\"k\":[\"result\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"now\",\"lambings\"],\"v\":[{\"t\":0,\"s\":1797947158728},{\"t\":9,\"i\":2,\"a\":[{\"t\":10,\"i\":3,\"p\":{\"k\":[\"id\",\"name\",\"startedAt\"],\"v\":[{\"t\":0,\"s\":2},{\"t\":1,\"s\":\"Binge 3\"},{\"t\":0,\"s\":1797947158133}]},\"o\":0}],\"o\":0}]},\"o\":0}]},\"o\":0}"
+
+       96 |       for (const [request, data] of sent) {
+       97 |         const answer = await ask(request, data, cookie)
+    >  98 |         expect(await answer.text()).not.toMatch(/Binge 3|startedAt/)
+          |                                         ^
+       99 |         expect(answer.status()).toBe(request === list ? 200 : 401)
+      100 |       }
+      101 |     await page.reload()
+        at /tmp/claude-0/s/575933709005/scratchpad/f/wt/31-implement/pocs/fodselsuret/e2e/lambing.spec.ts:98:41
+        at /tmp/claude-0/s/575933709005/scratchpad/f/wt/31-implement/pocs/fodselsuret/e2e/lambing.spec.ts:80:3
+
+    Error Context: test-results/lambing-the-farmer-starts--c9ee8-and-ends-them-on-two-phones/error-context.md
+
+  1 failed
+    e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones 

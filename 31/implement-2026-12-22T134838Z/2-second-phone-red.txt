@@ -1,0 +1,48 @@
+Broken on purpose:
+-import { signedIn, signIn } from './farm.server'
++import { signedIn, signIn, signIns } from './farm.server'
+-  .handler(async () => (signedIn() ? ongoing() : null))
++  .handler(async () => (signedIn() ? { ...(await ongoing()), ...(signIns > 1 && { lambings: [] }) } : null))
++export let signIns = 0 // a phone after the first gets no lambings
++  signIns++
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (8.6s)
+
+
+  1) e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones › a second phone shows the same lambings 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('heading', { level: 2 })
+    Timeout: 5000ms
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "Søye 2417",
+    -   "Binge 3",
+    - ]
+    + Array []
+
+    Call log:
+      - Expect "toHaveText" getByRole('heading', { level: 2 }) with timeout 5000ms
+      - waiting for getByRole('heading', { level: 2 })
+        14 × locator resolved to 0 elements
+
+
+      63 |   await test.step('a second phone shows the same lambings', async () => {
+      64 |     await openFarm(other, url)
+    > 65 |     await expect(names(other)).toHaveText(['Søye 2417', 'Binge 3'])
+         |                                ^
+      66 |   })
+      67 |
+      68 |   await test.step('«Ferdig» ends the lambing on both phones', async () => {
+        at /tmp/claude-0/s/575933709005/scratchpad/f/wt/31-implement/pocs/fodselsuret/e2e/lambing.spec.ts:65:32
+        at /tmp/claude-0/s/575933709005/scratchpad/f/wt/31-implement/pocs/fodselsuret/e2e/lambing.spec.ts:63:3
+
+    Error Context: test-results/lambing-the-farmer-starts--c9ee8-and-ends-them-on-two-phones/error-context.md
+
+  1 failed
+    e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones 

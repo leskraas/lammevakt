@@ -1,0 +1,93 @@
+== pocs/fjosopptakeren
+Already up to date
+
+Done in 286ms using pnpm v10.28.0
+
+> fjosopptakeren@ check /tmp/claude-0/s/575933709005/scratchpad/f/wt/31-implement/pocs/fjosopptakeren
+> cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t .
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+2026-12-22 13:43:15,127 receiver ready http=127.0.0.1:60607
+.2026-12-22 13:43:15,252 receiver ready http=127.0.0.1:46561
+..2026-12-22 13:43:16,548 receiver ready http=127.0.0.1:37551
+.
+----------------------------------------------------------------------
+Ran 4 tests in 1.564s
+
+OK
+== pocs/fodselsuret
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 509ms using pnpm v10.28.0
+
+> fodselsuret@ check /tmp/claude-0/s/575933709005/scratchpad/f/wt/31-implement/pocs/fodselsuret
+> vite build && tsc && playwright test
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 166 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/public/assets/styles-DWcm9XaL.css    4.57 kB │ gzip:   1.79 kB
+.output/public/assets/routes-Bxr7ZX9-.js     5.87 kB │ gzip:   2.53 kB
+.output/public/assets/index-CaXXRkvq.js    352.72 kB │ gzip: 114.09 kB
+
+✓ built in 375ms
+vite v8.4.4 building ssr environment for production...
+transforming...
+✓ 135 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/nitro-service.json                               0.02 kB │ gzip:  0.04 kB
+node_modules/.nitro/vite/services/ssr/assets/styles-DWcm9XaL.css                       4.57 kB │ gzip:  1.79 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-BPz3IOq1.js         0.26 kB │ gzip:  0.17 kB
+node_modules/.nitro/vite/services/ssr/assets/start-BV2Yfwre.js                         0.26 kB │ gzip:  0.19 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-Cp8t1sBb.js    0.58 kB │ gzip:  0.32 kB
+node_modules/.nitro/vite/services/ssr/assets/farm.server-BdA-rvJ7.js                   0.88 kB │ gzip:  0.51 kB
+node_modules/.nitro/vite/services/ssr/assets/router-Cqe9tJno.js                        5.56 kB │ gzip:  2.47 kB
+node_modules/.nitro/vite/services/ssr/assets/api-egDHjMIz.js                           5.89 kB │ gzip:  2.33 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-C5eKYNnG.js                       10.64 kB │ gzip:  3.66 kB
+node_modules/.nitro/vite/services/ssr/index.js                                       308.80 kB │ gzip: 76.20 kB
+
+✓ built in 168ms
+
+[nitro] o Building [Nitro] (preset: node-server, compatibility: 2026-12-22)
+[nitro] √ Generated public .output/public
+vite v8.4.4 building nitro environment for production...
+transforming...
+✓ 204 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/server/_ssr/start-BV2Yfwre.mjs                    0.12 kB │ gzip:   0.11 kB
+.output/server/_ssr/empty-plugin-adapters-BPz3IOq1.mjs    0.21 kB │ gzip:   0.15 kB
+.output/server/_tanstack-start-manifest_v-Cp8t1sBb.mjs    0.64 kB │ gzip:   0.36 kB
+.output/server/_ssr/farm.server-BdA-rvJ7.mjs              0.93 kB │ gzip:   0.54 kB
+.output/server/_chunks/ssr-renderer.mjs                   1.07 kB │ gzip:   0.54 kB
+.output/server/_runtime.mjs                               1.28 kB │ gzip:   0.60 kB
+.output/server/_ssr/router-Cqe9tJno.mjs                   5.60 kB │ gzip:   2.39 kB
+.output/server/_ssr/api-egDHjMIz.mjs                      5.78 kB │ gzip:   2.29 kB
+.output/server/_libs/tanstack__history.mjs               11.58 kB │ gzip:   3.45 kB
+.output/server/_ssr/routes-C5eKYNnG.mjs                  11.86 kB │ gzip:   3.71 kB
+.output/server/index.mjs                                 23.47 kB │ gzip:   7.64 kB
+.output/server/_libs/@tanstack/react-router+[2...].mjs   38.77 kB │ gzip:   9.75 kB
+.output/server/_libs/h3+rou3+srvx.mjs                    89.13 kB │ gzip:  23.42 kB
+.output/server/_libs/neondatabase__serverless.mjs       185.46 kB │ gzip:  52.44 kB
+.output/server/_ssr/ssr.mjs                             301.24 kB │ gzip:  75.03 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs   674.68 kB │ gzip: 142.20 kB
+
+✓ built in 249ms
+[nitro] i Generated .output/nitro.json
+
+[nitro] √ You can preview this build using npx vite preview
+
+Running 4 tests using 2 workers
+
+  ✓  2 e2e/open.spec.ts:4:1 › the farm's code opens the app once per phone, and nothing else does (3.5s)
+  ✓  1 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (4.1s)
+  ✓  3 e2e/open.spec.ts:76:1 › when the server fails, the page says so and only the log says why (719ms)
+  ✓  4 e2e/open.spec.ts:94:1 › when the database fails, the page says so and only the log says why (569ms)
+
+  4 passed (5.5s)
