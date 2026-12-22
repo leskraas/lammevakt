@@ -1,0 +1,30 @@
+real JPEG from ffmpeg: 226 Transfer complete. same bytes back: True
+cuts at every byte of the real JPEG wrongly taken: 0
+reset half way: 226 Transfer complete. newest unchanged: True
+ABOR half way: 426 Transfer aborted via ABOR. / 226 ABOR command successful. newest unchanged: True
+next upload in the same login: 226 Transfer complete.
+30 MB: ConnectionResetError
+  reply: 552 Picture over 5 MB.
+next upload in the same login: 226 Transfer complete.
+old password after a change: 530 Authentication failed.
+new password: 226 Transfer complete.
+small disk 0 226 Transfer complete.
+small disk 1 226 Transfer complete.
+small disk 2 226 Transfer complete.
+small disk 3 452 Picture could not be saved.
+small disk 4 452 Picture could not be saved.
+small disk 5 452 Picture could not be saved.
+small disk, 1 MB: [Errno 104] Connection reset by peer
+newest is whole: True
+--- log
+2026-12-22 12:01:53,978 receiver ready ftp=127.0.0.1:2199 http=127.0.0.1:8199
+2026-12-22 12:01:55,364 picture not stored camera=cam-1 reason=not a whole JPEG
+2026-12-22 12:01:55,567 picture not stored camera=cam-1 reason=not a whole JPEG
+2026-12-22 12:01:55,580 picture not stored camera=cam-1 reason=over 5 MB
+2026-12-22 12:01:55,684 receiver ready ftp=127.0.0.1:2199 http=127.0.0.1:8199
+2026-12-22 12:01:59,474 receiver ready ftp=127.0.0.1:2199 http=127.0.0.1:8199
+2026-12-22 12:02:00,206 picture not stored camera=cam-1 reason=could not be saved
+2026-12-22 12:02:00,208 picture not stored camera=cam-1 reason=could not be saved
+2026-12-22 12:02:00,210 picture not stored camera=cam-1 reason=could not be saved
+2026-12-22 12:02:00,212 picture not stored camera=cam-1 reason=could not be saved
+

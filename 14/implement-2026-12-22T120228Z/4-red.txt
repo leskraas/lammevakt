@@ -1,0 +1,111 @@
+### Broken: list, download, delete, rename allowed
+### ftp.py: perm="emw"
+###    ->  perm="elradfmwMT"
+-----------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 184, in test_4_an_account_can_only_upload
+    with self.subTest(command), self.assertRaises(ftplib.error_perm):
+                                ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: error_perm not raised
+
+======================================================================
+FAIL: test_4_an_account_can_only_upload (tests.test_receiver.ReceiverTest.test_4_an_account_can_only_upload) [MLSD]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 184, in test_4_an_account_can_only_upload
+    with self.subTest(command), self.assertRaises(ftplib.error_perm):
+                                ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: error_perm not raised
+
+======================================================================
+FAIL: test_4_an_account_can_only_upload (tests.test_receiver.ReceiverTest.test_4_an_account_can_only_upload) [STAT /]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 184, in test_4_an_account_can_only_upload
+    with self.subTest(command), self.assertRaises(ftplib.error_perm):
+                                ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: error_perm not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.185s
+
+FAILED (failures=4)
+
+### Broken: APPE, STOU, REST allowed
+### ftp.py: if name not in ("APPE", "STOU", "REST")
+###    ->  if True
+FF
+======================================================================
+FAIL: test_4_an_account_can_only_upload (tests.test_receiver.ReceiverTest.test_4_an_account_can_only_upload) [STOU]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 184, in test_4_an_account_can_only_upload
+    with self.subTest(command), self.assertRaises(ftplib.error_perm):
+                                ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: error_perm not raised
+
+======================================================================
+FAIL: test_4_an_account_can_only_upload (tests.test_receiver.ReceiverTest.test_4_an_account_can_only_upload) [REST 3]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 184, in test_4_an_account_can_only_upload
+    with self.subTest(command), self.assertRaises(ftplib.error_perm):
+                                ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: error_perm not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.181s
+
+FAILED (failures=2)
+
+### Broken: a path above the top is taken
+### ftp.py: if file.startswith(ABOVE_TOP):
+###    ->  if False:
+F
+======================================================================
+FAIL: test_4_an_account_can_only_upload (tests.test_receiver.ReceiverTest.test_4_an_account_can_only_upload)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 189, in test_4_an_account_can_only_upload
+    self.assert_refused("550", self.upload, ftp, "../cam-2/a.jpg", jpeg())
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 115, in assert_refused
+    with self.assertRaises(ftplib.Error) as refused:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: Error not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.129s
+
+FAILED (failures=1)
+
+### Broken: a reused name replaces the earlier picture
+### store.py: id = f"{now:%Y%m%dT%H%M%S}-{secrets.token_hex(8)}"
+###    ->  id = camera_file_name.replace("/", "_")
+F
+======================================================================
+FAIL: test_4_an_account_can_only_upload (tests.test_receiver.ReceiverTest.test_4_an_account_can_only_upload)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 187, in test_4_an_account_can_only_upload
+    self.assertEqual(self.picture(first), (200, jpeg(b"first")))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (200,[35 chars] small preview \xff\xd9\xff\xda\x00\x04\x01\x02second\xff\xd9') != (200,[35 chars] small preview \xff\xd9\xff\xda\x00\x04\x01\x02first\xff\xd9')
+
+First differing element 1:
+b'\xf[28 chars]8 small preview \xff\xd9\xff\xda\x00\x04\x01\x02second\xff\xd9'
+b'\xf[28 chars]8 small preview \xff\xd9\xff\xda\x00\x04\x01\x02first\xff\xd9'
+
+  (200,
+   b'\xff\xd8\xff\xe1\x00\x15\xff\xd8 small preview \xff\xd9\xff\xda\x00'
+-  b'\x04\x01\x02second\xff\xd9')
+?                 ^^^^^
+
++  b'\x04\x01\x02first\xff\xd9')
+?                +++ ^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.180s
+
+FAILED (failures=1)

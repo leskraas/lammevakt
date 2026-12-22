@@ -1,0 +1,64 @@
+### Broken: time is not the receiver's clock
+### store.py: now = datetime.now(UTC)
+###    ->  now = datetime(1999, 1, 1, tzinfo=UTC)
+F
+======================================================================
+FAIL: test_1_picture_is_stored_under_its_camera_with_the_time_received (tests.test_receiver.ReceiverTest.test_1_picture_is_stored_under_its_camera_with_the_time_received)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 139, in test_1_picture_is_stored_under_its_camera_with_the_time_received
+    self.assertLess(abs(age), timedelta(seconds=5))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: datetime.timedelta(days=10217, seconds=43264, microseconds=187555) not less than datetime.timedelta(seconds=5)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.116s
+
+FAILED (failures=1)
+
+### Broken: bytes change without TYPE I
+### ftp.py: super().enable_receiving("i", cmd)
+###    ->  super().enable_receiving("a", cmd)
+F
+======================================================================
+FAIL: test_1_picture_is_stored_under_its_camera_with_the_time_received (tests.test_receiver.ReceiverTest.test_1_picture_is_stored_under_its_camera_with_the_time_received)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 140, in test_1_picture_is_stored_under_its_camera_with_the_time_received
+    self.assertEqual(self.picture(newest["id"]), (200, data))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (200,[62 chars]\xda\x00\x04\x01\x02line\nline\n\xff\xd9maker's own bytes") != (200,[62 chars]\xda\x00\x04\x01\x02line\r\nline\r\n\xff\xd9maker's own bytes")
+
+First differing element 1:
+b"\xf[55 chars]f\xda\x00\x04\x01\x02line\nline\n\xff\xd9maker's own bytes"
+b"\xf[55 chars]f\xda\x00\x04\x01\x02line\r\nline\r\n\xff\xd9maker's own bytes"
+
+  (200,
+   b'\xff\xd8\xff\xe1\x00\x15\xff\xd8 small preview \xff\xd9\xff\xda\x00'
+-  b"\x04\x01\x02line\nline\n\xff\xd9maker's own bytes")
++  b"\x04\x01\x02line\r\nline\r\n\xff\xd9maker's own bytes")
+?                     ++     ++
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.119s
+
+FAILED (failures=1)
+
+### Broken: camera read from the session, not bound at STOR
+### ftp.py: store.save(incoming.camera
+###    ->  store.save(self.cmd_channel.username
+F
+======================================================================
+FAIL: test_1_switching_user_during_an_upload_does_not_move_the_picture (tests.test_receiver.ReceiverTest.test_1_switching_user_during_an_upload_does_not_move_the_picture)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 152, in test_1_switching_user_during_an_upload_does_not_move_the_picture
+    self.assertIsNone(self.newest("cam-2"))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'id': '20261222T120104-1faa95d6d21842a1', 'receivedAt': '2026-12-22T12:01:04.823Z'} is not None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.319s
+
+FAILED (failures=1)

@@ -1,0 +1,869 @@
+diff --git a/pocs/fjosopptakeren/.gitignore b/pocs/fjosopptakeren/.gitignore
+new file mode 100644
+index 0000000..d2f776a
+--- /dev/null
++++ b/pocs/fjosopptakeren/.gitignore
+@@ -0,0 +1,6 @@
++node_modules/
++.venv/
++__pycache__/
++# The machine's own settings (passwords, the app's key) and the pictures
++receiver/settings.toml
++receiver/data/
+diff --git a/pocs/fjosopptakeren/package.json b/pocs/fjosopptakeren/package.json
+new file mode 100644
+index 0000000..5cc5209
+--- /dev/null
++++ b/pocs/fjosopptakeren/package.json
+@@ -0,0 +1,8 @@
++{
++  "name": "fjosopptakeren",
++  "private": true,
++  "packageManager": "pnpm@10.28.0",
++  "scripts": {
++    "check": "cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t ."
++  }
++}
+diff --git a/pocs/fjosopptakeren/pnpm-lock.yaml b/pocs/fjosopptakeren/pnpm-lock.yaml
+new file mode 100644
+index 0000000..9b60ae1
+--- /dev/null
++++ b/pocs/fjosopptakeren/pnpm-lock.yaml
+@@ -0,0 +1,9 @@
++lockfileVersion: '9.0'
++
++settings:
++  autoInstallPeers: true
++  excludeLinksFromLockfile: false
++
++importers:
++
++  .: {}
+diff --git a/pocs/fjosopptakeren/receiver/pyproject.toml b/pocs/fjosopptakeren/receiver/pyproject.toml
+new file mode 100644
+index 0000000..8208b3e
+--- /dev/null
++++ b/pocs/fjosopptakeren/receiver/pyproject.toml
+@@ -0,0 +1,8 @@
++[project]
++name = "fjosopptakeren-receiver"
++version = "0.0.0"
++requires-python = ">=3.12"
++dependencies = ["pyftpdlib==2.2.0"]
++
++[tool.uv]
++package = false
+diff --git a/pocs/fjosopptakeren/receiver/receiver/__init__.py b/pocs/fjosopptakeren/receiver/receiver/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/pocs/fjosopptakeren/receiver/receiver/__main__.py b/pocs/fjosopptakeren/receiver/receiver/__main__.py
+new file mode 100644
+index 0000000..fc27fe8
+--- /dev/null
++++ b/pocs/fjosopptakeren/receiver/receiver/__main__.py
+@@ -0,0 +1,29 @@
++import logging
++import sys
++import threading
++
++from .ftp import ftp_server
++from .settings import load
++from .store import Store
++from .web import web_server
++
++
++def main():
++    if len(sys.argv) != 2:
++        sys.exit("usage: python -m receiver <settings.toml>")
++    try:
++        settings = load(sys.argv[1])
++    except (OSError, ValueError) as error:
++        sys.exit(f"receiver not started: {error}")
++    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
++    logging.getLogger("pyftpdlib").setLevel(logging.WARNING)
++    store = Store(settings.data, settings.cameras)
++    web = web_server(settings, store)
++    ftp = ftp_server(settings, store)
++    threading.Thread(target=web.serve_forever, daemon=True).start()
++    logging.info("receiver ready ftp=%s:%s http=%s:%s", *ftp.address, *web.server_address)
++    ftp.serve_forever()
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/pocs/fjosopptakeren/receiver/receiver/ftp.py b/pocs/fjosopptakeren/receiver/receiver/ftp.py
+new file mode 100644
+index 0000000..0b85f48
+--- /dev/null
++++ b/pocs/fjosopptakeren/receiver/receiver/ftp.py
+@@ -0,0 +1,187 @@
++import logging
++import sqlite3
++import tempfile
++import time
++from collections import defaultdict, deque
++
++from pyftpdlib.authorizers import DummyAuthorizer
++from pyftpdlib.filesystems import AbstractedFS
++from pyftpdlib.handlers import DTPHandler, FTPHandler
++from pyftpdlib.servers import FTPServer
++
++from .jpeg import is_whole_jpeg
++
++MAX_BYTES = 5_000_000
++MAX_PER_MINUTE = 60
++ABOVE_TOP = "/../"
++
++log = logging.getLogger("receiver")
++
++
++def log_not_stored(camera, reason):
++    log.warning("picture not stored camera=%s reason=%s", camera, reason)
++
++
++class RateLimit:
++    def __init__(self):
++        self._taken = defaultdict(deque)
++
++    def take(self, camera):
++        now, taken = time.monotonic(), self._taken[camera]
++        while taken and taken[0] <= now - 60:
++            taken.popleft()
++        if len(taken) >= MAX_PER_MINUTE:
++            return False
++        taken.append(now)
++        return True
++
++
++class RememberedFolders(AbstractedFS):
++    """The camera's folders exist only as a name remembered for the session.
++    A path that climbs above the top keeps ABOVE_TOP in front."""
++
++    def ftp2fs(self, ftppath):
++        parts = [] if ftppath.startswith("/") else self.cwd.strip("/").split("/")
++        parts = [part for part in parts if part]
++        top = "/"
++        for part in ftppath.split("/"):
++            if part == "..":
++                if parts:
++                    parts.pop()
++                else:
++                    top = ABOVE_TOP
++            elif part not in ("", "."):
++                parts.append(part)
++        return top + "/".join(parts)
++
++    def fs2ftp(self, fspath):
++        return fspath.replace(ABOVE_TOP, "/")
++
++    def validpath(self, path):
++        return True  # nothing here is a path on disk; ftp_STOR refuses ABOVE_TOP
++
++    def chdir(self, path):
++        self.cwd = self.fs2ftp(path)
++
++    def mkdir(self, path):
++        pass
++
++
++class Incoming:
++    """An upload under way, in a file without a name: whatever stops the
++    upload or the receiver, no part of it stays on disk. It keeps its camera,
++    since a new USER during the upload changes the session's name."""
++
++    def __init__(self, camera, name, folder):
++        self.camera = camera
++        self.name = name
++        self._file = tempfile.TemporaryFile(dir=folder)
++        self.write = self._file.write
++        self.close = self._file.close
++
++    @property
++    def closed(self):
++        return self._file.closed
++
++    def read_all(self):
++        self._file.seek(0)
++        return self._file.read()
++
++
++class Upload(DTPHandler):
++    timeout = 60  # seconds without a byte before the upload is given up
++    _error = False
++
++    def enable_receiving(self, type, cmd):
++        super().enable_receiving("i", cmd)  # bytes as sent, also without TYPE I
++
++    def handle_read(self):
++        super().handle_read()
++        if not self._closed and self.tot_bytes_received > MAX_BYTES:
++            self.close()
++
++    handle_read_event = handle_read  # pyftpdlib calls this name
++
++    def handle_error(self):
++        self._error = True
++        super().handle_error()
++
++    def close(self):
++        # Every way an upload can end passes here, before the reply is sent.
++        if not self._closed and self.receive and self.file_obj is not None:
++            refusal = self._keep_or_drop(self.file_obj)
++            if refusal:
++                self._resp = (refusal, log.debug)
++        super().close()
++
++    def _keep_or_drop(self, incoming):
++        """Store the picture or log why not; returns the reply when the camera
++        must hear that it was refused."""
++        if self.tot_bytes_received > MAX_BYTES:
++            log_not_stored(incoming.camera, "over 5 MB")
++            return "552 Picture over 5 MB."
++        try:
++            if self._error:
++                raise OSError("the upload could not be written")
++            data = incoming.read_all()
++            if is_whole_jpeg(data):
++                self.cmd_channel.store.save(incoming.camera, incoming.name, data)
++            else:
++                log_not_stored(incoming.camera, "not a whole JPEG")
++        except (OSError, sqlite3.Error):
++            log_not_stored(incoming.camera, "could not be saved")
++            return "452 Picture could not be saved."
++
++
++class CameraSession(FTPHandler):
++    dtp_handler = Upload
++    banner = "Fjosopptakeren ready."
++    abstracted_fs = RememberedFolders
++    # These could rewrite a stored picture or pick its name.
++    proto_cmds = {
++        name: command
++        for name, command in FTPHandler.proto_cmds.items()
++        if name not in ("APPE", "STOU", "REST")
++    }
++    store = None
++    rate = None
++    folder = None
++
++    def ftp_STOR(self, file, mode="w"):
++        # In place of pyftpdlib's own, which opens `file` on disk.
++        camera = self.username
++        if not self.rate.take(camera):
++            log_not_stored(camera, "more than 60 files in a minute")
++            return self.respond("450 More than 60 files in a minute.")
++        if file.startswith(ABOVE_TOP):
++            log_not_stored(camera, "outside its own folder")
++            return self.respond("550 Outside the account's own folder.")
++        try:
++            incoming = Incoming(camera, file, self.folder)
++        except OSError:
++            log_not_stored(camera, "could not be saved")
++            return self.respond("452 Picture could not be saved.")
++        if self.data_channel is not None:
++            self.respond("125 Data connection already open. Transfer starting.")
++            self.data_channel.file_obj = incoming
++            self.data_channel.enable_receiving("i", "STOR")
++        else:
++            self.respond("150 About to open data connection.")
++            self._in_dtp_queue = (incoming, "STOR")
++
++
++def ftp_server(settings, store):
++    accounts = DummyAuthorizer()
++    for camera, password in settings.cameras.items():
++        # e: change folder, m: make folder, w: upload. Nothing else.
++        accounts.add_user(camera, password, str(settings.data), perm="emw")
++
++    class Session(CameraSession):
++        authorizer = accounts
++        rate = RateLimit()
++        folder = settings.data
++        masquerade_address = settings.passive_address
++        passive_ports = settings.passive_ports
++
++    Session.store = store
++    return FTPServer(settings.ftp_address, Session)
+diff --git a/pocs/fjosopptakeren/receiver/receiver/jpeg.py b/pocs/fjosopptakeren/receiver/receiver/jpeg.py
+new file mode 100644
+index 0000000..a0e9f3b
+--- /dev/null
++++ b/pocs/fjosopptakeren/receiver/receiver/jpeg.py
+@@ -0,0 +1,19 @@
++def is_whole_jpeg(data):
++    """Follow the parts to the start of the image data and look for the end
++    marker after it. Searching the whole file would find the end of the small
++    preview many cameras put in the head. Bytes after the end are fine."""
++    if data[:2] != b"\xff\xd8":
++        return False
++    at = 2
++    while at + 4 <= len(data) and data[at] == 0xFF:
++        marker = data[at + 1]
++        if marker == 0xFF:  # padding before a marker
++            at += 1
++            continue
++        if marker == 0xD9:  # the end, before any image data
++            return False
++        after = at + 2 + int.from_bytes(data[at + 2 : at + 4])
++        if marker == 0xDA:  # the image data starts after this part
++            return data.find(b"\xff\xd9", after) != -1
++        at = after
++    return False
+diff --git a/pocs/fjosopptakeren/receiver/receiver/settings.py b/pocs/fjosopptakeren/receiver/receiver/settings.py
+new file mode 100644
+index 0000000..720f484
+--- /dev/null
++++ b/pocs/fjosopptakeren/receiver/receiver/settings.py
+@@ -0,0 +1,48 @@
++import ipaddress
++import re
++import tomllib
++from dataclasses import dataclass
++from pathlib import Path
++
++
++@dataclass(frozen=True)
++class Settings:
++    key: str
++    data: Path
++    cameras: dict[str, str]  # account name -> password
++    ftp_address: tuple[str, int]
++    http_address: tuple[str, int]
++    passive_address: str | None
++    passive_ports: range | None
++
++
++def _filled(value):
++    return isinstance(value, str) and value.strip() != ""
++
++
++def load(path):
++    """Read the settings file, or raise ValueError saying what to fix.
++    The message never repeats a password or the key."""
++    raw = tomllib.loads(Path(path).read_text(encoding="utf-8"))
++    ftp, http = raw.get("ftp", {}), raw.get("http", {})
++    if not _filled(raw.get("key")):
++        raise ValueError("the app's key is missing or empty")
++    cameras = raw.get("cameras", {})
++    for name, password in cameras.items():
++        if not re.fullmatch(r"[a-z0-9-]+", name):
++            raise ValueError(f"camera {name!r}: use small letters, digits and hyphens")
++        if not _filled(password):
++            raise ValueError(f"camera {name!r} has no password")
++    address = ftp.get("passive_address")
++    if address is not None:
++        ipaddress.IPv4Address(address)  # the passive reply has no room for a host name
++    ports = ftp.get("passive_ports")
++    return Settings(
++        key=raw["key"],
++        data=Path(raw.get("data", "data")),
++        cameras=cameras,
++        ftp_address=(ftp.get("host", "0.0.0.0"), ftp.get("port", 2121)),
++        http_address=(http.get("host", "127.0.0.1"), http.get("port", 8080)),
++        passive_address=address,
++        passive_ports=range(ports[0], ports[1] + 1) if ports else None,
++    )
+diff --git a/pocs/fjosopptakeren/receiver/receiver/store.py b/pocs/fjosopptakeren/receiver/receiver/store.py
+new file mode 100644
+index 0000000..ba6a8b3
+--- /dev/null
++++ b/pocs/fjosopptakeren/receiver/receiver/store.py
+@@ -0,0 +1,82 @@
++import os
++import secrets
++import sqlite3
++from contextlib import closing
++from dataclasses import dataclass
++from datetime import UTC, datetime
++
++
++@dataclass(frozen=True)
++class Picture:
++    id: str
++    received_at: str
++
++
++class Store:
++    """Pictures on this machine's disk: the bytes as files, the rest in SQLite.
++
++    A picture exists once its row is committed, and the row is written after
++    the file is safely on disk, so nobody ever sees half a picture."""
++
++    def __init__(self, folder, cameras):
++        self._pictures = folder / "pictures"
++        self._index = folder / "pictures.db"
++        for camera in cameras:
++            (self._pictures / camera).mkdir(parents=True, exist_ok=True)
++        with closing(self._db()) as db, db:
++            db.execute(
++                "CREATE TABLE IF NOT EXISTS pictures ("
++                " number INTEGER PRIMARY KEY AUTOINCREMENT,"  # the order received
++                " camera TEXT NOT NULL, id TEXT NOT NULL UNIQUE,"
++                " received_at TEXT NOT NULL, camera_file_name TEXT NOT NULL)"
++            )
++            db.execute("CREATE INDEX IF NOT EXISTS by_camera ON pictures (camera, number)")
++
++    def _db(self):
++        return sqlite3.connect(self._index)
++
++    def _file(self, camera, id):
++        return self._pictures / camera / f"{id}.jpg"
++
++    def save(self, camera, camera_file_name, data):
++        """Returns when the picture would survive a power cut."""
++        now = datetime.now(UTC)
++        received_at = now.isoformat(timespec="milliseconds").replace("+00:00", "Z")
++        id = f"{now:%Y%m%dT%H%M%S}-{secrets.token_hex(8)}"
++        path = self._file(camera, id)
++        try:
++            with open(path, "xb") as file:
++                file.write(data)
++                file.flush()
++                os.fsync(file.fileno())
++            folder = os.open(path.parent, os.O_RDONLY)
++            try:
++                os.fsync(folder)
++            finally:
++                os.close(folder)
++            with closing(self._db()) as db, db:
++                db.execute(
++                    "INSERT INTO pictures (camera, id, received_at, camera_file_name)"
++                    " VALUES (?, ?, ?, ?)",
++                    (camera, id, received_at, camera_file_name),
++                )
++        except (OSError, sqlite3.Error):
++            path.unlink(missing_ok=True)
++            raise
++
++    def newest(self, camera):
++        with closing(self._db()) as db:
++            row = db.execute(
++                "SELECT id, received_at FROM pictures WHERE camera = ?"
++                " ORDER BY number DESC LIMIT 1",
++                (camera,),
++            ).fetchone()
++        return Picture(*row) if row else None
++
++    def read(self, camera, id):
++        """The picture's bytes, or None when this camera has no such picture."""
++        with closing(self._db()) as db:
++            known = db.execute(
++                "SELECT 1 FROM pictures WHERE camera = ? AND id = ?", (camera, id)
++            ).fetchone()
++        return self._file(camera, id).read_bytes() if known else None
+diff --git a/pocs/fjosopptakeren/receiver/receiver/web.py b/pocs/fjosopptakeren/receiver/receiver/web.py
+new file mode 100644
+index 0000000..95f8258
+--- /dev/null
++++ b/pocs/fjosopptakeren/receiver/receiver/web.py
+@@ -0,0 +1,43 @@
++import hmac
++import json
++import re
++from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
++
++
++def web_server(settings, store):
++    class Handler(BaseHTTPRequestHandler):
++        timeout = 10
++
++        def do_GET(self):
++            sent = self.headers.get("Authorization", "").encode("latin-1", "replace")
++            if not hmac.compare_digest(sent, f"Bearer {settings.key}".encode()):
++                return self._json(401, {"error": "key missing or wrong"})
++            match = re.fullmatch(r"/cameras/([^/]+)/(?:newest|pictures/([^/]+))", self.path)
++            if not match:
++                return self._json(404, {"error": "unknown address"})
++            camera, id = match.groups()
++            if camera not in settings.cameras:
++                return self._json(404, {"error": "unknown camera"})
++            if id is None:
++                newest = store.newest(camera)
++                picture = newest and {"id": newest.id, "receivedAt": newest.received_at}
++                return self._json(200, {"camera": camera, "picture": picture})
++            data = store.read(camera, id)
++            if data is None:
++                return self._json(404, {"error": "unknown picture"})
++            self._answer(200, "image/jpeg", data)
++
++        def _json(self, status, body):
++            self._answer(status, "application/json", json.dumps(body).encode())
++
++        def _answer(self, status, content_type, body):
++            self.send_response(status)
++            self.send_header("Content-Type", content_type)
++            self.send_header("Content-Length", str(len(body)))
++            self.end_headers()
++            self.wfile.write(body)
++
++        def log_message(self, *args):
++            pass  # the page asks every few seconds
++
++    return ThreadingHTTPServer(settings.http_address, Handler)
+diff --git a/pocs/fjosopptakeren/receiver/settings.example.toml b/pocs/fjosopptakeren/receiver/settings.example.toml
+new file mode 100644
+index 0000000..ef169dc
+--- /dev/null
++++ b/pocs/fjosopptakeren/receiver/settings.example.toml
+@@ -0,0 +1,20 @@
++# Copy to settings.toml on the machine and fill in. Never commit the copy.
++# The receiver does not start while the key or a password is empty.
++
++key = ""            # shared with the app, sent as "Authorization: Bearer <redacted>"
++data = "data"       # folder for the pictures, from where the receiver is started
++
++[ftp]
++host = "0.0.0.0"
++port = 2121
++# passive_address = "203.0.113.7"    # the machine's public IPv4 address
++passive_ports = [50000, 50099]       # first and last; open these in the firewall
++
++[http]
++host = "127.0.0.1"
++port = 8080
++
++# One line per camera: the account name (small letters, digits, hyphens) and
++# its password. The name is also the camera's name in the app's addresses.
++[cameras]
++cam-1 = ""
+diff --git a/pocs/fjosopptakeren/receiver/tests/__init__.py b/pocs/fjosopptakeren/receiver/tests/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/pocs/fjosopptakeren/receiver/tests/test_receiver.py b/pocs/fjosopptakeren/receiver/tests/test_receiver.py
+new file mode 100644
+index 0000000..aa3fcca
+--- /dev/null
++++ b/pocs/fjosopptakeren/receiver/tests/test_receiver.py
+@@ -0,0 +1,272 @@
++"""Drives the real program over FTP and HTTP, as a camera and the app do.
++Pictures are generated bytes with a JPEG's parts, never from a barn."""
++
++import ftplib
++import io
++import json
++import shutil
++import socket
++import struct
++import subprocess
++import sys
++import tempfile
++import time
++import unittest
++import urllib.error
++import urllib.request
++from concurrent.futures import ThreadPoolExecutor
++from datetime import UTC, datetime, timedelta
++from pathlib import Path
++
++ROOT = Path(__file__).parent.parent
++KEY = "app-key-1"
++PASSWORD = "<redacted>"
++QUIET_AFTER_1_S = "import receiver.ftp as f; f.Upload.timeout = 1; "
++
++
++def jpeg(content=b"picture"):
++    preview = b"\xff\xd8 small preview \xff\xd9"
++    head = b"\xff\xe1" + struct.pack(">H", len(preview) + 2) + preview
++    return b"\xff\xd8" + head + b"\xff\xda\x00\x04\x01\x02" + content + b"\xff\xd9"
++
++
++def free_port():
++    with socket.socket() as s:
++        s.bind(("127.0.0.1", 0))
++        return s.getsockname()[1]
++
++
++class ReceiverTest(unittest.TestCase):
++    def setUp(self):
++        self.folder = Path(tempfile.mkdtemp())
++        self.addCleanup(shutil.rmtree, self.folder)
++        self.ftp_port, self.http_port = free_port(), free_port()
++        self.settings = self.folder / "settings.toml"
++        self.write_settings()
++        self.start()
++        self.addCleanup(self.kill)
++
++    def write_settings(self, key=KEY, password=PASSWORD):
++        self.settings.write_text(f"""
++            key = "{key}"
++            data = "{self.folder / "data"}"
++            [ftp]
++            host = "127.0.0.1"
++            port = {self.ftp_port}
++            passive_address = "203.0.113.7"
++            passive_ports = [21000, 21199]
++            [http]
++            port = {self.http_port}
++            [cameras]
++            cam-1 = "{password}"
++            cam-2 = "other-password"
++        """)
++
++    def start(self, before=""):
++        code = before + "from receiver.__main__ import main; main()"
++        with open(self.folder / "log", "a") as log:
++            self.process = subprocess.Popen(
++                [sys.executable, "-c", code, str(self.settings)], cwd=ROOT, stderr=log
++            )
++        for _ in range(100):
++            try:
++                return socket.create_connection(("127.0.0.1", self.ftp_port)).close()
++            except OSError:
++                time.sleep(0.05)
++        self.fail("the receiver did not start: " + self.log())
++
++    def kill(self):
++        self.process.kill()
++        self.process.wait()
++
++    def log(self):
++        return (self.folder / "log").read_text()
++
++    def camera(self, name="cam-1", password=PASSWORD):
++        ftp = ftplib.FTP()  # passive, and never sends TYPE I by itself
++        self.addCleanup(ftp.close)
++        ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
++        ftp.login(name, password)
++        return ftp
++
++    def upload(self, ftp, name, data):
++        return ftp.storbinary(f"STOR {name}", io.BytesIO(data))
++
++    def get(self, path, key=KEY):
++        request = urllib.request.Request(f"http://127.0.0.1:{self.http_port}{path}")
++        if key is not None:
++            request.add_header("Authorization", f"Bearer {key}")
++        try:
++            with urllib.request.urlopen(request, timeout=10) as answer:
++                return answer.status, answer.read()
++        except urllib.error.HTTPError as error:
++            with error:
++                return error.code, error.read()
++
++    def newest(self, camera="cam-1"):
++        status, body = self.get(f"/cameras/{camera}/newest")
++        self.assertEqual(status, 200)
++        return json.loads(body)["picture"]
++
++    def picture(self, id, camera="cam-1"):
++        return self.get(f"/cameras/{camera}/pictures/{id}")
++
++    def assert_refused(self, code, call, *args):
++        with self.assertRaises(ftplib.Error) as refused:
++            call(*args)
++        self.assertEqual(str(refused.exception)[:3], code)
++
++    def assert_not_stored(self, reason, times=1):
++        line = f"picture not stored camera=cam-1 reason={reason}\n"
++        self.assertEqual(self.log().count(line), times, self.log())
++
++    def files_on_disk(self):
++        return len(list((self.folder / "data").rglob("*.jpg")))
++
++    def test_1_picture_is_stored_under_its_camera_with_the_time_received(self):
++        ftp = self.camera()
++        self.assertEqual(ftp.sendcmd("CDUP")[:3], "250")
++        ftp.mkd("snap")
++        self.assertEqual(ftp.cwd("snap")[:3], "250")
++        data = jpeg(b"line\r\nline\r\n") + b"maker's own bytes"
++        # Not storbinary: that sends TYPE I, and a camera may not.
++        with ftp.transfercmd("STOR 1999-01-01/00-00-00.jpg") as upload:
++            upload.sendall(data)
++        self.assertEqual(ftp.voidresp()[:3], "226")
++
++        newest = self.newest()
++        age = datetime.now(UTC) - datetime.fromisoformat(newest["receivedAt"])
++        self.assertLess(abs(age), timedelta(seconds=5))
++        self.assertEqual(self.picture(newest["id"]), (200, data))
++        self.assertIsNone(self.newest("cam-2"))
++        self.assertFalse(list(self.folder.rglob("snap")))
++
++    def test_1_switching_user_during_an_upload_does_not_move_the_picture(self):
++        ftp = self.camera()
++        with ftp.transfercmd("STOR a.jpg") as upload:
++            upload.sendall(jpeg()[:9])
++            time.sleep(0.2)
++            ftp.sendcmd("USER cam-2")
++            upload.sendall(jpeg()[9:])
++        ftp.voidresp()
++        self.assertIsNone(self.newest("cam-2"))
++        self.assertIsNotNone(self.newest("cam-1"))
++
++    def test_2_newest_says_so_when_nothing_is_sent_and_then_follows_the_camera(self):
++        self.assertEqual(
++            self.get("/cameras/cam-1/newest"), (200, b'{"camera": "cam-1", "picture": null}')
++        )
++        ftp = self.camera()
++        for content in (b"first", b"second"):
++            self.upload(ftp, "a.jpg", jpeg(content))
++            self.assertEqual(self.picture(self.newest()["id"]), (200, jpeg(content)))
++        self.assertEqual(self.get("/cameras/cam-9/newest")[0], 404)
++        self.assertEqual(self.picture("nope")[0], 404)
++        self.assertEqual(self.picture(self.newest()["id"], "cam-2")[0], 404)
++
++    def test_3_a_kill_right_after_226_loses_no_picture_and_no_account(self):
++        self.upload(self.camera(), "a.jpg", jpeg())
++        self.kill()
++        before = self.files_on_disk()
++        self.start()
++        newest = self.newest()
++        self.assertEqual((before, self.picture(newest["id"])), (1, (200, jpeg())))
++        self.upload(self.camera(), "b.jpg", jpeg(b"after"))
++        self.assertNotEqual(self.newest()["id"], newest["id"])
++
++    def test_4_an_account_can_only_upload(self):
++        ftp = self.camera()
++        self.upload(ftp, "a.jpg", jpeg(b"first"))
++        first = self.newest()["id"]
++        for command in ("LIST", "NLST", "MLSD", "RETR a.jpg", "STAT /", "DELE a.jpg",
++                        "RNFR a.jpg", "RMD snap", "APPE a.jpg", "STOU", "REST 3",
++                        "SITE CHMOD 777 a.jpg", "MFMT 20200101000000 a.jpg"):  # fmt: skip
++            with self.subTest(command), self.assertRaises(ftplib.error_perm):
++                ftp.sendcmd(command)
++        self.upload(ftp, "a.jpg", jpeg(b"second"))
++        self.assertEqual(self.picture(first), (200, jpeg(b"first")))
++
++        self.assert_refused("550", self.upload, ftp, "../cam-2/a.jpg", jpeg())
++        self.assert_not_stored("outside its own folder")
++        self.upload(ftp, "/cam-2/a.jpg", jpeg())
++        ftp.cwd("snap")
++        self.upload(ftp, "../a.jpg", jpeg())
++        self.assertIsNone(self.newest("cam-2"))
++        self.assertEqual(self.files_on_disk(), 4)
++
++    def test_5_nothing_without_the_key(self):
++        self.upload(self.camera(), "a.jpg", jpeg())
++        paths = ("/", "/cameras/cam-1/newest", "/cameras/cam-9/newest",
++                 f"/cameras/cam-1/pictures/{self.newest()['id']}")  # fmt: skip
++        answers = {self.get(path, key) for path in paths for key in (None, "", "wrong")}
++        self.assertEqual(answers, {(401, b'{"error": "key missing or wrong"}')})
++
++    def test_5_too_big_or_not_a_jpeg_is_not_stored(self):
++        ftp = self.camera()
++        limit = 5_000_000 - len(jpeg(b""))
++        self.upload(ftp, "a.jpg", jpeg(b"x" * limit))
++        newest = self.newest()
++        with ftp.transfercmd("STOR a.jpg") as upload:
++            upload.sendall(jpeg(b"x" * (limit + 1)))
++            # The upload is still open, so the receiver is the one that stops.
++            self.assert_refused("552", ftp.voidresp)
++        self.assert_not_stored("over 5 MB")
++
++        cut_after_the_preview = jpeg()[:30]
++        for data in (b"", b"test", cut_after_the_preview, jpeg()[:-2]):
++            self.assertEqual(self.upload(ftp, "a.jpg", data)[:3], "226")
++        self.assert_not_stored("not a whole JPEG", times=4)
++        self.assertEqual((self.newest(), self.files_on_disk()), (newest, 1))
++        self.assertNotIn(PASSWORD, self.log())
++        self.assertNotIn(KEY, self.log())
++
++    def test_5_an_upload_that_goes_quiet_or_loses_its_login_is_not_stored(self):
++        self.kill()
++        self.start(QUIET_AFTER_1_S)
++        quiet, dropped = self.camera(), self.camera()
++        with quiet.transfercmd("STOR a.jpg") as one, dropped.transfercmd("STOR b.jpg") as two:
++            one.sendall(jpeg()[:-2])
++            two.sendall(jpeg()[:-2])
++            dropped.close()
++            self.assert_refused("421", quiet.voidresp)
++        self.assert_not_stored("not a whole JPEG", times=2)
++        self.assertIsNone(self.newest())
++
++    def test_5_only_60_files_in_a_minute(self):
++        def one_upload(_):
++            try:
++                return self.upload(self.camera(), "a.jpg", jpeg())[:3]
++            except ftplib.error_temp as error:
++                return str(error)[:3]
++
++        with ThreadPoolExecutor(65) as pool:
++            replies = list(pool.map(one_upload, range(65)))
++        self.assertEqual((replies.count("226"), replies.count("450")), (60, 5))
++        self.assert_not_stored("more than 60 files in a minute", times=5)
++        self.assertEqual(self.files_on_disk(), 60)
++        self.upload(self.camera("cam-2", "other-password"), "a.jpg", jpeg())
++
++    def test_a_picture_that_cannot_be_saved_is_never_answered_226(self):
++        shutil.rmtree(self.folder / "data/pictures/cam-1")
++        self.assert_refused("452", self.upload, self.camera(), "a.jpg", jpeg())
++        self.assert_not_stored("could not be saved")
++        self.assertIsNone(self.newest())
++
++    def test_passive_reply_uses_the_address_and_ports_in_the_settings(self):
++        reply = self.camera().sendcmd("PASV")
++        *address, high, low = map(int, reply.split("(")[1].split(")")[0].split(","))
++        self.assertEqual(address, [203, 0, 113, 7])
++        self.assertIn(high * 256 + low, range(21000, 21200))
++
++    def test_does_not_start_without_a_key_or_a_password(self):
++        self.kill()
++        for empty in ({"key": ""}, {"password": ""}):
++            self.write_settings(**empty)
++            command = [sys.executable, "-m", "receiver", str(self.settings)]
++            run = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=10)
++            self.assertEqual(run.returncode, 1)
++            self.assertIn("receiver not started", run.stderr)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/pocs/fjosopptakeren/receiver/uv.lock b/pocs/fjosopptakeren/receiver/uv.lock
+new file mode 100644
+index 0000000..d6a9add
+--- /dev/null
++++ b/pocs/fjosopptakeren/receiver/uv.lock
+@@ -0,0 +1,45 @@
++version = 1
++revision = 3
++requires-python = ">=3.12"
++
++[[package]]
++name = "fjosopptakeren-receiver"
++version = "0.0.0"
++source = { virtual = "." }
++dependencies = [
++    { name = "pyftpdlib" },
++]
++
++[package.metadata]
++requires-dist = [{ name = "pyftpdlib", specifier = "==2.2.0" }]
++
++[[package]]
++name = "pyasynchat"
++version = "1.0.5"
++source = { registry = "https://pypi.org/simple" }
++dependencies = [
++    { name = "pyasyncore" },
++]
++sdist = { url = "https://files.pythonhosted.org/packages/ec/d2/b41df9021c12ca314146abcde7bdd3d9d37d44cc01559d7f13df459ee586/pyasynchat-1.0.5.tar.gz", hash = "sha256:36665473ae730dac51e6d7dad70f8295962120c830ab692f0a31efba32687e24", size = 9959, upload-time = "2026-01-05T20:05:27.712Z" }
++wheels = [
++    { url = "https://files.pythonhosted.org/packages/48/e8/e5ad498cb6a834c16af910e259926fd545dd7873a2da451f3a2bb228d7ee/pyasynchat-1.0.5-py3-none-any.whl", hash = "sha256:35b7859515693e479e8d95ebe9f32cbf4d6312ab7599ced39fc24699e51de46f", size = 7869, upload-time = "2026-01-05T20:05:26.613Z" },
++]
++
++[[package]]
++name = "pyasyncore"
++version = "1.0.5"
++source = { registry = "https://pypi.org/simple" }
++sdist = { url = "https://files.pythonhosted.org/packages/4e/43/035dfe0cb01687c1940fdc008f46a43c41067e226e862df49327469764a0/pyasyncore-1.0.5.tar.gz", hash = "sha256:dd483d5103a6d59b66b86e0ca2334ad43dca732ff23a0ac5d63c88c52510542e", size = 15854, upload-time = "2026-01-05T19:59:31.893Z" }
++wheels = [
++    { url = "https://files.pythonhosted.org/packages/1f/ab/b10cee56269ae150763f3f83b3e9305a11f42f50b3dcd58eeb8f7988f0bb/pyasyncore-1.0.5-py3-none-any.whl", hash = "sha256:269bbc5252671827387636822841a1fb721ec6e858b23a3e12cf92eb1f97da2a", size = 10237, upload-time = "2026-01-05T19:59:30.824Z" },
++]
++
++[[package]]
++name = "pyftpdlib"
++version = "2.2.0"
++source = { registry = "https://pypi.org/simple" }
++dependencies = [
++    { name = "pyasynchat" },
++    { name = "pyasyncore" },
++]
++sdist = { url = "https://files.pythonhosted.org/packages/f9/42/8751c5f58ae59b09e070da4fa322ae9693a340d2cc456b5a380b2c1ee47a/pyftpdlib-2.2.0.tar.gz", hash = "sha256:4ba0642078792df63dd3b2e9c8f838f2a3ecf428c7518d5921c0530d53512acf", size = 189150, upload-time = "2026-02-07T23:09:26.519Z" }
+diff --git a/pocs/fjosopptakeren/vercel.json b/pocs/fjosopptakeren/vercel.json
+new file mode 100644
+index 0000000..bb16fe8
+--- /dev/null
++++ b/pocs/fjosopptakeren/vercel.json
+@@ -0,0 +1,3 @@
++{
++  "git": { "deploymentEnabled": { "claude/**": false, "agent/**": false } }
++}

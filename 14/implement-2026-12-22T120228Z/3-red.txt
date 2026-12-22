@@ -1,0 +1,17 @@
+### Broken: the index is not kept on disk between starts
+### store.py: "CREATE TABLE IF NOT EXISTS pictures ("
+###    ->  "DROP TABLE IF EXISTS pictures"); db.execute("CREATE TABLE pictures ("
+E
+======================================================================
+ERROR: test_3_a_kill_right_after_226_loses_no_picture_and_no_account (tests.test_receiver.ReceiverTest.test_3_a_kill_right_after_226_loses_no_picture_and_no_account)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 173, in test_3_a_kill_right_after_226_loses_no_picture_and_no_account
+    self.assertEqual((before, self.picture(newest["id"])), (1, (200, jpeg())))
+                                           ~~~~~~^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+----------------------------------------------------------------------
+Ran 1 test in 0.328s
+
+FAILED (errors=1)

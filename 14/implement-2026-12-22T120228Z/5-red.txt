@@ -1,0 +1,182 @@
+### Broken: the key is not checked
+### web.py: if not hmac.compare_digest(sent, f"Bearer {settings.key}".encode()):
+###    ->  if False:
+F
+======================================================================
+FAIL: test_5_nothing_without_the_key (tests.test_receiver.ReceiverTest.test_5_nothing_without_the_key)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 202, in test_5_nothing_without_the_key
+    self.assertEqual(answers, {(401, b'{"error": "key missing or wrong"}')})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the first set but not the second:
+(200, b'{"camera": "cam-1", "picture": {"id": "20261222T120107-a247f336698e22c8", "receivedAt": "2026-12-22T12:01:07.329Z"}}')
+(200, b'\xff\xd8\xff\xe1\x00\x15\xff\xd8 small preview \xff\xd9\xff\xda\x00\x04\x01\x02picture\xff\xd9')
+(404, b'{"error": "unknown address"}')
+(404, b'{"error": "unknown camera"}')
+Items in the second set but not the first:
+(401, b'{"error": "key missing or wrong"}')
+
+----------------------------------------------------------------------
+Ran 1 test in 0.185s
+
+FAILED (failures=1)
+
+### Broken: no size limit
+### ftp.py: MAX_BYTES = 5_000_000
+###    ->  MAX_BYTES = 50_000_000
+E
+======================================================================
+ERROR: test_5_too_big_or_not_a_jpeg_is_not_stored (tests.test_receiver.ReceiverTest.test_5_too_big_or_not_a_jpeg_is_not_stored)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 212, in test_5_too_big_or_not_a_jpeg_is_not_stored
+    self.assert_refused("552", ftp.voidresp)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 116, in assert_refused
+    call(*args)
+    ~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 259, in voidresp
+    resp = self.getresp()
+  File "/usr/local/lib/python3.13/ftplib.py", line 244, in getresp
+    resp = self.getmultiline()
+  File "/usr/local/lib/python3.13/ftplib.py", line 230, in getmultiline
+    line = self.getline()
+  File "/usr/local/lib/python3.13/ftplib.py", line 212, in getline
+    line = self.file.readline(self.maxline + 1)
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+TimeoutError: timed out
+
+----------------------------------------------------------------------
+Ran 1 test in 10.216s
+
+FAILED (errors=1)
+
+### Broken: JPEG judged by its first bytes
+### ftp.py: if is_whole_jpeg(data):
+###    ->  if data[:2] == b"\xff\xd8":
+F
+======================================================================
+FAIL: test_5_too_big_or_not_a_jpeg_is_not_stored (tests.test_receiver.ReceiverTest.test_5_too_big_or_not_a_jpeg_is_not_stored)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 218, in test_5_too_big_or_not_a_jpeg_is_not_stored
+    self.assert_not_stored("not a whole JPEG", times=4)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 121, in assert_not_stored
+    self.assertEqual(self.log().count(line), times, self.log())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 4 : 2026-12-22 12:01:17,956 receiver ready ftp=127.0.0.1:55811 http=127.0.0.1:40129
+2026-12-22 12:01:18,032 picture not stored camera=cam-1 reason=over 5 MB
+2026-12-22 12:01:18,034 picture not stored camera=cam-1 reason=not a whole JPEG
+2026-12-22 12:01:18,035 picture not stored camera=cam-1 reason=not a whole JPEG
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.206s
+
+FAILED (failures=1)
+
+### Broken: JPEG judged by its first bytes, cut uploads
+### ftp.py: if is_whole_jpeg(data):
+###    ->  if data[:2] == b"\xff\xd8":
+F
+======================================================================
+FAIL: test_5_an_upload_that_goes_quiet_or_loses_its_login_is_not_stored (tests.test_receiver.ReceiverTest.test_5_an_upload_that_goes_quiet_or_loses_its_login_is_not_stored)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 232, in test_5_an_upload_that_goes_quiet_or_loses_its_login_is_not_stored
+    self.assert_not_stored("not a whole JPEG", times=2)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 121, in assert_not_stored
+    self.assertEqual(self.log().count(line), times, self.log())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 2 : 2026-12-22 12:01:18,399 receiver ready ftp=127.0.0.1:32853 http=127.0.0.1:57653
+
+
+----------------------------------------------------------------------
+Ran 1 test in 2.268s
+
+FAILED (failures=1)
+
+### Broken: no rate limit
+### ftp.py: if len(taken) >= MAX_PER_MINUTE:
+###    ->  if False:
+F
+======================================================================
+FAIL: test_5_only_60_files_in_a_minute (tests.test_receiver.ReceiverTest.test_5_only_60_files_in_a_minute)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 244, in test_5_only_60_files_in_a_minute
+    self.assertEqual((replies.count("226"), replies.count("450")), (60, 5))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (65, 0) != (60, 5)
+
+First differing element 0:
+65
+60
+
+- (65, 0)
++ (60, 5)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.254s
+
+FAILED (failures=1)
+
+### Broken: the log names no reason
+### ftp.py: "picture not stored camera=%s reason=%s", camera, reason
+###    ->  "picture not stored"
+F
+======================================================================
+FAIL: test_5_too_big_or_not_a_jpeg_is_not_stored (tests.test_receiver.ReceiverTest.test_5_too_big_or_not_a_jpeg_is_not_stored)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 213, in test_5_too_big_or_not_a_jpeg_is_not_stored
+    self.assert_not_stored("over 5 MB")
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 121, in assert_not_stored
+    self.assertEqual(self.log().count(line), times, self.log())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : 2026-12-22 12:01:21,032 receiver ready ftp=127.0.0.1:59935 http=127.0.0.1:51235
+2026-12-22 12:01:21,125 picture not stored
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.206s
+
+FAILED (failures=1)
+
+### Broken: the size limit's alias is missing
+### ftp.py: handle_read_event = handle_read  # pyftpdlib calls this name
+###    ->  
+E
+======================================================================
+ERROR: test_5_too_big_or_not_a_jpeg_is_not_stored (tests.test_receiver.ReceiverTest.test_5_too_big_or_not_a_jpeg_is_not_stored)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 212, in test_5_too_big_or_not_a_jpeg_is_not_stored
+    self.assert_refused("552", ftp.voidresp)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/051826804612/scratchpad/f/wt/14-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 116, in assert_refused
+    call(*args)
+    ~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 259, in voidresp
+    resp = self.getresp()
+  File "/usr/local/lib/python3.13/ftplib.py", line 244, in getresp
+    resp = self.getmultiline()
+  File "/usr/local/lib/python3.13/ftplib.py", line 230, in getmultiline
+    line = self.getline()
+  File "/usr/local/lib/python3.13/ftplib.py", line 212, in getline
+    line = self.file.readline(self.maxline + 1)
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+TimeoutError: timed out
+
+----------------------------------------------------------------------
+Ran 1 test in 10.160s
+
+FAILED (errors=1)
