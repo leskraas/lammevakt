@@ -1,0 +1,404 @@
+diff --git a/docs/agents/verify/README.md b/docs/agents/verify/README.md
+index 7932662..7c150e2 100644
+--- a/docs/agents/verify/README.md
++++ b/docs/agents/verify/README.md
+@@ -49,7 +49,14 @@ sample images to a local receiver.
+ 
+ ## Budgets
+ 
+-None yet.
++For «Fjøset», set from what it does on 2026-12-22. `pnpm --dir pocs/fjosopptakeren test`
++measures the last two.
++
++| What | Limit |
++| --- | --- |
++| Questions to `/_serverFn/` while the page is open | 1 every 5 seconds |
++| Downloads of one picture (`/bilde/<id>`) | 1 |
++| axe findings, `serious` or `critical`, in any state | 0 |
+ 
+ ## Cleanup
+ 
+diff --git a/docs/agents/verify/features/newest-picture.md b/docs/agents/verify/features/newest-picture.md
+index 884a39e..10d3f90 100644
+--- a/docs/agents/verify/features/newest-picture.md
++++ b/docs/agents/verify/features/newest-picture.md
+@@ -4,7 +4,7 @@
+ 
+ ## Sub-features
+ 
+-- The newest picture with its age and the time it came.
++- The newest picture with its age and the time it came. A new one takes its place without a reload.
+ - «Venter på det første bildet» before the camera has sent anything.
+ 
+ ## How to get to it
+@@ -28,6 +28,18 @@ It shows the camera `cam-1`; `CAMERA=cam-2` in front shows another.
+ - Upload a picture a browser can draw. The `jpeg` helper in [receiver.md](receiver.md) makes only the parts of
+   one: the page can't draw it and says «Får ikke kontakt». Draw one on a canvas and save `toDataURL('image/jpeg')`,
+   as `e2e/barn.ts` does, then `curl -T test.jpg --user cam-1:qa-password "ftp://127.0.0.1:$FTP_PORT/"`.
++- An old picture, 9 min 50 s here, so the page turns to «Ser ikke fjøset» while you look:
++
++  ```bash
++  python3 - "$QA_DIR/data/pictures.db" 590 <<'EOF'
++  import datetime, sqlite3, sys
++  at = datetime.datetime.now(datetime.UTC) - datetime.timedelta(seconds=int(sys.argv[2]))
++  with sqlite3.connect(sys.argv[1]) as db:
++      db.execute("UPDATE pictures SET received_at = ? WHERE number = (SELECT max(number) FROM pictures)",
++                 (at.strftime("%Y-%m-%dT%H:%M:%S.000Z"),))
++  EOF
++  ```
++
+ - `pocs/fjosopptakeren/e2e/` does all of this.
+ - Evidence: screenshots at 390 and 1440 px of each state, and the requests the page sent.
+ 
+@@ -35,6 +47,7 @@ It shows the camera `cam-1`; `CAMERA=cam-2` in front shows another.
+ 
+ - Use a phone context (`isMobile`, `hasTouch`, 390 × 844) before calling `tap()`.
+ - The first HTML always says «Henter siste bilde»: the page asks the receiver itself, after it is drawn.
++- The age counts from the receiver's clock (its `Date` header, whole seconds), so it can be a second or two off.
+ - `RECEIVER_URL` or `RECEIVER_KEY` missing or wrong looks the same as no answer. The app's output says which.
+ - There is no access code yet: whoever reaches the app sees the picture. Keep it on `127.0.0.1`.
+ - `pnpm test` uses the ports 4130 to 4132, and curl for the upload.
+diff --git a/pocs/fjosopptakeren/e2e/barn.ts b/pocs/fjosopptakeren/e2e/barn.ts
+index f36d1ee..ea90435 100644
+--- a/pocs/fjosopptakeren/e2e/barn.ts
++++ b/pocs/fjosopptakeren/e2e/barn.ts
+@@ -2,6 +2,7 @@ import { execFileSync, spawn } from 'node:child_process'
+ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+ import { tmpdir } from 'node:os'
+ import { join } from 'node:path'
++import { DatabaseSync } from 'node:sqlite'
+ import { AxeBuilder } from '@axe-core/playwright'
+ import { expect, test as base, type Page } from '@playwright/test'
+ 
+@@ -11,6 +12,8 @@ type Barn = {
+   url: string
+   /** Uploads a generated picture as the camera does, and gives its bytes. */
+   upload: (page: Page, colour: string) => Promise<Buffer>
++  /** Makes the newest picture one that came at this time. */
++  cameAt: (time: Date) => void
+ }
+ 
+ /** Runs the real receiver and the built app. */
+@@ -48,6 +51,11 @@ export const test = base.extend<{ barn: Barn }>({
+           execFileSync('curl', ['-sS', '-T', '-', '--user', 'cam-1:made-up', `ftp://127.0.0.1:${ftp}/snap.jpg`], { input: picture })
+           return picture
+         },
++        cameAt(time) {
++          const db = new DatabaseSync(join(folder, 'data/pictures.db'))
++          db.prepare('UPDATE pictures SET received_at = ? WHERE number = (SELECT max(number) FROM pictures)').run(time.toISOString())
++          db.close()
++        },
+       })
+     } finally {
+       server.kill()
+diff --git a/pocs/fjosopptakeren/e2e/newest.spec.ts b/pocs/fjosopptakeren/e2e/newest.spec.ts
+index 0674674..b451d59 100644
+--- a/pocs/fjosopptakeren/e2e/newest.spec.ts
++++ b/pocs/fjosopptakeren/e2e/newest.spec.ts
+@@ -1,8 +1,16 @@
+-import { expect } from '@playwright/test'
++import { expect, type Page } from '@playwright/test'
+ import { expectGoodPage, KEY, test } from './barn'
+ 
+-test('a picture the camera sends by FTP is on the phone when the page is opened, with the time it came', async ({ page, barn }) => {
++const picture = (page: Page) => page.getByRole('img', { name: /bilde fra fjøset/ })
++const shown = async (page: Page) => (await page.request.get(await picture(page).evaluate((img: HTMLImageElement) => img.currentSrc))).body()
++const status = (page: Page) => page.getByRole('status')
++/** A new picture has 15 seconds to show. */
++const inTime = { timeout: 15_000 }
++
++test('a picture the camera sends by FTP shows on the phone, and the next one takes its place', async ({ page, barn }) => {
++  const asked: string[] = []
+   const answers: Promise<string>[] = []
++  page.on('request', (request) => asked.push(new URL(request.url()).pathname))
+   page.on('response', (answer) => answers.push(answer.text().catch(() => '')))
+ 
+   await page.goto(barn.url)
+@@ -10,13 +18,32 @@ test('a picture the camera sends by FTP is on the phone when the page is opened,
+   await expect(page.getByText('Kameraet har ikke sendt noe ennå.')).toBeVisible()
+   await expectGoodPage(page)
+ 
+-  const sent = await barn.upload(page, '#345')
+-  await page.reload()
+-  const picture = page.getByRole('img', { name: /^Siste bilde fra fjøset, \d\d:\d\d$/ })
+-  await expect(picture).toBeVisible()
+-  const shown = await page.request.get(await picture.evaluate((img: HTMLImageElement) => img.currentSrc))
+-  expect(await shown.body()).toEqual(sent)
++  const first = await barn.upload(page, '#345')
++  await expect(picture(page)).toBeVisible(inTime)
++  expect(await shown(page)).toEqual(first)
++  await expect(status(page)).toHaveText('Kameraet sender')
++  await expect(page.getByText(/^\d+ sek siden siste bilde$/)).toBeVisible()
+   await expect(page.getByText(/^Kom \d\d:\d\d:\d\d$/)).toBeVisible()
+   await expectGoodPage(page)
++
++  const before = await picture(page).getAttribute('src')
++  await page.evaluate(() => document.body.setAttribute('data-same-page', ''))
++  const second = await barn.upload(page, '#543')
++  await expect(picture(page)).not.toHaveAttribute('src', before!, inTime)
++  expect(await shown(page)).toEqual(second)
++  await expect(page.locator('body[data-same-page]'), 'without a reload').toBeVisible()
++
++  await page.waitForTimeout(6_000) // one more question
++  expect(asked.filter((path) => path.startsWith('/bilde/')), 'each picture is fetched once').toHaveLength(2)
+   expect((await Promise.all(answers)).join()).not.toContain(KEY)
+ })
++
++test('the age turns from seconds to minutes, and the page stops saying that the camera sends', async ({ page, barn }) => {
++  await page.goto(barn.url)
++  await barn.upload(page, '#345')
++  await expect(status(page)).toHaveText('Kameraet sender', inTime)
++  barn.cameAt(new Date(Date.now() - 4 * 60_000))
++  await expect(page.getByText('4 min siden siste bilde')).toBeVisible(inTime)
++  await expect(status(page)).toHaveText('Venter')
++  await expectGoodPage(page)
++})
+diff --git a/pocs/fjosopptakeren/src/api.ts b/pocs/fjosopptakeren/src/api.ts
+index a363591..58d0a94 100644
+--- a/pocs/fjosopptakeren/src/api.ts
++++ b/pocs/fjosopptakeren/src/api.ts
+@@ -3,10 +3,14 @@ import { askReceiver } from './receiver.server'
+ 
+ export type Picture = { id: string; receivedAt: number }
+ 
+-/** The camera's newest picture, or null before the first. */
+-export const newest = createServerFn().handler(async (): Promise<Picture | null> => {
+-  const { picture } = await (await askReceiver('newest')).json()
+-  return picture && { id: picture.id, receivedAt: Date.parse(picture.receivedAt) }
++/** The camera's newest picture, or null before the first, and what the receiver's own clock says now. */
++export const newest = createServerFn().handler(async (): Promise<{ picture: Picture | null; now: number }> => {
++  const answer = await askReceiver('newest')
++  const { picture } = await answer.json()
++  return {
++    picture: picture && { id: picture.id, receivedAt: Date.parse(picture.receivedAt) },
++    now: Date.parse(answer.headers.get('date') ?? ''),
++  }
+ })
+ 
+ export const pictureAt = (id: string) => `/bilde/${id}`
+diff --git a/pocs/fjosopptakeren/src/routes/index.tsx b/pocs/fjosopptakeren/src/routes/index.tsx
+index c43fe83..ebd7d9c 100644
+--- a/pocs/fjosopptakeren/src/routes/index.tsx
++++ b/pocs/fjosopptakeren/src/routes/index.tsx
+@@ -1,20 +1,33 @@
+ import { createFileRoute } from '@tanstack/react-router'
+-import { useEffect, useState } from 'react'
+-import { newest, pictureAt, type Picture } from '../api'
+-import { clockTime, clockTimeWithSeconds } from '../times'
++import { type ReactNode } from 'react'
++import { pictureAt } from '../api'
++import { clockTime, clockTimeWithSeconds, duration, MINUTE } from '../times'
++import { useNewest } from '../useNewest'
+ 
+ export const Route = createFileRoute('/')({ component: Barn })
+ 
+ function Barn() {
+-  const [picture, setPicture] = useState<Picture | null>() // undefined until the receiver has answered
+-  useEffect(() => {
+-    newest().then(setPicture, () => {}) // no answer: the page goes on saying that it is fetching
+-  }, [])
++  const { picture, age, recent } = useNewest()
++
++  let chip: ReactNode, row: ReactNode, fact: ReactNode, side: ReactNode
++  if (!recent) {
++    row = <h2 className="lv-h2">Henter siste bilde</h2>
++  } else if (!picture) {
++    chip = <>{DASHED}Venter</>
++    row = <h2 className="lv-h2">Venter på det første bildet</h2>
++    fact = 'Kameraet har ikke sendt noe ennå.'
++  } else {
++    chip = age < MINUTE ? <>{DOTTED}Kameraet sender</> : <>{DASHED}Venter</>
++    row = <Num ms={age} words="siden siste bilde" />
++    fact = `Kom ${clockTimeWithSeconds(picture.receivedAt)}`
++    side = 'Grense 10 min'
++  }
+ 
+   return (
+     <main>
+       <header className="lv-top">
+         <h1 className="lv-h1">Fjøset</h1>
++        <p className="lv-chip" role="status">{chip}</p>
+       </header>
+       <div className="lv-shot">
+         {picture ? (
+@@ -24,19 +37,25 @@ function Barn() {
+         )}
+       </div>
+       <div className="say">
+-        <div className="number-row">
+-          {!picture && <h2 className="lv-h2">{picture === null ? 'Venter på det første bildet' : 'Henter siste bilde'}</h2>}
+-        </div>
+-        <p className="lv-facts">
+-          {picture ? `Kom ${clockTimeWithSeconds(picture.receivedAt)}` : picture === null && 'Kameraet har ikke sendt noe ennå.'}
+-        </p>
++        <div className="number-row">{row}</div>
++        <div className="lv-facts"><span>{fact}</span><span className="lv-muted">{side}</span></div>
+       </div>
+     </main>
+   )
+ }
+ 
+-const BARN = (
+-  <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+-    <path d="M3 20V9.5L12 4l9 5.5V20" /><path d="M8 20v-7h8v7" /><path d="M8 13l8 7M16 13l-8 7" />
+-  </svg>
++const Num = ({ ms, words }: { ms: number; words: string }) => (
++  <p className="lv-num">
++    <span className="lv-big">
++      {duration(ms).map(([n, unit], i) => <span key={unit}>{i > 0 && ' '}<span className="whole">{n}<span className="lv-unit"> {unit}</span></span></span>)}
++    </span>{' '}
++    <span>{words}</span>
++  </p>
++)
++
++const icon = (size: number, strokeWidth: number, shape: ReactNode) => (
++  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shape}</svg>
+ )
++const DOTTED = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" /></>)
++const DASHED = icon(20, 2, <circle cx="12" cy="12" r="8.5" strokeDasharray="3.4 3.3" />)
++const BARN = icon(56, 1.3, <><path d="M3 20V9.5L12 4l9 5.5V20" /><path d="M8 20v-7h8v7" /><path d="M8 13l8 7M16 13l-8 7" /></>)
+diff --git a/pocs/fjosopptakeren/src/styles.css b/pocs/fjosopptakeren/src/styles.css
+index 8c918ae..bd0867a 100644
+--- a/pocs/fjosopptakeren/src/styles.css
++++ b/pocs/fjosopptakeren/src/styles.css
+@@ -8,9 +8,15 @@
+ .lv-top { min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding: 0 16px; }
+ .lv-h1 { font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
+ .lv-h2 { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
++.lv-chip { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; }
++.lv-chip svg { flex: none; }
+ .lv-shot { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; }
+ .lv-img { display: block; width: 100%; height: 100%; object-fit: contain; } /* never cropped: a 4:3 camera gets bars */
++.lv-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; font-size: 19px; line-height: 1.05; letter-spacing: -.01em; }
++.lv-big { font-size: 48px; font-weight: 600; letter-spacing: -.035em; }
++.lv-unit { font-size: 22px; font-weight: 600; letter-spacing: -.015em; }
+ .lv-facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin-top: 6px; font-size: 15px; }
++.lv-muted { color: var(--muted); }
+ :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+ 
+ /* This app */
+@@ -20,3 +26,5 @@ main { max-width: 600px; margin: 0 auto; padding-top: env(safe-area-inset-top);
+ .no-picture { position: absolute; inset: 0 16px; display: grid; place-items: center; border: 1px dashed var(--edge); border-radius: 18px; color: var(--muted); }
+ .say { padding: 16px 16px 0; }
+ .number-row { min-height: 50px; display: flex; align-items: flex-end; } /* the number or the words: the same room, so nothing below moves */
++.whole { white-space: nowrap; }
++@media (orientation:landscape) and (max-height:500px) { .lv-shot { height: calc(100dvh - 160px); aspect-ratio: auto; } } /* the age stays on the screen when the phone is on its side */
+diff --git a/pocs/fjosopptakeren/src/times.ts b/pocs/fjosopptakeren/src/times.ts
+index 86979cb..81338fb 100644
+--- a/pocs/fjosopptakeren/src/times.ts
++++ b/pocs/fjosopptakeren/src/times.ts
+@@ -1,3 +1,14 @@
++export const MINUTE = 60_000
++const HOUR = 60 * MINUTE
++
++/** Whole units, rounded down: 8 s → [[8, 'sek']], 4 min → [[4, 'min']], 52 h 8 min → [[52, 't'], [8, 'min']]. */
++export function duration(ms: number): [number, string][] {
++  if (ms < MINUTE) return [[Math.max(0, Math.floor(ms / 1000)), 'sek']]
++  const hours = Math.floor(ms / HOUR)
++  const minutes = Math.floor(ms / MINUTE) % 60
++  return [...(hours ? [[hours, 't'] as [number, string]] : []), ...(minutes || !hours ? [[minutes, 'min'] as [number, string]] : [])]
++}
++
+ const inOslo = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('nb-NO', { timeZone: 'Europe/Oslo', hourCycle: 'h23', ...options })
+ const minutes = inOslo({ hour: '2-digit', minute: '2-digit' })
+ const seconds = inOslo({ hour: '2-digit', minute: '2-digit', second: '2-digit' })
+diff --git a/pocs/fjosopptakeren/src/useNewest.ts b/pocs/fjosopptakeren/src/useNewest.ts
+new file mode 100644
+index 0000000..9299a77
+--- /dev/null
++++ b/pocs/fjosopptakeren/src/useNewest.ts
+@@ -0,0 +1,94 @@
++import { useEffect, useState } from 'react'
++import { newest, pictureAt, type Picture } from './api'
++
++const ASK_EVERY = 5_000
++const PATIENCE = 5_000 // for the answer and the picture's download together
++const RECENT = 12_000
++
++type Seen = {
++  picture: Picture | null
++  /** The picture's age by the receiver's clock. */
++  age: number
++  /** The receiver answered a moment ago, so what we show is what it knows. */
++  recent: boolean
++}
++
++/** Asks for the newest picture for as long as the page is open. */
++export function useNewest() {
++  const [seen, setSeen] = useState<Seen>({ picture: null, age: 0, recent: false })
++
++  useEffect(() => {
++    // The phone's clock only measures how long ago something happened here. It goes on while the phone sleeps, unlike performance.now().
++    let picture: Picture | null = null
++    let ahead = 0 // the receiver's clock minus the phone's
++    let asked = -Infinity
++    let answered = -Infinity
++    let onItsWay: Promise<void> | null = null
++    let timer: ReturnType<typeof setTimeout>
++
++    function look() {
++      const now = Date.now()
++      setSeen({ picture, age: picture ? now + ahead - picture.receivedAt : 0, recent: now - answered < RECENT })
++    }
++
++    async function question() {
++      const mine = Date.now()
++      asked = mine
++      try {
++        const signal = <redacted>(PATIENCE)
++        const found = await newest({ signal })
++        if (found.picture && found.picture.id !== picture?.id) await ready(found.picture.id, signal)
++        if (asked !== mine) return
++        picture = found.picture
++        // The receiver tells whole seconds, so a small difference is no news and would make the age jump.
++        if (Math.abs(found.now - mine - ahead) > 1_500) ahead = found.now - mine
++        answered = Date.now()
++      } catch {} // the next question may get an answer
++      look()
++    }
++
++    /** Joins the question already on its way, if there is one. */
++    function ask() {
++      if (onItsWay) return onItsWay
++      clearTimeout(timer)
++      const mine = question().finally(() => {
++        if (onItsWay !== mine) return
++        onItsWay = null
++        timer = setTimeout(ask, asked + ASK_EVERY - Date.now())
++      })
++      return (onItsWay = mine)
++    }
++
++    function wake() {
++      if (document.hidden) return
++      if (Date.now() - asked > PATIENCE) onItsWay = null // it fell asleep with the phone
++      ask()
++      look()
++    }
++
++    ask()
++    const clock = setInterval(look, 250)
++    document.addEventListener('visibilitychange', wake)
++    return () => {
++      onItsWay = null
++      clearTimeout(timer)
++      clearInterval(clock)
++      document.removeEventListener('visibilitychange', wake)
++    }
++  }, [])
++
++  return seen
++}
++
++/** Resolves when the picture can be drawn at once, so it changes together with its time. */
++function ready(id: string, signal: AbortSignal) {
++  const image = new Image()
++  image.src = pictureAt(id)
++  const late = new Promise<never>((_, reject) => {
++    signal.addEventListener('abort', () => {
++      image.src = '' // stops the download
++      reject(signal.reason)
++    })
++  })
++  return Promise.race([image.decode(), late])
++}
