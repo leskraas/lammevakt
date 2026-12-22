@@ -41,7 +41,8 @@ guide's last two lines again.
 ## What it does not store
 
 `newest` stays as it was, `ls "$QA_DIR"/data/pictures/cam-1 | wc -l` too, and
-`grep "not stored" "$QA_DIR/log"` has one more line after each:
+`grep "not stored" "$QA_DIR/log"` has one more line, after each upload marked with
+a `reason`:
 
 ```bash
 jpeg 4999992 > "$QA_DIR/max.jpg"; jpeg 4999993 > "$QA_DIR/big.jpg"; echo test > "$QA_DIR/test.txt"
