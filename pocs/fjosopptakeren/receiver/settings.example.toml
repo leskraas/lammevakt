@@ -1,0 +1,13 @@
+# Copy to settings.toml on the machine and fill in. Never commit the copy.
+# The receiver does not start while the key or a password is empty.
+
+key = ""            # shared with the app, sent as "Authorization: Bearer <key>"
+
+[http]
+host = "127.0.0.1"
+port = 8080
+
+# One line per camera: the account name (small letters, digits, hyphens) and
+# its password. The name is also the camera's name in the app's addresses.
+[cameras]
+cam-1 = ""
