@@ -1,0 +1,772 @@
+diff --git a/GLOSSARY.md b/GLOSSARY.md
+index 3713c35..e388794 100644
+--- a/GLOSSARY.md
++++ b/GLOSSARY.md
+@@ -8,6 +8,8 @@
+   May when the flock lambs.
+ - **Pen** (_binge_): the enclosure in the barn a camera watches. One camera
+   may see one pen or several.
++- **Straining** (_pressveer_): the ewe's contractions as she pushes. The
++  straining clock starts when the farmer says the lambing has started.
+ - **Water bag** (_vannblære_): the sac that shows before the first lamb. The
+   Nortura limits count from it.
+ - **Nortura limits** (_Nortura-grensene_): when to help a ewe: straining for
+diff --git a/docs/agents/verify/features/fodselsuret.md b/docs/agents/verify/features/fodselsuret.md
+new file mode 100644
+index 0000000..fa9267e
+--- /dev/null
++++ b/docs/agents/verify/features/fodselsuret.md
+@@ -0,0 +1,30 @@
++# Fødselsuret
++
++`pocs/fodselsuret/`: start a lambing, see its straining clock, end it.
++
++## Sub-features
++
++- The code screen: «Gårdskode», once per phone.
++- The list of ongoing lambings, nearest limit first, with number, facts and limit line.
++- «Fødsel i gang» with an optional name, and «Ferdig».
++
++## How to get to it
++
++`SEED="Søye 2417:130,Binge 3:82" PORT=4120 pnpm --dir pocs/fodselsuret dev`, then `/` and the code
++`lam-eksempel`. `SEED` starts lambings that many minutes ago. The database is in memory: stop the server
++to empty it. Needs no account or key.
++
++## Driving it with Playwright
++
++- `getByLabel('Gårdskode')`, button «Åpne»; `getByLabel('Søye eller binge')`, button «Fødsel i gang».
++- Each lambing is a `listitem` with its name as an `h2` and a button «Ferdig, <name>».
++- A second phone is a second browser context with the same code.
++- Without a session: replay the `/_serverFn/` requests with no cookie; saves answer 401, the list `null`.
++- `pocs/fodselsuret/e2e/lambing.spec.ts` does all of this.
++
++## Gotchas
++
++- «Ferdig» ignores taps for 600 ms after the list changes: wait before tapping.
++- The other phone's changes show after a reload or when the page is shown again, not live.
++- `SEED="A:119"` passes the limit within a minute.
++- Vite allows one dev server per checkout: stop yours before `pnpm check`, which starts its own.
+diff --git a/pocs/fodselsuret/.gitignore b/pocs/fodselsuret/.gitignore
+new file mode 100644
+index 0000000..831a1e7
+--- /dev/null
++++ b/pocs/fodselsuret/.gitignore
+@@ -0,0 +1,8 @@
++node_modules/
++.output/
++.vercel/
++.nitro/
++.tanstack/
++dist/
++test-results/
++src/routeTree.gen.ts
+diff --git a/pocs/fodselsuret/README.md b/pocs/fodselsuret/README.md
+new file mode 100644
+index 0000000..b30c5e3
+--- /dev/null
++++ b/pocs/fodselsuret/README.md
+@@ -0,0 +1,13 @@
++# Fødselsuret
++
++- **Idea**: a timer against the Nortura limits that says how long a lambing has gone on; no machine learning (#4).
++- **Job**: 2 (know when it goes wrong).
++- **Borrows from**: contraction timer apps.
++- **Verdict**: open, 2026-12-22.
++
++`pnpm install --frozen-lockfile && pnpm dev` opens it on <http://127.0.0.1:4111> with the made-up code
++`lam-eksempel` and an in-memory database. `pnpm check` builds it and drives the flow in a phone-sized
++browser. How to drive it by hand: `docs/agents/verify/features/fodselsuret.md`.
++
++In production it needs `DATABASE_URL` (Neon) and `FARM_CODE` (at least 10 characters). It makes its own
++tables. A new `FARM_CODE` signs every phone out.
+diff --git a/pocs/fodselsuret/e2e/lambing.spec.ts b/pocs/fodselsuret/e2e/lambing.spec.ts
+new file mode 100644
+index 0000000..2e77cdc
+--- /dev/null
++++ b/pocs/fodselsuret/e2e/lambing.spec.ts
+@@ -0,0 +1,66 @@
++import { expect, test, type Page, type Request } from '@playwright/test'
++
++const lambing = (page: Page, name: string) => page.getByRole('listitem').filter({ has: page.getByRole('heading', { name, exact: true }) })
++
++async function openFarm(page: Page) {
++  await page.goto('/')
++  await page.getByLabel('Gårdskode').fill('lam-eksempel')
++  await page.getByRole('button', { name: 'Åpne' }).tap()
++}
++
++test('from the farm\'s code to a finished lambing, on two phones', async ({ page, browser, playwright, baseURL }) => {
++  const requests: Request[] = []
++  page.on('request', (request) => request.url().includes('/_serverFn/') && requests.push(request))
++
++  await test.step('the straining clock states the time and the limit', async () => {
++    await openFarm(page)
++    await expect(page.getByRole('heading', { level: 1 })).toHaveText('1 fødsel i gang')
++    const seeded = lambing(page, 'Søye 2417')
++    await expect(seeded).toContainText('10 min over 2 timer')
++    await expect(seeded).toContainText('Pressveer i 2 t 10 min')
++    await expect(seeded).toContainText('Grense 2–3 timer')
++    await expect(page.locator('body')).not.toContainText(/hjelp|ring |bør/i)
++  })
++
++  await test.step('a started lambing is there after a reload, without the code', async () => {
++    await page.getByLabel('Søye eller binge').fill('Binge 3')
++    await page.getByRole('button', { name: 'Fødsel i gang' }).tap()
++    await expect(lambing(page, 'Binge 3')).toContainText('2 t igjen til 2 timer')
++    await page.reload()
++    await expect(lambing(page, 'Binge 3')).toBeVisible()
++    await expect(page.getByLabel('Gårdskode')).toBeHidden()
++  })
++
++  const other = await (await browser.newContext()).newPage()
++  await test.step('a second phone shows the same lambings', async () => {
++    await openFarm(other)
++    await expect(other.getByRole('heading', { level: 2 })).toHaveText(['Søye 2417', 'Binge 3'])
++  })
++
++  await test.step('«Ferdig» ends the lambing on both phones', async () => {
++    await page.waitForTimeout(700) // taps on the list wait 600 ms after it changes
++    await lambing(page, 'Søye 2417').getByRole('button', { name: 'Ferdig' }).tap()
++    await expect(page.getByText(/^Søye 2417 ferdig \d\d:\d\d$/)).toBeVisible()
++    for (const phone of [page, other]) {
++      await phone.reload()
++      await expect(phone.getByRole('heading', { level: 2 })).toHaveText(['Binge 3'])
++    }
++  })
++
++  await test.step('without the code, no request gives lambings or changes them', async () => {
++    const nobody = await playwright.request.newContext({ baseURL })
++    expect(await (await nobody.get('/')).text()).not.toContain('Binge 3')
++    const list = await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
++    expect(list).toBe(true)
++    await expect.poll(() => requests.filter((r) => r.method() === 'GET').length).toBeGreaterThan(0)
++    expect(requests.filter((r) => r.method() === 'POST')).toHaveLength(3) // code, start, finish
++    for (const request of requests.filter((r) => !r.postData()?.includes('lam-eksempel'))) {
++      const { cookie: <redacted>
++      const answer = await nobody.fetch(request.url(), { method: request.method(), headers, data: request.postData() ?? undefined })
++      expect(await answer.text()).not.toContain('Binge 3')
++      if (request.method() === 'POST') expect(answer.status()).toBe(401)
++    }
++    await page.reload()
++    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Binge 3'])
++  })
++})
+diff --git a/pocs/fodselsuret/package.json b/pocs/fodselsuret/package.json
+new file mode 100644
+index 0000000..d9495a7
+--- /dev/null
++++ b/pocs/fodselsuret/package.json
+@@ -0,0 +1,30 @@
++{
++  "name": "fodselsuret",
++  "private": true,
++  "type": "module",
++  "packageManager": "pnpm@10.28.0",
++  "engines": { "node": ">=22" },
++  "scripts": {
++    "dev": "FARM_CODE=${FARM_CODE:-lam-eksempel} vite dev --host 127.0.0.1 --strictPort --port ${PORT:-4111}",
++    "build": "vite build",
++    "check": "vite build && tsc && playwright test"
++  },
++  "dependencies": {
++    "@neondatabase/serverless": "1.2.2",
++    "@tanstack/react-router": "1.171.0",
++    "@tanstack/react-start": "1.170.1",
++    "react": "19.3.1",
++    "react-dom": "19.3.1"
++  },
++  "devDependencies": {
++    "@electric-sql/pglite": "0.6.3",
++    "@playwright/test": "1.63.0",
++    "@types/node": "22.20.8",
++    "@types/react": "19.3.4",
++    "@types/react-dom": "19.3.0",
++    "@vitejs/plugin-react": "6.3.1",
++    "nitro": "3.0.261211-rc",
++    "typescript": "7.0.2",
++    "vite": "8.4.4"
++  }
++}
+diff --git a/pocs/fodselsuret/playwright.config.ts b/pocs/fodselsuret/playwright.config.ts
+new file mode 100644
+index 0000000..9230834
+--- /dev/null
++++ b/pocs/fodselsuret/playwright.config.ts
+@@ -0,0 +1,11 @@
++import { defineConfig } from '@playwright/test'
++
++export default defineConfig({
++  testDir: 'e2e',
++  use: { baseURL: 'http://127.0.0.1:4112', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
++  webServer: {
++    command: 'pnpm dev',
++    env: { PORT: '4112', FARM_CODE: 'lam-eksempel', SEED: 'Søye 2417:130' },
++    url: 'http://127.0.0.1:4112',
++  },
++})
+diff --git a/pocs/fodselsuret/src/api.ts b/pocs/fodselsuret/src/api.ts
+new file mode 100644
+index 0000000..fcb2085
+--- /dev/null
++++ b/pocs/fodselsuret/src/api.ts
+@@ -0,0 +1,35 @@
++import { createServerFn } from '@tanstack/react-start'
++import { finishLambing, ongoing, requireSignedIn, signedIn, signIn, startLambing } from './farm.server'
++
++export const NAME_LENGTH = 40
++
++function text(input: unknown, max: number) {
++  if (typeof input !== 'string' || input.trim().length > max) throw new Error(`Expected at most ${max} characters`)
++  return input.trim()
++}
++
++/** The ongoing lambings, or null when this phone has not given the farm's code. */
++export const list = createServerFn().handler(async () => (signedIn() ? ongoing() : null))
++
++export const open = createServerFn({ method: 'POST' })
++  .validator((code: string) => text(code, 200))
++  .handler(async ({ data }) => (signIn(data) ? ongoing() : null))
++
++export const start = createServerFn({ method: 'POST' })
++  .validator((name: string) => text(name, NAME_LENGTH))
++  .handler(async ({ data }) => {
++    requireSignedIn()
++    const id = await startLambing(data)
++    return { id, list: await ongoing() }
++  })
++
++export const finish = createServerFn({ method: 'POST' })
++  .validator((id: number) => {
++    if (!Number.isInteger(id)) throw new Error('Expected a lambing id')
++    return id
++  })
++  .handler(async ({ data }) => {
++    requireSignedIn()
++    const at = await finishLambing(data)
++    return { at, list: await ongoing() }
++  })
+diff --git a/pocs/fodselsuret/src/clock.ts b/pocs/fodselsuret/src/clock.ts
+new file mode 100644
+index 0000000..f4760b6
+--- /dev/null
++++ b/pocs/fodselsuret/src/clock.ts
+@@ -0,0 +1,32 @@
++/** The Nortura limit for straining without the water bag is 2–3 hours. The clock counts from 2. */
++const LIMIT = 120
++const LIMIT_END = 180
++
++const DAY_LIMIT = 20 * 60 // minutes: older than this, a start time needs its date
++
++/** What a straining clock shows. Whole minutes, so the words, the number and the colour turn together. */
++export function straining(startedAt: number, now: number) {
++  const gone = Math.max(0, Math.floor((now - startedAt) / 60_000))
++  return {
++    gone,
++    past: gone >= LIMIT,
++    toLimit: Math.abs(LIMIT - gone),
++    toLimitShare: Math.min(1, gone / LIMIT),
++    pastShare: Math.min(1, Math.max(0, (gone - LIMIT) / (LIMIT_END - LIMIT))),
++  }
++}
++
++/** 130 → [[2, 't'], [10, 'min']]; 120 → [[2, 't']]; 0 → [[0, 'min']] */
++export function duration(minutes: number): [number, string][] {
++  const hours = Math.floor(minutes / 60)
++  const rest = minutes % 60
++  return [...(hours ? [[hours, 't'] as [number, string]] : []), ...(rest || !hours ? [[rest, 'min'] as [number, string]] : [])]
++}
++
++const inOslo = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('nb-NO', { timeZone: 'Europe/Oslo', ...options })
++const time = inOslo({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
++const date = inOslo({ day: 'numeric', month: 'long' })
++
++export const clockTime = (at: number) => time.format(at)
++export const startTime = (at: number, now: number) =>
++  now - at > DAY_LIMIT * 60_000 ? `${date.format(at)} ${time.format(at)}` : time.format(at)
+diff --git a/pocs/fodselsuret/src/farm.server.ts b/pocs/fodselsuret/src/farm.server.ts
+new file mode 100644
+index 0000000..8596e7e
+--- /dev/null
++++ b/pocs/fodselsuret/src/farm.server.ts
+@@ -0,0 +1,105 @@
++import { createHmac, timingSafeEqual } from 'node:crypto'
++import { neon } from '@neondatabase/serverless'
++import { getCookie, setCookie, setResponseStatus } from '@tanstack/react-start/server'
++
++type Query = (sql: string, params?: unknown[]) => Promise<Record<string, any>[]>
++export type Lambing = { id: number; name: string; startedAt: number }
++
++// One statement behind a lock, so two servers starting at once can't collide.
++// Each step is its own row; ticket 2 adds kinds that may repeat.
++const SCHEMA = `do $$ begin
++  perform pg_advisory_xact_lock(11);
++  create table if not exists lambing (id int generated always as identity primary key, name text not null);
++  create table if not exists step (
++    id int generated always as identity primary key,
++    lambing_id int not null references lambing,
++    kind text not null,
++    at timestamptz not null
++  );
++  create unique index if not exists step_once on step (lambing_id, kind) where kind in ('started', 'finished');
++end $$`
++
++let db: Promise<Query> | undefined
++
++const query: Query = async (sql, params) => {
++  db ??= connect().catch((error) => {
++    db = undefined
++    throw error
++  })
++  return (await db)(sql, params)
++}
++
++async function connect(): Promise<Query> {
++  let run: Query
++  if (import.meta.env.DEV) {
++    // In memory: gone when the dev server stops. The production build leaves this out.
++    const { PGlite } = await import('@electric-sql/pglite')
++    const local = new PGlite()
++    run = async (sql, params) => (await local.query<Record<string, any>>(sql, params)).rows
++  } else {
++    const sql = neon(process.env.DATABASE_URL!)
++    run = (text, params) => sql.query(text, params, { fetchOptions: { signal: <redacted>(8000) } })
++  }
++  await run(SCHEMA)
++  // SEED="Søye 2417:130,Binge 3:82" starts lambings that many minutes ago.
++  if (import.meta.env.DEV)
++    for (const [name, minutes] of (process.env.SEED ?? '').split(',').filter(Boolean).map((s) => s.split(':')))
++      await insert(run, name, Date.now() - Number(minutes) * 60_000)
++  return run
++}
++
++const insert = (run: Query, name: string, at: number) =>
++  run(
++    `with l as (insert into lambing (name) values ($1) returning id)
++     insert into step (lambing_id, kind, at) select id, 'started', $2::timestamptz from l returning lambing_id as id`,
++    [name, new Date(at).toISOString()],
++  )
++
++export async function ongoing() {
++  const now = Date.now()
++  const lambings = (await query(
++    `select l.id, l.name, extract(epoch from s.at)::float8 * 1000 as "startedAt"
++     from lambing l join step s on s.lambing_id = l.id and s.kind = 'started'
++     where not exists (select 1 from step f where f.lambing_id = l.id and f.kind = 'finished')`,
++  )) as Lambing[]
++  return { now, lambings }
++}
++
++export const startLambing = async (name: string): Promise<number> => (await insert(query, name, Date.now()))[0].id
++
++/** The time it was finished: the first one, when both phones finish it. */
++export async function finishLambing(id: number): Promise<number> {
++  await query(`insert into step (lambing_id, kind, at) values ($1, 'finished', $2::timestamptz) on conflict do nothing`, [
++    id,
++    new Date().toISOString(),
++  ])
++  const sql = `select extract(epoch from at)::float8 * 1000 as at from step where lambing_id = $1 and kind = 'finished'`
++  return (await query(sql, [id]))[0].at
++}
++
++// The cookie is a key made from the farm's code, so a new code signs every phone out.
++const COOKIE = '<redacted>'
++function keyFor(code: string) {
++  return createHmac('sha256', code).update('fodselsuret').digest('hex')
++}
++function isFarmKey(key: string) {
++  const code = <redacted> ?? ''
++  if (code.length < 10) throw new Error('FARM_CODE must be set, with at least 10 characters')
++  const farmKey = keyFor(code)
++  return key.length === farmKey.length && timingSafeEqual(Buffer.from(key), Buffer.from(farmKey))
++}
++
++export function signIn(code: string) {
++  const key = keyFor(code)
++  if (!isFarmKey(key)) return false
++  setCookie(COOKIE, key, { httpOnly: true, secure: import.meta.env.PROD, sameSite: 'lax', path: '/', maxAge: 400 * 86_400 })
++  return true
++}
++
++export const signedIn = () => isFarmKey(getCookie(COOKIE) ?? '')
++
++export function requireSignedIn() {
++  if (signedIn()) return
++  setResponseStatus(401)
++  throw new Error('Not signed in')
++}
+diff --git a/pocs/fodselsuret/src/router.tsx b/pocs/fodselsuret/src/router.tsx
+new file mode 100644
+index 0000000..6fb5083
+--- /dev/null
++++ b/pocs/fodselsuret/src/router.tsx
+@@ -0,0 +1,24 @@
++import { createRouter } from '@tanstack/react-router'
++import { routeTree } from './routeTree.gen'
++
++export const getRouter = () =>
++  createRouter({
++    routeTree,
++    defaultErrorComponent: () => <Message text="Ingen kontakt." link="Prøv igjen" />,
++    defaultNotFoundComponent: () => <Message text="Siden finnes ikke." link="Til fødslene" />,
++  })
++
++function Message({ text, link }: { text: string; link: string }) {
++  return (
++    <main className="code">
++      <p>{text}</p>
++      <a className="lv-btn lv-main" href="/">{link}</a>
++    </main>
++  )
++}
++
++declare module '@tanstack/react-router' {
++  interface Register {
++    router: ReturnType<typeof getRouter>
++  }
++}
+diff --git a/pocs/fodselsuret/src/routes/__root.tsx b/pocs/fodselsuret/src/routes/__root.tsx
+new file mode 100644
+index 0000000..1ca053b
+--- /dev/null
++++ b/pocs/fodselsuret/src/routes/__root.tsx
+@@ -0,0 +1,23 @@
++import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
++import css from '../styles.css?url'
++
++export const Route = createRootRoute({
++  head: () => ({
++    meta: [
++      { charSet: 'utf-8' },
++      { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content' },
++      { name: 'theme-color', content: '#111412' },
++      { title: 'Fødselsuret' },
++    ],
++    links: [{ rel: 'stylesheet', href: css }, { rel: 'icon', href: 'data:,' }],
++  }),
++  component: () => (
++    <html lang="nb">
++      <head><HeadContent /></head>
++      <body>
++        <Outlet />
++        <Scripts />
++      </body>
++    </html>
++  ),
++})
+diff --git a/pocs/fodselsuret/src/routes/index.tsx b/pocs/fodselsuret/src/routes/index.tsx
+new file mode 100644
+index 0000000..73dbae5
+--- /dev/null
++++ b/pocs/fodselsuret/src/routes/index.tsx
+@@ -0,0 +1,193 @@
++import { createFileRoute } from '@tanstack/react-router'
++import { Fragment, useEffect, useRef, useState } from 'react'
++import { finish, list, NAME_LENGTH, open, start } from '../api'
++import { clockTime, duration, startTime, straining } from '../clock'
++
++type List = NonNullable<Awaited<ReturnType<typeof list>>>
++type Lambing = List['lambings'][number]
++type Finished = Lambing & { finishedAt: number }
++
++export const Route = createFileRoute('/')({
++  loader: () => list(),
++  headers: () => ({ 'cache-control': 'no-store' }),
++  component: () => {
++    const [opened, setOpened] = useState<List | null>(Route.useLoaderData())
++    return opened ? <Lambings first={opened} onSignedOut={() => setOpened(null)} /> : <Code onOpen={setOpened} />
++  },
++})
++
++const QUIET = 600 // ms after a change where a tap on the list may be meant for what was there before
++const inTime = () => ({ signal: <redacted>(12_000) })
++const named = (lambing: Lambing) => lambing.name || 'Uten navn'
++const words = (minutes: number) => duration(minutes).flat().join(' ')
++
++function Code({ onOpen }: { onOpen: (list: List) => void }) {
++  const [state, setState] = useState({ typed: '', wrong: false, busy: false })
++  const field = useRef<HTMLInputElement>(null)
++  // A form action, not onSubmit: React keeps a submit made before the page has woken up.
++  async function submit(form: FormData) {
++    const typed = String(form.get('code'))
++    if (state.busy) return
++    setState({ typed, wrong: false, busy: true })
++    const opened = await open({ data: typed, ...inTime() }).catch(() => undefined)
++    if (opened) return onOpen(opened)
++    setState({ typed, wrong: opened === null, busy: false })
++    field.current?.focus()
++  }
++  return (
++    <main className="code">
++      <h1>Fødselsuret</h1>
++      <form action={submit}>
++        <label htmlFor="code">Gårdskode</label>
++        <input
++          ref={field} id="code" name="code" className="lv-field" defaultValue={state.typed} required autoFocus
++          autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} aria-invalid={state.wrong} aria-describedby="hint"
++        />
++        <p id="hint" role="status" className={state.wrong ? 'lv-small wrong' : 'lv-small lv-muted'}>
++          {state.wrong ? <><Icon d="M12 7v6M12 16.5v.5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18" />Feil kode. Prøv igjen.</> : 'Du skriver den bare én gang på denne telefonen.'}
++        </p>
++        <button className="lv-btn lv-main" aria-disabled={state.busy}>Åpne</button>
++      </form>
++    </main>
++  )
++}
++
++function Lambings({ first, onSignedOut }: { first: List; onSignedOut: () => void }) {
++  const [{ lambings }, setList] = useState(first)
++  const [finished, setFinished] = useState<Finished[]>([])
++  const [now, setNow] = useState(first.now)
++  const [saving, setSaving] = useState<number | 'start' | null>(null)
++  const [changed, setChanged] = useState<number>() // the lambing just started or finished here
++  const [typed, setTyped] = useState('')
++  const phoneIsBehind = useRef(0) // ms between the phone's clock and the server's
++  const isSaving = useRef(false)
++  const quietUntil = useRef(0)
++  const nextStartFrom = useRef(0)
++
++  function show(next: List | null) {
++    if (!next) return onSignedOut()
++    phoneIsBehind.current = next.now - Date.now()
++    quietUntil.current = Date.now() + QUIET
++    setNow(next.now)
++    setList((current) => (next.now < current.now ? current : next)) // a slow, older answer never wins
++  }
++  const refresh = () => list(inTime()).then(show, () => {})
++
++  useEffect(() => {
++    phoneIsBehind.current = first.now - Date.now()
++    const tick = () => setNow(Date.now() + phoneIsBehind.current)
++    const onShown = () => {
++      if (document.visibilityState === 'hidden') return
++      tick()
++      refresh()
++    }
++    const timer = setInterval(tick, 1000)
++    document.addEventListener('visibilitychange', onShown)
++    return () => {
++      clearInterval(timer)
++      document.removeEventListener('visibilitychange', onShown)
++    }
++  }, [])
++
++  useEffect(() => {
++    const row = document.getElementById(`lambing-${changed}`)
++    if (finished.some((f) => f.id === changed)) row?.focus({ preventScroll: true })
++    else row?.scrollIntoView({ block: 'center' })
++  }, [changed])
++
++  /** One save at a time. When it fails, nothing changes but what the server says. */
++  async function save(what: number | 'start', run: () => Promise<void>) {
++    isSaving.current = true
++    setSaving(what)
++    await run().catch(refresh)
++    isSaving.current = false
++    setSaving(null)
++  }
++
++  async function onStart(form: FormData) {
++    const name = String(form.get('name'))
++    setTyped(name)
++    if (isSaving.current || Date.now() < nextStartFrom.current) return
++    await save('start', async () => {
++      const answer = await start({ data: name, ...inTime() })
++      nextStartFrom.current = Date.now() + QUIET
++      show(answer.list)
++      setFinished([])
++      setChanged(answer.id)
++      setTyped('')
++    })
++  }
++
++  function onFinish(lambing: Lambing) {
++    if (isSaving.current || Date.now() < quietUntil.current) return
++    save(lambing.id, async () => {
++      const answer = await finish({ data: lambing.id, ...inTime() })
++      show(answer.list)
++      setFinished((all) => [...all, { ...lambing, finishedAt: answer.at }])
++      setChanged(lambing.id)
++    })
++  }
++
++  // Every clock has the same limit, so the first to start is the first to reach it.
++  const rows: (Lambing | Finished)[] = [...lambings, ...finished].sort((a, b) => a.startedAt - b.startedAt || a.id - b.id)
++  return (
++    <>
++      <main>
++        <h1 className="lv-top">{lambings.length || 'Ingen'} {lambings.length === 1 ? 'fødsel' : 'fødsler'} i gang</h1>
++        {rows.length === 0 && <p className="lv-muted">Skriv søye eller binge nederst, og trykk «Fødsel i gang».</p>}
++        <ul>
++          {rows.map((row) =>
++            'finishedAt' in row ? (
++              <li key={row.id} id={`lambing-${row.id}`} className="finished" tabIndex={-1}>
++                <span>{named(row)} ferdig {clockTime(row.finishedAt)}</span>
++              </li>
++            ) : (
++              <li key={row.id} id={`lambing-${row.id}`} className={row.id === changed ? 'lv-lamb new' : 'lv-lamb'}>
++                <div className="head">
++                  <div>
++                    <h2>{named(row)}</h2> <span className="lv-small lv-muted">startet {startTime(row.startedAt, now)}</span>
++                  </div>
++                  <button className="lv-btn lv-bare" aria-label={`Ferdig, ${named(row)}`} aria-disabled={saving === row.id} onClick={() => onFinish(row)}>
++                    <Icon d="M5 12.5l4.5 4.5L19 7.5" />Ferdig
++                  </button>
++                </div>
++                <Clock startedAt={row.startedAt} now={now} />
++              </li>
++            ),
++          )}
++        </ul>
++      </main>
++      <form className="dock" action={onStart}>
++        <div className="lv-dock">
++          <input name="name" className="lv-field" aria-label="Søye eller binge" placeholder="Søye eller binge" maxLength={NAME_LENGTH} defaultValue={typed} autoComplete="off" enterKeyHint="go" />
++          <button className="lv-btn lv-main" aria-disabled={saving !== null}>Fødsel i gang</button>
++        </div>
++      </form>
++    </>
++  )
++}
++
++function Clock({ startedAt, now }: { startedAt: number; now: number }) {
++  const { gone, past, toLimit, toLimitShare, pastShare } = straining(startedAt, now)
++  return (
++    <>
++      <p className={past ? 'lv-num lv-over' : 'lv-num'}>
++        <span className="lv-big">
++          {duration(toLimit).map(([n, unit], i) => (
++            <Fragment key={unit}>{i > 0 && ' '}{n}<span className="lv-unit"> {unit}</span></Fragment>
++          ))}
++        </span>{' '}
++        <span>{past ? 'over' : 'igjen til'} 2 timer</span>
++      </p>
++      <p className="lv-facts"><span>Pressveer i {words(gone)}</span> <span className="lv-muted">Grense 2–3 timer</span></p>
++      <div className="lv-limit" aria-hidden="true">
++        <span className="lv-la"><span className="lv-fr" style={{ width: `${toLimitShare * 100}%` }} /></span>
++        <span className="lv-lb"><span className="lv-fp" style={{ width: `${pastShare * 100}%` }} /></span>
++      </div>
++    </>
++  )
++}
++
++function Icon({ d }: { d: string }) {
++  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
++}
+diff --git a/pocs/fodselsuret/src/styles.css b/pocs/fodselsuret/src/styles.css
+new file mode 100644
+index 0000000..ebb6908
+--- /dev/null
++++ b/pocs/fodselsuret/src/styles.css
+@@ -0,0 +1,70 @@
++/* Copied from docs/design/tokens.css and components.css: only what this POC uses. */
++:root {
++  color-scheme: dark;
++  --bg: #111412; --raised: #1a1f1b; --control: #2b332c; --pressed: #3a443b;
++  --track: #39413a; --edge: #737d74; --muted: #aab3aa; --run: #c3ccc2;
++  --text: #eef1ec; --on-fill: #111412; --past: #ffb43d;
++  --shadow-surface: inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.4), 0 10px 28px -12px rgba(0,0,0,.7);
++  --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
++}
++*, *::before, *::after { box-sizing: border-box; }
++
++.lv-top { height: 52px; display: flex; align-items: center; font-size: 22px; line-height: 1.25; letter-spacing: -.015em; }
++.lv-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; font-size: 19px; line-height: 1.05; letter-spacing: -.01em; }
++.lv-big { font-size: 48px; font-weight: 600; letter-spacing: -.035em; white-space: nowrap; }
++.lv-unit { font-size: 22px; letter-spacing: -.015em; }
++.lv-over { color: var(--past); }
++.lv-facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin-top: 6px; font-size: 15px; }
++.lv-muted { color: var(--muted); }
++.lv-small { font-size: 15px; }
++.lv-lamb { background: var(--raised); border-radius: 18px; padding: 8px 16px 16px; margin-bottom: 12px; box-shadow: var(--shadow-surface); }
++.lv-limit { display: grid; grid-template-columns: 2fr 1fr; gap: 4px; height: 10px; margin-top: 10px; }
++.lv-la, .lv-lb { overflow: hidden; background: var(--track); border-radius: 5px 0 0 5px; }
++.lv-lb { border-radius: 0 5px 5px 0; }
++.lv-fr, .lv-fp { display: block; height: 100%; background: var(--run); }
++.lv-fp { background: var(--past); }
++.lv-field { width: 100%; min-width: 0; height: 56px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 12px; background: var(--bg); color: var(--text); font: inherit; }
++.lv-field::placeholder { color: var(--muted); opacity: 1; }
++.lv-dock { max-width: 600px; margin: 0 auto; padding: 12px 16px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
++.lv-btn {
++  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 12px;
++  color: var(--text); font: 600 16px/1.2 var(--font-system); letter-spacing: -.005em; text-decoration: none; cursor: pointer;
++  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
++  transition: background-color 120ms ease-out, transform 120ms cubic-bezier(.23,1,.32,1);
++}
++.lv-main {
++  min-height: 56px; padding: 0 18px; background: linear-gradient(#e4ebe2,#d6dfd4); color: var(--on-fill); font-size: 17px; white-space: nowrap;
++  box-shadow: inset 0 1px 0 #f4f8f3, 0 1px 2px rgba(0,0,0,.5), 0 8px 20px -8px rgba(0,0,0,.8);
++}
++.lv-bare { background: none; }
++@media (hover:hover) and (pointer:fine) { .lv-btn:hover { background: #333c34; } .lv-main:hover { background: #eef4ec; } }
++.lv-btn:active, .lv-btn[aria-disabled=true] { background: var(--pressed); }
++.lv-btn:active { transform: scale(.98); }
++.lv-main:active { background: #b9c4b7; box-shadow: none; }
++.lv-main[aria-disabled=true] { background: var(--pressed); box-shadow: none; color: var(--text); }
++:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
++
++/* This app */
++body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.35 var(--font-system); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
++h1, h2, p, ul { margin: 0; padding: 0; font-weight: 400; list-style: none; }
++h1, h2 { font-weight: 600; }
++h2 { font-size: 19px; line-height: 1.3; letter-spacing: -.01em; }
++h2, .finished { overflow-wrap: anywhere; }
++main { max-width: 600px; margin: 0 auto; padding: 0 16px calc(92px + env(safe-area-inset-bottom)); }
++main > .lv-muted { margin-top: 15px; }
++.head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
++.head > div { display: flex; flex-wrap: wrap; align-items: baseline; align-content: start; gap: 0 10px; min-width: 0; min-height: 48px; padding-top: 11px; }
++.head .lv-btn { flex: none; align-self: start; margin-right: -14px; }
++.finished { display: flex; align-items: center; min-height: 72px; margin-bottom: 12px; padding: 0 16px; border-radius: 18px; color: var(--muted); }
++.new { animation: new 1.6s; }
++@keyframes new { 0%, 80% { background: var(--control); } }
++.dock { position: fixed; inset: auto 0 0; background: var(--bg); padding-bottom: env(safe-area-inset-bottom); }
++.code { max-width: 390px; padding-top: 153px; }
++.code h1 { margin-bottom: 24px; font-size: 28px; letter-spacing: -.01em; }
++.code label { display: block; margin-bottom: 10px; font-weight: 600; }
++.code p { margin: 7px 0 20px; }
++.code .wrong { font-size: 17px; }
++.code .lv-btn { width: 100%; }
++.code [aria-invalid=true] { border: 2px solid var(--text); padding: 0 13px; }
++.wrong { display: flex; align-items: center; gap: 8px; }
++@media (prefers-reduced-motion:reduce) { .lv-btn { transition: none; } .lv-btn:active { transform: none; } .new { animation-timing-function: step-end; } }
+diff --git a/pocs/fodselsuret/tsconfig.json b/pocs/fodselsuret/tsconfig.json
+new file mode 100644
+index 0000000..f7cfd7d
+--- /dev/null
++++ b/pocs/fodselsuret/tsconfig.json
+@@ -0,0 +1,13 @@
++{
++  "compilerOptions": {
++    "target": "ES2023",
++    "module": "ESNext",
++    "moduleResolution": "bundler",
++    "jsx": "react-jsx",
++    "types": ["node", "vite/client"],
++    "strict": true,
++    "noEmit": true,
++    "skipLibCheck": true
++  },
++  "include": ["src", "e2e", "*.ts"]
++}
+diff --git a/pocs/fodselsuret/vercel.json b/pocs/fodselsuret/vercel.json
+new file mode 100644
+index 0000000..290180a
+--- /dev/null
++++ b/pocs/fodselsuret/vercel.json
+@@ -0,0 +1 @@
++{ "git": { "deploymentEnabled": { "claude/**": false, "agent/**": false } } }
+diff --git a/pocs/fodselsuret/vite.config.ts b/pocs/fodselsuret/vite.config.ts
+new file mode 100644
+index 0000000..ea402e8
+--- /dev/null
++++ b/pocs/fodselsuret/vite.config.ts
+@@ -0,0 +1,9 @@
++import { tanstackStart } from '@tanstack/react-start/plugin/vite'
++import react from '@vitejs/plugin-react'
++import { nitro } from 'nitro/vite'
++import { defineConfig } from 'vite'
++
++// Nitro makes the Vercel build; in dev the app runs in Vite alone, beside the local database.
++export default defineConfig(({ command }) => ({
++  plugins: [tanstackStart(), react(), command === 'build' && nitro()],
++}))
