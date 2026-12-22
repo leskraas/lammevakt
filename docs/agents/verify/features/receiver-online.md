@@ -23,9 +23,10 @@ bash`. Where HTTPS is re-signed (a cloud session's proxy), add
 
 ## Reading the guide
 
-It covers FTP, snapshot, motion area and memory card, marks each step `[manual]`
-(from the FI9926P manual) or `[oss]` (our advice), says none is tried on this
-camera, and never asks for the camera's own password.
+It covers FTP, motion area and snapshot, marks each step `[manual]` (from the
+FI9926P manual) or `[oss]` (our advice), says none is tried on this camera, and
+never asks for the camera's own password. It asks for no memory card and no
+video: **Recording** stays off.
 
 ## Gotchas
 
