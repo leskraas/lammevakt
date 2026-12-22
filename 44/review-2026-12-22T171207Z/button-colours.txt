@@ -1,0 +1,12 @@
+Computed background of the buttons in Playwright's Chromium, main (410f941) against the PR head (5d43f80).
+
+Mouse, docs/design/screens.html, after 200 ms in each state (hover > pressed):
+  light button      main rgb(238, 244, 236) > rgb(238, 244, 236)   head rgb(238, 244, 236) > rgb(185, 196, 183)
+  every other kind  main rgb(51, 60, 52)    > rgb(51, 60, 52)      head rgb(51, 60, 52)    > rgb(58, 68, 59) (--pressed)
+  (lv-tall, lv-bare, lv-stack, lv-logged and plain lv-btn all read the same)
+
+Touch press on the light button, each new value on any frame:
+  main rgba(0, 0, 0, 0)+gradient > rgba(0, 0, 0, 0) > rgba(185, 196, 183, 0.22) > rgba(185, 196, 183, 0.416) > ... > rgb(185, 196, 183)
+  head rgb(219, 227, 217)+gradient > rgb(219, 227, 217) > rgb(212, 220, 210) > rgb(205, 214, 203) > ... > rgb(185, 196, 183)
+
+At rest, main and head differ by more than 2 of 255 only in the edge pixels of the rounded corners.
