@@ -19,7 +19,8 @@ trap cleanup EXIT
 
 machine() { docker exec -i ${EXTRA_CA:+-e PIP_CERT=/ca.crt -e SSL_CERT_FILE=/ca.crt} "$name" "$@"; }
 outside() { docker run --rm --network "$name" -v "$tmp:/t:ro" fjos-try "$@"; }
-upload() { outside curl -sS -m 10 --disable-epsv -T /t/a.jpg --user "$1:$2" "ftp://$host/"; }
+# As the camera does: passive, and to the address the receiver gives out.
+upload() { outside curl -sS -m 10 --disable-epsv --no-ftp-skip-pasv-ip -T /t/a.jpg --user "$1:$2" "ftp://$host/"; }
 ask() { outside curl -sS -m 10 --cacert /t/root.crt -H "Authorization: Bearer $key" "https://$host$1"; }
 newest() { ask "/cameras/$1/newest"; }
 ok() { echo "ok   $*"; }

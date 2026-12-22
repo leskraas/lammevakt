@@ -53,7 +53,8 @@ The same three lines update the receiver later. Settings and pictures are kept.
 ## 3. Check it from your own computer
 
 ```bash
-curl --disable-epsv -T test.jpg --user cam-1 ftp://$HOST/   # asks for the password
+# It asks for the password. --no-ftp-skip-pasv-ip: send to the address the receiver gives, as the camera does.
+curl --disable-epsv --no-ftp-skip-pasv-ip -T test.jpg --user cam-1 ftp://$HOST/
 curl -H "Authorization: Bearer $KEY" https://$HOST/cameras/cam-1/newest
 ```
 
@@ -79,9 +80,12 @@ If the receiver does not come back, the log says which line to fix.
 
 - **The log**: `ssh ubuntu@$HOST sudo journalctl -u fjosopptakeren -n 50`.
 - **It stops, or the machine restarts**: it starts again by itself.
-- **The machine got a new address**: point the name at it, and run `install.sh` again.
+- **The machine got a new address**: point the name at it, and wait until
+  `getent ahostsv4 $HOST`, run on the machine, gives the new address. Then run
+  `install.sh` again, and check it (3).
 - **Swap the machine**: make the new one (1), but leave the name for now. Copy
-  the settings and the pictures, point the name at the new machine, and install (2):
+  the settings and the pictures, and point the name at the new machine. Wait as
+  above, install (2) and check it (3):
 
   ```bash
   ssh ubuntu@$OLD sudo systemctl stop fjosopptakeren
