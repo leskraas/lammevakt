@@ -1,0 +1,291 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Canvas: Fjøsopptakeren, latest picture (#15)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9ebe8;color:#1b1f1c;font:16px/1.5 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
+.wrap{max-width:1360px;margin:0 auto;padding:24px 20px 64px}h1{font-size:26px;line-height:1.25;margin:0 0 12px}h2{font-size:21px;margin:56px 0 12px}h3{font-size:17px;margin:20px 0 6px}p{max-width:70ch;margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px;padding:0;list-style:none}.chips li,.st{padding:4px 11px;border-radius:99px;background:#d3d8d2;font-size:14px;font-weight:600}.chips .first{background:#1b1f1c;color:#fff}
+.top{display:grid;grid-template-columns:390px minmax(0,1fr);gap:36px;align-items:start}.ph{display:block;border:0;border-radius:22px;background:#111412;max-width:100%}
+figure{margin:0;max-width:100%}figcaption{max-width:390px;padding:10px 4px 0;font-size:15px;line-height:1.4}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-top:1px solid #c3c9c2;font-size:15px}th{width:130px;font-weight:600}
+.shelf{display:flex;flex-wrap:wrap;gap:28px 24px}.seg{display:flex;flex-wrap:wrap;gap:4px;width:fit-content;max-width:100%;padding:4px;margin:0 0 14px;border-radius:12px;background:#cfd4ce}
+.seg button{border:0;border-radius:9px;min-height:44px;padding:0 13px;background:none;color:#1b1f1c;font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer}.seg button[aria-pressed=true]{background:#fff}:focus-visible{outline:3px solid #1b1f1c;outline-offset:2px}
+details{margin-top:28px;border-top:1px solid #c3c9c2;padding-top:14px}summary{cursor:pointer;font-weight:600;min-height:28px}li{margin-bottom:6px}.wide{overflow-x:auto}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><div class="wrap">
+<h1>The farmer sees the latest picture (#15)</h1>
+<ul class="chips"><li class="first">Chosen: Ett blikk, with the critic’s fixes</li><li>run 1</li><li>no decision waits</li><li>two-way door</li></ul>
+<div class="top"><figure><iframe  class="ph" style="width:390px;height:560px" title="Sketch, state ny" name="s=ny" data-src></iframe><figcaption>«Ett blikk», working, at 390 px. The barn is drawn; no real picture is used.</figcaption></figure>
+<div><table><tr><th></th><td><b>Ett blikk</b> <span class="st">Chosen</span></td></tr>
+<tr><th>Axis: layout</th><td>Picture first, the age right under it. The other end is the number first and the picture small.</td></tr>
+<tr><th>Gain</th><td>Barn and age are read in one look, in the places the approved Fjøset screen already gives them. The timeline and the marks land below without moving anything.</td></tr>
+<tr><th>Cost</th><td>The lower half is empty until those tickets come, and a lamb far back in the pen is small at 219 px high. Pinch zoom works.</td></tr>
+<tr><th>Criteria</th><td><b>3 of 5 held, 2 partly, when judged.</b> The sketch here now carries the critic’s fixes; no critic has scored it again.</td></tr>
+<tr><th>Worst case</th><td>Long texts hold at 320 px and 200 % text. 1 broken, 2 wrong, 2 fragile when judged; all but the phone’s clock are changed in the sketch.</td></tr>
+<tr><th>Build cost</th><td>Not rated: one variant.</td></tr></table>
+<h3>Decisions</h3><ul>
+<li>Which words carry the age? «8 sek siden siste bilde», from the design system. The criterion's «for 8 sekunder siden» is read as an example.</li>
+<li>What does the page say from 1 to 10 minutes? «Venter», not «Kameraet sender».</li>
+<li>Does the picture fade into the ground? No. The fade would hide a lamb at the lower edge.</li>
+<li>«Varsler etter 10 min»? No: this page sends no alerts yet. «Grense 10 min».</li>
+<li>When does amber show? Only when the receiver has just answered that the picture is 10 minutes old.</li>
+<li>How are short failures counted? In seconds, from the first question without an answer.</li>
+<li>What did the critic change? (1) The 5 seconds cover the picture's download too. (2) With no answer, the picture keeps its age: «Bilde 03:08:00, 4 min gammelt», on its own line.</li></ul></div></div>
+<h2>Ett blikk, live <span class="st">Chosen</span></h2>
+<div class="seg" role="group" aria-label="What happens" data-for="live"><button data-s="ny" aria-pressed="true">New picture every 8 s</button><button data-s="grense" aria-pressed="false">10 s before the limit</button><button data-s="utensvar" aria-pressed="false">No answer, back after 20 s</button><button data-s="henter" aria-pressed="false">First visit, no answer</button><button data-s="stopper" aria-pressed="false">The picture stalls</button><button data-s="brudd" aria-pressed="false">Connection drops at 7 s</button><button data-s="tilbake" aria-pressed="false">Taken up again</button><button data-s="forste" aria-pressed="false">No picture yet</button></div>
+<iframe id="live" class="ph" style="width:390px;height:480px" title="Sketch, state ny" name="s=ny" data-src></iframe>
+<h2>Every state</h2><div class="shelf"><figure><iframe  class="ph" style="width:390px;height:476px" title="Sketch, state ny" name="s=ny&amp;frozen" data-src></iframe><figcaption><b>New picture.</b> Age in seconds, clock with seconds.</figcaption></figure><figure><iframe  class="ph" style="width:390px;height:476px" title="Sketch, state minutt" name="s=minutt&amp;frozen" data-src></iframe><figcaption><b>1 to 10 minutes.</b> «Venter», no longer «Kameraet sender». Not amber: no limit is passed.</figcaption></figure><figure><iframe  class="ph" style="width:390px;height:476px" title="Sketch, state blind" name="s=blind&amp;frozen" data-src></iframe><figcaption><b>10 minutes or more.</b> The words, the colour and the picture turn at the same moment.</figcaption></figure><figure><iframe  class="ph" style="width:390px;height:476px" title="Sketch, state forste" name="s=forste&amp;frozen" data-src></iframe><figcaption><b>Before the first picture.</b> A dashed frame, never an example picture.</figcaption></figure><figure><iframe  class="ph" style="width:390px;height:476px" title="Sketch, state henter" name="s=henter&amp;frozen" data-src></iframe><figcaption><b>Asking, nothing to show yet.</b> At most 5 seconds. Drawn at once, so the page is never blank.</figcaption></figure><figure><iframe  class="ph" style="width:390px;height:476px" title="Sketch, state utensvar-tom" name="s=utensvar-tom&amp;frozen" data-src></iframe><figcaption><b>No answer after 5 seconds, no picture.</b></figcaption></figure><figure><iframe  class="ph" style="width:390px;height:476px" title="Sketch, state utensvar" name="s=utensvar&amp;frozen" data-src></iframe><figcaption><b>No answer, picture under 1 minute old.</b> The picture stays as it is, so one slow answer does not flash.</figcaption></figure><figure><iframe  class="ph" style="width:390px;height:476px" title="Sketch, state utensvar-minutt" name="s=utensvar-minutt&amp;frozen" data-src></iframe><figcaption><b>No answer, older picture.</b> Dimmed and tagged. Not amber: we do not know that the camera stopped.</figcaption></figure><figure><iframe  class="ph" style="width:390px;height:476px" title="Sketch, state tilbake" name="s=tilbake&amp;frozen" data-src></iframe><figcaption><b>Phone taken up again after 2 hours.</b> The page asks first. It never claims «2 t uten bilder» from its own sleep.</figcaption></figure></div>
+<h2>Worst case</h2>
+<div class="seg" role="group" aria-label="Data" data-for="worst"><button data-s="ny&amp;frozen" aria-pressed="false">Demo data</button><button data-s="verst&amp;frozen" aria-pressed="true">Worst case</button><button data-s="verst-utensvar&amp;frozen" aria-pressed="false">Worst case, no answer</button></div>
+<div class="shelf"><iframe id="worst" data-w class="ph" style="width:390px;height:476px" title="Sketch, state verst" name="s=verst&amp;frozen" data-src></iframe><iframe data-w class="ph" style="width:320px;height:476px" title="Sketch, state verst" name="s=verst&amp;frozen" data-src></iframe></div>
+<p style="margin-top:12px">390 and 320 px. Two days of silence, a date, a 4:3 camera. Nothing is cut.</p>
+<div class="shelf"><figure><iframe class="ph" style="width:844px;height:390px" title="Sketch, state ny, phone on its side" name="s=ny&amp;frozen" data-src></iframe><figcaption>Phone on its side, after the fix: the picture is capped so its age stays on the screen.</figcaption></figure></div>
+<div class="wide" style="margin-top:16px"><table><tr><th>Severity</th><td><b>What happened when judged</b></td><td><b>Fix</b></td></tr>
+<tr><th>Broken</th><td>The picture stalls while loading: «Henter siste bilde» for good, no «Prøv igjen».</td><td>One 5-second limit, picture included.</td></tr>
+<tr><th>Wrong</th><td>On its side, the picture shows without its age.</td><td>Cap the picture's height so the number fits.</td></tr>
+<tr><th>Wrong</th><td>One dropped question turns the page to «0 sek uten svar» at once.</td><td>Say so only after 5 seconds.</td></tr>
+<tr><th>Fragile</th><td>Phone clock 11 min slow: a stopped camera still shows «0 sek».</td><td>Count the age from the server's clock.</td></tr>
+<tr><th>Fragile</th><td>Phone wakes: the old age can linger.</td><td>Redraw and ask at once.</td></tr></table></div>
+<details><summary>Appendix</summary>
+<h3>Critic's scoring, of the sketch before the fixes</h3>
+<div class="wide"><table>
+<tr><th>1. Picture, clock, age</th><td><b>Partly.</b> «4 sek siden siste bilde», «Kom 03:12:08». With no answer only «Bilde 03:12:06» is left, and the big number counts something else: a 38-minute-old picture went from «38 min uten bilder» to «5 sek uten svar» in a probe.</td></tr>
+<tr><th>2. New picture in 15 s</th><td><b>Holds.</b> Pictures came every 8 s and showed at most 3.2 s later over 35 s. By design at most 5 s between questions plus 5 s for an answer, plus the download, which fix 1 bounds.</td></tr>
+<tr><th>3. Over 10 min</th><td><b>Holds.</b> Turned at 10 min 0 s, all at once: «Ser ikke fjøset», «10 min uten bilder», «Ingen bilder siden 03:02», dimmed and tagged.</td></tr>
+<tr><th>4. No picture, no answer</th><td><b>Partly.</b> «Venter på det første bildet» and, at 5.0 s, «Får ikke kontakt med Lammevakt» both hold. A stalled picture download was still «Henter siste bilde» after 45 s.</td></tr>
+<tr><th>5. 390 px and axe</th><td><b>Holds.</b> No sideways scroll at 320, 390, 844 or 1440 px in any state. axe-core: 0 violations in 12 states and 10 worst cases at 390 px.</td></tr>
+<tr><th>Craft</th><td>Right: nothing below the number moves between answered states, 56 px button, press in 120 ms, hover only for a mouse, reduced motion, no pulse. Misses: a retry that fails at once would flash «Prøver» (read from the code; hold it 600 ms), and keyboard focus is lost when «Prøv igjen» goes away. Craft floor, "Browser surfaces": text selection keeps the browser's colour. Operate, "Fixed rem scale": sizes are px, as in the design system, which wins.</td></tr>
+<tr><th>Fit</th><td>The same places as the approved screens, so the timeline and marks land below. No new token. New parts: the dashed first-picture frame as a class, the fixed 50 px number row, the button's busy look. Three differences from <code>components.css</code>: <code>contain</code> for <code>cover</code> (the README says never crop), no fade, and «Venter» with the dashed ring from 1 to 10 min, a use the README does not list.</td></tr>
+<tr><th>Build cost</th><td>Not rated: one variant.</td></tr></table></div>
+<p>Tried on a scratch copy: with the age added, the facts take two lines in all three no-answer states with a picture, so «Prøv igjen» stays at 404 px (390 wide) and 365 px (320 wide). With the height capped, number and facts end at 375 of 390 px on a phone on its side.</p>
+
+<h3>The designer's pick</h3><p>The same: Ett blikk. One point differs. The designer changes chip and words at the first failure and only waits with the dimming; the critic waits 5 seconds with the words too, because a dropped connection fails in an instant and the page would flicker on weak 4G. The designer also asks for the receiver's clock and a question on waking.</p>
+<h3>Method</h3><p>Emil's prototype, standalone branch: one HTML file on the project's tokens with a made-up receiver, <code>sketch.html</code>. The picker is left out, since there is one variant; the buttons above switch what happens instead. All texts, sizes and colours come from <code>docs/design</code>, and the starting points are its screens <code>Main</code>, <code>Blind</code>, <code>IngenSvar</code>, <code>ForsteBilde</code> and <code>TiMinutter</code>.</p>
+<h3>Rejected directions</h3><ul><li>Number first, small picture: the picture is what replaces the hourly check.</li><li>Full-screen picture with the age on top: text over infrared straw loses contrast, and it hides part of the pen.</li><li>A pulsing «live» dot: nothing moves in this system, and a counting age already shows life.</li></ul>
+<h3>Left out on purpose</h3><p>The access code, the timeline, the marks, alerts and tabs. The empty ground is where the next tickets go.</p></details>
+</div><template id="src">&lt;!doctype html&gt;
+&lt;html lang=&quot;nb&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#111412&quot;&gt;
+&lt;title&gt;Fjøsopptakeren&lt;/title&gt;
+&lt;!-- A SKETCH for lammevakt#15, thrown away after the design. The receiver and every picture are made up in this file.
+     ?s=&lt;state&gt; picks the state, &amp;frozen stops the clock. States: ny minutt grense blind forste henter utensvar utensvar-minutt utensvar-tom tilbake verst verst-utensvar stopper (the picture&#x27;s download stalls) brudd (every question fails at once)
+     Changed after the critique: one 5 s limit over answer and download, the picture&#x27;s age without an answer, the phone on its side, a dropped connection, waking, «Prøver» and focus. --&gt;
+&lt;style&gt;
+/* Copied from docs/design/tokens.css and components.css: only what this screen uses. */
+:root {
+  color-scheme: dark;
+  --bg: #111412; --control: #2b332c; --pressed: #3a443b; --edge: #737d74; --muted: #aab3aa; --text: #eef1ec; --past: #ffb43d;
+  --font-system: -apple-system, BlinkMacSystemFont, &quot;SF Pro Text&quot;, Inter, system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+.lv-top { min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding: 0 16px; }
+.lv-h1 { font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
+.lv-h2 { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.lv-chip { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.lv-chip svg { flex: none; }
+.lv-shot { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; }
+.lv-img { display: block; width: 100%; height: 100%; object-fit: contain; } /* never cropped: a 4:3 camera gets bars */
+.lv-old { filter: brightness(.38); }
+.lv-tag { position: absolute; left: 16px; top: 12px; padding: 6px 11px; border-radius: 8px; background: var(--bg); font-size: 15px; font-weight: 600; }
+.lv-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; font-size: 19px; line-height: 1.05; letter-spacing: -.01em; }
+.lv-big { font-size: 48px; font-weight: 600; letter-spacing: -.035em; }
+.lv-big span { white-space: nowrap; }
+.lv-unit { font-size: 22px; font-weight: 600; letter-spacing: -.015em; }
+.lv-over { color: var(--past); }
+.lv-facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin-top: 6px; font-size: 15px; }
+.lv-muted { color: var(--muted); }
+.lv-btn {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; padding: 0 14px; border: 0; border-radius: 12px;
+  background: var(--control); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); color: var(--text); font: 600 16px/1.2 var(--font-system); letter-spacing: -.005em; cursor: pointer;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease-out, transform 120ms cubic-bezier(.23,1,.32,1);
+}
+@media (hover:hover) and (pointer:fine) { .lv-btn:hover { background: #333c34; } }
+.lv-btn:active { background: var(--pressed); transform: scale(.98); }
+.lv-btn[aria-disabled=true] { background: var(--pressed); transform: none; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+@media (prefers-reduced-motion:reduce) { .lv-btn { transition: none; } .lv-btn:active { transform: none; } }
+
+/* This screen */
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.35 var(--font-system); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+h1, h2, p { margin: 0; }
+main { max-width: 600px; margin: 0 auto; padding-top: env(safe-area-inset-top); }
+.empty { position: absolute; inset: 0 16px; display: grid; place-items: center; border: 1px dashed var(--edge); border-radius: 18px; color: var(--muted); }
+.say { padding: 16px 16px 0; }
+.slot { min-height: 50px; display: flex; align-items: flex-end; } /* the number or the words: the same room, so nothing below moves */
+.say .lv-btn { margin-top: 20px; }
+@media (orientation:landscape) and (max-height:500px) { .lv-shot { height: calc(100dvh - 160px); aspect-ratio: auto; } } /* the age stays on the screen when the phone is on its side */
+h1:focus { outline: none; }
+[hidden] { display: none !important; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main&gt;
+  &lt;header class=&quot;lv-top&quot;&gt;&lt;h1 class=&quot;lv-h1&quot; id=&quot;title&quot; tabindex=&quot;-1&quot;&gt;Fjøset&lt;/h1&gt;&lt;p class=&quot;lv-chip&quot; role=&quot;status&quot; id=&quot;chip&quot;&gt;&lt;/p&gt;&lt;/header&gt;
+  &lt;div class=&quot;lv-shot&quot;&gt;
+    &lt;img class=&quot;lv-img&quot; id=&quot;img&quot; hidden alt=&quot;&quot;&gt;
+    &lt;span class=&quot;lv-tag&quot; id=&quot;tag&quot; hidden&gt;&lt;/span&gt;
+    &lt;div class=&quot;empty&quot; id=&quot;empty&quot;&gt;&lt;svg width=&quot;56&quot; height=&quot;56&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.3&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M3 20V9.5L12 4l9 5.5V20&quot;/&gt;&lt;path d=&quot;M8 20v-7h8v7&quot;/&gt;&lt;path d=&quot;M8 13l8 7M16 13l-8 7&quot;/&gt;&lt;/svg&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;say&quot;&gt;
+    &lt;div class=&quot;slot&quot; id=&quot;slot&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;lv-facts&quot;&gt;&lt;span id=&quot;fact&quot;&gt;&lt;/span&gt;&lt;span class=&quot;lv-muted&quot; id=&quot;side&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;button class=&quot;lv-btn&quot; id=&quot;retry&quot; type=&quot;button&quot; hidden&gt;Prøv igjen&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/main&gt;
+&lt;script&gt;
+/* ---------- the made-up receiver ---------- */
+const params = new URLSearchParams(window.name.startsWith(&#x27;s=&#x27;) ? window.name : location.search)
+const SEK = 1000, MIN = 60 * SEK, T = 60 * MIN
+const OPENED = Date.UTC(2027, 3, 21, 1, 12, 12) // 03:12:12 on 21 April in Norway
+const frozen = params.has(&#x27;frozen&#x27;)
+const now = () =&gt; OPENED + (frozen ? 0 : performance.now())
+const scenarios = {
+  ny: { age: 4 * SEK, every: 8 * SEK },
+  minutt: { age: 4 * MIN },
+  grense: { age: 10 * MIN - 10 * SEK },
+  blind: { age: 38 * MIN },
+  forste: { age: null },
+  henter: { age: null, silent: true },
+  utensvar: { age: 14 * SEK, every: 8 * SEK, silent: true, had: true, failed: 9 * SEK, back: 20 * SEK }, // answers again after 20 s
+  &#x27;utensvar-minutt&#x27;: { age: 4 * MIN + 12 * SEK, silent: true, had: true, failed: 4 * MIN },
+  &#x27;utensvar-tom&#x27;: { age: null, silent: true, failed: 5 * SEK },
+  tilbake: { age: 4 * SEK, every: 8 * SEK, had: 2 * T, slow: 2.5 * SEK },
+  stopper: { age: 4 * SEK, stalls: true },
+  brudd: { age: 4 * SEK, breaks: 7 * SEK }, // answers, then every question fails at once from 7 s
+  verst: { age: 52 * T + 8 * MIN, ratio: &#x27;4:3&#x27; },
+  &#x27;verst-utensvar&#x27;: { age: 11 * T + 50 * MIN, silent: true, had: true, failed: 11 * T + 48 * MIN, ratio: &#x27;4:3&#x27; },
+}
+const world = scenarios[params.get(&#x27;s&#x27;)] ?? scenarios.ny
+function newest() {
+  if (world.age === null) return null
+  const first = OPENED - world.age
+  const n = world.every ? Math.floor((now() - first) / world.every) : 0
+  return { id: n, receivedAt: first + n * (world.every ?? 0) }
+}
+const receiver = () =&gt; new Promise((answer, fail) =&gt; performance.now() &gt; world.breaks ? fail() : (world.silent &amp;&amp; !(performance.now() &gt; world.back)) || setTimeout(() =&gt; answer(newest()), world.slow ?? 150))
+
+/* A drawn barn at night, never a real one. The animals move a little with each picture. */
+function drawn(id) {
+  let seed = id * 7919 + 13
+  const r = (a, b) =&gt; (seed = (seed * 16807) % 2147483647, a + (seed / 2147483647) * (b - a))
+  for (let i = 0; i &lt; 5; i++) r(0, 1)
+  const W = world.ratio === &#x27;4:3&#x27; ? 960 : 1280, H = 720, k = W / 1280
+  const ewe = (x, y, s, flip, lying) =&gt; `&lt;g transform=&quot;translate(${(x + r(-14, 14)) * k} ${y + r(-5, 5)}) scale(${flip ? -s : s} ${s})&quot;&gt;
+    &lt;ellipse cx=&quot;0&quot; cy=&quot;${lying ? 40 : 66}&quot; rx=&quot;92&quot; ry=&quot;14&quot; fill=&quot;#1d1f1e&quot; opacity=&quot;.55&quot;/&gt;
+    ${lying ? &#x27;&#x27; : &#x27;&lt;path d=&quot;M-48 20v44M-26 26v42M30 26v42M50 20v44&quot; stroke=&quot;#5c605d&quot; stroke-width=&quot;11&quot; stroke-linecap=&quot;round&quot;/&gt;&#x27;}
+    &lt;path d=&quot;M-84 2c-6-34 26-52 54-46 14-14 46-14 58-2 30-6 58 14 54 44 2 30-30 42-56 38-18 10-44 10-58 0-28 4-50-8-52-34z&quot; fill=&quot;#b9bdb9&quot;/&gt;
+    &lt;path d=&quot;M-60 -18c18-14 34-6 44-14M4 -26c16 6 30-4 46 6M-52 14c14 8 30 0 42 8M10 18c16 8 28-2 44 4&quot; stroke=&quot;#9a9f9b&quot; stroke-width=&quot;5&quot; fill=&quot;none&quot; stroke-linecap=&quot;round&quot;/&gt;
+    &lt;g transform=&quot;translate(88 ${lying ? 2 : -20}) rotate(${r(-6, 18)})&quot;&gt;&lt;path d=&quot;M-14-20c18-10 40 0 48 20 4 12-10 18-22 14-18-2-32-14-26-34z&quot; fill=&quot;#6d726e&quot;/&gt;&lt;path d=&quot;M-8-18c-16-2-22 10-20 16 10 2 20-4 22-10z&quot; fill=&quot;#5c605d&quot;/&gt;&lt;circle cx=&quot;14&quot; cy=&quot;-4&quot; r=&quot;3.6&quot; fill=&quot;#f3f5f3&quot;/&gt;&lt;/g&gt;&lt;/g&gt;`
+  const lamb = (x, y) =&gt; `&lt;g transform=&quot;translate(${(x + r(-26, 26)) * k} ${y + r(-6, 6)})&quot;&gt;&lt;path d=&quot;M-16 8v22M14 8v22&quot; stroke=&quot;#8b908c&quot; stroke-width=&quot;6&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;ellipse rx=&quot;30&quot; ry=&quot;17&quot; fill=&quot;#dcdfdc&quot;/&gt;&lt;ellipse cx=&quot;32&quot; cy=&quot;-14&quot; rx=&quot;14&quot; ry=&quot;10&quot; fill=&quot;#c9cdc9&quot;/&gt;&lt;/g&gt;`
+  let straw = &#x27;&#x27;
+  for (let i = 0; i &lt; 150; i++) { const x = r(0, W), y = r(300, H); straw += `M${x | 0} ${y | 0}l${r(-24, 24) | 0} ${r(-7, 7) | 0}` }
+  const svg = `&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 ${W} ${H}&quot; width=&quot;${W}&quot; height=&quot;${H}&quot;&gt;
+    &lt;defs&gt;&lt;radialGradient id=&quot;g&quot; cx=&quot;.5&quot; cy=&quot;.55&quot; r=&quot;.75&quot;&gt;&lt;stop offset=&quot;0&quot; stop-color=&quot;#6b706c&quot;/&gt;&lt;stop offset=&quot;.6&quot; stop-color=&quot;#4a4e4b&quot;/&gt;&lt;stop offset=&quot;1&quot; stop-color=&quot;#202321&quot;/&gt;&lt;/radialGradient&gt;&lt;/defs&gt;
+    &lt;rect width=&quot;${W}&quot; height=&quot;${H}&quot; fill=&quot;url(#g)&quot;/&gt;&lt;path d=&quot;M0 0h${W}v236H0z&quot; fill=&quot;#2c302d&quot; opacity=&quot;.75&quot;/&gt;
+    &lt;path d=&quot;${straw}&quot; stroke=&quot;#878c88&quot; stroke-width=&quot;3&quot; opacity=&quot;.55&quot;/&gt;
+    &lt;path d=&quot;M0 150h${W}M0 196h${W}M0 242h${W}&quot; stroke=&quot;#7f8580&quot; stroke-width=&quot;9&quot;/&gt;&lt;path d=&quot;${[60, 340, 640, 940, 1220].map((x) =&gt; `M${x * k} 110v170`).join(&#x27;&#x27;)}&quot; stroke=&quot;#8d938e&quot; stroke-width=&quot;15&quot;/&gt;
+    ${ewe(300, 330, .8, false)}${ewe(985, 345, .85, true)}${ewe(620, 470, 1.15, false, true)}${lamb(800, 560)}${lamb(455, 590)}
+    &lt;text x=&quot;${W - 26}&quot; y=&quot;${H - 26}&quot; text-anchor=&quot;end&quot; font-family=&quot;system-ui,sans-serif&quot; font-size=&quot;34&quot; font-weight=&quot;600&quot; fill=&quot;#fff&quot; stroke=&quot;#111412&quot; stroke-width=&quot;6&quot; paint-order=&quot;stroke&quot;&gt;Tegnet eksempel, ikke et ekte fjøs&lt;/text&gt;&lt;/svg&gt;`
+  return &#x27;data:image/svg+xml,&#x27; + encodeURIComponent(svg)
+}
+
+/* ---------- what the page does ---------- */
+const ASK_EVERY = 5 * SEK, PATIENCE = 5 * SEK, LIMIT = 10 * MIN
+let picture = null    // the picture on the screen: { id, receivedAt }
+let answeredAt = null // when the receiver last answered
+let failedSince = null // when the first question without an answer was asked
+let asking = null // the question on its way, if any
+const $ = (id) =&gt; document.getElementById(id)
+const [chip, img, tag, empty, slot, fact, side, retry] = [&#x27;chip&#x27;, &#x27;img&#x27;, &#x27;tag&#x27;, &#x27;empty&#x27;, &#x27;slot&#x27;, &#x27;fact&#x27;, &#x27;side&#x27;, &#x27;retry&#x27;].map($)
+
+const ask = () =&gt; asking ??= question().finally(() =&gt; { asking = null }) // a tap joins the question already on its way
+async function question() {
+  const asked = now()
+  try {
+    // One limit over the answer and the picture&#x27;s download. Nothing is shown before both are here.
+    const [found, src] = await Promise.race([newestReady(), new Promise((_, late) =&gt; setTimeout(late, PATIENCE))])
+    if (src) show(found, src)
+    answeredAt = now(); failedSince = null
+  } catch { failedSince ??= asked }
+  draw()
+}
+async function newestReady() {
+  const found = await receiver()
+  return [found, found &amp;&amp; found.id !== picture?.id ? await ready(found) : null]
+}
+async function ready(found) {
+  if (world.stalls) await new Promise(() =&gt; {})
+  const next = new Image(); next.src = drawn(found.id); await next.decode()
+  return next.src
+}
+function show(found, src) { img.src = src; img.hidden = false; empty.hidden = true; picture = found } // the picture and its time change together
+
+const oslo = (o) =&gt; new Intl.DateTimeFormat(&#x27;nb-NO&#x27;, { timeZone: &#x27;Europe/Oslo&#x27;, hourCycle: &#x27;h23&#x27;, ...o })
+const hm = oslo({ hour: &#x27;2-digit&#x27;, minute: &#x27;2-digit&#x27; }), hms = oslo({ hour: &#x27;2-digit&#x27;, minute: &#x27;2-digit&#x27;, second: &#x27;2-digit&#x27; }), day = oslo({ day: &#x27;numeric&#x27;, month: &#x27;long&#x27; })
+const when = (at, clock) =&gt; (now() - at &gt; 20 * T ? day.format(at).replace(&#x27; &#x27;, &#x27;\u00a0&#x27;) + &#x27; &#x27; : &#x27;&#x27;) + clock.format(at)
+const spoken = (ms) =&gt; parts(ms).map((p) =&gt; p.join(&#x27;\u00a0&#x27;)).join(&#x27;\u00a0&#x27;)
+const parts = (ms) =&gt; {
+  if (ms &lt; MIN) return [[Math.max(0, Math.floor(ms / SEK)), &#x27;sek&#x27;]]
+  const m = Math.floor(ms / MIN), h = Math.floor(m / 60)
+  return [...(h ? [[h, &#x27;t&#x27;]] : []), ...(m % 60 || !h ? [[m % 60, &#x27;min&#x27;]] : [])]
+}
+const number = (ms, words, over) =&gt; `&lt;p class=&quot;lv-num${over ? &#x27; lv-over&#x27; : &#x27;&#x27;}&quot;&gt;&lt;span class=&quot;lv-big&quot;&gt;${parts(ms).map(([n, u]) =&gt; `&lt;span&gt;${n}&lt;span class=&quot;lv-unit&quot;&gt; ${u}&lt;/span&gt;&lt;/span&gt;`).join(&#x27; &#x27;)}&lt;/span&gt; &lt;span&gt;${words}&lt;/span&gt;&lt;/p&gt;`
+const ring = (inner) =&gt; `&lt;svg width=&quot;20&quot; height=&quot;20&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;${inner}&lt;/svg&gt;`
+const SENDS = ring(&#x27;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;8.5&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;4&quot; fill=&quot;currentColor&quot; stroke=&quot;none&quot;/&gt;&#x27;) + &#x27;Kameraet sender&#x27;
+const BLIND = ring(&#x27;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;8.5&quot;/&gt;&lt;path d=&quot;M6 18L18 6&quot;/&gt;&#x27;) + &#x27;Ser ikke fjøset&#x27;
+const dashed = ring(&#x27;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;8.5&quot; stroke-dasharray=&quot;3.4 3.3&quot;/&gt;&#x27;)
+
+function screen() {
+  const age = picture &amp;&amp; now() - picture.receivedAt
+  const known = !(failedSince !== null &amp;&amp; now() - failedSince &gt;= PATIENCE) &amp;&amp; answeredAt !== null &amp;&amp; now() - answeredAt &lt; 12 * SEK
+  const came = picture ? &#x27;Kom &#x27; + when(picture.receivedAt, hms) : &#x27;&#x27;
+  const old = picture &amp;&amp; age &gt;= (known ? LIMIT : MIN)
+  if (failedSince !== null &amp;&amp; now() - failedSince &gt;= PATIENCE) return { old, chip: dashed + &#x27;Vet ikke&#x27;, slot: number(now() - failedSince, &#x27;uten svar&#x27;), fact: &#x27;Får ikke kontakt med Lammevakt&#x27;, side: picture ? &#x27;Bilde &#x27; + when(picture.receivedAt, hms) + &#x27;, &#x27; + spoken(age) + &#x27; gammelt&#x27; : &#x27;&#x27;, retry: true }
+  if (!known) return { old, chip: &#x27;&#x27;, slot: &#x27;&lt;h2 class=&quot;lv-h2&quot;&gt;Henter siste bilde&lt;/h2&gt;&#x27;, fact: &#x27;&#x27;, side: &#x27;&#x27; }
+  if (!picture) return { chip: dashed + &#x27;Venter&#x27;, slot: &#x27;&lt;h2 class=&quot;lv-h2&quot;&gt;Venter på det første bildet&lt;/h2&gt;&#x27;, fact: &#x27;Kameraet har ikke sendt noe ennå.&#x27;, side: &#x27;&#x27; }
+  if (age &gt;= LIMIT) return { old, over: true, chip: BLIND, slot: number(age, &#x27;uten bilder&#x27;, true), fact: &#x27;Ingen bilder siden &#x27; + when(picture.receivedAt, hm), side: &#x27;Grense 10 min&#x27; }
+  return { old, chip: age &lt; MIN ? SENDS : dashed + &#x27;Venter&#x27;, slot: number(age, &#x27;siden siste bilde&#x27;), fact: came, side: &#x27;Grense 10 min&#x27; }
+}
+const put = (el, html) =&gt; { if (el.dataset.now !== html) { el.dataset.now = html; el.innerHTML = html } }
+function draw() {
+  const s = screen()
+  put(chip, s.chip); chip.classList.toggle(&#x27;lv-over&#x27;, !!s.over)
+  put(slot, s.slot); put(fact, s.fact); put(side, s.side)
+  if (!s.retry &amp;&amp; document.activeElement === retry) $(&#x27;title&#x27;).focus()
+  retry.hidden = !s.retry
+  img.classList.toggle(&#x27;lv-old&#x27;, !!s.old); tag.hidden = !s.old
+  if (picture) {
+    const at = when(picture.receivedAt, hm)
+    put(tag, &#x27;Gammelt bilde, &#x27; + at)
+    img.alt = (s.old ? &#x27;Gammelt&#x27; : &#x27;Siste&#x27;) + &#x27; bilde fra fjøset, &#x27; + at + &#x27; (tegnet eksempel)&#x27;
+  }
+}
+retry.onclick = async () =&gt; {
+  if (retry.getAttribute(&#x27;aria-disabled&#x27;)) return
+  retry.setAttribute(&#x27;aria-disabled&#x27;, &#x27;true&#x27;); retry.textContent = &#x27;Prøver&#x27;
+  await Promise.all([ask(), new Promise((done) =&gt; setTimeout(done, 600))]) // long enough to be read
+  retry.removeAttribute(&#x27;aria-disabled&#x27;); retry.textContent = &#x27;Prøv igjen&#x27;
+}
+document.addEventListener(&#x27;visibilitychange&#x27;, () =&gt; { if (!document.hidden) { draw(); ask() } })
+
+;(async () =&gt; {
+  if (world.had) { const p = { id: -1, receivedAt: OPENED - (world.had === true ? world.age : world.had) }; show(p, await ready(p)) }
+  if (world.failed) failedSince = OPENED - world.failed
+  draw()
+  if (frozen) { if (!world.silent &amp;&amp; params.get(&#x27;s&#x27;) !== &#x27;tilbake&#x27;) await ask(); return }
+  ask(); setInterval(ask, ASK_EVERY); setInterval(draw, 250)
+})()
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</template>
+<script>
+const src=document.getElementById('src').content.textContent
+const load=(f,s)=>{if(s){const n=f.cloneNode();n.name='s='+s;f.replaceWith(n);f=n}f.srcdoc=src;return f}
+document.querySelectorAll('iframe[data-src]').forEach(f=>load(f))
+document.querySelectorAll('.seg').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return
+g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))
+document.querySelectorAll(g.dataset.for==='live'?'#live':'iframe[data-w]').forEach(f=>load(f,b.dataset.s))})
+</script></body></html>

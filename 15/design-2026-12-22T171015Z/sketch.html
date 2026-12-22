@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111412">
+<title>Fjøsopptakeren</title>
+<!-- A SKETCH for lammevakt#15, thrown away after the design. The receiver and every picture are made up in this file.
+     ?s=<state> picks the state, &frozen stops the clock. States: ny minutt grense blind forste henter utensvar utensvar-minutt utensvar-tom tilbake verst verst-utensvar stopper (the picture's download stalls) brudd (every question fails at once)
+     Changed after the critique: one 5 s limit over answer and download, the picture's age without an answer, the phone on its side, a dropped connection, waking, «Prøver» and focus. -->
+<style>
+/* Copied from docs/design/tokens.css and components.css: only what this screen uses. */
+:root {
+  color-scheme: dark;
+  --bg: #111412; --control: #2b332c; --pressed: #3a443b; --edge: #737d74; --muted: #aab3aa; --text: #eef1ec; --past: #ffb43d;
+  --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+.lv-top { min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding: 0 16px; }
+.lv-h1 { font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
+.lv-h2 { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.lv-chip { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.lv-chip svg { flex: none; }
+.lv-shot { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; }
+.lv-img { display: block; width: 100%; height: 100%; object-fit: contain; } /* never cropped: a 4:3 camera gets bars */
+.lv-old { filter: brightness(.38); }
+.lv-tag { position: absolute; left: 16px; top: 12px; padding: 6px 11px; border-radius: 8px; background: var(--bg); font-size: 15px; font-weight: 600; }
+.lv-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; font-size: 19px; line-height: 1.05; letter-spacing: -.01em; }
+.lv-big { font-size: 48px; font-weight: 600; letter-spacing: -.035em; }
+.lv-big span { white-space: nowrap; }
+.lv-unit { font-size: 22px; font-weight: 600; letter-spacing: -.015em; }
+.lv-over { color: var(--past); }
+.lv-facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin-top: 6px; font-size: 15px; }
+.lv-muted { color: var(--muted); }
+.lv-btn {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; padding: 0 14px; border: 0; border-radius: 12px;
+  background: var(--control); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); color: var(--text); font: 600 16px/1.2 var(--font-system); letter-spacing: -.005em; cursor: pointer;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease-out, transform 120ms cubic-bezier(.23,1,.32,1);
+}
+@media (hover:hover) and (pointer:fine) { .lv-btn:hover { background: #333c34; } }
+.lv-btn:active { background: var(--pressed); transform: scale(.98); }
+.lv-btn[aria-disabled=true] { background: var(--pressed); transform: none; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+@media (prefers-reduced-motion:reduce) { .lv-btn { transition: none; } .lv-btn:active { transform: none; } }
+
+/* This screen */
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.35 var(--font-system); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+h1, h2, p { margin: 0; }
+main { max-width: 600px; margin: 0 auto; padding-top: env(safe-area-inset-top); }
+.empty { position: absolute; inset: 0 16px; display: grid; place-items: center; border: 1px dashed var(--edge); border-radius: 18px; color: var(--muted); }
+.say { padding: 16px 16px 0; }
+.slot { min-height: 50px; display: flex; align-items: flex-end; } /* the number or the words: the same room, so nothing below moves */
+.say .lv-btn { margin-top: 20px; }
+@media (orientation:landscape) and (max-height:500px) { .lv-shot { height: calc(100dvh - 160px); aspect-ratio: auto; } } /* the age stays on the screen when the phone is on its side */
+h1:focus { outline: none; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header class="lv-top"><h1 class="lv-h1" id="title" tabindex="-1">Fjøset</h1><p class="lv-chip" role="status" id="chip"></p></header>
+  <div class="lv-shot">
+    <img class="lv-img" id="img" hidden alt="">
+    <span class="lv-tag" id="tag" hidden></span>
+    <div class="empty" id="empty"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V9.5L12 4l9 5.5V20"/><path d="M8 20v-7h8v7"/><path d="M8 13l8 7M16 13l-8 7"/></svg></div>
+  </div>
+  <div class="say">
+    <div class="slot" id="slot"></div>
+    <div class="lv-facts"><span id="fact"></span><span class="lv-muted" id="side"></span></div>
+    <button class="lv-btn" id="retry" type="button" hidden>Prøv igjen</button>
+  </div>
+</main>
+<script>
+/* ---------- the made-up receiver ---------- */
+const params = new URLSearchParams(window.name.startsWith('s=') ? window.name : location.search)
+const SEK = 1000, MIN = 60 * SEK, T = 60 * MIN
+const OPENED = Date.UTC(2027, 3, 21, 1, 12, 12) // 03:12:12 on 21 April in Norway
+const frozen = params.has('frozen')
+const now = () => OPENED + (frozen ? 0 : performance.now())
+const scenarios = {
+  ny: { age: 4 * SEK, every: 8 * SEK },
+  minutt: { age: 4 * MIN },
+  grense: { age: 10 * MIN - 10 * SEK },
+  blind: { age: 38 * MIN },
+  forste: { age: null },
+  henter: { age: null, silent: true },
+  utensvar: { age: 14 * SEK, every: 8 * SEK, silent: true, had: true, failed: 9 * SEK, back: 20 * SEK }, // answers again after 20 s
+  'utensvar-minutt': { age: 4 * MIN + 12 * SEK, silent: true, had: true, failed: 4 * MIN },
+  'utensvar-tom': { age: null, silent: true, failed: 5 * SEK },
+  tilbake: { age: 4 * SEK, every: 8 * SEK, had: 2 * T, slow: 2.5 * SEK },
+  stopper: { age: 4 * SEK, stalls: true },
+  brudd: { age: 4 * SEK, breaks: 7 * SEK }, // answers, then every question fails at once from 7 s
+  verst: { age: 52 * T + 8 * MIN, ratio: '4:3' },
+  'verst-utensvar': { age: 11 * T + 50 * MIN, silent: true, had: true, failed: 11 * T + 48 * MIN, ratio: '4:3' },
+}
+const world = scenarios[params.get('s')] ?? scenarios.ny
+function newest() {
+  if (world.age === null) return null
+  const first = OPENED - world.age
+  const n = world.every ? Math.floor((now() - first) / world.every) : 0
+  return { id: n, receivedAt: first + n * (world.every ?? 0) }
+}
+const receiver = () => new Promise((answer, fail) => performance.now() > world.breaks ? fail() : (world.silent && !(performance.now() > world.back)) || setTimeout(() => answer(newest()), world.slow ?? 150))
+
+/* A drawn barn at night, never a real one. The animals move a little with each picture. */
+function drawn(id) {
+  let seed = id * 7919 + 13
+  const r = (a, b) => (seed = (seed * 16807) % 2147483647, a + (seed / 2147483647) * (b - a))
+  for (let i = 0; i < 5; i++) r(0, 1)
+  const W = world.ratio === '4:3' ? 960 : 1280, H = 720, k = W / 1280
+  const ewe = (x, y, s, flip, lying) => `<g transform="translate(${(x + r(-14, 14)) * k} ${y + r(-5, 5)}) scale(${flip ? -s : s} ${s})">
+    <ellipse cx="0" cy="${lying ? 40 : 66}" rx="92" ry="14" fill="#1d1f1e" opacity=".55"/>
+    ${lying ? '' : '<path d="M-48 20v44M-26 26v42M30 26v42M50 20v44" stroke="#5c605d" stroke-width="11" stroke-linecap="round"/>'}
+    <path d="M-84 2c-6-34 26-52 54-46 14-14 46-14 58-2 30-6 58 14 54 44 2 30-30 42-56 38-18 10-44 10-58 0-28 4-50-8-52-34z" fill="#b9bdb9"/>
+    <path d="M-60 -18c18-14 34-6 44-14M4 -26c16 6 30-4 46 6M-52 14c14 8 30 0 42 8M10 18c16 8 28-2 44 4" stroke="#9a9f9b" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g transform="translate(88 ${lying ? 2 : -20}) rotate(${r(-6, 18)})"><path d="M-14-20c18-10 40 0 48 20 4 12-10 18-22 14-18-2-32-14-26-34z" fill="#6d726e"/><path d="M-8-18c-16-2-22 10-20 16 10 2 20-4 22-10z" fill="#5c605d"/><circle cx="14" cy="-4" r="3.6" fill="#f3f5f3"/></g></g>`
+  const lamb = (x, y) => `<g transform="translate(${(x + r(-26, 26)) * k} ${y + r(-6, 6)})"><path d="M-16 8v22M14 8v22" stroke="#8b908c" stroke-width="6" stroke-linecap="round"/><ellipse rx="30" ry="17" fill="#dcdfdc"/><ellipse cx="32" cy="-14" rx="14" ry="10" fill="#c9cdc9"/></g>`
+  let straw = ''
+  for (let i = 0; i < 150; i++) { const x = r(0, W), y = r(300, H); straw += `M${x | 0} ${y | 0}l${r(-24, 24) | 0} ${r(-7, 7) | 0}` }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+    <defs><radialGradient id="g" cx=".5" cy=".55" r=".75"><stop offset="0" stop-color="#6b706c"/><stop offset=".6" stop-color="#4a4e4b"/><stop offset="1" stop-color="#202321"/></radialGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#g)"/><path d="M0 0h${W}v236H0z" fill="#2c302d" opacity=".75"/>
+    <path d="${straw}" stroke="#878c88" stroke-width="3" opacity=".55"/>
+    <path d="M0 150h${W}M0 196h${W}M0 242h${W}" stroke="#7f8580" stroke-width="9"/><path d="${[60, 340, 640, 940, 1220].map((x) => `M${x * k} 110v170`).join('')}" stroke="#8d938e" stroke-width="15"/>
+    ${ewe(300, 330, .8, false)}${ewe(985, 345, .85, true)}${ewe(620, 470, 1.15, false, true)}${lamb(800, 560)}${lamb(455, 590)}
+    <text x="${W - 26}" y="${H - 26}" text-anchor="end" font-family="system-ui,sans-serif" font-size="34" font-weight="600" fill="#fff" stroke="#111412" stroke-width="6" paint-order="stroke">Tegnet eksempel, ikke et ekte fjøs</text></svg>`
+  return 'data:image/svg+xml,' + encodeURIComponent(svg)
+}
+
+/* ---------- what the page does ---------- */
+const ASK_EVERY = 5 * SEK, PATIENCE = 5 * SEK, LIMIT = 10 * MIN
+let picture = null    // the picture on the screen: { id, receivedAt }
+let answeredAt = null // when the receiver last answered
+let failedSince = null // when the first question without an answer was asked
+let asking = null // the question on its way, if any
+const $ = (id) => document.getElementById(id)
+const [chip, img, tag, empty, slot, fact, side, retry] = ['chip', 'img', 'tag', 'empty', 'slot', 'fact', 'side', 'retry'].map($)
+
+const ask = () => asking ??= question().finally(() => { asking = null }) // a tap joins the question already on its way
+async function question() {
+  const asked = now()
+  try {
+    // One limit over the answer and the picture's download. Nothing is shown before both are here.
+    const [found, src] = await Promise.race([newestReady(), new Promise((_, late) => setTimeout(late, PATIENCE))])
+    if (src) show(found, src)
+    answeredAt = now(); failedSince = null
+  } catch { failedSince ??= asked }
+  draw()
+}
+async function newestReady() {
+  const found = await receiver()
+  return [found, found && found.id !== picture?.id ? await ready(found) : null]
+}
+async function ready(found) {
+  if (world.stalls) await new Promise(() => {})
+  const next = new Image(); next.src = drawn(found.id); await next.decode()
+  return next.src
+}
+function show(found, src) { img.src = src; img.hidden = false; empty.hidden = true; picture = found } // the picture and its time change together
+
+const oslo = (o) => new Intl.DateTimeFormat('nb-NO', { timeZone: 'Europe/Oslo', hourCycle: 'h23', ...o })
+const hm = oslo({ hour: '2-digit', minute: '2-digit' }), hms = oslo({ hour: '2-digit', minute: '2-digit', second: '2-digit' }), day = oslo({ day: 'numeric', month: 'long' })
+const when = (at, clock) => (now() - at > 20 * T ? day.format(at).replace(' ', '\u00a0') + ' ' : '') + clock.format(at)
+const spoken = (ms) => parts(ms).map((p) => p.join('\u00a0')).join('\u00a0')
+const parts = (ms) => {
+  if (ms < MIN) return [[Math.max(0, Math.floor(ms / SEK)), 'sek']]
+  const m = Math.floor(ms / MIN), h = Math.floor(m / 60)
+  return [...(h ? [[h, 't']] : []), ...(m % 60 || !h ? [[m % 60, 'min']] : [])]
+}
+const number = (ms, words, over) => `<p class="lv-num${over ? ' lv-over' : ''}"><span class="lv-big">${parts(ms).map(([n, u]) => `<span>${n}<span class="lv-unit"> ${u}</span></span>`).join(' ')}</span> <span>${words}</span></p>`
+const ring = (inner) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${inner}</svg>`
+const SENDS = ring('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>') + 'Kameraet sender'
+const BLIND = ring('<circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/>') + 'Ser ikke fjøset'
+const dashed = ring('<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.4 3.3"/>')
+
+function screen() {
+  const age = picture && now() - picture.receivedAt
+  const known = !(failedSince !== null && now() - failedSince >= PATIENCE) && answeredAt !== null && now() - answeredAt < 12 * SEK
+  const came = picture ? 'Kom ' + when(picture.receivedAt, hms) : ''
+  const old = picture && age >= (known ? LIMIT : MIN)
+  if (failedSince !== null && now() - failedSince >= PATIENCE) return { old, chip: dashed + 'Vet ikke', slot: number(now() - failedSince, 'uten svar'), fact: 'Får ikke kontakt med Lammevakt', side: picture ? 'Bilde ' + when(picture.receivedAt, hms) + ', ' + spoken(age) + ' gammelt' : '', retry: true }
+  if (!known) return { old, chip: '', slot: '<h2 class="lv-h2">Henter siste bilde</h2>', fact: '', side: '' }
+  if (!picture) return { chip: dashed + 'Venter', slot: '<h2 class="lv-h2">Venter på det første bildet</h2>', fact: 'Kameraet har ikke sendt noe ennå.', side: '' }
+  if (age >= LIMIT) return { old, over: true, chip: BLIND, slot: number(age, 'uten bilder', true), fact: 'Ingen bilder siden ' + when(picture.receivedAt, hm), side: 'Grense 10 min' }
+  return { old, chip: age < MIN ? SENDS : dashed + 'Venter', slot: number(age, 'siden siste bilde'), fact: came, side: 'Grense 10 min' }
+}
+const put = (el, html) => { if (el.dataset.now !== html) { el.dataset.now = html; el.innerHTML = html } }
+function draw() {
+  const s = screen()
+  put(chip, s.chip); chip.classList.toggle('lv-over', !!s.over)
+  put(slot, s.slot); put(fact, s.fact); put(side, s.side)
+  if (!s.retry && document.activeElement === retry) $('title').focus()
+  retry.hidden = !s.retry
+  img.classList.toggle('lv-old', !!s.old); tag.hidden = !s.old
+  if (picture) {
+    const at = when(picture.receivedAt, hm)
+    put(tag, 'Gammelt bilde, ' + at)
+    img.alt = (s.old ? 'Gammelt' : 'Siste') + ' bilde fra fjøset, ' + at + ' (tegnet eksempel)'
+  }
+}
+retry.onclick = async () => {
+  if (retry.getAttribute('aria-disabled')) return
+  retry.setAttribute('aria-disabled', 'true'); retry.textContent = 'Prøver'
+  await Promise.all([ask(), new Promise((done) => setTimeout(done, 600))]) // long enough to be read
+  retry.removeAttribute('aria-disabled'); retry.textContent = 'Prøv igjen'
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { draw(); ask() } })
+
+;(async () => {
+  if (world.had) { const p = { id: -1, receivedAt: OPENED - (world.had === true ? world.age : world.had) }; show(p, await ready(p)) }
+  if (world.failed) failedSince = OPENED - world.failed
+  draw()
+  if (frozen) { if (!world.silent && params.get('s') !== 'tilbake') await ask(); return }
+  ask(); setInterval(ask, ASK_EVERY); setInterval(draw, 250)
+})()
+</script>
+</body>
+</html>
