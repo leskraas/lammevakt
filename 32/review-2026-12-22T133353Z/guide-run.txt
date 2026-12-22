@@ -1,0 +1,6 @@
+receiver doctor: 401
+receiver cam-1 with key: {"camera": "cam-1", "picture": null} 200
+fodselsuret code='default': / 200; Gårdskode in page: 1; Ingen kontakt in page: 0; FARM_CODE text in page: 0; in log: 0
+fodselsuret code='for-kort': / 500; Gårdskode in page: 0; Ingen kontakt in page: 1; FARM_CODE text in page: 0; in log: 1
+link ok: features/receiver.md
+link ok: features/fodselsuret.md
