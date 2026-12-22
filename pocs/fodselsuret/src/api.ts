@@ -1,9 +1,8 @@
 import { createMiddleware, createServerFn } from '@tanstack/react-start'
 import { setResponseStatus } from '@tanstack/react-start/server'
-import { finishLambing, ongoing, startLambing } from './db.server'
+import { type Input, runAction } from './actions.server'
+import { finishedAt, ongoing } from './db.server'
 import { signedIn, signIn } from './farm.server'
-
-export const NAME_LENGTH = 40
 
 /** How long the page waits for an answer. */
 export const inTime = () => ({ signal: AbortSignal.timeout(12_000) })
@@ -18,11 +17,11 @@ const keepErrors = createMiddleware({ type: 'function' }).server(async ({ next }
   }
 })
 
-/** For everything that changes a lambing. */
+/** For everything that changes a lambing: says who acts, from how the caller got in. `runAction` checks the input. */
 const farmOnly = createMiddleware({ type: 'function' })
   .middleware([keepErrors])
   .server(({ next }) => {
-    if (signedIn()) return next()
+    if (signedIn()) return next({ context: { actor: 'farm' as const } })
     setResponseStatus(401)
     throw new Error('Not signed in')
   })
@@ -43,23 +42,17 @@ export const open = createServerFn({ method: 'POST' })
 
 export const start = createServerFn({ method: 'POST' })
   .middleware([farmOnly])
-  .validator(({ key, name }: { key: string; name: string }) => {
-    if (typeof key !== 'string' || key.length !== 36) throw new Error('Expected a UUID as key')
-    if (typeof name !== 'string' || name.trim().length > NAME_LENGTH) throw new Error(`Expected a name of at most ${NAME_LENGTH} characters`)
-    return { key, name: name.trim() }
-  })
-  .handler(async ({ data }) => {
-    await startLambing(data.key, data.name)
+  .validator((input: Input<'start'>) => input)
+  .handler(async ({ data, context }) => {
+    await runAction('start', context.actor, data)
     return ongoing()
   })
 
 export const finish = createServerFn({ method: 'POST' })
   .middleware([farmOnly])
-  .validator((id: number) => {
-    if (!Number.isInteger(id)) throw new Error('Expected a lambing id')
-    return id
-  })
-  .handler(async ({ data }) => {
-    const at = await finishLambing(data)
+  .validator((id: Input<'finish'>) => id)
+  .handler(async ({ data, context }) => {
+    await runAction('finish', context.actor, data)
+    const at = await finishedAt(data)
     return { at, list: await ongoing() }
   })

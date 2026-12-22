@@ -1,8 +1,9 @@
 import { useRouter } from '@tanstack/react-router'
 import { Fragment, startTransition, useEffect, useOptimistic, useRef, useState } from 'react'
-import { finish, inTime, list, NAME_LENGTH, start } from './api'
+import { finish, inTime, list, start } from './api'
 import { clockTime, duration, startTime, straining } from './clock'
 import { Icon } from './Icon'
+import { NAME_LENGTH } from './name'
 
 type List = NonNullable<Awaited<ReturnType<typeof list>>>
 type Lambing = List['lambings'][number]

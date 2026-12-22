@@ -34,6 +34,9 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   again. Replay the list's request with its headers but no cookie, or a made-up one: the answer is the same as
   for nobody, and differs from the farm's. A start and a «Ferdig» are POSTs; without the code they answer 401.
 - A start carries a key the phone made: replaying one with the farm's cookie gives the same lambing, not a new one.
+- The log of changes (`action_log`) has no screen and no request, and lives in the server's memory.
+  `pnpm --dir pocs/fodselsuret exec playwright test e2e/actions.spec.ts` runs the actions and reads it, without a
+  browser or a build: one row per change, none for a repeat or a refused actor, and no change without its row.
 - `pocs/fodselsuret/e2e/` does all of this.
 - Evidence: screenshots at 390 and 1440 px, and the answers to the replayed requests.
 

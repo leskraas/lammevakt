@@ -2,6 +2,9 @@ import { randomUUID } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'
 
 type Query = (sql: string, params?: unknown[]) => Promise<Record<string, any>[]>
+export type Statement = [sql: string, params: unknown[]]
+/** `transaction` saves every statement or none. Each one sees what others saved before it began. */
+type Database = { query: Query; transaction: (statements: Statement[]) => Promise<unknown> }
 export type Lambing = { id: number; key: string; name: string; startedAt: number }
 
 // One statement behind a lock, so two servers starting at once can't collide.
@@ -21,49 +24,64 @@ const SCHEMA = `do $$ begin
     at timestamptz not null
   );
   create unique index if not exists step_once on step (lambing_id, kind) where kind in ('started', 'finished');
+  create table if not exists action_log ( -- only ever added to
+    id int generated always as identity primary key,
+    action text not null,
+    actor text not null,
+    lambing_id int not null references lambing,
+    at timestamptz not null -- when the action ran
+  );
 end $$`
 
-let db: Promise<Query> | undefined
+let db: Promise<Database> | undefined
 
-const database = () =>
+export const database = () =>
   (db ??= connect().catch((error) => {
     db = undefined // the next request tries again
     throw error
   }))
 
-async function connect() {
+async function connect(): Promise<Database> {
   const url = (process.env.DATABASE_URL ?? '').trim()
   if (url === 'memory') return inMemory()
   // The driver's own error quotes the whole address, with its password.
   if (!/^postgres(ql)?:\/\//.test(url) || !URL.canParse(url)) throw new Error('DATABASE_URL must be set to a postgres:// address')
   const sql = neon(url)
-  const run: Query = (text, params) => sql.query(text, params, { fetchOptions: { signal: AbortSignal.timeout(8000) } })
-  await run(SCHEMA)
-  return run
+  const inTime = () => ({ fetchOptions: { signal: AbortSignal.timeout(8000) } })
+  const query: Query = (text, params) => sql.query(text, params, inTime())
+  await query(SCHEMA)
+  return {
+    query,
+    transaction: (statements) =>
+      sql.transaction(statements.map(([text, params]) => sql.query(text, params)), { isolationLevel: 'ReadCommitted', ...inTime() }),
+  }
 }
 
 /** For a developer and the tests: gone when the server stops. */
-async function inMemory() {
+async function inMemory(): Promise<Database> {
   const name = '@electric-sql/pglite' // not a literal, so the bundler leaves this dev dependency out of the build
   const { PGlite } = (await import(/* @vite-ignore */ name)) as typeof import('@electric-sql/pglite')
   const local = new PGlite()
-  const run: Query = async (sql, params) => (await local.query<Record<string, any>>(sql, params)).rows
-  await run(SCHEMA)
-  // SEED="Søye 2417:130,Binge 3:82" starts lambings that many minutes ago.
+  const query: Query = async (sql, params) => (await local.query<Record<string, any>>(sql, params)).rows
+  await query(SCHEMA)
+  // SEED="Søye 2417:130,Binge 3:82" gives lambings that started that many minutes ago. Nobody ran an action, so the log is empty.
   for (const [ewe, minutes] of (process.env.SEED ?? '').split(',').filter(Boolean).map((s) => s.split(':')))
-    await insert(run, randomUUID(), ewe, Date.now() - Number(minutes) * 60_000)
-  return run
+    await query(
+      `with l as (insert into lambing (key, name) values ($1, $2) returning id)
+       insert into step (lambing_id, kind, at) select id, 'started', $3::timestamptz from l`,
+      [randomUUID(), ewe, new Date(Date.now() - Number(minutes) * 60_000).toISOString()],
+    )
+  return {
+    query,
+    transaction: (statements) =>
+      local.transaction(async (tx) => {
+        for (const [sql, params] of statements) await tx.query(sql, params)
+      }),
+  }
 }
 
-const insert = (run: Query, key: string, name: string, at: number) =>
-  run(
-    `with l as (insert into lambing (key, name) values ($1, $2) on conflict (key) do nothing returning id)
-     insert into step (lambing_id, kind, at) select id, 'started', $3::timestamptz from l`,
-    [key, name, new Date(at).toISOString()],
-  )
-
 export async function ongoing() {
-  const query = await database()
+  const { query } = await database()
   const now = Date.now() // before the list is read, so a later answer is never taken for an older one
   const lambings = (await query(
     `select l.id, l.key, l.name, extract(epoch from s.at)::float8 * 1000 as "startedAt"
@@ -73,16 +91,8 @@ export async function ongoing() {
   return { now, lambings }
 }
 
-/** Safe to repeat: the same key is the same lambing. */
-export const startLambing = async (key: string, name: string) => void (await insert(await database(), key, name, Date.now()))
-
-/** The time it was finished: the first one, when both phones finish it. */
-export async function finishLambing(id: number): Promise<number> {
-  const query = await database()
-  await query(`insert into step (lambing_id, kind, at) values ($1, 'finished', $2::timestamptz) on conflict do nothing`, [
-    id,
-    new Date().toISOString(),
-  ])
-  const sql = `select extract(epoch from at)::float8 * 1000 as at from step where lambing_id = $1 and kind = 'finished'`
-  return (await query(sql, [id]))[0].at
+/** The time a lambing was finished. */
+export async function finishedAt(id: number): Promise<number> {
+  const { query } = await database()
+  return (await query(`select extract(epoch from at)::float8 * 1000 as at from step where lambing_id = $1 and kind = 'finished'`, [id]))[0].at
 }
