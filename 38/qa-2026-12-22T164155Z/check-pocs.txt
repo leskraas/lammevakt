@@ -1,0 +1,25 @@
+== pocs/fjosopptakeren
+Already up to date
+
+Done in 416ms using pnpm v10.28.0
+
+   ╭──────────────────────────────────────────╮
+   │                                          │
+   │   Update available! 10.28.0 → 12.30.1.   │
+   │   Changelog: https://pnpm.io/v/12.30.1   │
+   │     To update, run: pnpm add -g pnpm     │
+   │                                          │
+   ╰──────────────────────────────────────────╯
+
+
+> fjosopptakeren@ check /tmp/claude-0/s/677312586247/scratchpad/run/wt/38-qa/pocs/fjosopptakeren
+> cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t .
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+...................
+----------------------------------------------------------------------
+Ran 19 tests in 9.983s
+
+OK
+exit 0
+head e823cd57f6e37d4de68f56773b256fe04119c066

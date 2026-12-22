@@ -1,0 +1,37 @@
+head e823cd57f6e37d4de68f56773b256fe04119c066
+doctor: HTTP without key -> 401
+- whole picture (baseline)
+    answer: 226 Transfer complete.
+    newest cam-1: f5788b26  files on disk: 1
+    new log: []
+- half upload, closed (after 0s)
+    answer: 226 Transfer complete.
+    newest cam-1: f5788b26  files on disk: 1
+    new log: ['picture not stored camera=cam-1 reason=not a whole JPEG']
+- half upload, reset (after 0s)
+    answer: 226 Transfer complete.
+    newest cam-1: f5788b26  files on disk: 1
+    new log: ['picture not stored camera=cam-1 reason=not a whole JPEG']
+- half upload, ABOR (after 0s)
+    answer: 426 Transfer aborted via ABOR.
+    newest cam-1: f5788b26  files on disk: 1
+    new log: ['picture not stored camera=cam-1 reason=not a whole JPEG']
+- half upload, quiet (after 120s)
+    answer: 421 Data connection timed out.
+    newest cam-1: f5788b26  files on disk: 1
+    new log: ['picture not stored camera=cam-1 reason=not a whole JPEG']
+- half upload, login lost (after 1s)
+    answer: (control connection gone)
+    newest cam-1: f5788b26  files on disk: 1
+    new log: ['picture not stored camera=cam-1 reason=not a whole JPEG']
+newest unchanged and no new file anywhere under the QA folder after all five: True
+files: ['data/pictures.db', 'data/pictures/cam-1/f5788b265a494e447f3de1c5fb1308c9.jpg', 'log', 'settings.toml']
+exit 0
+--- receiver log
+2026-12-22 16:27:03,842 receiver ready ftp=127.0.0.1:12181 http=127.0.0.1:18081
+2026-12-22 16:27:04,649 picture not stored camera=cam-1 reason=not a whole JPEG
+2026-12-22 16:27:05,254 picture not stored camera=cam-1 reason=not a whole JPEG
+2026-12-22 16:27:05,858 picture not stored camera=cam-1 reason=not a whole JPEG
+2026-12-22 16:29:06,226 picture not stored camera=cam-1 reason=not a whole JPEG
+2026-12-22 16:29:06,833 picture not stored camera=cam-1 reason=not a whole JPEG
+--- grep for key or password in log (expect 0):  0

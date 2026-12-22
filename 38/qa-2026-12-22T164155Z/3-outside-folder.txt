@@ -1,0 +1,61 @@
+head e823cd57f6e37d4de68f56773b256fe04119c066
+doctor: HTTP without key -> 401
+- whole picture (baseline)
+    answer: 226 Transfer complete.
+    newest cam-1: 48387c39  files on disk: 1
+    new log: []
+- STOR ../a.jpg
+    answer: 550 Outside the account's own folder.
+    newest cam-1: 48387c39  files on disk: 1
+    new log: ['picture not stored camera=cam-1 reason=outside its own folder']
+- STOR /../a.jpg
+    answer: 550 Outside the account's own folder.
+    newest cam-1: 48387c39  files on disk: 1
+    new log: ['picture not stored camera=cam-1 reason=outside its own folder']
+- STOR ../cam-2/a.jpg
+    answer: 550 Outside the account's own folder.
+    newest cam-1: 48387c39  files on disk: 1
+    new log: ['picture not stored camera=cam-1 reason=outside its own folder']
+- STOR snap/../../a.jpg
+    answer: 550 Outside the account's own folder.
+    newest cam-1: 48387c39  files on disk: 1
+    new log: ['picture not stored camera=cam-1 reason=outside its own folder']
+- STOR /snap/../../../a.jpg
+    answer: 550 Outside the account's own folder.
+    newest cam-1: 48387c39  files on disk: 1
+    new log: ['picture not stored camera=cam-1 reason=outside its own folder']
+- STOR ../../../../../../tmp/qa38-escape.jpg
+    answer: 550 Outside the account's own folder.
+    newest cam-1: 48387c39  files on disk: 1
+    new log: ['picture not stored camera=cam-1 reason=outside its own folder']
+- STOR //../a.jpg
+    answer: 550 Outside the account's own folder.
+    newest cam-1: 48387c39  files on disk: 1
+    new log: ['picture not stored camera=cam-1 reason=outside its own folder']
+escape file exists: False
+- CWD .. at top then STOR ../x
+    answer: 550 Outside the account's own folder.
+    newest cam-1: 48387c39  files on disk: 1
+    new log: ['picture not stored camera=cam-1 reason=outside its own folder']
+- inside /snap: STOR ../a.jpg (stored per M2)
+    answer: 226 Transfer complete.
+    newest cam-1: 6111548d  files on disk: 2
+    new log: []
+- cam-1: STOR /cam-2/a.jpg (stored under cam-1 per M2)
+    answer: 226 Transfer complete.
+    newest cam-1: b95b8fd4  files on disk: 3
+    new log: []
+cam-2 newest: None
+disk: ['cam-1/48387c39', 'cam-1/6111548d', 'cam-1/b95b8fd4']
+exit 0
+--- receiver log
+2026-12-22 16:29:14,604 receiver ready ftp=127.0.0.1:12183 http=127.0.0.1:18083
+2026-12-22 16:29:15,104 picture not stored camera=cam-1 reason=outside its own folder
+2026-12-22 16:29:15,408 picture not stored camera=cam-1 reason=outside its own folder
+2026-12-22 16:29:15,712 picture not stored camera=cam-1 reason=outside its own folder
+2026-12-22 16:29:16,016 picture not stored camera=cam-1 reason=outside its own folder
+2026-12-22 16:29:16,320 picture not stored camera=cam-1 reason=outside its own folder
+2026-12-22 16:29:16,624 picture not stored camera=cam-1 reason=outside its own folder
+2026-12-22 16:29:16,928 picture not stored camera=cam-1 reason=outside its own folder
+2026-12-22 16:29:17,232 picture not stored camera=cam-1 reason=outside its own folder
+--- grep for key or password in log (expect 0):  0

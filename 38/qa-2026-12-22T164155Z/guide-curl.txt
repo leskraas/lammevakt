@@ -1,0 +1,521 @@
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> PASV
+< 227 Entering passive mode (127,0,0,1,82,8).
+> TYPE I
+< 200 Type set to: Binary.
+> STOR a.jpg
+< 125 Data connection already open. Transfer starting.
+< 226 Transfer complete.
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> CWD 2026-12-22
+< 250 "/2026-12-22" is the current directory.
+> PASV
+< 227 Entering passive mode (127,0,0,1,82,47).
+> TYPE I
+< 200 Type set to: Binary.
+> STOR a.jpg
+< 125 Data connection already open. Transfer starting.
+< 226 Transfer complete.
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> PASV
+< 227 Entering passive mode (127,0,0,1,82,95).
+> TYPE A
+< 200 Type set to: ASCII.
+> LIST
+< 550 Not enough privileges.
++ jpeg 4999992
++ printf '\xff\xd8\xff\xda\x00\x02'
++ head -c 4999992 /dev/zero
++ printf '\xff\xd9'
++ jpeg 4999993
++ printf '\xff\xd8\xff\xda\x00\x02'
++ head -c 4999993 /dev/zero
++ printf '\xff\xd9'
++ echo test
++ ftp -T /tmp/tmp.n3V1moaXZz/max.jpg ftp://127.0.0.1:12195/
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/max.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> PASV
+< 227 Entering passive mode (127,0,0,1,82,69).
+> TYPE I
+< 200 Type set to: Binary.
+> STOR max.jpg
+< 125 Data connection already open. Transfer starting.
+< 226 Transfer complete.
++ ftp -T /tmp/tmp.n3V1moaXZz/big.jpg ftp://127.0.0.1:12195/
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/big.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> PASV
+< 227 Entering passive mode (127,0,0,1,82,88).
+> TYPE I
+< 200 Type set to: Binary.
+> STOR big.jpg
+< 125 Data connection already open. Transfer starting.
+< 552 Picture over 5 MB.
++ ftp -T /tmp/tmp.n3V1moaXZz/test.txt ftp://127.0.0.1:12195/
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/test.txt ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> PASV
+< 227 Entering passive mode (127,0,0,1,82,75).
+> TYPE I
+< 200 Type set to: Binary.
+> STOR test.txt
+< 125 Data connection already open. Transfer starting.
+< 226 Transfer complete.
++ head -c 100000 /tmp/tmp.n3V1moaXZz/a.jpg
++ ftp -T - ftp://127.0.0.1:12195/a.jpg
++ curl -sv --disable-epsv --user cam-1:qa-password -T - ftp://127.0.0.1:12195/a.jpg
++ grep '^[<>]'
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> PASV
+< 227 Entering passive mode (127,0,0,1,82,102).
+> TYPE I
+< 200 Type set to: Binary.
+> STOR a.jpg
+< 125 Data connection already open. Transfer starting.
+< 226 Transfer complete.
++ ftp --ftp-method nocwd --path-as-is -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/../a.jpg
++ curl -sv --disable-epsv --user cam-1:qa-password --ftp-method nocwd --path-as-is -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/../a.jpg
++ grep '^[<>]'
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> PASV
+< 227 Entering passive mode (127,0,0,1,82,20).
+> TYPE I
+< 200 Type set to: Binary.
+> STOR ../a.jpg
+< 550 Outside the account's own folder.
+++ seq 61
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ grep -E '< (226|450)'
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 226 Transfer complete.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 450 More than 60 files in a minute.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 450 More than 60 files in a minute.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 450 More than 60 files in a minute.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 450 More than 60 files in a minute.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 450 More than 60 files in a minute.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 450 More than 60 files in a minute.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 450 More than 60 files in a minute.
++ for i in $(seq 61)
++ ftp -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep -E '< (226|450)'
++ curl -sv --disable-epsv --user cam-1:qa-password -T /tmp/tmp.n3V1moaXZz/a.jpg ftp://127.0.0.1:12195/
++ grep '^[<>]'
+< 450 More than 60 files in a minute.
++ set +x
+--- log
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-22 16:39:43,174 receiver ready ftp=127.0.0.1:12195 http=127.0.0.1:18095
+2026-12-22 16:39:43,350 picture not stored camera=cam-1 reason=over 5 MB
+2026-12-22 16:39:43,359 picture not stored camera=cam-1 reason=not a whole JPEG
+2026-12-22 16:39:43,368 picture not stored camera=cam-1 reason=not a whole JPEG
+2026-12-22 16:39:43,376 picture not stored camera=cam-1 reason=outside its own folder
+2026-12-22 16:39:43,902 picture not stored camera=cam-1 reason=more than 60 files in a minute
+2026-12-22 16:39:43,910 picture not stored camera=cam-1 reason=more than 60 files in a minute
+2026-12-22 16:39:43,917 picture not stored camera=cam-1 reason=more than 60 files in a minute
+2026-12-22 16:39:43,924 picture not stored camera=cam-1 reason=more than 60 files in a minute
+2026-12-22 16:39:43,932 picture not stored camera=cam-1 reason=more than 60 files in a minute
+2026-12-22 16:39:43,940 picture not stored camera=cam-1 reason=more than 60 files in a minute
+2026-12-22 16:39:43,948 picture not stored camera=cam-1 reason=more than 60 files in a minute
+2026-12-22 16:39:43,955 picture not stored camera=cam-1 reason=more than 60 files in a minute
+secrets: 0
