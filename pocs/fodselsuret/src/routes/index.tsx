@@ -6,7 +6,10 @@ import { Lambings } from '../Lambings'
 import { NoContact } from '../NoContact'
 
 export const Route = createFileRoute('/')({
-  loader: () => list(inTime()),
+  loader: async () => {
+    const opened = await list(inTime())
+    return opened && { ...opened, arrivedAt: import.meta.env.SSR ? undefined : Date.now() }
+  },
   headers: () => ({ 'cache-control': 'no-store' }),
   component: () => {
     const opened = Route.useLoaderData()

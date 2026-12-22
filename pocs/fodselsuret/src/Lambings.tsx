@@ -13,7 +13,7 @@ const named = (lambing: Lambing) => lambing.name || 'Uten navn'
 const words = (minutes: number) => duration(minutes).flat().join(' ')
 
 /** The ongoing lambings and their clocks. Holds its own list, so losing contact never takes the clocks away. */
-export function Lambings({ first }: { first: List }) {
+export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   const router = useRouter()
   const [lambings, setLambings] = useState(first.lambings)
   const [finished, setFinished] = useState<Finished[]>([]) // here, since the last start
@@ -26,22 +26,43 @@ export function Lambings({ first }: { first: List }) {
   const phoneIsBehind = useRef(0) // ms between the phone's clock and the server's
   const quietUntil = useRef(0) // for taps on the list
   const nextStartFrom = useRef(0)
+  const unanswered = useRef<{ key: string; name: string }>(undefined) // the start we don't know the fate of
 
-  function show(next: List | null) {
+  const tick = () => setNow(Date.now() + phoneIsBehind.current)
+
+  function show(next: List | null, askedAt: number) {
     if (!next) return void router.invalidate() // the farm's code is new: back to the code screen
     if (next.now < newest.current) return // a slow, older answer never wins
     newest.current = next.now
-    phoneIsBehind.current = next.now - Date.now()
+    // The server read its clock somewhere between the question and the answer. What we know changes only
+    // when that rules it out, so a slow answer never makes the clocks late.
+    phoneIsBehind.current = Math.min(next.now - askedAt, Math.max(next.now - Date.now(), phoneIsBehind.current))
     quietUntil.current = Date.now() + QUIET
-    setNow(next.now)
+    tick()
     setLambings(next.lambings)
+    const started = next.lambings.find((lambing) => lambing.key === unanswered.current?.key)
+    if (!started) return
+    unanswered.current = undefined
+    setFinished([])
+    setChanged(started.id)
+    setTyped('')
   }
-  const refresh = () => list(inTime()).then(show, () => {})
+
+  async function refresh() {
+    const askedAt = Date.now()
+    const next = await list(inTime()).catch(() => undefined)
+    if (next === undefined) return
+    show(next, askedAt)
+    const row = document.activeElement?.closest('.lv-lamb')
+    if (row && !next?.lambings.some((lambing) => row.id === `lambing-${lambing.id}`)) document.querySelector('h1')?.focus({ preventScroll: true })
+  }
 
   useEffect(() => {
-    phoneIsBehind.current = first.now - Date.now()
+    // A list that came with the page arrived when the page did, before the scripts that run this.
+    const [page] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+    phoneIsBehind.current = first.now - (first.arrivedAt ?? (page ? performance.timeOrigin + page.responseStart : Date.now()))
     quietUntil.current = Date.now() + QUIET
-    const tick = () => setNow(Date.now() + phoneIsBehind.current)
+    tick()
     const onShown = () => {
       if (document.visibilityState === 'hidden') return
       tick()
@@ -75,12 +96,12 @@ export function Lambings({ first }: { first: List }) {
     setTyped(name) // React empties the form after an action: this is what it goes back to
     if (Date.now() < nextStartFrom.current) return
     return save('start', async () => {
-      const answer = await start({ data: name, ...inTime() })
+      if (unanswered.current?.name !== name) unanswered.current = { key: crypto.randomUUID(), name }
+      const askedAt = Date.now()
+      const answer = await start({ data: unanswered.current, ...inTime() })
       nextStartFrom.current = Date.now() + QUIET
-      show(answer.list)
-      setFinished([])
-      setChanged(answer.id)
-      setTyped('')
+      show(answer, askedAt)
+      unanswered.current = undefined
     })
   }
 
@@ -88,8 +109,10 @@ export function Lambings({ first }: { first: List }) {
     if (Date.now() < quietUntil.current) return
     startTransition(() =>
       save(lambing.id, async () => {
-        const answer = await finish({ data: lambing.id, ...inTime() })
-        show(answer.list)
+        const askedAt = Date.now()
+        const ask = () => finish({ data: lambing.id, ...inTime() })
+        const answer = await ask().catch(ask) // once more, for the time: the answer may be all that was lost
+        show(answer.list, askedAt)
         setFinished((all) => [...all, { ...lambing, finishedAt: answer.at }])
         setChanged(lambing.id)
       }),
@@ -101,7 +124,7 @@ export function Lambings({ first }: { first: List }) {
   return (
     <>
       <main>
-        <h1 className="lv-top" tabIndex={-1}>{`${lambings.length || 'Ingen'} ${lambings.length === 1 ? 'fødsel' : 'fødsler'} i gang`}</h1>
+        <h1 className="lv-top" tabIndex={-1} aria-live="polite">{`${lambings.length || 'Ingen'} ${lambings.length === 1 ? 'fødsel' : 'fødsler'} i gang`}</h1>
         {rows.length === 0 && <p className="lv-muted">Skriv søye eller binge nederst, og trykk «Fødsel i gang».</p>}
         <ul>
           {rows.map((row) =>
@@ -115,7 +138,10 @@ export function Lambings({ first }: { first: List }) {
                   <div>
                     <h2>{named(row)}</h2> <span className="lv-small lv-muted">startet {startTime(row.startedAt, now)}</span>
                   </div>
-                  <button className="lv-btn lv-bare" aria-label={`Ferdig, ${named(row)}`} aria-disabled={saving === row.id} onClick={() => onFinish(row)}>
+                  <button
+                    className="lv-btn lv-bare" aria-label={`Ferdig, ${named(row)}`} aria-disabled={saving !== null} aria-busy={saving === row.id}
+                    onClick={() => onFinish(row)}
+                  >
                     <Icon d="M5 12.5l4.5 4.5L19 7.5" />Ferdig
                   </button>
                 </div>
@@ -129,7 +155,8 @@ export function Lambings({ first }: { first: List }) {
         <div className="lv-dock">
           <input
             name="name" className="lv-field" aria-label="Søye eller binge" placeholder="Søye eller binge" maxLength={NAME_LENGTH}
-            defaultValue={typed} readOnly={saving === 'start'} autoComplete="off" enterKeyHint="go"
+            defaultValue={typed} readOnly={saving === 'start'} autoComplete="off" autoCorrect="off" spellCheck={false}
+            enterKeyHint="go"
           />
           <button className="lv-btn lv-main" aria-disabled={saving !== null}>Fødsel i gang</button>
         </div>

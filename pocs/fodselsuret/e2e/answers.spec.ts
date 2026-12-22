@@ -1,0 +1,122 @@
+import { expect, type Page, type Route } from '@playwright/test'
+import { openFarm, test } from './serve'
+
+// What the page does when an answer comes late or never, as it will in a barn.
+
+const names = (page: Page) => page.getByRole('heading', { level: 2 })
+const field = (page: Page) => page.getByLabel('Søye eller binge')
+const startButton = (page: Page) => page.getByRole('button', { name: 'Fødsel i gang' })
+const shownAgain = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+const calls = '**/_serverFn/**'
+
+/** The server gets the save, but the phone never gets the answer. */
+const loseAnswer = async (route: Route) => {
+  if (route.request().method() === 'POST') await route.fetch()
+  await route.abort()
+}
+
+test('a start whose answer is lost is one lambing, not two', async ({ page, serve }) => {
+  await openFarm(page, (await serve(4116)).url)
+  await expect(field(page)).toBeVisible()
+
+  await test.step('nothing gets through: the next tap finds the lambing that was stored', async () => {
+    await page.route(calls, loseAnswer)
+    await field(page).fill('Binge 3')
+    await startButton(page).tap()
+    await expect(startButton(page)).toHaveAttribute('aria-disabled', 'false')
+    await expect(names(page)).toHaveCount(0)
+    await expect(field(page)).toHaveValue('Binge 3')
+    await page.unroute(calls)
+    await startButton(page).tap()
+    await expect(field(page)).toHaveValue('')
+    await expect(names(page)).toHaveText(['Binge 3'])
+  })
+
+  await test.step('the list gets through: the lambing is there, and the field is ready for the next', async () => {
+    await page.route(calls, (route) => (route.request().method() === 'POST' ? loseAnswer(route) : route.continue()))
+    await page.waitForTimeout(700) // a start waits 600 ms after the last one
+    await startButton(page).tap()
+    await expect(names(page)).toHaveText(['Binge 3', 'Uten navn'])
+    await expect(page.locator('.new')).toContainText('Uten navn')
+    await page.unroute(calls)
+    await page.waitForTimeout(700)
+    await startButton(page).tap() // another ewe without a name is another lambing
+    await expect(names(page)).toHaveText(['Binge 3', 'Uten navn', 'Uten navn'])
+  })
+})
+
+test('«Ferdig» shows when it can be used, and survives a lost answer', async ({ page, serve }) => {
+  await openFarm(page, (await serve(4117, { SEED: 'A:50,B:40,C:30' })).url)
+  const done = (name: string) => page.getByRole('button', { name: `Ferdig, ${name}` })
+  const line = (name: string) => page.getByRole('listitem').filter({ hasText: new RegExp(`^${name} ferdig \\d\\d:\\d\\d$`) })
+  await expect(names(page)).toHaveText(['A', 'B', 'C'])
+  await page.waitForTimeout(700) // taps on the list wait 600 ms after it changes
+
+  await test.step('while one is saved, the others show that they wait', async () => {
+    let answer = () => {}
+    const held = new Promise<void>((resolve) => (answer = resolve))
+    await page.route(calls, async (route) => {
+      await held
+      await route.continue()
+    })
+    await done('A').tap()
+    await expect(done('A')).toHaveAttribute('aria-busy', 'true')
+    await expect(done('B')).toHaveAttribute('aria-disabled', 'true')
+    await expect(done('B')).toHaveAttribute('aria-busy', 'false')
+    answer()
+    await expect(line('A')).toBeFocused()
+    await expect(done('B')).toHaveAttribute('aria-disabled', 'false')
+    await page.unroute(calls)
+  })
+
+  await test.step('it is sent once more when the answer is lost, and its line comes', async () => {
+    await page.route(calls, loseAnswer, { times: 1 })
+    await page.waitForTimeout(700)
+    await done('B').tap()
+    await expect(line('B')).toBeFocused()
+    await expect(names(page)).toHaveText(['C'])
+  })
+
+  await test.step('when every answer is lost, the focus stays on the page', async () => {
+    await page.route(calls, (route) => (route.request().method() === 'POST' ? loseAnswer(route) : route.continue()))
+    await page.waitForTimeout(700)
+    await done('C').focus()
+    await done('C').tap()
+    await expect(names(page)).toHaveCount(0)
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+  })
+})
+
+test('a slow answer never turns the clock back', async ({ page, serve }) => {
+  await page.clock.install()
+  await openFarm(page, (await serve(4118, { SEED: 'A:119.85' })).url)
+  const clock = page.getByRole('listitem')
+  await expect(clock).toContainText('1 min igjen til 2 timer')
+  let answer = () => {}
+  const held = new Promise<void>((resolve) => (answer = resolve))
+  await page.route(calls, async (route) => {
+    const response = await route.fetch()
+    await held
+    await route.fulfill({ response })
+  })
+  await shownAgain(page)
+  await page.clock.fastForward('00:11') // the page gives up after 12 s
+  await expect(clock).toContainText('0 min over 2 timer')
+  const answered = page.waitForResponse(calls)
+  answer()
+  await (await answered).finished()
+  await page.waitForTimeout(200)
+  expect(await clock.textContent()).toContain('0 min over 2 timer')
+})
+
+test('the start bar never covers what has the focus', async ({ page, serve }) => {
+  await openFarm(page, (await serve(4119, { SEED: Array.from({ length: 10 }, (_, i) => `Søye ${i}:${90 - i}`).join() })).url)
+  const bar = (await page.locator('.dock').boundingBox())!
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.press('Tab')
+    const button = page.getByRole('button', { name: `Ferdig, Søye ${i}` })
+    await expect(button).toBeFocused()
+    const box = (await button.boundingBox())!
+    expect(box.y + box.height, `Søye ${i}`).toBeLessThanOrEqual(bar.y)
+  }
+})

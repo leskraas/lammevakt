@@ -1,13 +1,19 @@
+import { randomUUID } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'
 
 type Query = (sql: string, params?: unknown[]) => Promise<Record<string, any>[]>
-export type Lambing = { id: number; name: string; startedAt: number }
+export type Lambing = { id: number; key: string; name: string; startedAt: number }
 
 // One statement behind a lock, so two servers starting at once can't collide.
 // Each step is its own row. Kinds that may repeat stay out of the index.
+// A database that has these keeps them as they are: a later change needs its own `alter`, or a new index name.
 const SCHEMA = `do $$ begin
   perform pg_advisory_xact_lock(31);
-  create table if not exists lambing (id int generated always as identity primary key, name text not null);
+  create table if not exists lambing (
+    id int generated always as identity primary key,
+    key uuid not null unique, -- made by the phone, so a start that is sent twice is one lambing
+    name text not null
+  );
   create table if not exists step (
     id int generated always as identity primary key,
     lambing_id int not null references lambing,
@@ -45,29 +51,30 @@ async function inMemory() {
   await run(SCHEMA)
   // SEED="Søye 2417:130,Binge 3:82" starts lambings that many minutes ago.
   for (const [ewe, minutes] of (process.env.SEED ?? '').split(',').filter(Boolean).map((s) => s.split(':')))
-    await insert(run, ewe, Date.now() - Number(minutes) * 60_000)
+    await insert(run, randomUUID(), ewe, Date.now() - Number(minutes) * 60_000)
   return run
 }
 
-const insert = (run: Query, name: string, at: number) =>
+const insert = (run: Query, key: string, name: string, at: number) =>
   run(
-    `with l as (insert into lambing (name) values ($1) returning id)
-     insert into step (lambing_id, kind, at) select id, 'started', $2::timestamptz from l returning lambing_id as id`,
-    [name, new Date(at).toISOString()],
+    `with l as (insert into lambing (key, name) values ($1, $2) on conflict (key) do nothing returning id)
+     insert into step (lambing_id, kind, at) select id, 'started', $3::timestamptz from l`,
+    [key, name, new Date(at).toISOString()],
   )
 
 export async function ongoing() {
   const query = await database()
   const now = Date.now() // before the list is read, so a later answer is never taken for an older one
   const lambings = (await query(
-    `select l.id, l.name, extract(epoch from s.at)::float8 * 1000 as "startedAt"
+    `select l.id, l.key, l.name, extract(epoch from s.at)::float8 * 1000 as "startedAt"
      from lambing l join step s on s.lambing_id = l.id and s.kind = 'started'
      where not exists (select 1 from step f where f.lambing_id = l.id and f.kind = 'finished')`,
   )) as Lambing[]
   return { now, lambings }
 }
 
-export const startLambing = async (name: string): Promise<number> => (await insert(await database(), name, Date.now()))[0].id
+/** Safe to repeat: the same key is the same lambing. */
+export const startLambing = async (key: string, name: string) => void (await insert(await database(), key, name, Date.now()))
 
 /** The time it was finished: the first one, when both phones finish it. */
 export async function finishLambing(id: number): Promise<number> {

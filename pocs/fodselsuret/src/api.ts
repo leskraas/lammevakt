@@ -43,13 +43,14 @@ export const open = createServerFn({ method: 'POST' })
 
 export const start = createServerFn({ method: 'POST' })
   .middleware([farmOnly])
-  .validator((name: string) => {
+  .validator(({ key, name }: { key: string; name: string }) => {
+    if (typeof key !== 'string' || key.length !== 36) throw new Error('Expected a UUID as key')
     if (typeof name !== 'string' || name.trim().length > NAME_LENGTH) throw new Error(`Expected a name of at most ${NAME_LENGTH} characters`)
-    return name.trim()
+    return { key, name: name.trim() }
   })
   .handler(async ({ data }) => {
-    const id = await startLambing(data)
-    return { id, list: await ongoing() }
+    await startLambing(data.key, data.name)
+    return ongoing()
   })
 
 export const finish = createServerFn({ method: 'POST' })
