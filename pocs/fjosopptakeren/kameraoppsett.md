@@ -1,7 +1,6 @@
 # Kameraoppsett: få kameraet til å sende bilder
 
-For deg som har kameraet i fjøset. Du trenger ikke noe nytt utstyr, bare et
-minnekort hvis kameraet ikke har et.
+For deg som har kameraet i fjøset. Du trenger ikke noe nytt utstyr.
 
 **Vi spør aldri om passordet til kameraet eller til Foscam-kontoen din.** Ikke
 send det til oss, heller ikke hvis noen ber om det. Passordet under er et annet:
@@ -19,8 +18,6 @@ oss. Pass på at ingen passord vises.
 - Sjekk hvor mye data 4G-abonnementet har. Et bilde hvert 5. sekund kan bli rundt
   3,5 GB i døgnet. Det er et anslag. Har du mindre, si fra, så velger vi
   lengre mellom bildene.
-- Vil du ha video på minnekort: et kort på 64 GB eller mer [oss]. Manualen sier både
-  32 GB og 128 GB som største kort, så spør oss før du kjøper.
 - Logg inn i kameraet slik du pleier, i nettleseren på en PC i fjøsnettet, og åpne
   **Settings**.
 - Skriv ned eller ta bilde av det som står der fra før, så du kan stille det tilbake.
@@ -58,7 +55,7 @@ bilder med fast mellomrom [manual]. Derfor er dette steget viktig.
 5. Under **Schedule**: trykk **All**, øverst til venstre, så alt blir rødt [manual].
    Uten område og tidsplan skjer det ingenting [manual].
 6. La **Camera Sound**, **PC Sound**, **Take Snapshot** og **Recording** være av
-   [oss]. Lyden kan skremme dyra, og bildene og videoen styres i steg 3 og 4.
+   [oss]. Lyden kan skremme dyra, bildene styres i steg 3, og video bruker vi ikke.
 7. Slå av **Send E-mail** og **Push message to the phone** også, hvis du ikke bruker
    dem fra før [oss]. Ellers kan kameraet varsle deg mange ganger hver natt.
 8. Trykk **Save** [manual].
@@ -74,25 +71,9 @@ bilder med fast mellomrom [manual]. Derfor er dette steget viktig.
 4. Velg hele døgnet: trykk **All** under **Schedule**, så alt blir rødt [manual].
 5. Trykk **Save** [manual].
 
-## 4. Minnekort: video som blir i kameraet
+Si fra til familie og avløsere at kameraet tar bilder.
 
-Videoen går ikke over 4G. Vi henter kortet etter lammetida.
-
-1. Sett inn minnekortet, og start kameraet på nytt etterpå [manual]. Kort på 32 GB eller
-   mindre skal være formatert som FAT32, større kort som exFAT [manual].
-2. **Settings → Basic Settings → Camera Time**: se at dato og klokke er riktige, og
-   trykk **Save** hvis du retter dem [manual]. Klokka må stilles på nytt når
-   kameraet har vært uten strøm [manual].
-3. **Settings → Record → Storage Location**: sett **Recording Location** til **SD card**
-   og trykk **Save** [manual].
-4. **Settings → Record → Schedule Recording** [manual]: slå på, hele døgnet, alle dager [oss].
-5. **Record frame**: **8/30** [oss]. **Record full strategy**: skriv over det eldste [oss].
-6. **Audio Record**: **no** [oss], så ingen som snakker i fjøset, blir tatt opp med lyd.
-7. Trykk **Save** [manual].
-
-Si fra til familie og avløsere at kameraet tar bilder og video.
-
-## 5. Se at det virker
+## 4. Se at det virker
 
 Gå gjennom bingen, så noe rører seg, og send oss en melding. Vi ser etter bildet
 og svarer deg.
