@@ -1,0 +1,70 @@
+doctor 401
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 12:23:04 GMT
+Content-Type: application/json
+Content-Length: 36
+
+{"camera": "cam-1", "picture": null}HTTP/1.0 404 Not Found
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 12:23:04 GMT
+Content-Type: application/json
+Content-Length: 27
+
+{"error": "unknown camera"}HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 12:23:04 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 12:23:04 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 12:23:04 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 12:23:04 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 12:23:04 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 12:23:04 GMT
+Content-Type: application/json
+Content-Length: 33
+
+2026-12-22 12:23:04,652 receiver ready http=127.0.0.1:18080
+stopped
+--- x=1
+receiver not started: the app's key is missing or empty
+exit 1
+--- key=""
+receiver not started: the app's key is missing or empty
+exit 1
+--- key="secretkey"
+[cameras]
+cam-1=""
+receiver not started: camera cam-1 has no password
+exit 1
+--- key="secretkey"
+[cameras]
+Cam_1="secretpw"
+receiver not started: the name of account number 1 under [cameras] may only hold small letters, digits and hyphens
+exit 1
+--- key=secretkey
+receiver not started: Invalid value (at line 1, column 5)
+exit 1

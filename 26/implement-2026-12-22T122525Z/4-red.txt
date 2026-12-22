@@ -1,0 +1,38 @@
+### Broken in web.py: skip the key check
+-if hmac.compare_digest(sent, f"Bearer {settings.key}".encode()):
++if True:
+
+F
+======================================================================
+FAIL: test_4_without_the_key_every_address_gives_the_same_401 (tests.test_receiver.ReceiverTest.test_4_without_the_key_every_address_gives_the_same_401)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 98, in test_4_without_the_key_every_address_gives_the_same_401
+    self.assertEqual(len(answers), 1, answers)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 1 : {(404, (('Server', 'BaseHTTP/0.6 Python/3.13.18'), ('Content-Type', 'application/json'), ('Content-Length', '28')), b'{"error": "unknown address"}'), (404, (('Server', 'BaseHTTP/0.6 Python/3.13.18'), ('Content-Type', 'application/json'), ('Content-Length', '27')), b'{"error": "unknown camera"}'), (501, (('Server', 'BaseHTTP/0.6 Python/3.13.18'), ('Connection', 'close'), ('Content-Type', 'text/html;charset=utf-8'), ('Content-Length', '357')), b'<!DOCTYPE HTML>\n<html lang="en">\n    <head>\n        <meta charset="utf-8">\n        <title>Error response</title>\n    </head>\n    <body>\n        <h1>Error response</h1>\n        <p>Error code: 501</p>\n        <p>Message: Unsupported method (\'POST\').</p>\n        <p>Error code explanation: 501 - Server does not support this operation.</p>\n    </body>\n</html>\n'), (200, (('Server', 'BaseHTTP/0.6 Python/3.13.18'), ('Content-Type', 'application/json'), ('Content-Length', '36')), b'{"camera": "cam-1", "picture": null}')}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.135s
+
+FAILED (failures=1)
+
+### Broken in web.py: let the 401 tell whether the camera exists
+-self._json(401, {"error": "key missing or wrong"})
++self._json(401, {"error": "key missing or wrong", "known": any(c in self.path for c in settings.cameras)})
+
+F
+======================================================================
+FAIL: test_4_without_the_key_every_address_gives_the_same_401 (tests.test_receiver.ReceiverTest.test_4_without_the_key_every_address_gives_the_same_401)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 98, in test_4_without_the_key_every_address_gives_the_same_401
+    self.assertEqual(len(answers), 1, answers)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 2 != 1 : {(401, (('Server', 'BaseHTTP/0.6 Python/3.13.18'), ('Content-Type', 'application/json'), ('Content-Length', '48')), b'{"error": "key missing or wrong", "known": true}'), (401, (('Server', 'BaseHTTP/0.6 Python/3.13.18'), ('Content-Type', 'application/json'), ('Content-Length', '49')), b'{"error": "key missing or wrong", "known": false}')}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.137s
+
+FAILED (failures=1)
+

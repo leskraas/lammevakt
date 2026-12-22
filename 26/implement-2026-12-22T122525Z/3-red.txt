@@ -1,0 +1,240 @@
+### Broken in settings.py: skip the key check
+-if not _filled(raw.get("key")):
++if False:
+
+FE
+======================================================================
+ERROR: test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong (tests.test_receiver.ReceiverTest.test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong) [key = ""
+[cameras]
+cam-1 = "made-up-password"
+]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 83, in test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong
+    run = subprocess.run(
+        self.command, cwd=ROOT, capture_output=True, text=True, timeout=10
+    )
+  File "/usr/local/lib/python3.13/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 1223, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 2156, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 1270, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/.venv/bin/python3', '-m', 'receiver', '/tmp/tmpzuol_bcr/settings.toml']' timed out after 10 seconds
+
+======================================================================
+FAIL: test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong (tests.test_receiver.ReceiverTest.test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong) [# key = "app-# key-1"
+[cameras]
+cam-1 = "made-up-password"
+]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 87, in test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong
+    self.assertIn("receiver not started: ", run.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'receiver not started: ' not found in 'Traceback (most recent call last):\n  File "<frozen runpy>", line 203, in _run_module_as_main\n  File "<frozen runpy>", line 88, in _run_code\n  File "/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/receiver/__main__.py", line 21, in <module>\n    main()\n    ~~~~^^\n  File "/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/receiver/__main__.py", line 12, in main\n    web = web_server(load(sys.argv[1]))\n                     ~~~~^^^^^^^^^^^^^\n  File "/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/receiver/settings.py", line 37, in load\n    key=raw["key"],\n        ~~~^^^^^^^\nKeyError: \'key\'\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 10.482s
+
+FAILED (failures=1, errors=1)
+
+### Broken in settings.py: skip the password check
+-if not _filled(password):
++if False:
+
+E
+======================================================================
+ERROR: test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong (tests.test_receiver.ReceiverTest.test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong) [key = "app-key-1"
+[cameras]
+cam-1 = ""
+]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 83, in test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong
+    run = subprocess.run(
+        self.command, cwd=ROOT, capture_output=True, text=True, timeout=10
+    )
+  File "/usr/local/lib/python3.13/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 1223, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 2156, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 1270, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/.venv/bin/python3', '-m', 'receiver', '/tmp/tmpztcb685z/settings.toml']' timed out after 10 seconds
+
+----------------------------------------------------------------------
+Ran 1 test in 10.479s
+
+FAILED (errors=1)
+
+### Broken in settings.py: skip the name check
+-if not re.fullmatch(r"[a-z0-9-]+", name) or isinstance(password, dict):
++if False:
+
+EFEE
+======================================================================
+ERROR: test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong (tests.test_receiver.ReceiverTest.test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong) [key = "app-key-1"
+[cameras]
+Cam_1 = "made-up-password"
+]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 83, in test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong
+    run = subprocess.run(
+        self.command, cwd=ROOT, capture_output=True, text=True, timeout=10
+    )
+  File "/usr/local/lib/python3.13/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 1223, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 2156, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 1270, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/.venv/bin/python3', '-m', 'receiver', '/tmp/tmpibin1nob/settings.toml']' timed out after 10 seconds
+
+======================================================================
+ERROR: test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong (tests.test_receiver.ReceiverTest.test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong) [key = "app-key-1"
+[cameras]
+"cam/1" = "made-up-password"
+]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 83, in test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong
+    run = subprocess.run(
+        self.command, cwd=ROOT, capture_output=True, text=True, timeout=10
+    )
+  File "/usr/local/lib/python3.13/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 1223, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 2156, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 1270, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/.venv/bin/python3', '-m', 'receiver', '/tmp/tmpibin1nob/settings.toml']' timed out after 10 seconds
+
+======================================================================
+ERROR: test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong (tests.test_receiver.ReceiverTest.test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong) [key = "app-key-1"
+[cameras]
+"made-up-password!" = "cam-1"
+]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 83, in test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong
+    run = subprocess.run(
+        self.command, cwd=ROOT, capture_output=True, text=True, timeout=10
+    )
+  File "/usr/local/lib/python3.13/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 1223, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 2156, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 1270, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/.venv/bin/python3', '-m', 'receiver', '/tmp/tmpibin1nob/settings.toml']' timed out after 10 seconds
+
+======================================================================
+FAIL: test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong (tests.test_receiver.ReceiverTest.test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong) [key = "app-key-1"
+[cameras]
+cam.1 = "made-up-password"
+]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 88, in test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong
+    self.assertIn(reason, run.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'small letters, digits and hyphens' not found in 'receiver not started: camera cam has no password\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 30.355s
+
+FAILED (failures=1, errors=3)
+
+### Broken in settings.py: repeat the wrong name, which may be the password
+-f"the name of account number {number} under [cameras] may only hold"
++f"the name {name} may only hold"
+
+F
+======================================================================
+FAIL: test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong (tests.test_receiver.ReceiverTest.test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong) [key = "app-key-1"
+[cameras]
+"made-up-password!" = "cam-1"
+]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 90, in test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong
+    self.assertNotIn(PASSWORD, run.stdout + run.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'made-up-password' unexpectedly found in 'receiver not started: the name made-up-password! may only hold small letters, digits and hyphens\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.540s
+
+FAILED (failures=1)
+
+### Broken in settings.py: do not say what is wrong
+-raise ValueError("the app's key is missing or empty")
++raise ValueError("wrong settings")
+
+FF
+======================================================================
+FAIL: test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong (tests.test_receiver.ReceiverTest.test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong) [# key = "app-# key-1"
+[cameras]
+cam-1 = "made-up-password"
+]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 88, in test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong
+    self.assertIn(reason, run.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: "the app's key is missing or empty" not found in 'receiver not started: wrong settings\n'
+
+======================================================================
+FAIL: test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong (tests.test_receiver.ReceiverTest.test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong) [key = ""
+[cameras]
+cam-1 = "made-up-password"
+]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 88, in test_3_does_not_start_with_wrong_settings_and_says_what_is_wrong
+    self.assertIn(reason, run.stderr)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: "the app's key is missing or empty" not found in 'receiver not started: wrong settings\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.533s
+
+FAILED (failures=2)
+

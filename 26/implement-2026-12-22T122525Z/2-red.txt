@@ -1,0 +1,26 @@
+### Broken in web.py: skip the account lookup
+-if camera not in settings.cameras:
++if False:
+
+F
+======================================================================
+FAIL: test_2_a_camera_without_an_account_is_unknown (tests.test_receiver.ReceiverTest.test_2_a_camera_without_an_account_is_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/812309030215/scratchpad/tmp.jMjeFlsEt6/wt/26-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 67, in test_2_a_camera_without_an_account_is_unknown
+    self.assertEqual((status, body), (404, b'{"error": "unknown camera"}'))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (200, b'{"camera": "cam-9", "picture": null}') != (404, b'{"error": "unknown camera"}')
+
+First differing element 0:
+200
+404
+
+- (200, b'{"camera": "cam-9", "picture": null}')
++ (404, b'{"error": "unknown camera"}')
+
+----------------------------------------------------------------------
+Ran 1 test in 0.114s
+
+FAILED (failures=1)
+
