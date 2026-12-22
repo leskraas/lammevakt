@@ -2,6 +2,14 @@
 # The receiver does not start while the key or a password is empty.
 
 key = ""            # shared with the app, sent as "Authorization: Bearer <key>"
+data = "data"       # folder for the pictures, from where the receiver is started
+
+[ftp]
+host = "127.0.0.1"  # "0.0.0.0" lets a camera in from outside
+port = 2121
+# What the camera is told to send its picture to. Open the ports in the firewall.
+# passive_address = "203.0.113.7"    # the machine's public IPv4 address
+passive_ports = [50000, 50099]       # first and last
 
 [http]
 host = "127.0.0.1"
