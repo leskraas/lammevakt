@@ -279,7 +279,7 @@ class ReceiverTest(unittest.TestCase):
                         if how == "reset":  # lingering for 0 seconds makes close() send one
                             upload.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
                         upload.close()
-                    if how == "closed":
+                    if how in ("closed", "reset"):
                         self.assertEqual(ftp.voidresp()[:3], "226")
                     elif how != "login lost":
                         self.assert_refused("421" if how == "quiet" else "426", ftp.voidresp)

@@ -2,7 +2,6 @@ import io
 import logging
 import posixpath
 import sqlite3
-import sys
 import time
 from collections import defaultdict, deque
 
@@ -112,10 +111,8 @@ class Upload(DTPHandler):
             return "552 Picture over 5 MB."
         data = upload.getvalue()
         if not is_whole_jpeg(data):
-            log_not_stored(upload.camera, "not a whole JPEG")
-            # pyftpdlib closes from its except when the connection broke. Any
-            # other file gets its 226: a camera's test button may send one.
-            return "426 Connection broken; transfer aborted." if sys.exception() else None
+            # Answered 226 all the same: a camera's test button may send one.
+            return log_not_stored(upload.camera, "not a whole JPEG")
         try:
             self.cmd_channel.store.save(upload.camera, upload.name, data)
         except (OSError, sqlite3.Error):

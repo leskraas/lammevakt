@@ -62,7 +62,7 @@ Each file it does not store leaves one line in the log, which goes to stderr:
 
 | Reason | Means | The camera hears |
 | --- | --- | --- |
-| `not a whole JPEG` | another kind of file, or a picture cut off on the way | `226`, so the camera's own test passes; `426` or `421` when the connection broke or was quiet for 1–2 minutes |
+| `not a whole JPEG` | another kind of file, or a picture cut off on the way | `226`, so the camera's own test passes; `421` when it was quiet for 1–2 minutes |
 | `over 5 MB` | more than 5,000,000 bytes; choose a smaller picture in the camera | `552` |
 | `more than 60 files in a minute` | the account sent 60 in the last 60 seconds, stored or not; choose a longer interval | `450` |
 | `outside its own folder` | the path climbs above the account's top with `..` | `550` |
