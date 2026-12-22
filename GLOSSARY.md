@@ -8,6 +8,8 @@
   May when the flock lambs.
 - **Pen** (_binge_): the enclosure in the barn a camera watches. One camera
   may see one pen or several.
+- **Straining** (_pressveer_): the ewe's contractions as she pushes the lamb
+  out. The straining clock starts when the farmer says the lambing has started.
 - **Water bag** (_vannblære_): the sac that shows before the first lamb. The
   Nortura limits count from it.
 - **Nortura limits** (_Nortura-grensene_): when to help a ewe: straining for
@@ -34,6 +36,10 @@
   uploads (ADR 0002). One upload-only account per camera.
 - **Mark** (_merking_): the farmer's «Lam født nå» or «Måtte hjelpe» on a
   moment, used as the answer key for detection.
+- **Action** (_handling_): one named change to a lambing, such as starting it
+  or logging a step. Every caller uses the same actions (ADR 0005).
+- **Actor** (_utført av_): who ran an action: the farm (a phone with its
+  code), and later the camera's detection or an agent.
 - **POC**: a small, self-contained app in `pocs/<name>/` that tests one idea
   for one of the three jobs in `GOAL.md`, kept or dropped after use at the
   first farm (ADR 0001).
