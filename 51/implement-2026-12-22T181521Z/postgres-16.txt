@@ -1,0 +1,48 @@
+# Postgres 16.16, the statements the Neon driver sends (captured with a fake fetch)
+## a database with main's tables and one lambing, then the new schema twice
+psql:/tmp/claude-0/s/659094765760/scratchpad/pg51.ZX3M/probe/new.sql:22: NOTICE:  relation "lambing" already exists, skipping
+psql:/tmp/claude-0/s/659094765760/scratchpad/pg51.ZX3M/probe/new.sql:22: NOTICE:  relation "step" already exists, skipping
+psql:/tmp/claude-0/s/659094765760/scratchpad/pg51.ZX3M/probe/new.sql:22: NOTICE:  relation "step_once" already exists, skipping
+psql:/tmp/claude-0/s/659094765760/scratchpad/pg51.ZX3M/probe/new.sql:22: NOTICE:  relation "lambing" already exists, skipping
+psql:/tmp/claude-0/s/659094765760/scratchpad/pg51.ZX3M/probe/new.sql:22: NOTICE:  relation "step" already exists, skipping
+psql:/tmp/claude-0/s/659094765760/scratchpad/pg51.ZX3M/probe/new.sql:22: NOTICE:  relation "step_once" already exists, skipping
+psql:/tmp/claude-0/s/659094765760/scratchpad/pg51.ZX3M/probe/new.sql:22: NOTICE:  relation "action_log" already exists, skipping
+ id |                 key                  | name 
+----+--------------------------------------+------
+  1 | ad4a8e15-83ee-429c-83a5-b48c7cc57a94 | Old
+(1 row)
+
+ id | lambing_id |  kind   |              at               
+----+------------+---------+-------------------------------
+  1 |          1 | started | 2026-12-22 18:14:08.901136+00
+(1 row)
+
+ id | action | actor | lambing_id | at 
+----+--------+-------+------------+----
+(0 rows)
+
+## the same start twice
+ id | action | actor | lambing_id |             at             
+----+--------+-------+------------+----------------------------
+  1 | start  | farm  |          2 | 2026-12-22 18:14:08.712+00
+(1 row)
+
+## «Ferdig» on lambing 1 from two phones at once: the first holds the lock for 2 s
+--
+(1 row)
+
+[1]+  Done                    $P -f $D/probe/finish-slow.sql > /dev/null
+the second waited 1334 ms
+ id | lambing_id |   kind   |              at               
+----+------------+----------+-------------------------------
+  1 |          1 | started  | 2026-12-22 18:14:08.901136+00
+  2 |          2 | started  | 2026-12-22 18:14:08.712+00
+  3 |          1 | finished | 2026-12-22 18:14:08.716+00
+(3 rows)
+
+ id | action | actor | lambing_id |             at             
+----+--------+-------+------------+----------------------------
+  1 | start  | farm  |          2 | 2026-12-22 18:14:08.712+00
+  2 | finish | farm  |          1 | 2026-12-22 18:14:08.716+00
+(2 rows)
+

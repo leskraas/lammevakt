@@ -1,0 +1,35 @@
+Broken on purpose: the actor is not checked
+@@ -57 +56,0 @@ export async function runAction<Name extends keyof Actions>(name: Name, actor: A
+-  if (!actors.includes(actor)) throw new Error(`${actor} may not run ${name}`)
+
+Running 4 tests using 1 worker
+
+(node:3085) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/actions.spec.ts:23:1 › a start and a «Ferdig» each leave one log row: action, actor, lambing and time (1.6s)
+  ✓  2 e2e/actions.spec.ts:40:1 › the same start or «Ferdig» sent twice is one change and one log row (10ms)
+  ✓  3 e2e/actions.spec.ts:50:1 › when the log row cannot be written, the lambing is as it was (89ms)
+  ✘  4 e2e/actions.spec.ts:65:1 › an actor the action does not allow is refused: nothing changes and nothing is logged (18ms)
+
+
+  1) e2e/actions.spec.ts:65:1 › an actor the action does not allow is refused: nothing changes and nothing is logged 
+
+    Error: expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: undefined
+
+      65 | test('an actor the action does not allow is refused: nothing changes and nothing is logged', async () => {
+      66 |   const { id, logged } = await begin('Søye 5')
+    > 67 |   await expect(runAction('finish', 'camera', id)).rejects.toThrow('camera may not run finish')
+         |                                                           ^
+      68 |   await expect(runAction('start', 'camera', { key: randomUUID(), name: 'Søye 6' })).rejects.toThrow('camera may not run start')
+      69 |   expect(await names()).toContain('Søye 5')
+      70 |   expect(await names()).not.toContain('Søye 6')
+        at /tmp/claude-0/s/659094765760/scratchpad/run.MmFa/wt/51-implement/pocs/fodselsuret/e2e/actions.spec.ts:67:59
+
+    Error Context: test-results/actions-an-actor-the-actio-07c04-anges-and-nothing-is-logged/error-context.md
+
+  1 failed
+    e2e/actions.spec.ts:65:1 › an actor the action does not allow is refused: nothing changes and nothing is logged 
+  3 passed (2.3s)

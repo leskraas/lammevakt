@@ -1,0 +1,48 @@
+Broken on purpose: a repeat logs again
+@@ -63 +63 @@ export async function runAction<Name extends keyof Actions>(name: Name, actor: A
+-     insert into action_log (action, actor, lambing_id, at) select $${n + 1}, $${n + 2}, lambing_id, $1::timestamptz from change`,
++     insert into action_log (action, actor, lambing_id, at) select $${n + 1}, $${n + 2}, coalesce((select lambing_id from change), (select max(id) from lambing)), $1::timestamptz`,
+
+Running 4 tests using 1 worker
+
+(node:3130) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/actions.spec.ts:23:1 › a start and a «Ferdig» each leave one log row: action, actor, lambing and time (1.6s)
+  ✘  2 e2e/actions.spec.ts:40:1 › the same start or «Ferdig» sent twice is one change and one log row (10ms)
+(node:3142) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 e2e/actions.spec.ts:50:1 › when the log row cannot be written, the lambing is as it was (1.7s)
+  ✓  4 e2e/actions.spec.ts:65:1 › an actor the action does not allow is refused: nothing changes and nothing is logged (18ms)
+
+
+  1) e2e/actions.spec.ts:40:1 › the same start or «Ferdig» sent twice is one change and one log row 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "action": "start",
+    +     "actor": "farm",
+    +     "at": 2026-12-22T18:13:46.222Z,
+    +     "lambing_id": 2,
+    +   },
+    + ]
+
+      41 |   const { key, id, logged } = await begin('Søye 2')
+      42 |   await runAction('start', 'farm', { key, name: 'Søye 2' })
+    > 43 |   expect(await logged()).toEqual([])
+         |                          ^
+      44 |   expect((await names()).filter((name) => name === 'Søye 2')).toHaveLength(1)
+      45 |   await runAction('finish', 'farm', id)
+      46 |   await runAction('finish', 'farm', id)
+        at /tmp/claude-0/s/659094765760/scratchpad/run.MmFa/wt/51-implement/pocs/fodselsuret/e2e/actions.spec.ts:43:26
+
+    Error Context: test-results/actions-the-same-start-or--19630--one-change-and-one-log-row/error-context.md
+
+  1 failed
+    e2e/actions.spec.ts:40:1 › the same start or «Ferdig» sent twice is one change and one log row ─
+  3 passed (4.4s)

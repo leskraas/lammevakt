@@ -1,0 +1,104 @@
+== pocs/fjosopptakeren
+Already up to date
+
+Done in 268ms using pnpm v10.28.0
+
+> fjosopptakeren@ check /tmp/claude-0/s/659094765760/scratchpad/run.MmFa/wt/51-implement/pocs/fjosopptakeren
+> cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t .
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+   Building pyftpdlib==2.2.0
+      Built pyftpdlib==2.2.0
+Installed 3 packages in 2ms
+......................
+----------------------------------------------------------------------
+Ran 22 tests in 13.282s
+
+OK
+== pocs/fodselsuret
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 457ms using pnpm v10.28.0
+
+> fodselsuret@ check /tmp/claude-0/s/659094765760/scratchpad/run.MmFa/wt/51-implement/pocs/fodselsuret
+> vite build && tsc && playwright test
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 167 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/public/assets/styles-DAwuyBuo.css    4.76 kB │ gzip:   1.82 kB
+.output/public/assets/routes-CKy1WkfE.js     6.54 kB │ gzip:   2.80 kB
+.output/public/assets/index-B19y1fyC.js    352.78 kB │ gzip: 114.12 kB
+
+✓ built in 320ms
+vite v8.4.4 building ssr environment for production...
+transforming...
+✓ 137 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/nitro-service.json                               0.02 kB │ gzip:  0.04 kB
+node_modules/.nitro/vite/services/ssr/assets/styles-DAwuyBuo.css                       4.76 kB │ gzip:  1.82 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-BPz3IOq1.js         0.26 kB │ gzip:  0.17 kB
+node_modules/.nitro/vite/services/ssr/assets/start-BV2Yfwre.js                         0.26 kB │ gzip:  0.19 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-CelTagDq.js    0.60 kB │ gzip:  0.33 kB
+node_modules/.nitro/vite/services/ssr/assets/farm.server-BdA-rvJ7.js                   0.88 kB │ gzip:  0.51 kB
+node_modules/.nitro/vite/services/ssr/assets/router-C2Riyzim.js                        5.56 kB │ gzip:  2.51 kB
+node_modules/.nitro/vite/services/ssr/assets/api-D8jliM9Z.js                           8.36 kB │ gzip:  3.15 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-C-aSjc7I.js                       11.72 kB │ gzip:  3.98 kB
+node_modules/.nitro/vite/services/ssr/index.js                                       308.80 kB │ gzip: 76.20 kB
+
+✓ built in 166ms
+
+[nitro] o Building [Nitro] (preset: node-server, compatibility: 2026-12-22)
+[nitro] √ Generated public .output/public
+vite v8.4.4 building nitro environment for production...
+transforming...
+✓ 204 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/server/_ssr/start-BV2Yfwre.mjs                    0.12 kB │ gzip:   0.11 kB
+.output/server/_ssr/empty-plugin-adapters-BPz3IOq1.mjs    0.21 kB │ gzip:   0.15 kB
+.output/server/_tanstack-start-manifest_v-CelTagDq.mjs    0.65 kB │ gzip:   0.37 kB
+.output/server/_ssr/farm.server-BdA-rvJ7.mjs              0.93 kB │ gzip:   0.54 kB
+.output/server/_chunks/ssr-renderer.mjs                   1.07 kB │ gzip:   0.54 kB
+.output/server/_runtime.mjs                               1.28 kB │ gzip:   0.60 kB
+.output/server/_ssr/router-C2Riyzim.mjs                   5.58 kB │ gzip:   2.44 kB
+.output/server/_ssr/api-D8jliM9Z.mjs                      8.23 kB │ gzip:   3.11 kB
+.output/server/_libs/tanstack__history.mjs               11.58 kB │ gzip:   3.45 kB
+.output/server/_ssr/routes-C-aSjc7I.mjs                  12.96 kB │ gzip:   4.03 kB
+.output/server/index.mjs                                 23.47 kB │ gzip:   7.64 kB
+.output/server/_libs/@tanstack/react-router+[2...].mjs   38.77 kB │ gzip:   9.75 kB
+.output/server/_libs/h3+rou3+srvx.mjs                    89.13 kB │ gzip:  23.42 kB
+.output/server/_libs/neondatabase__serverless.mjs       185.46 kB │ gzip:  52.44 kB
+.output/server/_ssr/ssr.mjs                             301.24 kB │ gzip:  75.03 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs   674.68 kB │ gzip: 142.20 kB
+
+✓ built in 220ms
+[nitro] i Generated .output/nitro.json
+
+[nitro] √ You can preview this build using npx vite preview
+
+Running 15 tests using 2 workers
+
+  ✓   2 e2e/actions.spec.ts:23:1 › a start and a «Ferdig» each leave one log row: action, actor, lambing and time (1.9s)
+  ✓   3 e2e/actions.spec.ts:40:1 › the same start or «Ferdig» sent twice is one change and one log row (30ms)
+  ✓   4 e2e/actions.spec.ts:50:1 › when the log row cannot be written, the lambing is as it was (102ms)
+  ✓   5 e2e/actions.spec.ts:65:1 › an actor the action does not allow is refused: nothing changes and nothing is logged (34ms)
+  ✓   1 e2e/answers.spec.ts:18:1 › a start whose answer is lost is one lambing, not two (4.7s)
+  ✓   6 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (3.4s)
+  ✓   8 e2e/light-button.spec.ts:12:3 › the light button of the design system never lets the dark page through, and shows that it is pressed (589ms)
+  ✓   9 e2e/light-button.spec.ts:12:3 › the light button of this app never lets the dark page through, and shows that it is pressed (567ms)
+  ✓   7 e2e/answers.spec.ts:48:1 › «Ferdig» shows when it can be used, and survives a lost answer (4.7s)
+  ✓  10 e2e/open.spec.ts:4:1 › the farm's code opens the app once per phone, and nothing else does (2.8s)
+  ✓  12 e2e/open.spec.ts:76:1 › when the server fails, the page says so and only the log says why (747ms)
+  ✓  13 e2e/open.spec.ts:94:1 › when the database fails, the page says so and only the log says why (628ms)
+  ✓  14 e2e/open.spec.ts:107:1 › a database address pasted with something around it never reaches the log (738ms)
+  ✓  11 e2e/answers.spec.ts:90:1 › a slow answer never turns the clock back (2.5s)
+  ✓  15 e2e/answers.spec.ts:112:1 › the start bar never covers what has the focus (2.3s)
+
+  15 passed (14.9s)
