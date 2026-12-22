@@ -1,0 +1,12 @@
+$ grep -rnE "runAction|insert into (lambing|step|action_log)|update |delete from" src
+src/api.ts:3:import { type Input, runAction } from './actions.server'
+src/api.ts:20:/** For everything that changes a lambing: says who acts, from how the caller got in. `runAction` checks the input. */
+src/api.ts:47:    await runAction('start', context.actor, data)
+src/api.ts:55:    await runAction('finish', context.actor, data)
+src/actions.server.ts:34:    change: `started as (insert into lambing (key, name) values ($2, $3) on conflict (key) do nothing returning id),
+src/actions.server.ts:35:      change as (insert into step (lambing_id, kind, at) select id, 'started', $1::timestamptz from started returning lambing_id)`,
+src/actions.server.ts:46:    change: `change as (insert into step (lambing_id, kind, at) values ($2, 'finished', $1::timestamptz) on conflict do nothing returning lambing_id)`,
+src/actions.server.ts:55:export async function runAction<Name extends keyof Actions>(name: Name, actor: Actor, input: Input<Name>) {
+src/actions.server.ts:63:     insert into action_log (action, actor, lambing_id, at) select $${n + 1}, $${n + 2}, lambing_id, $1::timestamptz from change`,
+src/db.server.ts:70:      `with l as (insert into lambing (key, name) values ($1, $2) returning id)
+src/db.server.ts:71:       insert into step (lambing_id, kind, at) select id, 'started', $3::timestamptz from l`,

@@ -1,0 +1,10 @@
+# database made and filled by the origin/main build:
+t
+1|Søye 2417|started,finished
+2|Binge 3|started
+branch build shows: 1 fødsel i gang | Binge 3 | startet 23:04 | Ferdig | 1 t 58 min | igjen til 2 timer | Pressveer i 2 min | Grense 2–3 timer
+after «Ferdig»: Ingen fødsler i gang | Binge 3 ferdig 23:07
+# after:
+1|Søye 2417|started,finished
+2|Binge 3|started,finished
+finish|farm|2

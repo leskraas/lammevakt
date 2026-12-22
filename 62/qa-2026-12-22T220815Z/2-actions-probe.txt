@@ -1,0 +1,30 @@
+
+Running 1 test using 1 worker
+
+empty                                            {"lambings":0,"steps":0,"log":0}
+start farm -> ok                                 {"lambings":1,"steps":1,"log":1}
+finish camera -> refused: camera may not run finish {"lambings":1,"steps":1,"log":1}
+start camera -> refused: camera may not run start {"lambings":1,"steps":1,"log":1}
+finish agent -> refused: agent may not run finish {"lambings":1,"steps":1,"log":1}
+log broken: finish farm -> refused: new row for relation "action_log" violates check constraint "broken" {"lambings":1,"steps":1,"log":1}
+log broken: start farm -> refused: new row for relation "action_log" violates check constraint "broken" {"lambings":1,"steps":1,"log":1}
+finish farm -> ok                                {"lambings":1,"steps":2,"log":2}
+finish farm again -> ok                          {"lambings":1,"steps":2,"log":2}
+start farm, same key again -> ok                 {"lambings":1,"steps":2,"log":2}
+[
+  {
+    action: 'start',
+    actor: 'farm',
+    lambing_id: 1,
+    at: 2026-12-22T22:07:39.852Z
+  },
+  {
+    action: 'finish',
+    actor: 'farm',
+    lambing_id: 1,
+    at: 2026-12-22T22:07:39.875Z
+  }
+]
+  ✓  1 e2e/qa-probe.tmp.spec.ts:7:1 › probe (2.0s)
+
+  1 passed (2.6s)

@@ -1,0 +1,15 @@
+A empty: Ingen fødsler i gang | Skriv søye eller binge nederst, og trykk «Fødsel i gang».
+A after start: 1 fødsel i gang | Søye 2417 | startet 23:04 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer
+B sees: 1 fødsel i gang | Søye 2417 | startet 23:04 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer
+A after reload: 2 fødsler i gang | Søye 2417 | startet 23:04 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer | Binge 3 | startet 23:04 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer
+B: 2 fødsler i gang | Søye 2417 | startet 23:04 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer | Binge 3 | startet 23:04 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer
+A after Ferdig: 1 fødsel i gang | Søye 2417 ferdig 23:04 | Binge 3 | startet 23:04 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer
+B stale: 2 fødsler i gang | Søye 2417 | startet 23:04 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer | Binge 3 | startet 23:04 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer
+B after its own Ferdig (same lambing): 1 fødsel i gang | Søye 2417 ferdig 23:04 | Binge 3 | startet 23:04 | Ferdig | 1 t 59 min | igjen til 2 timer | Pressveer i 1 min | Grense 2–3 timer
+A after reload: 1 fødsel i gang | Binge 3 | startet 23:04 | Ferdig | 1 t 59 min | igjen til 2 timer | Pressveer i 1 min | Grense 2–3 timer
+B after reload: 1 fødsel i gang | Binge 3 | startet 23:04 | Ferdig | 1 t 59 min | igjen til 2 timer | Pressveer i 1 min | Grense 2–3 timer
+log:
+(no action_log table)
+finished steps per lambing: 1:1
+
+browser errors: []

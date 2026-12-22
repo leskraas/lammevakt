@@ -1,0 +1,39 @@
+A empty: Ingen fødsler i gang | Skriv søye eller binge nederst, og trykk «Fødsel i gang».
+A after start: 1 fødsel i gang | Søye 2417 | startet 23:05 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer
+B sees: 1 fødsel i gang | Søye 2417 | startet 23:05 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer
+A after reload: 2 fødsler i gang | Søye 2417 | startet 23:05 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer | Binge 3 | startet 23:06 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer
+B: 2 fødsler i gang | Søye 2417 | startet 23:05 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer | Binge 3 | startet 23:06 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer
+A after Ferdig: 1 fødsel i gang | Søye 2417 ferdig 23:06 | Binge 3 | startet 23:06 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer
+B stale: 2 fødsler i gang | Søye 2417 | startet 23:05 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer | Binge 3 | startet 23:06 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer
+B after its own Ferdig (same lambing): 1 fødsel i gang | Søye 2417 ferdig 23:06 | Binge 3 | startet 23:06 | Ferdig | 1 t 59 min | igjen til 2 timer | Pressveer i 1 min | Grense 2–3 timer
+A after reload: 1 fødsel i gang | Binge 3 | startet 23:06 | Ferdig | 1 t 59 min | igjen til 2 timer | Pressveer i 1 min | Grense 2–3 timer
+B after reload: 1 fødsel i gang | Binge 3 | startet 23:06 | Ferdig | 1 t 59 min | igjen til 2 timer | Pressveer i 1 min | Grense 2–3 timer
+log:
+1 start farm lambing=1 (Søye 2417) 22:05:59.605
+2 start farm lambing=2 (Binge 3) 22:06:00.738
+3 finish farm lambing=1 (Søye 2417) 22:06:02.556
+finished steps per lambing: 1:1
+
+--- the same request sent twice ---
+after start: lambings=3 steps=4 log=4
+start replayed -> 200 lambings=3 steps=4 log=4
+start replayed twice at once -> [ 200, 200 ] lambings=3 steps=4 log=4
+«Ferdig» sent twice at once -> [ 200, 200 ] lambings=3 steps=5 log=5
+«Ferdig» sent again -> 200 lambings=3 steps=5 log=5
+rows for Kari:
+start farm
+finish farm
+
+--- no code ---
+before: lambings=4 steps=6 log=6
+«Ferdig» without cookie -> 401 lambings=4 steps=6 log=6
+start without cookie -> 401 lambings=4 steps=6 log=6
+
+--- the log row cannot be written (constraint added in Postgres) ---
+before: lambings=4 steps=6 log=6 | 2 fødsler i gang | Binge 3 | startet 23:06 | Ferdig | 1 t 59 min | igjen til 2 timer | Pressveer i 1 min | Grense 2–3 timer | Ola | startet 23:07 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer
+after «Ferdig» tap: lambings=4 steps=6 log=6 | 2 fødsler i gang | Binge 3 | startet 23:06 | Ferdig | 1 t 59 min | igjen til 2 timer | Pressveer i 1 min | Grense 2–3 timer | Ola | startet 23:07 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer
+after start tap: lambings=4 steps=6 log=6 | 2 fødsler i gang | Binge 3 | startet 23:06 | Ferdig | 1 t 59 min | igjen til 2 timer | Pressveer i 1 min | Grense 2–3 timer | Ola | startet 23:07 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer | field: Nina
+after reload: 2 fødsler i gang | Binge 3 | startet 23:06 | Ferdig | 1 t 59 min | igjen til 2 timer | Pressveer i 1 min | Grense 2–3 timer | Ola | startet 23:07 | Ferdig | 2 t | igjen til 2 timer | Pressveer i 0 min | Grense 2–3 timer
+constraint dropped, «Ferdig» works: lambings=4 steps=7 log=7
+
+browser errors: []

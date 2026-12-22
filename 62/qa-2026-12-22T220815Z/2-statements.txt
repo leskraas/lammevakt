@@ -1,0 +1,13 @@
+# Postgres statement log for the first «Ferdig» (one transaction: lock, then change and log row)
+2026-12-22 22:06:02.563 UTC [7536] LOG:  statement: set transaction isolation level read committed
+2026-12-22 22:06:02.565 UTC [7536] LOG:  execute <unnamed>: select from lambing where id = $1 for update
+2026-12-22 22:06:02.565 UTC [7536] DETAIL:  parameters: $1 = '1'
+2026-12-22 22:06:02.566 UTC [7536] LOG:  execute <unnamed>: with change as (insert into step (lambing_id, kind, at) values ($2, 'finished', $1::timestamptz) on conflict do nothing returning lambing_id)
+	     insert into action_log (action, actor, lambing_id, at) select $3, $4, lambing_id, $1::timestamptz from change
+2026-12-22 22:06:02.566 UTC [7536] DETAIL:  parameters: $1 = '2026-12-22 22:06:02.556+00', $2 = '1', $3 = 'finish', $4 = 'farm'
+2026-12-22 22:06:02.566 UTC [7536] LOG:  statement: COMMIT
+2026-12-22 22:06:02.577 UTC [7540] LOG:  statement: select l.id, l.key, l.name, extract(epoch from s.at)::float8 * 1000 as "startedAt"
+	     from lambing l join step s on s.lambing_id = l.id and s.kind = 'started'
+	     where not exists (select 1 from step f where f.lambing_id = l.id and f.kind = 'finished')
+2026-12-22 22:06:02.581 UTC [7539] LOG:  execute <unnamed>: select extract(epoch from at)::float8 * 1000 as at from step where lambing_id = $1 and kind = 'finished'
+2026-12-22 22:06:02.581 UTC [7539] DETAIL:  parameters: $1 = '1'
