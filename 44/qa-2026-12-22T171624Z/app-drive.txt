@@ -1,0 +1,5 @@
+open: hovered rgb(238, 244, 236), pressed rgb(185, 196, 183)
+start: hovered rgb(238, 244, 236), pressed rgb(185, 196, 183)
+the lambing «Søye 2417» started and is listed
+screens.html first .lv-main: hovered rgb(238, 244, 236), pressed rgb(185, 196, 183)
+console errors: none
