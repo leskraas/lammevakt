@@ -1,8 +1,12 @@
 # Verifying lammevakt
 
-What runs today is the receiver of `pocs/fjosopptakeren`, with no screen.
-Drive it over FTP and HTTP: [features/receiver.md](features/receiver.md). The first
-page adds how to drive it on a phone viewport with Playwright.
+Each POC has its own file in `features/`: how QA launches it, drives it on a
+phone viewport with Playwright, and what counts as evidence.
+
+- `pocs/fjosopptakeren`, the receiver, has no screen. Drive it over FTP and HTTP:
+  [features/receiver.md](features/receiver.md). The sections below are its own.
+- `pocs/fodselsuret` is the first page. Drive it on a phone viewport with
+  Playwright: [features/fodselsuret.md](features/fodselsuret.md).
 
 ## Launch
 
@@ -43,7 +47,7 @@ sample images to a local receiver.
 
 ## Budgets
 
-None yet: there is no page to measure.
+None yet.
 
 ## Cleanup
 
