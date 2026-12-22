@@ -1,0 +1,62 @@
+Probe for lammevakt#14, 2026-12-22. pyftpdlib 2.2.0, Python 3.13, local machine, passive mode, generated images.
+Part B is throwaway code that ran the match points as first drafted. The critic then changed the JPEG check, the 226 and other points (critic-probe.txt), so the Design section decides, not this file.
+
+A. pyftpdlib 2.2.0 as it is, account with permission "w" (upload) only
+  STOR a.jpg                                                 226 Transfer complete.
+  STOR a.jpg again, another picture                          226 Transfer complete.
+    -> the first picture is still there                      False
+  STOR 2026-12-22/a.jpg (folder does not exist)              550 No such file or directory.
+  CWD snap                                                   550 Not enough privileges.
+  MKD snap                                                   550 Not enough privileges.
+  STOR ../cam-2/a.jpg                                        550 No such file or directory.
+  STOR ../a2.jpg                                             226 Transfer complete.
+    -> landed in                                             ['cam-1/a2.jpg']
+  REST 10 + STOR a.jpg                                       226 Transfer complete.
+    -> the stored picture is unchanged                       False
+  STOR in ASCII mode (the default without TYPE I): bytes kept False
+  STOR not a JPEG                                            226 Transfer complete.
+
+B. a throwaway receiver with the behaviour in the match points
+  newest, camera has sent nothing                            (200, {'camera': 'cam-1', 'picture': None})
+  newest, camera without an account                          (404, {'error': 'unknown camera'})
+  STOR a.jpg                                                 226 Transfer complete.
+  newest                                                     (200, {'camera': 'cam-1', 'picture': {'id': '20261222T094620.303278Z-663e', 'receivedAt': '2026-12-22T09:46:20.303Z'}})
+    -> its bytes are the upload                              True
+  STOR a.jpg again, another picture                          226 Transfer complete.
+    -> pictures stored (first one still opens)               (2, True)
+  MKD snap                                                   /snap
+  CWD snap                                                   250 OK.
+  STOR 1999-01-01/00-00-00.jpg inside it                     226 Transfer complete.
+    -> newest is received now, not 1999                      2026-12-22T09:46:20.427Z
+  STOR ../cam-2/a.jpg                                        550 '/' points to a path which is outside the user's root directory.
+  STOR /cam-2/a.jpg                                          226 Transfer complete.
+    -> stored under cam-1 / cam-2                            (4, 0)
+  LIST                                                       550 Not enough privileges.
+  NLST                                                       550 Not enough privileges.
+  MLSD                                                       550 Not enough privileges.
+  RETR                                                       550 Not enough privileges.
+  DELE                                                       550 Not enough privileges.
+  RNFR                                                       550 Not enough privileges.
+  RMD                                                        550 Not enough privileges.
+  APPE                                                       500 Command "APPE" not understood.
+  REST                                                       500 Command "REST" not understood.
+  SIZE                                                       550 Not enough privileges.
+  STOR text file                                             226 Transfer complete.
+  STOR first half of a JPEG                                  226 Transfer complete.
+  STOR 6 MB                                                  [Errno 104] Connection reset by peer
+  STOR, connection reset half way                            226 Transfer complete.
+    -> none of these four stored                             True
+    -> left in the incoming folder                           0
+  65 uploads at once: replies                                {'226': 60, '450': 5}
+    -> stored                                                60
+  after a restart: same newest, same count, account works    (True, True, '220')
+  newest without the key                                     (401, {'error': 'key missing or wrong'})
+  unknown camera without the key                             (401, {'error': 'key missing or wrong'})
+  picture without the key                                    (401, {'error': 'key missing or wrong'})
+
+Log lines for what was not stored
+  picture not stored camera=cam-1 reason=not a whole JPEG
+  picture not stored camera=cam-1 reason=over 5 MB
+  picture not stored camera=cam-1 reason=more than 60 files in a minute
+    -> lines in all (4 bad files + 5 over the limit)         9
+    -> password or key anywhere in the log                   False

@@ -1,0 +1,67 @@
+pyftpdlib 2.2.0 python 3.13.18
+
+1. handle_read override alone / with alias
+   D1 override called: False
+   D2 override called: True
+
+2. order of the 226 and the on_file_received hook (hook sleeps 1 s, HTTP is another thread)
+   client has 226 before the hook finished: True (1.00 s before)
+
+3. how an upload can be cut
+   closed           reply='226 Transfer complete.' hook=received left on disk=['h.jpg']
+   reset            reply='226 Transfer complete.' hook=received left on disk=['h.jpg']
+   quiet            reply='error_temp: 421 Data connection timed out.' hook=incomplete left on disk=['h.jpg']
+   control dropped  reply='-' hook=incomplete left on disk=['h.jpg']
+   default data timeout, seconds: 300
+
+4. commands that read or change with permission 'w' only
+   STAT                         211-FTP server status: |  Connected to: 127.0.0.1:35113 |  Logged in as: cam-1 |  TYPE: Binary; STRUcture: File; MODE: Stream |  Data connection close
+   STAT /                       error_perm: 550 Not enough privileges.
+   SITE CHMOD 777 a.jpg         error_perm: 550 Not enough privileges.
+   MFMT 20200101000000 a.jpg    error_perm: 550 Not enough privileges.
+   MDTM a.jpg                   error_perm: 550 Not enough privileges.
+   SIZE a.jpg                   error_perm: 550 Not enough privileges.
+   MLST a.jpg                   error_perm: 550 Not enough privileges.
+   RNFR a.jpg                   error_perm: 550 Not enough privileges.
+   CWD ..                       error_perm: 550 Not enough privileges.
+   CDUP                         error_perm: 550 Not enough privileges.
+   CWD /../cam-2                error_perm: 550 Not enough privileges.
+   STOU                         150 FILE: ftpd.p7um6mts
+   OPTS UTF8 ON                 200 Always in UTF8 mode.
+   ALLO 100                     202 No storage allocation necessary.
+   SYST                         215 UNIX Type: L8
+   FEAT                         211-Features supported: |  EPRT |  EPSV |  MDTM |  MFMT |  MLST type*;perm*;size*;modify*;unique*;unix.mode;unix.uid;unix.gid; |  REST STREAM |  SIZE 
+
+5. M6 as written, on JPEGs
+   plain                                          M6 stores: True   a viewer opens it: True
+   zero bytes after the end                       M6 stores: True   a viewer opens it: True
+   CRLF after the end                             M6 stores: False  a viewer opens it: True
+   maker's data after the end                     M6 stores: False  a viewer opens it: True
+   0xFF padding after the end                     M6 stores: False  a viewer opens it: True
+   cut half way                                   M6 stores: False  a viewer opens it: False
+   cut right after the small preview inside it    M6 stores: True   a viewer opens it: False
+   JPEG head+text+FFD9                            M6 stores: True   a viewer opens it: False
+6. the check I ask for instead: end marker found after the image data starts; anything may follow it
+   plain                        stores: True   opens: True
+   with preview                 stores: True   opens: True
+   progressive                  stores: True   opens: True
+   zero bytes after             stores: True   opens: True
+   CRLF after                   stores: True   opens: True
+   maker's data after           stores: True   opens: True
+   cut half way                 stores: False  opens: False
+   cut right after the preview  stores: False  opens: False
+   head+text+FFD9               stores: False  opens: False
+   text                         stores: False  opens: False
+   empty                        stores: False  opens: False
+   cuts at every 97th byte of the picture with a preview, wrongly stored: 0 of 2072
+   same picture, cuts at every byte, wrongly stored by M6 as written: 1
+7. over 5,000,000 bytes: closing at once with a 552
+      5000000: data side sent all; reply '226 Transfer complete.'; next upload in the same login '226 Transfer complete.'; on disk ['b.jpg', 'ok.jpg']
+      5000001: data side sent all; reply '552 Picture over 5 MB.'; next upload in the same login '226 Transfer complete.'; on disk ['ok.jpg']
+      6000000: data side sent all; reply '552 Picture over 5 MB.'; next upload in the same login '226 Transfer complete.'; on disk ['ok.jpg']
+     30000000: data side ConnectionResetError; reply '552 Picture over 5 MB.'; next upload in the same login '226 Transfer complete.'; on disk ['ok.jpg']
+8. empty key:
+   compare_digest(sent '', key '') = True
+9. passive reply behind address translation: default / masquerade_address
+   227 Entering passive mode (127,0,0,1,155,183).
+   227 Entering passive mode (203,0,113,7,195,84).
