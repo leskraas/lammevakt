@@ -355,7 +355,7 @@ class ReceiverTest(unittest.TestCase):
             except ftplib.error_temp as error:
                 return str(error)[:3]
 
-        with ThreadPoolExecutor(20) as at_the_same_time:
+        with ThreadPoolExecutor(5) as at_the_same_time:
             answers = list(at_the_same_time.map(upload, range(64)))
         self.assertEqual((answers.count(None), answers.count("450")), (59, 5))
         self.assert_not_stored("not a whole JPEG", *["more than 60 files in a minute"] * 5)
@@ -401,6 +401,29 @@ class ReceiverTest(unittest.TestCase):
         time.sleep(0.2)
         self.assert_not_stored("not a whole JPEG", "not a whole JPEG")
         self.assertEqual(self.files_on_disk(), 1)
+
+    def test_20_only_5_uploads_at_once_from_one_account(self):
+        self.start()
+        logins, uploads = [self.camera() for _ in range(5)], []
+        for ftp in logins[:4]:
+            uploads.append(ftp.transfercmd("STOR a.jpg"))
+            self.addCleanup(uploads[-1].close)
+            uploads[-1].sendall(PICTURE)
+        logins[4].sendcmd("PASV")  # and this one's data connection never opens
+        self.assertEqual(logins[4].sendcmd("STOR a.jpg")[:3], "150")
+        logins[0].sendcmd("USER cam-2")  # its upload is still cam-1's
+        sixth = self.camera()
+        for _ in range(61):  # refused, so none counts towards the 60 in a minute
+            self.assert_refused("450", sixth.sendcmd, "STOR a.jpg")
+        self.assert_not_stored(*["more than 5 uploads at once"] * 61)
+        self.upload(self.camera("cam-2"), "a.jpg", PICTURE)
+        for end in (logins[4].close, uploads[1].close):  # each makes room for one more
+            end()
+            time.sleep(0.2)
+            again = self.camera()
+            uploads.append(again.transfercmd("STOR a.jpg"))
+            self.addCleanup(uploads[-1].close)
+            self.assert_refused("450", sixth.sendcmd, "STOR a.jpg")
 
 
 if __name__ == "__main__":

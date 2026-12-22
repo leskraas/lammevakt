@@ -4,6 +4,7 @@ import posixpath
 import sqlite3
 import time
 from collections import defaultdict, deque
+from weakref import WeakSet
 
 from pyftpdlib.authorizers import DummyAuthorizer
 from pyftpdlib.exceptions import FilesystemError
@@ -14,9 +15,10 @@ from pyftpdlib.servers import FTPServer
 
 from .jpeg import is_whole_jpeg
 
-# The log's reasons and the answers below name the first two in words.
+# The log's reasons and the answers below name the first three in words.
 MAX_BYTES = 5_000_000
 MAX_PER_MINUTE = 60
+MAX_AT_ONCE = 5  # a camera needs one; the rest is for uploads a lost line left open
 QUIET_SECONDS = 60  # without a byte before an upload is given up
 ABOVE_TOP = "/../"  # in front of a path that climbs out of the account's folder
 
@@ -40,6 +42,21 @@ class RateLimit:
             return False
         taken.append(now)
         return True
+
+
+class OpenUploads:
+    """Every upload that may still hold memory, and no other: one that is
+    closed or let go of no longer counts, however it ended."""
+
+    def __init__(self):
+        self._uploads = WeakSet()
+
+    def add(self, upload):
+        self._uploads.add(upload)
+
+    def full(self, camera):
+        still_open = [u for u in self._uploads if u.camera == camera and not u.closed]
+        return len(still_open) >= MAX_AT_ONCE
 
 
 class Incoming(io.BytesIO):
@@ -80,7 +97,9 @@ class NameOnlyFolders(AbstractedFS):
         session = self.cmd_channel
         if session.data_channel is not None and session.data_channel.receive:
             raise FilesystemError("Another upload is under way")
-        return Incoming(session.username, filename)
+        upload = Incoming(session.username, filename)
+        session.open_uploads.add(upload)
+        return upload
 
 
 class Upload(DTPHandler):
@@ -145,8 +164,12 @@ def ftp_server(settings, store):
             if name not in ("APPE", "STOU", "REST")
         }
         rate = RateLimit()
+        open_uploads = OpenUploads()
 
         def ftp_STOR(self, file, mode="w"):
+            if self.open_uploads.full(self.username):
+                log_not_stored(self.username, "more than 5 uploads at once")
+                return self.respond("450 More than 5 uploads at once.")
             if not self.rate.take(self.username):
                 log_not_stored(self.username, "more than 60 files in a minute")
                 return self.respond("450 More than 60 files in a minute.")
