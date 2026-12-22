@@ -14,8 +14,10 @@ from pyftpdlib.servers import FTPServer
 
 from .jpeg import is_whole_jpeg
 
+# The log's reasons and the answers below name the first two in words.
 MAX_BYTES = 5_000_000
 MAX_PER_MINUTE = 60
+QUIET_SECONDS = 60  # without a byte before an upload is given up
 ABOVE_TOP = "/../"  # in front of a path that climbs out of the account's folder
 
 
@@ -82,7 +84,7 @@ class NameOnlyFolders(AbstractedFS):
 
 
 class Upload(DTPHandler):
-    timeout = 60  # seconds without a byte before the upload is given up
+    timeout = QUIET_SECONDS
 
     def enable_receiving(self, type, cmd):
         super().enable_receiving("i", cmd)  # bytes as sent, also without TYPE I
