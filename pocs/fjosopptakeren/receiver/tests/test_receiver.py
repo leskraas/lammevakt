@@ -6,6 +6,7 @@ import io
 import json
 import shutil
 import socket
+import sqlite3
 import struct
 import subprocess
 import sys
@@ -14,6 +15,7 @@ import time
 import unittest
 import urllib.error
 import urllib.request
+from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -163,6 +165,9 @@ class ReceiverTest(unittest.TestCase):
         self.assertEqual(self.picture(newest["id"]), (200, "image/jpeg", PICTURE))
         self.assertIsNone(self.newest("cam-2"))
         self.assertFalse(list(self.folder.rglob("snap")))
+        with closing(sqlite3.connect(self.folder / "data/pictures.db")) as db:
+            names = db.execute("SELECT camera_file_name FROM pictures").fetchall()
+        self.assertEqual(names, [("/snap/1999-01-01/00-00-00.jpg",)])
 
     def test_6_newest_follows_the_camera_and_a_picture_is_found_only_under_its_own(self):
         self.start()

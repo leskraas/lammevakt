@@ -32,7 +32,7 @@ After an upload `newest` gives `{"id": "...", "receivedAt": "...Z"}`, and
 `curl -s -H "Authorization: Bearer $KEY"
 "http://127.0.0.1:$PORT/cameras/cam-1/pictures/<id>" | cmp - "$QA_DIR/a.jpg"`
 prints nothing. The same id under `cam-2` is `404 {"error": "unknown picture"}`.
-Restart test: `pkill -9 -f "receiver $QA_DIR"` right after a `226`, then the
+Restart test: `pkill -9 -f "receiver ${QA_DIR:?}"` right after a `226`, then the
 guide's last two lines again.
 
 ## Driving it over HTTP

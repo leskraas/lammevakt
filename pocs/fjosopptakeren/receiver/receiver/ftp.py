@@ -22,7 +22,8 @@ class Incoming(io.BytesIO):
 
 class NameOnlyFolders(AbstractedFS):
     """The camera's folders exist only as a name remembered for the session.
-    No path here is ever looked up on disk."""
+    Nothing an upload-only account may do looks a path up on disk. What is not
+    overridden here still would, from the machine's own root."""
 
     def ftp2fs(self, ftppath):
         return self.ftpnorm(ftppath)  # ".." at the top stays at the top
@@ -67,7 +68,8 @@ class Upload(DTPHandler):
 def ftp_server(settings, store):
     accounts = DummyAuthorizer()
     for camera, password in settings.cameras.items():
-        # e: change folder, m: make folder, w: upload. Nothing else.
+        # e: change folder, m: make folder, w: upload. Any other letter opens
+        # the machine's own disk (see NameOnlyFolders).
         accounts.add_user(camera, password, str(settings.data), perm="emw")
 
     class Session(FTPHandler):

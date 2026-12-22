@@ -9,7 +9,7 @@ host = "127.0.0.1"  # "0.0.0.0" lets a camera in from outside
 port = 2121
 # What the camera is told to send its picture to. Open the ports in the firewall.
 # passive_address = "203.0.113.7"    # the machine's public IPv4 address
-passive_ports = [50000, 50099]       # first and last
+passive_ports = [50000, 50099]       # first and last: more ports than cameras
 
 [http]
 host = "127.0.0.1"
