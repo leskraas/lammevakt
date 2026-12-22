@@ -36,6 +36,10 @@
   uploads (ADR 0002). One upload-only account per camera.
 - **Mark** (_merking_): the farmer's «Lam født nå» or «Måtte hjelpe» on a
   moment, used as the answer key for detection.
+- **Action** (_handling_): one named change to a lambing, such as starting it
+  or logging a step. Every caller uses the same actions (ADR 0005).
+- **Actor** (_utført av_): who ran an action: the farm (a phone with its
+  code), and later the camera's detection or an agent.
 - **POC**: a small, self-contained app in `pocs/<name>/` that tests one idea
   for one of the three jobs in `GOAL.md`, kept or dropped after use at the
   first farm (ADR 0001).
