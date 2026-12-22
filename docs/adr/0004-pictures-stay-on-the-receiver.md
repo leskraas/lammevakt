@@ -21,5 +21,6 @@ The limits were read on the providers' pages on 2026-12-22.
 
 ## Consequences
 
-- When the receiver is down, the app has no pictures to show.
+- When the receiver is down, the app has no pictures to show, and no blind
+  alert is sent: nothing else watches for the silence.
 - Pictures live on one machine without a backup.
