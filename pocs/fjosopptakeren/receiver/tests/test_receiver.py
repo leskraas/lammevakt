@@ -28,6 +28,7 @@ KEY = "app-key-1"
 PASSWORD = "made-up-password"
 GOOD = f'key = "{KEY}"\n[cameras]\ncam-1 = "{PASSWORD}"\n'
 QUIET_AFTER_1_S = "import receiver.ftp; receiver.ftp.Upload.timeout = 1"
+NO_CONNECTION_AFTER_1_S = "import receiver.ftp; receiver.ftp.PassiveDTP.timeout = 1"
 FULL_AFTER_50_KB = "import resource; resource.setrlimit(resource.RLIMIT_FSIZE, (50_000, 50_000))"
 
 
@@ -424,6 +425,18 @@ class ReceiverTest(unittest.TestCase):
             uploads.append(again.transfercmd("STOR a.jpg"))
             self.addCleanup(uploads[-1].close)
             self.assert_refused("450", sixth.sendcmd, "STOR a.jpg")
+
+    def test_21_an_upload_whose_data_connection_timed_out_leaves_room_for_another(self):
+        self.start(NO_CONNECTION_AFTER_1_S)
+        logins = [self.camera() for _ in range(5)]
+        for ftp in logins:  # and they stay logged in
+            ftp.sendcmd("PASV")
+            self.assertEqual(ftp.sendcmd("STOR a.jpg")[:3], "150")
+        for ftp in logins:
+            self.assert_refused("421", ftp.voidresp)
+        self.upload(self.camera(), "a.jpg", PICTURE)
+        self.assert_not_stored(*["not a whole JPEG"] * 5)
+        self.upload(logins[0], "a.jpg", PICTURE)  # and the login still works
 
 
 if __name__ == "__main__":

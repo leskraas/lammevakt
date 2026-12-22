@@ -10,6 +10,7 @@ from pyftpdlib.authorizers import DummyAuthorizer
 from pyftpdlib.exceptions import FilesystemError
 from pyftpdlib.filesystems import AbstractedFS
 from pyftpdlib.handlers import DTPHandler, FTPHandler
+from pyftpdlib.handlers.ftp.dispatchers import PassiveDTP
 from pyftpdlib.log import logger
 from pyftpdlib.servers import FTPServer
 
@@ -141,6 +142,15 @@ class Upload(DTPHandler):
             return "452 Picture could not be saved."
 
 
+class Waiting(PassiveDTP):
+    """Waits 30 seconds for an upload's data connection. When none comes, the
+    upload is let go of, or it would count as open until the login ends."""
+
+    def handle_timeout(self):
+        super().handle_timeout()
+        self.cmd_channel._shutdown_connecting_dtp()
+
+
 def ftp_server(settings, store):
     accounts = DummyAuthorizer()
     for camera, password in settings.cameras.items():
@@ -152,6 +162,7 @@ def ftp_server(settings, store):
         authorizer = accounts
         abstracted_fs = NameOnlyFolders
         dtp_handler = Upload
+        passive_dtp = Waiting
         banner = "Fjosopptakeren ready."
         # Without the user name, which is the password when someone swaps the two.
         log_prefix = "%(remote_ip)s:%(remote_port)s"
