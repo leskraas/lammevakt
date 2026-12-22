@@ -76,6 +76,12 @@ bare name `/factory` before the plugin. When the guard check in
   FTP receiver on a free VM). `prod-urls` is filled in when the first POC has
   a production URL.
 
+**Live settings.** `live-settings` lets the owner change pace and capacity
+without a merge, inside those bounds, with `conductor.py live-settings`
+(the plugin's `config.md`, "When a change takes effect"). Use it only when
+the owner asks, with `--until` for a temporary change. Changing the bounds
+takes a merge.
+
 ```factory
 tracker: github
 autonomy: supervised
@@ -88,6 +94,7 @@ usage-pace: off
 wip: 2
 parallel: 2
 build-parallel: 2
+live-settings: parallel=1..4, wip=1..4, build-parallel=1..2, usage-reserve=2%..50%, usage-pace=week|off
 schedule: hourly
 scan-every: 0
 preview: on
