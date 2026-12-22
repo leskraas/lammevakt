@@ -57,6 +57,7 @@ EOF
   )
 fi
 sed -i "s/^passive_address = \"[^\"]*\"/passive_address = \"$address\"/" "$settings"
+grep -q "^passive_address = \"$address\"" "$settings" || stop "write passive_address = \"$address\" under [ftp] in $settings, and run this again"
 chown root:fjosopptakeren "$settings"
 chmod 640 "$settings"
 
@@ -86,14 +87,22 @@ RestartSec=5
 EOF
 
 # The firewall. Our rules come first, since Oracle's own end by refusing the rest.
+# SSH listens where sshd's settings say, or where systemd's socket for it says.
 mkdir -p /run/sshd   # sshd -T wants it
-ssh=$(/usr/sbin/sshd -T 2>/dev/null | awk '$1 == "port" { print $2 }' | paste -sd,) || true
+ssh=$({
+  /usr/sbin/sshd -T | awk '$1 == "port" { print $2 }'
+  systemctl show ssh.socket -p Listen | sed -nE 's/.*:([0-9]+) \(Stream\).*/\1/p'
+} 2>/dev/null | sort -u | paste -sd,) || true
 for tables in iptables ip6tables; do
   $tables -N FJOSOPPTAKEREN 2>/dev/null || $tables -F FJOSOPPTAKEREN
   allow() { $tables -A FJOSOPPTAKEREN "$@" -j ACCEPT; }
   allow -m conntrack --ctstate ESTABLISHED,RELATED
   allow -i lo
-  if [ $tables = iptables ]; then allow -p icmp; else allow -p ipv6-icmp; allow -p udp --dport 546; fi
+  if [ $tables = iptables ]; then allow -p icmp; else
+    allow -p ipv6-icmp
+    # The machine's own IPv6 address comes from its local network (DHCPv6), never from the internet.
+    allow -p udp -s fe80::/10 --sport 547 -d fe80::/10 --dport 546
+  fi
   allow -p tcp -m multiport --dports "${ssh:-22},21,80,443,$passive_first:$passive_last"
   $tables -A FJOSOPPTAKEREN -j DROP
   $tables -D INPUT -j FJOSOPPTAKEREN 2>/dev/null || true
@@ -108,6 +117,8 @@ systemctl restart fjosopptakeren caddy
 for _ in $(seq 40); do
   if (exec 3<>/dev/tcp/127.0.0.1/21) 2>/dev/null; then
     echo "The receiver is running. The key and the passwords are in $settings"
+    echo "The camera is told to send its pictures to $address, the address of $host."
+    echo "Is that not this machine's public address? Wait until the name gives it, and run this again."
     exit 0
   fi
   sleep 0.5
