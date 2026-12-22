@@ -1,0 +1,46 @@
+after the fixes, same machine as green.txt
+--- S4: SSH on 2222 through ssh.socket
+The receiver is running. The key and the passwords are in /etc/fjosopptakeren/settings.toml
+The camera is told to send its pictures to 172.20.0.2, the address of fjos.local.
+Is that not this machine's public address? Wait until the name gives it, and run this again.
+-A FJOSOPPTAKEREN -p tcp -m multiport --dports 22,2222,21,80,443,50000:50099 -j ACCEPT
+2222 answers from outside
+--- IPv6 rules
+-N FJOSOPPTAKEREN
+-A FJOSOPPTAKEREN -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A FJOSOPPTAKEREN -i lo -j ACCEPT
+-A FJOSOPPTAKEREN -p ipv6-icmp -j ACCEPT
+-A FJOSOPPTAKEREN -s fe80::/10 -d fe80::/10 -p udp -m udp --sport 547 --dport 546 -j ACCEPT
+-A FJOSOPPTAKEREN -p tcp -m multiport --dports 22,2222,21,80,443,50000:50099 -j ACCEPT
+-A FJOSOPPTAKEREN -j DROP
+--- S2: no passive_address line
+not installed: write passive_address = "172.20.0.2" under [ftp] in /etc/fjosopptakeren/settings.toml, and run this again
+--- spec 5: README's restart line with a broken setting, then a good one
+activating
+Dec 22 17:26:42 61a0fe3c0d78 python[474]: receiver not started: the settings file can't be read (at line 18, column 9): the key and passwords go in quotes, each name stands once, and an account name may only hold small letters, digits and hyphens
+active
+--- the rendered files
+{
+	servers {
+		protocols h1 h2
+	}
+}
+fjos.local {
+	reverse_proxy 127.0.0.1:8080 {
+		transport http {
+			response_header_timeout 10s
+		}
+	}
+}
+Restart=always
+RestartUSec=5s
+StartLimitIntervalUSec=0
+[ftp]
+host = "0.0.0.0"
+port = 21
+passive_address = "172.20.0.2"   # install.sh fills it in from the host name
+passive_ports = [50000, 50099]   # install.sh opens these ports
+
+[http]
+host = "127.0.0.1"   # only Caddy, on this machine, reaches it
+port = 8080

@@ -1,0 +1,28 @@
+head 42b109c, before the fixes
+--- spec 1: wrong passive_address
+README's curl: exit 0
+curl: (7) Failed to connect to fjos.local port 21 after 2 ms: Couldn't connect to server
+with --no-ftp-skip-pasv-ip: exit 7
+--- S2: no passive_address line, install.sh again
+not installed: fjos.local has no IPv4 address yet: point it at this machine first
+# passive_address = "203.0.113.7"   # install.sh fills it in from the host name
+--- spec 5: broken line
+restart: exit 0
+activating
+active
+--- S5: receiver stopped by SIGSTOP
+000
+curl exit 28
+--- S1: caddy killed
+failed
+--- S4: ssh port
+active
+Listen=0.0.0.0:22 (Stream)
+Listen=0.0.0.0:2222 (Stream)
+port 22
+-N FJOSOPPTAKEREN
+-A FJOSOPPTAKEREN -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A FJOSOPPTAKEREN -i lo -j ACCEPT
+-A FJOSOPPTAKEREN -p icmp -j ACCEPT
+-A FJOSOPPTAKEREN -p tcp -m multiport --dports 22,21,80,443,50000:50099 -j ACCEPT
+-A FJOSOPPTAKEREN -j DROP
