@@ -56,7 +56,7 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 
 Each file it does not store leaves one line in the log, which goes to stderr.
 Only a second upload started in a login while the first is under way leaves
-none; the camera hears `550`:
+none, unless the account already has 5 open; the camera hears `550`:
 
 ```text
 2026-12-22 14:08:44,353 picture not stored camera=cam-1 reason=not a whole JPEG
