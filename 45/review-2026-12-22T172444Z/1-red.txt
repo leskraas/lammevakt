@@ -1,0 +1,30 @@
+E
+======================================================================
+ERROR: test_21_an_upload_whose_data_connection_timed_out_leaves_room_for_another (tests.test_receiver.ReceiverTest.test_21_an_upload_whose_data_connection_timed_out_leaves_room_for_another)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 437, in test_21_an_upload_whose_data_connection_timed_out_leaves_room_for_another
+    self.upload(self.camera(), "a.jpg", PICTURE)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 105, in upload
+    self.assertEqual(ftp.storbinary(f"STOR {name}", io.BytesIO(data))[:3], "226")
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 495, in storbinary
+    with self.transfercmd(cmd, rest) as conn:
+         ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 393, in transfercmd
+    return self.ntransfercmd(cmd, rest)[0]
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 359, in ntransfercmd
+    resp = self.sendcmd(cmd)
+  File "/usr/local/lib/python3.13/ftplib.py", line 281, in sendcmd
+    return self.getresp()
+           ~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 252, in getresp
+    raise error_temp(resp)
+ftplib.error_temp: 450 More than 5 uploads at once.
+
+----------------------------------------------------------------------
+Ran 1 test in 1.115s
+
+FAILED (errors=1)
