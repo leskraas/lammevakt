@@ -24,15 +24,17 @@ ask() { outside curl -sS -m 10 --cacert /t/root.crt -H "Authorization: Bearer $k
 newest() { ask "/cameras/$1/newest"; }
 ok() { echo "ok   $*"; }
 fail() { echo "FAIL $*" >&2; exit 1; }
-within_a_minute() {
+taken_within_a_minute() {   # <what happened> <camera> <password>
   local start=$SECONDS
-  until upload cam-1 "$password" 2>/dev/null; do
-    [ $((SECONDS - start)) -lt 60 ] || fail "$1: no picture taken within a minute"
+  until upload "$2" "$3" 2>/dev/null; do
+    [ $((SECONDS - start)) -lt 60 ] || fail "$1: no picture taken from $2 within a minute"
     sleep 1
   done
-  ok "$1: a picture is taken again after $((SECONDS - start)) s"
-  [ "$(outside curl -sS --cacert /t/root.crt -H "Authorization: Bearer $key" "https://$host$first" | md5sum)" = "$(md5sum < "$tmp/a.jpg")" ] ||
-    fail "$1: the earlier picture is gone"
+  ok "$1: a picture from $2 is taken after $((SECONDS - start)) s"
+}
+again() {
+  taken_within_a_minute "$1" cam-1 "$password"
+  ask "$first" | cmp - "$tmp/a.jpg" || fail "$1: the earlier picture is gone"
   ok "$1: the earlier picture is still there"
 }
 
@@ -82,17 +84,18 @@ ports "installed"
 # Before the restart: after it, Docker's own name server is gone from the container.
 install
 [ "$(setting key)" = "$key" ] || fail "a second install changed the key"
-within_a_minute "install.sh ran again"
+again "install.sh ran again"
 
 machine systemctl kill -s KILL fjosopptakeren
-within_a_minute "the receiver was killed"
+again "the receiver was killed"
 docker restart "$name" >/dev/null
-within_a_minute "the machine restarted"
+again "the machine restarted"
 ports "the machine restarted"
 
 machine sh -c "echo 'cam-2 = \"first-password\"' >> $settings; systemctl restart fjosopptakeren"
-until upload cam-2 first-password 2>/dev/null; do sleep 1; done
+taken_within_a_minute "an account was added" cam-2 first-password
 machine sh -c "sed -i 's/^cam-2 = .*/cam-2 = \"second-password\"/' $settings; systemctl restart fjosopptakeren"
-until upload cam-2 second-password 2>/dev/null; do sleep 1; done
-upload cam-2 first-password 2>/dev/null && fail "the old password still works"
-ok "an account was added, its password changed, and the old password is refused"
+taken_within_a_minute "its password was changed" cam-2 second-password
+status=0; upload cam-2 first-password 2>/dev/null || status=$?
+[ $status = 67 ] || fail "the old password was not refused (curl $status)"   # 67: login denied
+ok "the old password is refused"
