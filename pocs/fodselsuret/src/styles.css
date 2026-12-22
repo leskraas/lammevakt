@@ -36,6 +36,7 @@ main { max-width: 600px; margin: 0 auto; padding: 0 16px; }
 .code h1 { margin-bottom: 28px; font-size: 28px; line-height: 1.2; letter-spacing: -.01em; }
 .code label { display: block; margin-bottom: 8px; font-weight: 600; }
 .code p { min-height: 23px; margin: 8px 0 17px; } /* the hint and the taller error take the same room, so the button stays put */
+@media (max-width:383px) { #hint { min-height: 41px; } } /* here the hint takes two lines and the error one */
 .code .lv-btn { width: 100%; }
 .code [aria-invalid=true] { border: 2px solid var(--text); padding: 0 13px; }
 .wrong { display: flex; align-items: center; gap: 8px; }
