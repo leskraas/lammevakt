@@ -260,32 +260,40 @@ class ReceiverTest(unittest.TestCase):
         self.assert_not_stored("could not be saved")
         self.assertEqual((self.newest(), self.files_on_disk()), (newest, 1))
 
-    def test_11_an_upload_that_is_cut_off_is_not_stored(self):
+    def test_11_an_upload_that_breaks_off_is_stored_only_when_the_picture_is_whole(self):
         self.start(QUIET_AFTER_1_S)
         self.upload(self.camera(), "a.jpg", PICTURE)
         newest, reasons = self.newest(), []
         for how in ("closed", "reset", "ABOR", "quiet", "login lost"):
             with self.subTest(how):
-                ftp = self.camera()
-                with ftp.transfercmd("STOR a.jpg") as upload:
-                    upload.sendall(CUT_AFTER_THE_PREVIEW)
-                    time.sleep(0.2)
-                    if how == "ABOR":
-                        ftp.putcmd("ABOR")
-                    elif how == "login lost":
-                        ftp.close()
-                        time.sleep(0.2)
-                    elif how != "quiet":
-                        if how == "reset":  # lingering for 0 seconds makes close() send one
-                            upload.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
-                        upload.close()
-                    if how in ("closed", "reset"):
-                        self.assertEqual(ftp.voidresp()[:3], "226")
-                    elif how != "login lost":
-                        self.assert_refused("421" if how == "quiet" else "426", ftp.voidresp)
+                self.break_off(how, CUT_AFTER_THE_PREVIEW)
                 reasons.append("not a whole JPEG")
                 self.assert_not_stored(*reasons)
                 self.assertEqual((self.newest(), self.files_on_disk()), (newest, 1))
+        for stored, how in enumerate(("reset", "ABOR", "quiet", "login lost"), start=2):
+            with self.subTest(how, whole=True):
+                self.break_off(how, PICTURE)
+                self.assert_not_stored(*reasons)
+                self.assertEqual(self.files_on_disk(), stored)
+
+    def break_off(self, how, data):
+        ftp = self.camera()
+        with ftp.transfercmd("STOR a.jpg") as upload:
+            upload.sendall(data)
+            time.sleep(0.2)
+            if how == "ABOR":
+                ftp.putcmd("ABOR")
+            elif how == "login lost":
+                ftp.close()
+                time.sleep(0.2)
+            elif how != "quiet":
+                if how == "reset":  # lingering for 0 seconds makes close() send one
+                    upload.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+                upload.close()
+            if how in ("closed", "reset"):
+                self.assertEqual(ftp.voidresp()[:3], "226")
+            elif how != "login lost":
+                self.assert_refused("421" if how == "quiet" else "426", ftp.voidresp)
 
     def test_12_a_picture_that_cannot_be_read_is_answered_500(self):
         self.start()
