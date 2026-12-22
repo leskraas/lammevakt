@@ -66,7 +66,7 @@ Then the camera: [kameraoppsett.md](../../kameraoppsett.md).
 
 ```bash
 ssh -t ubuntu@$HOST sudo nano /etc/fjosopptakeren/settings.toml
-ssh ubuntu@$HOST sudo systemctl restart fjosopptakeren
+ssh ubuntu@$HOST 'sudo systemctl restart fjosopptakeren; sleep 5; systemctl is-active fjosopptakeren'
 ```
 
 - **Add a camera**: one line under `[cameras]`, `cam-2 = "<password>"`.
@@ -74,7 +74,8 @@ ssh ubuntu@$HOST sudo systemctl restart fjosopptakeren
 - **Change a password**: change it in the camera's line. The old one is refused
   from the restart on, so change it in the camera too.
 
-If the receiver does not come back, the log says which line to fix.
+The last line must say `active`. If it does not, no camera's pictures are taken,
+and the log (5) says which line to fix.
 
 ## 5. When something is wrong
 
