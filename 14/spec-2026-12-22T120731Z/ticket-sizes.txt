@@ -1,0 +1,31 @@
+The draft from the implement run (receiver-draft.patch) cut into three tickets.
+Each cut ran on its own with Python 3.13 and pyftpdlib 2.2.0. Lines are
+added + removed against the ticket before it, lockfiles left out. The cuts were
+made mechanically to measure size; they are not code to merge.
+
+whole draft               725 lines   12 tests pass   (no README, no ADR yet)
+
+ticket 1  key and settings
+  program, settings, example      107
+  tests                           102   3 tests pass
+  package, vercel, gitignore, pyproject   25
+  measured                        234
+  README ~35, ADR ~45 (estimate)   80
+  estimate                       ~315
+
+ticket 2  pictures stored and served
+  ftp 107, store 82, rest           49
+  tests                           114   8 tests pass
+  measured                        352
+  README (estimate)                ~8
+  estimate                       ~360
+
+ticket 3  what is not stored
+  ftp 96, jpeg 19
+  tests                            64   12 tests pass
+  measured                        179
+  README (estimate)                ~5
+  estimate                       ~185
+
+Tried first: ticket 2 with "outside its own folder" and "could not be saved" in
+it. Measured 409 lines, over the limit of 400, so both went to ticket 3.
