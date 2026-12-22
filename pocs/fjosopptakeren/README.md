@@ -11,8 +11,7 @@
 
 Our own program in `receiver/`, for a machine that is always on (ADR 0002,
 0004). It takes the camera's pictures by FTP, keeps them on its own disk and
-answers the app over HTTP. **Not for the internet yet**: it still stores
-whatever an account uploads, of any size. It needs [uv](https://docs.astral.sh/uv/).
+answers the app over HTTP. It needs [uv](https://docs.astral.sh/uv/).
 
 Start it:
 
@@ -52,5 +51,26 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 | `404 {"error": "unknown camera"}` | no account has that name |
 | `401 {"error": "key missing or wrong"}` | the same on every address |
 | `500 {"error": "the pictures can't be read"}` | the disk or the index failed; the log says how |
+
+### What it does not store
+
+Each file it does not store leaves one line in the log, which goes to stderr.
+Only a second upload started in a login while the first is under way leaves
+none; the camera hears `550`:
+
+```text
+2026-12-22 14:08:44,353 picture not stored camera=cam-1 reason=not a whole JPEG
+```
+
+| Reason | Means | The camera hears |
+| --- | --- | --- |
+| `not a whole JPEG` | another kind of file, or a picture cut off on the way; from every upload, the data connection never opens: check `passive_address` and the firewall | `226`, so the camera's own test passes; `421` when it was quiet for 1–2 minutes |
+| `over 5 MB` | more than 5,000,000 bytes; choose a smaller picture in the camera | `552` |
+| `more than 60 files in a minute` | the account sent 60 in the last 60 seconds, stored or not; choose a longer interval | `450` |
+| `outside its own folder` | the path climbs above the account's top with `..` | `550` |
+| `could not be saved` | the disk is full or failing | `452` |
+
+The log never holds a password or the app's key. The limits are at the top of
+`receiver/receiver/ftp.py`.
 
 Check it, from the repo root: `scripts/check-pocs.sh fjosopptakeren`.

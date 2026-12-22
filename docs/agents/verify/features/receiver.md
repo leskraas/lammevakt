@@ -6,6 +6,8 @@
 - The newest picture of a camera and its time, or "nothing sent yet".
 - The picture itself, at its own address, only under its own camera.
 - A restart keeps every picture and account.
+- An upload that is cut off, not a JPEG, too big, one too many or aimed outside
+  its folder is not stored, and the log says why.
 - An unknown camera gets its own answer.
 - Nothing without the app's key.
 - The receiver does not start with wrong settings.
@@ -19,7 +21,8 @@ Launch it as [the guide](../README.md) says. The app's addresses are
 
 ```bash
 ftp() { curl -sv --disable-epsv --user cam-1:qa-password "$@" 2>&1 | grep '^[<>]'; }
-head -c 200000 /dev/urandom > "$QA_DIR/a.jpg"               # stored as it is: nothing checks it yet
+jpeg() { printf '\xff\xd8\xff\xda\x00\x02'; head -c "$1" /dev/zero; printf '\xff\xd9'; }   # the parts of a JPEG
+jpeg 200000 > "$QA_DIR/a.jpg"
 ftp -T "$QA_DIR/a.jpg" "ftp://127.0.0.1:$FTP_PORT/"         # 227 with the settings' address and port, then 226
 ftp --ftp-create-dirs -T "$QA_DIR/a.jpg" "ftp://127.0.0.1:$FTP_PORT/2026-12-22/a.jpg"   # 226, no such folder on disk
 ftp "ftp://127.0.0.1:$FTP_PORT/"                            # 550, as for a download
@@ -34,6 +37,32 @@ After an upload `newest` gives `{"id": "...", "receivedAt": "...Z"}`, and
 prints nothing. The same id under `cam-2` is `404 {"error": "unknown picture"}`.
 Restart test: `pkill -9 -f "receiver ${QA_DIR:?}"` right after a `226`, then the
 guide's last two lines again.
+
+## What it does not store
+
+`newest` stays as it was, `ls "$QA_DIR"/data/pictures/cam-1 | wc -l` too, and
+`grep "not stored" "$QA_DIR/log"` has one more line, after each upload marked with
+a `reason`:
+
+```bash
+jpeg 4999992 > "$QA_DIR/max.jpg"; jpeg 4999993 > "$QA_DIR/big.jpg"; echo test > "$QA_DIR/test.txt"
+ftp -T "$QA_DIR/max.jpg" "ftp://127.0.0.1:$FTP_PORT/"       # 226 and stored: exactly 5,000,000 bytes
+ftp -T "$QA_DIR/big.jpg" "ftp://127.0.0.1:$FTP_PORT/"       # 552, reason=over 5 MB
+ftp -T "$QA_DIR/test.txt" "ftp://127.0.0.1:$FTP_PORT/"      # 226, reason=not a whole JPEG
+head -c 100000 "$QA_DIR/a.jpg" | ftp -T - "ftp://127.0.0.1:$FTP_PORT/a.jpg"   # 226, reason=not a whole JPEG
+ftp --ftp-method nocwd --path-as-is -T "$QA_DIR/a.jpg" "ftp://127.0.0.1:$FTP_PORT/../a.jpg"   # 550, reason=outside its own folder
+for i in $(seq 61); do ftp -T "$QA_DIR/a.jpg" "ftp://127.0.0.1:$FTP_PORT/" | grep -E '< (226|450)'; done   # ends in 450
+```
+
+- The 61st in 60 seconds is `reason=more than 60 files in a minute`; the
+  uploads before the loop count too, so `450` may come sooner. `cam-2` still
+  gets `226`.
+- Quiet, reset or a lost login needs a client that stops half way: Python's
+  `ftplib` with `transfercmd`, as `test_11` in `receiver/tests/` does. A quiet
+  upload is given up after 1–2 minutes with `421`.
+- `could not be saved`: `mv "$QA_DIR"/data/pictures/cam-1{,-away}`, upload,
+  expect `452`, and move it back.
+- `grep -E "$KEY|qa-password" "$QA_DIR/log"` finds nothing.
 
 ## Driving it over HTTP
 
