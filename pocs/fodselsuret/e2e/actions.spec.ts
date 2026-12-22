@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 import { runAction } from '../src/actions.server'
 import { database, ongoing } from '../src/db.server'
+import { NAME_LENGTH } from '../src/name'
 
 // The rules that hold whoever acts, on the server's own code with a database in memory: no page.
 
@@ -68,5 +69,17 @@ test('an actor the action does not allow is refused: nothing changes and nothing
   await expect(runAction('start', 'camera', { key: randomUUID(), name: 'Søye 6' })).rejects.toThrow('camera may not run start')
   expect(await names()).toContain('Søye 5')
   expect(await names()).not.toContain('Søye 6')
+  expect(await logged()).toEqual([])
+})
+
+test('input an action does not take is refused: nothing changes and nothing is logged', async () => {
+  const { id, logged } = await begin('Søye 7')
+  const tooLong = 'x'.repeat(NAME_LENGTH + 1)
+  await expect(runAction('start', 'farm', { key: randomUUID(), name: tooLong })).rejects.toThrow('Expected a name')
+  await expect(runAction('start', 'farm', { key: 'short', name: 'Søye 8' })).rejects.toThrow('Expected a UUID')
+  await expect(runAction('finish', 'farm', id + 0.5)).rejects.toThrow('Expected a lambing id')
+  expect(await names()).toContain('Søye 7')
+  expect(await names()).not.toContain(tooLong)
+  expect(await names()).not.toContain('Søye 8')
   expect(await logged()).toEqual([])
 })
