@@ -1,0 +1,81 @@
+commands, with a passive data connection opened first where the command would use one:
+  > LIST
+  < 550 Not enough privileges.
+  > LIST /
+  < 550 Not enough privileges.
+  > NLST
+  < 550 Not enough privileges.
+  > NLST /etc
+  < 550 Not enough privileges.
+  > MLSD
+  < 550 Not enough privileges.
+  > MLST plain.jpg
+  < 550 Not enough privileges.
+  > STAT /
+  < 550 Not enough privileges.
+  > STAT plain.jpg
+  < 550 Not enough privileges.
+  > SIZE plain.jpg
+  < 550 Not enough privileges.
+  > MDTM plain.jpg
+  < 550 Not enough privileges.
+  > RETR plain.jpg
+  < 550 Not enough privileges.
+  > RETR /etc/hostname
+  < 550 Not enough privileges.
+  > DELE plain.jpg
+  < 550 Not enough privileges.
+  > XRMD snap
+  < 550 Not enough privileges.
+  > RMD snap
+  < 550 Not enough privileges.
+  > RNFR plain.jpg
+  < 550 Not enough privileges.
+  > RNTO x.jpg
+  < 550 Not enough privileges.
+  > APPE plain.jpg
+  < 500 Command "APPE" not understood.
+  > APPE new.jpg
+  < 500 Command "APPE" not understood.
+  > STOU
+  < 500 Command "STOU" not understood.
+  > STOU plain.jpg
+  < 500 Command "STOU" not understood.
+  > REST 3
+  < 500 Command "REST" not understood.
+  > REST 0
+  < 500 Command "REST" not understood.
+  > rest 5
+  < 500 Command "REST" not understood.
+  > appe a
+  < 500 Command "APPE" not understood.
+  > Stou
+  < 500 Command "STOU" not understood.
+  > SITE CHMOD 777 plain.jpg
+  < 550 Not enough privileges.
+  > MFMT 20200101000000 plain.jpg
+  < 550 Not enough privileges.
+  > MFF modify=20200101000000; plain.jpg
+  < 500 Command "MFF" not understood.
+  > HASH plain.jpg
+  < 500 Command "HASH" not understood.
+  > COMB a b c
+  < 500 Command "COMB" not understood.
+  > ALLO 10
+  < 202 No storage allocation necessary.
+PASS 31/31 list/download/delete/rename/append/resume commands refused
+PASS no row and no file changed
+PASS earlier picture unchanged
+REST refused, then STOR with the same name: a new whole picture, not a resume
+  > REST 5
+  < 500 Command "REST" not understood.
+  > STOR plain.jpg (61 bytes)
+  < 226 Transfer complete.
+PASS new separate picture, exact bytes
+same name three times, two of them from two sessions at once:
+  226 Transfer complete.
+  226 Transfer complete.
+  > STOR same.jpg (311 bytes)
+  < 226 Transfer complete.
+PASS 3 rows named same.jpg, all open with their own bytes
+PASS first plain.jpg still opens

@@ -1,0 +1,66 @@
+2026-12-22 13:51:51,336 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:51,522 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:51,640 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:51,750 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:51,862 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:51,970 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:52,082 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:52,200 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:52,309 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:52,402 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:52,530 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:52,638 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:52,752 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:52,845 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:52,970 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:53,083 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:53,191 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:53,303 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:53,412 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:53,522 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:53,633 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:53,742 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:53,845 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:53,962 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:54,073 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:54,185 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:54,297 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:54,406 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:54,518 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:54,635 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:54,722 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:54,848 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:54,942 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:55,067 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:55,179 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:55,288 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:55,399 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:55,510 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:55,607 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:55,731 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:55,841 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:55,945 receiver ready ftp=127.0.0.1:55619 http=127.0.0.1:58887
+2026-12-22 13:51:56,478 127.0.0.1:35406-[cam-1] Connection broken; transfer aborted.
+2026-12-22 13:51:58,908 127.0.0.1:52544-[cam-1] Connection broken; transfer aborted.
+2026-12-22 13:52:04,329 unhandled exception in instance <Upload(id=140488965649936, addr='127.0.0.1:52570', user='cam-1', sending-file=<receiver.ftp.Incoming object at 0x7fc622db4400>, bytes-trans=2011)>
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-qa/pocs/fjosopptakeren/receiver/.venv/lib/python3.13/site-packages/asyncore/__init__.py", line 83, in read
+    obj.handle_read_event()
+    ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-qa/pocs/fjosopptakeren/receiver/.venv/lib/python3.13/site-packages/pyftpdlib/handlers/ftp/data.py", line 275, in handle_read
+    chunk = self.recv(self.ac_in_buffer_size)
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-qa/pocs/fjosopptakeren/receiver/.venv/lib/python3.13/site-packages/pyftpdlib/ioloop.py", line 956, in recv
+    self.handle_close()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-qa/pocs/fjosopptakeren/receiver/receiver/ftp.py", line 64, in handle_close
+    self.cmd_channel.store.save(upload.camera, upload.name, upload.getvalue())
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-qa/pocs/fjosopptakeren/receiver/receiver/store.py", line 60, in save
+    with closing(self._db()) as db, db:
+                 ~~~~~~~~^^
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-qa/pocs/fjosopptakeren/receiver/receiver/store.py", line 43, in _db
+    db.execute("PRAGMA synchronous = EXTRA")
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: database is locked
+2026-12-22 13:52:04,331 127.0.0.1:52570-[cam-1] Internal error; transfer aborted.
+

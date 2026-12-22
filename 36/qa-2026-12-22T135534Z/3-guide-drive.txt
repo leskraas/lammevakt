@@ -1,0 +1,238 @@
+## agent/27-pictures-stored-and-served...origin/agent/27-pictures-stored-and-served
+401
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 13:52:26 GMT
+Content-Type: application/json
+Content-Length: 36
+
+{"camera": "cam-1", "picture": null}
+HTTP/1.0 404 Not Found
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 13:52:26 GMT
+Content-Type: application/json
+Content-Length: 27
+
+{"error": "unknown camera"}
+## upload
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> PASV
+< 227 Entering passive mode (127,0,0,1,82,86).
+> TYPE I
+< 200 Type set to: Binary.
+> STOR a.jpg
+< 125 Data connection already open. Transfer starting.
+< 226 Transfer complete.
+## folders
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> CWD 2026-12-22
+< 250 "/2026-12-22" is the current directory.
+> PASV
+< 227 Entering passive mode (127,0,0,1,82,38).
+> TYPE I
+< 200 Type set to: Binary.
+> STOR a.jpg
+< 125 Data connection already open. Transfer starting.
+< 226 Transfer complete.
+## list
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> PASV
+< 227 Entering passive mode (127,0,0,1,82,55).
+> TYPE A
+< 200 Type set to: ASCII.
+> LIST
+< 550 Not enough privileges.
+## download
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> PASV
+< 227 Entering passive mode (127,0,0,1,82,24).
+> TYPE I
+< 200 Type set to: Binary.
+> SIZE a.jpg
+< 550 Not enough privileges.
+## append
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> PASV
+< 227 Entering passive mode (127,0,0,1,82,64).
+> TYPE I
+< 200 Type set to: Binary.
+> APPE a.jpg
+< 500 Command "APPE" not understood.
+## resume
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> PASV
+< 227 Entering passive mode (127,0,0,1,82,41).
+> TYPE I
+< 200 Type set to: Binary.
+> APPE a.jpg
+< 500 Command "APPE" not understood.
+## DELE a.jpg
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> DELE a.jpg
+< 550 Not enough privileges.
+## RNFR a.jpg
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> RNFR a.jpg
+< 550 Not enough privileges.
+## APPE a.jpg
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> APPE a.jpg
+< 500 Command "APPE" not understood.
+## STOU
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> STOU
+< 500 Command "STOU" not understood.
+## REST 3
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> REST 3
+< 500 Command "REST" not understood.
+## anonymous / wrong password
+< 530 Anonymous access not allowed.
+< 530 Authentication failed.
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 13:52:32 GMT
+Content-Type: application/json
+Content-Length: 116
+
+{"camera": "cam-1", "picture": {"id": "1907ad10bfca681aeb6740d6d6132113", "receivedAt": "2026-12-22T13:52:26.836Z"}}
+cmp: identical
+HTTP/1.0 404 Not Found
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 13:52:32 GMT
+Content-Type: application/json
+Content-Length: 28
+
+{"error": "unknown picture"}
+## kill -9 right after 226, restart
+< 226 Transfer complete.
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 13:52:33 GMT
+Content-Type: application/json
+Content-Length: 116
+
+{"camera": "cam-1", "picture": {"id": "c145d9ab0148011ba4d0aa72b0b0e711", "receivedAt": "2026-12-22T13:52:32.979Z"}}
+cmp after restart: identical
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 13:52:33 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 13:52:33 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 13:52:33 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 13:52:33 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 13:52:33 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 13:52:33 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 13:52:33 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 13:52:33 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}

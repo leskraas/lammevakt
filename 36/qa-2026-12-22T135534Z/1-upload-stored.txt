@@ -1,0 +1,33 @@
+GET /cameras/cam-1/newest -> 200 application/json {"camera": "cam-1", "picture": null}
+passive STOR, default TYPE (no TYPE I sent), name and folders claim 1999:
+  STOR plain.jpg -> 226; newest={'id': '61b4360382703156549af0e6691c1541', 'receivedAt': '2026-12-22T13:51:51.369Z'}; receiver clock window 2026-12-22T13:51:51.368+00:00 .. 2026-12-22T13:51:51.373+00:00
+PASS time is the receiver's clock
+PASS bytes identical
+  STOR 1999-01-01/00-00-00.jpg -> 226; newest={'id': '79b71d85c96db9c06b9e8f2e033675ea', 'receivedAt': '2026-12-22T13:51:51.375Z'}; receiver clock window 2026-12-22T13:51:51.374+00:00 .. 2026-12-22T13:51:51.378+00:00
+PASS time is the receiver's clock
+PASS bytes identical
+  STOR /var/snap/19990101000000.jpg -> 226; newest={'id': 'dc7ec0026a28012dba04a10cade66a78', 'receivedAt': '2026-12-22T13:51:51.380Z'}; receiver clock window 2026-12-22T13:51:51.379+00:00 .. 2026-12-22T13:51:51.383+00:00
+PASS time is the receiver's clock
+PASS bytes identical
+  STOR ../../../up.jpg -> 226; newest={'id': '29d4558cf68daea2dbcd985039a20732', 'receivedAt': '2026-12-22T13:51:51.385Z'}; receiver clock window 2026-12-22T13:51:51.385+00:00 .. 2026-12-22T13:51:51.392+00:00
+PASS time is the receiver's clock
+PASS bytes identical
+  > STOR two.jpg (2011 bytes)
+  < 226 Transfer complete.
+rows:
+  (1, 'cam-1', '61b4360382703156549af0e6691c1541', '2026-12-22T13:51:51.369Z', '/plain.jpg')
+  (2, 'cam-1', '79b71d85c96db9c06b9e8f2e033675ea', '2026-12-22T13:51:51.375Z', '/1999-01-01/00-00-00.jpg')
+  (3, 'cam-1', 'dc7ec0026a28012dba04a10cade66a78', '2026-12-22T13:51:51.380Z', '/var/snap/19990101000000.jpg')
+  (4, 'cam-1', '29d4558cf68daea2dbcd985039a20732', '2026-12-22T13:51:51.385Z', '/up.jpg')
+  (5, 'cam-2', '90d4cc870df3e2790c77285704eee43c', '2026-12-22T13:51:51.395Z', '/two.jpg')
+files on disk:
+  pictures
+  pictures.db
+  pictures/cam-1
+  pictures/cam-1/29d4558cf68daea2dbcd985039a20732.jpg
+  pictures/cam-1/61b4360382703156549af0e6691c1541.jpg
+  pictures/cam-1/79b71d85c96db9c06b9e8f2e033675ea.jpg
+  pictures/cam-1/dc7ec0026a28012dba04a10cade66a78.jpg
+  pictures/cam-2
+  pictures/cam-2/90d4cc870df3e2790c77285704eee43c.jpg
+PASS nothing written to /var/snap or above the data folder

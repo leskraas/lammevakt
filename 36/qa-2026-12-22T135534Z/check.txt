@@ -1,0 +1,62 @@
+## agent/27-pictures-stored-and-served...origin/agent/27-pictures-stored-and-served
+e1fa5f6624cef89c8fd12723b973a4003dcff171
+== pocs/fjosopptakeren
+Already up to date
+
+Done in 232ms using pnpm v10.28.0
+
+> fjosopptakeren@ check /tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-qa/pocs/fjosopptakeren
+> cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t .
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+Installed 3 packages in 2ms
+2026-12-22 13:50:53,017 receiver ready ftp=127.0.0.1:57549 http=127.0.0.1:46435
+2026-12-22 13:50:53,052 unhandled exception in instance <Upload(id=140099979686112, addr='127.0.0.1:54776', user='cam-1', sending-file=<receiver.ftp.Incoming object at 0x7f6b91768a90>, bytes-trans=18)>
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-qa/pocs/fjosopptakeren/receiver/.venv/lib/python3.13/site-packages/pyftpdlib/handlers/ftp/data.py", line 275, in handle_read
+    chunk = self.recv(self.ac_in_buffer_size)
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-qa/pocs/fjosopptakeren/receiver/.venv/lib/python3.13/site-packages/pyftpdlib/ioloop.py", line 956, in recv
+    self.handle_close()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-qa/pocs/fjosopptakeren/receiver/receiver/ftp.py", line 64, in handle_close
+    self.cmd_channel.store.save(upload.camera, upload.name, upload.getvalue())
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-qa/pocs/fjosopptakeren/receiver/receiver/store.py", line 55, in save
+    with open(path, "xb") as file:
+         ~~~~^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpy92yxiba/data/pictures/cam-1/d3acc9036adb778673ae7126b97fa859.jpg'
+2026-12-22 13:50:53,053 127.0.0.1:54776-[cam-1] Internal error; transfer aborted.
+.2026-12-22 13:50:53,148 receiver ready ftp=127.0.0.1:42715 http=127.0.0.1:42137
+2026-12-22 13:50:53,368 127.0.0.1:44866-[cam-1] Connection broken; transfer aborted.
+.2026-12-22 13:50:53,659 receiver ready ftp=127.0.0.1:37387 http=127.0.0.1:34813
+2026-12-22 13:50:53,686 pictures can't be read camera=cam-1
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-qa/pocs/fjosopptakeren/receiver/receiver/web.py", line 31, in do_GET
+    found = store.newest(camera) if id is None else store.read(camera, id)
+                                                    ~~~~~~~~~~^^^^^^^^^^^^
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-qa/pocs/fjosopptakeren/receiver/receiver/store.py", line 85, in read
+    return self._file(camera, id).read_bytes() if known else None
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/pathlib/_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpy8su5lqx/data/pictures/cam-1/52e727749cfc9004247d1946a41a1f8c.jpg'
+.2026-12-22 13:50:53,772 receiver ready ftp=127.0.0.1:52437 http=127.0.0.1:33399
+.2026-12-22 13:50:53,878 receiver ready ftp=127.0.0.1:59719 http=127.0.0.1:42921
+..2026-12-22 13:50:55,620 receiver ready ftp=127.0.0.1:34905 http=127.0.0.1:38565
+.2026-12-22 13:50:55,760 receiver ready ftp=127.0.0.1:53633 http=127.0.0.1:38087
+.2026-12-22 13:50:56,074 receiver ready ftp=127.0.0.1:56765 http=127.0.0.1:60415
+.2026-12-22 13:50:56,203 receiver ready ftp=127.0.0.1:51365 http=127.0.0.1:35779
+2026-12-22 13:50:56,305 receiver ready ftp=127.0.0.1:55259 http=127.0.0.1:35105
+.2026-12-22 13:50:56,419 receiver ready ftp=127.0.0.1:48333 http=127.0.0.1:37785
+.2026-12-22 13:50:56,525 receiver ready ftp=127.0.0.1:57363 http=127.0.0.1:42183
+.
+----------------------------------------------------------------------
+Ran 12 tests in 3.663s
+
+OK

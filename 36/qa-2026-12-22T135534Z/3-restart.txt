@@ -1,0 +1,6 @@
+9 pictures before; SIGTERM restart
+PASS all pictures identical after SIGTERM restart
+PASS SIGKILL on reading 226: 40/40 pictures there after restart, as newest of their camera
+PASS all 49 stored pictures identical at the end
+cam-1 logs in after 41 restarts
+cam-2 logs in after 41 restarts

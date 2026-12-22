@@ -1,0 +1,73 @@
+M1 folders
+  > CDUP
+  < 250 "/" is the current directory.
+  > CWD ..
+  < 250 "/" is the current directory.
+  > PWD
+  < 257 "/" is the current directory.
+  > MKD 2026-12-22
+  < 257 "/2026-12-22" directory created.
+  > XMKD a/b
+  < 257 "/a/b" directory created.
+  > CWD 2026-12-22
+  < 250 "/2026-12-22" is the current directory.
+  > PWD
+  < 257 "/2026-12-22" is the current directory.
+  > XCWD nope/deeper
+  < 250 "/2026-12-22/nope/deeper" is the current directory.
+  > CDUP
+  < 250 "/2026-12-22/nope" is the current directory.
+  > XCUP
+  < 250 "/2026-12-22" is the current directory.
+  > CWD /
+  < 250 "/" is the current directory.
+  > CDUP
+  < 250 "/" is the current directory.
+  > PWD
+  < 257 "/" is the current directory.
+  > CWD /etc
+  < 250 "/etc" is the current directory.
+  > PWD
+  < 257 "/etc" is the current directory.
+  > STOR in-etc.jpg (2011 bytes)
+  < 226 Transfer complete.
+PASS nothing created by folder commands; only the new picture
+M4 TYPE A sent explicitly
+  > TYPE A
+  < 200 Type set to: ASCII.
+  > STOR a.jpg (2011 bytes)
+  < 226 Transfer complete.
+PASS bytes exact under TYPE A
+M5 never half a picture
+PASS held open: newest unchanged while under way
+  226 Transfer complete.
+PASS held open: stored after finish
+PASS reset: newest unchanged while under way
+PASS reset: nothing stored
+PASS ABOR: newest unchanged while under way
+PASS ABOR: nothing stored
+PASS control connection closed: newest unchanged while under way
+PASS control connection closed: nothing stored
+PASS new PASV during upload: newest unchanged while under way
+  > PASV
+  < 227 Entering passive mode (127,0,0,2,83,56).
+PASS new PASV during upload: nothing stored
+PASS second STOR during upload: newest unchanged while under way
+  > STOR other.jpg
+  < 550 Another upload is under way.
+PASS second STOR: nothing stored yet
+PASS second STOR during upload: nothing stored
+M5 empty upload
+  > STOR empty.jpg (0 bytes)
+  < 226 Transfer complete.
+PASS 226 and saved (1 row)
+M5 index locked by another process, so the picture cannot be saved
+  426 Internal error; transfer aborted.
+PASS no 226, no file left, not newest
+M5/M10 polling while 200 uploads: every newest must open whole
+  > STOR p.jpg (2011 bytes)
+  < 226 Transfer complete.
+PASS 200 uploads, newest right after each 226 was that picture; 407 polls, 0 bad
+M10 shape
+GET /cameras/cam-1/newest -> 200 application/json {"camera": "cam-1", "picture": {"id": "0fd1e42261cdce79df94814bcb44bee1", "receivedAt": "2026-12-22T13:52:05.722Z"}}
+GET /cameras/cam-1/pictures/nope -> 404 application/json {"error": "unknown picture"}

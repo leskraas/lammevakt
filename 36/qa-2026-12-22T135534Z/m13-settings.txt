@@ -1,0 +1,10 @@
+passive_address = "farm.example" -> exit 1: receiver not started: passive_address under [ftp] must be an IPv4 address
+passive_address = "::1" -> exit 1: receiver not started: passive_address under [ftp] must be an IPv4 address
+passive_address = "1.2.3" -> exit 1: receiver not started: passive_address under [ftp] must be an IPv4 address
+passive_address = "" -> exit 1: receiver not started: passive_address under [ftp] must be an IPv4 address
+passive_address = 5 -> exit 1: receiver not started: passive_address under [ftp] must be an IPv4 address
+passive_ports = [21000] -> exit 1: receiver not started: passive_ports under [ftp] must be [first, last], two port numbers
+passive_ports = [2, 1] -> exit 1: receiver not started: passive_ports under [ftp] must be [first, last], two port numbers
+passive_ports = [0, 10] -> exit 1: receiver not started: passive_ports under [ftp] must be [first, last], two port numbers
+passive_ports = [1, 70000] -> exit 1: receiver not started: passive_ports under [ftp] must be [first, last], two port numbers
+passive_ports = "21000-21010" -> exit 1: receiver not started: passive_ports under [ftp] must be [first, last], two port numbers

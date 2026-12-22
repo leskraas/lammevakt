@@ -1,0 +1,33 @@
+  > PASV
+  < 227 Entering passive mode (127,0,0,2,83,58).
+  > PASV
+  < 227 Entering passive mode (127,0,0,2,83,53).
+  > PASV
+  < 227 Entering passive mode (127,0,0,2,83,62).
+PASS 30 replies: address 127.0.0.2 (settings; the machine's own is 127.0.0.1), ports [21301, 21302, 21303, 21304, 21305, 21306, 21307, 21310, 21311, 21312, 21313, 21314, 21316, 21317, 21318, 21319] within [21300, 21319]
+  > EPSV
+  < 229 Entering extended passive mode (|||21307|).
+curl, following the advertised address:
+  *   Trying 127.0.0.1:55619...
+  * Connected to 127.0.0.1 (127.0.0.1) port 55619
+  < 220 Fjosopptakeren ready.
+  > USER cam-1
+  < 331 Username ok, send password.
+  > PASS <redacted>
+  < 230 Login successful.
+  > PWD
+  < 257 "/" is the current directory.
+  * Entry path is '/'
+  * Request has same path as previous transfer
+  > PASV
+  * Connect data stream passively
+  * ftp_perform ends with SECONDARY: 0
+  < 227 Entering passive mode (127,0,0,2,83,68).
+  * Connecting to 127.0.0.2 (127.0.0.2) port 21316
+  *   Trying 127.0.0.2:21316...
+  * connect to 127.0.0.2 port 21316 from 127.0.0.1 port 50026 failed: Connection refused
+  * Failed to connect to 127.0.0.1 port 55619 after 0 ms: Couldn't connect to server
+  * Closing connection
+FAIL curl exit 0
+
+Note on the FAIL above: a mistake in the probe, not in the receiver. It listened on 127.0.0.1 only and advertised 127.0.0.2, so nothing was listening where curl went (curl did follow the advertised address). Redone with the receiver listening on 127.0.0.2: 4-passive-followed.txt.

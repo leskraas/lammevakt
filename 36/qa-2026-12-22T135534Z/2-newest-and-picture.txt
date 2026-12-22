@@ -1,0 +1,13 @@
+GET /cameras/cam-1/newest -> 200 application/json {"camera": "cam-1", "picture": {"id": "29d4558cf68daea2dbcd985039a20732", "receivedAt": "2026-12-22T13:51:51.385Z"}}
+GET /cameras/cam-1/pictures/29d4558cf68daea2dbcd985039a20732 -> 200 image/jpeg 2011 bytes
+PASS newest is the last received, image/jpeg, exact bytes
+PASS earlier address still the same picture
+PASS earlier address still the same picture
+GET /cameras/cam-2/pictures/29d4558cf68daea2dbcd985039a20732 -> 404 application/json {"error": "unknown picture"}
+GET /cameras/cam-9/pictures/29d4558cf68daea2dbcd985039a20732 -> 404 application/json {"error": "unknown camera"}
+GET /cameras/cam-1/pictures/0 -> 404 application/json {"error": "unknown picture"}
+GET /cameras/cam-1/pictures/../../cam-2/newest -> 404 application/json {"error": "unknown address"}
+GET /cameras/cam-1/pictures/%2e%2e%2fpictures.db -> 404 application/json {"error": "unknown picture"}
+GET /cameras/cam-1/pictures/29d4558cf68daea2dbcd985039a20732 (no key) -> 401 application/json {"error": "key missing or wrong"}
+GET /cameras/cam-1/newest (no key) -> 401 application/json {"error": "key missing or wrong"}
+GET /cameras/cam-2/newest -> 200 application/json {"camera": "cam-2", "picture": {"id": "90d4cc870df3e2790c77285704eee43c", "receivedAt": "2026-12-22T13:51:51.395Z"}}
