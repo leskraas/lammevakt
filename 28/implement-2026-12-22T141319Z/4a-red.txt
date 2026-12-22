@@ -1,0 +1,33 @@
+Broken on purpose:
+@@ -96 +96 @@ class Upload(DTPHandler):
+-    handle_read_event = handle_read  # the name pyftpdlib calls
++
+
+E
+======================================================================
+ERROR: test_14_a_file_over_5_mb_is_refused_and_the_next_upload_works (tests.test_receiver.ReceiverTest.test_14_a_file_over_5_mb_is_refused_and_the_next_upload_works)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 321, in test_14_a_file_over_5_mb_is_refused_and_the_next_upload_works
+    self.assert_refused("552", ftp.voidresp)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 108, in assert_refused
+    call(*args)
+    ~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 259, in voidresp
+    resp = self.getresp()
+  File "/usr/local/lib/python3.13/ftplib.py", line 244, in getresp
+    resp = self.getmultiline()
+  File "/usr/local/lib/python3.13/ftplib.py", line 230, in getmultiline
+    line = self.getline()
+  File "/usr/local/lib/python3.13/ftplib.py", line 212, in getline
+    line = self.file.readline(self.maxline + 1)
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+TimeoutError: timed out
+
+----------------------------------------------------------------------
+Ran 1 test in 10.151s
+
+FAILED (errors=1)

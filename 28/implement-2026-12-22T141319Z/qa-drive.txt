@@ -1,0 +1,38 @@
+---
+$ jpeg 4999992 > "$QA_DIR/max.jpg"; jpeg 4999993 > "$QA_DIR/big.jpg"; echo test > "$QA_DIR/test.txt"
+2
+$ ftp -T "$QA_DIR/max.jpg" "ftp://127.0.0.1:$FTP_PORT/"       # 226 and stored: exactly 5,000,000 bytes
+      1 < 226 Transfer complete.
+3
+$ ftp -T "$QA_DIR/big.jpg" "ftp://127.0.0.1:$FTP_PORT/"       # 552, reason=over 5 MB
+      1 < 552 Picture over 5 MB.
+      1 picture not stored camera=cam-1 reason=over 5 MB
+3
+$ ftp -T "$QA_DIR/test.txt" "ftp://127.0.0.1:$FTP_PORT/"      # 226, reason=not a whole JPEG
+      1 < 226 Transfer complete.
+      1 picture not stored camera=cam-1 reason=not a whole JPEG
+      1 picture not stored camera=cam-1 reason=over 5 MB
+3
+$ head -c 100000 "$QA_DIR/a.jpg" | ftp -T - "ftp://127.0.0.1:$FTP_PORT/a.jpg"   # 226, reason=not a whole JPEG
+      1 < 226 Transfer complete.
+      2 picture not stored camera=cam-1 reason=not a whole JPEG
+      1 picture not stored camera=cam-1 reason=over 5 MB
+3
+$ ftp --ftp-method nocwd --path-as-is -T "$QA_DIR/a.jpg" "ftp://127.0.0.1:$FTP_PORT/../a.jpg"   # 550, reason=outside its own folder
+      1 < 550 Outside the account's own folder.
+      2 picture not stored camera=cam-1 reason=not a whole JPEG
+      1 picture not stored camera=cam-1 reason=outside its own folder
+      1 picture not stored camera=cam-1 reason=over 5 MB
+3
+$ for i in $(seq 61); do ftp -T "$QA_DIR/a.jpg" "ftp://127.0.0.1:$FTP_PORT/" | grep -E '< (226|450)'; done   # ends in 450
+     53 < 226 Transfer complete.
+      8 < 450 More than 60 files in a minute.
+      8 picture not stored camera=cam-1 reason=more than 60 files in a minute
+      2 picture not stored camera=cam-1 reason=not a whole JPEG
+      1 picture not stored camera=cam-1 reason=outside its own folder
+      1 picture not stored camera=cam-1 reason=over 5 MB
+56
+< 226 Transfer complete.
+no secret in log
+2026-12-22 14:11:31,805 picture not stored camera=cam-1 reason=more than 60 files in a minute
+2026-12-22 14:11:32,182 picture not stored camera=cam-2 reason=could not be saved

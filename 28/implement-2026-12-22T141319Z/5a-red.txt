@@ -1,0 +1,224 @@
+Broken on purpose:
+@@ -24 +24 @@ def log_not_stored(camera, reason):
+-    logging.warning("picture not stored camera=%s reason=%s", camera, reason)
++    pass
+
+FFFFFFFFFF
+======================================================================
+FAIL: test_10_a_picture_that_cannot_be_saved_is_never_answered_226 (tests.test_receiver.ReceiverTest.test_10_a_picture_that_cannot_be_saved_is_never_answered_226)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 260, in test_10_a_picture_that_cannot_be_saved_is_never_answered_226
+    self.assert_not_stored("could not be saved")
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 114, in assert_not_stored
+    self.assertEqual(lines, expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['picture not stored camera=cam-1 reason=could not be saved']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'picture not stored camera=cam-1 reason=could not be saved'
+
+- []
++ ['picture not stored camera=cam-1 reason=could not be saved']
+
+======================================================================
+FAIL: test_11_an_upload_that_is_cut_off_is_not_stored (tests.test_receiver.ReceiverTest.test_11_an_upload_that_is_cut_off_is_not_stored) [closed]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 287, in test_11_an_upload_that_is_cut_off_is_not_stored
+    self.assert_not_stored(*reasons)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 114, in assert_not_stored
+    self.assertEqual(lines, expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['picture not stored camera=cam-1 reason=not a whole JPEG']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'picture not stored camera=cam-1 reason=not a whole JPEG'
+
+- []
++ ['picture not stored camera=cam-1 reason=not a whole JPEG']
+
+======================================================================
+FAIL: test_11_an_upload_that_is_cut_off_is_not_stored (tests.test_receiver.ReceiverTest.test_11_an_upload_that_is_cut_off_is_not_stored) [reset]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 287, in test_11_an_upload_that_is_cut_off_is_not_stored
+    self.assert_not_stored(*reasons)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 114, in assert_not_stored
+    self.assertEqual(lines, expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['picture not stored camera=cam-1 reason=n[71 chars]PEG']
+
+Second list contains 2 additional elements.
+First extra element 0:
+'picture not stored camera=cam-1 reason=not a whole JPEG'
+
+- []
++ ['picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG']
+
+======================================================================
+FAIL: test_11_an_upload_that_is_cut_off_is_not_stored (tests.test_receiver.ReceiverTest.test_11_an_upload_that_is_cut_off_is_not_stored) [ABOR]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 287, in test_11_an_upload_that_is_cut_off_is_not_stored
+    self.assert_not_stored(*reasons)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 114, in assert_not_stored
+    self.assertEqual(lines, expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['picture not stored camera=cam-1 reason=n[130 chars]PEG']
+
+Second list contains 3 additional elements.
+First extra element 0:
+'picture not stored camera=cam-1 reason=not a whole JPEG'
+
+- []
++ ['picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG']
+
+======================================================================
+FAIL: test_11_an_upload_that_is_cut_off_is_not_stored (tests.test_receiver.ReceiverTest.test_11_an_upload_that_is_cut_off_is_not_stored) [quiet]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 287, in test_11_an_upload_that_is_cut_off_is_not_stored
+    self.assert_not_stored(*reasons)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 114, in assert_not_stored
+    self.assertEqual(lines, expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['picture not stored camera=cam-1 reason=n[189 chars]PEG']
+
+Second list contains 4 additional elements.
+First extra element 0:
+'picture not stored camera=cam-1 reason=not a whole JPEG'
+
+- []
++ ['picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG']
+
+======================================================================
+FAIL: test_11_an_upload_that_is_cut_off_is_not_stored (tests.test_receiver.ReceiverTest.test_11_an_upload_that_is_cut_off_is_not_stored) [login lost]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 287, in test_11_an_upload_that_is_cut_off_is_not_stored
+    self.assert_not_stored(*reasons)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 114, in assert_not_stored
+    self.assertEqual(lines, expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['picture not stored camera=cam-1 reason=n[248 chars]PEG']
+
+Second list contains 5 additional elements.
+First extra element 0:
+'picture not stored camera=cam-1 reason=not a whole JPEG'
+
+- []
++ ['picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG']
+
+======================================================================
+FAIL: test_13_an_upload_outside_the_accounts_own_folder_is_refused (tests.test_receiver.ReceiverTest.test_13_an_upload_outside_the_accounts_own_folder_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 305, in test_13_an_upload_outside_the_accounts_own_folder_is_refused
+    self.assert_not_stored(*["outside its own folder"] * len(outside))
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 114, in assert_not_stored
+    self.assertEqual(lines, expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['picture not stored camera=cam-1 reason=o[278 chars]der']
+
+Second list contains 5 additional elements.
+First extra element 0:
+'picture not stored camera=cam-1 reason=outside its own folder'
+
+- []
++ ['picture not stored camera=cam-1 reason=outside its own folder',
++  'picture not stored camera=cam-1 reason=outside its own folder',
++  'picture not stored camera=cam-1 reason=outside its own folder',
++  'picture not stored camera=cam-1 reason=outside its own folder',
++  'picture not stored camera=cam-1 reason=outside its own folder']
+
+======================================================================
+FAIL: test_14_a_file_over_5_mb_is_refused_and_the_next_upload_works (tests.test_receiver.ReceiverTest.test_14_a_file_over_5_mb_is_refused_and_the_next_upload_works)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 322, in test_14_a_file_over_5_mb_is_refused_and_the_next_upload_works
+    self.assert_not_stored("over 5 MB")
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 114, in assert_not_stored
+    self.assertEqual(lines, expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['picture not stored camera=cam-1 reason=over 5 MB']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'picture not stored camera=cam-1 reason=over 5 MB'
+
+- []
++ ['picture not stored camera=cam-1 reason=over 5 MB']
+
+======================================================================
+FAIL: test_15_only_a_whole_jpeg_is_stored_and_the_camera_hears_226 (tests.test_receiver.ReceiverTest.test_15_only_a_whole_jpeg_is_stored_and_the_camera_hears_226)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 334, in test_15_only_a_whole_jpeg_is_stored_and_the_camera_hears_226
+    self.assert_not_stored(*["not a whole JPEG"] * len(wrong))
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 114, in assert_not_stored
+    self.assertEqual(lines, expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['picture not stored camera=cam-1 reason=n[307 chars]PEG']
+
+Second list contains 6 additional elements.
+First extra element 0:
+'picture not stored camera=cam-1 reason=not a whole JPEG'
+
+- []
++ ['picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG']
+
+======================================================================
+FAIL: test_16_only_60_files_in_a_minute_from_one_account (tests.test_receiver.ReceiverTest.test_16_only_60_files_in_a_minute_from_one_account)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 353, in test_16_only_60_files_in_a_minute_from_one_account
+    self.assert_not_stored("not a whole JPEG", *["more than 60 files in a minute"] * 5)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 114, in assert_not_stored
+    self.assertEqual(lines, expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['picture not stored camera=cam-1 reason=n[377 chars]ute']
+
+Second list contains 6 additional elements.
+First extra element 0:
+'picture not stored camera=cam-1 reason=not a whole JPEG'
+
+- []
++ ['picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=more than 60 files in a minute',
++  'picture not stored camera=cam-1 reason=more than 60 files in a minute',
++  'picture not stored camera=cam-1 reason=more than 60 files in a minute',
++  'picture not stored camera=cam-1 reason=more than 60 files in a minute',
++  'picture not stored camera=cam-1 reason=more than 60 files in a minute']
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.842s
+
+FAILED (failures=10)

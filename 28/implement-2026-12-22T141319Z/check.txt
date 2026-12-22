@@ -1,0 +1,83 @@
+== pocs/fjosopptakeren
+Already up to date
+
+Done in 248ms using pnpm v10.28.0
+
+> fjosopptakeren@ check /tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren
+> cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t .
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 6.981s
+
+OK
+== pocs/fodselsuret
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 432ms using pnpm v10.28.0
+
+> fodselsuret@ check /tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fodselsuret
+> vite build && tsc && playwright test
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 164 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/public/assets/styles-gBuyiWSJ.css    2.36 kB │ gzip:   1.09 kB
+.output/public/assets/routes-CRlGoKA9.js     1.60 kB │ gzip:   0.92 kB
+.output/public/assets/index-kY2-ooVU.js    352.38 kB │ gzip: 113.92 kB
+
+✓ built in 307ms
+vite v8.4.4 building ssr environment for production...
+transforming...
+✓ 132 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/nitro-service.json                               0.02 kB │ gzip:  0.04 kB
+node_modules/.nitro/vite/services/ssr/assets/styles-gBuyiWSJ.css                       2.36 kB │ gzip:  1.09 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-BPz3IOq1.js         0.26 kB │ gzip:  0.17 kB
+node_modules/.nitro/vite/services/ssr/assets/start-BV2Yfwre.js                         0.26 kB │ gzip:  0.19 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-BX6m765n.js    0.60 kB │ gzip:  0.33 kB
+node_modules/.nitro/vite/services/ssr/assets/api-DCwEzL7G.js                           2.61 kB │ gzip:  1.27 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-BmHozH1q.js                        2.73 kB │ gzip:  1.20 kB
+node_modules/.nitro/vite/services/ssr/assets/router-C1aAuyTr.js                        4.64 kB │ gzip:  2.16 kB
+node_modules/.nitro/vite/services/ssr/index.js                                       308.13 kB │ gzip: 75.97 kB
+
+✓ built in 146ms
+
+[nitro] o Building [Nitro] (preset: node-server, compatibility: 2026-12-22)
+[nitro] √ Generated public .output/public
+vite v8.4.4 building nitro environment for production...
+transforming...
+✓ 202 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/server/_ssr/start-BV2Yfwre.mjs                    0.12 kB │ gzip:   0.11 kB
+.output/server/_ssr/empty-plugin-adapters-BPz3IOq1.mjs    0.21 kB │ gzip:   0.15 kB
+.output/server/_tanstack-start-manifest_v-BX6m765n.mjs    0.65 kB │ gzip:   0.37 kB
+.output/server/_chunks/ssr-renderer.mjs                   1.07 kB │ gzip:   0.54 kB
+.output/server/_runtime.mjs                               1.28 kB │ gzip:   0.60 kB
+.output/server/_ssr/api-DCwEzL7G.mjs                      2.49 kB │ gzip:   1.22 kB
+.output/server/_ssr/routes-BmHozH1q.mjs                   3.23 kB │ gzip:   1.27 kB
+.output/server/_ssr/router-C1aAuyTr.mjs                   4.62 kB │ gzip:   2.07 kB
+.output/server/_libs/tanstack__history.mjs               11.58 kB │ gzip:   3.45 kB
+.output/server/index.mjs                                 23.47 kB │ gzip:   7.64 kB
+.output/server/_libs/@tanstack/react-router+[2...].mjs   38.77 kB │ gzip:   9.75 kB
+.output/server/_libs/h3+rou3+srvx.mjs                    89.13 kB │ gzip:  23.42 kB
+.output/server/_ssr/ssr.mjs                             300.58 kB │ gzip:  74.80 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs   674.68 kB │ gzip: 142.20 kB
+
+✓ built in 190ms
+[nitro] i Generated .output/nitro.json
+
+[nitro] √ You can preview this build using npx vite preview
+
+Running 2 tests using 1 worker
+
+  ✓  1 e2e/open.spec.ts:24:1 › the farm's code opens the app once per phone, and nothing else does (984ms)
+  ✓  2 e2e/open.spec.ts:95:1 › when the server fails, the page says so and only the log says why (712ms)
+
+  2 passed (2.2s)

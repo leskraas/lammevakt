@@ -1,0 +1,22 @@
+Broken on purpose:
+@@ -123 +123 @@ class Upload(DTPHandler):
+-            return "452 Picture could not be saved."
++            return None
+
+F
+======================================================================
+FAIL: test_10_a_picture_that_cannot_be_saved_is_never_answered_226 (tests.test_receiver.ReceiverTest.test_10_a_picture_that_cannot_be_saved_is_never_answered_226)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 259, in test_10_a_picture_that_cannot_be_saved_is_never_answered_226
+    self.assert_refused("452", self.upload, ftp, "a.jpg", jpeg(b"x" * 100_000))
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 107, in assert_refused
+    with self.assertRaisesRegex(ftplib.Error, f"^{code}"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Error not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.121s
+
+FAILED (failures=1)

@@ -1,0 +1,19 @@
+Broken on purpose:
+@@ -139 +139 @@ def ftp_server(settings, store):
+-        log_prefix = "%(remote_ip)s:%(remote_port)s"
++
+
+F
+======================================================================
+FAIL: test_18_no_log_line_holds_a_password_or_the_key (tests.test_receiver.ReceiverTest.test_18_no_log_line_holds_a_password_or_the_key)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 380, in test_18_no_log_line_holds_a_password_or_the_key
+    self.assertNotIn(PASSWORD, self.log())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'made-up-password' unexpectedly found in '2026-12-22 14:11:51,754 receiver ready ftp=127.0.0.1:33659 http=127.0.0.1:45485\n2026-12-22 14:11:51,774 127.0.0.1:33736-[made-up-password] Command too long.\n2026-12-22 14:11:51,776 picture not stored camera=cam-1 reason=not a whole JPEG\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.108s
+
+FAILED (failures=1)

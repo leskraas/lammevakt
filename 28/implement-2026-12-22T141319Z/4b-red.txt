@@ -1,0 +1,34 @@
+Broken on purpose:
+@@ -114 +114 @@ class Upload(DTPHandler):
+-        if not is_whole_jpeg(data):
++        if False:
+
+F
+======================================================================
+FAIL: test_15_only_a_whole_jpeg_is_stored_and_the_camera_hears_226 (tests.test_receiver.ReceiverTest.test_15_only_a_whole_jpeg_is_stored_and_the_camera_hears_226)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 334, in test_15_only_a_whole_jpeg_is_stored_and_the_camera_hears_226
+    self.assert_not_stored(*["not a whole JPEG"] * len(wrong))
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 114, in assert_not_stored
+    self.assertEqual(lines, expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['picture not stored camera=cam-1 reason=n[307 chars]PEG']
+
+Second list contains 6 additional elements.
+First extra element 0:
+'picture not stored camera=cam-1 reason=not a whole JPEG'
+
+- []
++ ['picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG',
++  'picture not stored camera=cam-1 reason=not a whole JPEG']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.117s
+
+FAILED (failures=1)

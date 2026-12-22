@@ -1,0 +1,93 @@
+Broken on purpose:
+@@ -154 +154 @@ def ftp_server(settings, store):
+-            if file.startswith(ABOVE_TOP):
++            if False:
+
+FFFFFF
+======================================================================
+FAIL: test_13_an_upload_outside_the_accounts_own_folder_is_refused (tests.test_receiver.ReceiverTest.test_13_an_upload_outside_the_accounts_own_folder_is_refused) [../a.jpg]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 304, in test_13_an_upload_outside_the_accounts_own_folder_is_refused
+    self.assert_refused("550", self.upload, ftp, path, PICTURE)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 107, in assert_refused
+    with self.assertRaisesRegex(ftplib.Error, f"^{code}"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Error not raised
+
+======================================================================
+FAIL: test_13_an_upload_outside_the_accounts_own_folder_is_refused (tests.test_receiver.ReceiverTest.test_13_an_upload_outside_the_accounts_own_folder_is_refused) [/../a.jpg]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 304, in test_13_an_upload_outside_the_accounts_own_folder_is_refused
+    self.assert_refused("550", self.upload, ftp, path, PICTURE)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 107, in assert_refused
+    with self.assertRaisesRegex(ftplib.Error, f"^{code}"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Error not raised
+
+======================================================================
+FAIL: test_13_an_upload_outside_the_accounts_own_folder_is_refused (tests.test_receiver.ReceiverTest.test_13_an_upload_outside_the_accounts_own_folder_is_refused) [../cam-2/a.jpg]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 304, in test_13_an_upload_outside_the_accounts_own_folder_is_refused
+    self.assert_refused("550", self.upload, ftp, path, PICTURE)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 107, in assert_refused
+    with self.assertRaisesRegex(ftplib.Error, f"^{code}"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Error not raised
+
+======================================================================
+FAIL: test_13_an_upload_outside_the_accounts_own_folder_is_refused (tests.test_receiver.ReceiverTest.test_13_an_upload_outside_the_accounts_own_folder_is_refused) [snap/../../a.jpg]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 304, in test_13_an_upload_outside_the_accounts_own_folder_is_refused
+    self.assert_refused("550", self.upload, ftp, path, PICTURE)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 107, in assert_refused
+    with self.assertRaisesRegex(ftplib.Error, f"^{code}"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Error not raised
+
+======================================================================
+FAIL: test_13_an_upload_outside_the_accounts_own_folder_is_refused (tests.test_receiver.ReceiverTest.test_13_an_upload_outside_the_accounts_own_folder_is_refused) [/snap/../../../a.jpg]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 304, in test_13_an_upload_outside_the_accounts_own_folder_is_refused
+    self.assert_refused("550", self.upload, ftp, path, PICTURE)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 107, in assert_refused
+    with self.assertRaisesRegex(ftplib.Error, f"^{code}"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Error not raised
+
+======================================================================
+FAIL: test_13_an_upload_outside_the_accounts_own_folder_is_refused (tests.test_receiver.ReceiverTest.test_13_an_upload_outside_the_accounts_own_folder_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 305, in test_13_an_upload_outside_the_accounts_own_folder_is_refused
+    self.assert_not_stored(*["outside its own folder"] * len(outside))
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/537293509044/scratchpad/factory/wt/28-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 114, in assert_not_stored
+    self.assertEqual(lines, expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [] != ['picture not stored camera=cam-1 reason=o[278 chars]der']
+
+Second list contains 5 additional elements.
+First extra element 0:
+'picture not stored camera=cam-1 reason=outside its own folder'
+
+- []
++ ['picture not stored camera=cam-1 reason=outside its own folder',
++  'picture not stored camera=cam-1 reason=outside its own folder',
++  'picture not stored camera=cam-1 reason=outside its own folder',
++  'picture not stored camera=cam-1 reason=outside its own folder',
++  'picture not stored camera=cam-1 reason=outside its own folder']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.122s
+
+FAILED (failures=6)
