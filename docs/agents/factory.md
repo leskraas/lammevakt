@@ -30,6 +30,10 @@ On 2026-12-22 the owner asked for full speed until the account's week resets
 `usage-reserve: 2%`. After the reset they go back to `usage-pace: week` and
 `usage-reserve: 30%`, and this section is deleted.
 
+The same day the owner raised the live bounds to six tasks at once, three of
+them writing code («Ja»). The live settings use them until the reset; the
+standing values below stay at two.
+
 ## Skills
 
 `skills: plugin`: the factory and the skills its tasks read come from the
@@ -107,7 +111,7 @@ usage-pace: off
 wip: 2
 parallel: 2
 build-parallel: 2
-live-settings: parallel=1..4, wip=1..4, build-parallel=1..2, usage-reserve=2%..50%, usage-pace=week|off
+live-settings: parallel=1..6, wip=1..6, build-parallel=1..3, usage-reserve=2%..50%, usage-pace=week|off
 schedule: hourly
 scan-every: 0
 preview: on
