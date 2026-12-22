@@ -1,6 +1,8 @@
 import hmac
 import json
+import logging
 import re
+import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
@@ -25,14 +27,17 @@ def web_server(settings, store):
             camera, id = match.groups()
             if camera not in settings.cameras:
                 return self._json(404, {"error": "unknown camera"})
+            try:
+                found = store.newest(camera) if id is None else store.read(camera, id)
+            except (OSError, sqlite3.Error):
+                logging.exception("pictures can't be read camera=%s", camera)
+                return self._json(500, {"error": "the pictures can't be read"})
             if id is None:
-                newest = store.newest(camera)
-                picture = newest and {"id": newest[0], "receivedAt": newest[1]}
+                picture = found and {"id": found[0], "receivedAt": found[1]}
                 return self._json(200, {"camera": camera, "picture": picture})
-            data = store.read(camera, id)
-            if data is None:
+            if found is None:
                 return self._json(404, {"error": "unknown picture"})
-            self._answer(200, "image/jpeg", data)
+            self._answer(200, "image/jpeg", found)
 
         def _json(self, status, body):
             self._answer(status, "application/json", json.dumps(body).encode())

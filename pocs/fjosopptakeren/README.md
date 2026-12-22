@@ -51,5 +51,6 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 | `404 {"error": "unknown picture"}` | this camera has no picture with that id |
 | `404 {"error": "unknown camera"}` | no account has that name |
 | `401 {"error": "key missing or wrong"}` | the same on every address |
+| `500 {"error": "the pictures can't be read"}` | the disk or the index failed; the log says how |
 
 Check it, from the repo root: `scripts/check-pocs.sh fjosopptakeren`.

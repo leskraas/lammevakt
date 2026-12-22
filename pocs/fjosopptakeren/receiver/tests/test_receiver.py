@@ -232,6 +232,14 @@ class ReceiverTest(unittest.TestCase):
                         ftp.voidresp()
                 self.assertIsNone(self.newest())
 
+    def test_12_a_picture_that_cannot_be_read_is_answered_500(self):
+        self.start()
+        self.upload(self.camera(), "a.jpg", PICTURE)
+        id = self.newest()["id"]
+        shutil.rmtree(self.folder / "data/pictures/cam-1")
+        failed = (500, "application/json", b'{"error": "the pictures can\'t be read"}')
+        self.assertEqual(self.picture(id), failed)
+
 
 if __name__ == "__main__":
     unittest.main()
