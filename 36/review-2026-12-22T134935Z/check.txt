@@ -1,0 +1,148 @@
+== pocs/fjosopptakeren
+Already up to date
+
+Done in 240ms using pnpm v10.28.0
+
+> fjosopptakeren@ check /tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-review2/pocs/fjosopptakeren
+> cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t .
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+Installed 3 packages in 2ms
+2026-12-22 13:48:35,079 receiver ready ftp=127.0.0.1:55805 http=127.0.0.1:59333
+2026-12-22 13:48:35,111 unhandled exception in instance <Upload(id=140097459531664, addr='127.0.0.1:45812', user='cam-1', sending-file=<receiver.ftp.Incoming object at 0x7f6afb400a90>, bytes-trans=18)>
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-review2/pocs/fjosopptakeren/receiver/.venv/lib/python3.13/site-packages/pyftpdlib/handlers/ftp/data.py", line 275, in handle_read
+    chunk = self.recv(self.ac_in_buffer_size)
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-review2/pocs/fjosopptakeren/receiver/.venv/lib/python3.13/site-packages/pyftpdlib/ioloop.py", line 956, in recv
+    self.handle_close()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-review2/pocs/fjosopptakeren/receiver/receiver/ftp.py", line 64, in handle_close
+    self.cmd_channel.store.save(upload.camera, upload.name, upload.getvalue())
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-review2/pocs/fjosopptakeren/receiver/receiver/store.py", line 55, in save
+    with open(path, "xb") as file:
+         ~~~~^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp3gipxpga/data/pictures/cam-1/d2c566dd4d1aa6b3c1d7a0e2a12bc420.jpg'
+2026-12-22 13:48:35,113 127.0.0.1:45812-[cam-1] Internal error; transfer aborted.
+.2026-12-22 13:48:35,218 receiver ready ftp=127.0.0.1:50425 http=127.0.0.1:45007
+2026-12-22 13:48:35,428 127.0.0.1:54128-[cam-1] Connection broken; transfer aborted.
+.2026-12-22 13:48:35,701 receiver ready ftp=127.0.0.1:40449 http=127.0.0.1:53121
+2026-12-22 13:48:35,747 pictures can't be read camera=cam-1
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-review2/pocs/fjosopptakeren/receiver/receiver/web.py", line 31, in do_GET
+    found = store.newest(camera) if id is None else store.read(camera, id)
+                                                    ~~~~~~~~~~^^^^^^^^^^^^
+  File "/tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-review2/pocs/fjosopptakeren/receiver/receiver/store.py", line 85, in read
+    return self._file(camera, id).read_bytes() if known else None
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/pathlib/_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpm5_sin6y/data/pictures/cam-1/45136607569f398d452b87e1a32d36bc.jpg'
+.2026-12-22 13:48:35,832 receiver ready ftp=127.0.0.1:57989 http=127.0.0.1:52775
+.2026-12-22 13:48:35,939 receiver ready ftp=127.0.0.1:48435 http=127.0.0.1:41541
+..2026-12-22 13:48:37,722 receiver ready ftp=127.0.0.1:57031 http=127.0.0.1:53441
+.2026-12-22 13:48:37,869 receiver ready ftp=127.0.0.1:51709 http=127.0.0.1:36393
+.2026-12-22 13:48:38,182 receiver ready ftp=127.0.0.1:55489 http=127.0.0.1:46637
+.2026-12-22 13:48:38,308 receiver ready ftp=127.0.0.1:36455 http=127.0.0.1:36277
+2026-12-22 13:48:38,414 receiver ready ftp=127.0.0.1:53805 http=127.0.0.1:48767
+.2026-12-22 13:48:38,535 receiver ready ftp=127.0.0.1:42225 http=127.0.0.1:39721
+.2026-12-22 13:48:38,640 receiver ready ftp=127.0.0.1:37911 http=127.0.0.1:59187
+.
+----------------------------------------------------------------------
+Ran 12 tests in 3.717s
+
+OK
+== pocs/fodselsuret
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +124
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 124, reused 124, downloaded 0, added 124, done
+
+dependencies:
++ @tanstack/react-router 1.171.0
++ @tanstack/react-start 1.170.1
++ react 19.3.1
++ react-dom 19.3.1
+
+devDependencies:
++ @playwright/test 1.63.0
++ @types/node 22.20.8
++ @types/react 19.3.4
++ @types/react-dom 19.3.0
++ @vitejs/plugin-react 6.3.1
++ nitro 3.0.261211-rc
++ typescript 7.0.2
++ vite 8.4.4
+
+Done in 573ms using pnpm v10.28.0
+
+> fodselsuret@ check /tmp/claude-0/s/438877218442/scratchpad/run.1efR/wt/36-review2/pocs/fodselsuret
+> vite build && tsc && playwright test
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 164 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/public/assets/styles-gBuyiWSJ.css    2.36 kB │ gzip:   1.09 kB
+.output/public/assets/routes-CRlGoKA9.js     1.60 kB │ gzip:   0.92 kB
+.output/public/assets/index-kY2-ooVU.js    352.38 kB │ gzip: 113.92 kB
+
+✓ built in 282ms
+vite v8.4.4 building ssr environment for production...
+transforming...
+✓ 132 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/nitro-service.json                               0.02 kB │ gzip:  0.04 kB
+node_modules/.nitro/vite/services/ssr/assets/styles-gBuyiWSJ.css                       2.36 kB │ gzip:  1.09 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-BPz3IOq1.js         0.26 kB │ gzip:  0.17 kB
+node_modules/.nitro/vite/services/ssr/assets/start-BV2Yfwre.js                         0.26 kB │ gzip:  0.19 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-CTu-hsKp.js    0.59 kB │ gzip:  0.33 kB
+node_modules/.nitro/vite/services/ssr/assets/api-DCwEzL7G.js                           2.61 kB │ gzip:  1.27 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-BmHozH1q.js                        2.73 kB │ gzip:  1.20 kB
+node_modules/.nitro/vite/services/ssr/assets/router-C1aAuyTr.js                        4.64 kB │ gzip:  2.16 kB
+node_modules/.nitro/vite/services/ssr/index.js                                       308.13 kB │ gzip: 75.97 kB
+
+✓ built in 147ms
+
+[nitro] o Building [Nitro] (preset: node-server, compatibility: 2026-12-22)
+[nitro] √ Generated public .output/public
+vite v8.4.4 building nitro environment for production...
+transforming...
+✓ 202 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/server/_ssr/start-BV2Yfwre.mjs                    0.12 kB │ gzip:   0.11 kB
+.output/server/_ssr/empty-plugin-adapters-BPz3IOq1.mjs    0.21 kB │ gzip:   0.15 kB
+.output/server/_tanstack-start-manifest_v-CTu-hsKp.mjs    0.65 kB │ gzip:   0.37 kB
+.output/server/_chunks/ssr-renderer.mjs                   1.07 kB │ gzip:   0.54 kB
+.output/server/_runtime.mjs                               1.28 kB │ gzip:   0.60 kB
+.output/server/_ssr/api-DCwEzL7G.mjs                      2.49 kB │ gzip:   1.22 kB
+.output/server/_ssr/routes-BmHozH1q.mjs                   3.23 kB │ gzip:   1.27 kB
+.output/server/_ssr/router-C1aAuyTr.mjs                   4.62 kB │ gzip:   2.07 kB
+.output/server/_libs/tanstack__history.mjs               11.58 kB │ gzip:   3.45 kB
+.output/server/index.mjs                                 23.47 kB │ gzip:   7.64 kB
+.output/server/_libs/@tanstack/react-router+[2...].mjs   38.77 kB │ gzip:   9.75 kB
+.output/server/_libs/h3+rou3+srvx.mjs                    89.13 kB │ gzip:  23.42 kB
+.output/server/_ssr/ssr.mjs                             300.58 kB │ gzip:  74.80 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs   674.68 kB │ gzip: 142.20 kB
+
+✓ built in 182ms
+[nitro] i Generated .output/nitro.json
+
+[nitro] √ You can preview this build using npx vite preview
+
+Running 2 tests using 1 worker
+
+  ✓  1 e2e/open.spec.ts:24:1 › the farm's code opens the app once per phone, and nothing else does (1.0s)
+  ✓  2 e2e/open.spec.ts:95:1 › when the server fails, the page says so and only the log says why (663ms)
+
+  2 passed (2.2s)

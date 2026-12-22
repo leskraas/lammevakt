@@ -1,0 +1,14 @@
+links:
+ok features/fodselsuret.md
+ok features/receiver.md
+doctor 401
+< 227 Entering passive mode (127,0,0,1,82,73).
+< 226 Transfer complete.
+DELE a.jpg -> < 550 Not enough privileges.
+RNFR a.jpg -> < 550 Not enough privileges.
+APPE a.jpg -> < 500 Command "APPE" not understood.
+STOU -> < 500 Command "STOU" not understood.
+REST 3 -> < 500 Command "REST" not understood.
+{"camera": "cam-1", "picture": {"id": "3e2c478ebd3e4a049c45b5bb994ae419", "receivedAt": "2026-12-22T13:49:11.614Z"}}
+same bytes
+{"error": "unknown picture"} 404
