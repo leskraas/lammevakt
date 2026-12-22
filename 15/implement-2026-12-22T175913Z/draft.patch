@@ -1,0 +1,2645 @@
+diff --git a/docs/agents/verify/README.md b/docs/agents/verify/README.md
+index 0146b5f..7c150e2 100644
+--- a/docs/agents/verify/README.md
++++ b/docs/agents/verify/README.md
+@@ -3,11 +3,12 @@
+ Each POC has its own file in `features/`: how QA launches it, drives it on a
+ phone viewport with Playwright, and what counts as evidence.
+ 
++- `pocs/fjosopptakeren`, the farmer's page «Fjøset». Drive it on a phone viewport
++  with Playwright, with a receiver behind it: [features/newest-picture.md](features/newest-picture.md).
+ - `pocs/fjosopptakeren`, the receiver, has no screen. Drive it over FTP and HTTP:
+   [features/receiver.md](features/receiver.md). The sections below are its own.
+   Putting it online has its own: [features/receiver-online.md](features/receiver-online.md).
+-- `pocs/fodselsuret` is the first page. Drive it on a phone viewport with
+-  Playwright: [features/fodselsuret.md](features/fodselsuret.md).
++- `pocs/fodselsuret`: drive it on a phone viewport with Playwright: [features/fodselsuret.md](features/fodselsuret.md).
+ 
+ ## Launch
+ 
+@@ -48,7 +49,14 @@ sample images to a local receiver.
+ 
+ ## Budgets
+ 
+-None yet.
++For «Fjøset», set from what it does on 2026-12-22. `pnpm --dir pocs/fjosopptakeren test`
++measures the last two.
++
++| What | Limit |
++| --- | --- |
++| Questions to `/_serverFn/` while the page is open | 1 every 5 seconds |
++| Downloads of one picture (`/bilde/<id>`) | 1 |
++| axe findings, `serious` or `critical`, in any state | 0 |
+ 
+ ## Cleanup
+ 
+diff --git a/docs/agents/verify/features/newest-picture.md b/docs/agents/verify/features/newest-picture.md
+new file mode 100644
+index 0000000..7aa568e
+--- /dev/null
++++ b/docs/agents/verify/features/newest-picture.md
+@@ -0,0 +1,56 @@
++# Fjøset: the newest picture on the phone
++
++`pocs/fjosopptakeren/src/`: the camera's newest picture, and how old it is.
++
++## Sub-features
++
++- The newest picture with its age and the time it came. A new one takes its place without a reload.
++- From 10 minutes without a picture: «Ser ikke fjøset», in amber, and since when.
++- «Venter på det første bildet» before the camera has sent anything.
++- «Får ikke kontakt med Lammevakt» with «Prøv igjen», 5 seconds after the first question without an answer.
++
++## How to get to it
++
++Launch the receiver as [the guide](../README.md) says, then in the same shell, from the repo root:
++
++```bash
++export APP_PORT=14110
++pnpm --dir pocs/fjosopptakeren install --frozen-lockfile && pnpm --dir pocs/fjosopptakeren build
++RECEIVER_URL="http://127.0.0.1:$PORT" RECEIVER_KEY="$KEY" HOST=127.0.0.1 PORT=$APP_PORT \
++  node pocs/fjosopptakeren/.output/server/index.mjs 2> "$QA_DIR/app-log" & APP=$!
++```
++
++It is ready when `http://127.0.0.1:14110/` answers 200. Stop it with `kill $APP`, before the guide's cleanup.
++It shows the camera `cam-1`; `CAMERA=cam-2` in front shows another.
++
++## Driving it with Playwright
++
++- The picture is `getByRole('img', { name: /bilde fra fjøset/ })`, the state `getByRole('status')`, and the
++  button «Prøv igjen», «Prøver» while it asks.
++- Upload a picture a browser can draw. The `jpeg` helper in [receiver.md](receiver.md) makes only the parts of
++  one: the page can't draw it and says «Får ikke kontakt». Draw one on a canvas and save `toDataURL('image/jpeg')`,
++  as `e2e/barn.ts` does, then `curl -T test.jpg --user cam-1:qa-password "ftp://127.0.0.1:$FTP_PORT/"`.
++- An old picture, 9 min 50 s here, so the page turns to «Ser ikke fjøset» while you look:
++
++  ```bash
++  python3 - "$QA_DIR/data/pictures.db" 590 <<'EOF'
++  import datetime, sqlite3, sys
++  at = datetime.datetime.now(datetime.UTC) - datetime.timedelta(seconds=int(sys.argv[2]))
++  with sqlite3.connect(sys.argv[1]) as db:
++      db.execute("UPDATE pictures SET received_at = ? WHERE number = (SELECT max(number) FROM pictures)",
++                 (at.strftime("%Y-%m-%dT%H:%M:%S.000Z"),))
++  EOF
++  ```
++
++- No answer: `pkill -STOP -f "receiver ${QA_DIR:?}"`, and `pkill -CONT -f "receiver ${QA_DIR:?}"` to bring it back.
++- `pocs/fjosopptakeren/e2e/` does all of this.
++- Evidence: screenshots at 390 and 1440 px of each state, and the requests the page sent.
++
++## Gotchas
++
++- Use a phone context (`isMobile`, `hasTouch`, 390 × 844) before calling `tap()`.
++- The first HTML always says «Henter siste bilde»: the page asks the receiver itself, after it is drawn.
++- The age counts from the receiver's clock (its `Date` header, whole seconds), so it can be a second or two off.
++- `RECEIVER_URL` or `RECEIVER_KEY` missing or wrong looks the same as no answer. The app's output says which.
++- There is no access code yet: whoever reaches the app sees the picture. Keep it on `127.0.0.1`.
++- `pnpm test` uses the ports 4130 to 4132, and curl for the upload.
+diff --git a/pocs/fjosopptakeren/.gitignore b/pocs/fjosopptakeren/.gitignore
+index ffd0bc8..ec0f233 100644
+--- a/pocs/fjosopptakeren/.gitignore
++++ b/pocs/fjosopptakeren/.gitignore
+@@ -1,4 +1,11 @@
+ node_modules/
++.output/
++.vercel/
++.nitro/
++.tanstack/
++dist/
++test-results/
++src/routeTree.gen.ts
+ .venv/
+ __pycache__/
+ # The machine's own settings: the camera passwords and the app's key
+diff --git a/pocs/fjosopptakeren/README.md b/pocs/fjosopptakeren/README.md
+index 6033d83..85dd86c 100644
+--- a/pocs/fjosopptakeren/README.md
++++ b/pocs/fjosopptakeren/README.md
+@@ -7,6 +7,25 @@
+ - **Borrows from**: Corlan's FTP pictures.
+ - **Verdict**: open, 2026-12-22.
+ 
++## The page
++
++A TanStack Start app in `src/` (ADR 0002): one page, «Fjøset», with the camera's newest picture and how old it
++is. It asks the receiver every 5 seconds.
++
++With the receiver running (below), and its key in `$KEY`:
++
++```bash
++pnpm install --frozen-lockfile
++RECEIVER_URL=http://127.0.0.1:8080 RECEIVER_KEY="$KEY" pnpm dev   # http://127.0.0.1:4110
++```
++
++`CAMERA` picks the camera, `cam-1` when it is not set. The key stays on the server. **Do not put the page online
++yet:** until the farm's access code is built, whoever has the address sees the pictures.
++
++`pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
++uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
++`docs/agents/verify/features/newest-picture.md`.
++
+ ## The receiver
+ 
+ Our own program in `receiver/`, for a machine that is always on (ADR 0002,
+diff --git a/pocs/fjosopptakeren/e2e/barn.ts b/pocs/fjosopptakeren/e2e/barn.ts
+new file mode 100644
+index 0000000..910dbc1
+--- /dev/null
++++ b/pocs/fjosopptakeren/e2e/barn.ts
+@@ -0,0 +1,78 @@
++import { execFileSync, spawn } from 'node:child_process'
++import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { DatabaseSync } from 'node:sqlite'
++import { AxeBuilder } from '@axe-core/playwright'
++import { expect, test as base, type Page } from '@playwright/test'
++
++export const KEY = 'made-up-key'
++
++type Barn = {
++  url: string
++  /** Uploads a generated picture as the camera does, and gives its bytes. */
++  upload: (page: Page, colour: string) => Promise<Buffer>
++  /** Makes the newest picture one that came at this time. */
++  cameAt: (time: Date) => void
++  /** Stops and wakes the receiver's process: it takes the call, and says nothing. */
++  silence: () => void
++  wake: () => void
++}
++
++/** Runs the real receiver and the built app. */
++export const test = base.extend<{ barn: Barn }>({
++  barn: async ({ request }, use, { parallelIndex }) => {
++    const [app, http, ftp] = [0, 1, 2].map((n) => 4130 + parallelIndex * 3 + n)
++    const folder = mkdtempSync(join(tmpdir(), 'barn-'))
++    const settings = join(folder, 'settings.toml')
++    writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
++    const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, HOST: '127.0.0.1', PORT: String(app) }
++    // Its own process group, since uv starts the receiver as a child.
++    const receiver = spawn('uv', ['run', '--frozen', 'python', '-m', 'receiver', settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
++    const server = spawn(process.execPath, ['.output/server/index.mjs'], { env, stdio: 'ignore' })
++    const signal = (name: NodeJS.Signals) => process.kill(-receiver.pid!, name)
++    const url = `http://127.0.0.1:${app}/`
++    try {
++      for (const [address, status] of [[env.RECEIVER_URL, 401], [url, 200]] as const) {
++        await expect.poll(() => request.get(address).then((answer) => answer.status(), () => 0), { message: address, timeout: 20_000 }).toBe(status)
++      }
++      expect([receiver.exitCode, server.exitCode], 'both are ours, not left from an earlier run').toEqual([null, null])
++      await use({
++        url,
++        async upload(page, colour) {
++          const drawn = await page.evaluate((fill) => {
++            const canvas = Object.assign(document.createElement('canvas'), { width: 1280, height: 720 })
++            const pen = canvas.getContext('2d')!
++            pen.fillStyle = fill
++            pen.fillRect(0, 0, 1280, 720)
++            pen.fillStyle = '#fff'
++            pen.font = '48px sans-serif'
++            pen.fillText('Generert testbilde, ikke et ekte fjøs', 40, 680)
++            return canvas.toDataURL('image/jpeg').split(',')[1]
++          }, colour)
++          const picture = Buffer.from(drawn, 'base64')
++          execFileSync('curl', ['-sS', '-T', '-', '--user', 'cam-1:made-up', `ftp://127.0.0.1:${ftp}/snap.jpg`], { input: picture })
++          return picture
++        },
++        cameAt(time) {
++          const db = new DatabaseSync(join(folder, 'data/pictures.db'))
++          db.prepare('UPDATE pictures SET received_at = ? WHERE number = (SELECT max(number) FROM pictures)').run(time.toISOString())
++          db.close()
++        },
++        silence: () => signal('SIGSTOP'),
++        wake: () => signal('SIGCONT'),
++      })
++    } finally {
++      server.kill()
++      if (receiver.exitCode === null) signal('SIGKILL')
++      rmSync(folder, { recursive: true, force: true })
++    }
++  },
++})
++
++/** Holds on every state of the page. */
++export async function expectGoodPage(page: Page) {
++  expect(await page.evaluate(() => document.documentElement.scrollWidth), 'no sideways scrolling').toBeLessThanOrEqual(page.viewportSize()!.width)
++  const { violations } = await new AxeBuilder({ page }).analyze()
++  expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([])
++}
+diff --git a/pocs/fjosopptakeren/e2e/newest.spec.ts b/pocs/fjosopptakeren/e2e/newest.spec.ts
+new file mode 100644
+index 0000000..7b0b5eb
+--- /dev/null
++++ b/pocs/fjosopptakeren/e2e/newest.spec.ts
+@@ -0,0 +1,88 @@
++import { expect, type Page } from '@playwright/test'
++import { expectGoodPage, KEY, test } from './barn'
++
++const picture = (page: Page) => page.getByRole('img', { name: /bilde fra fjøset/ })
++const shown = async (page: Page) => (await page.request.get(await picture(page).evaluate((img: HTMLImageElement) => img.currentSrc))).body()
++const status = (page: Page) => page.getByRole('status')
++/** A new picture has 15 seconds to show. */
++const inTime = { timeout: 15_000 }
++
++test('a picture the camera sends by FTP shows on the phone, and the next one takes its place', async ({ page, barn }) => {
++  const asked: string[] = []
++  const answers: Promise<string>[] = []
++  page.on('request', (request) => asked.push(new URL(request.url()).pathname))
++  page.on('response', (answer) => answers.push(answer.text().catch(() => '')))
++
++  await page.goto(barn.url)
++  await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
++  await expect(page.getByText('Kameraet har ikke sendt noe ennå.')).toBeVisible()
++  await expectGoodPage(page)
++
++  const first = await barn.upload(page, '#345')
++  await expect(picture(page)).toBeVisible(inTime)
++  expect(await shown(page)).toEqual(first)
++  await expect(status(page)).toHaveText('Kameraet sender')
++  await expect(page.getByText(/^\d+ sek siden siste bilde$/)).toBeVisible()
++  await expect(page.getByText(/^Kom \d\d:\d\d:\d\d$/)).toBeVisible()
++  await expectGoodPage(page)
++
++  const before = await picture(page).getAttribute('src')
++  await page.evaluate(() => document.body.setAttribute('data-same-page', ''))
++  const second = await barn.upload(page, '#543')
++  await expect(picture(page)).not.toHaveAttribute('src', before!, inTime)
++  expect(await shown(page)).toEqual(second)
++  await expect(page.locator('body[data-same-page]'), 'without a reload').toBeVisible()
++
++  await page.waitForTimeout(6_000) // one more question
++  expect(asked.filter((path) => path.startsWith('/bilde/')), 'each picture is fetched once').toHaveLength(2)
++  expect((await Promise.all(answers)).join()).not.toContain(KEY)
++})
++
++test('at 10 minutes without a picture the page says so, and since when', async ({ page, barn }) => {
++  await page.goto(barn.url)
++  await barn.upload(page, '#345')
++  barn.cameAt(new Date(Date.now() - 590_000))
++  await expect(page.getByText('9 min siden siste bilde')).toBeVisible(inTime)
++  await expect(status(page)).toHaveText('Venter')
++  await expect(page.getByText(/^Gammelt bilde/)).toBeHidden()
++
++  await expect(page.getByText('10 min uten bilder')).toBeVisible(inTime)
++  await expect(status(page)).toHaveText('Ser ikke fjøset')
++  await expect(page.getByText(/^Gammelt bilde, \d\d:\d\d$/)).toBeVisible()
++  await expectGoodPage(page)
++
++  barn.cameAt(new Date('2026-04-18T21:04:30Z')) // summer time in Norway: two hours ahead
++  await expect(page.getByText('Ingen bilder siden 18. april 23:04', { exact: true })).toBeVisible(inTime)
++  await expect(page.getByRole('img', { name: 'Gammelt bilde fra fjøset, 18. april 23:04' })).toBeVisible()
++  await expectGoodPage(page)
++})
++
++test('when the receiver does not answer, the page says so within 5 seconds and finds its way back', async ({ page, barn }) => {
++  test.setTimeout(60_000)
++  const noAnswer = page.getByText('Får ikke kontakt med Lammevakt')
++  const retry = page.getByRole('button')
++
++  barn.silence()
++  await page.goto(barn.url)
++  await expect(page.getByRole('heading', { name: 'Henter siste bilde' })).toBeVisible()
++  await expect(noAnswer).toBeVisible({ timeout: 6_000 })
++  await expect(status(page)).toHaveText('Vet ikke')
++  await expect(page.getByText(/^\d+ sek uten svar$/)).toBeVisible()
++  await expectGoodPage(page)
++
++  await retry.focus()
++  await retry.tap()
++  await expect(retry).toHaveText('Prøver')
++  barn.wake()
++  await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible(inTime)
++  await expect(retry).toBeHidden()
++  await expect(page.getByRole('heading', { name: 'Fjøset' }), 'the focus is not lost with the button').toBeFocused()
++
++  await barn.upload(page, '#345')
++  await expect(status(page)).toHaveText('Kameraet sender', inTime)
++  barn.silence()
++  await expect(noAnswer).toBeVisible(inTime)
++  await expect(page.getByText(/^Bilde \d\d:\d\d:\d\d, \d+\ssek\sgammelt$/)).toBeVisible()
++  await expect(picture(page)).toBeVisible()
++  await expectGoodPage(page)
++})
+diff --git a/pocs/fjosopptakeren/package.json b/pocs/fjosopptakeren/package.json
+index 5cc5209..18bb333 100644
+--- a/pocs/fjosopptakeren/package.json
++++ b/pocs/fjosopptakeren/package.json
+@@ -1,8 +1,30 @@
+ {
+   "name": "fjosopptakeren",
+   "private": true,
++  "type": "module",
+   "packageManager": "pnpm@10.28.0",
++  "engines": { "node": ">=22" },
+   "scripts": {
+-    "check": "cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t ."
++    "dev": "vite dev --host 127.0.0.1 --strictPort --port ${PORT:-4110}",
++    "build": "vite build",
++    "test": "cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t . && cd .. && playwright test",
++    "check": "vite build && tsc && pnpm test"
++  },
++  "dependencies": {
++    "@tanstack/react-router": "1.171.0",
++    "@tanstack/react-start": "1.170.1",
++    "react": "19.3.1",
++    "react-dom": "19.3.1"
++  },
++  "devDependencies": {
++    "@axe-core/playwright": "4.14.1",
++    "@playwright/test": "1.63.0",
++    "@types/node": "22.20.8",
++    "@types/react": "19.3.4",
++    "@types/react-dom": "19.3.0",
++    "@vitejs/plugin-react": "6.3.1",
++    "nitro": "3.0.261211-rc",
++    "typescript": "7.0.2",
++    "vite": "8.4.4"
+   }
+ }
+diff --git a/pocs/fjosopptakeren/playwright.config.ts b/pocs/fjosopptakeren/playwright.config.ts
+new file mode 100644
+index 0000000..f4af534
+--- /dev/null
++++ b/pocs/fjosopptakeren/playwright.config.ts
+@@ -0,0 +1,6 @@
++import { defineConfig } from '@playwright/test'
++
++export default defineConfig({
++  testDir: 'e2e',
++  use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
++})
+diff --git a/pocs/fjosopptakeren/pnpm-lock.yaml b/pocs/fjosopptakeren/pnpm-lock.yaml
+index 9b60ae1..a271304 100644
+--- a/pocs/fjosopptakeren/pnpm-lock.yaml
++++ b/pocs/fjosopptakeren/pnpm-lock.yaml
+@@ -6,4 +6,1818 @@ settings:
+ 
+ importers:
+ 
+-  .: {}
++  .:
++    dependencies:
++      '@tanstack/react-router':
++        specifier: 1.171.0
++        version: 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@tanstack/react-start':
++        specifier: 1.170.1
++        version: 1.170.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))
++      react:
++        specifier: 19.3.1
++        version: 19.3.1
++      react-dom:
++        specifier: 19.3.1
++        version: 19.3.1(react@19.3.1)
++    devDependencies:
++      '@axe-core/playwright':
++        specifier: 4.14.1
++        version: 4.14.1(playwright-core@1.63.0)
++      '@playwright/test':
++        specifier: 1.63.0
++        version: 1.63.0
++      '@types/node':
++        specifier: 22.20.8
++        version: 22.20.8
++      '@types/react':
++        specifier: 19.3.4
++        version: 19.3.4
++      '@types/react-dom':
++        specifier: 19.3.0
++        version: 19.3.0(@types/react@19.3.4)
++      '@vitejs/plugin-react':
++        specifier: 6.3.1
++        version: 6.3.1(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))
++      nitro:
++        specifier: 3.0.261211-rc
++        version: 3.0.261211-rc
++      typescript:
++        specifier: 7.0.2
++        version: 7.0.2
++      vite:
++        specifier: 8.4.4
++        version: 8.4.4(@types/node@22.20.8)(jiti@2.7.0)
++
++packages:
++
++  '@axe-core/playwright@4.14.1':
++    resolution: {integrity: sha512-cSN1ijrWLnlOof22sPN4RtWGSoPpt7GzOVyOKomyhnPsy1fPNoRdBiJAUziuCRs8KoK50kKufiMUFt7itAuwOg==}
++    engines: {node: '>=22.12.0'}
++    peerDependencies:
++      playwright-core: '>= 1.0.0'
++
++  '@babel/code-frame@7.29.20':
++    resolution: {integrity: sha512-ftjFDL2cqMzvvK/x59SijatQjZM4E3T3bPdE7SyLerjEKvoVwQ6KZHGNqadPM75GWCIWNf6oH5HhF+0zP1bVIA==}
++    engines: {node: '>=6.9.0'}
++
++  '@babel/code-frame@7.29.7':
++    resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
++    engines: {node: '>=6.9.0'}
++
++  '@babel/compat-data@7.29.17':
++    resolution: {integrity: sha512-pC/HCNB1loXYCLB9S7FDieWKJiXH8LJTUGFvVAm+7hWUKBjL07EcvVITNH9KlXdS/TTSbChZHZCYx/yag6LbRw==}
++    engines: {node: '>=6.9.0'}
++
++  '@babel/core@7.29.21':
++    resolution: {integrity: sha512-WD4kaNmOSQGaxkOK22xRSuTBuiMmzUkyikrdDB7chb6WGJjhK+WGoKDWzZYMP7cq7/NLKLhRILEjkS04CgDSxg==}
++    engines: {node: '>=6.9.0'}
++
++  '@babel/generator@7.29.21':
++    resolution: {integrity: sha512-XTvECOgxeSxxAn7QIbxC9yVz/FfQ1V3OTu/KXvPMT3oueG3BOHToGVlvRRt2FYV+dXiecxQ5Cc+MbcbQ8QKaBw==}
++    engines: {node: '>=6.9.0'}
++
++  '@babel/helper-compilation-targets@7.29.17':
++    resolution: {integrity: sha512-6uFqkZstBw0lSRaEr/7HNuqURHubX4BvnN0FbbIBNFa5/nUcKLp5AFubCcUlbik9mI/Ztsz3mdjjpqoF3dVqrA==}
++    engines: {node: '>=6.9.0'}
++
++  '@babel/helper-globals@7.29.17':
++    resolution: {integrity: sha512-SeQUwFlH8hH1vjUmBFeqwxt6Nsjp01MKEZOtZPJ86lpA4GBdb/o0dShjC+Awf7v74/+84KIL1RiJ4TOJj6gU+A==}
++    engines: {node: '>=6.9.0'}
++
++  '@babel/helper-module-imports@7.29.17':
++    resolution: {integrity: sha512-bLxkfvUEHeWShbadKTm7EfDCkosXZh6PjWEa9bYiCuob24c0nm388ara2Hz6KisGaXe+XCsi6VyfJNSJjeUUwg==}
++    engines: {node: '>=6.9.0'}
++
++  '@babel/helper-module-transforms@7.29.20':
++    resolution: {integrity: sha512-rKaxCI9DAri2gcz+ha+Ck14stgOhrMtJ6GDbh5I2J21YjaR6pjlRG3hCrTmXk0NVmcDJXH0OYQgPanW3k9SI9A==}
++    engines: {node: '>=6.9.0'}
++    peerDependencies:
++      '@babel/core': ^7.0.0
++
++  '@babel/helper-string-parser@7.29.20':
++    resolution: {integrity: sha512-sPRQqeKNPZPktD7DhGmytVyH0Ay2SSAMww5db18ElaHSYjeQAJU6sDteBQSNRK9lJyOMPReVD5AzsFDAE2vhew==}
++    engines: {node: '>=6.9.0'}
++
++  '@babel/helper-validator-identifier@7.29.20':
++    resolution: {integrity: sha512-k1kpe/n+l8pQW3pgxjRZQbnesfk1DSQpVV7pQ98VEe0EtK4LD79cFg576z6epzA/5WsKv5Gm866TD2tkH2+kvA==}
++    engines: {node: '>=6.9.0'}
++
++  '@babel/helper-validator-option@7.29.17':
++    resolution: {integrity: sha512-Pr+bjfbd4TYVax16KyHVyElTnid5nbWQWQvA/dPlESoKVZ8B4eTAUhoqug/mtD9hWAEgIQIOyvjUBMI9HjdrGw==}
++    engines: {node: '>=6.9.0'}
++
++  '@babel/helpers@7.29.20':
++    resolution: {integrity: sha512-4XQ2h72x+yjcaUL1YSrHhd/OOzR5AKC6eIVS1goz1/4oGAMzRAyAiHPUKzHPmia/HWVna43J4IC148e6jEMIUg==}
++    engines: {node: '>=6.9.0'}
++
++  '@babel/parser@7.29.21':
++    resolution: {integrity: sha512-PBD4t1z/yythmTKxpfqMBzoILri96GfWiGk/oB9N6D9dRdX+8MRgv7SWuS2JKGMgqzPv8OmCRjQndxa0y9km7Q==}
++    engines: {node: '>=6.0.0'}
++    hasBin: true
++
++  '@babel/template@7.29.17':
++    resolution: {integrity: sha512-D4nOLKOzIBwn7/Z78h3UPEwzFObmPVTukBJ9+63BijgMVeLj6mQ77FJb6YCZ4QBo6VjAk/yj4QnpKusTcBy6vA==}
++    engines: {node: '>=6.9.0'}
++
++  '@babel/traverse@7.29.20':
++    resolution: {integrity: sha512-yJWBUn9KwtMmRXwyAd0fSntKcxke1Mre5zP58Img03DpZnp1Rz/w4OFAn0y/7Jz3EaaonB8ENwe68URV8d8Rhg==}
++    engines: {node: '>=6.9.0'}
++
++  '@babel/types@7.29.20':
++    resolution: {integrity: sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg==}
++    engines: {node: '>=6.9.0'}
++
++  '@jridgewell/gen-mapping@0.3.13':
++    resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
++
++  '@jridgewell/remapping@2.3.5':
++    resolution: {integrity: sha512-LI9u/+laYG4Ds1TDKSJW2YPrIlcVYOwi2fUC6xB43lueCjgxV4lffOCZCtYFiH6TNOX+tQKXx97T4IKHbhyHEQ==}
++
++  '@jridgewell/resolve-uri@3.1.3':
++    resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
++    engines: {node: '>=6.0.0'}
++
++  '@jridgewell/sourcemap-codec@1.6.0':
++    resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
++
++  '@jridgewell/trace-mapping@0.3.31':
++    resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
++
++  '@oozcitak/dom@3.0.1':
++    resolution: {integrity: sha512-ycdCiL6+/vHdf8RD1JuWuPdIVzOiWXsWL/KUiBsadfxURZZAa3iIplYc4AXryDnzl3WCRm1z+ulfJ+PgdTcOXQ==}
++    engines: {node: '>=20.0'}
++
++  '@oozcitak/infra@3.0.1':
++    resolution: {integrity: sha512-HymARIbg4MB3TZKmeT+DX3x4n6lPwAd6gjm1P0u3w05gteaaZCROk8N6hq7efW/jwfT33PDsWqi4oALw7WCaxQ==}
++    engines: {node: '>=20.0'}
++
++  '@oozcitak/url@4.0.2':
++    resolution: {integrity: sha512-txD1d7ploZEAvuJHY9u4bvBq4Lncf/DJzhgJZJ+bc1YeyhVjE5CK/TjXiw9hSXDgqXT/WkMt/7Cv6FmazlYMjQ==}
++    engines: {node: '>=20.0'}
++
++  '@oozcitak/util@11.0.3':
++    resolution: {integrity: sha512-nxY0IuSe1WK4Ag5wGx1+fZBQyV2auhuL6ffac97QezSsGHe72T17d84mCXtxguu2eKRR9B8xXt2wp9uiziZMVw==}
++    engines: {node: '>=20.0'}
++
++  '@oxc-project/types@0.163.0':
++    resolution: {integrity: sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w==}
++
++  '@playwright/test@1.63.0':
++    resolution: {integrity: sha512-oxMK4vllB9RK5NQ2l1pq1IfOf2AvnEuj/vYGDj0H2nMtmtZpKtCwt/l00GEO6xjGfpBNAvjovvYdCm50dRQkpQ==}
++    engines: {node: '>=20'}
++    hasBin: true
++
++  '@rolldown/binding-android-arm-eabi@1.5.1':
++    resolution: {integrity: sha512-ZGJ1GJMeVhFHiNbnHbct7YzanG2lBXfP1hiKVck278QOe2jQhPttXQ+euA1UbwrR9QgL057bMzJZVICpFnbXAQ==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [arm]
++    os: [android]
++
++  '@rolldown/binding-android-arm64@1.5.1':
++    resolution: {integrity: sha512-ZGDeOW5VTJjqNGBccaRLQ2xCU8FmeZ/7uKLGt8ud2CrhCtOf77ejZvVqifZPfKDtVd3DLC+zRYuRj3VDpFcGbw==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [arm64]
++    os: [android]
++
++  '@rolldown/binding-darwin-arm64@1.5.1':
++    resolution: {integrity: sha512-rLXMSLD/YiQp+rvjB8lQZXILCLvt1fXTUkHF72tkCo0YaKA4zHD/L3KltDIWybiiFCixlfFeZxcC/wNnTNRzuA==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [arm64]
++    os: [darwin]
++
++  '@rolldown/binding-darwin-x64@1.5.1':
++    resolution: {integrity: sha512-0jj1HVC0M+ofl/6/URm/LtD3YvOhyUsVjBtVvJyaNE4OAY8xLTz7M0+25YxHTPV/ryiAyEvGOSv1HTnUNd2DXQ==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [x64]
++    os: [darwin]
++
++  '@rolldown/binding-freebsd-x64@1.5.1':
++    resolution: {integrity: sha512-pkyga8EVQe6g6JlPm8Qsx1UQSPKKV56b3FsZi7Gwm6ojrZYgsuxiqLsFlFmTT3yy3IqIJKgG+NHfUwocCtODxg==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [x64]
++    os: [freebsd]
++
++  '@rolldown/binding-linux-arm-gnueabihf@1.5.1':
++    resolution: {integrity: sha512-rZmS50ekyXBRBIiVCIV1PJT/JBnaON/5wTHJprgz1vXGo8c+MsFviaR0BV9oveelE+uc1pg3cW/nPBrTAk7lgQ==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [arm]
++    os: [linux]
++
++  '@rolldown/binding-linux-arm64-gnu@1.5.1':
++    resolution: {integrity: sha512-vvm+sVfYdnlvOS4dnwQcbb073UofKXT/zKkexXfOpo1JvYfLjQZypfQoKNLCmuft1+T4uvcNvmJKVAPox2gXbQ==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [arm64]
++    os: [linux]
++
++  '@rolldown/binding-linux-arm64-musl@1.5.1':
++    resolution: {integrity: sha512-JSgb8j4QgWrgy7jAahyXi9rzDO7NBWVcUsuQXm+D7EDMii26mmUzPgHdEHkHuSioRPMr294zYw6lE7biBM70wQ==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [arm64]
++    os: [linux]
++
++  '@rolldown/binding-linux-ppc64-gnu@1.5.1':
++    resolution: {integrity: sha512-czYIoOm19bvWk25s7SANOyC7qVQsOXY53jB9qS2T78cR01JtuK4L0XITSatoc+/35HnigrKFIA/aIhzhm/TvTA==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [ppc64]
++    os: [linux]
++
++  '@rolldown/binding-linux-s390x-gnu@1.5.1':
++    resolution: {integrity: sha512-RIlcvgIY44YYm+BpfnMjA8q99+5mXB+ZCmD51hQgva4Hvly1sGxsMEvfYdW+dVlxlvw2xkW7u2LrxSK1MP/ofA==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [s390x]
++    os: [linux]
++
++  '@rolldown/binding-linux-x64-gnu@1.5.1':
++    resolution: {integrity: sha512-yzBS3zezW2JNz2r7yaMNafe5A6bJ+Tno/ZaKPsNDF6Kocor7Km+Hom+OBOw00FwtwfFT7d0uIlT+7S8yT+D45Q==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [x64]
++    os: [linux]
++
++  '@rolldown/binding-linux-x64-musl@1.5.1':
++    resolution: {integrity: sha512-kdjVQjMca17YQINBABfgA8VTjD+T99DEtIqvRfb7RSOuzNu1L0X7SqPJ05uAVkMX9U3TddfWB4dGiBhNwZo1jg==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [x64]
++    os: [linux]
++
++  '@rolldown/binding-openharmony-arm64@1.5.1':
++    resolution: {integrity: sha512-MuRe65OibGqW1SaXKIZHnnVqMYlbXeSWZyHs5eKjCDVtY/iQGNsK8Tuz2DphcZI9XXBKccpEPQXw2tFwoPmgHQ==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [arm64]
++    os: [openharmony]
++
++  '@rolldown/binding-wasm32-wasi@1.5.1':
++    resolution: {integrity: sha512-Uo9BtMJVVStHrMSkvo2Q2vzPt5lfpUyQe1QYP9qBQhJP2uYmJNrCY+uZjoc79qSJS3b7zDZKgXAWjS0nbqrQqg==}
++    engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
++    cpu: [wasm32]
++
++  '@rolldown/binding-win32-arm64-msvc@1.5.1':
++    resolution: {integrity: sha512-69FF2FOqQQRH/HOyqBmhYrjc9bm4nJC78xT4dd+CBtulJR7Srzo1wDAzonfR3aPR9F1BMINQPI4ktAZ9genu7A==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [arm64]
++    os: [win32]
++
++  '@rolldown/binding-win32-x64-msvc@1.5.1':
++    resolution: {integrity: sha512-I2xXFSIQL7tWyHfSSlDvzPH/wi9dF4vUNtMjKwQHQxCenDcRKeOjPNquunqPk6hbHDMkMp5nsz3laQ6WXU0Kig==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    cpu: [x64]
++    os: [win32]
++
++  '@rolldown/pluginutils@1.1.2':
++    resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
++
++  '@tanstack/history@1.162.5':
++    resolution: {integrity: sha512-w1+YvwmTkwt5n8yUqEH3IWZ9DsmorCZW/EQ3KYHnqEgIkOZpH54NvW6/Epq3Dzb8H0ifIeYX8PExvrNLIH5FIA==}
++    engines: {node: '>=20.19'}
++
++  '@tanstack/react-router@1.171.0':
++    resolution: {integrity: sha512-CkJnK1pIOis7IPka5CL5YwaLTQTf5Tcgw1yJq0xUBNIOrd2zLY9G/SV8X72yQmuT8MzhensCroGPxDyKTjkc8g==}
++    engines: {node: '>=20.19'}
++    peerDependencies:
++      react: '>=18.0.0 || >=19.0.0'
++      react-dom: '>=18.0.0 || >=19.0.0'
++
++  '@tanstack/react-start-client@1.168.46':
++    resolution: {integrity: sha512-SJ+NyFHi8PqH1OwVwLO6cyCi4TGbzETb5vsxx5+3axWEm771GF+8Kfqz7UN9Nwv6GhZfptvI5hPUx23KSYd8VQ==}
++    engines: {node: '>=22.12.0'}
++    peerDependencies:
++      react: '>=18.0.0 || >=19.0.0'
++      react-dom: '>=18.0.0 || >=19.0.0'
++
++  '@tanstack/react-start-rsc@0.1.70':
++    resolution: {integrity: sha512-8oMomd2ttM/R3ncYeRRtgZaWe76RIKovtkx+2LjrgGLslz9WBVavS+4c6ONzmxQinQegsqwRqhMaBOky0h2eKw==}
++    engines: {node: '>=22.12.0'}
++    peerDependencies:
++      '@rspack/core': '>=2.0.0-0'
++      '@vitejs/plugin-rsc': '>=0.5.38'
++      react: '>=18.0.0 || >=19.0.0'
++      react-dom: '>=18.0.0 || >=19.0.0'
++      react-server-dom-rspack: '>=0.1.1'
++    peerDependenciesMeta:
++      '@rspack/core':
++        optional: true
++      '@vitejs/plugin-rsc':
++        optional: true
++      react-server-dom-rspack:
++        optional: true
++
++  '@tanstack/react-start-server@1.167.53':
++    resolution: {integrity: sha512-5CGoFde2xLFmPwPH0X65S0suxKbboAD9Q3KoWBPL8f9ZChijhMOqKsBaWR1ePr8YkPc6KCr/n4/KvRhlQAkWVw==}
++    engines: {node: '>=22.12.0'}
++    peerDependencies:
++      react: '>=18.0.0 || >=19.0.0'
++      react-dom: '>=18.0.0 || >=19.0.0'
++
++  '@tanstack/react-start@1.170.1':
++    resolution: {integrity: sha512-fYIRiEydPIgAaardSOrRddWcCkOsXuCCHePi5k7mYPYpD/ikZr1Xr+4uNAy2Fao7synSqRmbPxoljUYBQO+aFg==}
++    engines: {node: '>=22.12.0'}
++    peerDependencies:
++      '@rsbuild/core': ^2.0.5
++      '@vitejs/plugin-rsc': '*'
++      react: '>=18.0.0 || >=19.0.0'
++      react-dom: '>=18.0.0 || >=19.0.0'
++      vite: '>=8.0.0'
++    peerDependenciesMeta:
++      '@rsbuild/core':
++        optional: true
++      '@vitejs/plugin-rsc':
++        optional: true
++      vite:
++        optional: true
++
++  '@tanstack/react-store@0.11.4':
++    resolution: {integrity: sha512-JAQz7LcABVRbxZ6qCd4u/KqDaqBc1qmcOWz7XBTdav1Ib363HQdihCQF1A755nDhoi9VEd6UqZ5thWVKTwIIXw==}
++    peerDependencies:
++      '@types/react': '*'
++      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
++      react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
++    peerDependenciesMeta:
++      '@types/react':
++        optional: true
++
++  '@tanstack/router-core@1.172.0':
++    resolution: {integrity: sha512-FtYbpkQYB3EK2TMe2gu/4vz5FM1YCSWmLj8f41+sx6I3RGk/KelZ2ZfmXrTtqkRvz5GG+/gQerAMe2CdzAD0Cg==}
++    engines: {node: '>=20.19'}
++
++  '@tanstack/router-generator@1.169.1':
++    resolution: {integrity: sha512-g7yGT4Ml7CkjQ08+Ve430xgTzwYJne1dZI/B7L1lXyrniGNeYP8XANebX1SYBh68P4uYEJH/FNPULPxwkURxQQ==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++
++  '@tanstack/router-plugin@1.170.1':
++    resolution: {integrity: sha512-4NXfe8XVgpYaKf68nxDkTDZS0xP2/TkjwGdkA+Y9tb4n55JBi2P/aA2cNwFinmNiykH1Qt3PrP2WcJPDaSdbww==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    peerDependencies:
++      '@rsbuild/core': '>=1.0.2 || ^2.0.0'
++      '@tanstack/react-router': ^1.171.0
++      vite: '>=6.0.0'
++      vite-plugin-solid: ^2.11.10 || ^3.0.0-0
++      webpack: '>=5.92.0'
++    peerDependenciesMeta:
++      '@rsbuild/core':
++        optional: true
++      '@tanstack/react-router':
++        optional: true
++      vite:
++        optional: true
++      vite-plugin-solid:
++        optional: true
++      webpack:
++        optional: true
++
++  '@tanstack/router-utils@1.163.0':
++    resolution: {integrity: sha512-OMeFv8aRwk9Xtf3JhRmQrjtMxCj7qqfnsueASuL8xUgItoblIL9eCIyt4Zv0hk3LBp/s7NqviZgQhiAfDhJb/A==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++
++  '@tanstack/start-client-core@1.170.40':
++    resolution: {integrity: sha512-cbVMVelTW03dy7xRXywksvTVsXUHQYK2JSNSvqKvC+bJOM7eQnsJyQplV4j4+9lSjfKOdAF2+tGoxThMkHIYSQ==}
++    engines: {node: '>=22.12.0'}
++
++  '@tanstack/start-fn-stubs@1.162.0':
++    resolution: {integrity: sha512-QWfUZ3Yo923tdQn38LyKMU8rcTw69zc+T4dAvgTWV4O56SqFRsGfS0lSWIMhJRwXIx/bvdi7nTUBDdZtTHtpTQ==}
++    engines: {node: '>=22.12.0'}
++
++  '@tanstack/start-plugin-core@1.173.1':
++    resolution: {integrity: sha512-MHS75MsufWwYOh/5qVZVyKK9+7XkZr0HiThJ0kUYK136rwiZfSC3O3uuZ/IaXRKSMteCI5Cp6sip3/NqE5t9Rw==}
++    engines: {node: '>=22.12.0'}
++    peerDependencies:
++      '@rsbuild/core': ^2.0.5
++      vite: '>=8.0.0'
++    peerDependenciesMeta:
++      '@rsbuild/core':
++        optional: true
++      vite:
++        optional: true
++
++  '@tanstack/start-server-core@1.169.46':
++    resolution: {integrity: sha512-Fyqzw6zCMTR113QTUPI8DaLUFlFXkXZlG2unYibtRXXxJ8lkfho4P5t6ahM4IYMRoV7DkmbySfGZu+f9k8An5A==}
++    engines: {node: '>=22.12.0'}
++
++  '@tanstack/start-storage-context@1.167.42':
++    resolution: {integrity: sha512-GhIj5Ynq/svMCEtKkHtrW/z3HlzJvGfm8ZHPRg3l6aXZ7vjFbRNCvS5o/LhuZdK9TvbtLs70e1A6fuSH5uu2Zg==}
++    engines: {node: '>=22.12.0'}
++
++  '@tanstack/store@0.11.3':
++    resolution: {integrity: sha512-/Mt3h2Qe67HmRMc5SJ+8jM2Fp7O4fBbwOlS0ujUvx34KgAvkvdLSHrJatv0PJG5fbvlDsACTawMMY4ptCpVI8w==}
++
++  '@tanstack/virtual-file-routes@1.162.0':
++    resolution: {integrity: sha512-uhOeFyxLcU41HzvrxsGpiWdcMbScY1EDgbZ5K7DVRMYInbLYWAC0EA/kx9wXAoSM8q82bUG2hRl8+EAjE6XAbA==}
++    engines: {node: '>=20.19'}
++
++  '@types/node@22.20.8':
++    resolution: {integrity: sha512-HIbu2jGjtyPQptTmB/D/rtGXwdz5ZRxQ9AkMJCT/t7jNNg/+91X+pOBGV9/PC1Qt78QXrnptUfkssoDQyWgsAA==}
++
++  '@types/react-dom@19.3.0':
++    resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
++    peerDependencies:
++      '@types/react': ^19.3.0
++
++  '@types/react@19.3.4':
++    resolution: {integrity: sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA==}
++
++  '@typescript/typescript-aix-ppc64@7.0.2':
++    resolution: {integrity: sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ==}
++    engines: {node: '>=16.20.0'}
++    cpu: [ppc64]
++    os: [aix]
++
++  '@typescript/typescript-darwin-arm64@7.0.2':
++    resolution: {integrity: sha512-gowzar9MwS/aRWp6f3a4KUqzRjAZjOsmGNCM6LcTgXum+dBfgsBVMN+AgvOCCbguXyick6LJhpBszxMebJ8syA==}
++    engines: {node: '>=16.20.0'}
++    cpu: [arm64]
++    os: [darwin]
++
++  '@typescript/typescript-darwin-x64@7.0.2':
++    resolution: {integrity: sha512-SZ9xZInqApNlNGc9s0W1VSsktYSOe9cFqNOIqmN1Gs8SmkjKZYFt017G4VwPxASInODuAdbTW7sXiFUf893RgA==}
++    engines: {node: '>=16.20.0'}
++    cpu: [x64]
++    os: [darwin]
++
++  '@typescript/typescript-freebsd-arm64@7.0.2':
++    resolution: {integrity: sha512-W5NH4y/J0plIIS5b2xvTEkU7JFxyqdMAOgf+Ilhl0vHQXKO5dZoxd+C/jEtq56c4F3wk71RB4BMRQ2XdI+bwYQ==}
++    engines: {node: '>=16.20.0'}
++    cpu: [arm64]
++    os: [freebsd]
++
++  '@typescript/typescript-freebsd-x64@7.0.2':
++    resolution: {integrity: sha512-UMGDx5sTpzNw3WiPebH7l90IWfJggEd+egHt/q6p7/Cm3zqoV7VxkGXt+3DxPIw8CcmvAB0j3sVVfbhX+M4Tpw==}
++    engines: {node: '>=16.20.0'}
++    cpu: [x64]
++    os: [freebsd]
++
++  '@typescript/typescript-linux-arm64@7.0.2':
++    resolution: {integrity: sha512-Qh4eU4/y3yDjnfjjyPYihMj5/ODIlmt+Bzu17OI+fiSRDW57QmU5SiN63exPRNJPKUzcc1INa1NXdrJ+MqHjUQ==}
++    engines: {node: '>=16.20.0'}
++    cpu: [arm64]
++    os: [linux]
++
++  '@typescript/typescript-linux-arm@7.0.2':
++    resolution: {integrity: sha512-gffT3xPz9sR7j/YJExkyPntrI0P2EP9XbOyWzth2/Gs0RstK+90RBcO0ncXoXy/beYll1SXw846Nf2zdnEz0QQ==}
++    engines: {node: '>=16.20.0'}
++    cpu: [arm]
++    os: [linux]
++
++  '@typescript/typescript-linux-loong64@7.0.2':
++    resolution: {integrity: sha512-uEHck9i8hoAzXPiYRib1O7miOnz23SxIeVl6F4LXox+qov1K35jHcEW6VHKvZI+pyvl7fZEP4MCU5LYvIq1GuQ==}
++    engines: {node: '>=16.20.0'}
++    cpu: [loong64]
++    os: [linux]
++
++  '@typescript/typescript-linux-mips64el@7.0.2':
++    resolution: {integrity: sha512-R4KvAMnE43W5Qeqb0Ly56O3mWMWIAgsMyz36DCaycd5nbg/9kzm0liw3JocfRqyJY0KPmzFjbswozXyW0DnIYA==}
++    engines: {node: '>=16.20.0'}
++    cpu: [mips64el]
++    os: [linux]
++
++  '@typescript/typescript-linux-ppc64@7.0.2':
++    resolution: {integrity: sha512-DORx5b3sd/4S7eayxm4FQv+A7CrkUIGRaHiwI8oiHTAI1fAPWhF4J0vAlkC8biAlHSVVwxMQ3tjZ2/DVbnQiiA==}
++    engines: {node: '>=16.20.0'}
++    cpu: [ppc64]
++    os: [linux]
++
++  '@typescript/typescript-linux-riscv64@7.0.2':
++    resolution: {integrity: sha512-wf0jqEDOjrPRnKwYRyyJDRo11KMbvMFrU+q4zqKyChODBzvlkbhNQfKvLxQCcwTpdDaXSHZTVuh0JoCrKCUMHQ==}
++    engines: {node: '>=16.20.0'}
++    cpu: [riscv64]
++    os: [linux]
++
++  '@typescript/typescript-linux-s390x@7.0.2':
++    resolution: {integrity: sha512-IkwJc3L7yhytWd/ewjyxNDfOmswCm9GWMJT/ue/dU4aZNbwZeYAetq42VyLmsmSjvoX7z74X6ZaYCtzAr0EuGw==}
++    engines: {node: '>=16.20.0'}
++    cpu: [s390x]
++    os: [linux]
++
++  '@typescript/typescript-linux-x64@7.0.2':
++    resolution: {integrity: sha512-EYdf2cNg7rgCWJnxCdJ+F3V39O8ihb37eHAu1LK8oAFizgTQbPOK7zHHXbPt8rX24COqODXeI3sIf0fCXG7H/A==}
++    engines: {node: '>=16.20.0'}
++    cpu: [x64]
++    os: [linux]
++
++  '@typescript/typescript-netbsd-arm64@7.0.2':
++    resolution: {integrity: sha512-+polYF4MF04aPpO5FTkHran9yUQDSXqy5GiSDKpsll5jy3l3+g9QLhpf39T+ePtefhXLOGrLl0QIjkQP6VnelA==}
++    engines: {node: '>=16.20.0'}
++    cpu: [arm64]
++    os: [netbsd]
++
++  '@typescript/typescript-netbsd-x64@7.0.2':
++    resolution: {integrity: sha512-8YIT0EHM/3dq10ZOVF/A7pc/YSMtbcecct4rWtexrnSCHOPcpC2KTLXfTCR6vDpnSiY12heNb1GiN/wu+T/FyA==}
++    engines: {node: '>=16.20.0'}
++    cpu: [x64]
++    os: [netbsd]
++
++  '@typescript/typescript-openbsd-arm64@7.0.2':
++    resolution: {integrity: sha512-APT8+ClYnuYm1u9+kgGXoMj2VzWzcymwh2gNSQVySHfkRDGOTVkoWLjCmOQSaO+PoqQ57B0flRp9SA+7GnnkzQ==}
++    engines: {node: '>=16.20.0'}
++    cpu: [arm64]
++    os: [openbsd]
++
++  '@typescript/typescript-openbsd-x64@7.0.2':
++    resolution: {integrity: sha512-yX7s+Q0Dln0Dt9tEzZsAjXXR/+ytBM7AlglaqyeMPxQszJ1JhlJdZ6jLA+IzldHtflX81em7lDao1xXu+aRRkg==}
++    engines: {node: '>=16.20.0'}
++    cpu: [x64]
++    os: [openbsd]
++
++  '@typescript/typescript-sunos-x64@7.0.2':
++    resolution: {integrity: sha512-dLJDGaLZ1D4HPQn62u1n8mBDkJREwMsAkCdkwd4Ieqw+x3TUyTsqY0YiBCtE6H6OzzgGk3iuZ3vFWRS+E8/d1g==}
++    engines: {node: '>=16.20.0'}
++    cpu: [x64]
++    os: [sunos]
++
++  '@typescript/typescript-win32-arm64@7.0.2':
++    resolution: {integrity: sha512-Gyl1Vy6OsWesLzmq+EP0Fb7b4Nid5232AvcA2SFcdYreldpNtYFFofPjnt62y9hQy7VTaZp65ICJjuAQRaVcIQ==}
++    engines: {node: '>=16.20.0'}
++    cpu: [arm64]
++    os: [win32]
++
++  '@typescript/typescript-win32-x64@7.0.2':
++    resolution: {integrity: sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g==}
++    engines: {node: '>=16.20.0'}
++    cpu: [x64]
++    os: [win32]
++
++  '@vitejs/plugin-react@6.3.1':
++    resolution: {integrity: sha512-kYc/mQZ8hnpFXNJXdrbm6kUbLya+V+Q5o3V2j06tR+4lVSyY9Pgx0eBw+eYTVseNUiMY2hr/3PM/EHVOYNKuHw==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    peerDependencies:
++      '@rolldown/plugin-babel': ^0.1.7 || ^0.2.0 || ^0.3.0
++      babel-plugin-react-compiler: ^1.0.0
++      oxc-transform-react: '>=0.152.0 <0.157.0'
++      vite: ^8.0.0
++    peerDependenciesMeta:
++      '@rolldown/plugin-babel':
++        optional: true
++      babel-plugin-react-compiler:
++        optional: true
++      oxc-transform-react:
++        optional: true
++
++  ansis@4.6.0:
++    resolution: {integrity: sha512-wz6SzXjMHELF8Q0dvMj3HKSRvnOxFwE91kH2BSgAf3ogDujfsjCdwUAsMfKtFonIIH8zSJHJXjeeDeyBkUP5ZQ==}
++    engines: {node: '>=14'}
++
++  argparse@2.0.1:
++    resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
++
++  axe-core@4.14.1:
++    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
++    engines: {node: '>=4'}
++
++  babel-dead-code-elimination@1.0.12:
++    resolution: {integrity: sha512-GERT7L2TiYcYDtYk1IpD+ASAYXjKbLTDPhBtYj7X1NuRMDTMtAx9kyBenub1Ev41lo91OHCKdmP+egTDmfQ7Ig==}
++
++  baseline-browser-mapping@2.11.46:
++    resolution: {integrity: sha512-Jk24mGVzPSBapc3c6BQYCfVl0utM/TSF2m45rv7N751py9N6Xyfu+gDyAXEUxxREstjLmpCgHq4ucYuQaP9BQQ==}
++    engines: {node: '>=6.0.0'}
++    hasBin: true
++
++  browserslist@4.30.0:
++    resolution: {integrity: sha512-t4ozzUM4hG9tl8A7aKwCVFmXBSbKDkYeduivsnuYQ50ZremInN4uYkxAq4AnwqLxOp03cC4cMf3Dl2VkCxOUEQ==}
++    engines: {node: ^6 || ^7 || ^8 || ^9 || ^10 || ^11 || ^12 || >=13.7}
++    hasBin: true
++
++  caniuse-lite@1.0.30001835:
++    resolution: {integrity: sha512-IG9v1v4TDMba/t3JZ1D1z1N+t2WIkFg3OnHbYwKR0tgbFbDK86BjYKUF1tPV4AzSESzvrSEDCPHvNs6oL5oyww==}
++
++  chokidar@5.0.0:
++    resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
++    engines: {node: '>= 20.19.0'}
++
++  convert-source-map@2.0.0:
++    resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
++
++  cookie-es@3.1.1:
++    resolution: {integrity: sha512-UaXxwISYJPTr9hwQxMFYZ7kNhSXboMXP+Z3TRX6f1/NyaGPfuNUZOWP1pUEb75B2HjfklIYLVRfWiFZJyC6Npg==}
++
++  crossws@0.4.17:
++    resolution: {integrity: sha512-YG2kyfafNXKmu7e6k64yrj6whrw7m5sBIsOSXOlJ/72X3TQWRQuw8DhvXFDcBk8HF77PnTSygnm7xpYCTnFpow==}
++    peerDependencies:
++      srvx: '>=0.11.5'
++    peerDependenciesMeta:
++      srvx:
++        optional: true
++
++  csstype@3.2.4:
++    resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
++
++  debug@4.4.3:
++    resolution: {integrity: sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==}
++    engines: {node: '>=6.0'}
++    peerDependencies:
++      supports-color: '*'
++    peerDependenciesMeta:
++      supports-color:
++        optional: true
++
++  detect-libc@2.1.2:
++    resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
++    engines: {node: '>=8'}
++
++  diff@9.0.0:
++    resolution: {integrity: sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==}
++    engines: {node: '>=0.3.1'}
++
++  electron-to-chromium@1.5.514:
++    resolution: {integrity: sha512-RXFaN3odEsS5dAlmZ2k3HJ506RnVpTNBDobgViNgEQ5oz2OFAgOvB1DNgbdz/uff65MD5ngGKF8s3m3anj9uSw==}
++
++  env-runner@0.3.14:
++    resolution: {integrity: sha512-TVqb1idML8ak6OyweVMEMrJ1evl8pbEYx3kF60Scb8jkoDib/hSLZeTaAjQM+JRi6/SheBY0AdxkpX0tETB1EA==}
++    hasBin: true
++
++  escalade@3.2.0:
++    resolution: {integrity: sha512-WUj2qlxaQtO4g6Pq5c29GTcWGDyd8itL8zTlipgECz3JesAiiOKotd8JU6otB3PACgG6xkJUyVhboMS+bje/jA==}
++    engines: {node: '>=6'}
++
++  exsolve@1.3.1:
++    resolution: {integrity: sha512-txD0+e6e5uj8ZIKtTgH4wl1ZuNgENMTx/LYtdUDZHUj0juUDGBJHG4NGL3hwoNNj362VGP6gI5KjkVniSqkm5g==}
++
++  fdir@6.5.0:
++    resolution: {integrity: sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==}
++    engines: {node: '>=12.0.0'}
++    peerDependencies:
++      picomatch: ^3 || ^4
++    peerDependenciesMeta:
++      picomatch:
++        optional: true
++
++  fetchdts@0.2.2:
++    resolution: {integrity: sha512-K1uYQ9JMv2/r7gCMC+J8uX1YfRqakhgq0/38nvlDNgJf0DUif/Qhu+Za8j+cH2JMauziN0YO2QfcoVvSdfzgzQ==}
++
++  fsevents@2.3.3:
++    resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
++    engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
++    os: [darwin]
++
++  gensync@1.0.0-beta.2:
++    resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
++    engines: {node: '>=6.9.0'}
++
++  h3@2.1.2:
++    resolution: {integrity: sha512-dg3f8qE/v9U5KORmzTo8uTpp9HdjnQkEfRrEow0V5t4gxzrLJEA1jR2A+XP4CwaVrVsYN36d02JaS/gezHttTA==}
++    engines: {node: '>=20.19.0'}
++    hasBin: true
++    peerDependencies:
++      crossws: ^0.4.12
++      ocache: '>=0.3.0'
++    peerDependenciesMeta:
++      crossws:
++        optional: true
++      ocache:
++        optional: true
++
++  isbot@5.2.6:
++    resolution: {integrity: sha512-o2QvNgpEkbUBUiFaQ0rJyFV4ZArNNFalAFqbK0fKMLAs4icBnDYZQGpwF1jg4IkwlTE6DVcFSJBg9SnXS4fNWw==}
++    engines: {node: '>=18'}
++
++  jiti@2.7.0:
++    resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
++    hasBin: true
++
++  js-tokens@4.0.0:
++    resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
++
++  js-yaml@4.3.3:
++    resolution: {integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==}
++    hasBin: true
++
++  jsesc@3.1.0:
++    resolution: {integrity: sha512-/sM3dO2FOzXjKQhJuo0Q173wf2KOo8t4I8vHy6lF9poUp7bKT0/NHE8fPX23PwfhnykfqnC2xRxOnVw5XuGIaA==}
++    engines: {node: '>=6'}
++    hasBin: true
++
++  json5@2.2.3:
++    resolution: {integrity: sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg==}
++    engines: {node: '>=6'}
++    hasBin: true
++
++  lightningcss-android-arm64@1.33.0:
++    resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [arm64]
++    os: [android]
++
++  lightningcss-darwin-arm64@1.33.0:
++    resolution: {integrity: sha512-Sciaz8eenNTKn9b3t7+xr0ipTp9YxKQY4npwQ3mrRuL0BAVHBLyZxofhaKBAVtzmtRZ/zTyo0/to4B1uWG/Djg==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [arm64]
++    os: [darwin]
++
++  lightningcss-darwin-x64@1.33.0:
++    resolution: {integrity: sha512-Z5UPAxzrjlWNNyGy6i65cJzzvgJ5D3T6wMvs+gWpY9d7qRhANrxqAp6LhxIgZhWEw18RfJTGcRxjuLIBr+m8XQ==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [x64]
++    os: [darwin]
++
++  lightningcss-freebsd-x64@1.33.0:
++    resolution: {integrity: sha512-QQM/Ti/hQajJwCY+RiWuCZ9sdtI/XQk7nDK5vC8kkdwixezOlDgvDx7+RT+QjK6FcFT4MpsuoBnHIo/O3StRRg==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [x64]
++    os: [freebsd]
++
++  lightningcss-linux-arm-gnueabihf@1.33.0:
++    resolution: {integrity: sha512-N7FVBe6iS24MlM6R/4RBTxGhQheZGs7tiQ9U32UtF75NzP5Q7xWPRqLBCKxlRQRk3rY1jCIPLzx7WzOhuUIRLQ==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [arm]
++    os: [linux]
++
++  lightningcss-linux-arm64-gnu@1.33.0:
++    resolution: {integrity: sha512-j2v/itmy4HlNxlc6voKXYgBqNi0Ng2LShg4z7GufpEgs05P+2suBVyi9I6YHq5uoVFx9ETin3eCEhLVyXGQnKg==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [arm64]
++    os: [linux]
++
++  lightningcss-linux-arm64-musl@1.33.0:
++    resolution: {integrity: sha512-yiO5ROMuYQgXbC60yjZU5CYSFZGKXL0HFATXt9mHJn1+zW55oCtMI9NfcVhYLMFDL7gV7oBPon/EmMMGg2OvtQ==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [arm64]
++    os: [linux]
++
++  lightningcss-linux-x64-gnu@1.33.0:
++    resolution: {integrity: sha512-ar+Ju7LmcN0Jo4FpL4hpFybwNG9/3A/Br5KW2n2jyODg3MEZXaDYADdemoNS+BDNfMgKvylJLj4S5tyRActuAg==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [x64]
++    os: [linux]
++
++  lightningcss-linux-x64-musl@1.33.0:
++    resolution: {integrity: sha512-RYiYbkokw0trfKqqzfF55lginwEPrD3OJDfTuJzFs1MK6iFnDenaz1fqLLtX4ITG3OktJQXOeTaw1awrBAlZPw==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [x64]
++    os: [linux]
++
++  lightningcss-win32-arm64-msvc@1.33.0:
++    resolution: {integrity: sha512-1K+MPfLSFVpphzpdbfkhlWk6wBrTObBzS2T6db10PNOZgR9GoVsAWzwNyuhUYYbTp23j+4RrncfujZ4uAzXvwA==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [arm64]
++    os: [win32]
++
++  lightningcss-win32-x64-msvc@1.33.0:
++    resolution: {integrity: sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA==}
++    engines: {node: '>= 12.0.0'}
++    cpu: [x64]
++    os: [win32]
++
++  lightningcss@1.33.0:
++    resolution: {integrity: sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==}
++    engines: {node: '>= 12.0.0'}
++
++  lru-cache@5.1.1:
++    resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
++
++  magic-string@0.30.21:
++    resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
++
++  ms@2.1.3:
++    resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
++
++  nanoid@3.3.20:
++    resolution: {integrity: sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==}
++    engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
++    hasBin: true
++
++  napi-windows-process-start-time@0.1.0:
++    resolution: {integrity: sha512-zHxhzKsIFu3elch3eFw69WEUGc79DFhbc3nD/WEOzWL/pFFLZRW13EHnuO0c+0YjncE5uCaS9ICHxOBXkb6vPw==}
++    engines: {node: '>=20'}
++    cpu: [x64, arm64]
++    os: [win32]
++
++  nitro@3.0.261211-rc:
++    resolution: {integrity: sha512-10t9Y/hRS+Cs6mb6fz8JSfF2K6fcRnQHec7vJFKv5wcVgpJghO/TA1gZkrSH4QjKsGr3ZNmuE9iUvaejPggdjg==}
++    engines: {node: '>=22.22.0'}
++    hasBin: true
++
++  node-releases@2.0.70:
++    resolution: {integrity: sha512-y/7KPRPlbPTIQqq+nXYiP3FPcnKP/9jGrMDENgjy72T2S6XhtnSjry0wbQhi7h/CR5BuR5Q4gN7zURnq9BEWIA==}
++    engines: {node: '>=18'}
++
++  ocache@0.3.3:
++    resolution: {integrity: sha512-FvttiASZtEWuRBKMcue1N1bOPzgBmlZ3Y1ZWgqKg+gEyYuiRQQe4Sf81G86dXCp+wNHFd9iVeWvhZn4iv8McOw==}
++
++  pathe@2.0.3:
++    resolution: {integrity: sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==}
++
++  picocolors@1.1.1:
++    resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
++
++  picomatch@4.0.7:
++    resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
++    engines: {node: '>=12'}
++
++  playwright-core@1.63.0:
++    resolution: {integrity: sha512-rYCsBF/M5HjUch52bbtVONEFjv6Xu8sm8h72dNlR5bzIE1fvC/bxgspzkjSfU+MweEMmPM8KJebG6nnyxo5mCg==}
++    engines: {node: '>=20'}
++    hasBin: true
++
++  playwright@1.63.0:
++    resolution: {integrity: sha512-+7ziBLidS4NaNCdt57SUDT+wYmmd5fmiQejUic/kb+YsYSCPyOOE9sebzMjNmQrsnNpDJqd4WHvV/8lfKfUDUg==}
++    engines: {node: '>=20'}
++    hasBin: true
++
++  postcss@8.5.35:
++    resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
++    engines: {node: ^10 || ^12 || >=14}
++
++  prettier@3.10.3:
++    resolution: {integrity: sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==}
++    engines: {node: '>=14'}
++    hasBin: true
++
++  react-dom@19.3.1:
++    resolution: {integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==}
++    peerDependencies:
++      react: ^19.3.1
++
++  react@19.3.1:
++    resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
++    engines: {node: '>=0.10.0'}
++
++  readdirp@5.1.1:
++    resolution: {integrity: sha512-Kko+Y5XQ6fM+Ce3dq3m9YGxnacYZYl9cA1wZjaF3Vbry2L3i1qVg8+CAgNPsXRArPMUMCaOR7oa9Nqntc43JKA==}
++    engines: {node: '>= 20.19.0'}
++
++  rolldown@1.5.1:
++    resolution: {integrity: sha512-KWyt0TfYKmhdnGQk1+fXT2KWrH6bwdBL3hbUk4or2hA5NO3pVaKSY4905CwzntZi1pXIp9tcKNazviqlm0JAwQ==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    hasBin: true
++
++  rou3@1.0.0:
++    resolution: {integrity: sha512-ySeaQkSrua+ut9g+65I7FHqOFBaY8tV0FmccXItoq0q21se32Q3u4YiW7/RqXSosWgYJaaKwRHXy3BST9PeCNQ==}
++    engines: {node: '>=20.19.0'}
++
++  scheduler@0.28.0:
++    resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
++
++  semver@6.3.2:
++    resolution: {integrity: sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ==}
++    hasBin: true
++
++  seroval-plugins@1.9.1:
++    resolution: {integrity: sha512-tu5L02e0+ebhJpw7ODw10mUvGiRiAJxswfW8qqNEyCA+FjXGOutG48e3sp/kkMY9Fs9xrBVs+JI94SNstRTpDw==}
++    engines: {node: '>=20'}
++    peerDependencies:
++      seroval: ^1.8.0
++
++  seroval@1.9.5:
++    resolution: {integrity: sha512-oNr6ehlrUNc3AaxwYEiqWxolMnAXj4GZmQ6IlNrgfUmkMzJ6Bg2+RWcIPIfldhpYVOwkI61TJBujemAPfMsc7A==}
++    engines: {node: '>=20'}
++
++  source-map-js@1.3.0:
++    resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
++    engines: {node: '>=6.0.0'}
++
++  source-map@0.7.6:
++    resolution: {integrity: sha512-i5uvt8C3ikiWeNZSVZNWcfZPItFQOsYTUAOkcUPGd8DqDy1uOUikjt5dG+uRlwyvR108Fb9DOd4GvXfT0N2/uQ==}
++    engines: {node: '>= 12'}
++
++  srvx@1.0.11:
++    resolution: {integrity: sha512-EiQ9BorpHby+cp3qjYhQ/zIV4TYW7MrFqj20c64nkpScOpSC5Vx66kvmonm61q4oWm3dlk94KpWFntbo9sLVmg==}
++    engines: {node: '>=20.16.0'}
++    hasBin: true
++
++  tinyglobby@0.2.17:
++    resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
++    engines: {node: '>=12.0.0'}
++
++  typescript@7.0.2:
++    resolution: {integrity: sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==}
++    engines: {node: '>=16.20.0'}
++    hasBin: true
++
++  ufo@1.6.4:
++    resolution: {integrity: sha512-JFNbkD1Svwe0KvGi8GOeLcP4kAWQ609twvCdcHxq1oSL8svv39ZuSvajcD8B+5D0eL4+s1Is2D/O6KN3qcTeRA==}
++
++  undici-types@6.21.0:
++    resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
++
++  unplugin@3.8.0:
++    resolution: {integrity: sha512-41GuRch/ihay31XndI1aSC1hvZm8a2JcqlWrC+YJjwIDSbnjALsSlii0uKJ9p0SIUjrlz1yZkZMaZ3dyiId3tg==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    peerDependencies:
++      '@farmfe/core': '*'
++      '@rsbuild/core': '*'
++      '@rspack/core': '*'
++      bun-types-no-globals: '*'
++      esbuild: '*'
++      rolldown: '*'
++      rollup: '*'
++      unloader: '*'
++      vite: '*'
++      webpack: '*'
++    peerDependenciesMeta:
++      '@farmfe/core':
++        optional: true
++      '@rsbuild/core':
++        optional: true
++      '@rspack/core':
++        optional: true
++      bun-types-no-globals:
++        optional: true
++      esbuild:
++        optional: true
++      rolldown:
++        optional: true
++      rollup:
++        optional: true
++      unloader:
++        optional: true
++      vite:
++        optional: true
++      webpack:
++        optional: true
++
++  update-browserslist-db@1.4.0:
++    resolution: {integrity: sha512-WPJuOnjI9FWDct4fB+ej4Mz8opLaw5CDcZ2t44tFZ0vIQVYWzBhWR3mkixuUj/A7+vY4V9+ApOZ2YYLwdgq46w==}
++    hasBin: true
++    peerDependencies:
++      browserslist: '>= 4.21.0'
++
++  use-sync-external-store@1.7.0:
++    resolution: {integrity: sha512-6L+EeigHMQhdaIPNIFUKwfWJSwWFQ8gJbJ2DLOs5sDIegTwR9fRxvnM3uciHKjIZhFz+KAv2emhWMRvDmMcY8A==}
++    peerDependencies:
++      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
++
++  vite@8.4.4:
++    resolution: {integrity: sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ==}
++    engines: {node: ^20.19.0 || >=22.12.0}
++    hasBin: true
++    peerDependencies:
++      '@types/node': ^20.19.0 || >=22.12.0
++      '@vitejs/devtools': ^0.7.1 || ^0.8.0 || ^0.9.0
++      esbuild: ^0.27.0 || ^0.28.0
++      jiti: '>=1.21.0'
++      less: ^4.0.0
++      sass: ^1.70.0
++      sass-embedded: ^1.70.0
++      stylus: '>=0.54.8'
++      sugarss: ^5.0.0
++      terser: ^5.16.0
++      tsx: ^4.8.1
++      yaml: ^2.4.2
++    peerDependenciesMeta:
++      '@types/node':
++        optional: true
++      '@vitejs/devtools':
++        optional: true
++      esbuild:
++        optional: true
++      jiti:
++        optional: true
++      less:
++        optional: true
++      sass:
++        optional: true
++      sass-embedded:
++        optional: true
++      stylus:
++        optional: true
++      sugarss:
++        optional: true
++      terser:
++        optional: true
++      tsx:
++        optional: true
++      yaml:
++        optional: true
++
++  vitefu@1.1.4:
++    resolution: {integrity: sha512-qbEIDswfXH3x3IYRMScl/bf1AVW0dn7Z8qkr7g7nohkusfuC7tcFa7t5EoTOz60AunosLM9sDrDjHxsX+Up+CQ==}
++    peerDependencies:
++      vite: ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
++    peerDependenciesMeta:
++      vite:
++        optional: true
++
++  webpack-virtual-modules@0.6.2:
++    resolution: {integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==}
++
++  xmlbuilder2@4.1.0:
++    resolution: {integrity: sha512-WnISm7eVpHIEssC9zcuY95mFCReeYARaT3Y0kvhyWaJXtTQzcQaOoCQeM4egqabkAPMWnxyCtiidMIaZubBLzQ==}
++    engines: {node: '>=20.0'}
++
++  yallist@3.1.1:
++    resolution: {integrity: sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g==}
++
++  zod@4.6.7:
++    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
++
++snapshots:
++
++  '@axe-core/playwright@4.14.1(playwright-core@1.63.0)':
++    dependencies:
++      axe-core: 4.14.1
++      playwright-core: 1.63.0
++
++  '@babel/code-frame@7.29.20':
++    dependencies:
++      '@babel/helper-validator-identifier': 7.29.20
++      js-tokens: 4.0.0
++      picocolors: 1.1.1
++
++  '@babel/code-frame@7.29.7':
++    dependencies:
++      '@babel/helper-validator-identifier': 7.29.20
++      js-tokens: 4.0.0
++      picocolors: 1.1.1
++
++  '@babel/compat-data@7.29.17': {}
++
++  '@babel/core@7.29.21':
++    dependencies:
++      '@babel/code-frame': 7.29.20
++      '@babel/generator': 7.29.21
++      '@babel/helper-compilation-targets': 7.29.17
++      '@babel/helper-module-transforms': 7.29.20(@babel/core@7.29.21)
++      '@babel/helpers': 7.29.20
++      '@babel/parser': 7.29.21
++      '@babel/template': 7.29.17
++      '@babel/traverse': 7.29.20
++      '@babel/types': 7.29.20
++      '@jridgewell/remapping': 2.3.5
++      convert-source-map: 2.0.0
++      debug: 4.4.3
++      gensync: 1.0.0-beta.2
++      json5: 2.2.3
++      semver: 6.3.2
++    transitivePeerDependencies:
++      - supports-color
++
++  '@babel/generator@7.29.21':
++    dependencies:
++      '@babel/parser': 7.29.21
++      '@babel/types': 7.29.20
++      '@jridgewell/gen-mapping': 0.3.13
++      '@jridgewell/trace-mapping': 0.3.31
++      jsesc: 3.1.0
++
++  '@babel/helper-compilation-targets@7.29.17':
++    dependencies:
++      '@babel/compat-data': 7.29.17
++      '@babel/helper-validator-option': 7.29.17
++      browserslist: 4.30.0
++      lru-cache: 5.1.1
++      semver: 6.3.2
++
++  '@babel/helper-globals@7.29.17': {}
++
++  '@babel/helper-module-imports@7.29.17':
++    dependencies:
++      '@babel/traverse': 7.29.20
++      '@babel/types': 7.29.20
++    transitivePeerDependencies:
++      - supports-color
++
++  '@babel/helper-module-transforms@7.29.20(@babel/core@7.29.21)':
++    dependencies:
++      '@babel/core': 7.29.21
++      '@babel/helper-module-imports': 7.29.17
++      '@babel/helper-validator-identifier': 7.29.20
++      '@babel/traverse': 7.29.20
++    transitivePeerDependencies:
++      - supports-color
++
++  '@babel/helper-string-parser@7.29.20': {}
++
++  '@babel/helper-validator-identifier@7.29.20': {}
++
++  '@babel/helper-validator-option@7.29.17': {}
++
++  '@babel/helpers@7.29.20':
++    dependencies:
++      '@babel/template': 7.29.17
++      '@babel/types': 7.29.20
++
++  '@babel/parser@7.29.21':
++    dependencies:
++      '@babel/types': 7.29.20
++
++  '@babel/template@7.29.17':
++    dependencies:
++      '@babel/code-frame': 7.29.20
++      '@babel/parser': 7.29.21
++      '@babel/types': 7.29.20
++
++  '@babel/traverse@7.29.20':
++    dependencies:
++      '@babel/code-frame': 7.29.20
++      '@babel/generator': 7.29.21
++      '@babel/helper-globals': 7.29.17
++      '@babel/parser': 7.29.21
++      '@babel/template': 7.29.17
++      '@babel/types': 7.29.20
++      debug: 4.4.3
++    transitivePeerDependencies:
++      - supports-color
++
++  '@babel/types@7.29.20':
++    dependencies:
++      '@babel/helper-string-parser': 7.29.20
++      '@babel/helper-validator-identifier': 7.29.20
++
++  '@jridgewell/gen-mapping@0.3.13':
++    dependencies:
++      '@jridgewell/sourcemap-codec': 1.6.0
++      '@jridgewell/trace-mapping': 0.3.31
++
++  '@jridgewell/remapping@2.3.5':
++    dependencies:
++      '@jridgewell/gen-mapping': 0.3.13
++      '@jridgewell/trace-mapping': 0.3.31
++
++  '@jridgewell/resolve-uri@3.1.3': {}
++
++  '@jridgewell/sourcemap-codec@1.6.0': {}
++
++  '@jridgewell/trace-mapping@0.3.31':
++    dependencies:
++      '@jridgewell/resolve-uri': 3.1.3
++      '@jridgewell/sourcemap-codec': 1.6.0
++
++  '@oozcitak/dom@3.0.1':
++    dependencies:
++      '@oozcitak/infra': 3.0.1
++      '@oozcitak/url': 4.0.2
++      '@oozcitak/util': 11.0.3
++
++  '@oozcitak/infra@3.0.1':
++    dependencies:
++      '@oozcitak/util': 11.0.3
++
++  '@oozcitak/url@4.0.2':
++    dependencies:
++      '@oozcitak/infra': 3.0.1
++      '@oozcitak/util': 11.0.3
++
++  '@oozcitak/util@11.0.3': {}
++
++  '@oxc-project/types@0.163.0': {}
++
++  '@playwright/test@1.63.0':
++    dependencies:
++      playwright: 1.63.0
++
++  '@rolldown/binding-android-arm-eabi@1.5.1':
++    optional: true
++
++  '@rolldown/binding-android-arm64@1.5.1':
++    optional: true
++
++  '@rolldown/binding-darwin-arm64@1.5.1':
++    optional: true
++
++  '@rolldown/binding-darwin-x64@1.5.1':
++    optional: true
++
++  '@rolldown/binding-freebsd-x64@1.5.1':
++    optional: true
++
++  '@rolldown/binding-linux-arm-gnueabihf@1.5.1':
++    optional: true
++
++  '@rolldown/binding-linux-arm64-gnu@1.5.1':
++    optional: true
++
++  '@rolldown/binding-linux-arm64-musl@1.5.1':
++    optional: true
++
++  '@rolldown/binding-linux-ppc64-gnu@1.5.1':
++    optional: true
++
++  '@rolldown/binding-linux-s390x-gnu@1.5.1':
++    optional: true
++
++  '@rolldown/binding-linux-x64-gnu@1.5.1':
++    optional: true
++
++  '@rolldown/binding-linux-x64-musl@1.5.1':
++    optional: true
++
++  '@rolldown/binding-openharmony-arm64@1.5.1':
++    optional: true
++
++  '@rolldown/binding-wasm32-wasi@1.5.1':
++    dependencies:
++      '@oxc-project/types': 0.163.0
++    optional: true
++
++  '@rolldown/binding-win32-arm64-msvc@1.5.1':
++    optional: true
++
++  '@rolldown/binding-win32-x64-msvc@1.5.1':
++    optional: true
++
++  '@rolldown/pluginutils@1.1.2': {}
++
++  '@tanstack/history@1.162.5': {}
++
++  '@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@tanstack/history': 1.162.5
++      '@tanstack/react-store': 0.11.4(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@tanstack/router-core': 1.172.0
++      isbot: 5.2.6
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++    transitivePeerDependencies:
++      - '@types/react'
++
++  '@tanstack/react-start-client@1.168.46(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@tanstack/react-router': 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@tanstack/router-core': 1.172.0
++      '@tanstack/start-client-core': 1.170.40
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++    transitivePeerDependencies:
++      - '@types/react'
++
++  '@tanstack/react-start-rsc@0.1.70(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))':
++    dependencies:
++      '@tanstack/react-router': 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@tanstack/router-core': 1.172.0
++      '@tanstack/router-utils': 1.163.0
++      '@tanstack/start-client-core': 1.170.40
++      '@tanstack/start-fn-stubs': 1.162.0
++      '@tanstack/start-plugin-core': 1.173.1(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rolldown@1.5.1)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))
++      '@tanstack/start-storage-context': 1.167.42
++      pathe: 2.0.3
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++    transitivePeerDependencies:
++      - '@farmfe/core'
++      - '@rsbuild/core'
++      - '@types/react'
++      - bun-types-no-globals
++      - esbuild
++      - rolldown
++      - rollup
++      - supports-color
++      - unloader
++      - vite
++      - vite-plugin-solid
++      - webpack
++
++  '@tanstack/react-start-server@1.167.53(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@tanstack/react-router': 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@tanstack/router-core': 1.172.0
++      '@tanstack/start-server-core': 1.169.46
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++    transitivePeerDependencies:
++      - '@types/react'
++
++  '@tanstack/react-start@1.170.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))':
++    dependencies:
++      '@tanstack/react-router': 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@tanstack/react-start-client': 1.168.46(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@tanstack/react-start-rsc': 0.1.70(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))
++      '@tanstack/react-start-server': 1.167.53(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      '@tanstack/router-utils': 1.163.0
++      '@tanstack/start-client-core': 1.170.40
++      '@tanstack/start-plugin-core': 1.173.1(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rolldown@1.5.1)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))
++      '@tanstack/start-server-core': 1.169.46
++      pathe: 2.0.3
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++    optionalDependencies:
++      vite: 8.4.4(@types/node@22.20.8)(jiti@2.7.0)
++    transitivePeerDependencies:
++      - '@farmfe/core'
++      - '@rspack/core'
++      - '@types/react'
++      - bun-types-no-globals
++      - esbuild
++      - react-server-dom-rspack
++      - rolldown
++      - rollup
++      - supports-color
++      - unloader
++      - vite-plugin-solid
++      - webpack
++
++  '@tanstack/react-store@0.11.4(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
++    dependencies:
++      '@tanstack/store': 0.11.3
++      react: 19.3.1
++      react-dom: 19.3.1(react@19.3.1)
++      use-sync-external-store: 1.7.0(react@19.3.1)
++    optionalDependencies:
++      '@types/react': 19.3.4
++
++  '@tanstack/router-core@1.172.0':
++    dependencies:
++      '@tanstack/history': 1.162.5
++      cookie-es: 3.1.1
++      seroval: 1.9.5
++      seroval-plugins: 1.9.1(seroval@1.9.5)
++
++  '@tanstack/router-generator@1.169.1':
++    dependencies:
++      '@babel/types': 7.29.20
++      '@tanstack/router-core': 1.172.0
++      '@tanstack/router-utils': 1.163.0
++      '@tanstack/virtual-file-routes': 1.162.0
++      jiti: 2.7.0
++      magic-string: 0.30.21
++      prettier: 3.10.3
++      zod: 4.6.7
++    transitivePeerDependencies:
++      - supports-color
++
++  '@tanstack/router-plugin@1.170.1(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rolldown@1.5.1)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))':
++    dependencies:
++      '@babel/core': 7.29.21
++      '@babel/template': 7.29.17
++      '@babel/types': 7.29.20
++      '@tanstack/router-core': 1.172.0
++      '@tanstack/router-generator': 1.169.1
++      '@tanstack/router-utils': 1.163.0
++      chokidar: 5.0.0
++      unplugin: 3.8.0(rolldown@1.5.1)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))
++      zod: 4.6.7
++    optionalDependencies:
++      '@tanstack/react-router': 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
++      vite: 8.4.4(@types/node@22.20.8)(jiti@2.7.0)
++    transitivePeerDependencies:
++      - '@farmfe/core'
++      - '@rspack/core'
++      - bun-types-no-globals
++      - esbuild
++      - rolldown
++      - rollup
++      - supports-color
++      - unloader
++
++  '@tanstack/router-utils@1.163.0':
++    dependencies:
++      '@babel/generator': 7.29.21
++      '@babel/parser': 7.29.21
++      '@babel/types': 7.29.20
++      ansis: 4.6.0
++      babel-dead-code-elimination: 1.0.12
++      diff: 9.0.0
++      pathe: 2.0.3
++      tinyglobby: 0.2.17
++    transitivePeerDependencies:
++      - supports-color
++
++  '@tanstack/start-client-core@1.170.40':
++    dependencies:
++      '@tanstack/router-core': 1.172.0
++      '@tanstack/start-fn-stubs': 1.162.0
++      '@tanstack/start-storage-context': 1.167.42
++      seroval: 1.9.5
++
++  '@tanstack/start-fn-stubs@1.162.0': {}
++
++  '@tanstack/start-plugin-core@1.173.1(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rolldown@1.5.1)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))':
++    dependencies:
++      '@babel/code-frame': 7.29.7
++      '@babel/core': 7.29.21
++      '@babel/types': 7.29.20
++      '@jridgewell/remapping': 2.3.5
++      '@tanstack/router-core': 1.172.0
++      '@tanstack/router-generator': 1.169.1
++      '@tanstack/router-plugin': 1.170.1(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rolldown@1.5.1)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))
++      '@tanstack/router-utils': 1.163.0
++      '@tanstack/start-server-core': 1.169.46
++      exsolve: 1.3.1
++      lightningcss: 1.33.0
++      pathe: 2.0.3
++      picomatch: 4.0.7
++      seroval: 1.9.5
++      source-map: 0.7.6
++      srvx: 1.0.11
++      tinyglobby: 0.2.17
++      ufo: 1.6.4
++      vitefu: 1.1.4(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))
++      xmlbuilder2: 4.1.0
++      zod: 4.6.7
++    optionalDependencies:
++      vite: 8.4.4(@types/node@22.20.8)(jiti@2.7.0)
++    transitivePeerDependencies:
++      - '@farmfe/core'
++      - '@rspack/core'
++      - '@tanstack/react-router'
++      - bun-types-no-globals
++      - esbuild
++      - rolldown
++      - rollup
++      - supports-color
++      - unloader
++      - vite-plugin-solid
++      - webpack
++
++  '@tanstack/start-server-core@1.169.46':
++    dependencies:
++      '@tanstack/history': 1.162.5
++      '@tanstack/router-core': 1.172.0
++      '@tanstack/start-client-core': 1.170.40
++      '@tanstack/start-storage-context': 1.167.42
++      cookie-es: 3.1.1
++      fetchdts: 0.2.2
++      seroval: 1.9.5
++
++  '@tanstack/start-storage-context@1.167.42':
++    dependencies:
++      '@tanstack/router-core': 1.172.0
++
++  '@tanstack/store@0.11.3': {}
++
++  '@tanstack/virtual-file-routes@1.162.0': {}
++
++  '@types/node@22.20.8':
++    dependencies:
++      undici-types: 6.21.0
++
++  '@types/react-dom@19.3.0(@types/react@19.3.4)':
++    dependencies:
++      '@types/react': 19.3.4
++
++  '@types/react@19.3.4':
++    dependencies:
++      csstype: 3.2.4
++
++  '@typescript/typescript-aix-ppc64@7.0.2':
++    optional: true
++
++  '@typescript/typescript-darwin-arm64@7.0.2':
++    optional: true
++
++  '@typescript/typescript-darwin-x64@7.0.2':
++    optional: true
++
++  '@typescript/typescript-freebsd-arm64@7.0.2':
++    optional: true
++
++  '@typescript/typescript-freebsd-x64@7.0.2':
++    optional: true
++
++  '@typescript/typescript-linux-arm64@7.0.2':
++    optional: true
++
++  '@typescript/typescript-linux-arm@7.0.2':
++    optional: true
++
++  '@typescript/typescript-linux-loong64@7.0.2':
++    optional: true
++
++  '@typescript/typescript-linux-mips64el@7.0.2':
++    optional: true
++
++  '@typescript/typescript-linux-ppc64@7.0.2':
++    optional: true
++
++  '@typescript/typescript-linux-riscv64@7.0.2':
++    optional: true
++
++  '@typescript/typescript-linux-s390x@7.0.2':
++    optional: true
++
++  '@typescript/typescript-linux-x64@7.0.2':
++    optional: true
++
++  '@typescript/typescript-netbsd-arm64@7.0.2':
++    optional: true
++
++  '@typescript/typescript-netbsd-x64@7.0.2':
++    optional: true
++
++  '@typescript/typescript-openbsd-arm64@7.0.2':
++    optional: true
++
++  '@typescript/typescript-openbsd-x64@7.0.2':
++    optional: true
++
++  '@typescript/typescript-sunos-x64@7.0.2':
++    optional: true
++
++  '@typescript/typescript-win32-arm64@7.0.2':
++    optional: true
++
++  '@typescript/typescript-win32-x64@7.0.2':
++    optional: true
++
++  '@vitejs/plugin-react@6.3.1(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))':
++    dependencies:
++      '@rolldown/pluginutils': 1.1.2
++      vite: 8.4.4(@types/node@22.20.8)(jiti@2.7.0)
++
++  ansis@4.6.0: {}
++
++  argparse@2.0.1: {}
++
++  axe-core@4.14.1: {}
++
++  babel-dead-code-elimination@1.0.12:
++    dependencies:
++      '@babel/core': 7.29.21
++      '@babel/parser': 7.29.21
++      '@babel/traverse': 7.29.20
++      '@babel/types': 7.29.20
++    transitivePeerDependencies:
++      - supports-color
++
++  baseline-browser-mapping@2.11.46: {}
++
++  browserslist@4.30.0:
++    dependencies:
++      baseline-browser-mapping: 2.11.46
++      caniuse-lite: 1.0.30001835
++      electron-to-chromium: 1.5.514
++      node-releases: 2.0.70
++      update-browserslist-db: 1.4.0(browserslist@4.30.0)
++
++  caniuse-lite@1.0.30001835: {}
++
++  chokidar@5.0.0:
++    dependencies:
++      readdirp: 5.1.1
++
++  convert-source-map@2.0.0: {}
++
++  cookie-es@3.1.1: {}
++
++  crossws@0.4.17(srvx@1.0.11):
++    optionalDependencies:
++      srvx: 1.0.11
++
++  csstype@3.2.4: {}
++
++  debug@4.4.3:
++    dependencies:
++      ms: 2.1.3
++
++  detect-libc@2.1.2: {}
++
++  diff@9.0.0: {}
++
++  electron-to-chromium@1.5.514: {}
++
++  env-runner@0.3.14:
++    dependencies:
++      crossws: 0.4.17(srvx@1.0.11)
++      srvx: 1.0.11
++
++  escalade@3.2.0: {}
++
++  exsolve@1.3.1: {}
++
++  fdir@6.5.0(picomatch@4.0.7):
++    optionalDependencies:
++      picomatch: 4.0.7
++
++  fetchdts@0.2.2: {}
++
++  fsevents@2.3.3:
++    optional: true
++
++  gensync@1.0.0-beta.2: {}
++
++  h3@2.1.2(crossws@0.4.17(srvx@1.0.11))(ocache@0.3.3):
++    dependencies:
++      rou3: 1.0.0
++      srvx: 1.0.11
++    optionalDependencies:
++      crossws: 0.4.17(srvx@1.0.11)
++      ocache: 0.3.3
++
++  isbot@5.2.6: {}
++
++  jiti@2.7.0: {}
++
++  js-tokens@4.0.0: {}
++
++  js-yaml@4.3.3:
++    dependencies:
++      argparse: 2.0.1
++
++  jsesc@3.1.0: {}
++
++  json5@2.2.3: {}
++
++  lightningcss-android-arm64@1.33.0:
++    optional: true
++
++  lightningcss-darwin-arm64@1.33.0:
++    optional: true
++
++  lightningcss-darwin-x64@1.33.0:
++    optional: true
++
++  lightningcss-freebsd-x64@1.33.0:
++    optional: true
++
++  lightningcss-linux-arm-gnueabihf@1.33.0:
++    optional: true
++
++  lightningcss-linux-arm64-gnu@1.33.0:
++    optional: true
++
++  lightningcss-linux-arm64-musl@1.33.0:
++    optional: true
++
++  lightningcss-linux-x64-gnu@1.33.0:
++    optional: true
++
++  lightningcss-linux-x64-musl@1.33.0:
++    optional: true
++
++  lightningcss-win32-arm64-msvc@1.33.0:
++    optional: true
++
++  lightningcss-win32-x64-msvc@1.33.0:
++    optional: true
++
++  lightningcss@1.33.0:
++    dependencies:
++      detect-libc: 2.1.2
++    optionalDependencies:
++      lightningcss-android-arm64: 1.33.0
++      lightningcss-darwin-arm64: 1.33.0
++      lightningcss-darwin-x64: 1.33.0
++      lightningcss-freebsd-x64: 1.33.0
++      lightningcss-linux-arm-gnueabihf: 1.33.0
++      lightningcss-linux-arm64-gnu: 1.33.0
++      lightningcss-linux-arm64-musl: 1.33.0
++      lightningcss-linux-x64-gnu: 1.33.0
++      lightningcss-linux-x64-musl: 1.33.0
++      lightningcss-win32-arm64-msvc: 1.33.0
++      lightningcss-win32-x64-msvc: 1.33.0
++
++  lru-cache@5.1.1:
++    dependencies:
++      yallist: 3.1.1
++
++  magic-string@0.30.21:
++    dependencies:
++      '@jridgewell/sourcemap-codec': 1.6.0
++
++  ms@2.1.3: {}
++
++  nanoid@3.3.20: {}
++
++  napi-windows-process-start-time@0.1.0:
++    optional: true
++
++  nitro@3.0.261211-rc:
++    dependencies:
++      crossws: 0.4.17(srvx@1.0.11)
++      env-runner: 0.3.14
++      h3: 2.1.2(crossws@0.4.17(srvx@1.0.11))(ocache@0.3.3)
++      ocache: 0.3.3
++      rou3: 1.0.0
++      srvx: 1.0.11
++
++  node-releases@2.0.70: {}
++
++  ocache@0.3.3: {}
++
++  pathe@2.0.3: {}
++
++  picocolors@1.1.1: {}
++
++  picomatch@4.0.7: {}
++
++  playwright-core@1.63.0: {}
++
++  playwright@1.63.0:
++    dependencies:
++      playwright-core: 1.63.0
++
++  postcss@8.5.35:
++    dependencies:
++      nanoid: 3.3.20
++      picocolors: 1.1.1
++      source-map-js: 1.3.0
++
++  prettier@3.10.3: {}
++
++  react-dom@19.3.1(react@19.3.1):
++    dependencies:
++      react: 19.3.1
++      scheduler: 0.28.0
++
++  react@19.3.1: {}
++
++  readdirp@5.1.1: {}
++
++  rolldown@1.5.1:
++    dependencies:
++      '@oxc-project/types': 0.163.0
++      '@rolldown/pluginutils': 1.1.2
++    optionalDependencies:
++      '@rolldown/binding-android-arm-eabi': 1.5.1
++      '@rolldown/binding-android-arm64': 1.5.1
++      '@rolldown/binding-darwin-arm64': 1.5.1
++      '@rolldown/binding-darwin-x64': 1.5.1
++      '@rolldown/binding-freebsd-x64': 1.5.1
++      '@rolldown/binding-linux-arm-gnueabihf': 1.5.1
++      '@rolldown/binding-linux-arm64-gnu': 1.5.1
++      '@rolldown/binding-linux-arm64-musl': 1.5.1
++      '@rolldown/binding-linux-ppc64-gnu': 1.5.1
++      '@rolldown/binding-linux-s390x-gnu': 1.5.1
++      '@rolldown/binding-linux-x64-gnu': 1.5.1
++      '@rolldown/binding-linux-x64-musl': 1.5.1
++      '@rolldown/binding-openharmony-arm64': 1.5.1
++      '@rolldown/binding-wasm32-wasi': 1.5.1
++      '@rolldown/binding-win32-arm64-msvc': 1.5.1
++      '@rolldown/binding-win32-x64-msvc': 1.5.1
++
++  rou3@1.0.0: {}
++
++  scheduler@0.28.0: {}
++
++  semver@6.3.2: {}
++
++  seroval-plugins@1.9.1(seroval@1.9.5):
++    dependencies:
++      seroval: 1.9.5
++
++  seroval@1.9.5: {}
++
++  source-map-js@1.3.0: {}
++
++  source-map@0.7.6: {}
++
++  srvx@1.0.11: {}
++
++  tinyglobby@0.2.17:
++    dependencies:
++      fdir: 6.5.0(picomatch@4.0.7)
++      picomatch: 4.0.7
++
++  typescript@7.0.2:
++    optionalDependencies:
++      '@typescript/typescript-aix-ppc64': 7.0.2
++      '@typescript/typescript-darwin-arm64': 7.0.2
++      '@typescript/typescript-darwin-x64': 7.0.2
++      '@typescript/typescript-freebsd-arm64': 7.0.2
++      '@typescript/typescript-freebsd-x64': 7.0.2
++      '@typescript/typescript-linux-arm': 7.0.2
++      '@typescript/typescript-linux-arm64': 7.0.2
++      '@typescript/typescript-linux-loong64': 7.0.2
++      '@typescript/typescript-linux-mips64el': 7.0.2
++      '@typescript/typescript-linux-ppc64': 7.0.2
++      '@typescript/typescript-linux-riscv64': 7.0.2
++      '@typescript/typescript-linux-s390x': 7.0.2
++      '@typescript/typescript-linux-x64': 7.0.2
++      '@typescript/typescript-netbsd-arm64': 7.0.2
++      '@typescript/typescript-netbsd-x64': 7.0.2
++      '@typescript/typescript-openbsd-arm64': 7.0.2
++      '@typescript/typescript-openbsd-x64': 7.0.2
++      '@typescript/typescript-sunos-x64': 7.0.2
++      '@typescript/typescript-win32-arm64': 7.0.2
++      '@typescript/typescript-win32-x64': 7.0.2
++
++  ufo@1.6.4: {}
++
++  undici-types@6.21.0: {}
++
++  unplugin@3.8.0(rolldown@1.5.1)(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0)):
++    dependencies:
++      '@jridgewell/remapping': 2.3.5
++      '@rolldown/pluginutils': 1.1.2
++      picomatch: 4.0.7
++      webpack-virtual-modules: 0.6.2
++    optionalDependencies:
++      rolldown: 1.5.1
++      vite: 8.4.4(@types/node@22.20.8)(jiti@2.7.0)
++
++  update-browserslist-db@1.4.0(browserslist@4.30.0):
++    dependencies:
++      browserslist: 4.30.0
++      escalade: 3.2.0
++      picocolors: 1.1.1
++
++  use-sync-external-store@1.7.0(react@19.3.1):
++    dependencies:
++      react: 19.3.1
++
++  vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0):
++    dependencies:
++      lightningcss: 1.33.0
++      picomatch: 4.0.7
++      postcss: 8.5.35
++      rolldown: 1.5.1
++      tinyglobby: 0.2.17
++    optionalDependencies:
++      '@types/node': 22.20.8
++      fsevents: 2.3.3
++      jiti: 2.7.0
++      napi-windows-process-start-time: 0.1.0
++
++  vitefu@1.1.4(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0)):
++    optionalDependencies:
++      vite: 8.4.4(@types/node@22.20.8)(jiti@2.7.0)
++
++  webpack-virtual-modules@0.6.2: {}
++
++  xmlbuilder2@4.1.0:
++    dependencies:
++      '@oozcitak/dom': 3.0.1
++      '@oozcitak/infra': 3.0.1
++      '@oozcitak/url': 4.0.2
++      '@oozcitak/util': 11.0.3
++      js-yaml: 4.3.3
++
++  yallist@3.1.1: {}
++
++  zod@4.6.7: {}
+diff --git a/pocs/fjosopptakeren/src/api.ts b/pocs/fjosopptakeren/src/api.ts
+new file mode 100644
+index 0000000..58d0a94
+--- /dev/null
++++ b/pocs/fjosopptakeren/src/api.ts
+@@ -0,0 +1,16 @@
++import { createServerFn } from '@tanstack/react-start'
++import { askReceiver } from './receiver.server'
++
++export type Picture = { id: string; receivedAt: number }
++
++/** The camera's newest picture, or null before the first, and what the receiver's own clock says now. */
++export const newest = createServerFn().handler(async (): Promise<{ picture: Picture | null; now: number }> => {
++  const answer = await askReceiver('newest')
++  const { picture } = await answer.json()
++  return {
++    picture: picture && { id: picture.id, receivedAt: Date.parse(picture.receivedAt) },
++    now: Date.parse(answer.headers.get('date') ?? ''),
++  }
++})
++
++export const pictureAt = (id: string) => `/bilde/${id}`
+diff --git a/pocs/fjosopptakeren/src/receiver.server.ts b/pocs/fjosopptakeren/src/receiver.server.ts
+new file mode 100644
+index 0000000..6ce8845
+--- /dev/null
++++ b/pocs/fjosopptakeren/src/receiver.server.ts
+@@ -0,0 +1,16 @@
++/** Asks the receiver about the farm's camera. Why it failed stays in the server's log, and the key is in neither. */
++export async function askReceiver(path: string) {
++  const { RECEIVER_URL = '', RECEIVER_KEY = '', CAMERA = 'cam-1' } = process.env
++  const key = <redacted>()
++  try {
++    if (!URL.canParse(RECEIVER_URL)) throw new Error('RECEIVER_URL must be set to the receiver’s address')
++    if (!/^[!-~]+$/.test(key)) throw new Error('RECEIVER_KEY must be set to the receiver’s key')
++    const url = new URL(`/cameras/${CAMERA}/${path}`, RECEIVER_URL)
++    const answer = await fetch(url, { headers: { authorization: <redacted> ${key}` }, signal: <redacted>(5_000) })
++    if (!answer.ok) throw new Error(`The receiver answered ${answer.status} to ${url.pathname}`)
++    return answer
++  } catch (error) {
++    console.error(error)
++    throw new Error('No answer')
++  }
++}
+diff --git a/pocs/fjosopptakeren/src/router.tsx b/pocs/fjosopptakeren/src/router.tsx
+new file mode 100644
+index 0000000..93554c3
+--- /dev/null
++++ b/pocs/fjosopptakeren/src/router.tsx
+@@ -0,0 +1,10 @@
++import { createRouter } from '@tanstack/react-router'
++import { routeTree } from './routeTree.gen'
++
++export const getRouter = () => createRouter({ routeTree })
++
++declare module '@tanstack/react-router' {
++  interface Register {
++    router: ReturnType<typeof getRouter>
++  }
++}
+diff --git a/pocs/fjosopptakeren/src/routes/$.tsx b/pocs/fjosopptakeren/src/routes/$.tsx
+new file mode 100644
+index 0000000..5042e9a
+--- /dev/null
++++ b/pocs/fjosopptakeren/src/routes/$.tsx
+@@ -0,0 +1,8 @@
++import { createFileRoute, redirect } from '@tanstack/react-router'
++
++/** The app is one page: every other address leads to it. */
++export const Route = createFileRoute('/$')({
++  beforeLoad: () => {
++    throw redirect({ to: '/' })
++  },
++})
+diff --git a/pocs/fjosopptakeren/src/routes/__root.tsx b/pocs/fjosopptakeren/src/routes/__root.tsx
+new file mode 100644
+index 0000000..a0324b8
+--- /dev/null
++++ b/pocs/fjosopptakeren/src/routes/__root.tsx
+@@ -0,0 +1,23 @@
++import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
++import css from '../styles.css?url'
++
++export const Route = createRootRoute({
++  head: () => ({
++    meta: [
++      { charSet: 'utf-8' },
++      { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
++      { name: 'theme-color', content: '#111412' },
++      { title: 'Fjøsopptakeren' },
++    ],
++    links: [{ rel: 'stylesheet', href: css }, { rel: 'icon', href: 'data:,' }],
++  }),
++  component: () => (
++    <html lang="nb">
++      <head><HeadContent /></head>
++      <body>
++        <Outlet />
++        <Scripts />
++      </body>
++    </html>
++  ),
++})
+diff --git a/pocs/fjosopptakeren/src/routes/bilde.$id.ts b/pocs/fjosopptakeren/src/routes/bilde.$id.ts
+new file mode 100644
+index 0000000..231d4f4
+--- /dev/null
++++ b/pocs/fjosopptakeren/src/routes/bilde.$id.ts
+@@ -0,0 +1,19 @@
++import { createFileRoute } from '@tanstack/react-router'
++import { askReceiver } from '../receiver.server'
++
++/** A picture's bytes. The receiver's key stays on the server. */
++export const Route = createFileRoute('/bilde/$id')({
++  server: {
++    handlers: {
++      GET: async ({ params }) => {
++        try {
++          const { body } = await askReceiver(`pictures/${encodeURIComponent(params.id)}`)
++          // An id always means the same picture, so the phone never fetches it twice.
++          return new Response(body, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=31536000, immutable' } })
++        } catch {
++          return new Response(null, { status: 502 })
++        }
++      },
++    },
++  },
++})
+diff --git a/pocs/fjosopptakeren/src/routes/index.tsx b/pocs/fjosopptakeren/src/routes/index.tsx
+new file mode 100644
+index 0000000..164b5f9
+--- /dev/null
++++ b/pocs/fjosopptakeren/src/routes/index.tsx
+@@ -0,0 +1,95 @@
++import { createFileRoute } from '@tanstack/react-router'
++import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
++import { pictureAt } from '../api'
++import { clockTime, clockTimeWithSeconds, duration, MINUTE } from '../times'
++import { useNewest } from '../useNewest'
++
++const LIMIT = 10 * MINUTE
++
++export const Route = createFileRoute('/')({ component: Barn })
++
++function Barn() {
++  const { picture, age, recent, silentFor, ask } = useNewest()
++  const title = useRef<HTMLHeadingElement>(null)
++  const blind = silentFor === null && recent && picture !== null && age >= LIMIT
++  const old = picture !== null && age >= (silentFor === null && recent ? LIMIT : MINUTE)
++  const at = picture && clockTime(picture.receivedAt, age)
++  const atSecond = picture && clockTimeWithSeconds(picture.receivedAt, age)
++
++  let chip: ReactNode, row: ReactNode, fact: ReactNode, side: ReactNode
++  if (silentFor !== null) {
++    chip = <>{DASHED}Vet ikke</>
++    row = <Num ms={silentFor} words="uten svar" />
++    fact = 'Får ikke kontakt med Lammevakt'
++    side = picture && `Bilde ${atSecond}, ${duration(age).flat().join('\u00a0')} gammelt`
++  } else if (!recent) {
++    row = <h2 className="lv-h2">Henter siste bilde</h2>
++  } else if (!picture) {
++    chip = <>{DASHED}Venter</>
++    row = <h2 className="lv-h2">Venter på det første bildet</h2>
++    fact = 'Kameraet har ikke sendt noe ennå.'
++  } else {
++    chip = blind ? <>{SLASHED}Ser ikke fjøset</> : age < MINUTE ? <>{DOTTED}Kameraet sender</> : <>{DASHED}Venter</>
++    row = <Num ms={age} words={blind ? 'uten bilder' : 'siden siste bilde'} over={blind} />
++    fact = blind ? `Ingen bilder siden ${at}` : `Kom ${atSecond}`
++    side = 'Grense 10 min'
++  }
++
++  return (
++    <main>
++      <header className="lv-top">
++        <h1 className="lv-h1" ref={title} tabIndex={-1}>Fjøset</h1>
++        <p className={blind ? 'lv-chip lv-over' : 'lv-chip'} role="status">{chip}</p>
++      </header>
++      <div className="lv-shot">
++        {picture ? (
++          <img className={old ? 'lv-img lv-old' : 'lv-img'} src={pictureAt(picture.id)} alt={`${old ? 'Gammelt' : 'Siste'} bilde fra fjøset, ${at}`} />
++        ) : (
++          <div className="no-picture">{BARN}</div>
++        )}
++        {old && <span className="lv-tag">Gammelt bilde, {at}</span>}
++      </div>
++      <div className="say">
++        <div className="number-row">{row}</div>
++        <div className="lv-facts"><span>{fact}</span><span className="lv-muted">{side}</span></div>
++        {silentFor !== null && <Retry ask={ask} onGone={() => title.current?.focus()} />}
++      </div>
++    </main>
++  )
++}
++
++const Num = ({ ms, words, over }: { ms: number; words: string; over?: boolean }) => (
++  <p className={over ? 'lv-num lv-over' : 'lv-num'}>
++    <span className="lv-big">
++      {duration(ms).map(([n, unit], i) => <span key={unit}>{i > 0 && ' '}<span className="whole">{n}<span className="lv-unit"> {unit}</span></span></span>)}
++    </span>{' '}
++    <span>{words}</span>
++  </p>
++)
++
++function Retry({ ask, onGone }: { ask: () => Promise<void>; onGone: () => void }) {
++  const [busy, setBusy] = useState(false)
++  const button = useRef<HTMLButtonElement>(null)
++
++  // Runs while the button is still on the page, so the focus can move on instead of being lost.
++  useLayoutEffect(() => {
++    const mine = button.current
++    return () => { if (document.activeElement === mine) onGone() }
++  }, [])
++
++  async function retry() {
++    if (busy) return
++    setBusy(true)
++    await Promise.all([ask(), new Promise((done) => setTimeout(done, 600))]) // long enough to be read
++    setBusy(false)
++  }
++  return <button className="lv-btn" ref={button} type="button" aria-disabled={busy} onClick={retry}>{busy ? 'Prøver' : 'Prøv igjen'}</button>
++}
++
++const icon = (size: number, strokeWidth: number, shape: ReactNode) => (
++  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shape}</svg>
++)
++const DOTTED = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" /></>)
++const SLASHED = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><path d="M6 18L18 6" /></>)
++const DASHED = icon(20, 2, <circle cx="12" cy="12" r="8.5" strokeDasharray="3.4 3.3" />)
++const BARN = icon(56, 1.3, <><path d="M3 20V9.5L12 4l9 5.5V20" /><path d="M8 20v-7h8v7" /><path d="M8 13l8 7M16 13l-8 7" /></>)
+diff --git a/pocs/fjosopptakeren/src/styles.css b/pocs/fjosopptakeren/src/styles.css
+new file mode 100644
+index 0000000..0f5418e
+--- /dev/null
++++ b/pocs/fjosopptakeren/src/styles.css
+@@ -0,0 +1,45 @@
++/* Copied from docs/design/tokens.css and components.css: only what this POC uses. */
++:root {
++  color-scheme: dark;
++  --bg: #111412; --control: #2b332c; --pressed: #3a443b; --edge: #737d74; --muted: #aab3aa; --text: #eef1ec; --past: #ffb43d;
++  --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
++}
++*, *::before, *::after { box-sizing: border-box; }
++.lv-top { min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding: 0 16px; }
++.lv-h1 { font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
++.lv-h2 { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
++.lv-chip { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; }
++.lv-chip svg { flex: none; }
++.lv-shot { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; }
++.lv-img { display: block; width: 100%; height: 100%; object-fit: contain; } /* never cropped: a 4:3 camera gets bars */
++.lv-old { filter: brightness(.38); }
++.lv-tag { position: absolute; left: 16px; top: 12px; padding: 6px 11px; border-radius: 8px; background: var(--bg); font-size: 15px; font-weight: 600; }
++.lv-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; font-size: 19px; line-height: 1.05; letter-spacing: -.01em; }
++.lv-big { font-size: 48px; font-weight: 600; letter-spacing: -.035em; }
++.lv-unit { font-size: 22px; font-weight: 600; letter-spacing: -.015em; }
++.lv-over { color: var(--past); }
++.lv-facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin-top: 6px; font-size: 15px; }
++.lv-muted { color: var(--muted); }
++.lv-btn {
++  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; padding: 0 14px; border: 0; border-radius: 12px;
++  background: var(--control); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); color: var(--text); font: 600 16px/1.2 var(--font-system); letter-spacing: -.005em; cursor: pointer;
++  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
++  transition: background-color 120ms ease-out, transform 120ms cubic-bezier(.23,1,.32,1);
++}
++@media (hover:hover) and (pointer:fine) { .lv-btn:hover { background: #333c34; } }
++.lv-btn:active { background: var(--pressed); transform: scale(.98); }
++.lv-btn[aria-disabled=true] { background: var(--pressed); transform: none; }
++:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
++@media (prefers-reduced-motion:reduce) { .lv-btn { transition: none; } .lv-btn:active { transform: none; } }
++
++/* This app */
++body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.35 var(--font-system); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
++h1, h2, p { margin: 0; }
++main { max-width: 600px; margin: 0 auto; padding-top: env(safe-area-inset-top); }
++.no-picture { position: absolute; inset: 0 16px; display: grid; place-items: center; border: 1px dashed var(--edge); border-radius: 18px; color: var(--muted); }
++.say { padding: 16px 16px 0; }
++.number-row { min-height: 50px; display: flex; align-items: flex-end; } /* the number or the words: the same room, so nothing below moves */
++.whole { white-space: nowrap; }
++.say .lv-btn { margin-top: 20px; }
++@media (orientation:landscape) and (max-height:500px) { .lv-shot { height: calc(100dvh - 160px); aspect-ratio: auto; } } /* the age stays on the screen when the phone is on its side */
++h1:focus { outline: none; }
+diff --git a/pocs/fjosopptakeren/src/times.ts b/pocs/fjosopptakeren/src/times.ts
+new file mode 100644
+index 0000000..6bdeaa9
+--- /dev/null
++++ b/pocs/fjosopptakeren/src/times.ts
+@@ -0,0 +1,21 @@
++export const MINUTE = 60_000
++const HOUR = 60 * MINUTE
++
++/** Whole units, rounded down: 8 s → [[8, 'sek']], 4 min → [[4, 'min']], 52 h 8 min → [[52, 't'], [8, 'min']]. */
++export function duration(ms: number): [number, string][] {
++  if (ms < MINUTE) return [[Math.max(0, Math.floor(ms / 1000)), 'sek']]
++  const hours = Math.floor(ms / HOUR)
++  const minutes = Math.floor(ms / MINUTE) % 60
++  return [...(hours ? [[hours, 't'] as [number, string]] : []), ...(minutes || !hours ? [[minutes, 'min'] as [number, string]] : [])]
++}
++
++const inOslo = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('nb-NO', { timeZone: 'Europe/Oslo', hourCycle: 'h23', ...options })
++const minutes = inOslo({ hour: '2-digit', minute: '2-digit' })
++const seconds = inOslo({ hour: '2-digit', minute: '2-digit', second: '2-digit' })
++const date = inOslo({ day: 'numeric', month: 'long' })
++
++/** Norwegian time, with the date when it is more than 20 hours ago. */
++const when = (clock: Intl.DateTimeFormat) => (at: number, age: number) =>
++  (age > 20 * HOUR ? `${date.format(at).replace(' ', '\u00a0')} ` : '') + clock.format(at)
++export const clockTime = when(minutes)
++export const clockTimeWithSeconds = when(seconds)
+diff --git a/pocs/fjosopptakeren/src/useNewest.ts b/pocs/fjosopptakeren/src/useNewest.ts
+new file mode 100644
+index 0000000..03b59d4
+--- /dev/null
++++ b/pocs/fjosopptakeren/src/useNewest.ts
+@@ -0,0 +1,105 @@
++import { useEffect, useRef, useState } from 'react'
++import { newest, pictureAt, type Picture } from './api'
++
++const ASK_EVERY = 5_000
++const PATIENCE = 5_000 // for the answer and the picture's download together
++const RECENT = 12_000
++
++type Seen = {
++  picture: Picture | null
++  /** The picture's age by the receiver's clock. */
++  age: number
++  /** The receiver answered a moment ago, so what we show is what it knows. */
++  recent: boolean
++  /** How long it has not answered, once that is longer than our patience. */
++  silentFor: number | null
++}
++
++/** Asks for the newest picture for as long as the page is open. */
++export function useNewest() {
++  const [seen, setSeen] = useState<Seen>({ picture: null, age: 0, recent: false, silentFor: null })
++  const askNow = useRef(async () => {})
++
++  useEffect(() => {
++    // The phone's clock only measures how long ago something happened here. It goes on while the phone sleeps, unlike performance.now().
++    let picture: Picture | null = null
++    let ahead = 0 // the receiver's clock minus the phone's
++    let asked = -Infinity
++    let answered = -Infinity
++    let failingSince: number | null = null
++    let onItsWay: Promise<void> | null = null
++    let timer: ReturnType<typeof setTimeout>
++
++    function look() {
++      const now = Date.now()
++      const silentFor = failingSince !== null && now - failingSince >= PATIENCE ? now - failingSince : null
++      setSeen({ picture, age: picture ? now + ahead - picture.receivedAt : 0, recent: now - answered < RECENT, silentFor })
++    }
++
++    async function question() {
++      const mine = Date.now()
++      if (mine - asked > RECENT) failingSince = null // the phone slept, and nobody asked in the meantime
++      asked = mine
++      try {
++        const signal = <redacted>(PATIENCE)
++        const found = await newest({ signal })
++        if (found.picture && found.picture.id !== picture?.id) await ready(found.picture.id, signal)
++        if (asked !== mine) return
++        picture = found.picture
++        // The receiver tells whole seconds, so a small difference is no news and would make the age jump.
++        if (Math.abs(found.now - mine - ahead) > 1_500) ahead = found.now - mine
++        answered = Date.now()
++        failingSince = null
++      } catch {
++        if (asked !== mine) return
++        failingSince ??= mine
++      }
++      look()
++    }
++
++    /** Joins the question already on its way, if there is one. */
++    function ask() {
++      if (onItsWay) return onItsWay
++      clearTimeout(timer)
++      const mine = question().finally(() => {
++        if (onItsWay !== mine) return
++        onItsWay = null
++        timer = setTimeout(ask, asked + ASK_EVERY - Date.now())
++      })
++      return (onItsWay = mine)
++    }
++
++    function wake() {
++      if (document.hidden) return
++      if (Date.now() - asked > PATIENCE) onItsWay = null // it fell asleep with the phone
++      ask()
++      look()
++    }
++
++    askNow.current = ask
++    ask()
++    const clock = setInterval(look, 250)
++    document.addEventListener('visibilitychange', wake)
++    return () => {
++      onItsWay = null
++      clearTimeout(timer)
++      clearInterval(clock)
++      document.removeEventListener('visibilitychange', wake)
++    }
++  }, [])
++
++  return { ...seen, ask: () => askNow.current() }
++}
++
++/** Resolves when the picture can be drawn at once, so it changes together with its time. */
++function ready(id: string, signal: AbortSignal) {
++  const image = new Image()
++  image.src = pictureAt(id)
++  const late = new Promise<never>((_, reject) => {
++    signal.addEventListener('abort', () => {
++      image.src = '' // stops the download
++      reject(signal.reason)
++    })
++  })
++  return Promise.race([image.decode(), late])
++}
+diff --git a/pocs/fjosopptakeren/tsconfig.json b/pocs/fjosopptakeren/tsconfig.json
+new file mode 100644
+index 0000000..f7cfd7d
+--- /dev/null
++++ b/pocs/fjosopptakeren/tsconfig.json
+@@ -0,0 +1,13 @@
++{
++  "compilerOptions": {
++    "target": "ES2023",
++    "module": "ESNext",
++    "moduleResolution": "bundler",
++    "jsx": "react-jsx",
++    "types": ["node", "vite/client"],
++    "strict": true,
++    "noEmit": true,
++    "skipLibCheck": true
++  },
++  "include": ["src", "e2e", "*.ts"]
++}
+diff --git a/pocs/fjosopptakeren/vite.config.ts b/pocs/fjosopptakeren/vite.config.ts
+new file mode 100644
+index 0000000..75a720d
+--- /dev/null
++++ b/pocs/fjosopptakeren/vite.config.ts
+@@ -0,0 +1,9 @@
++import { tanstackStart } from '@tanstack/react-start/plugin/vite'
++import react from '@vitejs/plugin-react'
++import { nitro } from 'nitro/vite'
++import { defineConfig } from 'vite'
++
++// Nitro makes the Vercel build; in dev the app runs in Vite alone.
++export default defineConfig(({ command }) => ({
++  plugins: [tanstackStart(), react(), command === 'build' && nitro()],
++}))
