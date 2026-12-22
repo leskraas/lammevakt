@@ -3,3 +3,5 @@ node_modules/
 __pycache__/
 # The machine's own settings: the camera passwords and the app's key
 receiver/settings.toml
+# The pictures
+receiver/data/

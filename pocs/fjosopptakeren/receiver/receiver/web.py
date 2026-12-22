@@ -1,10 +1,12 @@
 import hmac
 import json
+import logging
 import re
+import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
-def web_server(settings):
+def web_server(settings, store):
     class Handler(BaseHTTPRequestHandler):
         timeout = 10
 
@@ -19,18 +21,30 @@ def web_server(settings):
             return False
 
         def do_GET(self):
-            match = re.fullmatch(r"/cameras/([^/]+)/newest", self.path)
+            match = re.fullmatch(r"/cameras/([^/]+)/(?:newest|pictures/([^/]+))", self.path)
             if not match:
                 return self._json(404, {"error": "unknown address"})
-            camera = match[1]
+            camera, id = match.groups()
             if camera not in settings.cameras:
                 return self._json(404, {"error": "unknown camera"})
-            self._json(200, {"camera": camera, "picture": None})
+            try:
+                found = store.newest(camera) if id is None else store.read(camera, id)
+            except (OSError, sqlite3.Error):
+                logging.exception("pictures can't be read camera=%s", camera)
+                return self._json(500, {"error": "the pictures can't be read"})
+            if id is None:
+                picture = found and {"id": found[0], "receivedAt": found[1]}
+                return self._json(200, {"camera": camera, "picture": picture})
+            if found is None:
+                return self._json(404, {"error": "unknown picture"})
+            self._answer(200, "image/jpeg", found)
 
         def _json(self, status, body):
-            data = json.dumps(body).encode()
+            self._answer(status, "application/json", json.dumps(body).encode())
+
+        def _answer(self, status, content_type, data):
             self.send_response(status)
-            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
