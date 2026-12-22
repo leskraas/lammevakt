@@ -1,0 +1,22 @@
+import { createRequire } from 'node:module'
+import { spawn } from 'node:child_process'
+const W='/tmp/claude-0/s/575933709005/scratchpad/f/wt/37-qa/pocs/fodselsuret', E='/tmp/claude-0/s/575933709005/scratchpad/f/evidence/37-qa'
+const { chromium } = createRequire(W+'/package.json')('@playwright/test')
+const servers=[]
+async function serve(port,SEED=''){const p=spawn(process.execPath,[W+'/.output/server/index.mjs'],{env:{...process.env,FARM_CODE:'lam-eksempel',DATABASE_URL:'memory',SEED,HOST:'127.0.0.1',PORT:String(port)}});servers.push(p);let log='';for(const o of [p.stdout,p.stderr])o.on('data',d=>log+=d)
+ const url=`http://127.0.0.1:${port}/`;for(let i=0;i<100;i++){try{await fetch(url);break}catch{await new Promise(r=>setTimeout(r,100))}}return {url,log:()=>log}}
+const b=await chromium.launch()
+const errors=[]
+const phone=async(w=390,extra={})=>{const c=await b.newContext({viewport:{width:w,height:844},deviceScaleFactor:w>600?1:2,isMobile:w<600,hasTouch:w<600,timezoneId:'Europe/Oslo',...extra});const p=await c.newPage();p.on('console',m=>m.type()==='error'&&errors.push(m.text()));p.on('pageerror',e=>errors.push(String(e)));return p}
+const open=async(p,url)=>{await p.goto(url);await p.getByLabel('Gårdskode').fill('lam-eksempel');await p.getByRole('button',{name:'Åpne'}).tap?.call?0:0;await p.getByRole('button',{name:'Åpne'}).click();await p.getByLabel('Søye eller binge').waitFor()}
+const state=async p=>({h1:await p.locator('h1').innerText(),rows:(await p.locator('li').allInnerTexts()).map(t=>t.replace(/\s+/g,' ')),codeField:await p.getByLabel('Gårdskode').count()})
+const shot=(p,n,o={})=>p.screenshot({path:`${E}/${n}.png`,...o})
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+const log=(k,v)=>console.log(k,JSON.stringify(v))
+try{
+const s=await serve(4144,'Søye 2417:130,Binge 3:82,Svartøra:14')
+const a=await phone(); await open(a,s.url); await wait(700); await a.locator('input').fill('Søye 2502'); await a.locator('input').press('Enter'); await a.getByRole('heading',{name:'Søye 2502'}).waitFor(); await wait(150); await shot(a,'fidelity-list-started-mobile')
+log('started',await a.evaluate(()=>({y:scrollY,focus:document.activeElement.tagName,n:document.querySelectorAll('.lv-lamb').length})))
+const t=await serve(4145,'Skifte:119'); const c=await phone(); await open(c,t.url); const read=async()=>[await c.locator('.lv-num').innerText(),await c.locator('.lv-num').evaluate(e=>getComputedStyle(e).color)]; log('m6 before',await read()); await shot(c,'3-before-limit'); await wait(65000); log('m6 after 65s, no reload',await read()); await shot(c,'3-at-limit')
+log('console errors',errors)
+} finally { await b.close(); servers.forEach(p=>p.kill()) }

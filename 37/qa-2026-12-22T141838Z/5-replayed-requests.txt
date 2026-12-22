@@ -1,0 +1,15 @@
+list nobody: GET -> 200 leaks=false body={"t":10,"i":0,"p":{"k":["result"],"v":[{"t":2,"s":0}]},"o":0}
+post1 (5f7833bcf3c8 start) nobody: POST -> 401 leaks=false body={"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}
+post2 (c2d28d4768a9 finish/other) nobody: POST -> 401 leaks=false body={"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}
+post3 (5f7833bcf3c8 start) nobody: POST -> 401 leaks=false body={"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}
+list made-up cookie: <redacted>"t":10,"i":0,"p":{"k":["result"],"v":[{"t":2,"s":0}]},"o":0}
+post1 (5f7833bcf3c8 start) made-up cookie: <redacted>"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}
+post2 (c2d28d4768a9 finish/other) made-up cookie: <redacted>"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}
+post3 (5f7833bcf3c8 start) made-up cookie: <redacted>"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}
+page /: 200 leaks=false
+page /?x=1: 200 leaks=false
+page /api: 200 leaks=false
+page /lambings: 200 leaks=false
+farm list before: ["Binge 3","Uten navn","Vitne"]
+farm list after: ["Binge 3","Uten navn","Vitne"]
+server log: ➜ Listening on: http://127.0.0.1:4140/ Error: Not signed in at file:///tmp/claude-0/s/575933709005/scratchpad/f/wt/37-qa/pocs/fodselsuret/.output/server/_ssr/api-DX_odYyF.mjs:92:8 at callNextMiddleware (file:///tmp/claude-0/s/575933709005/scratchpad/f/wt/37-qa/pocs/fodselsuret/.output/server/_ssr/ssr.mjs:6165:20) at next (file:///tmp/claude-0/s/575933709005/scratchpad/f/wt/37-qa/pocs/f

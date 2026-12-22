@@ -1,0 +1,70 @@
+import { createRequire } from 'node:module'
+import { spawn } from 'node:child_process'
+const W='/tmp/claude-0/s/575933709005/scratchpad/f/wt/37-qa/pocs/fodselsuret', E='/tmp/claude-0/s/575933709005/scratchpad/f/evidence/37-qa'
+const { chromium } = createRequire(W+'/package.json')('@playwright/test')
+const servers=[]
+async function serve(port,SEED=''){const p=spawn(process.execPath,[W+'/.output/server/index.mjs'],{env:{...process.env,FARM_CODE:'lam-eksempel',DATABASE_URL:'memory',SEED,HOST:'127.0.0.1',PORT:String(port)}});servers.push(p);let log='';for(const o of [p.stdout,p.stderr])o.on('data',d=>log+=d)
+ const url=`http://127.0.0.1:${port}/`;for(let i=0;i<100;i++){try{await fetch(url);break}catch{await new Promise(r=>setTimeout(r,100))}}return {url,log:()=>log}}
+const b=await chromium.launch()
+const errors=[]
+const phone=async(w=390,extra={})=>{const c=await b.newContext({viewport:{width:w,height:844},deviceScaleFactor:w>600?1:2,isMobile:w<600,hasTouch:w<600,timezoneId:'Europe/Oslo',...extra});const p=await c.newPage();p.on('console',m=>m.type()==='error'&&errors.push(m.text()));p.on('pageerror',e=>errors.push(String(e)));return p}
+const open=async(p,url)=>{await p.goto(url);await p.getByLabel('Gårdskode').fill('lam-eksempel');await p.getByRole('button',{name:'Åpne'}).tap?.call?0:0;await p.getByRole('button',{name:'Åpne'}).click();await p.getByLabel('Søye eller binge').waitFor()}
+const state=async p=>({h1:await p.locator('h1').innerText(),rows:(await p.locator('li').allInnerTexts()).map(t=>t.replace(/\s+/g,' ')),codeField:await p.getByLabel('Gårdskode').count()})
+const shot=(p,n,o={})=>p.screenshot({path:`${E}/${n}.png`,...o})
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+const log=(k,v)=>console.log(k,JSON.stringify(v))
+try{
+const s=await serve(4140)
+const a=await phone(); const reqs=[]; a.on('request',r=>r.url().includes('_serverFn')&&reqs.push({m:r.method(),url:r.url(),headers:r.headers(),body:r.postData()}))
+await open(a,s.url); log('empty',await state(a)); await shot(a,'fidelity-list-empty-mobile')
+const field=a.getByLabel('Søye eller binge'), go=a.getByRole('button',{name:'Fødsel i gang'})
+await field.fill('Søye 2417'); await go.tap(); await a.locator('.lv-lamb').first().waitFor()
+log('c1-started',await state(a)); await shot(a,'1-started'); await shot(a,'fidelity-list-started-mobile')
+log('newtint',await a.locator('.lv-lamb').evaluate(e=>({cls:e.className,anim:getComputedStyle(e).animation,field:document.querySelector('input').value,focus:document.activeElement.tagName+' '+document.activeElement.textContent.slice(0,30)})))
+await a.reload(); await field.waitFor(); log('c1-reload',await state(a)); await shot(a,'1-after-reload')
+await wait(700); await field.fill('Binge 3'); await go.tap(); await a.getByRole('heading',{name:'Binge 3'}).waitFor()
+await wait(700); await field.fill(''); await field.press('Enter'); await a.getByRole('heading',{name:'Uten navn'}).waitFor()
+const c=await phone(); await open(c,s.url); log('c2-phoneA',await state(a)); log('c2-phoneB',await state(c)); await shot(c,'2-second-phone')
+reqs.length=0; await a.reload(); await field.waitFor(); await wait(300); log('requests on reload',reqs.map(r=>r.m))
+await a.evaluate(()=>document.dispatchEvent(new Event('visibilitychange'))); await wait(500); log('requests on shown',reqs.map(r=>r.m))
+await wait(700); await a.getByRole('button',{name:'Ferdig, Søye 2417'}).tap(); await a.locator('li.finished').waitFor()
+log('c4-done',await state(a)); log('c4-focus',await a.evaluate(()=>document.activeElement.textContent)); await shot(a,'4-ferdig-line')
+await a.reload(); await field.waitFor(); log('c4-reloadA',await state(a)); await shot(a,'4-after-reload-phone-a')
+await c.reload(); await c.getByLabel('Søye eller binge').waitFor(); log('c4-reloadB',await state(c)); await shot(c,'4-after-reload-phone-b')
+// security
+const n=await phone(); const nreq=[]; await n.goto(s.url); log('c5-nocode',{h1:await n.locator('h1').innerText(),li:await n.locator('li').count()}); await shot(n,'5-no-code')
+const post=[]; a.on('request',r=>r.method()==='POST'&&post.push(r)); 
+await wait(700); await field.fill('Sonde'); await go.tap(); await a.getByRole('heading',{name:'Sonde'}).waitFor()
+await wait(700); await a.getByRole('button',{name:'Ferdig, Sonde'}).tap(); await a.locator('li.finished').waitFor()
+await wait(700); await field.fill('Vitne'); await go.tap(); await a.getByRole('heading',{name:'Vitne'}).waitFor()
+await a.reload(); await field.waitFor(); const before=reqs.length
+await a.evaluate(()=>document.dispatchEvent(new Event('visibilitychange'))); await wait(500)
+const listReq=reqs.at(-1)
+const strip=h=>Object.fromEntries(Object.entries(h).filter(([k])=>!k.startsWith(':')&&!['cookie','content-length','host'].includes(k)))
+const posts=await Promise.all(post.map(async r=>({url:r.url(),headers:await r.allHeaders(),body:r.postData()})))
+const vitneState=await state(a)
+const sec=[]
+const send=async(label,r,cookie,method,body)=>{const res=await fetch(r.url,{method,headers:{...strip(r.headers),...(cookie?{cookie}:{})},body});const t=await res.text();sec.push(`${label}: ${method} -> ${res.status} leaks=${/Vitne|Binge|Sonde|Uten navn|startedAt/.test(t)} body=${t.slice(0,160).replace(/\s+/g,' ')}`)}
+for(const [l,ck] of [['nobody',null],['made-up cookie','farm=made-up; session=made-up']]){
+ await send('list '+l,listReq,ck,'GET')
+ let i=0;for(const p of posts) await send(`post${++i} (${p.url.slice(-12)} ${p.body?.includes('Sonde')||p.body?.includes('Vitne')?'start':'finish/other'}) ${l}`,p,ck,'POST',p.body)
+}
+for(const path of ['','?x=1','api','lambings']){const res=await fetch(s.url+path);const t=await res.text();sec.push(`page /${path}: ${res.status} leaks=${/Vitne|Binge 3|Uten navn|startedAt/.test(t)}`)}
+await a.reload(); await field.waitFor(); const after=await state(a)
+sec.push('farm list before: '+JSON.stringify(vitneState.rows.map(r=>r.split(' startet')[0]))); sec.push('farm list after: '+JSON.stringify(after.rows.map(r=>r.split(' startet')[0])))
+sec.push('server log: '+s.log().slice(0,400).replace(/\s+/g,' '))
+;(await import('node:fs')).writeFileSync(E+'/5-replayed-requests.txt',sec.join('\n')+'\n'); console.log(sec.join('\n'))
+// criterion 3 + fidelity
+const s2=await serve(4141,'Søye 2417:130,Binge 3:82,Svartøra:14')
+const d=await phone(); await open(d,s2.url); log('c3',await state(d)); await shot(d,'3-clock-2h10'); await shot(d,'fidelity-list-three-mobile')
+log('styles',await d.evaluate(()=>{const s=(q,...k)=>{const e=document.querySelector(q);if(!e)return null;const c=getComputedStyle(e),r=e.getBoundingClientRect();return [q,Math.round(r.width)+'x'+Math.round(r.height),...k.map(x=>c[x])]};return [s('body','backgroundColor','color','fontSize','lineHeight'),s('.lv-lamb','backgroundColor','borderRadius','padding','boxShadow'),s('h1','fontSize','fontWeight','letterSpacing'),s('h2','fontSize','fontWeight'),s('.lv-big','fontSize','fontWeight','letterSpacing'),s('.lv-unit','fontSize','fontWeight'),s('.lv-num','color'),s('.lv-facts','fontSize'),s('.lv-limit','marginTop'),s('.lv-la','backgroundColor'),s('.lv-la .lv-fr','backgroundColor'),s('.lv-lb .lv-fp','backgroundColor'),s('.lv-bare','fontSize','fontWeight','minHeight'),s('.lv-main','backgroundImage','color','borderRadius','fontSize','fontWeight'),s('input','borderColor','borderWidth','fontSize','borderRadius'),s('main','maxWidth','paddingLeft'),s('.dock','backgroundColor','position','borderTopWidth','padding'),s('.lv-dock','padding','gap'),document.querySelector('meta[name=theme-color]')?.content,document.title]}))
+const w=await phone(1440); await open(w,s2.url); await shot(w,'fidelity-list-three-desktop'); log('desk',await w.evaluate(()=>['main','.lv-lamb','.lv-dock','input','.lv-main'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [q,Math.round(r.left),Math.round(r.width)]})))
+await wait(700); await d.getByRole('button',{name:'Ferdig, Søye 2417'}).tap(); await d.locator('li.finished').waitFor(); await wait(200); await shot(d,'fidelity-list-done-mobile')
+log('doneline',await d.locator('li.finished').evaluate(e=>({h:e.getBoundingClientRect().height,x:e.querySelector('span').getBoundingClientRect().left,h2:document.querySelector('h2').getBoundingClientRect().left,bg:getComputedStyle(e).backgroundColor})))
+const s3=await serve(4142,'Binge 7:1582,Hvit gimmer og blått øremerke innerst 12:194,0317-24-10388:130,Binge 3:120,Binge 3:119,7:52,:0')
+const x=await phone(); await open(x,s3.url); log('worst',await state(x)); await shot(x,'fidelity-list-worst-mobile',{fullPage:true})
+await x.setViewportSize({width:390,height:2576*390/644}); await wait(200); await shot(x,'fidelity-list-worst-mobile')
+log('overflow',await x.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]))
+await x.setViewportSize({width:320,height:700}); await wait(200); log('overflow320',await x.evaluate(()=>document.documentElement.scrollWidth)); await shot(x,'worst-320')
+log('console errors',errors)
+} finally { await b.close(); servers.forEach(p=>p.kill()) }
