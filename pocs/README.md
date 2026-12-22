@@ -1,6 +1,7 @@
 # POCs
 
-One small app per idea (ADR 0001), one in flight at a time. The first round:
+One small app per idea (ADR 0001). `fjosopptakeren` and `fodselsuret` may be in
+flight together; every other POC waits for a verdict. The first round:
 
 | POC | Idea | Job | Borrows from | Issue | Verdict |
 | --- | --- | --- | --- | --- | --- |
