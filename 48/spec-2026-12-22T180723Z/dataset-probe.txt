@@ -1,0 +1,24 @@
+Probes for the spec of #48, 2026-12-22. Text only: pictures never go in the repo.
+
+LambingSheep (https://huggingface.co/datasets/CondorG/LambingSheep, Apache-2.0), read from its JSON files
+  split  pictures  standing lying pawing walking standing_lying lying_standing  clips
+  train  1417      168      145   333    353     238            180             786
+  val    175       21       18    41     44      29             22              98
+  test   183       21       19    43     45      31             24              100
+  Clips (first two numbers of the file name) in two splits: train/test 0, train/val 3, val/test 2.
+  Test split: the labelled ewe's box holds the middle of the picture in 174 of 183.
+  Test split: only 7 clips each of standing_lying and lying_standing.
+  Looked at one small copy per test clip: a lamb shows in roughly 15-20 of 100, often behind the ewe or the fence.
+  Clips next to each other often look like the same ewe in the same corner.
+  One of 100 downloads came back as the text "We had to rate limit your IP" with the name of a .jpg.
+
+Open Images V7, validation and test parts (CC BY 2.0 according to its lists), labels checked by people
+  Pictures with the label: Person 7618, Dog 3886, Cat 839, Sheep 202, Goat 207, Hay 30, Gunny sack 19, Straw 14, Stable 2.
+  54 looked at: "Straw" was drinking straws, "Sheep" also holds goats, alpacas and wild sheep, some show lambs on grass.
+  No empty pen seen. So the pictures must be picked by eye, by their id.
+
+COCO val2017, licences that allow all use: dog 44, cat 44, person 696, sheep 11.
+Wikimedia Commons and Openverse refused this machine's searches (rate limit).
+
+Prices read 2026-12-22 on https://platform.claude.com/docs/en/about-claude/pricing, per million tokens in / out
+  claude-haiku-5-5 $0.10 / $0.50 (prompts up to 100,000 tokens), claude-sonnet-5-6 $2 / $10
