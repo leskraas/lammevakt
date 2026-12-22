@@ -1,0 +1,22 @@
+$ pid before: MainPID=2121
+$ systemctl kill -s KILL fjosopptakeren
+receiver killed: upload accepted again 5 s later
+MainPID=2200
+NRestarts=1
+receiver killed: the first picture (4cc58aaa2c6b23ce315b0a6b114be29b) is still served over HTTPS, identical
+$ six SIGKILLs in a row (start limit must not give up)
+after six kills: upload accepted again 5 s later
+$ kill the python process with SIGTERM (clean exit)
+SIGTERM: upload accepted again 5 s later
+$ docker restart qa43-machine
+machine restarted: upload accepted again 0 s later
+machine restarted: the first picture (4cc58aaa2c6b23ce315b0a6b114be29b) is still served over HTTPS, identical
+active
+active
+$ docker kill (power cut), docker start
+power cut: upload accepted again 0 s later
+power cut: the first picture (4cc58aaa2c6b23ce315b0a6b114be29b) is still served over HTTPS, identical
+active
+active
+pictures
+pictures.db

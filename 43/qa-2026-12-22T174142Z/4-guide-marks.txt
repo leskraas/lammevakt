@@ -1,0 +1,41 @@
+$ sections, and steps tagged [manual] / [oss]
+6:**Vi spør aldri om passordet til kameraet eller til Foscam-kontoen din.** Ikke
+10:**Ingen av stegene er prøvd på ditt kamera ennå.** De som er merket
+11:**[manual]**, er hentet fra manualen til Foscam FI9926P. Kameraet ditt kan være en
+12:annen modell, med andre navn på menyene. De som er merket **[oss]**, er vårt eget
+16:## Før du begynner
+22:- Vil du ha video på minnekort: et kort på 64 GB eller mer [oss]. Manualen sier både
+28:## 1. FTP: hvor bildene skal
+30:**Settings → Network → FTP** [manual]
+40:Trykk **Save**, så **Test** [manual]. Feiler testen, se nederst.
+45:## 2. Bevegelse: området over bingen
+47:**Settings → Alarm → Motion Detection** [manual]
+50:bilder med fast mellomrom [manual]. Derfor er dette steget viktig.
+52:1. Slå på **Enable Motion detection** [manual].
+53:2. Trykk **Set Detection Area**, tegn området og trykk **OK** [manual]. Dekk hele
+54:   bingen der søyene ligger, og hold porten og gangen utenfor [oss].
+55:3. Sett **Sensitivity** til **High** [oss]. Da kommer det bilder også når søyene er rolige.
+56:4. **Triggered Interval**: velg det laveste, og si fra hvilket tall det ble [oss].
+58:5. Under **Schedule**: trykk **All**, øverst til venstre, så alt blir rødt [manual].
+59:   Uten område og tidsplan skjer det ingenting [manual].
+61:   [oss]. Lyden kan skremme dyra, og bildene og videoen styres i steg 3 og 4.
+63:   dem fra før [oss]. Ellers kan kameraet varsle deg mange ganger hver natt.
+64:8. Trykk **Save** [manual].
+66:## 3. Snapshot: et bilde hvert 5. sekund
+68:**Settings → Video → Snapshot** [manual]
+70:1. **Pictures Save To**: **FTP** [manual].
+71:2. Slå på **Enable timing to capture** [manual].
+72:3. **Capture interval**: **5** sekunder [oss]. Det er det laveste i manualen. Tar
+74:4. Velg hele døgnet: trykk **All** under **Schedule**, så alt blir rødt [manual].
+75:5. Trykk **Save** [manual].
+77:## 4. Minnekort: video som blir i kameraet
+81:1. Sett inn minnekortet, og start kameraet på nytt etterpå [manual]. Kort på 32 GB eller
+82:   mindre skal være formatert som FAT32, større kort som exFAT [manual].
+84:   trykk **Save** hvis du retter dem [manual]. Klokka må stilles på nytt når
+85:   kameraet har vært uten strøm [manual].
+87:   og trykk **Save** [manual].
+88:4. **Settings → Record → Schedule Recording** [manual]: slå på, hele døgnet, alle dager [oss].
+89:5. **Record frame**: **8/30** [oss]. **Record full strategy**: skriv over det eldste [oss].
+90:6. **Audio Record**: **no** [oss], så ingen som snakker i fjøset, blir tatt opp med lyd.
+91:7. Trykk **Save** [manual].
+95:## 5. Se at det virker

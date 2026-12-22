@@ -1,0 +1,26 @@
++ cd /repo
++ HOST=fjos.local
++ git archive HEAD:pocs/fjosopptakeren/receiver
++ ssh ubuntu@fjos.local 'rm -rf receiver && mkdir receiver && tar x -C receiver'
++ ssh -tt ubuntu@fjos.local sudo receiver/deploy/install.sh fjos.local
+sudo: /etc/sudoers.d/qa-ca is world writable
+Hit:1 http://security.ubuntu.com/ubuntu noble-security InRelease
+Hit:2 http://archive.ubuntu.com/ubuntu noble InRelease
+Hit:3 http://archive.ubuntu.com/ubuntu noble-updates InRelease
+Hit:4 http://archive.ubuntu.com/ubuntu noble-backports InRelease
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+caddy is already the newest version (2.6.2-6ubuntu0.24.04.3).
+iptables-persistent is already the newest version (1.0.20).
+openssl is already the newest version (3.0.13-0ubuntu3.18).
+python3-venv is already the newest version (3.12.3-0ubuntu2.1).
+0 upgraded, 0 newly installed, 0 to remove and 4 not upgraded.
+run-parts: executing /usr/share/netfilter-persistent/plugins.d/15-ip4tables save
+run-parts: executing /usr/share/netfilter-persistent/plugins.d/25-ip6tables save
+Created symlink /etc/systemd/system/multi-user.target.wants/fjosopptakeren.service → /etc/systemd/system/fjosopptakeren.service.
+The receiver is running. The key and the passwords are in /etc/fjosopptakeren/settings.toml
+The camera is told to send its pictures to 172.20.0.2, the address of fjos.local.
+Is that not this machine's public address? Wait until the name gives it, and run this again.
+Connection to fjos.local closed.

@@ -1,0 +1,26 @@
+$ all 65535 TCP ports, from another machine (open/refused = let through the firewall)
+dropped: 65431 ports: (all others)
+open: 4 ports: 21-22, 80, 443
+refused: 100 ports: 50000-50099
+$ ss -ltnup on the machine
+no ss
+$ UDP: a listener on the machine, a datagram from outside
+UDP 9998 dropped
+$ iptables -S / ip6tables -S
+-P INPUT ACCEPT
+-P FORWARD ACCEPT
+-P OUTPUT ACCEPT
+-N FJOSOPPTAKEREN
+-A INPUT -j FJOSOPPTAKEREN
+-A FJOSOPPTAKEREN -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A FJOSOPPTAKEREN -i lo -j ACCEPT
+-A FJOSOPPTAKEREN -p icmp -j ACCEPT
+-A FJOSOPPTAKEREN -p tcp -m multiport --dports 22,21,80,443,50000:50099 -j ACCEPT
+-A FJOSOPPTAKEREN -j DROP
+---v6
+-P INPUT ACCEPT
+-P FORWARD ACCEPT
+-P OUTPUT ACCEPT
+$ saved for boot
+/etc/iptables/rules.v4:7
+/etc/iptables/rules.v6:0

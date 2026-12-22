@@ -1,0 +1,28 @@
+# README 4: add a camera (one line under [cameras], edited as with nano)
+upload cam-2 with new (before adding) password: curl exit 67
+$ ssh ubuntu@$HOST 'sudo systemctl restart fjosopptakeren; sleep 5; systemctl is-active fjosopptakeren'
+active
+upload cam-2 with its new password: curl exit 0
+# README 4: change a password (cam-1's line)
+upload cam-1 with current password: curl exit 0
+$ ssh ubuntu@$HOST 'sudo systemctl restart fjosopptakeren; sleep 5; systemctl is-active fjosopptakeren'
+active
+upload cam-1 with the OLD password: curl exit 67
+upload cam-1 with the NEW password: curl exit 0
+upload cam-2 with its password: curl exit 0
+# code on the machine unchanged:
+no file of the program differs
+-rw-r----- 1 root fjosopptakeren 545 Dec 22 17:37 /etc/fjosopptakeren/settings.toml
+# log of the refusal
+Dec 22 17:37:10 oracle-vm systemd[1]: Started fjosopptakeren.service - Fjosopptakeren: takes the camera's pictures by FTP.
+Dec 22 17:37:10 oracle-vm python[1883]: 2026-12-22 17:37:10,304 receiver ready ftp=0.0.0.0:21 http=127.0.0.1:8080
+Dec 22 17:37:48 oracle-vm systemd[1]: Stopping fjosopptakeren.service - Fjosopptakeren: takes the camera's pictures by FTP...
+Dec 22 17:37:48 oracle-vm systemd[1]: fjosopptakeren.service: Deactivated successfully.
+Dec 22 17:37:48 oracle-vm systemd[1]: Stopped fjosopptakeren.service - Fjosopptakeren: takes the camera's pictures by FTP.
+Dec 22 17:37:48 oracle-vm systemd[1]: Started fjosopptakeren.service - Fjosopptakeren: takes the camera's pictures by FTP.
+Dec 22 17:37:48 oracle-vm python[2086]: 2026-12-22 17:37:48,483 receiver ready ftp=0.0.0.0:21 http=127.0.0.1:8080
+Dec 22 17:37:53 oracle-vm systemd[1]: Stopping fjosopptakeren.service - Fjosopptakeren: takes the camera's pictures by FTP...
+Dec 22 17:37:53 oracle-vm systemd[1]: fjosopptakeren.service: Deactivated successfully.
+Dec 22 17:37:53 oracle-vm systemd[1]: Stopped fjosopptakeren.service - Fjosopptakeren: takes the camera's pictures by FTP.
+Dec 22 17:37:53 oracle-vm systemd[1]: Started fjosopptakeren.service - Fjosopptakeren: takes the camera's pictures by FTP.
+Dec 22 17:37:54 oracle-vm python[2121]: 2026-12-22 17:37:54,051 receiver ready ftp=0.0.0.0:21 http=127.0.0.1:8080
