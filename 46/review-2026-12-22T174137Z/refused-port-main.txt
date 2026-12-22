@@ -1,0 +1,12 @@
+PORT to a closed port -> 425 Can't connect to specified address. | STOR -> 150 File status okay. About to open data connection.
+PORT to a closed port -> 425 Can't connect to specified address. | STOR -> 150 File status okay. About to open data connection.
+PORT to a closed port -> 425 Can't connect to specified address. | STOR -> 150 File status okay. About to open data connection.
+PORT to a closed port -> 425 Can't connect to specified address. | STOR -> 150 File status okay. About to open data connection.
+PORT to a closed port -> 425 Can't connect to specified address. | STOR -> 150 File status okay. About to open data connection.
+a new cam-1 login uploads -> 450 More than 5 uploads at once.
+the same, after the logins' idle limit (set to 3 s) -> 226 Transfer complete.
+.
+----------------------------------------------------------------------
+Ran 1 test in 5.117s
+
+OK

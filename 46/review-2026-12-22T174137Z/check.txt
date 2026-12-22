@@ -1,0 +1,21 @@
+== pocs/fjosopptakeren
+Already up to date
+
+Done in 267ms using pnpm v10.28.0
+
+> fjosopptakeren@ check /tmp/claude-0/s/579708730627/scratchpad/wt/46-review2/pocs/fjosopptakeren
+> cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t .
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+Installed 3 packages in 2ms
+......................
+----------------------------------------------------------------------
+Ran 22 tests in 13.240s
+
+OK
+
+real	0m13.993s
+user	0m3.875s
+sys	0m0.707s
