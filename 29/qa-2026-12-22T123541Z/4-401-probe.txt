@@ -1,0 +1,24 @@
+2704 requests with a missing or wrong key: 8 methods, 13 paths, 13 Authorization variants, 2 HTTP versions
+distinct answers (Date header removed): 1
+--- 2704 requests, e.g. ('GET', '/', 'HTTP/1.1')
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}
+HTTP/0.9 (no version), no key: [b'{"error": "key missing or wrong"}', b'{"error": "key missing or wrong"}']
+
+With the right key, for reference:
+  /  HTTP/1.0 404 Not Found  {"error": "unknown address"}
+  /cameras/cam-1/newest  HTTP/1.0 200 OK  {"camera": "cam-1", "picture": null}
+  /cameras/cam-9/newest  HTTP/1.0 404 Not Found  {"error": "unknown camera"}
+  /cameras/cam-1/newest?key=<key>  HTTP/1.0 404 Not Found  {"error": "unknown address"}
+  /cameras/cam-1  HTTP/1.0 404 Not Found  {"error": "unknown address"}
+  /cameras  HTTP/1.0 404 Not Found  {"error": "unknown address"}
+  /cameras/CAM-1/newest  HTTP/1.0 404 Not Found  {"error": "unknown camera"}
+  /cameras/cam-1/newest/  HTTP/1.0 404 Not Found  {"error": "unknown address"}
+  /cameras/%63am-1/newest  HTTP/1.0 404 Not Found  {"error": "unknown camera"}
+  //cameras/cam-1/newest  HTTP/1.0 200 OK  {"camera": "cam-1", "picture": null}
+  /cameras/../cameras/cam-1/newest  HTTP/1.0 404 Not Found  {"error": "unknown address"}
+  *  HTTP/1.0 404 Not Found  {"error": "unknown address"}

@@ -1,0 +1,54 @@
+$ curl -si http://127.0.0.1:34667/
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 12:35:09 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}
+
+$ curl -si http://127.0.0.1:34667/ -H 'Authorization: Bearer <redacted>'
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 12:35:09 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}
+
+$ curl -si http://127.0.0.1:34667/cameras/cam-1/newest
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 12:35:09 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}
+
+$ curl -si http://127.0.0.1:34667/cameras/cam-1/newest -H 'Authorization: Bearer <redacted>'
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 12:35:09 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}
+
+$ curl -si http://127.0.0.1:34667/cameras/cam-9/newest
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 12:35:09 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}
+
+$ curl -si http://127.0.0.1:34667/cameras/cam-9/newest -H 'Authorization: Bearer <redacted>'
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 12:35:09 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}
+

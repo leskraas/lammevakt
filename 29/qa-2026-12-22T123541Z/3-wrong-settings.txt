@@ -1,0 +1,57 @@
+[key line missing] exit 1, key or password in output: False
+   receiver not started: the app's key is missing or empty
+[key empty] exit 1, key or password in output: False
+   receiver not started: the app's key is missing or empty
+[key only spaces] exit 1, key or password in output: False
+   receiver not started: the app's key is missing or empty
+[key a number] exit 1, key or password in output: False
+   receiver not started: the app's key is missing or empty
+[key with no value] exit 1, key or password in output: False
+   receiver not started: the settings file can't be read (at line 1, column 6): the key and passwords go in quotes, each name stands once, and an account name may only hold small letters, digits and hyphens
+[key without quotes] exit 1, key or password in output: False
+   receiver not started: the settings file can't be read (at line 1, column 7): the key and passwords go in quotes, each name stands once, and an account name may only hold small letters, digits and hyphens
+[key below [cameras]] exit 1, key or password in output: False
+   receiver not started: the app's key is missing or empty
+[password empty] exit 1, key or password in output: False
+   receiver not started: account number 1 under [cameras] has no password
+[password only spaces] exit 1, key or password in output: False
+   receiver not started: account number 1 under [cameras] has no password
+[password with no value] exit 1, key or password in output: False
+   receiver not started: the settings file can't be read (at line 3, column 8): the key and passwords go in quotes, each name stands once, and an account name may only hold small letters, digits and hyphens
+[account name alone on its line] exit 1, key or password in output: False
+   receiver not started: the settings file can't be read (at line 3, column 6): the key and passwords go in quotes, each name stands once, and an account name may only hold small letters, digits and hyphens
+[password without quotes] exit 1, key or password in output: False
+   receiver not started: the settings file can't be read (at line 3, column 9): the key and passwords go in quotes, each name stands once, and an account name may only hold small letters, digits and hyphens
+[second account has no password] exit 1, key or password in output: False
+   receiver not started: account number 2 under [cameras] has no password
+[name with capital] exit 1, key or password in output: False
+   receiver not started: the name of account number 1 under [cameras] may only hold small letters, digits and hyphens
+[name with underscore] exit 1, key or password in output: False
+   receiver not started: the name of account number 1 under [cameras] may only hold small letters, digits and hyphens
+[name with space] exit 1, key or password in output: False
+   receiver not started: the name of account number 1 under [cameras] may only hold small letters, digits and hyphens
+[name with dot] exit 1, key or password in output: False
+   receiver not started: the name of account number 1 under [cameras] may only hold small letters, digits and hyphens
+[name with slash] exit 1, key or password in output: False
+   receiver not started: the name of account number 1 under [cameras] may only hold small letters, digits and hyphens
+[name with slash, unquoted] exit 1, key or password in output: False
+   receiver not started: the settings file can't be read (at line 3, column 4): the key and passwords go in quotes, each name stands once, and an account name may only hold small letters, digits and hyphens
+[name with Norwegian letter] exit 1, key or password in output: False
+   receiver not started: the name of account number 1 under [cameras] may only hold small letters, digits and hyphens
+[name with non-ASCII digit] exit 1, key or password in output: False
+   receiver not started: the name of account number 1 under [cameras] may only hold small letters, digits and hyphens
+[name with trailing newline] exit 1, key or password in output: False
+   receiver not started: the name of account number 1 under [cameras] may only hold small letters, digits and hyphens
+[name empty] exit 1, key or password in output: False
+   receiver not started: the name of account number 1 under [cameras] may only hold small letters, digits and hyphens
+[name and password swapped] exit 1, key or password in output: False
+   receiver not started: the name of account number 1 under [cameras] may only hold small letters, digits and hyphens
+[account twice] exit 1, key or password in output: False
+   receiver not started: the settings file can't be read (at line 4, column 22): the key and passwords go in quotes, each name stands once, and an account name may only hold small letters, digits and hyphens
+[no [cameras]] exit 1, key or password in output: False
+   receiver not started: there is no account under [cameras]
+[the example file as it is] exit 1, key or password in output: False
+   receiver not started: the app's key is missing or empty
+--- outside the criterion: a password saved as latin-1, not UTF-8
+[latin-1 file] exit 1, key or password in output: False
+   receiver not started: 'utf-8' codec can't decode byte 0xe5 in position 36: invalid continuation byte
