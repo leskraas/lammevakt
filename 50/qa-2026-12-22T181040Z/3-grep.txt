@@ -1,0 +1,13 @@
+$ git grep -niE 'minnekort|memory.?card|SD.?card|video' HEAD -- . ':!*lock*' ':!docs/design/screens.html'
+HEAD:GOAL.md:38:- Live video (the farmer's own camera app covers it in version 1).
+HEAD:docs/adr/0001-a-poc-workshop-one-app-per-idea.md:7:Nobody has shipped a tested video system for lambing in sheep, and no open
+HEAD:docs/adr/0001-a-poc-workshop-one-app-per-idea.md:8:dataset of lambing video exists. We do not yet know which signal works on the
+HEAD:docs/adr/0002-stack-and-hosting.md:41:- Live video later goes through the farmer's router (a VPN client, or our own
+HEAD:docs/adr/0003-pure-software-cameras-call-out.md:30:- Pictures every 5–15 seconds, not video: enough to see a new lamb or a
+HEAD:docs/adr/0003-pure-software-cameras-call-out.md:34:- Training video comes from the camera's own memory card, collected after
+HEAD:docs/adr/0003-pure-software-cameras-call-out.md:39:- 2026-12-22: no training video from the camera's memory card (the owner,
+HEAD:docs/agents/verify/features/receiver-online.md:28:never asks for the camera's own password. It asks for no memory card and no
+HEAD:docs/agents/verify/features/receiver-online.md:29:video: **Recording** stays off.
+HEAD:docs/product/vision.md:19:**Not now:** hardware on the farm, live video, recognising individual ewes
+HEAD:pocs/fjosopptakeren/kameraoppsett.md:58:   [oss]. Lyden kan skremme dyra, bildene styres i steg 3, og video bruker vi ikke.
+HEAD:pocs/fjosopptakeren/kameraoppsett.md:65:**Settings → Video → Snapshot** [manual]

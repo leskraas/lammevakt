@@ -1,0 +1,28 @@
+$ git status --short --branch
+## agent/49-drop-memory-card...origin/agent/49-drop-memory-card
+e4eddf50a8d45f7d6a6abd884627faf21648d489
+$ curl / (no key)
+401
+$ guide step 1: PASV upload with the account
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> PASV
+< 227 Entering passive mode (127,0,0,1,82,9).
+> TYPE I
+< 200 Type set to: Binary.
+> STOR a.jpg
+< 125 Data connection already open. Transfer starting.
+< 226 Transfer complete.
+$ guide step 4: the picture is seen
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Tue, 22 Dec 2026 18:09:53 GMT
+Content-Type: application/json
+Content-Length: 116
+
+{"camera": "cam-1", "picture": {"id": "c490a68d8b32f3c5139ebacd203541ef", "receivedAt": "2026-12-22T18:09:53.968Z"}}

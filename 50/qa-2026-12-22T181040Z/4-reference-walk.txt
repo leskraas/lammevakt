@@ -1,0 +1,6 @@
+$ python3 shot.py  (walk of pocs/fjosopptakeren/kameraoppsett.md)
+headings: ['Før du begynner', '1. FTP: hvor bildene skal', '2. Bevegelse: området over bingen', '3. Snapshot: et bilde hvert 5. sekund', '4. Se at det virker']
+section numbers: [1, 2, 3, 4]
+cross-references (line, text): [(37, 'se nederst'), (58, 'steg 3'), (86, 'steg 1')]
+lines naming a removed thing: []
+lines naming video or Recording: [(57, '6. La **Camera Sound**, **PC Sound**, **Take Snapshot** og **Recording** være av'), (58, '   [oss]. Lyden kan skremme dyra, bildene styres i steg 3, og video bruker vi ikke.'), (65, '**Settings → Video → Snapshot** [manual]')]

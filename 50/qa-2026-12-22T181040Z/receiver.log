@@ -1,0 +1,5 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: /tmp/claude-0/s/063417509197/scratchpad/qa50.4n2X/venv
+Installed 3 packages in 2ms
+2026-12-22 18:09:53,890 receiver ready ftp=127.0.0.1:12121 http=127.0.0.1:18080
