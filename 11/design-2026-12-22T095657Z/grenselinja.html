@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#111412">
+<meta name="color-scheme" content="dark">
+<title>Fødselsuret (sketch: Grenselinja)</title>
+<style>
+:root{
+  --bg:#111412; --raised:#1a1f1b; --line:#2f3630; --edge:#737d74;
+  --text:#eef1ec; --muted:#aab3aa; --track:#39413a; --run:#c3ccc2;
+  --past:#ffb43d; --fill:#dbe3d9; --on-fill:#111412;
+  --band:0px;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none;scrollbar-color:var(--track) var(--bg)}
+body{background:var(--bg);color:var(--text);font:400 17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;min-height:100dvh}
+::selection{background:var(--run);color:var(--bg)}
+button,input{font:inherit;color:inherit}
+button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+svg{flex:none;display:block}
+main,.dock-in{width:100%;max-width:600px;margin:0 auto}
+main{padding:0 16px calc(112px + env(safe-area-inset-bottom,0px))}
+
+/* top of the list */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding-top:env(safe-area-inset-top,0px)}
+h1{font-size:20px;font-weight:600;line-height:1.25}
+.offline{display:flex;gap:8px;align-items:center;padding:0 0 12px;color:var(--text);font-size:15px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 14px;border:1px solid var(--edge);border-radius:10px;font-size:16px;font-weight:600;line-height:1.2;transition:background-color 120ms ease-out,transform 120ms cubic-bezier(.23,1,.32,1)}
+.btn:active{background:#2b332c;transform:scale(.98)}
+.btn[disabled]{cursor:default;transform:none}
+.btn.busy{color:var(--muted);border-color:var(--line)}
+.btn.main{background:var(--fill);border-color:var(--fill);color:var(--on-fill);min-height:56px;padding:0 18px;font-size:17px;white-space:nowrap}
+.btn.main:active{background:#b9c4b7}
+.btn.main.busy{background:var(--track);border-color:var(--track);color:var(--text)}
+.btn.bare{border-color:transparent;margin-right:-14px;color:var(--text)}
+@media (hover:hover) and (pointer:fine){.btn:not([disabled]):hover{background:#232a24}.btn.main:not([disabled]):hover{background:#fff}}
+
+/* one lambing */
+ul{list-style:none;padding:0}
+.row{border-top:1px solid var(--line);padding:12px 0 18px}
+.row.fresh{animation:fresh 1.6s ease-out}
+@keyframes fresh{0%,40%{background:#2a332b;box-shadow:-16px 0 #2a332b,16px 0 #2a332b}100%{background:transparent;box-shadow:-16px 0 transparent,16px 0 transparent}}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-height:48px}
+.who{min-width:0;padding-top:11px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+h2{font-size:20px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;min-width:0}
+.start{color:var(--muted);font-size:15px;white-space:nowrap}
+.done-btn{flex:none}
+.left{font-size:20px;line-height:1.1;margin-top:4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+.left b{font-size:38px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.is-past .left{color:var(--past)}
+.facts{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;margin-top:4px}
+.facts .limit{color:var(--muted)}
+/* the limit sits at two thirds on every bar, so the gaps line up down the list */
+.bar{display:grid;grid-template-columns:2fr 1fr;gap:4px;margin-top:10px;height:10px}
+.bar i{display:block;background:var(--track);overflow:hidden;position:relative}
+.bar i:first-child{border-radius:5px 0 0 5px}.bar i:last-child{border-radius:0 5px 5px 0}
+.bar i::after{content:"";position:absolute;inset:0;background:var(--run);transform-origin:left;transform:scaleX(var(--f,0))}
+.bar i:last-child::after{background:var(--past)}
+.steps{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:14px}
+.steps .btn{flex-direction:column;gap:1px;min-height:56px;padding:4px 10px}
+.steps small{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:400;color:var(--muted);white-space:nowrap}
+.steps .btn[disabled]{border-color:transparent;background:var(--raised);color:var(--muted)}
+.steps .edit{padding:4px 14px;border-color:transparent}
+.note{display:flex;align-items:center;gap:10px;margin-top:12px;padding:6px 6px 6px 12px;border:1px dashed var(--edge);border-radius:10px;font-size:16px;min-height:62px}
+.note p{flex:1;min-width:0;overflow-wrap:anywhere}
+.note .btn{padding:0 12px;flex:none}
+.unsaved .note{margin-top:8px;flex-wrap:wrap}
+.unsaved .note p{flex:1 1 100%;padding:6px 6px 0 0}
+.gone{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;padding:12px 0;color:var(--muted)}
+.gone .btn{color:var(--text);flex:none}
+.gone span{min-width:0;overflow-wrap:anywhere}
+.empty{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);max-width:34ch}
+
+/* start a lambing */
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--raised);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));z-index:5}
+.dock-in{max-width:568px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.field{width:100%;min-width:0;height:56px;padding:0 14px;border:1px solid var(--edge);border-radius:10px;background:var(--bg);font-size:17px;caret-color:var(--text)}
+.field::placeholder{color:var(--muted);opacity:1}
+@media (max-width:350px){.dock .field{padding:0 8px;font-size:16px}.dock .main{padding:0 12px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* code */
+.code{padding-top:max(18dvh,72px);max-width:390px}
+.code h1{font-size:28px;letter-spacing:-.01em;margin-bottom:28px}
+.code label{display:block;font-weight:600;margin-bottom:8px}
+.code .hint{color:var(--muted);font-size:15px;margin-top:8px}
+.code .err{margin-top:8px;display:flex;gap:8px;align-items:center}
+.code .main{width:100%;margin-top:20px}
+.field[aria-invalid=true]{border:2px solid var(--text)}
+
+/* one lambing opened, and the finished ones */
+.back{margin-left:-10px;padding:0 14px 0 6px;border-color:transparent}
+.open h1{font-size:24px;overflow-wrap:anywhere;margin:4px 0 0}
+.open h2{margin:30px 0 4px;font-size:18px}
+.log li{border-top:1px solid var(--line);padding:4px 0}
+.log .l{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:52px}
+.log .l b{font-weight:600}
+.log .l .btn{border-color:transparent;margin-right:-14px}
+.set{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;padding:4px 0 12px}
+.set input{height:48px;min-width:0;width:100%;padding:0 10px;border:1px solid var(--edge);border-radius:10px;background:var(--bg);color-scheme:dark}
+.set .main{grid-column:1/-1;min-height:48px}
+.set p{grid-column:1/-1}
+.undo{margin-top:16px;width:100%;overflow-wrap:anywhere;padding:8px 14px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:right;padding:11px 0 11px 8px;border-top:1px solid var(--line);font-weight:400;vertical-align:top}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{color:var(--muted);font-size:14px;border-top:0;padding-bottom:6px;padding-top:2px}
+td.no{color:var(--muted)}
+.fin li a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;padding:10px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.fin li a div{min-width:0}
+.fin b{display:block;font-weight:600;overflow-wrap:anywhere}.fin span{color:var(--muted);font-size:15px}
+
+/* Pushover on the lock screen: only the words are ours */
+.lock{min-height:calc(100dvh - var(--band));margin:0 auto;max-width:600px;padding:88px 12px;text-align:center}
+.lock time{font-size:84px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.lock .n{margin-top:300px;text-align:left;background:#2a302b;border-radius:20px;padding:14px 16px;font-size:16px}
+.lock .n b{display:block;font-weight:600}
+.lock .n em{display:flex;justify-content:space-between;font-style:normal;color:var(--muted);font-size:14px;margin-bottom:4px}
+
+/* harness, not the product */
+.band{position:sticky;top:0;z-index:9;height:44px;display:flex;align-items:center;gap:10px;padding:0 10px;background:#f1f1f1;color:#222;font:500 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:auto;scrollbar-width:none}
+.band div{display:flex;flex:none;background:#ddd;border-radius:7px;padding:2px}
+.band button{height:28px;padding:0 9px;border-radius:5px;white-space:nowrap}
+.band button[aria-pressed=true]{background:#fff}
+.band>button{background:#ddd;flex:none}
+body.has-band{--band:44px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="band"></div>
+<div id="app"></div>
+<script>
+(() => {
+const q = new URLSearchParams(location.search);
+const boot = Object.assign({flow:'full', data:'demo', view:'list', band:true}, window.__start||{},
+  Object.fromEntries(['flow','data','view'].filter(k=>q.get(k)).map(k=>[k,q.get(k)])), q.get('band')==='0'?{band:false}:{});
+const MIN=60000, app=document.getElementById('app');
+/* Demo time: 03:12, running from page load. +10 min moves it. */
+const T0=new Date(2027,3,6,3,12,0).getTime(), loaded=Date.now(); let skew=0;
+const now=()=>T0+(Date.now()-loaded)+skew;
+const at=(h,m,d=0)=>new Date(2027,3,6-d,h,m).getTime();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dur=m=>{const h=Math.floor(m/60),r=m%60;return h?(r?`${h} t ${r} min`:`${h} t`):`${r} min`};
+const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const day=t=>{const d=new Date(t);return `${d.getDate()}. ${['jan','feb','mars','april','mai','juni','juli','aug','sep','okt','nov','des'][d.getMonth()]}`};
+const stamp=t=>now()-t>=20*60*MIN?`${day(t)} ${hm(t)}`:hm(t);
+const ic={
+ check:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg>',
+ back:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg>',
+ next:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg>',
+ off:'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 6v4.5M10 13.8v.1"/></svg>'};
+const NAME={start:'Fødsel i gang',water:'Vannblære',lamb:'Lam født',done:'Ferdig'};
+const CLOCK={
+ strain:{limit:120,word:'2 timer',label:'2–3 timer',alerts:[110,120,180],title:'Pressveer',says:m=>`Pressveer i ${dur(m)}`},
+ water:{limit:30,word:'30 min',label:'30 min',alerts:[20,30],title:'Vannblære',says:m=>`${dur(m)} siden vannblære`},
+ lamb:{limit:60,word:'1 time',label:'1 time',alerts:[50,60],title:'Neste lam',says:m=>`${dur(m)} siden siste lam`}};
+
+let id=0;
+const L=(name,steps,extra={})=>({id:++id,name,steps:steps.map(([kind,t])=>({kind,t})),...extra});
+const finished=()=>[
+ L('Søye 2291',[['start',at(22,41,1)],['water',at(0,36)],['lamb',at(0,58)],['lamb',at(1,20)],['done',at(1,44)]]),
+ L('Binge 1',[['start',at(19,20,1)],['lamb',at(21,24,1)],['done',at(21,40,1)]])];
+const sets={
+ demo:()=>state.flow==='1'
+  ?[L('Søye 2417',[['start',at(1,2)]]),L('Binge 3',[['start',at(1,50)]]),L('Svartøra',[['start',at(2,58)]])]
+  :[L('Søye 2417',[['start',at(1,2)]]),L('Binge 3',[['start',at(1,50)],['water',at(2,48)]]),
+    L('Søye 2388',[['start',at(0,40)],['water',at(1,55)],['lamb',at(2,24)]]),L('Svartøra',[['start',at(2,58)]])],
+ worst:()=>state.flow==='1'
+  ?[L('Binge 7',[['start',at(0,50,1)]]),L('Hvit gimmer, blått øremerke, innerst 12',[['start',at(23,58,1)]]),
+    L('0317-24-10388',[['start',at(1,2)]]),L('Binge 3',[['start',at(1,12)]]),L('Binge 3',[['start',at(1,13)]]),L('7',[['start',at(2,20)]]),L('',[['start',at(3,12)]])]
+  :[L('Binge 7',[['start',at(0,50,1)]]),L('Hvit gimmer, blått øremerke, innerst 12',[['start',at(23,58,1)]],{unsent:at(2,58)}),
+    L('0317-24-10388',[['start',at(0,20)],['water',at(2,39)]],{failed:{kind:'lamb',t:at(3,9)}}),
+    L('Binge 3',[['start',at(23,20,1)],['water',at(0,10)],['lamb',at(0,22)],['lamb',at(1,2)],['lamb',at(1,40)],['lamb',at(2,13)]]),
+    L('Binge 3',[['start',at(1,13)]]),L('7',[['start',at(1,25)],['lamb',at(3,2)]]),L('',[['start',at(3,12)]])],
+ empty:()=>[]};
+const state={flow:boot.flow,data:boot.data,view:boot.view,open:null,edit:null,err:'',busy:null,lock:0,gone:null,fresh:null,code:'',codeErr:false,from:'list'};
+let list=[],past=[],unsaved=[];
+function reset(){id=0;list=sets[state.data]();past=state.data==='empty'?[]:finished();
+ unsaved=state.data==='worst'&&state.flow!=='1'?[{name:'Søye 2501',t:at(3,11)}]:[];
+ Object.assign(state,{open:null,edit:null,err:'',busy:null,gone:null,fresh:null,codeErr:false});}
+
+const last=l=>l.steps[l.steps.length-1];
+const clock=l=>{const s=l.steps.filter(x=>x.kind!=='done').pop();return {c:CLOCK[{start:'strain',water:'water',lamb:'lamb'}[s.kind]],from:s.t}};
+const read=l=>{const {c,from}=clock(l),m=Math.max(0,Math.floor((now()-from)/MIN)),d=m-c.limit;
+ return {c,from,m,past:d>=0,big:dur(Math.abs(d)),tail:d>0?`over ${c.word}`:`igjen til ${c.word}`,a:Math.min(1,m/c.limit),b:Math.max(0,Math.min(1,d/(c.limit/2)))}};
+/* Sorted by the moment the limit is reached: time alone never changes the order. */
+const order=a=>[...a].sort((x,y)=>{const f=l=>{const k=clock(l);return k.from+k.c.limit*MIN};return f(x)-f(y)});
+const title=l=>l.name||'Uten navn';
+
+function face(l){const r=read(l);
+ return `<p class="left"><b>${r.big}</b> <span>${r.tail}</span></p>
+ <div class="facts"><span>${r.c.says(r.m)}</span><span class="limit">Grense ${r.c.label}</span></div>
+ <div class="bar" aria-hidden="true"><i style="--f:${r.a}"></i><i style="--f:${r.b}"></i></div>`}
+
+function row(l){const r=read(l),b=k=>state.busy===k+l.id,lambs=l.steps.filter(s=>s.kind==='lamb'),w=l.steps.find(s=>s.kind==='water');
+ return `<li class="row ${r.past?'is-past':''} ${state.fresh===l.id?'fresh':''}" data-id="${l.id}">
+ <div class="head"><div class="who"><h2>${esc(title(l))}</h2><span class="start">startet ${stamp(l.steps[0].t)}</span></div>
+ <button class="btn done-btn ${b('done')?'busy':''}" data-do="done" aria-label="Ferdig: ${esc(title(l))}">${ic.check}Ferdig</button></div>
+ ${face(l)}
+ ${state.flow==='1'?'':`<div class="steps">
+  <button class="btn ${b('water')?'busy':''}" data-do="water" ${w||lambs.length?'disabled':''}>Vannblære${w?`<small>${ic.check}${hm(w.t)}</small>`:''}</button>
+  <button class="btn ${b('lamb')?'busy':''}" data-do="lamb">Lam født${lambs.length?`<small>${lambs.length} lam, ${hm(lambs[lambs.length-1].t)}</small>`:''}</button>
+  <button class="btn edit" data-do="open" aria-label="Endre: ${esc(title(l))}">Endre</button></div>
+ ${l.failed?`<div class="note" role="status">${ic.off}<p>«${NAME[l.failed.kind]}» ${hm(l.failed.t)} er ikke lagret.</p><button class="btn" data-do="retry">Prøv igjen</button></div>`:''}
+ ${l.unsent?`<div class="note" role="status">${ic.off}<p>Varselet ${hm(l.unsent)} er ikke sendt. Prøver igjen.</p></div>`:''}`}
+ </li>`}
+const goneRow=g=>`<li class="gone"><span role="status">${esc(g.name)} ferdig ${hm(g.t)}</span>${state.flow==='1'?'':'<button class="btn" data-do="undone">Angre</button>'}</li>`;
+
+function viewList(){
+ const rows=order(list).map(l=>row(l)); if(state.gone) rows.splice(Math.min(state.gone.at,rows.length),0,goneRow(state.gone));
+ const n=list.length;
+ return `<main><header class="top"><h1>${n===0?'Ingen fødsler i gang':n===1?'1 fødsel i gang':n+' fødsler i gang'}</h1>
+ ${state.flow==='1'?'':'<button class="btn bare" data-do="finished">Ferdige</button>'}</header>
+ ${state.data==='worst'&&state.flow!=='1'?`<p class="offline" role="status">${ic.off}Ingen kontakt siden 03:08</p>`:''}
+ <ul>${unsaved.map((u,i)=>`<li class="row unsaved" data-u="${i}"><h2>${esc(u.name)}</h2><div class="note" role="status"><p>«Fødsel i gang» ${hm(u.t)} er ikke lagret. Ingen klokke går.</p><button class="btn" data-do="saveStart">Prøv igjen</button><button class="btn" data-do="dropStart" style="border-color:transparent">Forkast</button></div></li>`).join('')}${rows.join('')}</ul>
+ ${n===0&&!unsaved.length&&!state.gone?'<p class="empty">Skriv søye eller binge nederst, og trykk «Fødsel i gang».</p>':''}</main>
+ <form class="dock" data-form="start"><div class="dock-in"><label class="sr" for="who">Søye eller binge</label>
+ <input class="field" id="who" maxlength="40" placeholder="Søye eller binge" autocomplete="off" autocorrect="off" enterkeyhint="done">
+ <button class="btn main ${state.busy==='start'?'busy':''}">Fødsel i gang</button></div></form>`}
+
+function viewCode(){return `<main class="code"><h1>Fødselsuret</h1><form data-form="code"><label for="code">Gårdskode</label>
+ <input class="field" id="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" value="${esc(state.code)}" ${state.codeErr?'aria-invalid="true" aria-describedby="cm"':'aria-describedby="cm"'}>
+ ${state.codeErr?`<p class="err" id="cm" role="alert">${ic.off}Feil kode. Prøv igjen.</p>`:'<p class="hint" id="cm">Du skriver den bare én gang på denne telefonen.</p>'}
+ <button class="btn main">Åpne</button></form></main>`}
+
+function alertsOf(l){const out=[];l.steps.forEach((s,i)=>{const k={start:'strain',water:'water',lamb:'lamb'}[s.kind];if(!k)return;const c=CLOCK[k],end=l.steps[i+1]?.t??Infinity;
+ c.alerts.forEach(m=>{const due=s.t+m*MIN;if(due>=end)return;const sent=due<=now();out.push({what:`${c.title} ${dur(m)}`,due,sent:sent&&l.unsent!==due?due:null,fail:l.unsent===due,ok:sent&&l.unsent!==due?due+(m%3===0?2:1)*MIN:null})})});return out}
+function viewOpen(){const l=[...list,...past].find(x=>x.id===state.open),fin=last(l).kind==='done';let lamb=0;
+ const al=alertsOf(l);
+ return `<main class="open ${!fin&&read(l).past?'is-past':''}"><header class="top"><button class="btn back" data-do="${state.from==='finished'?'finished':'list'}">${ic.back}${state.from==='finished'?'Ferdige':'I gang'}</button></header>
+ <h1>${esc(title(l))}</h1>${fin?`<p style="color:var(--muted)">${day(last(l).t)}, ${l.steps.filter(s=>s.kind==='lamb').length} lam på ${dur(Math.floor((last(l).t-l.steps[0].t)/MIN))}</p>`:`<div style="margin-top:8px">${face(l)}</div>`}
+ <h2>Steg</h2><ul class="log">${l.steps.map((s,i)=>`<li data-step="${i}"><div class="l"><b>${hm(s.t)}</b><span>${NAME[s.kind]}${s.kind==='lamb'?`, lam ${++lamb}`:''}</span><button class="btn" data-do="edit" aria-expanded="${state.edit===i}">${state.edit===i?'Lukk':'Endre tid'}</button></div>
+ ${state.edit===i?`<form class="set" data-form="time"><button type="button" class="btn" data-back="5">−5 min</button><button type="button" class="btn" data-back="1">−1 min</button><input type="time" aria-label="Tid for ${NAME[s.kind]}" value="${hm(s.t)}">${state.err?`<p role="alert">${state.err}</p>`:''}<button class="btn main">Lagre tid</button></form>`:''}</li>`).join('')}</ul>
+ <button class="btn undo" data-do="undo">Angre «${NAME[last(l).kind]}» ${hm(last(l).t)}</button>
+ <h2>Varsler</h2><table><thead><tr><th>Klokke</th><th>Planlagt</th><th>Sendt</th><th>Bekreftet</th></tr></thead><tbody>${al.map(a=>`<tr><td>${a.what}</td><td>${hm(a.due)}</td>${a.fail?'<td colspan="2">ikke sendt</td>':`<td class="${a.sent?'':'no'}">${a.sent?hm(a.sent):'–'}</td><td class="${a.ok?'':'no'}">${a.ok?hm(a.ok):'–'}</td>`}</tr>`).join('')||'<tr><td colspan="4" class="no">Ingen</td></tr>'}</tbody></table></main>`}
+
+function viewFinished(){const p=[...past].sort((a,b)=>last(b).t-last(a).t);return `<main class="open"><header class="top"><button class="btn back" data-do="list">${ic.back}I gang</button></header><h1 style="margin-bottom:16px">Ferdige</h1>
+ <ul class="fin">${p.map(l=>`<li><a href="#" data-do="openPast" data-id="${l.id}"><div><b>${esc(title(l))}</b><span>${day(last(l).t)}, ${hm(l.steps[0].t)}–${hm(last(l).t)}, ${l.steps.filter(s=>s.kind==='lamb').length} lam</span></div>${ic.next}</a></li>`).join('')||'<li class="empty">Ingen ferdige ennå.</li>'}</ul></main>`}
+
+function viewAlert(){return `<div class="lock"><time>02:52</time><div class="n"><em><span>Pushover</span><span>nå</span></em><b>Søye 2417: 10 min igjen til 2 timer</b>Pressveer i 1 t 50 min. Grense 2–3 timer.</div></div>`}
+
+const views={list:viewList,code:viewCode,open:viewOpen,finished:viewFinished,alert:viewAlert};
+function render(){
+ const f=document.getElementById('who'),keep=f&&{v:f.value,on:document.activeElement===f};
+ app.innerHTML=views[state.view]();
+ const g=document.getElementById('who'); if(g&&keep){g.value=keep.v;if(keep.on)g.focus()}
+ band();
+}
+function bring(i){const el=app.querySelector(`[data-id="${i}"]`);if(!el)return;const r=el.getBoundingClientRect(),dock=innerHeight-90;
+ if(r.bottom>dock||r.top<48)scrollBy({top:r.bottom>dock?r.bottom-dock:r.top-56,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+/* Nothing changes until the "server" has answered; then taps are ignored for 600 ms. */
+function save(key,fn){if(state.busy)return;state.busy=key;render();setTimeout(()=>{state.busy=null;fn();state.lock=Date.now()+600;render();if(state.fresh){bring(state.fresh);const k=state.fresh;setTimeout(()=>{if(state.fresh===k)state.fresh=null},1600)}},250)}
+const go=v=>{state.view=v;state.edit=null;state.err='';state.fresh=null;render();scrollTo(0,0)};
+
+app.addEventListener('click',e=>{
+ const back=e.target.closest('[data-back]');
+ if(back){const i=back.parentElement.querySelector('input'),[h,m]=i.value.split(':').map(Number),t=((h*60+m-back.dataset.back)+1440)%1440;i.value=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');return}
+ const b=e.target.closest('[data-do]');if(!b)return;e.preventDefault();if(Date.now()<state.lock||state.busy)return;
+ const l=list.find(x=>x.id===+b.closest('[data-id]')?.dataset.id),d=b.dataset.do;
+ if(d==='done')save('done'+l.id,()=>{const i=order(list).indexOf(l);l.steps.push({kind:'done',t:now()});list=list.filter(x=>x!==l);past.push(l);state.gone={name:title(l),t:now(),at:i,l};state.fresh=null});
+ else if(d==='undone'){const g=state.gone.l;save('undone',()=>{g.steps.pop();past=past.filter(x=>x!==g);list.push(g);state.gone=null;state.fresh=g.id})}
+ else if(d==='water'||d==='lamb')save(d+l.id,()=>{l.steps.push({kind:d,t:now()});delete l.failed;state.gone=null;state.fresh=l.id});
+ else if(d==='retry')save('retry',()=>{l.steps.push({kind:l.failed.kind,t:l.failed.t});delete l.failed;state.fresh=l.id});
+ else if(d==='saveStart'){const i=+b.closest('[data-u]').dataset.u,u=unsaved[i];save('ss',()=>{unsaved.splice(i,1);const n=L(u.name,[['start',u.t]]);list.push(n);state.fresh=n.id})}
+ else if(d==='dropStart'){unsaved.splice(+b.closest('[data-u]').dataset.u,1);render()}
+ else if(d==='open'){state.open=l.id;state.from='list';state.gone=null;go('open');state.edit=null}
+ else if(d==='openPast'){state.open=+b.dataset.id;state.from='finished';go('open')}
+ else if(d==='edit'){const i=+b.closest('[data-step]').dataset.step;state.edit=state.edit===i?null:i;state.err='';render()}
+ else if(d==='undo'){const x=[...list,...past].find(y=>y.id===state.open);save('undo',()=>{const s=x.steps.pop();
+   if(s.kind==='done'){past=past.filter(y=>y!==x);list.push(x);state.fresh=x.id;state.view='list'}
+   else if(!x.steps.length){list=list.filter(y=>y!==x);state.view='list'}})}
+ else if(d==='finished')go('finished'); else if(d==='list'){state.gone=null;go('list')}
+});
+app.addEventListener('submit',e=>{e.preventDefault();const k=e.target.dataset.form;
+ if(k==='code'){state.code=<redacted>('input').value.trim();if(state.code.toLowerCase()==='lam-eksempel'){state.codeErr=false;go('list')}else{state.codeErr=true;render();document.getElementById('code').focus()}}
+ if(k==='start'){const f=document.getElementById('who'),name=f.value.trim();f.blur();save('start',()=>{const n=L(name,[['start',now()]]);list.push(n);document.getElementById('who').value='';state.gone=null;state.fresh=n.id})}
+ if(k==='time'){const l=[...list,...past].find(x=>x.id===state.open),i=state.edit,[h,m]=e.target.querySelector('input').value.split(':').map(Number),hi=l.steps[i+1]?.t??now(),lo=l.steps[i-1]?.t;
+  const d=new Date(hi);d.setHours(h,m,0,0);let t=d.getTime();if(t>hi)t-=1440*MIN;
+  if(lo!==undefined&&t<lo){state.err=`Må være mellom ${hm(lo)} og ${hm(hi)}.`;render()}
+  else if(lo===undefined&&hi-t>12*60*MIN){state.err=`Kan ikke være senere enn ${hm(hi)}.`;render()}
+  else{l.steps[i].t=t;state.edit=null;state.err='';render()}}
+});
+
+const bandEl=document.getElementById('band');
+function band(){if(!boot.band)return;document.body.classList.add('has-band');
+ const seg=(k,o)=>`<div>${o.map(([v,t])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${state[k]===v}">${t}</button>`).join('')}</div>`;
+ const x=bandEl.firstElementChild?.scrollLeft||0;
+ bandEl.innerHTML=`<nav class="band" aria-label="Sketch controls">${seg('data',[['demo','Demo data'],['worst','Worst case'],['empty','Empty']])}${seg('flow',[['1','Ticket 1'],['full','Whole flow']])}<button data-plus>+10 min</button>${seg('view',[['code','Code'],['list','List'],['alert','Alert']])}</nav>`;
+ bandEl.firstElementChild.scrollLeft=x}
+bandEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('plus' in b.dataset){skew+=10*MIN;render();return}
+ state[b.dataset.k]=b.dataset.v;if(b.dataset.k!=='view'){if(state.view!=='code')state.view='list';reset()}state.fresh=null;state.gone=null;render();scrollTo(0,0)});
+
+reset();
+if(boot.view==='open'||boot.view==='edit'){state.open=boot.id||2;state.view='open';if(boot.view==='edit')state.edit=1}
+if(boot.view==='openpast'){state.open=past[0].id;state.from='finished';state.view='open'}
+if(boot.view==='codeerr'){state.view='code';state.codeErr=true;state.code='lammenatt'}
+render();
+/* The minute turns with the clock, and the moment the app is shown again. */
+let shown=Math.floor(now()/MIN);
+const tick=()=>{const m=Math.floor(now()/MIN);if(m!==shown&&!state.busy&&state.edit===null&&state.view!=='code'){shown=m;render()}};
+setInterval(tick,1000);document.addEventListener('visibilitychange',tick);
+})();
+</script>
+</body>
+</html>
