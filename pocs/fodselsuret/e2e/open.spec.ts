@@ -103,3 +103,11 @@ test('when the database fails, the page says so and only the log says why', asyn
   expect(log()).toContain('NeonDbError')
   expect((await Promise.all(answers.map((answer) => answer.catch(() => '')))).join()).not.toMatch(/Neon|made-up|connecting/)
 })
+
+test('a database address pasted with something around it never reaches the log', async ({ page, serve }) => {
+  const { url, log } = await serve(4120, { DATABASE_URL: "psql 'postgresql://someone:made-up@db.example/farm'" })
+  await openFarm(page, url)
+  await expect(page.getByText('Ingen kontakt.')).toBeVisible()
+  expect(log()).toContain('DATABASE_URL must be set')
+  expect(log()).not.toContain('made-up')
+})
