@@ -1,0 +1,39 @@
+
+Running 2 tests using 1 worker
+
+  ✘  1 e2e/light-button.spec.ts:12:3 › the light button of the design system never lets the dark page through, and shows that it is pressed (5.4s)
+  ✓  2 e2e/light-button.spec.ts:12:3 › the light button of this app never lets the dark page through, and shows that it is pressed (577ms)
+
+
+  1) e2e/light-button.spec.ts:12:3 › the light button of the design system never lets the dark page through, and shows that it is pressed 
+
+    Error: pressed
+
+    expect(locator).toHaveCSS(expected) failed
+
+    Locator:  getByRole('button', { name: 'Åpne' })
+    Expected: "rgb(185, 196, 183)"
+    Received: "rgb(238, 244, 236)"
+    Timeout:  5000ms
+
+    Call log:
+      - pressed getByRole('button', { name: 'Åpne' }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Åpne' })
+        14 × locator resolved to <button class="lv-btn lv-main">Åpne</button>
+           - unexpected value "rgb(238, 244, 236)"
+
+
+      28 |     await expect(button, 'hovered').toHaveCSS('background-color', 'rgb(238, 244, 236)')
+      29 |     await page.mouse.down()
+    > 30 |     await expect(button, 'pressed').toHaveCSS('background-color', 'rgb(185, 196, 183)')
+         |                                     ^
+      31 |     await page.mouse.up()
+      32 |     await page.mouse.move(300, 300)
+      33 |     await expect(button, 'at rest').toHaveCSS('background-image', /gradient/)
+        at /tmp/claude-0/s/434216429014/scratchpad/s/wt/34-implement/pocs/fodselsuret/e2e/light-button.spec.ts:30:37
+
+    Error Context: test-results/light-button-the-light-but-40b10-nd-shows-that-it-is-pressed/error-context.md
+
+  1 failed
+    e2e/light-button.spec.ts:12:3 › the light button of the design system never lets the dark page through, and shows that it is pressed 
+  1 passed (7.0s)
