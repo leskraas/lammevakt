@@ -6,8 +6,8 @@
 - The newest picture of a camera and its time, or "nothing sent yet".
 - The picture itself, at its own address, only under its own camera.
 - A restart keeps every picture and account.
-- An upload that is cut off, not a JPEG, too big, one too many or aimed outside
-  its folder is not stored, and the log says why.
+- An upload that is cut off, not a JPEG, too big, one too many (in a
+  minute or at once) or aimed outside its folder is not stored, and the log says why.
 - An unknown camera gets its own answer.
 - Nothing without the app's key.
 - The receiver does not start with wrong settings.
@@ -57,6 +57,11 @@ for i in $(seq 61); do ftp -T "$QA_DIR/a.jpg" "ftp://127.0.0.1:$FTP_PORT/" | gre
 - The 61st in 60 seconds is `reason=more than 60 files in a minute`; the
   uploads before the loop count too, so `450` may come sooner. `cam-2` still
   gets `226`.
+- At once: log in as `cam-1` 50 times with `ftplib`, and in each send 4.9 MB
+  with `transfercmd("STOR a.jpg")` without closing it. The first 5 are taken,
+  the rest get `450`, `reason=more than 5 uploads at once`. `VmRSS` in
+  `/proc/<pid>/status` of the receiver's Python stays under 100 MB. `cam-2` gets
+  `226`, and so does `cam-1` once one of the 5 is closed.
 - Quiet, reset or a lost login needs a client that stops half way: Python's
   `ftplib` with `transfercmd`, as `test_11` in `receiver/tests/` does. A quiet
   upload is given up after 1–2 minutes with `421`.
