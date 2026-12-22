@@ -44,6 +44,8 @@ test("the farm's code opens the app once per phone, and nothing else does", asyn
     await page.reload()
     await expect(heading).toHaveText('Ingen fødsler i gang')
     await expect(field).toBeHidden()
+    const [session] = await page.context().cookies()
+    expect(session.expires, 'kept after the browser is closed').toBeGreaterThan(Date.now() / 1000 + 300 * 86_400)
   })
 
   await test.step('without the code, no page or request gives the list', async () => {
