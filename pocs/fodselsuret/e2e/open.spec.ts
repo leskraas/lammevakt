@@ -102,6 +102,10 @@ test('when the server fails, the page says so and only the log says why', async 
   await page.getByRole('button', { name: 'Prøv igjen' }).tap()
   await expect.poll(() => log().split('FARM_CODE').length).toBeGreaterThan(3) // up, opened, tried again
   await expect(page.getByText('Ingen kontakt.')).toBeVisible()
+  await page.context().setOffline(true)
+  await page.getByRole('button', { name: 'Prøv igjen' }).tap()
+  await page.waitForTimeout(200)
+  await expect(page.getByText('Ingen kontakt.'), 'the page is still there without a network').toBeVisible()
   expect((await Promise.all(answers)).join()).toContain('Ingen kontakt.')
   expect((await Promise.all(answers)).join()).not.toMatch(/FARM_CODE|at least 10/)
 })
