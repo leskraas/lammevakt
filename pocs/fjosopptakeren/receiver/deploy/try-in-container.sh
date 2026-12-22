@@ -25,13 +25,18 @@ ask() { outside curl -sS -m 10 --cacert /t/root.crt -H "Authorization: Bearer $k
 newest() { ask "/cameras/$1/newest"; }
 ok() { echo "ok   $*"; }
 fail() { echo "FAIL $*" >&2; exit 1; }
-taken_within_a_minute() {   # <what happened> <camera> <password>
-  local start=$SECONDS
-  until upload "$2" "$3" 2>/dev/null; do
-    [ $((SECONDS - start)) -lt 60 ] || fail "$1: no picture taken from $2 within a minute"
+within_a_minute() {   # <what should happen> <command that succeeds when it has>
+  local start=$SECONDS what=$1
+  shift
+  until "$@" 2>/dev/null; do
+    [ $((SECONDS - start)) -lt 60 ] || fail "not within a minute: $what"
     sleep 1
   done
-  ok "$1: a picture from $2 is taken after $((SECONDS - start)) s"
+  took=$((SECONDS - start))
+}
+taken_within_a_minute() {   # <what happened> <camera> <password>
+  within_a_minute "$1: a picture from $2 is taken" upload "$2" "$3"
+  ok "$1: a picture from $2 is taken after $took s"
 }
 again() {
   taken_within_a_minute "$1" cam-1 "$password"
@@ -47,7 +52,8 @@ EOF
 docker network create "$name" >/dev/null
 docker run -d --name "$name" --network "$name" --network-alias "$host" --privileged \
   --tmpfs /run --tmpfs /run/lock ${EXTRA_CA:+-v "$EXTRA_CA:/ca.crt:ro"} fjos-try >/dev/null
-machine sh -c 'until systemctl is-system-running 2>/dev/null | grep -qE "running|degraded"; do sleep 1; done'
+started() { [[ $(machine systemctl is-system-running) =~ running|degraded ]]; }
+within_a_minute "the clean machine starts" started
 
 # The steps in README.md.
 machine mkdir receiver
@@ -57,7 +63,8 @@ install
 
 setting() { machine sed -n "s/^$1 = \"\([^\"]*\)\".*/\1/p" "$settings"; }
 key=$(setting key) password=$(setting cam-1)
-until machine cat /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt > "$tmp/root.crt" 2>/dev/null; do sleep 1; done
+certificate() { machine cat /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt > "$tmp/root.crt"; }
+within_a_minute "Caddy makes its own certificate" certificate
 { printf '\xff\xd8\xff\xda\x00\x02'; head -c 200000 /dev/zero; printf '\xff\xd9'; } > "$tmp/a.jpg"
 chmod -R a+rX "$tmp"
 
