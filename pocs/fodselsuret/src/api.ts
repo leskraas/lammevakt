@@ -53,6 +53,6 @@ export const finish = createServerFn({ method: 'POST' })
   .validator((id: Input<'finish'>) => id)
   .handler(async ({ data, context }) => {
     await runAction('finish', context.actor, data)
-    const at = await finishedAt(data)
-    return { at, list: await ongoing() }
+    const [at, list] = await Promise.all([finishedAt(data), ongoing()])
+    return { at, list }
   })
