@@ -63,7 +63,7 @@ bare name `/factory` before the plugin. When the guard check in
 - **Scans off for now** (`scan-every: 0`). Run one by hand with
   `/bredvid-factory:factory --scan <scan>`.
 - **GitHub Actions minutes are scarce** (a private repo on the free plan).
-  The factory's `check` runs in its own session, and Vercel builds previews
+  The factory's `check` runs in its own session, and Vercel builds `main`
   outside Actions, so CI stays minimal: at most one workflow, on
   `pull_request` only, with a `paths` filter, `concurrency` with
   `cancel-in-progress`, a short `timeout-minutes`, and no e2e or browser
@@ -74,7 +74,13 @@ bare name `/factory` before the plugin. When the guard check in
   first POC exists.
 - **Hosting**: ADR 0002 (Vercel Hobby and Neon free tier for the app, our own
   FTP receiver on a free VM). `prod-urls` is filled in when the first POC has
-  a production URL.
+  a production URL. A PR gets no Vercel preview: Hobby allows 100 deployments
+  a day for all the owner's projects together, and past that production stops
+  deploying too. So the PR that creates a POC adds `pocs/<name>/vercel.json`
+  with `"git": { "deploymentEnabled": { "claude/**": false, "agent/**": false } }`;
+  `main` still deploys. A PR that must be seen on Vercel adds its own branch
+  there as `true` and takes the line out again before it merges. Sketches are
+  Claude artifacts and screenshots, so `preview: on` is not affected.
 
 **Live settings.** `live-settings` lets the owner change pace and capacity
 without a merge, inside those bounds, with `conductor.py live-settings`
