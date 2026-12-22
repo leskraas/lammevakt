@@ -27,3 +27,11 @@ by building small apps that each borrow a known pattern and are judged by use.
 - The factory runs supervised (`docs/agents/factory.md`).
 - Lambing happens once a year (April–May in Norway), so a POC that needs
   real lambings must be at the farm before 1 April.
+
+## Changed later
+
+- 2026-12-22: `fjosopptakeren` (#1) and `fodselsuret` (#4) may be in flight
+  together. They share no code or data, the timer needs no pictures from the
+  barn, and both must be at the farm before lambing starts around 1 April
+  2027. Every other POC still waits for a verdict; `nytt-lam` (#3) also needs
+  pictures from `fjosopptakeren`.

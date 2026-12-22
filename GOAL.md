@@ -27,7 +27,8 @@ with the farmer's own hourly check, not with walking to the barn.
   a Foscam camera on a 4G router, iPhone), then kept or dropped (ADR 0001).
 - Pure software: nothing is installed on the farm. The camera sends pictures
   out to us (ADR 0003).
-- One POC in flight at a time. Lambing at the first farm starts around
+- One POC in flight at a time, except Fjøsopptakeren and Fødselsuret, which
+  may run together (ADR 0001). Lambing at the first farm starts around
   1 April 2027; the first POC should run there in February.
 - No number is made up. Demo data is fine and labelled.
 

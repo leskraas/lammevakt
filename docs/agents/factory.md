@@ -18,10 +18,17 @@ any issue had gone through the factory by hand.
 - The runs may push the factory's branches, open and label PRs, and comment.
   They never merge (`merge: human`).
 - They run on the private jbg5762 Claude account, which other factories
-  share. `usage-reserve` keeps 30% of its limits for the owner.
+  share. `usage-reserve` is the share of its limits kept for the owner.
 - No agent creates any other schedule, trigger, routine or loop, even when a
   task, a retro or a scan proposes one. Propose it in an issue instead.
 - To stop it, the owner pauses the scheduled task and sets `schedule: none`.
+
+## Full speed until 28 December 2026
+
+On 2026-12-22 the owner asked for full speed until the account's week resets
+(Monday 28 December, about 11:00 Oslo). Until then `usage-pace: off` and
+`usage-reserve: 2%`. After the reset they go back to `usage-pace: week` and
+`usage-reserve: 30%`, and this section is deleted.
 
 ## Skills
 
@@ -39,8 +46,9 @@ bare name `/factory` before the plugin. When the guard check in
   `Debt:` lines, the first work when a POC moves to a durable stack.
 - **Supervised, merged by a human.** `autonomy: supervised`, `merge: human`:
   the spec, every one-way door and every merge wait for the owner.
-- **One POC at a time.** `wip: 1`, `parallel: 1`. The next POC waits for the
-  owner's verdict on the last (ADR 0001).
+- **Two POCs at a time, for now.** `wip: 2`, `parallel: 2`,
+  `build-parallel: 2`: `fjosopptakeren` (#1) and `fodselsuret` (#4), which
+  share no code or data. Every other POC waits for a verdict (ADR 0001).
 - **Who decides.** A choice that costs money, needs an account, touches the
   farm or the farmer's camera settings, or is costly to change later waits
   for the owner. The owner creates every account and key (Oracle, Vercel,
@@ -75,11 +83,11 @@ phase: poc
 merge: human
 merge-method: squash
 budget: 3000000
-usage-reserve: 30%
-usage-pace: week
-wip: 1
-parallel: 1
-build-parallel: 1
+usage-reserve: 2%
+usage-pace: off
+wip: 2
+parallel: 2
+build-parallel: 2
 schedule: hourly
 scan-every: 0
 preview: on
