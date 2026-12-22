@@ -6,3 +6,5 @@ dependencies = ["pyftpdlib==2.2.0"]
 
 [tool.uv]
 package = false
+# pyftpdlib comes as source only, and names no version of what builds it.
+build-constraint-dependencies = ["setuptools==84.2.1"]
