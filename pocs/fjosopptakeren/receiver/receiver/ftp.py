@@ -157,9 +157,10 @@ def ftp_server(settings, store):
 
         def _on_dtp_connection(self):
             # In active mode the upload has taken over the connector's socket.
-            # pyftpdlib keeps the connector and closes it later, by a file
+            # pyftpdlib 2.2.0 keeps the connector and closes it later, by a file
             # descriptor that may be another login's by then: that login would
-            # never be answered again.
+            # never be answered again. When test_20 passes without this
+            # override, it can go.
             self._dtp_connector = None
             super()._on_dtp_connection()
 
