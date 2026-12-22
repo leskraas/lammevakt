@@ -22,7 +22,7 @@ const test = base.extend<{ serve: (farmCode: string, port: number) => Promise<{ 
 })
 
 test("the farm's code opens the app once per phone, and nothing else does", async ({ page, browser, playwright, serve }) => {
-  const { url } = await serve(CODE, 4112)
+  const { url } = await serve(` ${CODE}\n`, 4112) // as pasted into a settings page: the spaces around it don't count
   const field = page.getByLabel('Gårdskode')
   const heading = page.getByRole('heading', { level: 1 })
   const listed = page.waitForRequest((request) => request.method() === 'GET' && request.url().includes('/_serverFn/'))

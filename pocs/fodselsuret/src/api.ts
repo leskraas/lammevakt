@@ -21,6 +21,6 @@ export const open = createServerFn({ method: 'POST' })
   .middleware([keepErrors])
   .validator((code: string) => {
     if (typeof code !== 'string' || code.length > 200) throw new Error('Expected a code of at most 200 characters')
-    return code.trim()
+    return code
   })
   .handler(async ({ data }) => signIn(data))
