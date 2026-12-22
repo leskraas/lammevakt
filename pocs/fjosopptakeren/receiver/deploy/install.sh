@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Puts the receiver online on this Ubuntu machine, as README.md beside it says.
+# Run it again to update the receiver, or after the machine got a new address:
+# the settings and the pictures are kept.
+set -euo pipefail
+umask 022
+cd "$(dirname "$0")/.."
+
+stop() { echo "not installed: $*" >&2; exit 1; }
+host=${1:-}
+[[ $host =~ ^[A-Za-z0-9.-]+\.[A-Za-z][A-Za-z0-9-]*$ ]] || stop "usage: sudo $0 <host name>, a name and not an address"
+[ "$(id -u)" = 0 ] || stop "run it with sudo"
+address=$(getent ahostsv4 "$host" | awk 'NR == 1 { print $1 }') || true
+case $address in
+  "") stop "$host has no IPv4 address yet: point it at this machine first" ;;
+  127.*) stop "$host is this machine's own name in /etc/hosts: give the machine another name" ;;
+esac
+
+app=/opt/fjosopptakeren settings=/etc/fjosopptakeren/settings.toml
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -q
+apt-get install -y -q caddy iptables-persistent openssl python3-venv
+
+# The program. Its packages come in the versions uv.lock names.
+id fjosopptakeren &>/dev/null || useradd --system --home-dir /nonexistent --shell /usr/sbin/nologin fjosopptakeren
+mkdir -p "$app" "${settings%/*}"
+rm -rf "$app/receiver"
+cp -r receiver pyproject.toml uv.lock "$app/"
+python3 -m venv "$app/uv"
+"$app/uv/bin/pip" install -q uv==0.11.32
+"$app/uv/bin/uv" sync -q --frozen --project "$app" --python /usr/bin/python3
+
+# The settings are written once, with a new key and a new password.
+if [ ! -e "$settings" ]; then
+  (
+    umask 077
+    cat > "$settings" <<EOF
+key = "$(openssl rand -hex 32)"   # shared with the app
+data = "/var/lib/fjosopptakeren/data"
+
+[ftp]
+host = "0.0.0.0"
+port = 21
+passive_address = ""   # install.sh fills it in from the host name
+passive_ports = [50000, 50099]   # the same ports are open in install.sh
+
+[http]
+host = "127.0.0.1"   # only Caddy, on this machine, reaches it
+port = 8080
+
+# One line per camera: its account name (small letters, digits, hyphens) and password.
+[cameras]
+cam-1 = "$(openssl rand -hex 8)"
+EOF
+  )
+fi
+sed -i "s/^passive_address = \"[^\"]*\"/passive_address = \"$address\"/" "$settings"
+chown root:fjosopptakeren "$settings"
+chmod 640 "$settings"
+
+# HTTPS for the app: Caddy gets the certificate, renews it, and sends port 80 to 443.
+cat > /etc/caddy/Caddyfile <<EOF
+{
+	servers {
+		protocols h1 h2
+	}
+}
+$host {
+	reverse_proxy 127.0.0.1:8080
+}
+EOF
+
+# The firewall. Our rules come first, since Oracle's own end by refusing the rest.
+mkdir -p /run/sshd   # sshd -T wants it
+ssh=$(/usr/sbin/sshd -T 2>/dev/null | awk '$1 == "port" { print $2 }' | paste -sd,) || true
+for tables in iptables ip6tables; do
+  $tables -N FJOSOPPTAKEREN 2>/dev/null || $tables -F FJOSOPPTAKEREN
+  allow() { $tables -A FJOSOPPTAKEREN "$@" -j ACCEPT; }
+  allow -m conntrack --ctstate ESTABLISHED,RELATED
+  allow -i lo
+  if [ $tables = iptables ]; then allow -p icmp; else allow -p ipv6-icmp; allow -p udp --dport 546; fi
+  allow -p tcp -m multiport --dports "${ssh:-22},21,80,443,50000:50099"
+  $tables -A FJOSOPPTAKEREN -j DROP
+  $tables -D INPUT -j FJOSOPPTAKEREN 2>/dev/null || true
+  $tables -I INPUT -j FJOSOPPTAKEREN
+done
+netfilter-persistent save
+
+cp deploy/fjosopptakeren.service /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable fjosopptakeren caddy
+systemctl restart fjosopptakeren caddy
+for _ in $(seq 40); do
+  if (exec 3<>/dev/tcp/127.0.0.1/21) 2>/dev/null; then
+    echo "The receiver is running. The key and the passwords are in $settings"
+    exit 0
+  fi
+  sleep 0.5
+done
+journalctl -u fjosopptakeren -n 5 --no-pager >&2
+stop "the receiver does not answer; its log is above"

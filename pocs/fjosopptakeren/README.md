@@ -27,6 +27,10 @@ It is ready when it logs `receiver ready ftp=127.0.0.1:2121
 http=127.0.0.1:8080`. With a missing key, a missing password or a wrong account
 name it says what to fix and stops.
 
+Put it online: [receiver/deploy/README.md](receiver/deploy/README.md) (for the
+owner). Set up the camera at the farm: [kameraoppsett.md](kameraoppsett.md) (in
+Norwegian, for the farmer).
+
 Add a camera: one line under `[cameras]` in `settings.toml`, `cam-2 =
 "<password>"`, and a restart. The account can only upload. The pictures and
 their times are in the `data` folder, and stay there through a restart.

@@ -5,6 +5,7 @@ phone viewport with Playwright, and what counts as evidence.
 
 - `pocs/fjosopptakeren`, the receiver, has no screen. Drive it over FTP and HTTP:
   [features/receiver.md](features/receiver.md). The sections below are its own.
+  Putting it online has its own: [features/receiver-online.md](features/receiver-online.md).
 - `pocs/fodselsuret` is the first page. Drive it on a phone viewport with
   Playwright: [features/fodselsuret.md](features/fodselsuret.md).
 

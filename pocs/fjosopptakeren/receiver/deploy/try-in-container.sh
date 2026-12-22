@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Follows README.md on a clean Ubuntu machine in a container, and drives it from
+# a second container. Needs Docker. The host name ends in .local, so Caddy signs
+# the certificate itself instead of asking Let's Encrypt.
+#
+# KEEP=1 leaves the machine running. EXTRA_CA=<file> is for a network that
+# re-signs HTTPS: the machine then trusts that file too.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+name=fjos-try-$$ host=fjos.local settings=/etc/fjosopptakeren/settings.toml
+tmp=$(mktemp -d)
+cleanup() {
+  [ -n "${KEEP:-}" ] && { echo "left running: container and network $name"; return; }
+  docker rm -fv "$name" >/dev/null 2>&1 || true
+  docker network rm "$name" >/dev/null 2>&1 || true
+  rm -r "$tmp"
+}
+trap cleanup EXIT
+
+machine() { docker exec -i ${EXTRA_CA:+-e PIP_CERT=/ca.crt -e SSL_CERT_FILE=/ca.crt} "$name" "$@"; }
+outside() { docker run --rm --network "$name" -v "$tmp:/t:ro" fjos-try "$@"; }
+upload() { outside curl -sS -m 10 --disable-epsv -T /t/a.jpg --user "$1:$2" "ftp://$host/"; }
+ask() { outside curl -sS -m 10 --cacert /t/root.crt -H "Authorization: Bearer $key" "https://$host$1"; }
+newest() { ask "/cameras/$1/newest"; }
+ok() { echo "ok   $*"; }
+fail() { echo "FAIL $*" >&2; exit 1; }
+within_a_minute() {
+  local start=$SECONDS
+  until upload cam-1 "$password" 2>/dev/null; do
+    [ $((SECONDS - start)) -lt 60 ] || fail "$1: no picture taken within a minute"
+    sleep 1
+  done
+  ok "$1: a picture is taken again after $((SECONDS - start)) s"
+  [ "$(outside curl -sS --cacert /t/root.crt -H "Authorization: Bearer $key" "https://$host$first" | md5sum)" = "$(md5sum < "$tmp/a.jpg")" ] ||
+    fail "$1: the earlier picture is gone"
+  ok "$1: the earlier picture is still there"
+}
+
+docker build -q -t fjos-try - >/dev/null <<'EOF'
+FROM ubuntu:24.04
+RUN apt-get update -q && apt-get install -y -q systemd systemd-sysv dbus curl ca-certificates openssh-server python3
+CMD ["/sbin/init"]
+EOF
+docker network create "$name" >/dev/null
+docker run -d --name "$name" --network "$name" --network-alias "$host" --privileged \
+  --tmpfs /run --tmpfs /run/lock ${EXTRA_CA:+-v "$EXTRA_CA:/ca.crt:ro"} fjos-try >/dev/null
+machine sh -c 'until systemctl is-system-running 2>/dev/null | grep -qE "running|degraded"; do sleep 1; done'
+
+# The steps in README.md.
+machine mkdir receiver
+git ls-files -z . | tar --null -cT - | machine tar x --no-same-owner -C receiver
+install() { machine receiver/deploy/install.sh "$host" > "$tmp/install.log" 2>&1 || { tail -20 "$tmp/install.log" >&2; fail "install.sh"; }; }
+install
+
+setting() { machine sed -n "s/^$1 = \"\([^\"]*\)\".*/\1/p" "$settings"; }
+key=$(setting key) password=$(setting cam-1)
+until machine cat /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt > "$tmp/root.crt" 2>/dev/null; do sleep 1; done
+{ printf '\xff\xd8\xff\xda\x00\x02'; head -c 200000 /dev/zero; printf '\xff\xd9'; } > "$tmp/a.jpg"
+chmod -R a+rX "$tmp"
+
+upload cam-1 "$password" || fail "a picture from outside, by host name"
+first=/cameras/cam-1/pictures/$(newest cam-1 | sed 's/.*"id": "\([0-9a-f]*\)".*/\1/')
+ask "$first" | cmp - "$tmp/a.jpg" || fail "the picture over HTTPS"
+ok "a picture sent by FTP from outside comes back over HTTPS"
+
+code=$(outside curl -s -m 10 -o /dev/null -w '%{http_code} %{redirect_url}' "http://$host/cameras/cam-1/newest")
+[ "$code" = "308 https://$host/cameras/cam-1/newest" ] || fail "port 80 answered $code"
+ok "port 80 only points to HTTPS"
+ports() {
+  docker exec -d "$name" python3 -m http.server 9999   # something the owner never meant to show
+  sleep 1
+  for port in 22 21 443 50000; do   # 50000 answers "refused", as nothing listens there now
+    outside bash -c "timeout 3 bash -c '</dev/tcp/$host/$port'; [ \$? != 124 ]" 2>/dev/null || fail "$1: port $port is closed"
+  done
+  for port in 8080 2019 9999 49999 50100; do
+    outside bash -c "timeout 3 bash -c '</dev/tcp/$host/$port'; [ \$? = 124 ]" 2>/dev/null || fail "$1: port $port is open"
+  done
+  ok "$1: only SSH, FTP with its passive range, and 80 and 443 are open"
+}
+ports "installed"
+
+# Before the restart: after it, Docker's own name server is gone from the container.
+install
+[ "$(setting key)" = "$key" ] || fail "a second install changed the key"
+within_a_minute "install.sh ran again"
+
+machine systemctl kill -s KILL fjosopptakeren
+within_a_minute "the receiver was killed"
+docker restart "$name" >/dev/null
+within_a_minute "the machine restarted"
+ports "the machine restarted"
+
+machine sh -c "echo 'cam-2 = \"first-password\"' >> $settings; systemctl restart fjosopptakeren"
+until upload cam-2 first-password 2>/dev/null; do sleep 1; done
+machine sh -c "sed -i 's/^cam-2 = .*/cam-2 = \"second-password\"/' $settings; systemctl restart fjosopptakeren"
+until upload cam-2 second-password 2>/dev/null; do sleep 1; done
+upload cam-2 first-password 2>/dev/null && fail "the old password still works"
+ok "an account was added, its password changed, and the old password is refused"
