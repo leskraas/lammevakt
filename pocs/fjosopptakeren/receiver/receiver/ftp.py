@@ -1,5 +1,10 @@
 import io
+import logging
+import posixpath
+import sqlite3
 import sys
+import time
+from collections import defaultdict, deque
 
 from pyftpdlib.authorizers import DummyAuthorizer
 from pyftpdlib.exceptions import FilesystemError
@@ -7,6 +12,33 @@ from pyftpdlib.filesystems import AbstractedFS
 from pyftpdlib.handlers import DTPHandler, FTPHandler
 from pyftpdlib.log import logger
 from pyftpdlib.servers import FTPServer
+
+from .jpeg import is_whole_jpeg
+
+MAX_BYTES = 5_000_000
+MAX_PER_MINUTE = 60
+ABOVE_TOP = "/../"  # in front of a path that climbs out of the account's folder
+
+
+def log_not_stored(camera, reason):
+    logging.warning("picture not stored camera=%s reason=%s", camera, reason)
+
+
+class RateLimit:
+    """Counts each camera's uploads over the last 60 seconds. One that is
+    refused does not count, or a too-eager camera would lock itself out."""
+
+    def __init__(self):
+        self._taken = defaultdict(deque)
+
+    def take(self, camera):
+        now, taken = time.monotonic(), self._taken[camera]
+        while taken and taken[0] <= now - 60:
+            taken.popleft()
+        if len(taken) >= MAX_PER_MINUTE:
+            return False
+        taken.append(now)
+        return True
 
 
 class Incoming(io.BytesIO):
@@ -26,16 +58,19 @@ class NameOnlyFolders(AbstractedFS):
     overridden here still would, from the machine's own root."""
 
     def ftp2fs(self, ftppath):
-        return self.ftpnorm(ftppath)  # ".." at the top stays at the top
+        path = self.ftpnorm(ftppath)  # ".." at the top stays at the top
+        # A path without a leading "/" keeps the ".." that climb above its start.
+        asked = posixpath.normpath("./" + posixpath.join(self.cwd, ftppath))
+        return ABOVE_TOP + path[1:] if asked.split("/")[0] == ".." else path
 
     def fs2ftp(self, fspath):
-        return fspath
+        return "/" + fspath.removeprefix(ABOVE_TOP).removeprefix("/")
 
     def validpath(self, path):
-        return True
+        return True  # ftp_STOR refuses ABOVE_TOP, and logs it
 
     def chdir(self, path):
-        self.cwd = path
+        self.cwd = self.fs2ftp(path)
 
     def mkdir(self, path):
         pass
@@ -48,21 +83,44 @@ class NameOnlyFolders(AbstractedFS):
 
 
 class Upload(DTPHandler):
+    timeout = 60  # seconds without a byte before the upload is given up
+
     def enable_receiving(self, type, cmd):
         super().enable_receiving("i", cmd)  # bytes as sent, also without TYPE I
 
-    def handle_close(self):
-        # Saved here, since pyftpdlib answers 226 before on_file_received.
-        # When save raises, it answers 426.
+    def handle_read(self):
+        super().handle_read()
+        if self.tot_bytes_received > MAX_BYTES:
+            self.close()
+
+    handle_read_event = handle_read  # the name pyftpdlib calls
+
+    def close(self):
+        # Every way an upload can end passes here, before the camera is
+        # answered: closed, reset, gone quiet, aborted, or the login lost.
         if not self._closed and self.receive:
-            # pyftpdlib also calls this from its except when the connection
-            # broke: then the camera has not sent everything.
-            if sys.exception():
-                self._resp = ("426 Connection broken; transfer aborted.", logger.warning)
-                return self.close()
-            upload = self.file_obj
-            self.cmd_channel.store.save(upload.camera, upload.name, upload.getvalue())
-        super().handle_close()
+            answer = self._store_or_drop(self.file_obj)
+            if answer:
+                self._resp = (answer, logger.debug)
+        super().close()
+
+    def _store_or_drop(self, upload):
+        """The content decides, not how the upload ended. Returns the answer
+        when it must be another than pyftpdlib's own."""
+        if self.tot_bytes_received > MAX_BYTES:
+            log_not_stored(upload.camera, "over 5 MB")
+            return "552 Picture over 5 MB."
+        data = upload.getvalue()
+        if not is_whole_jpeg(data):
+            log_not_stored(upload.camera, "not a whole JPEG")
+            # pyftpdlib closes from its except when the connection broke. Any
+            # other file gets its 226: a camera's test button may send one.
+            return "426 Connection broken; transfer aborted." if sys.exception() else None
+        try:
+            self.cmd_channel.store.save(upload.camera, upload.name, data)
+        except (OSError, sqlite3.Error):
+            log_not_stored(upload.camera, "could not be saved")
+            return "452 Picture could not be saved."
 
 
 def ftp_server(settings, store):
@@ -77,6 +135,8 @@ def ftp_server(settings, store):
         abstracted_fs = NameOnlyFolders
         dtp_handler = Upload
         banner = "Fjosopptakeren ready."
+        # Without the user name, which is the password when someone swaps the two.
+        log_prefix = "%(remote_ip)s:%(remote_port)s"
         masquerade_address = settings.passive_address
         passive_ports = settings.passive_ports
         # Upload permission alone would also allow these three.
@@ -85,6 +145,16 @@ def ftp_server(settings, store):
             for name, command in FTPHandler.proto_cmds.items()
             if name not in ("APPE", "STOU", "REST")
         }
+        rate = RateLimit()
+
+        def ftp_STOR(self, file, mode="w"):
+            if not self.rate.take(self.username):
+                log_not_stored(self.username, "more than 60 files in a minute")
+                return self.respond("450 More than 60 files in a minute.")
+            if file.startswith(ABOVE_TOP):
+                log_not_stored(self.username, "outside its own folder")
+                return self.respond("550 Outside the account's own folder.")
+            return super().ftp_STOR(file, mode)
 
     Session.store = store
     return FTPServer(settings.ftp_address, Session)
