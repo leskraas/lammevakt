@@ -1,0 +1,180 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+EEEEEE
+======================================================================
+ERROR: test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does (tests.test_receiver.ReceiverTest.test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does) [close] (camera='cam-1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/969412622836/scratchpad/run.JTGg/wt/41-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 420, in test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does
+    self.upload(new, "a.jpg", PICTURE)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/969412622836/scratchpad/run.JTGg/wt/41-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 104, in upload
+    self.assertEqual(ftp.storbinary(f"STOR {name}", io.BytesIO(data))[:3], "226")
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 494, in storbinary
+    self.voidcmd('TYPE I')
+    ~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 286, in voidcmd
+    return self.voidresp()
+           ~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 259, in voidresp
+    resp = self.getresp()
+  File "/usr/local/lib/python3.13/ftplib.py", line 244, in getresp
+    resp = self.getmultiline()
+  File "/usr/local/lib/python3.13/ftplib.py", line 230, in getmultiline
+    line = self.getline()
+  File "/usr/local/lib/python3.13/ftplib.py", line 212, in getline
+    line = self.file.readline(self.maxline + 1)
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+TimeoutError: timed out
+
+======================================================================
+ERROR: test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does (tests.test_receiver.ReceiverTest.test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does) [close] (camera='cam-2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/969412622836/scratchpad/run.JTGg/wt/41-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 420, in test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does
+    self.upload(new, "a.jpg", PICTURE)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/969412622836/scratchpad/run.JTGg/wt/41-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 104, in upload
+    self.assertEqual(ftp.storbinary(f"STOR {name}", io.BytesIO(data))[:3], "226")
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 494, in storbinary
+    self.voidcmd('TYPE I')
+    ~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 286, in voidcmd
+    return self.voidresp()
+           ~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 259, in voidresp
+    resp = self.getresp()
+  File "/usr/local/lib/python3.13/ftplib.py", line 244, in getresp
+    resp = self.getmultiline()
+  File "/usr/local/lib/python3.13/ftplib.py", line 230, in getmultiline
+    line = self.getline()
+  File "/usr/local/lib/python3.13/ftplib.py", line 212, in getline
+    line = self.file.readline(self.maxline + 1)
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+TimeoutError: timed out
+
+======================================================================
+ERROR: test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does (tests.test_receiver.ReceiverTest.test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does) [quit] (camera='cam-1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/969412622836/scratchpad/run.JTGg/wt/41-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 420, in test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does
+    self.upload(new, "a.jpg", PICTURE)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/969412622836/scratchpad/run.JTGg/wt/41-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 104, in upload
+    self.assertEqual(ftp.storbinary(f"STOR {name}", io.BytesIO(data))[:3], "226")
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 494, in storbinary
+    self.voidcmd('TYPE I')
+    ~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 286, in voidcmd
+    return self.voidresp()
+           ~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 259, in voidresp
+    resp = self.getresp()
+  File "/usr/local/lib/python3.13/ftplib.py", line 244, in getresp
+    resp = self.getmultiline()
+  File "/usr/local/lib/python3.13/ftplib.py", line 230, in getmultiline
+    line = self.getline()
+  File "/usr/local/lib/python3.13/ftplib.py", line 212, in getline
+    line = self.file.readline(self.maxline + 1)
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+TimeoutError: timed out
+
+======================================================================
+ERROR: test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does (tests.test_receiver.ReceiverTest.test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does) [quit] (camera='cam-2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/969412622836/scratchpad/run.JTGg/wt/41-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 420, in test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does
+    self.upload(new, "a.jpg", PICTURE)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/969412622836/scratchpad/run.JTGg/wt/41-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 104, in upload
+    self.assertEqual(ftp.storbinary(f"STOR {name}", io.BytesIO(data))[:3], "226")
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 494, in storbinary
+    self.voidcmd('TYPE I')
+    ~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 286, in voidcmd
+    return self.voidresp()
+           ~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 259, in voidresp
+    resp = self.getresp()
+  File "/usr/local/lib/python3.13/ftplib.py", line 244, in getresp
+    resp = self.getmultiline()
+  File "/usr/local/lib/python3.13/ftplib.py", line 230, in getmultiline
+    line = self.getline()
+  File "/usr/local/lib/python3.13/ftplib.py", line 212, in getline
+    line = self.file.readline(self.maxline + 1)
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+TimeoutError: timed out
+
+======================================================================
+ERROR: test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does (tests.test_receiver.ReceiverTest.test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does) [upload again] (camera='cam-1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/969412622836/scratchpad/run.JTGg/wt/41-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 420, in test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does
+    self.upload(new, "a.jpg", PICTURE)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/969412622836/scratchpad/run.JTGg/wt/41-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 104, in upload
+    self.assertEqual(ftp.storbinary(f"STOR {name}", io.BytesIO(data))[:3], "226")
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 494, in storbinary
+    self.voidcmd('TYPE I')
+    ~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 286, in voidcmd
+    return self.voidresp()
+           ~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 259, in voidresp
+    resp = self.getresp()
+  File "/usr/local/lib/python3.13/ftplib.py", line 244, in getresp
+    resp = self.getmultiline()
+  File "/usr/local/lib/python3.13/ftplib.py", line 230, in getmultiline
+    line = self.getline()
+  File "/usr/local/lib/python3.13/ftplib.py", line 212, in getline
+    line = self.file.readline(self.maxline + 1)
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+TimeoutError: timed out
+
+======================================================================
+ERROR: test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does (tests.test_receiver.ReceiverTest.test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does) [upload again] (camera='cam-2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/969412622836/scratchpad/run.JTGg/wt/41-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 420, in test_20_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does
+    self.upload(new, "a.jpg", PICTURE)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/969412622836/scratchpad/run.JTGg/wt/41-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 104, in upload
+    self.assertEqual(ftp.storbinary(f"STOR {name}", io.BytesIO(data))[:3], "226")
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 494, in storbinary
+    self.voidcmd('TYPE I')
+    ~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 286, in voidcmd
+    return self.voidresp()
+           ~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 259, in voidresp
+    resp = self.getresp()
+  File "/usr/local/lib/python3.13/ftplib.py", line 244, in getresp
+    resp = self.getmultiline()
+  File "/usr/local/lib/python3.13/ftplib.py", line 230, in getmultiline
+    line = self.getline()
+  File "/usr/local/lib/python3.13/ftplib.py", line 212, in getline
+    line = self.file.readline(self.maxline + 1)
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+TimeoutError: timed out
+
+----------------------------------------------------------------------
+Ran 1 test in 61.488s
+
+FAILED (errors=6)

@@ -1,0 +1,10 @@
+with the fix
+passive upload (226), old session ends by close: new login's next command -> 200 Type set to: Binary.
+passive upload (226), old session ends by quit: new login's next command -> 200 Type set to: Binary.
+active  upload (226), old session ends by close: new login's next command -> 200 Type set to: Binary.
+active  upload (226), old session ends by quit: new login's next command -> 200 Type set to: Binary.
+-- guide snippet
+close cam-1 226
+close cam-2 226
+quit cam-1 226
+quit cam-2 226
