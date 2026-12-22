@@ -1,0 +1,6 @@
+before: padding: False 0.5418 s
+before: parts of length 2: False 0.3398 s
+before: normal: True 0.0050 s
+after: padding: False 0.0012 s
+after: parts of length 2: False 0.0028 s
+after: normal: True 0.0047 s

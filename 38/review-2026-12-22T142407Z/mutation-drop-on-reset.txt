@@ -1,0 +1,7 @@
+Mutation: drop every upload whose connection was reset
+FAIL: test_11_an_upload_that_breaks_off_is_stored_only_when_the_picture_is_whole (tests.test_receiver.ReceiverTest.test_11_an_upload_that_breaks_off_is_stored_only_when_the_picture_is_whole) [reset] (whole=True)
+FAIL: test_11_an_upload_that_breaks_off_is_stored_only_when_the_picture_is_whole (tests.test_receiver.ReceiverTest.test_11_an_upload_that_breaks_off_is_stored_only_when_the_picture_is_whole) [ABOR] (whole=True)
+FAIL: test_11_an_upload_that_breaks_off_is_stored_only_when_the_picture_is_whole (tests.test_receiver.ReceiverTest.test_11_an_upload_that_breaks_off_is_stored_only_when_the_picture_is_whole) [quiet] (whole=True)
+FAIL: test_11_an_upload_that_breaks_off_is_stored_only_when_the_picture_is_whole (tests.test_receiver.ReceiverTest.test_11_an_upload_that_breaks_off_is_stored_only_when_the_picture_is_whole) [login lost] (whole=True)
+Ran 19 tests in 10.154s
+FAILED (failures=4)

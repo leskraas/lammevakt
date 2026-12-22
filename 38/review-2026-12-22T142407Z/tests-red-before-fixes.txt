@@ -1,0 +1,12 @@
+ERROR: test_11_an_upload_that_is_cut_off_is_not_stored (tests.test_receiver.ReceiverTest.test_11_an_upload_that_is_cut_off_is_not_stored) [reset]
+ERROR: test_19_an_upload_whose_data_connection_never_opens_is_logged_and_does_not_block (tests.test_receiver.ReceiverTest.test_19_an_upload_whose_data_connection_never_opens_is_logged_and_does_not_block)
+FAIL: test_11_an_upload_that_is_cut_off_is_not_stored (tests.test_receiver.ReceiverTest.test_11_an_upload_that_is_cut_off_is_not_stored) [ABOR]
+AssertionError: Lists differ: ['pic[107 chars]JPEG', 'picture not stored camera=cam-1 reason[14 chars]PEG'] != ['pic[107 chars]JPEG']
+FAIL: test_11_an_upload_that_is_cut_off_is_not_stored (tests.test_receiver.ReceiverTest.test_11_an_upload_that_is_cut_off_is_not_stored) [quiet]
+AssertionError: Lists differ: ['pic[166 chars]JPEG', 'picture not stored camera=cam-1 reason[14 chars]PEG'] != ['pic[166 chars]JPEG']
+FAIL: test_11_an_upload_that_is_cut_off_is_not_stored (tests.test_receiver.ReceiverTest.test_11_an_upload_that_is_cut_off_is_not_stored) [login lost]
+AssertionError: Lists differ: ['pic[225 chars]JPEG', 'picture not stored camera=cam-1 reason[14 chars]PEG'] != ['pic[225 chars]JPEG']
+FAIL: test_15_only_a_whole_jpeg_is_stored_and_the_camera_hears_226 (tests.test_receiver.ReceiverTest.test_15_only_a_whole_jpeg_is_stored_and_the_camera_hears_226)
+AssertionError: Lists differ: ['pic[343 chars]JPEG'] != ['pic[343 chars]JPEG', 'picture not stored camera=cam-1 reason[14 chars]PEG']
+Ran 19 tests in 7.114s
+FAILED (failures=4, errors=2)

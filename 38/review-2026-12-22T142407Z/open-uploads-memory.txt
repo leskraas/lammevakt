@@ -1,0 +1,6 @@
+head:
+before: 25 MB
+with 50 uploads of 4.9 MB open from one account: 259 MB
+origin/main:
+before: 25 MB
+with 50 uploads of 4.9 MB open from one account: 260 MB

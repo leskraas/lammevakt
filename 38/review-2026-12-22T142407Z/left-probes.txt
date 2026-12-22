@@ -1,0 +1,5 @@
+second STOR: 550 Another upload is under way.
+first: 226 Transfer complete.
+log after second STOR: []
+folder gone: 452 Picture could not be saved.
+log: ['2026-12-22 14:23:15,134 picture not stored camera=cam-1 reason=could not be saved']
