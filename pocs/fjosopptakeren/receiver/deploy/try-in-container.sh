@@ -96,6 +96,17 @@ again "install.sh ran again"
 
 machine systemctl kill -s KILL fjosopptakeren
 again "the receiver was killed"
+
+machine systemctl kill -s KILL caddy
+within_a_minute "Caddy was killed: the app gets an answer" newest cam-1 >/dev/null
+ok "Caddy was killed: the app gets an answer after $took s"
+
+machine systemctl kill -s STOP fjosopptakeren
+code=$(outside curl -s -m 20 --cacert /t/root.crt -o /dev/null -w '%{http_code}' "https://$host/") || true
+[ "$code" = 504 ] || fail "the receiver hangs: the app got $code"
+machine systemctl kill -s CONT fjosopptakeren
+ok "the receiver hangs: the app is told so, and does not wait for ever"
+
 docker restart "$name" >/dev/null
 again "the machine restarted"
 ports "the machine restarted"

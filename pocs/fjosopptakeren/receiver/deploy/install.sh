@@ -68,8 +68,21 @@ cat > /etc/caddy/Caddyfile <<EOF
 	}
 }
 $host {
-	reverse_proxy 127.0.0.1:$http_port
+	reverse_proxy 127.0.0.1:$http_port {
+		transport http {
+			response_header_timeout 10s
+		}
+	}
 }
+EOF
+# Ubuntu's own service does not start Caddy again when it dies.
+mkdir -p /etc/systemd/system/caddy.service.d
+cat > /etc/systemd/system/caddy.service.d/restart.conf <<EOF
+[Unit]
+StartLimitIntervalSec=0
+[Service]
+Restart=always
+RestartSec=5
 EOF
 
 # The firewall. Our rules come first, since Oracle's own end by refusing the rest.

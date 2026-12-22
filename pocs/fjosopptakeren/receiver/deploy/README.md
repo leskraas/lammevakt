@@ -79,7 +79,8 @@ If the receiver does not come back, the log says which line to fix.
 ## 5. When something is wrong
 
 - **The log**: `ssh ubuntu@$HOST sudo journalctl -u fjosopptakeren -n 50`.
-- **It stops, or the machine restarts**: it starts again by itself.
+- **The receiver or Caddy stops, or the machine restarts**: they start again by
+  themselves.
 - **The machine got a new address**: point the name at it, and wait until
   `getent ahostsv4 $HOST`, run on the machine, gives the new address. Then run
   `install.sh` again, and check it (3).
