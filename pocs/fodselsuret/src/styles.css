@@ -1,7 +1,7 @@
 /* Copied from docs/design/tokens.css and components.css: only what this POC uses. */
 :root {
   color-scheme: dark;
-  --bg: #111412; --pressed: #3a443b; --edge: #737d74; --muted: #aab3aa; --text: #eef1ec; --on-fill: #111412;
+  --bg: #111412; --pressed: #3a443b; --edge: #737d74; --muted: #aab3aa; --text: #eef1ec; --fill: #dbe3d9; --on-fill: #111412;
   --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -17,7 +17,7 @@
   transition: background-color 120ms ease-out, transform 120ms cubic-bezier(.23,1,.32,1);
 }
 .lv-main {
-  min-height: 56px; padding: 0 18px; background: linear-gradient(#e4ebe2,#d6dfd4); color: var(--on-fill); font-size: 17px; white-space: nowrap;
+  min-height: 56px; padding: 0 18px; background: var(--fill) linear-gradient(#e4ebe2,#d6dfd4); color: var(--on-fill); font-size: 17px; white-space: nowrap;
   box-shadow: inset 0 1px 0 #f4f8f3, 0 1px 2px rgba(0,0,0,.5), 0 8px 20px -8px rgba(0,0,0,.8);
 }
 @media (hover:hover) and (pointer:fine) { .lv-main:hover { background: #eef4ec; } }
