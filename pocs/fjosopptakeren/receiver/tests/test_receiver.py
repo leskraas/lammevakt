@@ -328,7 +328,7 @@ class ReceiverTest(unittest.TestCase):
         self.start()
         ftp = self.camera()
         wrong = (b"", b"a test", b"\x89PNG" + PICTURE, CUT_AFTER_THE_PREVIEW, PICTURE[:-1],
-                 b"\xff\xd8\xff\xd9")
+                 b"\xff\xd8\xff\xd9", b"\xff\xd8" + b"\xff" * 20_000 + PICTURE[2:])
         for data in wrong:
             self.upload(ftp, "a.jpg", data)
         self.assert_not_stored(*["not a whole JPEG"] * len(wrong))

@@ -5,7 +5,9 @@ def is_whole_jpeg(data):
     if data[:2] != b"\xff\xd8":
         return False
     at = 2
-    while at + 4 <= len(data) and data[at] == 0xFF:
+    for _ in range(10_000):  # far more than a picture has: a file of parts would stop every camera
+        if at + 4 > len(data) or data[at] != 0xFF:
+            return False
         marker = data[at + 1]
         if marker == 0xFF:  # padding before a marker
             at += 1
