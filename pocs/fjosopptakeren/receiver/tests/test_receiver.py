@@ -420,6 +420,5 @@ class ReceiverTest(unittest.TestCase):
                     self.upload(new, "a.jpg", PICTURE)
 
 
-
 if __name__ == "__main__":
     unittest.main()
