@@ -92,8 +92,10 @@ and the log (5) says which line to fix.
   ```bash
   ssh ubuntu@$OLD sudo systemctl stop fjosopptakeren
   ssh ubuntu@$OLD sudo tar c -C / etc/fjosopptakeren var/lib/fjosopptakeren | ssh ubuntu@$NEW sudo tar x -C /
+  ssh-keygen -R $HOST   # once the name is moved, or ssh refuses the new machine
   ```
 
   The camera keeps its settings. What it sends in between is lost.
 
-`try-in-container.sh` follows these steps on a clean Ubuntu in Docker.
+`try-in-container.sh` follows steps 2 to 4 on a clean Ubuntu in Docker. The swap
+is not tried there.
