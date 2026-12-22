@@ -49,7 +49,7 @@ done
 Wrong settings: change one thing in a copy of the settings file and start the
 receiver with it. It exits with code 1 and one line, `receiver not started:
 <what is wrong>`, for a missing or empty `key`, an account with an empty
-password, an account name such as `Cam_1` or `"cam/1"`, a `passive_address`
+password, an account name such as `Cam_1`, `"cam/1"` or `anonymous`, a `passive_address`
 that is not an IPv4 address, and `passive_ports` that are not `[first, last]`. The line never
 holds the key or a password.
 

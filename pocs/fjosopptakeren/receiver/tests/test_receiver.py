@@ -104,6 +104,7 @@ class ReceiverTest(unittest.TestCase):
             (GOOD.replace("cam-1", "Cam_1"), name_rule),
             (GOOD.replace("cam-1", "cam.1"), name_rule),
             (GOOD.replace("cam-1", '"cam/1"'), name_rule),
+            (GOOD.replace("cam-1", "anonymous"), "can't be named anonymous"),
             # Name and password swapped: the wrong name is the password.
             (f'key = "{KEY}"\n[cameras]\n"{PASSWORD}!" = "cam-1"\n', name_rule),
             (f'key = "{KEY}"\n[cameras]\n{PASSWORD} = ""\n', "has no password"),

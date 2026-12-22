@@ -80,6 +80,11 @@ def load(path):
                 f"the name of account number {number} under [cameras] may only hold"
                 " small letters, digits and hyphens"
             )
+        if name == "anonymous":
+            raise ValueError(
+                f"account number {number} under [cameras] can't be named anonymous:"
+                " FTP lets that name in with any password"
+            )
         if not _filled(password):
             raise ValueError(f"account number {number} under [cameras] has no password")
     data = raw.get("data", "data")
