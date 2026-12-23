@@ -1,5 +1,7 @@
 export const MINUTE = 60_000
 const HOUR = 60 * MINUTE
+/** Without a picture this long, the page can't see the barn. */
+export const LIMIT = 10 * MINUTE
 
 /** Whole units, rounded down: 8 s → [[8, 'sek']], 4 min → [[4, 'min']], 52 h 8 min → [[52, 't'], [8, 'min']]. */
 export function duration(ms: number): [number, string][] {
@@ -14,6 +16,10 @@ const inOslo = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(
 const minutes = inOslo({ hour: '2-digit', minute: '2-digit' })
 const seconds = inOslo({ hour: '2-digit', minute: '2-digit', second: '2-digit' })
 
-/** Norwegian time, whatever the phone is set to. */
-export const clockTime = (at: number) => minutes.format(at)
-export const clockTimeWithSeconds = (at: number) => seconds.format(at)
+const date = inOslo({ day: 'numeric', month: 'long' })
+
+/** Norwegian time, whatever the phone is set to, with the date when it is more than 20 hours ago. */
+const when = (clock: Intl.DateTimeFormat) => (at: number, age: number) =>
+  (age > 20 * HOUR ? `${date.format(at).replace(' ', '\u00a0')} ` : '') + clock.format(at)
+export const clockTime = when(minutes)
+export const clockTimeWithSeconds = when(seconds)
