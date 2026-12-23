@@ -335,13 +335,14 @@ class ClaudeTest(unittest.TestCase):
         def compared(*options):
             self.run_command(HAIKU, "--real", "--wording", "turned", *options)
             return "\n".join(self.compared(first, self.run_folder))
-        self.assertIn("differ only in wording", compared())
-        self.assertNotIn("differ only in wording", compared("--in-a-row"))
+        self.assertIn("flipped with the wording", compared())
+        self.assertNotIn("flipped with the wording", compared("--in-a-row"))
         high = compared("--effort", "high")
-        self.assertNotIn("differ only in wording", high)
+        self.assertNotIn("flipped with the wording", high)
+        self.assertIn("No flips counted: no two of these runs differ only in wording.", high)
         self.assertIn(", effort `high`, question version `", high)
         with patch("picture_test.__main__.VERSION", "00000000"):
-            self.assertNotIn("differ only in wording", compared())
+            self.assertNotIn("flipped with the wording", compared())
         self.pictures(["no"] * 3, clips="111", size=(140, 140))  # other pictures under the same names
         with self.assertRaises(SystemExit) as stopped:
             compared()

@@ -244,7 +244,7 @@ class PictureTest(unittest.TestCase):
     def test_16_who_says_yes_to_anything_flips_on_every_picture(self):
         _, compared = self.both_ways(SMALL, "always-yes")
         for line in (
-            "## Run 1 and 2, which differ only in wording",
+            "## Run 1 and 2: how often the lamb answer flipped with the wording",
             "| In all | 5 of 5 (100.0 %) | 0 of 5 (0.0 %) |", "| With a lamb | 2 of 2 (100.0 %) | 0 of 2 (0.0 %) |",
             "| Without a lamb | 2 of 2 (100.0 %) | 0 of 2 (0.0 %) |",
             "| a.jpg | yes | yes | no |", "| c.jpg | no | yes | no |", "| e.jpg | nobody can say | yes | no |",
@@ -309,7 +309,10 @@ class PictureTest(unittest.TestCase):
         old = self.folder / "old"
         old.mkdir()
         (old / "answers.json").write_text('{"part": "judge"}')
-        for run, why in ((other_file, "another answer file"), (self.run_folder, "another part: tune and judge"), (old, "saved before runs could be compared"), (self.folder, "No such file")):
+        damaged = self.folder / "damaged"
+        damaged.mkdir()
+        (damaged / "answers.json").write_text("{")
+        for run, why in ((other_file, "another answer file"), (self.run_folder, "another part: tune and judge"), (old, "saved before runs could be compared"), (damaged, "can't be read"), (self.folder, "No such file")):
             with self.subTest(why), redirect_stdout(io.StringIO()) as out, self.assertRaises(SystemExit) as stopped:
                 compare.main([str(folder) for folder in (first, first, run)])
             self.assertEqual(out.getvalue(), "")
@@ -343,7 +346,8 @@ class PictureTest(unittest.TestCase):
             self.assertIn(f"- Right in all: {posture}", sections["Posture"])
             self.assertIn(f"| yes | {seen} |", sections["Pawing"])
             self.assertIn(f"- Claimed where there was none: {claimed}", sections["Pawing"])
-        self.assertNotIn("differ only in wording", compared)
+        self.assertNotIn("flipped with the wording", compared)
+        self.assertIn("No flips counted: no two of these runs differ only in wording.", compared.splitlines())
 
     def assert_same_false_alarms(self, cell, report):
         a_night, of = cell.strip(")").split(" (")

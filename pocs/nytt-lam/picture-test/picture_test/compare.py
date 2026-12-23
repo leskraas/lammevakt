@@ -13,24 +13,30 @@ from .report import count, not_complete, noun, scored, summary, table
 # With another part or answer file the numbers would be about other pictures.
 MUST_MATCH = {"part": "part", "answers_version": "answer file"}
 # If any of these differs, a flip would say nothing about the wording. The last two are only in runs that asked Claude.
-THE_REST = ("model", "in_a_row", "effort", "question_version")
+SAME_FOR_FLIPS = ("model", "in_a_row", "effort", "question_version")
 
 
 def read_run(folder):
-    run = json.loads((folder / "answers.json").read_text(encoding="utf-8"))
+    try:
+        run = json.loads((folder / "answers.json").read_text(encoding="utf-8"))
+    except ValueError as error:
+        raise ValueError(f"the answers in {folder} can't be read: {error}") from None
     if missing := {*MUST_MATCH, "pictures_version", "wording", "in_a_row"} - run.keys():
         raise ValueError(f"{folder} was saved before runs could be compared, it has no {', '.join(sorted(missing))}")
     return run
 
 
 def refuse_unlike(folders, runs):
-    first_shown = {}  # with one picture and in a row: other questions, which need not show the same pictures
+    def refuse_another(key, name, folder, run, other_folder, other):
+        if run[key] != other[key]:
+            raise ValueError(f"{folder} can't be compared with {other_folder}, it has another {name}: {run[key]} and {other[key]}")
+
+    firsts = {}  # with one picture and in a row: other questions, which need not show the same pictures
     for folder, run in zip(folders, runs):
-        same = [(key, name, folders[0], runs[0]) for key, name in MUST_MATCH.items()]
-        same += [("pictures_version", "set of pictures", *first_shown.setdefault(run["in_a_row"], (folder, run)))]
-        for key, name, other_folder, other in same:
-            if run[key] != other[key]:
-                raise ValueError(f"{folder} can't be compared with {other_folder}, it has another {name}: {run[key]} and {other[key]}")
+        for key, name in MUST_MATCH.items():
+            refuse_another(key, name, folder, run, folders[0], runs[0])
+        firsts.setdefault(run["in_a_row"], (folder, run))
+        refuse_another("pictures_version", "set of pictures", folder, run, *firsts[run["in_a_row"]])
 
 
 def flips(first, second):
@@ -74,10 +80,11 @@ def main(argv=None):
         if "effort" in run:
             settings += [f"effort `{run['effort']}`", f"question version `{run['question_version']}`"]
         lines += [f"- Run {number}: {', '.join([str(folder), *settings, *filter(None, [not_complete(run)])])}"]
+    flipped = []
     for (one, first), (other, second) in combinations(enumerate(runs, 1), 2):
-        if first["wording"] != second["wording"] and all(first.get(key) == second.get(key) for key in THE_REST):
-            lines += ["", f"## Run {one} and {other}, which differ only in wording", "", *flips(first, second)]
-    print("\n".join(lines))
+        if first["wording"] != second["wording"] and all(first.get(key) == second.get(key) for key in SAME_FOR_FLIPS):
+            flipped += ["", f"## Run {one} and {other}: how often the lamb answer flipped with the wording", "", *flips(first, second)]
+    print("\n".join([*lines, *(flipped or ["", "No flips counted: no two of these runs differ only in wording."])]))
 
 
 if __name__ == "__main__":
