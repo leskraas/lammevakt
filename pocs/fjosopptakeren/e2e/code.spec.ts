@@ -33,6 +33,11 @@ test('without the code every address shows only the code page, and a picture or 
   const answers = await Promise.all(asked)
   expect(answers.map((answer) => answer.status())).toEqual([200, 200])
   expect(answers[0].headers()['cache-control'], 'the phone keeps no picture').toBe('private, no-store')
+  // «Tall for 7 dager» has its own question, at its own address.
+  const numbers = inside.waitForResponse((answer) => answer.url().includes('/_serverFn/') && answer.url() !== answers[1].url())
+  await inside.goto(`${barn.url}tall`)
+  answers.push(await numbers)
+  expect(answers[2].status()).toBe(200)
 
   for (const cookie of [undefined, 'fjosopptakeren=made-up']) {
     const stranger = await playwright.request.newContext()
@@ -49,7 +54,7 @@ test('without the code every address shows only the code page, and a picture or 
     await stranger.dispose()
   }
 
-  for (const path of ['', 'natta', 'finnes-ikke?a=1', 'bilde']) {
+  for (const path of ['', 'natta', 'tall', 'finnes-ikke?a=1', 'bilde']) {
     await page.goto(barn.url + path)
     await expect(field(page)).toBeVisible()
     expect(page.url()).toBe(barn.url + path)
