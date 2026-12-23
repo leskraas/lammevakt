@@ -1,0 +1,41 @@
+Picture downloads on the way back from ten minutes to Natta, head 59657bf. Built app, real receiver, generated pictures;
+counted as GET /cameras/cam-1/pictures/<id> in a logging proxy between the app and the receiver. Probe for the
+"39 steps, then 60 s" and "forced garbage collection" lines: way-back-probe.mjs.
+Summary: a way back within a few seconds reuses the pictures (0). After about a minute on ten minutes, or once the browser
+has collected garbage, Natta fetches the pictures near the screen a second time (32-33). The first block came from a
+renderer that had also drawn the test pictures, so it lets go of them sooner; the later blocks are from fresh browsers.
+
+back back at once -> day/list asks 0, picture downloads 0
+back after 3 steps -> day/list asks 0, picture downloads 32
+back after 15 s of looking -> day/list asks 0, picture downloads 32
+back after all 39 steps -> day/list asks 0, picture downloads 33
+back after 90 s of looking -> day/list asks 0, picture downloads 32
+headless shell, phone, phone back: 47 pictures downloaded before the way back; on the way back 0 downloads, 0 of them a second download of the same picture
+headless shell, phone, «Natta» link: 47 pictures downloaded before the way back; on the way back 0 downloads, 0 of them a second download of the same picture
+full Chromium, phone, phone back: 47 pictures downloaded before the way back; on the way back 0 downloads, 0 of them a second download of the same picture
+full Chromium, phone, «Natta» link: 47 pictures downloaded before the way back; on the way back 0 downloads, 0 of them a second download of the same picture
+full Chromium, desktop, phone back: 44 pictures downloaded before the way back; on the way back 0 downloads, 0 of them a second download of the same picture
+full Chromium, desktop, «Natta» link: 44 pictures downloaded before the way back; on the way back 0 downloads, 0 of them a second download of the same picture
+headless shell scale 1: picture downloads on the way back, round 1: 0, round 2: 0, round 3: 0
+headless shell scale 2: picture downloads on the way back, round 1: 0, round 2: 0, round 3: 0
+headless shell scale 3: picture downloads on the way back, round 1: 0, round 2: 0, round 3: 0
+chromium scale 1: picture downloads on the way back, round 1: 0, round 2: 0, round 3: 0
+chromium scale 2: picture downloads on the way back, round 1: 0, round 2: 0, round 3: 0
+chromium scale 3: picture downloads on the way back, round 1: 0, round 2: 0, round 3: 0
+headless shell, direct load of /natta: downloads on the way back in three visits: 0 (0 already fetched), 0 (0 already fetched), 0 (0 already fetched)
+headless shell, Fjøset then «Se natta»: downloads on the way back in three visits: 0 (0 already fetched), 0 (0 already fetched), 0 (0 already fetched)
+headless shell, reload of /natta: downloads on the way back in three visits: 0 (0 already fetched), 0 (0 already fetched), 0 (0 already fetched)
+headless shell, scroll down first: downloads on the way back in three visits: 0 (0 already fetched), 0 (0 already fetched), 0 (0 already fetched)
+chromium, direct load of /natta: downloads on the way back in three visits: 0 (0 already fetched), 0 (0 already fetched), 0 (0 already fetched)
+chromium, Fjøset then «Se natta»: downloads on the way back in three visits: 0 (0 already fetched), 0 (0 already fetched), 0 (0 already fetched)
+chromium, reload of /natta: downloads on the way back in three visits: 0 (0 already fetched), 0 (0 already fetched), 0 (0 already fetched)
+chromium, scroll down first: downloads on the way back in three visits: 0 (0 already fetched), 0 (0 already fetched), 0 (0 already fetched)
+plain: 0 steps: 0 downloads (0 a second time), 3 steps: 0 downloads (0 a second time), 3 steps: 0 downloads (0 a second time)
+timezone Auckland: 0 steps: 0 downloads (0 a second time), 3 steps: 0 downloads (0 a second time), 3 steps: 0 downloads (0 a second time)
+scale 2: 0 steps: 0 downloads (0 a second time), 3 steps: 0 downloads (0 a second time), 3 steps: 0 downloads (0 a second time)
+both: 0 steps: 0 downloads (0 a second time), 3 steps: 0 downloads (0 a second time), 3 steps: 0 downloads (0 a second time)
+headless shell, 39 steps, then 60 s: 33 downloads on the way back, 33 of them a second download
+headless shell, one forced garbage collection on ten minutes (what a phone does when it needs memory): 32 downloads on the way back, 32 of them a second download
+chromium, 39 steps, then 60 s: 33 downloads on the way back, 33 of them a second download
+chromium, one forced garbage collection on ten minutes (what a phone does when it needs memory): 32 downloads on the way back, 32 of them a second download
+within ten minutes: 39 steps forward, 60 s, 39 steps back: 39 downloads on the way back through them

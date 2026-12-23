@@ -1,0 +1,28 @@
+pictures 17280
+natta open: serverFn 2 bytes [ 61, 19214 ] small pictures 23 of cells 145 { lists: [ 'day' ], pictures: 23, distinct: 23 }
+natta open 12s 0
+natta visible again 1
+ten open: serverFn 1 bytes [ 15891 ] bilde 0 {
+  lists: [ 'ten-minutes/2027-04-07T00:20Z' ],
+  pictures: 0,
+  distinct: 0
+}
+ten open 12s 0 { lists: [], pictures: 0, distinct: 0 }
+10 forward: bilde requests 10 distinct 10 { lists: [], pictures: 10, distinct: 10 }
+10 back over the same: bilde requests 0 { lists: [], pictures: 0, distinct: 0 }
+ten visible again: serverFn 1
+back to natta: serverFn 0 bilde 32 distinct 32 { lists: [], pictures: 32, distinct: 32 }
+plain way back: serverFn 0 { lists: [], pictures: 0, distinct: 0 }
+fjoset 20s: serverFn 4
+fjoset visible again 1
+tall open 1
+tall visible again total 2
+response headers {
+  '0': [ 'connection', 'keep-alive' ],
+  '1': [ 'date', 'Wed, 23 Dec 2026 20:50:02 GMT' ],
+  '2': [ 'keep-alive', 'timeout=5' ],
+  '3': [ 'transfer-encoding', 'chunked' ]
+}
+
+Note on "natta open: serverFn 2 bytes [61, 19214]": checked again separately. Natta opened from a blank page, from «Tall for 7 dager»
+and from Natta itself sent one GET to /_serverFn/ each time; the receiver got one "day" question (line "natta open" above).
