@@ -5,6 +5,7 @@ phone viewport with Playwright, and what counts as evidence.
 
 - `pocs/fjosopptakeren`, the farmer's page «Fjøset». Drive it on a phone viewport
   with Playwright, with a receiver behind it: [features/newest-picture.md](features/newest-picture.md).
+  It opens with the farm's code: [features/farm-code.md](features/farm-code.md).
 - `pocs/fjosopptakeren`, the receiver, has no screen. Drive it over FTP and HTTP:
   [features/receiver.md](features/receiver.md). The sections below are its own.
   Putting it online has its own: [features/receiver-online.md](features/receiver-online.md).

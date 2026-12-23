@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { dashedRing, icon } from '../icon'
 import { clockTime, clockTimeWithSeconds, duration, MINUTE } from '../times'
 import { useNewest } from '../useNewest'
 
@@ -90,10 +91,6 @@ function Retry({ ask, onGone }: { ask: () => Promise<void>; onGone: () => void }
   return <button className="lv-btn" ref={button} type="button" aria-disabled={busy} onClick={retry}>{busy ? 'Prøver' : 'Prøv igjen'}</button>
 }
 
-const icon = (size: number, strokeWidth: number, shape: ReactNode) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shape}</svg>
-)
 const ringWithDot = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" /></>)
 const ringWithSlash = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><path d="M6 18L18 6" /></>)
-const dashedRing = icon(20, 2, <circle cx="12" cy="12" r="8.5" strokeDasharray="3.4 3.3" />)
 const barnIcon = icon(56, 1.3, <><path d="M3 20V9.5L12 4l9 5.5V20" /><path d="M8 20v-7h8v7" /><path d="M8 13l8 7M16 13l-8 7" /></>)

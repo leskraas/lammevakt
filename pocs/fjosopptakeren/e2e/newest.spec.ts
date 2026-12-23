@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { expectGoodPage, KEY, shownBytes, test } from './barn'
+import { CODE, expectGoodPage, KEY, shownBytes, test } from './barn'
 
 test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to anything
 
@@ -42,12 +42,12 @@ test('a picture the camera sends by FTP is on the phone when the page is opened,
   await expectGoodPage(page)
   expect(await page.locator('.lv-facts').evaluate((facts) => facts.getBoundingClientRect().top), 'the facts have not moved').toBe(factsTop)
 
-  expect((await page.request.get(`${barn.url}bilde/unknown`)).status()).toBe(502)
+  expect(await page.evaluate(async () => (await fetch('/bilde/unknown')).status)).toBe(502)
   await expect.poll(barn.log).toContain('The receiver answered 404')
   expect(barn.log()).not.toContain(KEY)
   const all = (await Promise.all(answers)).join()
   expect(all.includes('Venter på det første bildet'), 'the scripts were read too').toBe(true)
-  expect(all.includes(KEY), 'the key was sent to the browser').toBe(false)
+  for (const secret of [KEY, CODE]) expect(all.includes(secret), 'a secret was sent to the browser').toBe(false)
 })
 
 test('for the first 5 seconds without the picture the page says that it is fetching, never a time over an empty box', async ({ page, barn }) => {
@@ -544,11 +544,11 @@ test('a slow answer does not make the picture older', async ({ page, barn }) => 
   expect(Math.abs(shown - (Date.now() - at) / 1000)).toBeLessThan(2)
 })
 
-test('a phone whose clock is an hour wrong shows the same age', async ({ page, barn, browser }) => {
+test('a phone whose clock is an hour wrong shows the same age', async ({ page, barn, browser, context: letIn }) => {
   await barn.upload(page, '#345')
   barn.age(4 * 60 + 20)
   for (const wrong of [0, 3_600_000, -3_600_000]) {
-    const context = await browser.newContext()
+    const context = await browser.newContext({ storageState: await letIn.storageState() })
     await context.addInitScript((ms) => {
       const right = Date.now
       Date.now = () => right() + ms

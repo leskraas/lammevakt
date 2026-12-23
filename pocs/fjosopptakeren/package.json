@@ -5,7 +5,7 @@
   "packageManager": "pnpm@10.28.0",
   "engines": { "node": ">=22.13" },
   "scripts": {
-    "dev": "vite dev --host 127.0.0.1 --strictPort --port ${PORT:-4110}",
+    "dev": "FARM_CODE=${FARM_CODE:-lam-eksempel} vite dev --host 127.0.0.1 --strictPort --port ${PORT:-4110}",
     "build": "vite build",
     "test": "cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t . && cd .. && playwright test",
     "check": "vite build && tsc && pnpm test"
