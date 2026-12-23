@@ -11,8 +11,8 @@
 
 ## How to get to it
 
-A command, no screen, network or key. **Never run `--real` with a key**: it
-spends the owner's money. Needs `uv`. Make pictures and an answer
+A command, no screen, network or key. **Never run `--real`**: it spends
+the owner's money. Needs `uv`. Make pictures and an answer
 file; the stand-ins never open a picture, so any bytes will do:
 
 ```bash
@@ -46,15 +46,12 @@ Claude needs real pictures, since the price comes from their size:
 import sys; from pathlib import Path; from PIL import Image
 for p in Path(sys.argv[1]).glob('*.jpg'): Image.new('RGB', (1000, 1000)).save(p)
 Image.new('RGB', (1000, 1000)).save(sys.argv[1] + '/9.jpg')" "$QA_DIR/pictures")
-unset ANTHROPIC_API_KEY
 score claude-haiku-5-5 --part judge    # dry run, nothing asked: 330 questions, tokens and price
 score claude-sonnet-5-6 --part judge   # the same, about 20 times the price
 score claude-opus-5-6 --part judge     # exit 2, has no price
-score claude-haiku-5-5 --part judge --real                # exit 1, nothing asked: ANTHROPIC_API_KEY is not set
-score claude-sonnet-5-6 --part judge --real --limit 0.01  # exit 1, nothing asked: over the limit of $0.01
 ```
 
-None of these adds a folder under `$QA_DIR/runs`. A real run is driven only
+None of these adds a folder under `$QA_DIR/runs`. `--real` is driven only
 against the fake Claude in `picture-test/tests/test_claude.py`, one test per rule:
 
 ```bash
