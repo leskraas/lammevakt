@@ -22,7 +22,7 @@ export function DayLine({ now, gaps, first, label }: { now: number; gaps: Gap[];
   return (
     <>
       <div className="lv-dayline" role="img" aria-label={label}>
-        {pieces.map(({ kind, from, to }) => <span className={kind} key={`${kind} ${from}`} style={{ left: place(from), width: place(start + to - from) }} />)}
+        {pieces.map(({ kind, from, to }) => <span className={kind} key={`${kind} ${from}`} style={{ left: kind === 'lv-blind' ? undefined : place(from), width: place(start + to - from) }} />)}
       </div>
       <div className="lv-ends" aria-hidden="true">
         {hours.map((at) => <span key={at} style={{ left: place(at) }}>{hourOf(at)}</span>)}

@@ -112,7 +112,7 @@ test('a gap going on now stands on top in amber, and one from before the day kee
   }
   await expect(rows(page).first().getByText('uten bilder')).toHaveCSS('color', amber)
   await expect(page.locator('.lv-blind')).toHaveCSS('border-color', amber)
-  expect(await line(page)).toEqual([['lv-hole', 0, 13.5], ['lv-seen', 13.5, 97.3], ['lv-blind', 97.3, 100]])
+  expect(await line(page)).toEqual([['lv-hole', 0, 13.5], ['lv-seen', 13.5, 97.3], ['lv-blind', 97.4, 100]]) // 97.349, and the frame is measured from the other end
   await expectGoodPage(page)
 })
 
@@ -125,6 +125,19 @@ test('after 52 hours without a picture that one gap is the whole day', async ({ 
   await expect(page.locator('.hour .lv-cap')).toHaveText('06 1 hull')
   expect(await line(page)).toEqual([['lv-blind', 0, 100]])
   await expectGoodPage(page)
+})
+
+test('a gap that has just begun is an open frame that ends where the line does', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  barn.fill(await barn.draw(page, '#345'), every(15, '6 06:40:00', '7 06:30:10'))
+  await page.goto(`${barn.url}natta`)
+  await expect(rows(page).first()).toHaveText('11 min uten bilder 06:30–nå')
+  for (const width of [195, 320, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    const [frame, whole] = [(await page.locator('.lv-blind').boundingBox())!, (await page.locator('.lv-dayline').boundingBox())!]
+    expect(frame.width, `room between its two borders at ${width} px`).toBeGreaterThan(4)
+    expect(frame.x + frame.width).toBeCloseTo(whole.x + whole.width, 1)
+  }
 })
 
 test('28 gaps, the longest texts and pictures alone between two gaps fit on every width', async ({ page, barn }) => {

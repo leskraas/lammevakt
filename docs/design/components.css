@@ -280,14 +280,17 @@
 .lv-hole {
   position: absolute;
   top: 4px;
-  height: 0;
-  border-top: 2px dashed var(--edge);
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--edge) 0 3px, transparent 3px 6px); /* a dashed border is solid on a short gap */
 }
-.lv-blind {
+.lv-blind { /* ends at now, and is wide enough to be open however short the gap is */
   box-sizing: border-box;
   position: absolute;
   top: 0;
+  right: 0;
+  min-width: 6px;
   height: 10px;
+  background: var(--bg);
   border: 2px solid var(--past);
   border-radius: 2px;
 }
@@ -396,6 +399,9 @@
   border: 1px dashed var(--edge);
   border-radius: 12px;
   font-size: 16px;
+}
+.lv-gap b {
+  font-weight: 600;
 }
 .lv-gapnow { /* with lv-gap: going on now. The times in it are lv-muted */
   border-color: var(--past);

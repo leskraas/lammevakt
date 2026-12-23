@@ -46,8 +46,8 @@
 .lv-gapnow { border-color: var(--past); color: var(--past); }
 .lv-dayline { position: relative; height: 10px; margin-top: 14px; }
 .lv-seen { position: absolute; top: 0; height: 10px; min-width: 1px; background: var(--run); border-radius: 2px; }
-.lv-hole { position: absolute; top: 4px; height: 0; border-top: 2px dashed var(--edge); }
-.lv-blind { position: absolute; top: 0; height: 10px; border: 2px solid var(--past); border-radius: 2px; }
+.lv-hole { position: absolute; top: 4px; height: 2px; background: repeating-linear-gradient(90deg, var(--edge) 0 3px, transparent 3px 6px); }
+.lv-blind { position: absolute; top: 0; right: 0; min-width: 6px; height: 10px; background: var(--bg); border: 2px solid var(--past); border-radius: 2px; }
 .lv-ends { position: relative; height: 20px; margin-top: 5px; font-size: 13px; color: var(--muted); }
 .lv-dayline + .lv-ends span { position: absolute; transform: translateX(-50%); }
 :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
