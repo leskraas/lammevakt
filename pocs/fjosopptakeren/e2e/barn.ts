@@ -182,6 +182,20 @@ export async function forget(page: Page) {
   await heap.detach()
 }
 
+/** How many different pictures from `/bilde/` the page holds an `<img>` with, on the screen or not. The browser lets go of all it may first. */
+export async function picturesInMemory(page: Page) {
+  const heap = await page.context().newCDPSession(page)
+  const { result: images } = await heap.send('Runtime.evaluate', { expression: 'HTMLImageElement.prototype' })
+  const { objects } = await heap.send('Runtime.queryObjects', { prototypeObjectId: images.objectId! })
+  const { result } = await heap.send('Runtime.callFunctionOn', {
+    objectId: objects.objectId!,
+    functionDeclaration: "function () { return new Set(this.map((img) => img.src).filter((src) => src.includes('/bilde/'))).size }",
+    returnByValue: true,
+  })
+  await heap.detach()
+  return result.value as number
+}
+
 /** The bytes of the picture on the screen. */
 export async function shownBytes(page: Page) {
   const base64 = await page.getByRole('img').evaluate(async (img: HTMLImageElement) => {

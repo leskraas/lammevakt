@@ -1,5 +1,5 @@
 import { expect, type Page, type Response } from '@playwright/test'
-import { asksFor, downloadsOf, expectGoodPage, forget, takeUp, test } from './barn'
+import { asksFor, downloadsOf, expectGoodPage, forget, picturesInMemory, takeUp, test } from './barn'
 
 // 06:41 in Norway, and the phone may be set to anything.
 test.use({ timezoneId: 'Pacific/Auckland' })
@@ -250,23 +250,17 @@ test('a small picture still on its way when ten minutes are opened is not downlo
 
 test('leaving Natta lets go of its pictures, small and large, so they do not stay in the phone', async ({ page, barn }) => {
   await page.goto(barn.url)
-  barn.fill(await barn.draw(page, '#345'), [NOW - 3_640_000, NOW - 3_620_000, NOW - 20_000]) // two in the ten minutes from 05:40, and Fjøset has the newest
-  const downloads = await downloadsOf(page)
-  const walk = async () => {
-    await cell(page, '05:40').tap()
-    await next(page).tap()
-    await expect(count(page)).toHaveText('Bilde 2 av 2')
-    await expect.poll(() => new Set(downloads).size, 'two small and one large').toBe(3)
-  }
+  barn.fill(await barn.draw(page, '#345'), [NOW - 3_640_000, NOW - 3_620_000, NOW - 20_000]) // two in the ten minutes from 05:40
   await page.goto(`${barn.url}natta`)
-  await walk()
+  await expect(page.getByRole('img')).toHaveCount(2)
+  await cell(page, '05:40').tap()
+  await next(page).tap()
+  await expect(count(page)).toHaveText('Bilde 2 av 2')
+  await expect.poll(() => picturesInMemory(page), 'two small and one large').toBe(3)
   await page.goBack()
   await page.getByRole('link', { name: 'Fjøset' }).tap()
-  await expect(page.getByRole('img')).toBeVisible()
-  await forget(page)
-  downloads.length = 0
-  await page.getByRole('link', { name: 'Se natta' }).tap()
-  await walk()
+  await expect(page.getByRole('link', { name: 'Se natta' })).toBeVisible()
+  await expect.poll(() => picturesInMemory(page), 'none when Natta is left').toBe(0)
 })
 
 test('the phone taken up on ten minutes asks for the day then, so going back asks for nothing and the farmer is not moved again', async ({ page, barn }) => {
