@@ -85,6 +85,7 @@ The phone's own font, always with `font-variant-numeric: tabular-nums`.
 | Body and fields | 17 / 400 | |
 | Buttons | 16 / 600, the light one 17 | |
 | Facts and captions | 15 / 400 | |
+| Second line in a button | 14 / 400 | |
 | Hours, app names | 13 / 400 | |
 | Tabs | 12 / 500 | |
 

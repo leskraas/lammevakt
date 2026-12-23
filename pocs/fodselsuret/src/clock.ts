@@ -1,18 +1,32 @@
-/** The Nortura limit for straining without the water bag is 2–3 hours. The clock counts from 2. */
-const LIMIT = 120
-const LIMIT_END = 180
+/** A step that was logged on a lambing, in the order they were logged. */
+export type Step = { kind: keyof typeof CLOCKS; at: number }
+
+/** The Nortura limits, in minutes, by the step they are counted from. The limit line is full at `full`. */
+const CLOCKS = {
+  started: { limit: 120, full: 180, limitName: '2 timer', limitText: 'Grense 2–3 timer', fact: (gone: string) => `Pressveer i ${gone}` },
+  water_bag: { limit: 30, full: 45, limitName: '30 min', limitText: 'Grense 30 min', fact: (gone: string) => `${gone} siden vannblære` },
+}
+
+/** Which clock runs, since when, and when its limit is reached. The step logged last decides, whatever its time says. */
+export function runningClock(steps: Step[]) {
+  const { kind, at } = steps[steps.length - 1]
+  return { ...CLOCKS[kind], kind, since: at, limitAt: at + CLOCKS[kind].limit * 60_000 }
+}
 
 const DAY_LIMIT = 20 * 60 // minutes: older than this, a start time needs its date
 
-/** What a straining clock shows. Whole minutes, so the words, the number and the colour turn together. */
-export function straining(startedAt: number, now: number) {
-  const gone = Math.max(0, Math.floor((now - startedAt) / 60_000))
+/** What the running clock shows. Whole minutes, so the words, the number and the colour turn together. */
+export function reading(steps: Step[], now: number) {
+  const { since, limit, full, limitName, limitText, fact } = runningClock(steps)
+  const gone = Math.max(0, Math.floor((now - since) / 60_000))
   return {
-    gone,
-    past: gone >= LIMIT,
-    toLimit: Math.abs(LIMIT - gone),
-    toLimitShare: Math.min(1, gone / LIMIT),
-    pastShare: Math.min(1, Math.max(0, (gone - LIMIT) / (LIMIT_END - LIMIT))),
+    past: gone >= limit,
+    toLimit: Math.abs(limit - gone),
+    toLimitShare: Math.min(1, gone / limit),
+    pastShare: Math.min(1, Math.max(0, (gone - limit) / (full - limit))),
+    limitName,
+    limitText,
+    fact: fact(duration(gone).flat().join(' ')),
   }
 }
 

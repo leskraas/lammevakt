@@ -5,8 +5,11 @@
 - **Borrows from**: contraction timer apps.
 - **Verdict**: open, 2026-12-22.
 
-The farmer starts a lambing, sees how long is left to the straining limit, and ends it. Every phone with the
-farm's code shows the same lambings.
+The farmer starts a lambing, sees how long is left to the straining limit, logs «Vannblære», which starts the
+30-minute clock instead, and ends it. Every phone with the farm's code shows the same lambings.
+
+Which clock runs, since when and against which limit is decided in one place, `runningClock` in `src/clock.ts`: the
+last step logged.
 
 Every change goes through `runAction` in `src/actions.server.ts` and leaves a row in the table `action_log`: the
 action, who acted, the lambing and the time (ADR 0005). No screen shows the log.
