@@ -58,8 +58,13 @@ For the owner, in this order:
    | `RECEIVER_KEY` | the key from the receiver's settings |
    | `CAMERA` | only when it is not `cam-1` |
 
-3. **Put the app online**: deploy `main`. A setting that is missing or wrong gives «Får ikke kontakt. Prøv igjen.», at the
-   latest when a code is tried, and the log says which.
+3. **Put the app online**: deploy `main`, and type the code. What it says when a setting is wrong:
+
+   | It says | Look at |
+   | --- | --- |
+   | «Får ikke kontakt. Prøv igjen.» | `FARM_CODE` is missing or too short or long, or `RECEIVER_URL` or `RECEIVER_KEY` is missing or wrong. The log says why |
+   | «Feil kode. Prøv igjen.» for the right code | `FARM_CODE` is mistyped. The log says nothing |
+   | «Får ikke kontakt med Lammevakt» on «Fjøset», behind the code | `CAMERA` is wrong, when it is there from the start. The log says why |
 
 The code must be hard to guess: Fødselsuret opens with the same one and does not limit tries. The app only checks that it has
 10 to 200 characters. For a new code, small letters, digits and single hyphens are easy to type on a phone. Change it in
@@ -69,6 +74,8 @@ both projects and deploy both: a new code logs every phone out.
 
 Open the page in Safari and type the code there first, then add it to the home screen: the app there should then be let in already
 (not tried on an iPhone yet, #1). In the other order he types it twice.
+
+### Test it
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
 uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
