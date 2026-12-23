@@ -1,0 +1,39 @@
+Broken on purpose in receiver/receiver/tries.py:
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/code.spec.ts:142:3 › at 03:12:20 › the tenth wrong code is refused until a time, and then the right one is too, but a phone let in notices nothing (664ms)
+
+
+  1) e2e/code.spec.ts:142:3 › at 03:12:20 › the tenth wrong code is refused until a time, and then the right one is too, but a phone let in notices nothing 
+
+    Error: 20 at the same moment
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   9,
+    -   11,
+    +   10,
+    +   10,
+      ]
+
+      150 |     const said = (words: string) => answers.filter((answer) => answer.includes(words)).length
+      151 |     const refusal = 'For mange forsøk. Prøv igjen etter 03:23.'
+    > 152 |     expect([said('Feil kode'), said(refusal)], '20 at the same moment').toEqual([9, 11])
+          |                                                                         ^
+      153 |
+      154 |     barn.setClock('2027-04-07T01:22:19+00:00')
+      155 |     await give(page, CODE)
+        at /tmp/claude-0/s/868508220429/scratchpad/f/wt/99-implement/pocs/fjosopptakeren/e2e/code.spec.ts:152:73
+
+    Error Context: test-results/code-at-03-12-20-the-tenth-56e6a-hone-let-in-notices-nothing/error-context.md
+
+  1 failed
+    e2e/code.spec.ts:142:3 › at 03:12:20 › the tenth wrong code is refused until a time, and then the right one is too, but a phone let in notices nothing 

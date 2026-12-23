@@ -1,0 +1,44 @@
+Broken on purpose in src/door.server.ts:
+-    return { state: 'silent' }
++    return right ? 'in' : { state: 'silent' }
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/code.spec.ts:174:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (7.5s)
+
+
+  1) e2e/code.spec.ts:174:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Får ikke kontakt. Prøv igjen."
+    Received: "Henter natta"
+    Timeout:  7000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 7000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <p id="message" role="status" class="message">…</p>
+           - unexpected value "Du skriver den bare én gang her."
+        4 × locator resolved to <div role="status">…</div>
+          - unexpected value "Henter natta"
+
+
+      175 |   const expectNoAnswer = async () => {
+      176 |     await expect(message(page)).toHaveText(HINT) // while it is checked
+    > 177 |     await expect(message(page)).toHaveText(NO_ANSWER, { timeout: 7_000 })
+          |                                 ^
+      178 |     await expect(field(page)).toHaveValue(CODE)
+      179 |     await expect(field(page)).toHaveAttribute('aria-invalid', 'false')
+      180 |     expect(await page.context().cookies()).toEqual([])
+        at expectNoAnswer (/tmp/claude-0/s/868508220429/scratchpad/f/wt/99-implement/pocs/fjosopptakeren/e2e/code.spec.ts:177:33)
+        at /tmp/claude-0/s/868508220429/scratchpad/f/wt/99-implement/pocs/fjosopptakeren/e2e/code.spec.ts:185:3
+
+    Error Context: test-results/code-without-an-answer-the-e2cf4-at-was-typed-is-still-there/error-context.md
+
+  1 failed
+    e2e/code.spec.ts:174:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 

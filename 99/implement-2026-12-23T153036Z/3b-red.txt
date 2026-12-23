@@ -1,0 +1,38 @@
+Broken on purpose in src/code-page.js:
+-    if (busy) return
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/code.spec.ts:113:1 › a wrong code says so without the page loading again, and lets nobody in (1.5s)
+
+
+  1) e2e/code.spec.ts:113:1 › a wrong code says so without the page loading again, and lets nobody in 
+
+    Error: one try, and no new page
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "POST",
+    +   "POST",
+      ]
+
+      127 |   await expect(button(page)).toHaveText('Åpne')
+      128 |   expect(Date.now() - from, 'long enough to be seen').toBeGreaterThanOrEqual(600)
+    > 129 |   expect(asked, 'one try, and no new page').toEqual(['POST'])
+          |                                             ^
+      130 |   await expect(field(page)).toHaveValue('feil-kode')
+      131 |   await expect(field(page)).toBeFocused()
+      132 |   await expect(message(page)).toHaveText('Feil kode. Prøv igjen.')
+        at /tmp/claude-0/s/868508220429/scratchpad/f/wt/99-implement/pocs/fjosopptakeren/e2e/code.spec.ts:129:45
+
+    Error Context: test-results/code-a-wrong-code-says-so--50d33-ng-again-and-lets-nobody-in/error-context.md
+
+  1 failed
+    e2e/code.spec.ts:113:1 › a wrong code says so without the page loading again, and lets nobody in 

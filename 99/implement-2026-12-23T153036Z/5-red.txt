@@ -1,0 +1,26 @@
+Broken on purpose in receiver/receiver/tries.py:
+-        with self._lock:
++        if True:
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+F
+======================================================================
+FAIL: test_26_many_tries_at_once_do_not_slip_past (tests.test_receiver.ReceiverTest.test_26_many_tries_at_once_do_not_slip_past)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/868508220429/scratchpad/f/wt/99-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 530, in test_26_many_tries_at_once_do_not_slip_past
+    self.assertEqual((answers.count("wrong"), answers.count("refused")), (9, 11))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (20, 0) != (9, 11)
+
+First differing element 0:
+20
+9
+
+- (20, 0)
++ (9, 11)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.139s
+
+FAILED (failures=1)

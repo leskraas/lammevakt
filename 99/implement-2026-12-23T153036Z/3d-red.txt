@@ -1,0 +1,32 @@
+Broken on purpose in src/code-page.js:
+-    if (!field.value.trim()) return field.focus()
++    if (!field.value.trim()) field.focus()
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/code.spec.ts:78:1 › the right code opens the page asked for, once per phone for over 90 days, and is found nowhere (2.1s)
+
+
+  1) e2e/code.spec.ts:78:1 › the right code opens the page asked for, once per phone for over 90 days, and is found nowhere 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      89 |   await expect(field(page), 'an empty field is no try').toBeFocused()
+      90 |   await expect(button(page)).toHaveText('Åpne')
+    > 91 |   expect(tries).toBe(0)
+         |                 ^
+      92 |
+      93 |   await field(page).fill(` ${CODE} `)
+      94 |   await field(page).press('Enter')
+        at /tmp/claude-0/s/868508220429/scratchpad/f/wt/99-implement/pocs/fjosopptakeren/e2e/code.spec.ts:91:17
+
+    Error Context: test-results/code-the-right-code-opens--f6af5-0-days-and-is-found-nowhere/error-context.md
+
+  1 failed
+    e2e/code.spec.ts:78:1 › the right code opens the page asked for, once per phone for over 90 days, and is found nowhere 

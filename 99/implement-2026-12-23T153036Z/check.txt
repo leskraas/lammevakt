@@ -1,0 +1,155 @@
+== pocs/fjosopptakeren
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 449ms using pnpm v10.28.0
+
+> fjosopptakeren@ check /tmp/claude-0/s/868508220429/scratchpad/f/wt/99-implement/pocs/fjosopptakeren
+> vite build && tsc && pnpm test
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 169 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/public/assets/styles-YWjek1ys.css    5.38 kB │ gzip:   1.95 kB
+.output/public/assets/natta-CPNVCnv9.js      2.97 kB │ gzip:   1.35 kB
+.output/public/assets/routes-BbLvAn3F.js     4.86 kB │ gzip:   2.13 kB
+.output/public/assets/api-DVGTNhGV.js        5.49 kB │ gzip:   2.65 kB
+.output/public/assets/index-DXsRuRHX.js    349.10 kB │ gzip: 112.59 kB
+
+✓ built in 376ms
+vite v8.4.4 building ssr environment for production...
+transforming...
+✓ 141 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/nitro-service.json                               0.02 kB │ gzip:  0.04 kB
+node_modules/.nitro/vite/services/ssr/assets/styles-YWjek1ys.css                       5.38 kB │ gzip:  1.95 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-BPz3IOq1.js         0.26 kB │ gzip:  0.17 kB
+node_modules/.nitro/vite/services/ssr/assets/head-B-1f2LHB.js                          0.45 kB │ gzip:  0.31 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-BLULDU4Y.js    0.87 kB │ gzip:  0.39 kB
+node_modules/.nitro/vite/services/ssr/assets/receiver.server-DCJAoRTl.js               1.17 kB │ gzip:  0.64 kB
+node_modules/.nitro/vite/services/ssr/assets/api-C2tkahHL.js                           1.82 kB │ gzip:  0.86 kB
+node_modules/.nitro/vite/services/ssr/assets/api-DJjMJ1Yj.js                           1.99 kB │ gzip:  1.10 kB
+node_modules/.nitro/vite/services/ssr/assets/times-DXcge9ih.js                         2.25 kB │ gzip:  1.13 kB
+node_modules/.nitro/vite/services/ssr/assets/router-V2qoQmIe.js                        2.96 kB │ gzip:  1.29 kB
+node_modules/.nitro/vite/services/ssr/assets/natta-DQn5_X6J.js                         5.76 kB │ gzip:  2.21 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-COm7IRpu.js                        9.67 kB │ gzip:  3.25 kB
+node_modules/.nitro/vite/services/ssr/assets/start-jstgd2Fk.js                        10.63 kB │ gzip:  4.14 kB
+node_modules/.nitro/vite/services/ssr/index.js                                       308.14 kB │ gzip: 75.97 kB
+
+✓ built in 210ms
+
+[nitro] o Building [Nitro] (preset: node-server, compatibility: 2026-12-23)
+[nitro] √ Generated public .output/public
+vite v8.4.4 building nitro environment for production...
+transforming...
+✓ 207 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/server/_ssr/empty-plugin-adapters-BPz3IOq1.mjs    0.21 kB │ gzip:   0.15 kB
+.output/server/_ssr/head-B-1f2LHB.mjs                     0.50 kB │ gzip:   0.34 kB
+.output/server/_tanstack-start-manifest_v-BLULDU4Y.mjs    0.92 kB │ gzip:   0.43 kB
+.output/server/_chunks/ssr-renderer.mjs                   1.07 kB │ gzip:   0.54 kB
+.output/server/_ssr/receiver.server-DCJAoRTl.mjs          1.22 kB │ gzip:   0.68 kB
+.output/server/_runtime.mjs                               1.28 kB │ gzip:   0.60 kB
+.output/server/_ssr/api-C2tkahHL.mjs                      1.72 kB │ gzip:   0.83 kB
+.output/server/_ssr/api-DJjMJ1Yj.mjs                      2.10 kB │ gzip:   1.13 kB
+.output/server/_ssr/times-DXcge9ih.mjs                    2.33 kB │ gzip:   1.17 kB
+.output/server/_ssr/router-V2qoQmIe.mjs                   3.26 kB │ gzip:   1.34 kB
+.output/server/_ssr/natta-DQn5_X6J.mjs                    6.53 kB │ gzip:   2.29 kB
+.output/server/_ssr/routes-COm7IRpu.mjs                  10.79 kB │ gzip:   3.32 kB
+.output/server/_ssr/start-jstgd2Fk.mjs                   11.38 kB │ gzip:   4.16 kB
+.output/server/_libs/tanstack__history.mjs               11.58 kB │ gzip:   3.45 kB
+.output/server/index.mjs                                 24.16 kB │ gzip:   7.88 kB
+.output/server/_libs/@tanstack/react-router+[2...].mjs   37.82 kB │ gzip:   9.52 kB
+.output/server/_libs/h3+rou3+srvx.mjs                    89.13 kB │ gzip:  23.42 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs   160.55 kB │ gzip:  40.35 kB
+.output/server/_ssr/ssr.mjs                             300.65 kB │ gzip:  74.79 kB
+.output/server/_libs/@tanstack/react-router+[3...].mjs  514.58 kB │ gzip: 102.73 kB
+
+✓ built in 222ms
+[nitro] i Generated .output/nitro.json
+
+[nitro] √ You can preview this build using npx vite preview
+
+> fjosopptakeren@ test /tmp/claude-0/s/868508220429/scratchpad/f/wt/99-implement/pocs/fjosopptakeren
+> cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t . && cd .. && playwright test
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+..........................
+----------------------------------------------------------------------
+Ran 26 tests in 14.722s
+
+OK
+(node:6827) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 40 tests using 2 workers
+
+(node:6843) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6844) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓   1 e2e/code.spec.ts:25:1 › without the code every address shows only the code page, and a picture or a data call gives nothing (845ms)
+  ✓   2 e2e/code.spec.ts:68:1 › a phone let in meanwhile, in another tab, gets the page whatever it types (2.3s)
+  ✓   3 e2e/code.spec.ts:78:1 › the right code opens the page asked for, once per phone for over 90 days, and is found nowhere (2.5s)
+  ✓   4 e2e/code.spec.ts:113:1 › a wrong code says so without the page loading again, and lets nobody in (2.3s)
+
+  ✓   5 e2e/code.spec.ts:142:3 › at 03:12:20 › the tenth wrong code is refused until a time, and then the right one is too, but a phone let in notices nothing (6.9s)
+  ✓   7 e2e/code.spec.ts:205:1 › the form works without the script too, and never puts the code in an address (846ms)
+  ✓   8 e2e/code.spec.ts:222:5 › with a FARM_CODE of 0 characters › the door stays shut, and only the log says why (1.5s)
+  ✓   9 e2e/code.spec.ts:222:5 › with a FARM_CODE of 8 characters › the door stays shut, and only the log says why (1.3s)
+  ✓  10 e2e/code.spec.ts:222:5 › with a FARM_CODE of 208 characters › the door stays shut, and only the log says why (1.5s)
+  ✓  11 e2e/code.spec.ts:237:1 › «Åpne» is where the sketch has it, also on a phone on its side (653ms)
+  ✓  12 e2e/natta.spec.ts:26:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time (1.9s)
+  ✓  13 e2e/natta.spec.ts:56:1 › the page says that it fetches, that the camera has sent nothing, and when the first picture of a new camera came (2.1s)
+  ✓   6 e2e/code.spec.ts:174:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (15.5s)
+  ✓  15 e2e/natta.spec.ts:118:1 › a small picture that can’t be fetched becomes a dashed box with its time, and nothing around it moves (1.4s)
+  ✓  14 e2e/natta.spec.ts:77:1 › a day of 17,280 pictures is asked for once, in under 20 kB, only the small pictures near the screen are fetched, and nothing moves when they come (3.7s)
+  ✓  17 e2e/natta.spec.ts:169:1 › taken up again while it asks, the page does not say that no answer came (1.1s)
+  ✓  18 e2e/natta.spec.ts:180:1 › a new day tries only the failed pictures near the screen again (2.5s)
+  ✓  16 e2e/natta.spec.ts:142:1 › without an answer in 5 seconds the page says so, never in amber, and «Prøv igjen» asks again and moves the focus to «Natta» (7.6s)
+
+  ✓  20 e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came (3.1s)
+
+  ✓  21 e2e/newest.spec.ts:53:1 › for the first 5 seconds without the picture the page says that it is fetching, never a time over an empty box (978ms)
+
+  ✓  19 e2e/natta.spec.ts:207:1 › taken up again, the phone asks once and shows the new day. Without an answer the old one stays (14.1s)
+
+  ✓  23 e2e/newest.spec.ts:121:1 › a new picture takes the old one’s place by itself, together with its time and age (7.6s)
+
+  ✓  22 e2e/newest.spec.ts:83:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends (26.1s)
+
+  ✓  24 e2e/newest.spec.ts:155:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (31.9s)
+  ✓  25 e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when (25.9s)
+
+  ✓  27 e2e/newest.spec.ts:309:1 › a question that fails at once leaves the page as it is for 5 seconds, and «Prøv igjen» asks at once (17.0s)
+
+  ✓  28 e2e/newest.spec.ts:362:1 › a download that stalls for 5 seconds is no answer either, with and without an earlier picture, and is started again (31.1s)
+
+  ✓  26 e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back (56.7s)
+
+  ✓  30 e2e/newest.spec.ts:419:1 › an answer and a picture that each take 3 seconds are not a stall: the picture is fetched once and shown (7.0s)
+
+  ✓  31 e2e/newest.spec.ts:436:1 › a download that stops halfway is no answer, counted from the last that came (9.1s)
+
+  ✓  32 e2e/newest.spec.ts:460:1 › a picture that can’t be drawn goes on reading as no contact, and one the browser never finishes drawing is fetched again (21.1s)
+
+  ✓  29 e2e/newest.spec.ts:393:1 › a picture on its way over a slow link is contact, also after a question that failed (54.7s)
+
+  ✓  33 e2e/newest.spec.ts:481:1 › taken up after two hours the page fetches, over a dimmed picture, and does not say what it knew or count the sleep (17.0s)
+
+  ✓  35 e2e/newest.spec.ts:550:1 › a phone whose clock is an hour wrong shows the same age (910ms)
+  ✓  34 e2e/newest.spec.ts:536:1 › a slow answer does not make the picture older (5.0s)
+
+  ✓  37 e2e/newest.spec.ts:599:1 › on a phone on its side the picture, the age and the facts are all on the screen (11.3s)
+
+  ✓  38 e2e/newest.spec.ts:618:1 › leaving Fjøset lets its picture go, so a night of going back and forth does not fill the phone (6.1s)
+  ✓  39 e2e/newest.spec.ts:628:1 › a wrong address answers in Norwegian (1.2s)
+  ✓  36 e2e/newest.spec.ts:566:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again (23.2s)
+  ✓  40 e2e/receiver.spec.ts:9:1 › whatever goes wrong with the receiver, the caller hears only "No answer" and the log says why, without the key (5.0s)
+
+  40 passed (3.6m)

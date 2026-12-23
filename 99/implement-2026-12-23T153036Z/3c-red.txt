@@ -1,0 +1,43 @@
+Broken on purpose in src/code-page.js:
+-    event.preventDefault()
++    return
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/code.spec.ts:113:1 › a wrong code says so without the page loading again, and lets nobody in (5.5s)
+
+
+  1) e2e/code.spec.ts:113:1 › a wrong code says so without the page loading again, and lets nobody in 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('button')
+    Expected: "Prøver"
+    Received: "Åpne"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('button') with timeout 5000ms
+      - waiting for getByRole('button')
+        - waiting for navigation to finish...
+        - navigated to "http://127.0.0.1:44295/"
+        14 × locator resolved to <button class="lv-btn lv-main">Åpne</button>
+           - unexpected value "Åpne"
+
+
+      119 |   const from = Date.now()
+      120 |   await give(page, 'feil-kode')
+    > 121 |   await expect(button(page)).toHaveText('Prøver')
+          |                              ^
+      122 |   await expect(button(page)).toHaveAttribute('aria-disabled', 'true')
+      123 |   await expect(button(page)).toHaveCSS('background-color', 'rgb(58, 68, 59)')
+      124 |   await expect(field(page)).toHaveJSProperty('readOnly', true)
+        at /tmp/claude-0/s/868508220429/scratchpad/f/wt/99-implement/pocs/fjosopptakeren/e2e/code.spec.ts:121:30
+
+    Error Context: test-results/code-a-wrong-code-says-so--50d33-ng-again-and-lets-nobody-in/error-context.md
+
+  1 failed
+    e2e/code.spec.ts:113:1 › a wrong code says so without the page loading again, and lets nobody in 

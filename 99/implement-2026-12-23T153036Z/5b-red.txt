@@ -1,0 +1,18 @@
+Broken on purpose in receiver/receiver/web.py:
++            if self.path.startswith("/code/"): return True
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+F
+======================================================================
+FAIL: test_4_without_the_key_every_address_gives_the_same_401 (tests.test_receiver.ReceiverTest.test_4_without_the_key_every_address_gives_the_same_401)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/868508220429/scratchpad/f/wt/99-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 180, in test_4_without_the_key_every_address_gives_the_same_401
+    self.assertEqual(len(answers), 1, answers)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 1 : {(200, (('Server', 'BaseHTTP/0.6 Python/3.13.18'), ('Content-Type', 'application/json'), ('Content-Length', '31')), b'{"answer": "in", "until": null}'), (401, (('Server', 'BaseHTTP/0.6 Python/3.13.18'), ('Content-Type', 'application/json'), ('Content-Length', '33')), b'{"error": "key missing or wrong"}'), (404, (('Server', 'BaseHTTP/0.6 Python/3.13.18'), ('Content-Type', 'application/json'), ('Content-Length', '28')), b'{"error": "unknown address"}'), (200, (('Server', 'BaseHTTP/0.6 Python/3.13.18'), ('Content-Type', 'application/json'), ('Content-Length', '34')), b'{"answer": "wrong", "until": null}')}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.173s
+
+FAILED (failures=1)

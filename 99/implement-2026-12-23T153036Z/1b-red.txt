@@ -1,0 +1,43 @@
+Broken on purpose in src/door.server.ts:
+-    if (counted.answer === 'refused') return { state: 'refused', until: Date.parse(counted.until) }
++    if (counted.answer === 'refused' && !right) return { state: 'refused', until: Date.parse(counted.until) }
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/code.spec.ts:142:3 › at 03:12:20 › the tenth wrong code is refused until a time, and then the right one is too, but a phone let in notices nothing (5.8s)
+
+
+  1) e2e/code.spec.ts:142:3 › at 03:12:20 › the tenth wrong code is refused until a time, and then the right one is too, but a phone let in notices nothing 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "For mange forsøk. Prøv igjen etter 03:23."
+    Received: "Får ikke kontakt. Prøv igjen."
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        5 × locator resolved to <p id="message" role="status" class="message">…</p>
+          - unexpected value "Du skriver den bare én gang her."
+        9 × locator resolved to <p id="message" role="status" class="message">…</p>
+          - unexpected value "Får ikke kontakt. Prøv igjen."
+
+
+      154 |     barn.setClock('2027-04-07T01:22:19+00:00')
+      155 |     await give(page, CODE)
+    > 156 |     await expect(message(page)).toHaveText(refusal)
+          |                                 ^
+      157 |     await expect(field(page)).toHaveValue(CODE)
+      158 |     await expect(field(page)).toHaveAttribute('aria-invalid', 'false')
+      159 |     await expectButtonInPlace(page)
+        at /tmp/claude-0/s/868508220429/scratchpad/f/wt/99-implement/pocs/fjosopptakeren/e2e/code.spec.ts:156:33
+
+    Error Context: test-results/code-at-03-12-20-the-tenth-56e6a-hone-let-in-notices-nothing/error-context.md
+
+  1 failed
+    e2e/code.spec.ts:142:3 › at 03:12:20 › the tenth wrong code is refused until a time, and then the right one is too, but a phone let in notices nothing 

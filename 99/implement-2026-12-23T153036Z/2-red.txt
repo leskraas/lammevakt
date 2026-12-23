@@ -1,0 +1,40 @@
+Broken on purpose in src/door.server.ts:
+-  if (letIn) return
++  if (letIn && (await count(true)) === 'in') return
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✘  1 e2e/code.spec.ts:142:3 › at 03:12:20 › the tenth wrong code is refused until a time, and then the right one is too, but a phone let in notices nothing (12.7s)
+
+
+  1) e2e/code.spec.ts:142:3 › at 03:12:20 › the tenth wrong code is refused until a time, and then the right one is too, but a phone let in notices nothing 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('img')
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('img') with timeout 10000ms
+      - waiting for getByRole('img')
+
+
+      162 |
+      163 |     const picture = await barn.upload(inside, '#345')
+    > 164 |     await expect(inside.getByRole('img')).toBeVisible({ timeout: 10_000 })
+          |                                           ^
+      165 |     expect((await shownBytes(inside)).equals(picture)).toBe(true)
+      166 |
+      167 |     barn.setClock('2027-04-07T01:23:00+00:00')
+        at /tmp/claude-0/s/868508220429/scratchpad/f/wt/99-implement/pocs/fjosopptakeren/e2e/code.spec.ts:164:43
+
+    Error Context: test-results/code-at-03-12-20-the-tenth-56e6a-hone-let-in-notices-nothing/error-context.md
+
+  1 failed
+    e2e/code.spec.ts:142:3 › at 03:12:20 › the tenth wrong code is refused until a time, and then the right one is too, but a phone let in notices nothing 

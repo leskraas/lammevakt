@@ -1,0 +1,6 @@
+HTTP/1.0 401 Unauthorized
+{"error": "key missing or wrong"}
+{"answer": "in", "until": null}
+     11 {"answer": "refused", "until": "2026-12-23T15:34:11.699Z"}
+      9 {"answer": "wrong", "until": null}
+{"answer": "refused", "until": "2026-12-23T15:34:11.699Z"}
