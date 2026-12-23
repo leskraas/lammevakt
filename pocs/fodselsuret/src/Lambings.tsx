@@ -1,10 +1,10 @@
 import { useRouter } from '@tanstack/react-router'
 import { Fragment, startTransition, useEffect, useId, useOptimistic, useRef, useState } from 'react'
-import { finish, inTime, list, start, waterBag } from './api'
+import { finish, inTime, lamb, list, start, waterBag } from './api'
 import { clockTime, duration, reading, runningClock, startTime, type Step } from './clock'
 import { Icon } from './Icon'
 import { NAME_LENGTH } from './name'
-import { drop, isMissing, keep, type Refusal, STEP_NAMES, stepsOf, TAP_NAMES, type Tap, unsavedTaps, useUnsavedTaps } from './unsaved'
+import { drop, isMissing, keep, type Refusal, STEP_NAMES, type StepTap, stepsOf, TAP_NAMES, type Tap, unsavedTaps, useUnsavedTaps } from './unsaved'
 
 type List = NonNullable<Awaited<ReturnType<typeof list>>>
 type Lambing = List['lambings'][number]
@@ -164,7 +164,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   const change = (tap: Tap): Promise<Answer> =>
     ask(() => {
       if (tap.kind === 'start') return start({ data: { key: tap.key, name: tap.name, at: tap.at }, ...inTime() })
-      if (tap.kind === 'water_bag') return waterBag({ data: { id: tap.id, key: tap.key, at: tap.at }, ...inTime() })
+      if (tap.kind !== 'finish') return (tap.kind === 'lamb' ? lamb : waterBag)({ data: { id: tap.id, key: tap.key, at: tap.at }, ...inTime() })
       return finish({ data: { id: tap.id, at: tap.at }, ...inTime() })
     })
 
@@ -257,11 +257,11 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     setTyped('')
   }
 
-  /** The steps not saved before go first, so a step tapped again keeps its first time. */
-  function onStep(kind: 'water_bag' | 'finish', id: number) {
+  /** The steps not saved before go first, so a step tapped again keeps its first time. «Lam født» again is one more lamb. */
+  function onStep(kind: StepTap, id: number) {
     if (Date.now() < quietUntil.current) return
     const waiting = stepsOf(id, unsavedTaps()).filter((tap) => !tap.refused)
-    const taps = waiting.some((tap) => tap.kind === kind) ? waiting : stepsOf(id, [...waiting, { kind, id, key: crypto.randomUUID(), at: serverTime() }])
+    const taps = kind !== 'lamb' && waiting.some((tap) => tap.kind === kind) ? waiting : stepsOf(id, [...waiting, { kind, id, key: crypto.randomUUID(), at: serverTime() }])
     startTransition(() => save(`${kind}-${id}`, taps))
   }
 
@@ -328,6 +328,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
                 <Clock steps={row.steps} now={now} />
                 <div className="lv-steps">
                   <WaterBag lambing={row} waits={saving !== null} busy={saving === `water_bag-${row.id}`} onTap={() => onStep('water_bag', row.id)} />
+                  <Lamb lambing={row} waits={saving !== null} busy={saving === `lamb-${row.id}`} onTap={() => onStep('lamb', row.id)} />
                 </div>
                 {frames(steps, row, `Klokka går fortsatt fra ${startTime(runningClock(row.steps).since, now)}.`)}
               </li>
@@ -364,7 +365,7 @@ function Unsaved({ taps, name, now, why, waits, busy, onRetry, onDiscard }: Unsa
   const message = useId() // one lambing can have two frames, whose buttons have the same names
   return (
     <div className="lv-unsaved">
-      <p id={message} role="alert">{taps.map(({ kind, at }) => `«${TAP_NAMES[kind]}» ${startTime(at, now)}`).join(' og ')} er ikke lagret. {why}</p>
+      <p id={message} role="alert">{taps.map(({ key, kind, at }, i) => <Fragment key={key}>{i > 0 && ' og '}<span className="whole">«{TAP_NAMES[kind]}»</span> {startTime(at, now)}</Fragment>)} er ikke lagret. {why}</p>
       <div>
         {onRetry && <button type="button" className="lv-btn again" aria-label={`Prøv igjen, ${name}`} aria-describedby={message} aria-disabled={waits} aria-busy={busy} onClick={onRetry}>Prøv igjen</button>}
         <button type="button" className="lv-btn lv-bare" aria-label={`Forkast, ${name}`} aria-describedby={message} aria-disabled={waits} onClick={onDiscard}>Forkast</button>
@@ -373,15 +374,33 @@ function Unsaved({ taps, name, now, why, waits, busy, onRetry, onDiscard }: Unsa
   )
 }
 
-function WaterBag({ lambing, waits, busy, onTap }: { lambing: Lambing; waits: boolean; busy: boolean; onTap: () => void }) {
+type StepProps = { lambing: Lambing; waits: boolean; busy: boolean; onTap: () => void }
+
+/** Once, and never after a lamb. */
+function WaterBag({ lambing, waits, busy, onTap }: StepProps) {
   const logged = lambing.steps.find((step) => step.kind === 'water_bag')
   const time = logged && clockTime(logged.at)
+  const isOver = !!logged || lambing.steps.some((step) => step.kind === 'lamb')
   return (
     <button
-      className={logged ? 'lv-btn lv-tall lv-stack lv-logged' : 'lv-btn lv-tall lv-stack'} aria-label={`Vannblære, ${named(lambing)}${time ? `, ${time}` : ''}`}
-      aria-disabled={waits || !!logged} aria-busy={busy} onClick={logged ? undefined : onTap}
+      className={isOver ? 'lv-btn lv-tall lv-stack lv-logged' : 'lv-btn lv-tall lv-stack'} aria-label={`Vannblære, ${named(lambing)}${time ? `, ${time}` : ''}`}
+      aria-disabled={waits || isOver} aria-busy={busy} onClick={isOver ? undefined : onTap}
     >
       {TAP_NAMES.water_bag}{time && <span className="lv-sub"><Icon d={CHECK} size={16} />{time}</span>}
+    </button>
+  )
+}
+
+/** Once for each lamb. */
+function Lamb({ lambing, waits, busy, onTap }: StepProps) {
+  const lambs = lambing.steps.filter((step) => step.kind === 'lamb')
+  const last = lambs.at(-1)
+  return (
+    <button
+      className="lv-btn lv-tall lv-stack" aria-label={`Lam født, ${last ? `${lambs.length} lam ${clockTime(last.at)}, ` : ''}${named(lambing)}`}
+      aria-disabled={waits} aria-busy={busy} onClick={onTap}
+    >
+      {TAP_NAMES.lamb}{last && <span className="lv-sub">{lambs.length} lam, {clockTime(last.at)}</span>}
     </button>
   )
 }

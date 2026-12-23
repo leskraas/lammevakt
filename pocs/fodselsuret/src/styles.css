@@ -42,7 +42,7 @@
 .lv-stack { flex-direction: column; gap: 1px; padding: 4px 10px; }
 .lv-sub { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 400; color: var(--muted); white-space: nowrap; }
 .lv-unsaved { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px dashed var(--edge); border-radius: 12px; font-size: 16px; }
-.lv-steps { display: grid; gap: 8px; margin-top: 16px; }
+.lv-steps { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 16px; }
 @media (hover:hover) and (pointer:fine) { .lv-btn:hover { background: #333c34; } .lv-main:hover { background: #eef4ec; } }
 .lv-btn:active { background: var(--pressed); transform: scale(.98); }
 .lv-main:active { background: #b9c4b7; box-shadow: none; }
@@ -70,6 +70,7 @@ main > .lv-muted { margin-top: 15px; }
 .head .lv-btn { flex: none; align-self: start; margin-right: -14px; }
 .not-started h2 { padding: 6px 0 12px; }
 .lv-steps ~ .lv-unsaved { margin-top: 12px; }
+.whole { white-space: nowrap; }
 .lv-unsaved > div { display: flex; gap: 8px; }
 .lv-unsaved .lv-bare:only-child { margin-left: -8px; padding-left: 8px; } /* alone, its word lines up with the message, and pressed it stays off the frame */
 .finished { margin-bottom: 12px; padding: 0 16px; border-radius: 18px; color: var(--muted); }

@@ -48,6 +48,26 @@ const LAST = '(select kind, at from step where lambing_id = $2::int order by id 
 /** Two times compared by the minute. */
 const notAfter = (one: string, other: string) => `date_trunc('minute', ${one}::timestamptz) <= date_trunc('minute', ${other}::timestamptz)`
 
+/** A step on the way to the end, with a key from the phone: sent twice, it is one step. `rule` is about the last step. */
+const birthStep = (kind: Step['kind'], rule: string) =>
+  action<{ id: number; key: string; at: number }>({
+    actors: ['farm'],
+    check: ({ id, key, at }) => {
+      checkId(id)
+      checkKey(key)
+      checkTime(at)
+      return { id, key, at }
+    },
+    locks: ({ id }) => id,
+    // Not before the step before it, by the minute.
+    change: `change as (insert into step (lambing_id, kind, key, at)
+      select $2::int, '${kind}', $3::uuid, $4::timestamptz
+      from ${LAST} where ${rule} and ${notAfter('last.at', '$4')} and ${notAfter('$4', '$1')}
+      on conflict do nothing returning lambing_id)`,
+    values: ({ id, key, at }) => [id, key, new Date(at).toISOString()],
+    saved: ({ id, key }) => ['select id from step where key = $1 and lambing_id = $2', [key, id]],
+  })
+
 /** Everything that can change a lambing (ADR 0005). `at` is the time of the tap, and never in the future, by the minute. */
 const actions = {
   start: action<{ key: string; name: string; at: number }>({
@@ -66,23 +86,10 @@ const actions = {
     values: ({ key, name, at }) => [key, name, new Date(at).toISOString()],
     saved: ({ key }) => ['select id from lambing where key = $1', [key]],
   }),
-  water_bag: action<{ id: number; key: string; at: number }>({
-    actors: ['farm'],
-    check: ({ id, key, at }) => {
-      checkId(id)
-      checkKey(key)
-      checkTime(at)
-      return { id, key, at }
-    },
-    locks: ({ id }) => id,
-    // Not before the step before it, by the minute, and not on a finished lambing.
-    change: `change as (insert into step (lambing_id, kind, key, at)
-      select $2::int, 'water_bag', $3::uuid, $4::timestamptz
-      from ${LAST} where last.kind <> 'finished' and ${notAfter('last.at', '$4')} and ${notAfter('$4', '$1')}
-      on conflict do nothing returning lambing_id)`,
-    values: ({ id, key, at }) => [id, key, new Date(at).toISOString()],
-    saved: ({ id, key }) => ['select id from step where key = $1 and lambing_id = $2', [key, id]],
-  }),
+  // Only right after the start: no second one, and none once there is a lamb, whatever its time.
+  water_bag: birthStep('water_bag', `last.kind = 'started'`),
+  // One for each lamb.
+  lamb: birthStep('lamb', `last.kind <> 'finished'`),
   finish: action<{ id: number; at: number }>({
     actors: ['farm'],
     check: ({ id, at }) => {

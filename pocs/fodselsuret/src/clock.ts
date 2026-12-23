@@ -1,10 +1,11 @@
 /** A step that was logged on a lambing, in the order they were logged. */
-export type Step = { kind: keyof typeof CLOCKS; at: number }
+export type Step = { kind: keyof typeof CLOCKS; at: number; key?: string }
 
 /** The Nortura limits, in minutes, by the step they are counted from. The limit line is full at `full`. */
 const CLOCKS = {
   started: { limit: 120, full: 180, limitName: '2 timer', limitText: 'Grense 2–3 timer', fact: (gone: string) => `Pressveer i ${gone}` },
   water_bag: { limit: 30, full: 45, limitName: '30 min', limitText: 'Grense 30 min', fact: (gone: string) => `${gone} siden vannblære` },
+  lamb: { limit: 60, full: 90, limitName: '1 time', limitText: 'Grense 1 time', fact: (gone: string) => `${gone} siden siste lam` },
 }
 
 /** Which clock runs, since when, and when its limit is reached. The step logged last decides, whatever its time says. */

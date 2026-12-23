@@ -93,7 +93,7 @@ test('a «Vannblære» is one step with the time of the tap, and one log row, ho
   const from = Date.now()
   await runAction('water_bag', 'farm', tap)
   await runAction('water_bag', 'farm', tap)
-  expect(await steps(id)).toEqual([{ kind: 'started', at: expect.any(Number) }, { kind: 'water_bag', at: tap.at }])
+  expect(await steps(id)).toEqual([{ kind: 'started', at: expect.any(Number) }, { kind: 'water_bag', at: tap.at, key: tap.key }])
   const rows = await logged()
   expect(rows).toEqual([{ action: 'water_bag', actor: 'farm', lambing_id: id, at: expect.any(Date) }])
   expect(rows[0].at.getTime()).toBeGreaterThanOrEqual(from)
@@ -132,7 +132,7 @@ test('a «Vannblære» that breaks a rule is refused: nothing changes and nothin
 
   const sameMinute = Date.parse('2026-04-06T01:02:05Z') // before the start by the second, not by the minute
   await runAction('water_bag', 'farm', { ...tap, at: sameMinute })
-  expect((await steps(id))?.at(-1)).toEqual({ kind: 'water_bag', at: sameMinute })
+  expect((await steps(id))?.at(-1)).toEqual({ kind: 'water_bag', at: sameMinute, key: tap.key })
 })
 
 test('a finished lambing takes no «Vannblære»', async () => {
@@ -187,5 +187,55 @@ test('a refused step says which step came last, and changes nothing', async () =
   await refused('water_bag', 6, { kind: 'finished', at: at + 5 * minute })
   await refused('water_bag', 12, { kind: 'finished', at: at + 5 * minute })
   expect(await runAction('finish', 'farm', tap(4)), 'no refusal: it is finished, with the first time').toEqual({ kind: 'finished', at: at + 5 * minute })
+  expect(await log()).toHaveLength(rows + 1)
+})
+
+test('each «Lam født» is one more step, with one log row, however often it is sent', async () => {
+  const { id, logged } = await begin('Søye 15')
+  const first = { id, key: randomUUID(), at: Date.now() }
+  const twin = { id, key: randomUUID(), at: Date.now() }
+  const from = Date.now()
+  for (const tap of [first, twin, first]) await runAction('lamb', 'farm', tap)
+  expect((await steps(id))?.slice(1)).toEqual([first, twin].map(({ key, at }) => ({ kind: 'lamb', key, at })))
+  const row = { action: 'lamb', actor: 'farm', lambing_id: id, at: expect.any(Date) }
+  const rows = await logged()
+  expect(rows).toEqual([row, row])
+  expect(rows[0].at.getTime()).toBeGreaterThanOrEqual(from)
+})
+
+test('a «Lam født» without its log row, or by an actor it does not allow, changes nothing', async () => {
+  const { id, logged } = await begin('Søye 16')
+  const tap = { id, key: randomUUID(), at: Date.now() }
+  await expect(runAction('lamb', 'camera', tap)).rejects.toThrow('camera may not run lamb')
+  const { query } = await database()
+  await query('alter table action_log add constraint broken check (false) not valid')
+  try {
+    await expect(runAction('lamb', 'farm', tap)).rejects.toThrow(/broken/)
+  } finally {
+    await query('alter table action_log drop constraint broken')
+  }
+  expect(await steps(id)).toHaveLength(1)
+  expect(await logged()).toEqual([])
+})
+
+test('after a lamb no «Vannblære» is saved, whatever its time, and no step from before the lamb', async () => {
+  const minute = 60_000
+  const at = Date.now() - 10 * minute
+  const key = randomUUID()
+  await runAction('start', 'farm', { key, name: 'Søye 17', at })
+  const { id } = (await ongoing()).lambings.find((one) => one.key === key)!
+  const tap = (minutes: number) => ({ id, key: randomUUID(), at: at + minutes * minute })
+  await runAction('lamb', 'farm', tap(5))
+  const before = await steps(id)
+  const rows = (await log()).length
+  for (const [name, minutes] of [['water_bag', 4], ['water_bag', 5], ['water_bag', 6], ['lamb', 4], ['finish', 4]] as const) {
+    const error = await runAction(name, 'farm', tap(minutes)).catch((error) => error)
+    expect(error, `${name} at ${minutes} min`).toBeInstanceOf(Refused)
+    expect(error.last).toEqual({ kind: 'lamb', at: at + 5 * minute })
+  }
+  expect(await steps(id)).toEqual(before)
+
+  await runAction('finish', 'farm', tap(7))
+  await expect(runAction('lamb', 'farm', tap(8))).rejects.toMatchObject({ last: { kind: 'finished', at: at + 7 * minute } })
   expect(await log()).toHaveLength(rows + 1)
 })
