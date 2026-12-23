@@ -1,0 +1,18 @@
+origin/main f0e41fdaf2ede26432a7a096135c758ea6c57bc8, with one probe line before the tap that waits for a given ms of the real minute
+=== the tap comes at 59400 ms into the minute
+  ✘  1 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (55.8s)
+    Error: its line takes the focus
+    expect(locator).toBeFocused() failed
+    Locator: getByRole('listitem').filter({ hasText: /^Søye 2417 ferdig \d\d:\d\d$/ })
+    Error: element(s) not found
+  1 failed
+=== the tap comes at 20000 ms into the minute
+  ✓  1 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (14.5s)
+  1 passed (15.1s)
+=== the tap comes at 59400 ms into the minute
+  ✘  1 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (42.9s)
+    Error: its line takes the focus
+    expect(locator).toBeFocused() failed
+    Locator: getByRole('listitem').filter({ hasText: /^Søye 2417 ferdig \d\d:\d\d$/ })
+    Error: element(s) not found
+  1 failed

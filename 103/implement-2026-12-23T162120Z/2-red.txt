@@ -1,0 +1,88 @@
++export const signedIn = () => [loginFor(farmCode()), createHmac('sha256', farmCode()).update('fodselsuret').digest('hex')].some((login) => same(getCookie(COOKIE) ?? '', login))
+
+> fodselsuret@ build /tmp/claude-0/s/553418268915/scratchpad/run/wt/103-implement/pocs/fodselsuret
+> vite build
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 168 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/public/assets/styles-BZhDKfAJ.css    5.97 kB │ gzip:   2.12 kB
+.output/public/assets/routes-BRQCzcZB.js    13.86 kB │ gzip:   5.31 kB
+.output/public/assets/index-pq2xLht2.js    353.06 kB │ gzip: 114.27 kB
+
+✓ built in 351ms
+vite v8.4.4 building ssr environment for production...
+transforming...
+✓ 138 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/nitro-service.json                               0.02 kB │ gzip:  0.04 kB
+node_modules/.nitro/vite/services/ssr/assets/styles-BZhDKfAJ.css                       5.97 kB │ gzip:  2.12 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-BPz3IOq1.js         0.26 kB │ gzip:  0.17 kB
+node_modules/.nitro/vite/services/ssr/assets/start-BV2Yfwre.js                         0.26 kB │ gzip:  0.19 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-B-wUxSOE.js    0.59 kB │ gzip:  0.33 kB
+node_modules/.nitro/vite/services/ssr/assets/farm.server-BAxH6oM7.js                   1.23 kB │ gzip:  0.66 kB
+node_modules/.nitro/vite/services/ssr/assets/router-DZCovc0m.js                        6.17 kB │ gzip:  2.74 kB
+node_modules/.nitro/vite/services/ssr/assets/api-14KwoHoj.js                          12.71 kB │ gzip:  4.52 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-DNVTnHY3.js                       26.71 kB │ gzip:  8.18 kB
+node_modules/.nitro/vite/services/ssr/index.js                                       309.16 kB │ gzip: 76.36 kB
+
+✓ built in 188ms
+
+[nitro] o Building [Nitro] (preset: node-server, compatibility: 2026-12-23)
+[nitro] √ Generated public .output/public
+vite v8.4.4 building nitro environment for production...
+transforming...
+✓ 204 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/server/_ssr/start-BV2Yfwre.mjs                    0.12 kB │ gzip:   0.11 kB
+.output/server/_ssr/empty-plugin-adapters-BPz3IOq1.mjs    0.21 kB │ gzip:   0.15 kB
+.output/server/_tanstack-start-manifest_v-B-wUxSOE.mjs    0.65 kB │ gzip:   0.37 kB
+.output/server/_chunks/ssr-renderer.mjs                   1.07 kB │ gzip:   0.54 kB
+.output/server/_ssr/farm.server-BAxH6oM7.mjs              1.28 kB │ gzip:   0.70 kB
+.output/server/_runtime.mjs                               1.28 kB │ gzip:   0.60 kB
+.output/server/_ssr/router-DZCovc0m.mjs                   6.20 kB │ gzip:   2.66 kB
+.output/server/_libs/tanstack__history.mjs               11.58 kB │ gzip:   3.45 kB
+.output/server/_ssr/api-14KwoHoj.mjs                     12.57 kB │ gzip:   4.48 kB
+.output/server/index.mjs                                 23.47 kB │ gzip:   7.64 kB
+.output/server/_ssr/routes-DNVTnHY3.mjs                  28.38 kB │ gzip:   8.24 kB
+.output/server/_libs/@tanstack/react-router+[2...].mjs   38.77 kB │ gzip:   9.75 kB
+.output/server/_libs/h3+rou3+srvx.mjs                    89.13 kB │ gzip:  23.42 kB
+.output/server/_libs/neondatabase__serverless.mjs       185.46 kB │ gzip:  52.44 kB
+.output/server/_ssr/ssr.mjs                             301.58 kB │ gzip:  75.19 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs   674.68 kB │ gzip: 142.20 kB
+
+✓ built in 259ms
+[nitro] i Generated .output/nitro.json
+
+[nitro] √ You can preview this build using npx vite preview
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/open.spec.ts:5:1 › the farm's code opens the app once per phone, and nothing else does (2.9s)
+
+
+  1) e2e/open.spec.ts:5:1 › the farm's code opens the app once per phone, and nothing else does › without the code, no page or request gives the list 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Gårdskode"
+    Received string:    "<!DOCTYPE html><html lang=\"nb\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content\"/><link rel=\"stylesheet\" href=\"/assets/styles-BZhDKfAJ.css\" data-precedence=\"default\"/><title>Fødselsuret</title><meta name=\"theme-color\" content=\"#111412\"/><link rel=\"modulepreload\" href=\"/assets/index-pq2xLht2.js\" fetchPriority=\"low\"/><link rel=\"modulepreload\" href=\"/assets/routes-BRQCzcZB.js\" fetchPriority=\"low\"/><link rel=\"icon\" href=\"data:,\"/></head><body><!--$--><main><h1 class=\"lv-top\" tabindex=\"-1\" aria-live=\"polite\">Ingen fødsler i gang</h1><p class=\"lv-muted\">Skriv søye eller binge nederst, og trykk «Fødsel i gang».</p><ul></ul></main><form class=\"dock\" action=\"javascript:throw new Error(&#x27;React form unexpectedly submitted.&#x27;)\"><div role=\"status\"></div><div class=\"lv-dock\"><input class=\"lv-field\" aria-label=\"Søye eller binge\" placeholder=\"Søye eller binge\" maxLength=\"40\" autoComplete=\"off\" autoCorrect=\"off\" spellCheck=\"false\" enterKeyHint=\"go\" name=\"name\" value=\"\"/><button class=\"lv-btn lv-main\" aria-disabled=\"false\" aria-busy=\"false\">Fødsel i gang</button></div></form><!--/$--><script data-tsr-stream-part=\"\">(self.$R=self.$R||{})[\"tsr\"]=[];self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated&&this.streamEnded&&(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]};$_TSR.router=($R=>$R[0]={manifest:$R[1]={routes:$R[2]={__root__:$R[3]={preloads:$R[4]=[\"/assets/index-pq2xLht2.js\"],scripts:$R[5]=[$R[6]={attrs:$R[7]={type:\"module\",async:!0,src:\"/assets/index-pq2xLht2.js\"}}]},\"/\":$R[8]={preloads:$R[9]=[\"/assets/routes-BRQCzcZB.js\"]}}},matches:$R[10]=[$R[11]={i:\"__root__#\",u:1798042050748,s:\"success\",ssr:!0},$R[12]={i:\"##\",u:1798042050750,s:\"success\",l:$R[13]={now:1798042050749,lambings:$R[14]=[],arrivedAt:void 0},ssr:!0}]})($R[\"tsr\"]);$_TSR.e();{let s=document.currentScript,p;while((p=s.previousElementSibling)&&p.hasAttribute('data-tsr-stream-part'))p.remove();s.remove()}</script><script type=\"module\" async=\"\" src=\"/assets/index-pq2xLht2.js\"></script><script>document.currentScript.remove();/*$tsr-stream-boundary*/</script><script id=\"_R_\">addEventListener(\"submit\",function(a){if(!a.defaultPrevented){var b=a.target,d=a.submitter,c=b.action,e=d;if(d){var f=d.getAttribute(\"formAction\");null!=f&&(c=f,e=null)}\"javascript:throw new Error('React form unexpectedly submitted.')\"===c&&(a.preventDefault(),a=new FormData(b,e),c=b.ownerDocument||b,(c.$$reactFormReplay=c.$$reactFormReplay||[]).push(b,d,a))}});</script></body></html>"
+
+      66 |     const fast = createHmac('sha256', CODE).update('fodselsuret').digest('hex') // what phones got before #103
+      67 |     for (const stranger of [nobody, await ask(`${name}=${fast}`), await ask(`${name}=${'0'.repeat(key.length)}`), await ask(`${name}=1`)]) {
+    > 68 |       expect(stranger.page).toContain('Gårdskode')
+         |                             ^
+      69 |       expect(stranger.page).not.toContain('Ingen fødsler i gang')
+      70 |       expect(stranger.list).toBe(nobody.list)
+      71 |       expect(stranger.list).not.toBe(farm.list)
+        at /tmp/claude-0/s/553418268915/scratchpad/run/wt/103-implement/pocs/fodselsuret/e2e/open.spec.ts:68:29
+        at /tmp/claude-0/s/553418268915/scratchpad/run/wt/103-implement/pocs/fodselsuret/e2e/open.spec.ts:54:3
+
+    Error Context: test-results/open-the-farm-s-code-opens-4ab97-phone-and-nothing-else-does/error-context.md
+
+  1 failed
+    e2e/open.spec.ts:5:1 › the farm's code opens the app once per phone, and nothing else does ─────

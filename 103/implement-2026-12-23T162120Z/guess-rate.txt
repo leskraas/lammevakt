@@ -1,0 +1,3 @@
+Guesses a second on one core, made-up codes, node v22.24.0
+before, HMAC-SHA256: 485778
+after, scrypt:       28
