@@ -1,0 +1,31 @@
+Excerpt, copied from the output of QA's own drive (real receiver, built app, Chromium phone context) at 3094c27.
+
+1  9:50 -> 10 min, every distinct frame: exactly two
+     Venter | 9 min siden siste bilde | Kom ..Grense 10 min | no tag | text colour | picture not dimmed | facts top 343.77
+     Ser ikke fjoset | 10 min uten bilder | Ingen bilder siden 11:13 | Gammelt bilde, 11:13 | amber chip and number | brightness(0.38) | facts top 343.77
+1  19 t 59 min: "Ingen bilder siden 15:24"      20 t 1 min: "Ingen bilder siden 22. desember 15:22" (tag and alt too)
+2  receiver stopped before open: "Vet ikke" 5126 ms after goto
+2  receiver stopped with picture: "Vet ikke" 5037 ms after the first unanswered question
+2  question aborted at once: "Vet ikke" 5005 ms after the first failure
+2  download cut halfway, earlier picture: "Vet ikke" 5021 ms after the last byte
+2  download cut halfway, no picture: "Vet ikke" 5017 ms after the last byte
+2  4 min old: "Bilde 11:20:33, 4 min gammelt", tag, brightness(0.38), no amber; 12 min old, no answer: no amber
+3  back by itself: 58 ms after SIGCONT (question under way), 4417 ms after unroute (next question)
+3  "Proev igjen" with nothing under way: request 83 ms after the tap, busy 693 ms
+3  "Proev igjen" with a question under way: no second request, busy until that question ends
+3  Enter on the button: page back, focus on h1 "Fjoset"
+4  Date.now +2 h (and, separately, Playwright clock fastForward 2 h): frames since waking
+     Kameraet sender -> (no chip) Henter siste bilde, brightness(0.38) -> Vet ikke, N sek uten svar
+     with an answering receiver: Kameraet sender -> Henter siste bilde -> Kameraet sender
+5  390 and 320 px, ten states: scrollWidth = width, axe violations of any impact: 0
+5  195 px (200 %), worst case without answer: scrollWidth 195
+M12 844x390, worst case without answer: number bottom 348, facts bottom 395 (accepted: about 5 px below)
+
+Budgets
+   questions in 30.5 s: 6, gaps 4999 5003 4998 5000 5001 ms; visibilitychange: 1 within 400 ms
+   one new picture: 1 download
+
+Observation: every download of a new picture cut halfway, receiver answering (90 s sampled)
+   0.0 Kameraet sender | 10.0 Vet ikke | 15.3 Kameraet sender | 20.0 Vet ikke | ... | 85.2 Venter | 90.0 Vet ikke
+   (5 s in each, for as long as the link does this; the shown time and age stay those of the old picture)
+Observation: tap on "Proev igjen" while only a stalled download is under way: no new request, "Proever" for 4.2 s
