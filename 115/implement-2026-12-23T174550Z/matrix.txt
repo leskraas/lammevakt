@@ -1,0 +1,106 @@
+== main: 84 pictures (the 28th of each of 12 months × 7 ages, 20–1344 t 48 min), «Se natta» and «Tall for 7 dager», y in px
+Se natta         320x844  new picture [367.39]  old, answer [367.39, 387.33]  old, no answer [387.14]  moved in 36 of 84, at most 19.75
+Se natta         330x844  new picture [373.02]  old, answer [373.02, 392.95]  old, no answer [392.77]  moved in 36 of 84, at most 19.75
+Se natta         340x844  new picture [378.64]  old, answer [378.64, 398.58]  old, no answer [398.39]  moved in 36 of 84, at most 19.75
+Se natta         344x844  new picture [380.89]  old, answer [380.89, 400.83]  old, no answer [380.89, 400.64]  moved in 33 of 84, at most 19.75
+Se natta         350x844  new picture [384.27]  old, answer [384.27, 404.2]  old, no answer [384.27, 404.02]  moved in 63 of 84, at most 19.75
+Se natta         360x844  new picture [389.89]  old, answer [389.89, 409.83]  old, no answer [389.89, 409.64]  moved in 48 of 84, at most 19.75
+Se natta         370x844  new picture [395.52]  old, answer [395.52, 415.45]  old, no answer [395.52, 415.27]  moved in 42 of 84, at most 19.93
+Se natta         375x844  new picture [398.33]  old, answer [398.33, 418.27]  old, no answer [398.33, 418.08]  moved in 40 of 84, at most 19.94
+Se natta         380x844  new picture [401.14]  old, answer [401.14]  old, no answer [401.14, 420.89]  moved in 34 of 84, at most 19.75
+Se natta         385x844  new picture [403.95]  old, answer [403.95]  old, no answer [403.95, 423.7]  moved in 31 of 84, at most 19.75
+Se natta         388x844  new picture [405.64]  old, answer [405.64]  old, no answer [405.64, 425.39]  moved in 27 of 84, at most 19.75
+Se natta         389x844  new picture [406.2]  old, answer [406.2]  old, no answer [406.2, 425.95]  moved in 24 of 84, at most 19.75
+Se natta         390x844  new picture [406.77]  old, answer [406.77]  old, no answer [406.77, 426.52]  moved in 24 of 84, at most 19.75
+Se natta         391x844  new picture [407.33]  old, answer [407.33]  old, no answer [407.33, 427.08]  moved in 24 of 84, at most 19.75
+Se natta         393x844  new picture [408.45]  old, answer [408.45]  old, no answer [408.45, 428.2]  moved in 23 of 84, at most 19.75
+Se natta         400x844  new picture [412.39]  old, answer [412.39]  old, no answer [412.39, 432.14]  moved in 15 of 84, at most 19.75
+Se natta         402x844  new picture [413.52]  old, answer [413.52]  old, no answer [413.52, 433.27]  moved in 12 of 84, at most 19.75
+Se natta         405x844  new picture [415.2]  old, answer [415.2]  old, no answer [415.2, 434.95]  moved in 9 of 84, at most 19.75
+Se natta         410x844  new picture [418.02]  old, answer [418.02]  old, no answer [418.02, 437.77]  moved in 3 of 84, at most 19.75
+Se natta         412x844  new picture [419.14]  old, answer [419.14]  old, no answer [419.14, 438.89]  moved in 3 of 84, at most 19.75
+Se natta         414x844  new picture [420.27]  old, answer [420.27]  old, no answer [420.27, 440.02]  moved in 3 of 84, at most 19.75
+Se natta         420x844  new picture [423.64]  old, answer [423.64]  old, no answer [423.64]  moved in 0 of 84, at most 0.00
+Se natta         430x844  new picture [429.27]  old, answer [429.27]  old, no answer [429.27]  moved in 0 of 84, at most 0.00
+Se natta         320x568  new picture [367.39]  old, answer [367.39, 387.33]  old, no answer [387.14]  moved in 36 of 84, at most 19.75
+Se natta         375x553  new picture [398.33]  old, answer [398.33, 418.27]  old, no answer [398.33, 418.08]  moved in 40 of 84, at most 19.94
+Se natta         390x664  new picture [406.77]  old, answer [406.77]  old, no answer [406.77, 426.52]  moved in 24 of 84, at most 19.75
+Tall for 7 dager 320x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 330x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 340x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 344x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 350x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 360x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 370x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 375x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 380x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 385x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 388x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 389x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 390x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 391x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 393x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 400x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 402x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 405x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 410x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 412x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 414x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 420x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 430x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 320x568  new picture [531.19]  old, answer [531.19]  old, no answer [531.19]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 375x553  new picture [562.13]  old, answer [562.13]  old, no answer [562.13]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 390x664  new picture [600]  old, answer [600]  old, no answer [600]  moved in 0 of 84, at most 0.00
+== branch: 84 pictures (the 28th of each of 12 months × 7 ages, 20–1344 t 48 min), «Se natta» and «Tall for 7 dager», y in px
+Se natta         320x844  new picture [387.39]  old, answer [387.39]  old, no answer [387.39]  moved in 0 of 84, at most 0.00
+Se natta         330x844  new picture [393.02]  old, answer [393.02]  old, no answer [393.02]  moved in 0 of 84, at most 0.00
+Se natta         340x844  new picture [398.64]  old, answer [398.64]  old, no answer [398.64]  moved in 0 of 84, at most 0.00
+Se natta         344x844  new picture [400.89]  old, answer [400.89]  old, no answer [400.89]  moved in 0 of 84, at most 0.00
+Se natta         350x844  new picture [404.27]  old, answer [404.27]  old, no answer [404.27]  moved in 0 of 84, at most 0.00
+Se natta         360x844  new picture [409.89]  old, answer [409.89]  old, no answer [409.89]  moved in 0 of 84, at most 0.00
+Se natta         370x844  new picture [415.52]  old, answer [415.52]  old, no answer [415.52]  moved in 0 of 84, at most 0.00
+Se natta         375x844  new picture [418.33]  old, answer [418.33]  old, no answer [418.33]  moved in 0 of 84, at most 0.00
+Se natta         380x844  new picture [421.14]  old, answer [421.14]  old, no answer [421.14]  moved in 0 of 84, at most 0.00
+Se natta         385x844  new picture [423.95]  old, answer [423.95]  old, no answer [423.95]  moved in 0 of 84, at most 0.00
+Se natta         388x844  new picture [425.64]  old, answer [425.64]  old, no answer [425.64]  moved in 0 of 84, at most 0.00
+Se natta         389x844  new picture [426.2]  old, answer [426.2]  old, no answer [426.2]  moved in 0 of 84, at most 0.00
+Se natta         390x844  new picture [406.77]  old, answer [406.77]  old, no answer [406.77]  moved in 0 of 84, at most 0.00
+Se natta         391x844  new picture [407.33]  old, answer [407.33]  old, no answer [407.33]  moved in 0 of 84, at most 0.00
+Se natta         393x844  new picture [408.45]  old, answer [408.45]  old, no answer [408.45]  moved in 0 of 84, at most 0.00
+Se natta         400x844  new picture [412.39]  old, answer [412.39]  old, no answer [412.39]  moved in 0 of 84, at most 0.00
+Se natta         402x844  new picture [413.52]  old, answer [413.52]  old, no answer [413.52]  moved in 0 of 84, at most 0.00
+Se natta         405x844  new picture [415.2]  old, answer [415.2]  old, no answer [415.2]  moved in 0 of 84, at most 0.00
+Se natta         410x844  new picture [418.02]  old, answer [418.02]  old, no answer [418.02]  moved in 0 of 84, at most 0.00
+Se natta         412x844  new picture [419.14]  old, answer [419.14]  old, no answer [419.14]  moved in 0 of 84, at most 0.00
+Se natta         414x844  new picture [420.27]  old, answer [420.27]  old, no answer [420.27]  moved in 0 of 84, at most 0.00
+Se natta         420x844  new picture [423.64]  old, answer [423.64]  old, no answer [423.64]  moved in 0 of 84, at most 0.00
+Se natta         430x844  new picture [429.27]  old, answer [429.27]  old, no answer [429.27]  moved in 0 of 84, at most 0.00
+Se natta         320x568  new picture [387.39]  old, answer [387.39]  old, no answer [387.39]  moved in 0 of 84, at most 0.00
+Se natta         375x553  new picture [418.33]  old, answer [418.33]  old, no answer [418.33]  moved in 0 of 84, at most 0.00
+Se natta         390x664  new picture [406.77]  old, answer [406.77]  old, no answer [406.77]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 320x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 330x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 340x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 344x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 350x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 360x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 370x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 375x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 380x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 385x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 388x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 389x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 390x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 391x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 393x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 400x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 402x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 405x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 410x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 412x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 414x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 420x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 430x844  new picture [780]  old, answer [780]  old, no answer [780]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 320x568  new picture [531.39]  old, answer [531.39]  old, no answer [531.39]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 375x553  new picture [562.33]  old, answer [562.33]  old, no answer [562.33]  moved in 0 of 84, at most 0.00
+Tall for 7 dager 390x664  new picture [600]  old, answer [600]  old, no answer [600]  moved in 0 of 84, at most 0.00

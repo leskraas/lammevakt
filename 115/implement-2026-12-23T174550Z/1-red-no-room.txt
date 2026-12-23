@@ -1,0 +1,213 @@
+
+Running 5 tests using 2 workers
+
+
+
+[1/5] e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 38 min old and no answer, and «Prøv igjen» fits between
+[2/5] e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 52 t 48 min old and no answer, and «Prøv igjen» fits between
+e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 52 t 48 min old and no answer, and «Prøv igjen» fits between
+
+
+e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 38 min old and no answer, and «Prøv igjen» fits between
+
+
+  1) e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 52 t 48 min old and no answer, and «Prøv igjen» fits between 
+
+    Error: without an answer
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+    @@ -5,17 +5,17 @@
+          "numbers": 562.328125,
+          "width": 375,
+        },
+        Object {
+          "height": 568,
+    -     "night": 367.390625,
+    +     "night": 387.140625,
+          "numbers": 531.390625,
+          "width": 320,
+        },
+        Object {
+          "height": 844,
+    -     "night": 367.390625,
+    +     "night": 387.140625,
+          "numbers": 780,
+          "width": 320,
+        },
+        Object {
+          "height": 844,
+
+      650 |     barn.silence()
+      651 |     await expect(noAnswer(page)).toBeVisible(inTime)
+    > 652 |     expect(await places(page), 'without an answer').toEqual(withPicture)
+          |                                                     ^
+      653 |     const [night, button] = [(await page.getByRole('link', { name: 'Se natta' }).boundingBox())!, (await page.getByRole('button', { name: 'Prøv igjen' }).boundingBox())!]
+      654 |     expect(button.y - night.y - 56).toBeCloseTo(16)
+      655 |   })
+        at /tmp/claude-0/s/872352717918/scratchpad/f/wt/115-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:652:53
+
+    Error Context: test-results/newest-«Se-natta»-and-«Tal-298ac-d-«Prøv-igjen»-fits-between/error-context.md
+
+
+[3/5] e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 200 t 48 min old and no answer, and «Prøv igjen» fits between
+
+[4/5] e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 120 t 48 min old and no answer, and «Prøv igjen» fits between
+e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 200 t 48 min old and no answer, and «Prøv igjen» fits between
+
+
+e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 120 t 48 min old and no answer, and «Prøv igjen» fits between
+
+
+  2) e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 200 t 48 min old and no answer, and «Prøv igjen» fits between 
+
+    Error: with an answer
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+    @@ -5,17 +5,17 @@
+          "numbers": 562.328125,
+          "width": 375,
+        },
+        Object {
+          "height": 568,
+    -     "night": 367.390625,
+    +     "night": 387.328125,
+          "numbers": 531.390625,
+          "width": 320,
+        },
+        Object {
+          "height": 844,
+    -     "night": 367.390625,
+    +     "night": 387.328125,
+          "numbers": 780,
+          "width": 320,
+        },
+        Object {
+          "height": 844,
+
+      647 |     barn.age(minutes * 60 + 5)
+      648 |     await expect(age(page)).toHaveText(`${said} uten bilder`, inTime)
+    > 649 |     expect(await places(page), 'with an answer').toEqual(withPicture)
+          |                                                  ^
+      650 |     barn.silence()
+      651 |     await expect(noAnswer(page)).toBeVisible(inTime)
+      652 |     expect(await places(page), 'without an answer').toEqual(withPicture)
+        at /tmp/claude-0/s/872352717918/scratchpad/f/wt/115-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:649:50
+
+    Error Context: test-results/newest-«Se-natta»-and-«Tal-35639-d-«Prøv-igjen»-fits-between/error-context.md
+
+
+  3) e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 120 t 48 min old and no answer, and «Prøv igjen» fits between 
+
+    Error: with an answer
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+    @@ -5,17 +5,17 @@
+          "numbers": 562.328125,
+          "width": 375,
+        },
+        Object {
+          "height": 568,
+    -     "night": 367.390625,
+    +     "night": 387.328125,
+          "numbers": 531.390625,
+          "width": 320,
+        },
+        Object {
+          "height": 844,
+    -     "night": 367.390625,
+    +     "night": 387.328125,
+          "numbers": 780,
+          "width": 320,
+        },
+        Object {
+          "height": 844,
+
+      647 |     barn.age(minutes * 60 + 5)
+      648 |     await expect(age(page)).toHaveText(`${said} uten bilder`, inTime)
+    > 649 |     expect(await places(page), 'with an answer').toEqual(withPicture)
+          |                                                  ^
+      650 |     barn.silence()
+      651 |     await expect(noAnswer(page)).toBeVisible(inTime)
+      652 |     expect(await places(page), 'without an answer').toEqual(withPicture)
+        at /tmp/claude-0/s/872352717918/scratchpad/f/wt/115-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:649:50
+
+    Error Context: test-results/newest-«Se-natta»-and-«Tal-70ff3-d-«Prøv-igjen»-fits-between/error-context.md
+
+
+
+[5/5] e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 1008 t 48 min old and no answer, and «Prøv igjen» fits between
+e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 1008 t 48 min old and no answer, and «Prøv igjen» fits between
+
+
+  4) e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 1008 t 48 min old and no answer, and «Prøv igjen» fits between 
+
+    Error: with an answer
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+    @@ -1,27 +1,27 @@
+      Array [
+        Object {
+          "height": 553,
+    -     "night": 398.328125,
+    +     "night": 418.265625,
+          "numbers": 562.328125,
+          "width": 375,
+        },
+        Object {
+          "height": 568,
+    -     "night": 367.390625,
+    +     "night": 387.328125,
+          "numbers": 531.390625,
+          "width": 320,
+        },
+        Object {
+          "height": 844,
+    -     "night": 367.390625,
+    +     "night": 387.328125,
+          "numbers": 780,
+          "width": 320,
+        },
+        Object {
+          "height": 844,
+    -     "night": 389.890625,
+    +     "night": 409.828125,
+          "numbers": 780,
+          "width": 360,
+        },
+        Object {
+          "height": 844,
+
+      647 |     barn.age(minutes * 60 + 5)
+      648 |     await expect(age(page)).toHaveText(`${said} uten bilder`, inTime)
+    > 649 |     expect(await places(page), 'with an answer').toEqual(withPicture)
+          |                                                  ^
+      650 |     barn.silence()
+      651 |     await expect(noAnswer(page)).toBeVisible(inTime)
+      652 |     expect(await places(page), 'without an answer').toEqual(withPicture)
+        at /tmp/claude-0/s/872352717918/scratchpad/f/wt/115-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:649:50
+
+    Error Context: test-results/newest-«Se-natta»-and-«Tal-091bc-d-«Prøv-igjen»-fits-between/error-context.md
+
+
+  4 failed
+    e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 52 t 48 min old and no answer, and «Prøv igjen» fits between 
+    e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 120 t 48 min old and no answer, and «Prøv igjen» fits between 
+    e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 200 t 48 min old and no answer, and «Prøv igjen» fits between 
+    e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 1008 t 48 min old and no answer, and «Prøv igjen» fits between 
+  1 passed (31.3s)
