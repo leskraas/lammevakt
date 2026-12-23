@@ -1,0 +1,36 @@
+Broken: the camera may log a lamb (src/actions.server.ts)
+- const birthStep = (kind: Step['kind'], rule: string) =>
+  action<{ id: number; key: string; at: number }>({
+    actors: ['farm'],
++ const birthStep = (kind: Step['kind'], rule: string) =>
+  action<{ id: number; key: string; at: number }>({
+    actors: ['farm', 'camera'],
+
+
+Running 2 tests using 1 worker
+
+  ✓  1 e2e/actions.spec.ts:193:1 › each «Lam født» is one more step, with one log row, however often it is sent (1.6s)
+  ✘  2 e2e/actions.spec.ts:206:1 › a «Lam født» without its log row, or by an actor it does not allow, changes nothing (9ms)
+
+
+  1) e2e/actions.spec.ts:206:1 › a «Lam født» without its log row, or by an actor it does not allow, changes nothing 
+
+    Error: expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"at": 1798025650014, "kind": "lamb"}
+
+      207 |   const { id, logged } = await begin('Søye 16')
+      208 |   const tap = { id, key: randomUUID(), at: Date.now() }
+    > 209 |   await expect(runAction('lamb', 'camera', tap)).rejects.toThrow('camera may not run lamb')
+          |                                                          ^
+      210 |   const { query } = await database()
+      211 |   await query('alter table action_log add constraint broken check (false) not valid')
+      212 |   try {
+        at e2e/actions.spec.ts:209:58
+
+    Error Context: test-results/actions-a-«Lam-født»-witho-fd72c-s-not-allow-changes-nothing/error-context.md
+
+  1 failed
+    e2e/actions.spec.ts:206:1 › a «Lam født» without its log row, or by an actor it does not allow, changes nothing 
+  1 passed (2.2s)

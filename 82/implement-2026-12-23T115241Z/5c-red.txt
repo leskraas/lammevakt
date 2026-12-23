@@ -1,0 +1,34 @@
+Broken: the request for a lamb does not ask for the code (src/api.ts)
+-   .middleware([farmOnly])
+  .validator((input: Input<'lamb'>) => input)
+  .handler(({ data, context }) => change('lamb', context.actor, data))
++   .middleware([keepErrors])
+  .validator((input: Input<'lamb'>) => input)
+  .handler(({ data }) => change('lamb', 'farm', data))
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/lamb.spec.ts:31:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones (6.8s)
+
+
+  1) e2e/lamb.spec.ts:31:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones › without the code it is refused, and changes nothing 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 200
+
+      91 |     const data = sent[0].postData()!.replace(/[0-9a-f-]{36}/, crypto.randomUUID()).replace(/\d{13}/, `${Date.now()}`)
+    > 93 |     expect(await ask('')).toBe(401)
+         |                           ^
+      94 |     await page.reload()
+      95 |     await expect(lamb(page, 'Søye 2417')).toContainText('2 lam')
+      96 |     expect(await ask(session), 'the same request with the code does log it').toBe(200)
+        at e2e/lamb.spec.ts:93:27
+        at e2e/lamb.spec.ts:88:3
+
+    Error Context: test-results/lamb-one-tap-on-«Lam-født»-e316f--clock-again-on-both-phones/error-context.md
+
+  1 failed
+    e2e/lamb.spec.ts:31:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones 

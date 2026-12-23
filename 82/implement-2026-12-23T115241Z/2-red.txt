@@ -1,0 +1,61 @@
+Broken: the server takes a water bag after a lamb (src/actions.server.ts)
+- birthStep('water_bag', `last.kind = 'started'`)
++ birthStep('water_bag', `last.kind <> 'finished'`)
+
+
+Running 2 tests using 2 workers
+
+  ✘  2 e2e/actions.spec.ts:221:1 › after a lamb no «Vannblære» is saved, whatever its time, and no step from before the lamb (2.4s)
+  ✘  1 e2e/lamb.spec.ts:170:1 › a step the other phone was before with a lamb or «Ferdig» has the reason and only «Forkast» (9.1s)
+
+
+  1) e2e/actions.spec.ts:221:1 › after a lamb no «Vannblære» is saved, whatever its time, and no step from before the lamb 
+
+    Error: water_bag at 5 min
+
+    expect(received).toBeInstanceOf(expected)
+
+    Expected constructor: Refused
+    Received constructor: Object
+
+
+      231 |   for (const [name, minutes] of [['water_bag', 4], ['water_bag', 5], ['water_bag', 6], ['lamb', 4], ['finish', 4]] as const) {
+      232 |     const error = await runAction(name, 'farm', tap(minutes)).catch((error) => error)
+    > 233 |     expect(error, `${name} at ${minutes} min`).toBeInstanceOf(Refused)
+          |                                                ^
+      234 |     expect(error.last).toEqual({ kind: 'lamb', at: at + 5 * minute })
+      235 |   }
+      236 |   expect(await steps(id)).toEqual(before)
+        at e2e/actions.spec.ts:233:48
+
+    Error Context: test-results/actions-after-a-lamb-no-«V-a1fdb-o-step-from-before-the-lamb/error-context.md
+
+  2) e2e/lamb.spec.ts:170:1 › a step the other phone was before with a lamb or «Ferdig» has the reason and only «Forkast» › «Vannblære» after a lamb this phone has not seen 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.lv-unsaved')
+    Expected: "«Vannblære» 12:33 er ikke lagret. Siste steg er «Lam født» 12:33.Forkast"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" locator('.lv-unsaved') with timeout 5000ms
+      - waiting for locator('.lv-unsaved')
+
+
+      180 |     await expect(lamb(other, 'B')).toContainText('1 lam')
+      181 |     await button(page, 'Vannblære, B').tap()
+    > 182 |     await expect(frame(page)).toHaveText(`«Vannblære» ${osloTime(timeOf(mine[0]))} er ikke lagret. Siste steg er «Lam født» ${osloTime(timeOf(theirs[0]))}.Forkast`)
+          |                               ^
+      183 |     await expect(lamb(page, 'B'), "the other phone's lamb is there").toContainText('1 lam')
+      184 |     await expect(button(page, 'Vannblære, B')).toHaveAttribute('aria-disabled', 'true')
+      185 |     await settle(page)
+        at e2e/lamb.spec.ts:182:31
+        at e2e/lamb.spec.ts:178:3
+
+    Error Context: test-results/lamb-a-step-the-other-phon-51857-e-reason-and-only-«Forkast»/error-context.md
+
+  2 failed
+    e2e/actions.spec.ts:221:1 › after a lamb no «Vannblære» is saved, whatever its time, and no step from before the lamb 
+    e2e/lamb.spec.ts:170:1 › a step the other phone was before with a lamb or «Ferdig» has the reason and only «Forkast» 

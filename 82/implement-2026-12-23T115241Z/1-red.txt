@@ -1,0 +1,74 @@
+Broken: the clock counts from the first lamb, not the last (src/clock.ts)
+-   const { kind, at } = steps[steps.length - 1]
++   const { kind, at } = steps.find((step) => step.kind === 'lamb') ?? steps[steps.length - 1]
+
+
+Running 2 tests using 2 workers
+
+  ✘  2 e2e/clock.spec.ts:27:1 › the clock between lambs counts to 1 hour from the last lamb, then past it, and its limit line is full at 1 h 30 min (10ms)
+  ✘  1 e2e/lamb.spec.ts:31:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones (10.5s)
+
+
+  1) e2e/clock.spec.ts:27:1 › the clock between lambs counts to 1 hour from the last lamb, then past it, and its limit line is full at 1 h 30 min 
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "fact": "0 min siden siste lam",
+    +   "fact": "54 min siden siste lam",
+        "limitName": "1 time",
+        "limitText": "Grense 1 time",
+        "past": false,
+    -   "toLimit": 60,
+    +   "toLimit": 6,
+      }
+
+      29 |   expect(runningClock([started('00:40'), waterBag('01:55'), lamb('02:24')])).toMatchObject({ kind: 'lamb', since: at('02:24'), limitAt: at('03:24') })
+      30 |   const steps = [started('00:40'), lamb('01:30'), lamb('02:24')]
+    > 31 |   expect(reading(steps, at('02:24'))).toMatchObject({ toLimit: 60, past: false, limitName: '1 time', limitText: 'Grense 1 time', fact: '0 min siden siste lam' })
+         |                                       ^
+      32 |   expect(reading(steps, at('03:12'))).toMatchObject({ toLimit: 12, past: false, toLimitShare: 0.8, fact: '48 min siden siste lam' })
+      33 |   expect(reading(steps, at('03:24'))).toMatchObject({ toLimit: 0, past: true, pastShare: 0 })
+      34 |   expect(reading(steps, at('03:54'))).toMatchObject({ toLimit: 30, past: true, pastShare: 1 })
+        at e2e/clock.spec.ts:31:39
+
+    Error Context: test-results/clock-the-clock-between-la-5e754--line-is-full-at-1-h-30-min/error-context.md
+
+  2) e2e/lamb.spec.ts:31:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones › after a water bag, and long after the last lamb 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('listitem').filter({ has: getByRole('heading', { name: 'Søye 2388', exact: true }) })
+    Expected substring: "1 t igjen til 1 time0 min siden siste lam"
+    Received string:    "Søye 2388 startet 10:00Ferdig12 min igjen til 1 time48 min siden siste lam Grense 1 timeVannblære11:15Lam født2 lam, 12:32"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('listitem').filter({ has: getByRole('heading', { name: 'Søye 2388', exact: true }) }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ has: getByRole('heading', { name: 'Søye 2388', exact: true }) })
+        - locator resolved to <li tabindex="-1" id="lambing-1" class="lv-lamb">…</li>
+        - unexpected value "Søye 2388 startet 10:00Ferdig12 min igjen til 1 time48 min siden siste lam Grense 1 timeVannblære11:15Lam født1 lam, 11:44"
+        6 × locator resolved to <li tabindex="-1" id="lambing-1" class="lv-lamb new">…</li>
+          - unexpected value "Søye 2388 startet 10:00Ferdig12 min igjen til 1 time48 min siden siste lam Grense 1 timeVannblære11:15Lam født2 lam, 12:32"
+        7 × locator resolved to <li tabindex="-1" id="lambing-1" class="lv-lamb">…</li>
+          - unexpected value "Søye 2388 startet 10:00Ferdig12 min igjen til 1 time48 min siden siste lam Grense 1 timeVannblære11:15Lam født2 lam, 12:32"
+
+
+      58 |       await settle(page)
+      59 |       await lamb(page, name).tap()
+    > 60 |       await expect(lambing(page, name)).toContainText('1 t igjen til 1 time0 min siden siste lam')
+         |                                         ^
+      61 |     }
+      62 |   })
+      63 |
+        at e2e/lamb.spec.ts:60:41
+        at e2e/lamb.spec.ts:56:3
+
+    Error Context: test-results/lamb-one-tap-on-«Lam-født»-e316f--clock-again-on-both-phones/error-context.md
+
+  2 failed
+    e2e/clock.spec.ts:27:1 › the clock between lambs counts to 1 hour from the last lamb, then past it, and its limit line is full at 1 h 30 min 
+    e2e/lamb.spec.ts:31:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones 

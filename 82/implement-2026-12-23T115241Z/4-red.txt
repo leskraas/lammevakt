@@ -1,0 +1,58 @@
+Broken: the server takes a lamb on an ended lambing (src/actions.server.ts)
+- birthStep('lamb', `last.kind <> 'finished'`)
++ birthStep('lamb', `true`)
+
+
+Running 2 tests using 2 workers
+
+  ✘  2 e2e/actions.spec.ts:221:1 › after a lamb no «Vannblære» is saved, whatever its time, and no step from before the lamb (2.2s)
+  ✘  1 e2e/lamb.spec.ts:170:1 › a step the other phone was before with a lamb or «Ferdig» has the reason and only «Forkast» (11.3s)
+
+
+  1) e2e/actions.spec.ts:221:1 › after a lamb no «Vannblære» is saved, whatever its time, and no step from before the lamb 
+
+    Error: expect(received).rejects.toMatchObject()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"at": 1798025510671, "kind": "lamb"}
+
+      237 |
+      238 |   await runAction('finish', 'farm', tap(7))
+    > 239 |   await expect(runAction('lamb', 'farm', tap(8))).rejects.toMatchObject({ last: { kind: 'finished', at: at + 7 * minute } })
+          |                                                           ^
+      240 |   expect(await log()).toHaveLength(rows + 1)
+      241 | })
+      242 |
+        at e2e/actions.spec.ts:239:59
+
+    Error Context: test-results/actions-after-a-lamb-no-«V-a1fdb-o-step-from-before-the-lamb/error-context.md
+
+  2) e2e/lamb.spec.ts:170:1 › a step the other phone was before with a lamb or «Ferdig» has the reason and only «Forkast» › «Lam født» on a lambing that is ended 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('listitem').filter({ hasText: /^A ferdig/ })
+    Expected: "A ferdig 12:33«Lam født» 12:33 er ikke lagret. Fødselen er ferdig 12:33.Forkast"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('listitem').filter({ hasText: /^A ferdig/ }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^A ferdig/ })
+
+
+      196 |     const ended = osloTime(timeOf(theirs[1]))
+      197 |     const line = page.getByRole('listitem').filter({ hasText: /^A ferdig/ })
+    > 198 |     await expect(line).toHaveText(`A ferdig ${ended}«Lam født» ${osloTime(timeOf(mine[1]))} er ikke lagret. Fødselen er ferdig ${ended}.Forkast`)
+          |                        ^
+      199 |     await expect(line).toBeFocused()
+      200 |     await expect(page.locator('body')).not.toContainText(/hjelp|ring |bør|refused/i)
+      201 |   })
+        at e2e/lamb.spec.ts:198:24
+        at e2e/lamb.spec.ts:190:3
+
+    Error Context: test-results/lamb-a-step-the-other-phon-51857-e-reason-and-only-«Forkast»/error-context.md
+
+  2 failed
+    e2e/actions.spec.ts:221:1 › after a lamb no «Vannblære» is saved, whatever its time, and no step from before the lamb 
+    e2e/lamb.spec.ts:170:1 › a step the other phone was before with a lamb or «Ferdig» has the reason and only «Forkast» 

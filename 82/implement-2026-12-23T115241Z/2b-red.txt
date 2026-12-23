@@ -1,0 +1,40 @@
+Broken: «Vannblære» is not greyed out after a lamb (src/Lambings.tsx)
+- const isOver = !!logged || lambing.steps.some((step) => step.kind === 'lamb')
++ const isOver = !!logged
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/lamb.spec.ts:31:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones (10.5s)
+
+
+  1) e2e/lamb.spec.ts:31:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones › «Vannblære» stays in its place, greyed out, with the focus, and sends nothing 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('button', { name: 'Vannblære, Søye 2417', exact: true })
+    Expected: "true"
+    Received: "false"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('button', { name: 'Vannblære, Søye 2417', exact: true }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Vannblære, Søye 2417', exact: true })
+        14 × locator resolved to <button aria-busy="false" aria-disabled="false" class="lv-btn lv-tall lv-stack" aria-label="Vannblære, Søye 2417">Vannblære</button>
+           - unexpected value "false"
+
+
+      64 |   await test.step('«Vannblære» stays in its place, greyed out, with the focus, and sends nothing', async () => {
+      65 |     await expect(waterBag).toHaveText('Vannblære')
+    > 66 |     await expect(waterBag).toHaveAttribute('aria-disabled', 'true')
+         |                            ^
+      67 |     await expect(waterBag).toHaveCSS('color', 'rgb(170, 179, 170)')
+      68 |     await expect(waterBag).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+      69 |     const before = sent.length
+        at e2e/lamb.spec.ts:66:28
+        at e2e/lamb.spec.ts:64:3
+
+    Error Context: test-results/lamb-one-tap-on-«Lam-født»-e316f--clock-again-on-both-phones/error-context.md
+
+  1 failed
+    e2e/lamb.spec.ts:31:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones 

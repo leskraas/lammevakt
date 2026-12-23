@@ -1,0 +1,39 @@
+Broken: a second tap on «Lam født» tries again and adds no lamb (src/Lambings.tsx)
+- const taps = kind !== 'lamb' && waiting
++ const taps = waiting
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/lamb.spec.ts:102:1 › two lambs that are not saved share the message, and «Prøv igjen» saves both, in order (8.8s)
+
+
+  1) e2e/lamb.spec.ts:102:1 › two lambs that are not saved share the message, and «Prøv igjen» saves both, in order 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.lv-unsaved').locator('p')
+    Expected pattern: /^(«Lam født» \d\d:\d\d( og )?){2} er ikke lagret/
+    Received string:  "«Lam født» 12:33 er ikke lagret. Klokka går fortsatt fra 12:13."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('.lv-unsaved').locator('p') with timeout 5000ms
+      - waiting for locator('.lv-unsaved').locator('p')
+        14 × locator resolved to <p id="_r_0_" role="alert">…</p>
+           - unexpected value "«Lam født» 12:33 er ikke lagret. Klokka går fortsatt fra 12:13."
+
+
+      109 |     await settle(page)
+      110 |     await lamb(page, 'A').tap()
+    > 111 |     await expect(frame(page).locator('p')).toContainText(new RegExp(`^(«Lam født» \\d\\d:\\d\\d( og )?){${count}} er ikke lagret`))
+          |                                            ^
+      112 |     await idle(page)
+      113 |     if (count === 1) taps.push(timeOf(sent[0]))
+      114 |   }
+        at e2e/lamb.spec.ts:111:44
+
+    Error Context: test-results/lamb-two-lambs-that-are-no-5d58b--igjen»-saves-both-in-order/error-context.md
+
+  1 failed
+    e2e/lamb.spec.ts:102:1 › two lambs that are not saved share the message, and «Prøv igjen» saves both, in order 

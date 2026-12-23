@@ -1,0 +1,42 @@
+Broken: each try of a lamb has a new key (src/Lambings.tsx)
+- (tap.kind === 'lamb' ? lamb : waterBag)({ data: { id: tap.id, key: tap.key,
++ (tap.kind === 'lamb' ? lamb : waterBag)({ data: { id: tap.id, key: <redacted>() as string,
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/lamb.spec.ts:134:1 › a lamb whose answer is lost is one lamb, also when it is sent again with its twin (8.0s)
+
+
+  1) e2e/lamb.spec.ts:134:1 › a lamb whose answer is lost is one lamb, also when it is sent again with its twin › the list tells that it was saved 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('button', { name: /^Lam født, (.*, )?A$/ })
+    Expected substring: "1 lam"
+    Received string:    "Lam født2 lam, 12:33"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('button', { name: /^Lam født, (.*, )?A$/ }) with timeout 5000ms
+      - waiting for getByRole('button', { name: /^Lam født, (.*, )?A$/ })
+        2 × locator resolved to <button aria-busy="true" aria-disabled="true" aria-label="Lam født, A" class="lv-btn lv-tall lv-stack">Lam født</button>
+          - unexpected value "Lam født"
+        12 × locator resolved to <button aria-busy="false" aria-disabled="false" class="lv-btn lv-tall lv-stack" aria-label="Lam født, 2 lam 12:33, A">…</button>
+           - unexpected value "Lam født2 lam, 12:33"
+
+
+      146 |       await settle(page)
+      147 |       await lamb(page, 'A').tap()
+    > 148 |       await expect(lamb(page, 'A')).toContainText(`${count} lam`)
+          |                                     ^
+      149 |       await expect(frame(page)).toHaveCount(0)
+      150 |     }
+      151 |     await page.unroute(calls, onlyList)
+        at e2e/lamb.spec.ts:148:37
+        at e2e/lamb.spec.ts:142:3
+
+    Error Context: test-results/lamb-a-lamb-whose-answer-i-8ccca-is-sent-again-with-its-twin/error-context.md
+
+  1 failed
+    e2e/lamb.spec.ts:134:1 › a lamb whose answer is lost is one lamb, also when it is sent again with its twin 
