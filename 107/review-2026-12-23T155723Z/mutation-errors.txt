@@ -1,0 +1,8 @@
+## focus taken back by a newer day:     Error: a newer day does not take the focus back     > 215 |   await expect(cell(page, '07:11'), 'a newer day does not take the focus back').toBeFocused() 
+## no placing after the router:     Error: center     > 240 |     expect(await top(), block).toBe(before) 
+## no heading fallback:     Error: expect(locator).toBeFocused() failed     > 248 |   await expect(heading).toBeFocused() 
+## wake asks before Natta is shown:     Error: no day is wanted before Natta is shown     > 196 |   expect(asked, 'no day is wanted before Natta is shown').toHaveLength(1) 
+## way back asks:     Error: one for the day, none on the way back     > 209 |   expect(asked, 'one for the day, none on the way back').toHaveLength(4) 
+## no second question after a failed one:     Error: expect(locator).toHaveText(expected) failed     > 271 |   await expect(page.getByRole('status')).toHaveText('Henter natta') 
+## old silence is kept:     Error: expect(locator).toHaveText(expected) failed     > 271 |   await expect(page.getByRole('status')).toHaveText('Henter natta') 
+## dashed box is no link:     Error: a dashed box still opens its ten minutes     > 124 |   await expect(page, 'a dashed box still opens its ten minutes').toHaveURL(`${barn.url}natta/2027-04-07T04:10Z`) 

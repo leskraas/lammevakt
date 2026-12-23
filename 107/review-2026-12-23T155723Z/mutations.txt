@@ -1,0 +1,9 @@
+## focus taken back by a newer day:   10 failed 
+## no placing after the router:   10 failed 
+## no heading fallback:   10 failed 
+## wake asks before Natta is shown:   10 failed 
+## way back asks:   10 failed 
+## no second question after a failed one:   10 failed 
+## old silence is kept:   10 failed 
+## dashed box is no link:   10 failed 
+## unchanged:   40 passed (44.8s) 

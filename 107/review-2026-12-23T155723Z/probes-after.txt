@@ -1,0 +1,42 @@
+P2 min=0 back end: top 744 -> 744, scrollY 622 -> 622, focus A#2027-04-07T00:20Z, on screen
+P2 min=0 back center: top 372 -> 372, scrollY 994 -> 994, focus A#2027-04-07T00:20Z, on screen
+P2 min=0 link end: top 744 -> 744, scrollY 622 -> 622, focus A#2027-04-07T00:20Z, on screen
+P2 min=0 link center: top 372 -> 372, scrollY 994 -> 994, focus A#2027-04-07T00:20Z, on screen
+P2 min=10 back end: top 744 -> 744, scrollY 622 -> 622, focus A#2027-04-07T00:20Z, on screen
+P2 min=10 back center: top 372 -> 372, scrollY 994 -> 994, focus A#2027-04-07T00:20Z, on screen
+P2 min=10 link center: top 372 -> 372, scrollY 994 -> 994, focus A#2027-04-07T00:20Z, on screen
+P2 min=10 link end: top 744 -> 744, scrollY 622 -> 622, focus A#2027-04-07T00:20Z, on screen
+P2 min=60 back end: top 744 -> 744, scrollY 622 -> 887, focus A#2027-04-07T00:20Z, on screen
+P2 min=60 back center: top 372 -> 372, scrollY 994 -> 1259, focus A#2027-04-07T00:20Z, on screen
+P2 min=60 link center: top 372 -> 372, scrollY 994 -> 1259, focus A#2027-04-07T00:20Z, on screen
+P2 min=60 link end: top 744 -> 744, scrollY 622 -> 887, focus A#2027-04-07T00:20Z, on screen
+P2 min=180 back center: top 372 -> 372, scrollY 994 -> 1788, focus A#2027-04-07T00:20Z, on screen
+P2 min=180 back end: top 744 -> 744, scrollY 622 -> 1416, focus A#2027-04-07T00:20Z, on screen
+P2 min=180 link center: top 372 -> 372, scrollY 994 -> 1788, focus A#2027-04-07T00:20Z, on screen
+P2 min=180 link end: top 744 -> 744, scrollY 622 -> 1416, focus A#2027-04-07T00:20Z, on screen
+P2 min=420 back center: top 372 -> 372, scrollY 994 -> 2847, focus A#2027-04-07T00:20Z, on screen
+P2 min=420 back end: top 744 -> 744, scrollY 622 -> 2475, focus A#2027-04-07T00:20Z, on screen
+P2 min=420 link center: top 372 -> 372, scrollY 994 -> 2847, focus A#2027-04-07T00:20Z, on screen
+P2 min=420 link end: top 744 -> 744, scrollY 622 -> 2475, focus A#2027-04-07T00:20Z, on screen
+P4 0 min center link: top 372 -> 372 focused=true onScreen=true Siste døgn til 06:41
+P4 0 min center back: top 372 -> 372 focused=true onScreen=true Siste døgn til 06:41
+P4 30 min end link: top 744 -> 744 focused=true onScreen=true Siste døgn til 07:11
+P4 30 min end back: top 744 -> 744 focused=true onScreen=true Siste døgn til 07:11
+P4 60 min center link: top 372 -> 372 focused=true onScreen=true Siste døgn til 07:41
+P4 60 min center back: top 372 -> 372 focused=true onScreen=true Siste døgn til 07:41
+P4 60 min end link: top 744 -> 744 focused=true onScreen=true Siste døgn til 07:41
+P4 60 min end back: top 744 -> 744 focused=true onScreen=true Siste døgn til 07:41
+P4 120 min center link: top 372 -> 373 focused=true onScreen=true Siste døgn til 08:41
+P4 120 min center back: top 372 -> 373 focused=true onScreen=true Siste døgn til 08:41
+P4 480 min center link: top 372 -> 372 focused=true onScreen=true Siste døgn til 14:41
+P4 480 min center back: top 372 -> 372 focused=true onScreen=true Siste døgn til 14:41
+P2b focus: A 2027-04-07T00:20Z y=372 scrollY=994
+P3 http://127.0.0.1:34711/natta/2027-04-07T04:30Z
+P3 back A 2027-04-07T04:30Z y=195 scrollY=0 missing 22
+P4 slow=false before top=372 | on return Siste døgn til 09:12 A 2027-04-07T00:20Z y=372 scrollY=1676
+P1 link is back, Natta opened anew: questions 1 | status Siste døgn til 06:41
+P4 slow=false later Siste døgn til 09:12 A 2027-04-07T00:20Z y=372 scrollY=1676
+P4 slow=true before top=372 | on return Siste døgn til 06:41 A 2027-04-07T00:20Z y=372 scrollY=994
+P4 slow=true later Siste døgn til 09:12 A 2027-04-07T00:20Z y=372 scrollY=1676
+  1 failed
+  36 passed (1.5m)
