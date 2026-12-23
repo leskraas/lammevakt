@@ -13,7 +13,7 @@ export function runningClock(steps: Step[]) {
   return { ...CLOCKS[kind], kind, since: at, limitAt: at + CLOCKS[kind].limit * 60_000 }
 }
 
-const DAY_LIMIT = 20 * 60 // minutes: older than this, a start time needs its date
+const DAY_LIMIT = 20 * 60 // minutes: older than this, a time needs its date
 
 /** What the running clock shows. Whole minutes, so the words, the number and the colour turn together. */
 export function reading(steps: Step[], now: number) {

@@ -19,16 +19,39 @@ test('a start whose answer is lost is one lambing, not two', async ({ page, serv
   await openFarm(page, (await serve(4116)).url)
   await expect(field(page)).toBeVisible()
 
-  await test.step('nothing gets through: the next tap finds the lambing that was stored', async () => {
+  await test.step('nothing gets through: «Prøv igjen» finds the lambing that was stored', async () => {
     await page.route(calls, loseAnswer)
     await field(page).fill('Binge 3')
     await startButton(page).tap()
-    await expect(startButton(page)).toHaveAttribute('aria-disabled', 'false')
-    await expect(names(page)).toHaveCount(0)
-    await expect(field(page)).toHaveValue('Binge 3')
-    await page.unroute(calls)
-    await startButton(page).tap()
+    await expect(page.getByRole('listitem')).toContainText('Ingen klokke går.')
     await expect(field(page)).toHaveValue('')
+    await expect(page.locator('[aria-busy=true]'), 'no try is still on its way').toHaveCount(0)
+    await page.unroute(calls)
+    await page.waitForTimeout(700)
+    await page.getByRole('button', { name: 'Prøv igjen, Binge 3' }).tap()
+    await expect(page.getByRole('listitem')).toContainText('2 t igjen')
+    await expect(names(page)).toHaveText(['Binge 3'])
+  })
+
+  await test.step('«Prøv igjen» whose answers are lost: the focus goes to the lambing', async () => {
+    await page.route(calls, (route) => route.abort())
+    await page.waitForTimeout(700)
+    await field(page).fill('Binge 4')
+    await startButton(page).tap()
+    const again = page.getByRole('button', { name: 'Prøv igjen, Binge 4' })
+    await expect(again).toBeVisible()
+    await expect(page.locator('[aria-busy=true]'), 'no try is still on its way').toHaveCount(0)
+    await page.unroute(calls)
+    await page.route(calls, (route) => (route.request().method() === 'POST' ? loseAnswer(route) : route.continue()))
+    await page.waitForTimeout(700)
+    await again.focus()
+    await again.tap()
+    const lambing = page.getByRole('listitem').filter({ hasText: 'Binge 4' })
+    await expect(lambing).toContainText('2 t igjen')
+    await expect(lambing).toBeFocused()
+    await page.unroute(calls)
+    await page.waitForTimeout(700)
+    await page.getByRole('button', { name: 'Ferdig, Binge 4' }).tap()
     await expect(names(page)).toHaveText(['Binge 3'])
   })
 
@@ -46,10 +69,10 @@ test('a start whose answer is lost is one lambing, not two', async ({ page, serv
 })
 
 test('«Ferdig» shows when it can be used, and survives a lost answer', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4117, { SEED: 'A:50,B:40,C:30' })).url)
+  await openFarm(page, (await serve(4117, { SEED: 'A:50,B:40,C:30,D:20,E:10' })).url)
   const done = (name: string) => page.getByRole('button', { name: `Ferdig, ${name}` })
   const line = (name: string) => page.getByRole('listitem').filter({ hasText: new RegExp(`^${name} ferdig \\d\\d:\\d\\d$`) })
-  await expect(names(page)).toHaveText(['A', 'B', 'C'])
+  await expect(names(page)).toHaveText(['A', 'B', 'C', 'D', 'E'])
   await page.waitForTimeout(700) // taps on the list wait 600 ms after it changes
 
   await test.step('while one is saved, the others show that they wait', async () => {
@@ -74,14 +97,38 @@ test('«Ferdig» shows when it can be used, and survives a lost answer', async (
     await page.waitForTimeout(700)
     await done('B').tap()
     await expect(line('B')).toBeFocused()
-    await expect(names(page)).toHaveText(['C'])
+    await expect(names(page)).toHaveText(['C', 'D', 'E'])
+  })
+
+  await test.step('it is saved and both answers are lost: the list says so, and its line comes', async () => {
+    let posts = 0
+    await page.route(calls, (route) => (route.request().method() === 'POST' && ++posts <= 2 ? loseAnswer(route) : route.continue()))
+    await page.waitForTimeout(700)
+    await done('C').tap()
+    await expect(line('C')).toBeFocused()
+    await expect(names(page)).toHaveText(['D', 'E'])
+    await page.unroute(calls)
+  })
+
+  await test.step('it is saved and nothing is heard: its line comes when the page is shown with contact', async () => {
+    await page.route(calls, loseAnswer)
+    await page.waitForTimeout(700)
+    await done('D').tap()
+    await expect(page.getByRole('listitem').filter({ hasText: 'er ikke lagret' })).toContainText('«Ferdig»')
+    await expect(done('D'), 'the last try has given up').toHaveAttribute('aria-disabled', 'false')
+    await page.unroute(calls)
+    await field(page).focus()
+    await shownAgain(page)
+    await expect(line('D')).toBeVisible()
+    await expect(names(page)).toHaveText(['E'])
+    await expect(field(page), 'nobody asked for the focus to move').toBeFocused()
   })
 
   await test.step('when every answer is lost, the focus stays on the page', async () => {
     await page.route(calls, (route) => (route.request().method() === 'POST' ? loseAnswer(route) : route.continue()))
     await page.waitForTimeout(700)
-    await done('C').focus()
-    await done('C').tap()
+    await done('E').focus()
+    await done('E').tap()
     await expect(names(page)).toHaveCount(0)
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
   })

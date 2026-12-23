@@ -118,6 +118,7 @@ test('a «Vannblære» that is not saved leaves the clock running, and one whose
   await expect(waterBag(page, 'A')).toHaveAttribute('aria-disabled', 'false')
   await expect(lambing(page, 'A')).toContainText('Pressveer i 50 min')
   await page.unroute(calls)
+  await page.waitForTimeout(700) // the message counts as a change of the list
 
   await page.route(calls, async (route) => {
     await route.fetch()

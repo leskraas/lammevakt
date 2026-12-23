@@ -1,11 +1,15 @@
 import { createMiddleware, createServerFn } from '@tanstack/react-start'
 import { setResponseStatus } from '@tanstack/react-start/server'
-import { type Input, runAction } from './actions.server'
+import { type Input, Refused, runAction } from './actions.server'
 import { finishedAt, ongoing } from './db.server'
 import { signedIn, signIn } from './farm.server'
 
 /** How long the page waits for an answer. */
 export const inTime = () => ({ signal: AbortSignal.timeout(12_000) })
+
+const REFUSED = 'Refused'
+/** Whether the server answered, and said no. */
+export const wasRefused = (error: unknown) => error instanceof Error && error.message === REFUSED
 
 /** An error's text stays in the server's log: whatever is thrown here ends up in the page source or the answer. */
 const keepErrors = createMiddleware({ type: 'function' }).server(async ({ next }) => {
@@ -13,7 +17,7 @@ const keepErrors = createMiddleware({ type: 'function' }).server(async ({ next }
     return await next()
   } catch (error) {
     console.error(error)
-    throw new Error('No answer')
+    throw new Error(error instanceof Refused ? REFUSED : 'No answer')
   }
 })
 
@@ -58,9 +62,9 @@ export const waterBag = createServerFn({ method: 'POST' })
 
 export const finish = createServerFn({ method: 'POST' })
   .middleware([farmOnly])
-  .validator((id: Input<'finish'>) => id)
+  .validator((input: Input<'finish'>) => input)
   .handler(async ({ data, context }) => {
     await runAction('finish', context.actor, data)
-    const [at, list] = await Promise.all([finishedAt(data), ongoing()])
+    const [at, list] = await Promise.all([finishedAt(data.id), ongoing()])
     return { at, list }
   })
