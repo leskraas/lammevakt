@@ -1,0 +1,25 @@
+M5 390 Tall for 7 dager 44 min største hull om natta Natt til i dag (startet 02:00), fra 02:00 Grense 10 min  I dag ikke ferdig startet 02:00 | 44 min fra 02:00 | for tidlig | 44,0 min | 100 kB | 0,2 MB ["I dag ikke ferdig startet 02:00 | 44 min fra 02:00"] facts spans ["x=16 y=148","x=16 y=168"]
+M5 320 Tall for 7 dager 44 min største hull om natta Natt til i dag (startet 02:00), fra 02:00 Grense 10 min  I dag ikke ferdig startet 02:00 | 44 min fra 02:00 | for tidlig | 44,0 min | 100 kB | 0,2 MB ["I dag ikke ferdig startet 02:00 | 44 min fra 02:00"] facts spans ["x=16 y=148","x=16 y=168"]
+M11 390 I dag ikke ferdig | Ingen bilder siden 6. april 16:59 {"colour":"rgb(255, 180, 61)","textRight":360,"h3bottom":362.71875,"pTop":362.71875,"align":"right"}
+M11 320 I dag ikke ferdig | Ingen bilder siden 6. april 16:59 {"colour":"rgb(255, 180, 61)","textRight":290,"h3bottom":382.96875,"pTop":382.96875,"align":"right"}
+M11 7 min I dag ikke ferdig | Ingen bilder siden 6. april 23:58 lv-muted
+silent 20 days Tall for 7 dager 8 t største hull om natta Natt til i dag, hele natta Grense 10 min  ["I dag ikke ferdig | Ingen bilder siden 18. mars 10:00","6. april | Ingen bilder","5. april | Ingen bilder","4. april | Ingen bilder","3. april | Ingen bilder","2. april | Ingen bilder","1. april | Ingen bilder"] ["I dag | 8 t hele natta","6. april | 8 t hele natta","5. april | 8 t hele natta","4. april | 8 t hele natta","3. april | 8 t hele natta","2. april | 8 t hele natta","1. april | 8 t hele natta"]
+M13 clocks back Tall for 7 dager 9 t største hull om natta Natt til i dag, hele natta Grense 10 min  ["I dag ikke ferdig | 12 t fra 30. oktober 21:00 | 0,1 | ett bilde | 1 kB | 0,001 MB","30. oktober startet 21:00 | 12 t fra 21:00 | 0,33 | ett bilde | 1 kB | 0,001 MB"] ["I dag | 9 t hele natta"]
+M13 21:50-22:16 ["I morgen ikke ferdig | 16 min fra 22:00"]
+M3 focus H1 outline=none scrollY=0
+M6 {"bg":"rgb(17, 20, 18)","list":"rgb(26, 31, 27)","radius":"18px","pad":"0px 14px","shadow":true,"rowBorder":"1px rgb(47, 54, 48)","rowPad":"11px 11px","mainPadBottom":"0px","mainMax":"600px"}
+M25 {"ul":2,"h3":14,"dl":7,"dt":["Bilder i timen","Snitt mellom","Snitt størrelse","Data"],"headsHidden":["true","true"]}
+aria tree, first list: - list: /   - listitem: /     - heading "I dag ikke ferdig" [level=3] /     - paragraph: 1 t fra 07:00 /     - term: Bilder i timen /     - definition: 1,1 /     - term: Snitt mellom /     - definition: 1,0 t /     - term: Snitt størrelse /     - definition: 350 kB /     - term: Data /     - definition: 3,2 MB /   - listitem: /     - heading "6. april" [level=3]
+M7 list 0 heads top {"top":0,"position":"sticky","bg":"rgb(26, 31, 27)"}
+M7 list 1 heads top {"top":467.625,"position":"sticky","bg":"rgb(26, 31, 27)"}
+M27 pressed no-preference {"bg":"rgb(58, 68, 59)","transform":"matrix(0.98, 0, 0, 0.98, 0, 0)","transition":"0.12s, 0.12s"}
+M27 pressed reduce {"bg":"rgb(58, 68, 59)","transform":"none","transition":"0s"}
+running animations 0
+M23 after failed re-ask: numbers on page 0
+M26 ring {"text":"Tall for 7 dager","x":0,"w":390,"h":56,"bottomGap":8,"outline":"solid 3px","offset":"-3px","padding":"16px 16px"}
+keyboard: opened /tall focus=H1
+keyboard: shift-tab Fjøset
+keyboard: back / focus=H1
+budget Fjøset: after visibilitychange 1
+budget Fjøset: tap while one is on its way adds 0
+page errors / console errors: ["Failed to load resource: net::ERR_FAILED"]
