@@ -155,6 +155,7 @@ test('without an answer in 5 seconds the page says so, never in amber, and «Pr�
   await expectGoodPage(page)
   expect(held, 'it does not ask by itself').toHaveLength(1)
 
+  await retry.evaluate((button) => button.addEventListener('mousedown', (press) => press.preventDefault())) // as in Safari, a tap does not focus it
   await retry.tap()
   await expect(retry).toHaveText('Prøver')
   await expectGoodPage(page)
@@ -163,6 +164,17 @@ test('without an answer in 5 seconds the page says so, never in amber, and «Pr�
   await expect(page.getByText('Siste døgn til 06:41', { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Natta', level: 1 })).toBeFocused()
   await expect(retry).toHaveCount(0)
+})
+
+test('taken up again while it asks, the page does not say that no answer came', async ({ page, barn }) => {
+  const held: Route[] = []
+  await page.route('**/_serverFn/**', (route) => void held.push(route))
+  await page.goto(`${barn.url}natta`)
+  await expect.poll(() => held.length).toBe(1)
+  await takeUp(page)
+  await expect.poll(() => held.length).toBe(2)
+  await page.waitForTimeout(500) // the question it gave up has failed by now
+  await expect(page.getByRole('status')).toHaveText('Henter natta')
 })
 
 test('a new day tries only the failed pictures near the screen again', async ({ page, barn }) => {
