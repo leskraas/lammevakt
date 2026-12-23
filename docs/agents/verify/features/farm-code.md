@@ -17,7 +17,8 @@
   too when `FARM_CODE` is missing or not 10 to 200 characters, or `RECEIVER_KEY` is missing. Then only the app's output says why.
 - «Koden er byttet. Skriv den nye.», without an icon and with the focus on the `h1`, for a phone with a login that no longer fits. An open
   page gives way to it at its next question, at the same address: «Fjøset» within 6 seconds, «Natta» and «Tall for 7 dager» when the
-  phone is taken up again. Until then they keep what they show. The old code is then «Feil kode».
+  phone is taken up again. Until then they keep what they show. A refused page is empty until the code page comes, also on a
+  slow line. The old code is then «Feil kode».
 - For the home screen, on the code page and the pages behind it: the name «Fjøset», the barn icon, opens at `/` without browser bars.
 - Without the script the form still works, but the field is empty after a try.
 - A login made from the code alone, without the receiver's key, opens nothing. A new code or a new key logs every phone out.

@@ -219,6 +219,34 @@ test('a new code takes the picture away from an open page, which says why, and o
   await expect(page.getByRole('img', { name: 'Siste bilde fra fjøset' })).toBeVisible()
 })
 
+test('while the code page is slow to come, a refused page shows nothing, and it asks for it again when that came to nothing', async ({ page, barn, context }) => {
+  test.setTimeout(90_000)
+  await context.request.post(barn.url, { form: { code: CODE } })
+  await page.goto(barn.url)
+  await barn.upload(page, '#345')
+  const picture = page.getByRole('img', { name: 'Siste bilde fra fjøset' })
+  await expect(picture).toBeVisible({ timeout: 10_000 })
+  const loads: (() => Promise<void>)[] = []
+  await page.route(barn.url, (route) => { loads.push(() => (loads.length > 1 ? route.continue() : route.abort('aborted'))) }) // held, as on a weak line
+
+  // The page tells by itself how much of it can be seen, since the browser answers no questions about it while a load is held.
+  let seen = -1
+  page.on('console', (said) => { if (said.text().startsWith('seen ')) seen = Number(said.text().slice(5)) })
+  await page.evaluate(() => { setInterval(() => console.log(`seen ${[...document.querySelectorAll('main *')].filter((part) => part.checkVisibility()).length}`), 100) })
+  await expect.poll(() => seen).toBeGreaterThan(0)
+
+  await barn.changeCode('ny-kode-2027')
+  await expect.poll(() => seen, { timeout: 6_000 }).toBe(0)
+  await page.waitForTimeout(8_000) // the page has asked again meanwhile, and would say that it gets no answer
+  expect([seen, loads.length], 'nothing to see, and one load at a time').toEqual([0, 1])
+
+  await loads[0]() // stopped, so the old page is still there
+  await expect.poll(() => loads.length, { timeout: 40_000 }).toBe(2)
+  expect(seen).toBe(0)
+  await loads[1]()
+  await expect(message(page)).toHaveText(CHANGED)
+})
+
 test('a phone that opens the app with a login from the old code is told that the code is changed', async ({ page, barn, context, browser }) => {
   await context.request.post(barn.url, { form: { code: CODE } })
   await barn.changeCode('ny-kode-2027')

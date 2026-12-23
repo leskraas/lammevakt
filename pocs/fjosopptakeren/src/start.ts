@@ -4,7 +4,7 @@ import { door } from './door.server'
 /** In front of every address, so one that is added later is shut too. Only the files in `public/` and the built ones are outside. */
 const farmOnly = createMiddleware().server(async ({ next, request, pathname, handlerType }) => (await door(request, pathname, handlerType === 'serverFn')) ?? next())
 
-let leaving = false
+let left = -Infinity // when the page was last sent away
 
 export const startInstance = createStart(() => ({
   requestMiddleware: [farmOnly, createCsrfMiddleware({ filter: ({ handlerType }) => handlerType === 'serverFn' })],
@@ -13,9 +13,12 @@ export const startInstance = createStart(() => ({
     async fetch(...asked) {
       const answer = await fetch(...asked)
       if (answer.status !== 401) return answer
-      if (!leaving) location.reload()
-      leaving = true // the page may ask again before the other is here, and must not start it over
-      return new Promise<never>(() => {}) // no answer to the page, or it would say that it gets none
+      document.body.hidden = true // the barn is no longer for this phone, and the page would soon say that it gets no answer
+      if (Date.now() - left > 30_000) { // it asks again before the other page is here, and must not start that over, unless it came to nothing
+        left = Date.now()
+        location.reload()
+      }
+      return new Promise<never>(() => {})
     },
   },
 }))

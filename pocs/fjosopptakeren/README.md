@@ -40,7 +40,7 @@ right code too, for 10 minutes. It is one count for the whole farm, and a restar
 let in notices nothing. What such a phone keeps is made from the code and the receiver's key, so a stranger can't try codes
 past the count, and a new code or a new key logs every phone out. **An older receiver can't count, so with one this app lets nobody new in:** update the receiver first.
 
-A page that is open gives way at its next question: a data call that is refused loads the page again (`src/start.ts`), and the
+A page that is open gives way at its next question: a data call that is refused hides the page and loads it again (`src/start.ts`), and the
 code page then stands there with «Koden er byttet. Skriv den nye.». «Fjøset» asks every 5 seconds, «Natta» and
 «Tall for 7 dager» when they are opened and when the phone is taken up again. A new key says the same, though the code is the old one.
 
