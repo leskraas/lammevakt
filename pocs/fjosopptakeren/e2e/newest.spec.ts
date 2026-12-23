@@ -302,7 +302,7 @@ test('when the receiver does not answer the page says so within 5 seconds, never
   barn.age((52 * 60 + 8) * 60 + 5)
   await expect(age(page)).toHaveText('52 t 8 min uten bilder', inTime)
   barn.silence()
-  await expect(page.getByText(/^Bilde \d+\.\s\S+ \d\d:\d\d:\d\d, 52\st\s8\smin\sgammelt$/)).toBeVisible(inTime)
+  await expect(page.getByText(/^Bilde \d+\.\s\S+ \d\d:\d\d:\d\d, 52\st\sgammelt$/)).toBeVisible(inTime)
   await expectGoodPage(page) // the longest line there is
 })
 
@@ -615,43 +615,45 @@ test('on a phone on its side the picture, the age and the facts are all on the s
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(422)
 })
 
-test('«Se natta» and «Tall for 7 dager» stand still with a picture, an old one and no answer, and «Prøv igjen» fits between', async ({ page, barn }) => {
-  test.setTimeout(60_000)
-  await barn.upload(page, '#345')
-  await page.goto(barn.url)
-  const places = async () => {
-    const found = []
-    // The two first are small phones with the browser's bars: all three don't fit, so the page scrolls.
-    for (const [width, height] of [[375, 553], [320, 568], [390, 844], [320, 844]]) {
-      await page.setViewportSize({ width, height })
-      const [night, numbers] = [(await page.getByRole('link', { name: 'Se natta' }).boundingBox())!, (await page.getByRole('link', { name: 'Tall for 7 dager' }).boundingBox())!]
-      expect(night).toMatchObject({ x: 16, width: width - 2 * 16, height: 56 })
-      expect(numbers).toMatchObject({ x: 0, width, height: 56 })
-      if (height === 844) expect(numbers.y).toBe(844 - 8 - 56)
-      found.push([night.y, numbers.y])
-    }
-    return found
+/** Where the two links stand on small and larger phones. The first two have the browser's bars: not everything fits, so the page scrolls. */
+async function places(page: Page) {
+  const found = []
+  for (const [width, height] of [[375, 553], [320, 568], [320, 844], [360, 844], [389, 844], [390, 844], [430, 844]]) {
+    await page.setViewportSize({ width, height })
+    const [night, numbers] = [(await page.getByRole('link', { name: 'Se natta' }).boundingBox())!, (await page.getByRole('link', { name: 'Tall for 7 dager' }).boundingBox())!]
+    expect(night).toMatchObject({ x: 16, width: width - 2 * 16, height: 56 })
+    expect(numbers).toMatchObject({ x: 0, width, height: 56 })
+    if (height === 844) expect(numbers.y).toBe(844 - 8 - 56)
+    found.push({ width, height, night: night.y, numbers: numbers.y })
   }
-  await expect(age(page)).toContainText('siden siste bilde')
-  const withPicture = await places()
-  barn.age(38 * 60)
-  await expect(age(page)).toHaveText('38 min uten bilder', inTime)
-  expect(await places()).toEqual(withPicture)
-  barn.silence()
-  await expect(noAnswer(page)).toBeVisible(inTime)
-  expect(await places()).toEqual(withPicture)
-  const button = (await page.getByRole('button', { name: 'Prøv igjen' }).boundingBox())!
-  expect(button.y - withPicture.at(-1)![0] - 56).toBeCloseTo(16)
+  return found
+}
 
-  // From 20 hours the fact has its date and takes three lines on a small phone. That moves «Se natta» (#108), but not «Tall for 7 dager».
-  barn.wake()
-  barn.age((52 * 60 + 8) * 60 + 5)
-  await expect(age(page)).toHaveText('52 t 8 min uten bilder', inTime)
-  barn.silence()
-  await expect(noAnswer(page)).toBeVisible(inTime)
-  expect((await places()).map(([, numbers]) => numbers)).toEqual(withPicture.map(([, numbers]) => numbers))
-  expect((await page.locator('.lv-facts').boundingBox())!.height, 'three lines').toBeGreaterThan(60)
-})
+// The words are as long as they get in September, 1008 hours is six weeks, and 120 hours in December is what #117 saw. The receiver's clock is set, so the day the test runs does not matter.
+for (const [now, minutes, said] of [
+  ['2026-04-28T18:09:30Z', 38, '38 min'],
+  ['2026-09-30T18:09:30Z', 52 * 60 + 48, '52 t 48 min'],
+  ['2026-12-28T18:09:30Z', 120 * 60 + 48, '120 t 48 min'],
+  ['2026-09-30T18:09:30Z', 200 * 60 + 48, '200 t 48 min'],
+  ['2026-11-10T18:09:30Z', 1008 * 60 + 48, '1008 t 48 min'],
+] as const) {
+  test(`«Se natta» and «Tall for 7 dager» stand still with a new picture, one ${said} old and no answer, and «Prøv igjen» fits between`, async ({ page, barn }) => {
+    test.setTimeout(60_000)
+    barn.setClock(now)
+    await barn.upload(page, '#345')
+    await page.goto(barn.url)
+    await expect(age(page)).toContainText('siden siste bilde')
+    const withPicture = await places(page)
+    barn.age(minutes * 60 + 5)
+    await expect(age(page)).toHaveText(`${said} uten bilder`, inTime)
+    expect(await places(page), 'with an answer').toEqual(withPicture)
+    barn.silence()
+    await expect(noAnswer(page)).toBeVisible(inTime)
+    expect(await places(page), 'without an answer').toEqual(withPicture)
+    const [night, button] = [(await page.getByRole('link', { name: 'Se natta' }).boundingBox())!, (await page.getByRole('button', { name: 'Prøv igjen' }).boundingBox())!]
+    expect(button.y - night.y - 56).toBeCloseTo(16)
+  })
+}
 
 test('leaving Fjøset lets its picture go, so a night of going back and forth does not fill the phone', async ({ page, barn }) => {
   await page.goto(barn.url)

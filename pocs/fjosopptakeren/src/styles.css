@@ -57,8 +57,9 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.35 var
 h1, h2, h3, p, ol { margin: 0; } ol { padding: 0; list-style: none; }
 main { max-width: 600px; margin: 0 auto; padding-top: env(safe-area-inset-top); }
 .no-picture { position: absolute; inset: 0 16px; display: grid; place-items: center; border: 1px dashed var(--edge); border-radius: 18px; color: var(--muted); }
-.say { min-height: 299.2px; padding: 16px; } /* three lines of facts and «Prøv igjen» (16 + 50.4 + 6 + 60.75 + 22 + 56 + 16 + 56 + 16), so «Tall for 7 dager» stands still on a short screen too */
-.say .lv-facts { min-height: 41px; align-content: flex-start; } /* two lines, so «Se natta» stands still with and without an answer */
+.say { min-height: 299.4px; padding: 16px; } /* the longest words and «Prøv igjen» (16 + 117.4 + 22 + 56 + 16 + 56 + 16), so «Tall for 7 dager» stands still on a short screen too */
+.words { min-height: 97.4px; } /* the number and two lines of facts (50.4 + 6 + 41), so «Se natta» stands still with and without an answer */
+@media (max-width: 389px) { .words { min-height: 117.4px; } } /* one line more, for the longest words: a long number wraps with an answer (50.4 + 20 + 6 + 41), the facts without one (50.4 + 6 + 60.75) */
 .number-row { min-height: 50.4px; display: flex; align-items: flex-end; } /* as high as the number (48 × 1.05), also with words or nothing, so nothing below moves */
 .say .lv-btn { margin-top: 22px; }
 .say .lv-btn + .lv-btn { margin-top: 16px; }
