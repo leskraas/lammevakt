@@ -30,6 +30,10 @@ GOOD = f'key = "{KEY}"\n[cameras]\ncam-1 = "{PASSWORD}"\n'
 QUIET_AFTER_1_S = "import receiver.ftp; receiver.ftp.Upload.timeout = 1"
 NO_CONNECTION_AFTER_1_S = "import receiver.ftp; receiver.ftp.PassiveDTP.timeout = 1"
 FULL_AFTER_50_KB = "import resource; resource.setrlimit(resource.RLIMIT_FSIZE, (50_000, 50_000))"
+CLOCK_STOPPED = (
+    "import datetime, receiver.store; receiver.store.datetime = type('Stopped', (datetime.datetime,),"
+    " {'now': lambda zone: datetime.datetime(2027, 4, 7, 4, 41, 20, tzinfo=zone)})"
+)
 
 
 def jpeg(content):
@@ -457,10 +461,7 @@ class ReceiverTest(unittest.TestCase):
                     self.upload(new, "a.jpg", PICTURE)
 
     def test_23_the_day_is_the_first_picture_of_each_ten_minutes_and_whether_any_came_before(self):
-        self.start(
-            "import datetime, receiver.store; receiver.store.datetime = type('Stopped', (datetime.datetime,),"
-            " {'now': lambda zone: datetime.datetime(2027, 4, 7, 4, 41, 20, tzinfo=zone)})"
-        )
+        self.start(CLOCK_STOPPED)
 
         def day(camera="cam-1"):
             return json.loads(self.ask(f"/cameras/{camera}/day")[2])
@@ -477,11 +478,27 @@ class ReceiverTest(unittest.TestCase):
         self.assertEqual((day()["before"], day()["pictures"]), (False, expected))
         self.assertEqual((day("cam-2")["before"], day("cam-2")["pictures"]), (True, []))
 
-    def test_25_the_day_gives_each_gap_over_ten_minutes_counted_from_every_picture(self):
+    def test_24_an_app_that_hangs_up_is_not_logged_as_pictures_that_cant_be_read(self):
         self.start(
-            "import datetime, receiver.store; receiver.store.datetime = type('Stopped', (datetime.datetime,),"
-            " {'now': lambda zone: datetime.datetime(2027, 4, 7, 4, 41, 20, tzinfo=zone)})"
+            "import time; from receiver.store import Store\n"
+            "def slow(ask): return lambda *of: time.sleep(0.3) or ask(*of)\n"
+            "Store.newest, Store.day = slow(Store.newest), slow(Store.day)"
         )
+        for hung_up, asked in enumerate(("newest", "day"), 1):
+            with socket.create_connection(("127.0.0.1", self.port)) as app:
+                app.sendall(f"GET /cameras/cam-1/{asked} HTTP/1.0\r\nAuthorization: Bearer {KEY}\r\n\r\n".encode())
+                time.sleep(0.1)  # the receiver has read the question
+                app.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))  # gone at once
+            for _ in range(100):
+                if self.log().count("Exception occurred during processing") == hung_up:
+                    break
+                time.sleep(0.05)
+            else:
+                self.fail(f"nothing was logged: {self.log()}")
+        self.assertNotIn("pictures can't be read", self.log())
+
+    def test_25_the_day_gives_each_gap_over_ten_minutes_counted_from_every_picture(self):
+        self.start(CLOCK_STOPPED)
         cameras = {
             "cam-1": ("2027-04-05T20:10:00.000Z",  # the last one before the day
                       "2027-04-06T07:55:00.000Z",
@@ -507,25 +524,6 @@ class ReceiverTest(unittest.TestCase):
                       ("04-05T20:10:00.000Z", "04-06T07:55:00.000Z")],
             "cam-2": [("04-05T00:33:12.000Z", None)],
         })
-
-    def test_24_an_app_that_hangs_up_is_not_logged_as_pictures_that_cant_be_read(self):
-        self.start(
-            "import time; from receiver.store import Store\n"
-            "def slow(ask): return lambda *of: time.sleep(0.3) or ask(*of)\n"
-            "Store.newest, Store.day = slow(Store.newest), slow(Store.day)"
-        )
-        for hung_up, asked in enumerate(("newest", "day"), 1):
-            with socket.create_connection(("127.0.0.1", self.port)) as app:
-                app.sendall(f"GET /cameras/cam-1/{asked} HTTP/1.0\r\nAuthorization: Bearer {KEY}\r\n\r\n".encode())
-                time.sleep(0.1)  # the receiver has read the question
-                app.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))  # gone at once
-            for _ in range(100):
-                if self.log().count("Exception occurred during processing") == hung_up:
-                    break
-                time.sleep(0.05)
-            else:
-                self.fail(f"nothing was logged: {self.log()}")
-        self.assertNotIn("pictures can't be read", self.log())
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ import sqlite3
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
 from itertools import pairwise
+from typing import NamedTuple
 
 # Longer than this without a picture is a gap.
 _LIMIT = timedelta(minutes=10)
@@ -21,6 +22,15 @@ def _sync(folder):
 def _text(at):
     """Always as long, so that texts sort as the times do, and the first 15 characters name the ten minutes."""
     return at.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+class Day(NamedTuple):
+    """The 24 hours up to `now`, the receiver's clock. Both lists are newest first."""
+
+    now: str
+    before: bool  # any picture came earlier
+    pictures: list  # the id and the time of the first picture in each ten minutes
+    gaps: list  # the times of the last picture before and the first after, or None while the gap goes on
 
 
 class Store:
@@ -86,32 +96,25 @@ class Store:
             ).fetchone()
 
     def day(self, camera):
-        """What the clock says, the id and the time of the first picture in each ten minutes of
-        the 24 hours up to then, newest first, whether any picture came before them, and the times
-        of the pictures around each gap, newest first. A gap going on now has None for the second."""
         now = datetime.now(UTC)
         start = _text(now - timedelta(days=1))
+        firsts, times, before = {}, [], []
         with closing(self._db()) as db:
-            pictures = db.execute(
-                "SELECT id, received_at FROM pictures WHERE number IN ("
-                " SELECT min(number) FROM pictures WHERE camera = ? AND received_at >= ?"
-                " GROUP BY substr(received_at, 1, 15)) ORDER BY number DESC",
-                (camera, start),
-            ).fetchall()
-            before = db.execute(
-                "SELECT received_at FROM pictures WHERE camera = ? AND received_at < ? ORDER BY number DESC LIMIT 1",
-                (camera, start),
-            ).fetchall()
-            # Sorted, since two pictures saved at once can be numbered in the other order.
-            of_day = db.execute(
-                "SELECT received_at FROM pictures WHERE camera = ? AND received_at >= ? ORDER BY received_at",
-                (camera, start),
-            ).fetchall()
-        times = [at for (at,) in before + of_day]
+            # One read, so that pictures and gaps agree. It stops at the start of the day, however much is older.
+            for id, at in db.execute(
+                "SELECT id, received_at FROM pictures WHERE camera = ? ORDER BY number DESC", (camera,)
+            ):
+                if at < start:
+                    before = [at]
+                    break
+                firsts[at[:15]] = (id, at)  # the one received first is read last, and stays
+                times.append(at)
+        # Sorted, since two pictures saved at once can be numbered in the other order.
+        times = before + sorted(times)
         gaps = [(a, b) for a, b in pairwise(times) if datetime.fromisoformat(b) - datetime.fromisoformat(a) > _LIMIT]
         if times and now - datetime.fromisoformat(times[-1]) > _LIMIT:
             gaps.append((times[-1], None))
-        return _text(now), pictures, bool(before), gaps[::-1]
+        return Day(_text(now), bool(before), [firsts[ten] for ten in sorted(firsts, reverse=True)], gaps[::-1])
 
     def read(self, camera, id):
         """The picture's bytes, or None when this camera has no such picture."""
