@@ -1,0 +1,34 @@
+Code broken in src/actions.server.ts:
+-    change: nextStep('water_bag', `$4::uuid`, `not exists (select from step where lambing_id = $2::int and kind = 'lamb')`),
++    change: nextStep('water_bag', `$4::uuid`),
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/actions.spec.ts:191:1 › a refused step says which step came first, and changes nothing (1.9s)
+
+
+  1) e2e/actions.spec.ts:191:1 › a refused step says which step came first, and changes nothing ────
+
+    Error: water_bag at 6 min
+
+    expect(received).toBeInstanceOf(expected)
+
+    Expected constructor: Refused
+
+    Received value has no prototype
+    Received value: undefined
+
+      198 |   const refused = async (name: 'water_bag' | 'lamb' | 'finish', minutes: number, last?: LastStep) => {
+      199 |     const error = await runAction(name, 'farm', tap(minutes)).catch((error) => error)
+    > 200 |     expect(error, `${name} at ${minutes} min`).toBeInstanceOf(Refused)
+          |                                                ^
+      201 |     expect(error.last).toEqual(last)
+      202 |   }
+      203 |
+        at refused (/tmp/claude-0/s/531011621205/scratchpad/f/wt/54-implement/pocs/fodselsuret/e2e/actions.spec.ts:200:48)
+        at /tmp/claude-0/s/531011621205/scratchpad/f/wt/54-implement/pocs/fodselsuret/e2e/actions.spec.ts:209:3
+
+
+  1 failed
+    e2e/actions.spec.ts:191:1 › a refused step says which step came first, and changes nothing ─────

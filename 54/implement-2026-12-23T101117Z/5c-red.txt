@@ -1,0 +1,45 @@
+Code broken in src/actions.server.ts:
+-     insert into action_log (action, actor, lambing_id, at) select $${n + 1}, $${n + 2}, lambing_id, $1::timestamptz from change`,
++     insert into action_log (action, actor, lambing_id, at) select $${n + 1}, $${n + 2}, lambing_id, $1::timestamptz from change where false`,
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/actions.spec.ts:166:1 › each «Lam født» is one more step, with one log row, however often it is sent (1.9s)
+
+
+  1) e2e/actions.spec.ts:166:1 › each «Lam født» is one more step, with one log row, however often it is sent 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 14
+    + Received  +  1
+
+    - Array [
+    -   Object {
+    -     "action": "lamb",
+    -     "actor": "farm",
+    -     "at": Any<Date>,
+    -     "lambing_id": 1,
+    -   },
+    -   Object {
+    -     "action": "lamb",
+    -     "actor": "farm",
+    -     "at": Any<Date>,
+    -     "lambing_id": 1,
+    -   },
+    - ]
+    + Array []
+
+      171 |   expect((await steps(id))?.slice(1)).toEqual([first, twin].map(({ key, at }) => ({ kind: 'lamb', key, at })))
+      172 |   const row = { action: 'lamb', actor: 'farm', lambing_id: id, at: expect.any(Date) }
+    > 173 |   expect(await logged()).toEqual([row, row])
+          |                          ^
+      174 | })
+      175 |
+      176 | test('a «Lam født» without its log row, or by an actor it does not allow, changes nothing', async () => {
+        at /tmp/claude-0/s/531011621205/scratchpad/f/wt/54-implement/pocs/fodselsuret/e2e/actions.spec.ts:173:26
+
+
+  1 failed
+    e2e/actions.spec.ts:166:1 › each «Lam født» is one more step, with one log row, however often it is sent 

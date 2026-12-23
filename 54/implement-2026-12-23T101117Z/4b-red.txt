@@ -1,0 +1,36 @@
+Code broken in src/Lambings.tsx:
+-    await explain(waiting)
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/lamb.spec.ts:135:1 › a step the server refuses stays with the reason and only «Forkast», also after the list is fetched again (13.8s)
+
+
+  1) e2e/lamb.spec.ts:135:1 › a step the server refuses stays with the reason and only «Forkast», also after the list is fetched again › a tap that waited for contact is not lost when the lambing was ended meanwhile 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('listitem').filter({ hasText: /^C ferdig \d\d:\d\d/ })
+    Expected pattern: /«Lam født» \d\d:\d\d er ikke lagret\. Fødselen er ferdig/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('listitem').filter({ hasText: /^C ferdig \d\d:\d\d/ }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^C ferdig \d\d:\d\d/ })
+
+
+      194 |     await startServer(page)
+      195 |     await showAgain(page)
+    > 196 |     await expect(finishedLine('C')).toContainText(/«Lam født» \d\d:\d\d er ikke lagret\. Fødselen er ferdig/)
+          |                                     ^
+      197 |     await only('C')
+      198 |     await expect(page.locator('body')).not.toContainText(/hjelp|ring |bør|was refused/i)
+      199 |   })
+        at /tmp/claude-0/s/531011621205/scratchpad/f/wt/54-implement/pocs/fodselsuret/e2e/lamb.spec.ts:196:37
+        at /tmp/claude-0/s/531011621205/scratchpad/f/wt/54-implement/pocs/fodselsuret/e2e/lamb.spec.ts:187:3
+
+
+  1 failed
+    e2e/lamb.spec.ts:135:1 › a step the server refuses stays with the reason and only «Forkast», also after the list is fetched again 

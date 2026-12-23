@@ -1,0 +1,39 @@
+Code broken in src/Lambings.tsx:
+-    if (isRefused) keep([{ ...tap, refused: refused.last }])
++    if (isRefused) keep([tap])
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/lamb.spec.ts:135:1 › a step the server refuses stays with the reason and only «Forkast», also after the list is fetched again (9.0s)
+
+
+  1) e2e/lamb.spec.ts:135:1 › a step the server refuses stays with the reason and only «Forkast», also after the list is fetched again › the other phone has ended the lambing 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('listitem').filter({ hasText: /^A ferdig \d\d:\d\d/ })
+    Expected pattern: /«Lam født» \d\d:\d\d er ikke lagret\. Fødselen er ferdig \d\d:\d\d\.Forkast$/
+    Received string:  "A ferdig 11:02«Lam født» 11:02 er ikke lagret. Prøv igjenForkast"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('listitem').filter({ hasText: /^A ferdig \d\d:\d\d/ }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^A ferdig \d\d:\d\d/ })
+        14 × locator resolved to <li tabindex="-1" id="lambing-1" class="finished">…</li>
+           - unexpected value "A ferdig 11:02«Lam født» 11:02 er ikke lagret. Prøv igjenForkast"
+
+
+      152 |     await lamb(page, 'A').tap()
+      153 |     const message = /«Lam født» \d\d:\d\d er ikke lagret\. Fødselen er ferdig \d\d:\d\d\.Forkast$/
+    > 154 |     await expect(finishedLine('A')).toHaveText(message)
+          |                                     ^
+      155 |     await expect(finishedLine('A')).toBeFocused()
+      156 |     await only('A')
+      157 |     await showAgain(page)
+        at /tmp/claude-0/s/531011621205/scratchpad/f/wt/54-implement/pocs/fodselsuret/e2e/lamb.spec.ts:154:37
+        at /tmp/claude-0/s/531011621205/scratchpad/f/wt/54-implement/pocs/fodselsuret/e2e/lamb.spec.ts:149:3
+
+
+  1 failed
+    e2e/lamb.spec.ts:135:1 › a step the server refuses stays with the reason and only «Forkast», also after the list is fetched again 

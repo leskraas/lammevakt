@@ -1,0 +1,64 @@
+Code broken in src/clock.ts:
+-  lamb: { limit: 60, full: 90, limitName: '1 time', limitText: 'Grense 1 time', fact: (gone: string) => `${gone} siden siste lam` },
++  lamb: { limit: 30, full: 90, limitName: '1 time', limitText: 'Grense 1 time', fact: (gone: string) => `${gone} siden siste lam` },
+
+
+Running 2 tests using 2 workers
+
+  ✘  2 e2e/clock.spec.ts:27:1 › the clock between lambs counts to 1 hour from the last lamb, then past it, and its limit line is full at 1 h 30 min (10ms)
+  ✘  1 e2e/lamb.spec.ts:25:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones (5.5s)
+
+
+  1) e2e/clock.spec.ts:27:1 › the clock between lambs counts to 1 hour from the last lamb, then past it, and its limit line is full at 1 h 30 min 
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "kind": "lamb",
+    -   "limitAt": 1806981840000,
+    +   "limitAt": 1806980040000,
+        "since": 1806978240000,
+      }
+
+      27 | test('the clock between lambs counts to 1 hour from the last lamb, then past it, and its limit line is full at 1 h 30 min', () => {
+      28 |   const lamb = (time: string): Step => ({ kind: 'lamb', at: at(time) })
+    > 29 |   expect(runningClock([started('00:40'), waterBag('01:55'), lamb('02:24')])).toMatchObject({ kind: 'lamb', since: at('02:24'), limitAt: at('03:24') })
+         |                                                                              ^
+      30 |   const steps = [started('00:40'), lamb('01:30'), lamb('02:24')]
+      31 |   expect(reading(steps, at('02:24'))).toMatchObject({ toLimit: 60, past: false, limitName: '1 time', limitText: 'Grense 1 time', fact: '0 min siden siste lam' })
+      32 |   expect(reading(steps, at('03:12'))).toMatchObject({ toLimit: 12, past: false, toLimitShare: 0.8, fact: '48 min siden siste lam' })
+        at /tmp/claude-0/s/531011621205/scratchpad/f/wt/54-implement/pocs/fodselsuret/e2e/clock.spec.ts:29:78
+
+
+  2) e2e/lamb.spec.ts:25:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('heading', { level: 2 })
+    Timeout: 5000ms
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "Past",
+    -   "Binge 3",
+        "Søye 2388",
+    +   "Binge 3",
+        "Søye 2417",
+      ]
+
+    Call log:
+      - Expect "toHaveText" getByRole('heading', { level: 2 }) with timeout 5000ms
+      - waiting for getByRole('heading', { level: 2 })
+        8 × locator resolved to 0 elements
+        6 × locator resolved to 4 elements
+
+
+      28 |   page.on('request', (request) => request.method() === 'POST' && request.postData()?.includes('"at"') && saves.push(request))
+      29 |   await openFarm(page, url)
+    > 30 |   await expect(names(page)).toHaveText(['Past', 'Binge 3', 'Søye 2388', 'Søye 2417'])
+         |                             ^
+      31 |   await expect(lambing(page, 'Past')).toContainText('10 min over 1 time')

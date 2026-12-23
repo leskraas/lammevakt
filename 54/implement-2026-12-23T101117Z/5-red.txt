@@ -1,0 +1,29 @@
+Code broken in src/actions.server.ts:
+-  actors: ['farm'] as Actor[],
++  actors: ['farm', 'camera'] as Actor[],
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/actions.spec.ts:176:1 › a «Lam født» without its log row, or by an actor it does not allow, changes nothing (2.0s)
+
+
+  1) e2e/actions.spec.ts:176:1 › a «Lam født» without its log row, or by an actor it does not allow, changes nothing 
+
+    Error: expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: undefined
+
+      177 |   const { id, logged } = await begin('Søye 15')
+      178 |   const tap = { id, key: randomUUID(), at: Date.now() }
+    > 179 |   await expect(runAction('lamb', 'camera', tap)).rejects.toThrow('camera may not run lamb')
+          |                                                          ^
+      180 |   const { query } = await database()
+      181 |   await query('alter table action_log add constraint broken check (false) not valid')
+      182 |   try {
+        at /tmp/claude-0/s/531011621205/scratchpad/f/wt/54-implement/pocs/fodselsuret/e2e/actions.spec.ts:179:58
+
+
+  1 failed
+    e2e/actions.spec.ts:176:1 › a «Lam født» without its log row, or by an actor it does not allow, changes nothing 

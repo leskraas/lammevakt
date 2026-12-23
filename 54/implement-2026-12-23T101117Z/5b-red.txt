@@ -1,0 +1,30 @@
+Code broken in src/api.ts:
+-    if (signedIn()) return next({ context: { actor: 'farm' as const } })
++    if (true) return next({ context: { actor: 'farm' as const } })
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/lamb.spec.ts:25:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones (7.5s)
+
+
+  1) e2e/lamb.spec.ts:25:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones › without the code it is refused, and changes nothing 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 200
+
+      88 |     const data = save.postData()!.replace(/[0-9a-f-]{36}/, crypto.randomUUID()).replace(/\d{13}/, `${Date.now()}`)
+      89 |     const ask = async (cookie: <redacted>'POST', headers: { ...headers, cookie }, data })).status()
+    > 90 |     expect(await ask('')).toBe(401)
+         |                           ^
+      91 |     await page.reload()
+      92 |     await expect(lamb(page, 'Søye 2417')).toContainText('2 lam')
+      93 |     expect(await ask(session), 'the same request with the code does log it').toBe(200)
+        at /tmp/claude-0/s/531011621205/scratchpad/f/wt/54-implement/pocs/fodselsuret/e2e/lamb.spec.ts:90:27
+        at /tmp/claude-0/s/531011621205/scratchpad/f/wt/54-implement/pocs/fodselsuret/e2e/lamb.spec.ts:84:3
+
+
+  1 failed
+    e2e/lamb.spec.ts:25:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones 

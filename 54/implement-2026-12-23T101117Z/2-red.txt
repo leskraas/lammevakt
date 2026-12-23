@@ -1,0 +1,39 @@
+Code broken in src/Lambings.tsx:
+-  const isOver = !!logged || lambing.steps.some(({ kind }) => kind === 'lamb')
++  const isOver = !!logged
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/lamb.spec.ts:25:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones (11.2s)
+
+
+  1) e2e/lamb.spec.ts:25:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones › «Vannblære» stays in its place, greyed out, and sends nothing 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('button', { name: 'Vannblære, Søye 2417', exact: true })
+    Expected: "true"
+    Received: "false"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('button', { name: 'Vannblære, Søye 2417', exact: true }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Vannblære, Søye 2417', exact: true })
+        14 × locator resolved to <button aria-busy="false" aria-disabled="false" class="lv-btn lv-tall lv-stack" aria-label="Vannblære, Søye 2417">Vannblære</button>
+           - unexpected value "false"
+
+
+      59 |     const waterBag = button(page, 'Vannblære, Søye 2417')
+      60 |     await expect(waterBag).toHaveText('Vannblære')
+    > 61 |     await expect(waterBag).toHaveAttribute('aria-disabled', 'true')
+         |                            ^
+      62 |     await expect(waterBag).toHaveCSS('color', 'rgb(170, 179, 170)')
+      63 |     await expect(waterBag).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+      64 |     const sent = saves.length
+        at /tmp/claude-0/s/531011621205/scratchpad/f/wt/54-implement/pocs/fodselsuret/e2e/lamb.spec.ts:61:28
+        at /tmp/claude-0/s/531011621205/scratchpad/f/wt/54-implement/pocs/fodselsuret/e2e/lamb.spec.ts:58:3
+
+
+  1 failed
+    e2e/lamb.spec.ts:25:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones 
