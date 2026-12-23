@@ -21,6 +21,8 @@
 - **Alert** (_varsel_): a message that needs the farmer now. It always
   carries a picture, so the farmer can decide in seconds. A **blind alert**
   says the system cannot see (no pictures, 4G down, black or fogged image).
+- **False alarm** (_falsk alarm_): a lamb claimed where there is none. A wrong
+  posture or pawing is a wrong answer, not a false alarm.
 - **Sign of life** (_tegn på liv_): a short status, such as «alt rolig, sist
   sjekket 02:14», that shows the system is watching without an alert.
 - **Silence** (_stillhet_): no alert. Under job 3 it must mean nothing is
