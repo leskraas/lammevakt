@@ -76,19 +76,24 @@ function Small({ picture: { id, receivedAt }, dayTo }: { picture: Picture; dayTo
   const failed = failedIn === dayTo
 
   useEffect(() => {
+    if (near || failed) return
     const observer = new IntersectionObserver((changes) => {
       if (!changes.some((change) => change.isIntersecting)) return
       setNear(true)
-      observer.disconnect()
     }, { rootMargin: '300px 0px' })
     observer.observe(cell.current!)
     return () => observer.disconnect()
-  }, [])
+  }, [near, failed])
+
+  function fail() {
+    setFailedIn(dayTo)
+    setNear(false) // the next day tries it only when it is near the screen then
+  }
 
   return (
     <li className="lv-cell" ref={cell}>
       {near && !failed ? (
-        <img className="lv-thumb lv-whole" src={pictureUrl(id)} alt={`Bilde fra fjøset, ${timeOf(receivedAt)}`} onError={() => setFailedIn(dayTo)} />
+        <img className="lv-thumb lv-whole" src={pictureUrl(id)} alt={`Bilde fra fjøset, ${timeOf(receivedAt)}`} onError={fail} />
       ) : (
         <span className={failed ? 'lv-thumb lv-whole lv-missing' : 'lv-thumb lv-whole'} />
       )}

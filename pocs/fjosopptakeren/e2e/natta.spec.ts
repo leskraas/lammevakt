@@ -15,6 +15,14 @@ function asksFor(page: Page, start: string) {
   return paths
 }
 
+/** The phone sleeps and is taken up again. */
+const takeUp = (page: Page) => page.evaluate(() => {
+  for (const hidden of [true, false]) {
+    Object.defineProperty(document, 'hidden', { value: hidden, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }
+})
+
 test('«Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time', async ({ page, barn }) => {
   await page.goto(barn.url)
   const [fourThree, sixteenNine] = [await barn.draw(page, '#345'), await barn.draw(page, '#543', 720)]
@@ -157,14 +165,35 @@ test('without an answer in 5 seconds the page says so, never in amber, and «Pr�
   await expect(retry).toHaveCount(0)
 })
 
+test('a new day tries only the failed pictures near the screen again', async ({ page, barn }) => {
+  barn.fill(await barn.draw(page, '#345'), Array.from({ length: 145 }, (_, i) => NOW - i * 10 * 60_000))
+  await page.route('**/bilde/**', (route) => route.fulfill({ status: 502 }))
+  await page.goto(`${barn.url}natta`)
+  const missing = page.locator('.lv-missing')
+  await expect(missing.first()).toBeVisible()
+  await expect.poll(async () => {
+    await page.evaluate(() => scrollBy(0, 250))
+    return missing.count()
+  }, { intervals: [50], timeout: 20_000 }).toBeGreaterThanOrEqual(144)
+  await page.evaluate(() => scrollTo(0, 0))
+  await page.unroute('**/bilde/**')
+
+  const fetched = asksFor(page, '/bilde/')
+  barn.setClock('2027-04-07T04:42:20+00:00')
+  await takeUp(page)
+  await expect(page.locator('.sub')).toHaveText('Siste døgn til 06:42')
+  await expect(page.getByRole('img').first()).toHaveJSProperty('naturalHeight', 960)
+  await page.waitForLoadState('networkidle')
+  expect(fetched.length).toBeLessThanOrEqual(30)
+  expect(new Set(fetched).size, 'each picture once').toBe(fetched.length)
+
+  const cells = page.getByRole('listitem')
+  await cells.last().scrollIntoViewIfNeeded()
+  await expect(cells.last().getByRole('img'), 'the rest when they come near').toHaveJSProperty('naturalHeight', 960)
+})
+
 test('taken up again, the phone asks once and shows the new day. Without an answer the old one stays', async ({ page, barn }) => {
   test.setTimeout(45_000)
-  const takeUp = () => page.evaluate(() => {
-    for (const hidden of [true, false]) {
-      Object.defineProperty(document, 'hidden', { value: hidden, configurable: true })
-      document.dispatchEvent(new Event('visibilitychange'))
-    }
-  })
   const picture = await barn.draw(page, '#345')
   barn.fill(picture, [NOW])
   await page.route('**/bilde/**', (route) => route.fulfill({ status: 502 }))
@@ -179,7 +208,7 @@ test('taken up again, the phone asks once and shows the new day. Without an answ
   await page.waitForTimeout(6_000)
   expect(asked, 'never while he looks').toHaveLength(1)
 
-  await takeUp()
+  await takeUp(page)
   await expect(sub).toHaveText('Siste døgn til 07:12')
   await expect(times).toHaveText(['07:11', '06:41'])
   await expect(page.locator('.lv-missing'), 'the picture that failed is tried again').toHaveCount(0)
@@ -189,7 +218,7 @@ test('taken up again, the phone asks once and shows the new day. Without an answ
 
   barn.setClock('2027-04-07T06:00:00+00:00')
   barn.silence()
-  await takeUp()
+  await takeUp(page)
   await page.waitForTimeout(6_000)
   await expect(sub).toHaveText('Siste døgn til 07:12')
   await expect(times).toHaveCount(2)

@@ -11,7 +11,8 @@
 - A picture is whole in a 3:2 box, with bars when it has another shape. The box is there before the picture.
 - The end: «Døgnet starter 6. april 06:41», or «Første bilde kom 04:12» when nothing came before the day.
 - A small picture is fetched when it is less than 300 px from the screen, 23 of 145 on opening at 390 × 844. One that
-  can't be fetched is a dashed box of the same size with its time, and is tried again when a new day comes.
+  can't be fetched is a dashed box of the same size with its time. After a new day has come it is tried again when it is
+  near the screen.
 - «Henter natta» until the answer comes. After 5 seconds without one, or at once when the question fails:
   «Får ikke kontakt med Lammevakt» and «Prøv igjen», «Prøver» while it asks. Never amber. When the day then comes the
   focus is on the heading «Natta».
