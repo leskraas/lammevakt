@@ -1,0 +1,37 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/code.spec.ts:238:1 › the code page and the page behind it have the name, the icon and the way to open for the home screen (519ms)
+
+
+  1) e2e/code.spec.ts:238:1 › the code page and the page behind it have the name, the icon and the way to open for the home screen 
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "background_color": "#111412",
+    -   "display": "standalone",
+    +   "display": "browser",
+        "name": "Fjøset",
+        "short_name": "Fjøset",
+        "start_url": "/",
+        "theme_color": "#111412",
+      }
+
+      253 |     })
+      254 |     expect(icon).toBe(`${barn.url}icon.svg`)
+    > 255 |     expect(manifest).toMatchObject({ name: 'Fjøset', short_name: 'Fjøset', start_url: '/', display: 'standalone', background_color: '#111412', theme_color: '#111412' })
+          |                      ^
+      256 |     expect(sizes).toEqual(['180x180', '192x192', '512x512'])
+      257 |     expect(manifest.icons.map((icon: { sizes: string }) => icon.sizes)).toEqual(sizes.slice(1))
+      258 |   }
+        at expectApp (/tmp/tmp.dpMwuBk5Yf/wt/100-implement/pocs/fjosopptakeren/e2e/code.spec.ts:255:22)
+        at /tmp/tmp.dpMwuBk5Yf/wt/100-implement/pocs/fjosopptakeren/e2e/code.spec.ts:261:3
+
+    Error Context: test-results/code-the-code-page-and-the-7d807-to-open-for-the-home-screen/error-context.md
+
+  1 failed
+    e2e/code.spec.ts:238:1 › the code page and the page behind it have the name, the icon and the way to open for the home screen 

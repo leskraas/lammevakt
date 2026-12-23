@@ -1,0 +1,36 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/code.spec.ts:29:1 › without the code every address shows only the code page, and a picture or a data call gives nothing (19.5s)
+
+
+  1) e2e/code.spec.ts:29:1 › without the code every address shows only the code page, and a picture or a data call gives nothing 
+
+    Error: http://127.0.0.1:37133/
+
+    http://127.0.0.1:37133/
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 200
+
+    Call Log:
+    - Timeout 20000ms exceeded while waiting on the predicate
+
+       at barn.ts:84
+
+      82 |     const url = `http://127.0.0.1:${app}/`
+      83 |     const shut = (address: string) =>
+    > 84 |       expect.poll(() => request.get(address).then((answer) => answer.status(), () => 0), { message: address, timeout: 20_000 }).toBe(401)
+         |                                                                                                                                 ^
+      85 |     try {
+      86 |       await shut(env.RECEIVER_URL)
+      87 |       await shut(url)
+        at shut (/tmp/tmp.dpMwuBk5Yf/wt/100-implement/pocs/fjosopptakeren/e2e/barn.ts:84:129)
+        at Object.barn (/tmp/tmp.dpMwuBk5Yf/wt/100-implement/pocs/fjosopptakeren/e2e/barn.ts:87:13)
+
+    Error Context: test-results/code-without-the-code-ever-ca902-r-a-data-call-gives-nothing/error-context.md
+
+  1 failed
+    e2e/code.spec.ts:29:1 › without the code every address shows only the code page, and a picture or a data call gives nothing 

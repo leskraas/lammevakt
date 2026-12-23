@@ -1,0 +1,22 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/code.spec.ts:238:1 › the code page and the page behind it have the name, the icon and the way to open for the home screen (722ms)
+
+
+  1) e2e/code.spec.ts:238:1 › the code page and the page behind it have the name, the icon and the way to open for the home screen 
+
+    Error: page.evaluate: TypeError: Cannot read properties of null (reading 'href')
+        at href (eval at evaluate (:311:30), <anonymous>:2:69)
+        at eval (eval at evaluate (:311:30), <anonymous>:4:40)
+        at async <anonymous>:337:30
+        at href (eval at evaluate (:311:30), <anonymous>:2:69)
+        at eval (eval at evaluate (:311:30), <anonymous>:4:40)
+        at async <anonymous>:337:30
+        at expectApp (/tmp/tmp.dpMwuBk5Yf/wt/100-implement/pocs/fjosopptakeren/e2e/code.spec.ts:244:50)
+        at /tmp/tmp.dpMwuBk5Yf/wt/100-implement/pocs/fjosopptakeren/e2e/code.spec.ts:261:3
+
+    Error Context: test-results/code-the-code-page-and-the-7d807-to-open-for-the-home-screen/error-context.md
+
+  1 failed
+    e2e/code.spec.ts:238:1 › the code page and the page behind it have the name, the icon and the way to open for the home screen 

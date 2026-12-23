@@ -1,0 +1,29 @@
+
+Running 1 test using 1 worker
+
+
+  ✘  1 e2e/code.spec.ts:29:1 › without the code every address shows only the code page, and a picture or a data call gives nothing (870ms)
+
+
+  1) e2e/code.spec.ts:29:1 › without the code every address shows only the code page, and a picture or a data call gives nothing 
+
+    Error: icon-192.png
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 401
+
+      55 |     }
+      56 |     for (const method of ['HEAD', 'PUT', 'DELETE', 'OPTIONS']) expect((await stranger.fetch(barn.url, { method, headers: { cookie:<redacted>'' } })).status(), method).toBe(401)
+    > 57 |     for (const file of ['icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest']) expect((await stranger.get(barn.url + file)).status(), file).toBe(200)
+         |                                                                                                                                                                           ^
+      58 |     await stranger.dispose()
+      59 |   }
+      60 |
+        at /tmp/tmp.dpMwuBk5Yf/wt/100-implement/pocs/fjosopptakeren/e2e/code.spec.ts:57:171
+
+    Error Context: test-results/code-without-the-code-ever-ca902-r-a-data-call-gives-nothing/error-context.md
+
+  1 failed
+    e2e/code.spec.ts:29:1 › without the code every address shows only the code page, and a picture or a data call gives nothing 

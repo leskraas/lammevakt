@@ -1,0 +1,36 @@
+
+Running 1 test using 1 worker
+
+
+  ✘  1 e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it (7.3s)
+
+
+  1) e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Koden er byttet. Skriv den nye."
+    Received: "Kameraet sender"
+    Timeout:  6000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 6000ms
+      - waiting for getByRole('status')
+        16 × locator resolved to <p role="status" class="lv-chip">…</p>
+           - unexpected value "Kameraet sender"
+
+
+      197 |
+      198 |   await barn.changeCode('ny-kode-2027')
+    > 199 |   await expect(message(page)).toHaveText(CHANGED, { timeout: 6_000 })
+          |                               ^
+      200 |   await expect(page.getByRole('img')).toHaveCount(0)
+      201 |   await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeFocused()
+      202 |   await expect(message(page).locator('svg')).toHaveCount(0)
+        at /tmp/tmp.dpMwuBk5Yf/wt/100-implement/pocs/fjosopptakeren/e2e/code.spec.ts:199:31
+
+    Error Context: test-results/code-a-new-code-takes-the--6046a--only-the-new-code-opens-it/error-context.md
+
+  1 failed
+    e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it 

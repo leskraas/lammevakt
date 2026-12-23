@@ -1,0 +1,35 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/code.spec.ts:222:1 › a phone that opens the app with a login from the old code is told that the code is changed (6.0s)
+
+
+  1) e2e/code.spec.ts:222:1 › a phone that opens the app with a login from the old code is told that the code is changed 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Koden er byttet. Skriv den nye."
+    Received: "Du skriver den bare én gang her."
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <p id="message" role="status" class="message">…</p>
+           - unexpected value "Du skriver den bare én gang her."
+
+
+      225 |   for (const path of ['', 'natta', 'tall']) {
+      226 |     await page.goto(barn.url + path)
+    > 227 |     await expect(message(page)).toHaveText(CHANGED)
+          |                                 ^
+      228 |   }
+      229 |   const stranger = await (await browser.newContext()).newPage()
+      230 |   await stranger.goto(barn.url)
+        at /tmp/tmp.dpMwuBk5Yf/wt/100-implement/pocs/fjosopptakeren/e2e/code.spec.ts:227:33
+
+    Error Context: test-results/code-a-phone-that-opens-th-7b383-ld-that-the-code-is-changed/error-context.md
+
+  1 failed
+    e2e/code.spec.ts:222:1 › a phone that opens the app with a login from the old code is told that the code is changed 
