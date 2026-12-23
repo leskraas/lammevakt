@@ -1,0 +1,28 @@
+head a7aa7ec166c4c92416eefb8b92cc07107e716855; throwaway budget spec
+
+Running 1 test using 1 worker
+
+Fjøset questions in ~20.5 s open: 6 downloads per picture: 1 for 1 pictures; axe 0
+Natta questions on open: 1 answer bytes: 19214 small pictures: 23 of 145 ; axe 0
+  ✘  1 e2e/zz-budgets.spec.ts:11:1 › budgets (30.2s)
+
+
+  1) e2e/zz-budgets.spec.ts:11:1 › budgets ─────────────────────────────────────────────────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: page.waitForTimeout: Test timeout of 30000ms exceeded.
+
+      26 |   console.log('Natta questions on open:', asked.length, 'answer bytes:', await asked[0].size, 'small pictures:', seen.of('/bilde/').length, 'of', await page.locator('.day li').count(), '; axe', await axe(page))
+      27 |   await takeUp(page)
+    > 28 |   await page.waitForTimeout(1_000)
+         |              ^
+      29 |   console.log('Natta questions after taking up once:', seen.of('/_serverFn/').length - 1)
+      30 |   seen = count(page)
+      31 |   await page.goto(`${barn.url}tall`)
+        at /tmp/claude-0/s/276080197208/scratchpad/run/wt/125-qa/pocs/fjosopptakeren/e2e/zz-budgets.spec.ts:28:14
+
+    Error Context: test-results/zz-budgets-budgets/error-context.md
+
+  1 failed
+    e2e/zz-budgets.spec.ts:11:1 › budgets ──────────────────────────────────────────────────────────

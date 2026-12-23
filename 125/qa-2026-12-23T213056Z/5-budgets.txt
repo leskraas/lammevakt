@@ -1,0 +1,11 @@
+head a7aa7ec166c4c92416eefb8b92cc07107e716855; second throwaway budget spec
+
+Running 1 test using 1 worker
+
+Fjøset: questions while open, seconds after the page was asked for: 0.1 5.1 10.1 15.1 20.1 ; picture downloads: 1 ; axe 0
+Natta: questions while it stays open 6 s: 0
+Natta: questions after taking up once: 1
+Tall: questions on open: 1 after taking up once: 1 ; axe 0
+  ✓  1 e2e/zz-budgets.spec.ts:11:1 › budgets (38.3s)
+
+  1 passed (39.2s)

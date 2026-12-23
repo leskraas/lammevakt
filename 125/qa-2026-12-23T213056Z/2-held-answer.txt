@@ -1,0 +1,61 @@
+head a7aa7ec166c4c92416eefb8b92cc07107e716855; a throwaway spec that holds /_serverFn/ so «Henter natta» is on the screen at the first look
+import { expect } from '@playwright/test'
+import { CODE, test } from './barn'
+test.use({ letIn: false })
+for (const [name, level] of [['old locator (main)', undefined], ['new locator (head)', 1]] as const) {
+  test(`held answer, ${name}`, async ({ page, barn }) => {
+    await barn.upload(page, '#345').catch(() => {})
+    await page.goto(`${barn.url}natta`)
+    let release!: () => void
+    const held = new Promise<void>((r) => (release = r))
+    await page.route('**/_serverFn/**', async (route) => { await held; await route.continue() })
+    await page.getByLabel('Gårdskode').fill(CODE)
+    await page.getByRole('button').tap()
+    await expect(page.getByRole('heading', { name: 'Henter natta' })).toBeVisible()
+    if (level) await page.screenshot({ path: '/tmp/claude-0/s/276080197208/scratchpad/run/evidence/125-qa/2-henter-natta-held.png' })
+    console.log(name, 'matches:', await page.getByRole('heading', { name: 'Natta', ...(level && { level }) }).count())
+    setTimeout(release, 1500)
+    await expect(page.getByRole('heading', { name: 'Natta', ...(level && { level }) })).toBeFocused()
+    await expect(page.getByRole('status')).not.toHaveText('Henter natta')
+    if (level) await page.screenshot({ path: '/tmp/claude-0/s/276080197208/scratchpad/run/evidence/125-qa/1-natta-focused.png' })
+  })
+}
+
+
+Running 2 tests using 1 worker
+
+old locator (main) matches: 2
+  ✘  1 e2e/zz-qa.spec.ts:5:3 › held answer, old locator (main) (1.7s)
+new locator (head) matches: 1
+  ✓  2 e2e/zz-qa.spec.ts:5:3 › held answer, new locator (head) (3.6s)
+
+
+  1) e2e/zz-qa.spec.ts:5:3 › held answer, old locator (main) ───────────────────────────────────────
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByRole('heading', { name: 'Natta' })
+    Expected: focused
+    Error: strict mode violation: getByRole('heading', { name: 'Natta' }) resolved to 2 elements:
+        1) <h1 class="lv-h1" tabindex="-1">Natta</h1> aka getByRole('heading', { name: 'Natta', exact: true })
+        2) <h2 class="lv-h2">Henter natta</h2> aka getByRole('heading', { name: 'Henter natta' })
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Natta' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Natta' })
+
+
+      15 |     console.log(name, 'matches:', await page.getByRole('heading', { name: 'Natta', ...(level && { level }) }).count())
+      16 |     setTimeout(release, 1500)
+    > 17 |     await expect(page.getByRole('heading', { name: 'Natta', ...(level && { level }) })).toBeFocused()
+         |                                                                                         ^
+      18 |     await expect(page.getByRole('status')).not.toHaveText('Henter natta')
+      19 |     if (level) await page.screenshot({ path: '/tmp/claude-0/s/276080197208/scratchpad/run/evidence/125-qa/1-natta-focused.png' })
+      20 |   })
+        at /tmp/claude-0/s/276080197208/scratchpad/run/wt/125-qa/pocs/fjosopptakeren/e2e/zz-qa.spec.ts:17:89
+
+    Error Context: test-results/zz-qa-held-answer-old-locator-main-/error-context.md
+
+  1 failed
+    e2e/zz-qa.spec.ts:5:3 › held answer, old locator (main) ────────────────────────────────────────
+  1 passed (7.0s)

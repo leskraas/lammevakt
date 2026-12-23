@@ -1,0 +1,46 @@
+head a7aa7ec166c4c92416eefb8b92cc07107e716855
+$ pnpm exec playwright test --workers 2 --repeat-each 12 e2e/code.spec.ts -g "without an answer the door stays shut"
+(node:27423) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 2 workers
+
+(node:27440) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27439) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.3s)
+  ✓   2 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.4s)
+(node:27757) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27764) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   3 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.4s)
+  ✓   4 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.5s)
+(node:28060) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28068) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   5 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.3s)
+  ✓   6 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.3s)
+(node:28357) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28365) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   7 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.4s)
+  ✓   8 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.4s)
+(node:28661) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28668) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   9 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.7s)
+  ✓  10 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.8s)
+(node:28957) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28965) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  11 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.7s)
+  ✓  12 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.7s)
+
+  12 passed (1.7m)
+exit 0
