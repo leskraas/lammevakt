@@ -71,9 +71,9 @@ main > .lv-muted { margin-top: 15px; }
 .not-started h2 { padding: 6px 0 12px; }
 .lv-steps ~ .lv-unsaved { margin-top: 12px; }
 .lv-unsaved > div { display: flex; gap: 8px; }
-.lv-unsaved .lv-bare:only-child { margin-left: -14px; } /* alone, its word lines up with the message */
+.lv-unsaved .lv-bare:only-child { margin-left: -8px; padding-left: 8px; } /* alone, its word lines up with the message, and pressed it stays off the frame */
 .finished { margin-bottom: 12px; padding: 0 16px; border-radius: 18px; color: var(--muted); }
-.finished > p { display: flex; align-items: center; min-height: 72px; }
+.finished > p { display: flex; align-items: center; min-height: 72px; padding: 12px 0; }
 .finished > .lv-unsaved { margin-bottom: 16px; color: var(--text); }
 .new { animation: new 1.6s; }
 @keyframes new { 0%, 80% { background: var(--control); } }
