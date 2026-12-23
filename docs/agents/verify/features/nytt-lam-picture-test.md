@@ -10,10 +10,11 @@
 - The lamb question turned round, and pictures in a row from the same clip.
 - How often the lamb answer flipped between two saved runs.
 - A real run: its cost, its limit, and answers that can't be used.
+- A second command fetches the open pictures and writes their answer file.
 
 ## How to get to it
 
-A command, no screen, network or key. **Never run `--real`**: it spends
+Two commands, no screen or key; only `fetch` uses the network. **Never run `--real`**: it spends
 the owner's money. Needs `uv`. Make pictures and an answer
 file; the stand-ins never open a picture, so any bytes will do:
 
@@ -40,6 +41,22 @@ sed 's/^7.jpg,\(.*\),yes,/7.jpg,\1,maybe,/' "$QA_DIR/answers.csv" > "$QA_DIR/wro
 ANSWERS="$QA_DIR/wrong.csv" score always-yes --part judge   # exit 1, names 7.jpg, lamb and 'maybe'
 rm "$QA_DIR/pictures/9.jpg"; score always-yes --part judge  # exit 1, names 9.jpg
 ```
+
+The open pictures come from the internet (491 pictures, about 220 MB, under a minute). Keep
+them in `$QA_DIR`, and never put one in the evidence:
+
+```bash
+fetch() { (cd pocs/nytt-lam/picture-test && uv run --frozen python -m picture_test.fetch "$QA_DIR/open" "$@"); }
+fetch                                     # prints the table in the README, then "491 pictures"
+rm "$QA_DIR/open/0_204_000.jpg"; fetch    # fast: only that one is fetched
+sed '0,/0_204_000 /s//0_204_000+ /' pocs/nytt-lam/picture-test/picture_test/marks.txt > "$QA_DIR/marks.txt"
+fetch --marks "$QA_DIR/marks.txt"; grep ^0_204_000 "$QA_DIR/open/answers.csv"   # lamb is now yes, for its copy too
+sed 's/0_204_000 /0_204_000+ /' pocs/nytt-lam/picture-test/picture_test/marks.txt > "$QA_DIR/marks.txt"
+fetch --marks "$QA_DIR/marks.txt"         # exit 1: a sign on the copy too, change its original's
+```
+
+Bad downloads can't be provoked at the real sources: `tests/test_fetch.py` has a
+web server that answers with text, says 429, stops halfway or stays silent.
 
 Claude needs real pictures, since the price comes from their size:
 
