@@ -1,0 +1,41 @@
+Broken on purpose: a logged «Vannblære» can be tapped again (src/Lambings.tsx)
+$ playwright test e2e/water-bag.spec.ts
+exit 1
+
+Running 2 tests using 1 worker
+
+  ✘  1 e2e/water-bag.spec.ts:10:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock (7.7s)
+  ✓  2 e2e/water-bag.spec.ts:107:1 › a «Vannblære» that is not saved leaves the clock running, and one whose answer is lost is one step (3.1s)
+
+
+  1) e2e/water-bag.spec.ts:10:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock › it stays in its place with its time, and cannot be logged again 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('button', { name: 'Vannblære, Tapped' })
+    Expected: "true"
+    Received: "false"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('button', { name: 'Vannblære, Tapped' }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Vannblære, Tapped' })
+        14 × locator resolved to <button aria-busy="false" aria-disabled="false" aria-label="Vannblære, Tapped, 07:47" class="lv-btn lv-tall lv-stack lv-logged">…</button>
+           - unexpected value "false"
+
+
+      63 |   await test.step('it stays in its place with its time, and cannot be logged again', async () => {
+      64 |     await expect(button).toHaveText(/^Vannblære\d\d:\d\d$/)
+    > 65 |     await expect(button).toHaveAttribute('aria-disabled', 'true')
+         |                          ^
+      66 |     const sent = saves.length
+      67 |     await page.clock.fastForward(700)
+      68 |     await button.tap({ force: true })
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/water-bag.spec.ts:65:26
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/water-bag.spec.ts:63:3
+
+    Error Context: test-results/water-bag-one-tap-on-«Vann-5b9b6-lace-of-the-straining-clock/error-context.md
+
+  1 failed
+    e2e/water-bag.spec.ts:10:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock 
+  1 passed (11.8s)

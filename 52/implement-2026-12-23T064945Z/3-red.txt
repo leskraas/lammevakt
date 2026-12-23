@@ -1,0 +1,51 @@
+Broken on purpose: the list is sorted by start, not by the limit reached first (src/Lambings.tsx)
+$ playwright test e2e/water-bag.spec.ts
+exit 1
+
+Running 2 tests using 1 worker
+
+  ✘  1 e2e/water-bag.spec.ts:10:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock (5.5s)
+  ✓  2 e2e/water-bag.spec.ts:107:1 › a «Vannblære» that is not saved leaves the clock running, and one whose answer is lost is one step (3.1s)
+
+
+  1) e2e/water-bag.spec.ts:10:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock › the limit that is reached first is first, whichever clock it is on 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('heading', { level: 2 })
+    Timeout: 5000ms
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    +   "Straining",
+        "Past",
+        "Near",
+    -   "Straining",
+        "Tapped",
+        "E",
+        "F",
+      ]
+
+    Call log:
+      - Expect "toHaveText" getByRole('heading', { level: 2 }) with timeout 5000ms
+      - waiting for getByRole('heading', { level: 2 })
+        7 × locator resolved to 0 elements
+        7 × locator resolved to 6 elements
+
+
+      19 |
+      20 |   await test.step('the limit that is reached first is first, whichever clock it is on', async () => {
+    > 21 |     await expect(names(page)).toHaveText(['Past', 'Near', 'Straining', 'Tapped', 'E', 'F'])
+         |                               ^
+      22 |     await expect(lambing(page, 'Near')).toContainText('6 min igjen til 30 min')
+      23 |     await expect(lambing(page, 'Near')).toContainText('24 min siden vannblære')
+      24 |     await expect(lambing(page, 'Near').locator('.lv-num')).not.toHaveCSS('color', AMBER)
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/water-bag.spec.ts:21:31
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/water-bag.spec.ts:20:3
+
+    Error Context: test-results/water-bag-one-tap-on-«Vann-5b9b6-lace-of-the-straining-clock/error-context.md
+
+  1 failed
+    e2e/water-bag.spec.ts:10:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock 
+  1 passed (9.7s)

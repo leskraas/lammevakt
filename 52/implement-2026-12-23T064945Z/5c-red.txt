@@ -1,0 +1,32 @@
+Broken on purpose: a request without the code is let in (src/api.ts)
+$ playwright test e2e/water-bag.spec.ts
+exit 1
+
+Running 2 tests using 1 worker
+
+  ✘  1 e2e/water-bag.spec.ts:10:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock (4.0s)
+  ✓  2 e2e/water-bag.spec.ts:107:1 › a «Vannblære» that is not saved leaves the clock running, and one whose answer is lost is one step (3.1s)
+
+
+  1) e2e/water-bag.spec.ts:10:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock › without the code it is refused, and changes nothing 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 200
+
+       96 |     const data = save.postData()!.replace(/[0-9a-f-]{36}/, crypto.randomUUID()).replace(/("k":\["id".*?"s":)\d+/, '$15')
+       97 |     const ask = async (cookie: <redacted>'POST', headers: { ...headers, cookie }, data })).status()
+    >  98 |     expect(await ask('')).toBe(401)
+          |                           ^
+       99 |     await page.reload()
+      100 |     await expect(lambing(page, 'E')).toContainText('Pressveer i')
+      101 |     expect(await ask(session), 'the same request with the code does log it').toBe(200)
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/water-bag.spec.ts:98:27
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/water-bag.spec.ts:91:3
+
+    Error Context: test-results/water-bag-one-tap-on-«Vann-5b9b6-lace-of-the-straining-clock/error-context.md
+
+  1 failed
+    e2e/water-bag.spec.ts:10:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock 
+  1 passed (8.2s)

@@ -1,0 +1,139 @@
+Broken on purpose: «Ferdig» needs a water bag first (src/actions.server.ts)
+$ playwright test e2e/actions.spec.ts e2e/lambing.spec.ts
+exit 1
+
+Running 9 tests using 2 workers
+
+  ✘  2 e2e/actions.spec.ts:25:1 › a start and a «Ferdig» each leave one log row: action, actor, lambing and time (2.4s)
+  ✘  3 e2e/actions.spec.ts:42:1 › the same start or «Ferdig» sent twice is one change and one log row (1.9s)
+  ✘  4 e2e/actions.spec.ts:52:1 › when the log row cannot be written, the lambing is as it was (1.7s)
+  ✘  1 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (8.7s)
+  ✓  5 e2e/actions.spec.ts:67:1 › an actor the action does not allow is refused: nothing changes and nothing is logged (1.6s)
+  ✓  6 e2e/actions.spec.ts:76:1 › input an action does not take is refused: nothing changes and nothing is logged (13ms)
+  ✓  7 e2e/actions.spec.ts:88:1 › a «Vannblære» is one step with the time of the tap, and one log row, however often it is sent (18ms)
+  ✓  8 e2e/actions.spec.ts:105:1 › a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged (77ms)
+  ✘  9 e2e/actions.spec.ts:136:1 › a finished lambing takes no «Vannblære» (11ms)
+
+
+  1) e2e/actions.spec.ts:25:1 › a start and a «Ferdig» each leave one log row: action, actor, lambing and time 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 6
+    + Received  + 0
+
+    @@ -3,12 +3,6 @@
+          "action": "start",
+          "actor": "farm",
+          "at": Any<Date>,
+          "lambing_id": 1,
+        },
+    -   Object {
+    -     "action": "finish",
+    -     "actor": "farm",
+    -     "at": Any<Date>,
+    -     "lambing_id": 1,
+    -   },
+      ]
+
+      29 |   await runAction('finish', 'farm', id)
+      30 |   const rows = (await log()).slice(before)
+    > 31 |   expect(rows).toEqual([
+         |                ^
+      32 |     { action: 'start', actor: 'farm', lambing_id: id, at: expect.any(Date) },
+      33 |     { action: 'finish', actor: 'farm', lambing_id: id, at: expect.any(Date) },
+      34 |   ])
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/actions.spec.ts:31:16
+
+    Error Context: test-results/actions-a-start-and-a-«Fer-c85f9-tion-actor-lambing-and-time/error-context.md
+
+  2) e2e/actions.spec.ts:42:1 › the same start or «Ferdig» sent twice is one change and one log row 
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 0
+    Received array:  []
+
+      47 |   await runAction('finish', 'farm', id)
+      48 |   await runAction('finish', 'farm', id)
+    > 49 |   expect(await logged()).toHaveLength(1)
+         |                          ^
+      50 | })
+      51 |
+      52 | test('when the log row cannot be written, the lambing is as it was', async () => {
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/actions.spec.ts:49:26
+
+    Error Context: test-results/actions-the-same-start-or--19630--one-change-and-one-log-row/error-context.md
+
+  3) e2e/actions.spec.ts:52:1 › when the log row cannot be written, the lambing is as it was ───────
+
+    Error: expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: undefined
+
+      55 |   await query('alter table action_log add constraint broken check (false) not valid') // for new rows only
+      56 |   try {
+    > 57 |     await expect(runAction('finish', 'farm', id)).rejects.toThrow(/broken/)
+         |                                                           ^
+      58 |     await expect(runAction('start', 'farm', { key: randomUUID(), name: 'Søye 4' })).rejects.toThrow(/broken/)
+      59 |   } finally {
+      60 |     await query('alter table action_log drop constraint broken')
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/actions.spec.ts:57:59
+
+    Error Context: test-results/actions-when-the-log-row-c-ea239-en-the-lambing-is-as-it-was/error-context.md
+
+  4) e2e/actions.spec.ts:136:1 › a finished lambing takes no «Vannblære» ───────────────────────────
+
+    Error: expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: undefined
+
+      137 |   const { id, logged } = await begin('Søye 11')
+      138 |   await runAction('finish', 'farm', id)
+    > 139 |   await expect(runAction('water_bag', 'farm', { id, key: randomUUID(), at: Date.now() })).rejects.toThrow('water_bag was refused')
+          |                                                                                                   ^
+      140 |   expect(await logged()).toHaveLength(1)
+      141 | })
+      142 |
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/actions.spec.ts:139:99
+
+    Error Context: test-results/actions-a-finished-lambing-takes-no-«Vannblære»/error-context.md
+
+  5) e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones › «Ferdig» ends the lambing on both phones 
+
+    Error: its line takes the focus
+
+    expect(locator).toBeFocused() failed
+
+    Locator: getByRole('listitem').filter({ hasText: /^Søye 2417 ferdig \d\d:\d\d$/ })
+    Expected: focused
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - its line takes the focus getByRole('listitem').filter({ hasText: /^Søye 2417 ferdig \d\d:\d\d$/ }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^Søye 2417 ferdig \d\d:\d\d$/ })
+
+
+      69 |     await page.clock.fastForward(700) // taps on the list wait 600 ms after it changes
+      70 |     await lambing(page, 'Søye 2417').getByRole('button', { name: 'Ferdig' }).tap()
+    > 71 |     await expect(page.getByRole('listitem').filter({ hasText: /^Søye 2417 ferdig \d\d:\d\d$/ }), 'its line takes the focus').toBeFocused()
+         |                                                                                                                              ^
+      72 |     await expect(count(page)).toHaveText('1 fødsel i gang')
+      73 |     for (const phone of [page, other]) {
+      74 |       await phone.reload()
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/lambing.spec.ts:71:126
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/lambing.spec.ts:68:3
+
+    Error Context: test-results/lambing-the-farmer-starts--c9ee8-and-ends-them-on-two-phones/error-context.md
+
+  5 failed
+    e2e/actions.spec.ts:25:1 › a start and a «Ferdig» each leave one log row: action, actor, lambing and time 
+    e2e/actions.spec.ts:42:1 › the same start or «Ferdig» sent twice is one change and one log row ─
+    e2e/actions.spec.ts:52:1 › when the log row cannot be written, the lambing is as it was ────────
+    e2e/actions.spec.ts:136:1 › a finished lambing takes no «Vannblære» ────────────────────────────
+    e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones 
+  4 passed (9.7s)

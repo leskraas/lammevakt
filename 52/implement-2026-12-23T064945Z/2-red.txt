@@ -1,0 +1,98 @@
+Broken on purpose: the water bag clock turns at 31 minutes, not at 30 (src/clock.ts)
+$ playwright test e2e/clock.spec.ts e2e/water-bag.spec.ts
+exit 1
+
+Running 4 tests using 2 workers
+
+  ✘  2 e2e/clock.spec.ts:10:1 › the last step logged decides the clock, when it runs from and when its limit is reached (15ms)
+  ✘  3 e2e/clock.spec.ts:18:1 › the water bag clock counts to 30 minutes, then past it, and its limit line is full at 45 (16ms)
+  ✘  1 e2e/water-bag.spec.ts:10:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock (7.9s)
+  ✓  4 e2e/water-bag.spec.ts:107:1 › a «Vannblære» that is not saved leaves the clock running, and one whose answer is lost is one step (3.1s)
+
+
+  1) e2e/clock.spec.ts:10:1 › the last step logged decides the clock, when it runs from and when its limit is reached 
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "kind": "water_bag",
+    -   "limitAt": 1806981480000,
+    +   "limitAt": 1806981540000,
+        "since": 1806979680000,
+      }
+
+      10 | test('the last step logged decides the clock, when it runs from and when its limit is reached', () => {
+      11 |   expect(runningClock([started('01:02')])).toMatchObject({ kind: 'started', since: at('01:02'), limitAt: at('03:02') })
+    > 12 |   expect(runningClock([started('01:02'), waterBag('02:48')])).toMatchObject({ kind: 'water_bag', since: at('02:48'), limitAt: at('03:18') })
+         |                                                               ^
+      13 |   // Logged last, though its seconds are earlier: a tap in the same minute as the start.
+      14 |   const tapped = at('01:02') - 20_000
+      15 |   expect(runningClock([started('01:02'), { kind: 'water_bag', at: tapped }])).toMatchObject({ kind: 'water_bag', since: tapped })
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/clock.spec.ts:12:63
+
+    Error Context: test-results/clock-the-last-step-logged-3ab08-d-when-its-limit-is-reached/error-context.md
+
+  2) e2e/clock.spec.ts:18:1 › the water bag clock counts to 30 minutes, then past it, and its limit line is full at 45 
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "fact": "24 min siden vannblære",
+        "past": false,
+        "pastShare": 0,
+    -   "toLimit": 6,
+    -   "toLimitShare": 0.8,
+    +   "toLimit": 7,
+    +   "toLimitShare": 0.7741935483870968,
+      }
+
+      18 | test('the water bag clock counts to 30 minutes, then past it, and its limit line is full at 45', () => {
+      19 |   const steps = [started('01:02'), waterBag('02:00')]
+    > 20 |   expect(reading(steps, at('02:24'))).toMatchObject({ toLimit: 6, past: false, toLimitShare: 0.8, pastShare: 0, fact: '24 min siden vannblære' })
+         |                                       ^
+      21 |   expect(reading(steps, at('02:30') - 1)).toMatchObject({ toLimit: 1, past: false })
+      22 |   expect(reading(steps, at('02:30'))).toMatchObject({ toLimit: 0, past: true, toLimitShare: 1, pastShare: 0 })
+      23 |   expect(reading(steps, at('02:45'))).toMatchObject({ toLimit: 15, past: true, pastShare: 1 })
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/clock.spec.ts:20:39
+
+    Error Context: test-results/clock-the-water-bag-clock--efecb-ts-limit-line-is-full-at-45/error-context.md
+
+  3) e2e/water-bag.spec.ts:10:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock › the limit that is reached first is first, whichever clock it is on 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('listitem').filter({ has: getByRole('heading', { name: 'Near', exact: true }) })
+    Expected substring: "6 min igjen til 30 min"
+    Received string:    "Near startet 06:26Ferdig7 min igjen til 30 min24 min siden vannblære Grense 30 minVannblære07:22"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('listitem').filter({ has: getByRole('heading', { name: 'Near', exact: true }) }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ has: getByRole('heading', { name: 'Near', exact: true }) })
+        14 × locator resolved to <li tabindex="-1" id="lambing-3" class="lv-lamb">…</li>
+           - unexpected value "Near startet 06:26Ferdig7 min igjen til 30 min24 min siden vannblære Grense 30 minVannblære07:22"
+
+
+      20 |   await test.step('the limit that is reached first is first, whichever clock it is on', async () => {
+      21 |     await expect(names(page)).toHaveText(['Past', 'Near', 'Straining', 'Tapped', 'E', 'F'])
+    > 22 |     await expect(lambing(page, 'Near')).toContainText('6 min igjen til 30 min')
+         |                                         ^
+      23 |     await expect(lambing(page, 'Near')).toContainText('24 min siden vannblære')
+      24 |     await expect(lambing(page, 'Near').locator('.lv-num')).not.toHaveCSS('color', AMBER)
+      25 |     await expect(lambing(page, 'Past')).toContainText('10 min over 30 min')
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/water-bag.spec.ts:22:41
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/water-bag.spec.ts:20:3
+
+    Error Context: test-results/water-bag-one-tap-on-«Vann-5b9b6-lace-of-the-straining-clock/error-context.md
+
+  3 failed
+    e2e/clock.spec.ts:10:1 › the last step logged decides the clock, when it runs from and when its limit is reached 
+    e2e/clock.spec.ts:18:1 › the water bag clock counts to 30 minutes, then past it, and its limit line is full at 45 
+    e2e/water-bag.spec.ts:10:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock 
+  1 passed (12.2s)

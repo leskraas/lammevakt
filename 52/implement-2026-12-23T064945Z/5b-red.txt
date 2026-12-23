@@ -1,0 +1,67 @@
+Broken on purpose: the change is saved on its own, before its log row (src/actions.server.ts)
+$ playwright test e2e/actions.spec.ts
+exit 1
+
+Running 8 tests using 1 worker
+
+  ✓  1 e2e/actions.spec.ts:25:1 › a start and a «Ferdig» each leave one log row: action, actor, lambing and time (1.5s)
+  ✓  2 e2e/actions.spec.ts:42:1 › the same start or «Ferdig» sent twice is one change and one log row (12ms)
+  ✘  3 e2e/actions.spec.ts:52:1 › when the log row cannot be written, the lambing is as it was (79ms)
+  ✓  4 e2e/actions.spec.ts:67:1 › an actor the action does not allow is refused: nothing changes and nothing is logged (1.6s)
+  ✓  5 e2e/actions.spec.ts:76:1 › input an action does not take is refused: nothing changes and nothing is logged (14ms)
+  ✓  6 e2e/actions.spec.ts:88:1 › a «Vannblære» is one step with the time of the tap, and one log row, however often it is sent (16ms)
+  ✘  7 e2e/actions.spec.ts:105:1 › a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged (81ms)
+  ✓  8 e2e/actions.spec.ts:136:1 › a finished lambing takes no «Vannblære» (1.8s)
+
+
+  1) e2e/actions.spec.ts:52:1 › when the log row cannot be written, the lambing is as it was ───────
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected value: "Søye 3"
+    Received array: ["Søye 4"]
+
+      60 |     await query('alter table action_log drop constraint broken')
+      61 |   }
+    > 62 |   expect(await names()).toContain('Søye 3')
+         |                         ^
+      63 |   expect(await names()).not.toContain('Søye 4')
+      64 |   expect(await logged()).toEqual([])
+      65 | })
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/actions.spec.ts:62:25
+
+    Error Context: test-results/actions-when-the-log-row-c-ea239-en-the-lambing-is-as-it-was/error-context.md
+
+  2) e2e/actions.spec.ts:105:1 › a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 4
+
+      Array [
+        Object {
+          "at": 1775437360000,
+          "kind": "started",
+        },
+    +   Object {
+    +     "at": 1798008479565,
+    +     "kind": "water_bag",
+    +   },
+      ]
+
+      126 |     await query('alter table action_log drop constraint broken')
+      127 |   }
+    > 128 |   expect(await steps(id)).toEqual(before)
+          |                           ^
+      129 |   expect(await logged()).toEqual([])
+      130 |
+      131 |   const sameMinute = Date.parse('2026-04-06T01:02:05Z') // before the start by the second, not by the minute
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/actions.spec.ts:128:27
+
+    Error Context: test-results/actions-a-«Vannblære»-that-de220-anges-and-nothing-is-logged/error-context.md
+
+  2 failed
+    e2e/actions.spec.ts:52:1 › when the log row cannot be written, the lambing is as it was ────────
+    e2e/actions.spec.ts:105:1 › a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged 
+  6 passed (6.6s)

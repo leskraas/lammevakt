@@ -1,0 +1,37 @@
+Broken on purpose: the camera may run it (src/actions.server.ts)
+$ playwright test e2e/actions.spec.ts
+exit 1
+
+Running 8 tests using 1 worker
+
+  ✓  1 e2e/actions.spec.ts:25:1 › a start and a «Ferdig» each leave one log row: action, actor, lambing and time (1.7s)
+  ✓  2 e2e/actions.spec.ts:42:1 › the same start or «Ferdig» sent twice is one change and one log row (11ms)
+  ✓  3 e2e/actions.spec.ts:52:1 › when the log row cannot be written, the lambing is as it was (85ms)
+  ✓  4 e2e/actions.spec.ts:67:1 › an actor the action does not allow is refused: nothing changes and nothing is logged (29ms)
+  ✓  5 e2e/actions.spec.ts:76:1 › input an action does not take is refused: nothing changes and nothing is logged (10ms)
+  ✓  6 e2e/actions.spec.ts:88:1 › a «Vannblære» is one step with the time of the tap, and one log row, however often it is sent (17ms)
+  ✘  7 e2e/actions.spec.ts:105:1 › a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged (9ms)
+  ✓  8 e2e/actions.spec.ts:136:1 › a finished lambing takes no «Vannblære» (1.9s)
+
+
+  1) e2e/actions.spec.ts:105:1 › a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged 
+
+    Error: expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: undefined
+
+      113 |     expect(runAction('water_bag', 'farm', { ...tap, ...change }), JSON.stringify(change)).rejects.toThrow(why)
+      114 |
+    > 115 |   await expect(runAction('water_bag', 'camera', tap)).rejects.toThrow('camera may not run water_bag')
+          |                                                               ^
+      116 |   await refused({ at: Date.now() + minute })
+      117 |   await refused({ at: Date.parse('2026-04-06T01:01:59Z') })
+      118 |   await refused({ id: 9999 })
+        at /tmp/claude-0/s/698168385608/scratchpad/f/wt/52-implement/pocs/fodselsuret/e2e/actions.spec.ts:115:63
+
+    Error Context: test-results/actions-a-«Vannblære»-that-de220-anges-and-nothing-is-logged/error-context.md
+
+  1 failed
+    e2e/actions.spec.ts:105:1 › a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged 
+  7 passed (4.9s)
