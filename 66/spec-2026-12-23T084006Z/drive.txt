@@ -1,0 +1,54 @@
+## dry run
+dry run, nothing asked: 4 questions to claude-haiku-5-5, about 12428 tokens in and 2400 out (assumed: 600 per answer), about $0.0024. Add --real to ask and pay.
+failed: $QA_DIR/runs/20261223-083835-225455-always-yes-judge/report.md
+## flips always-yes
+# always-yes on the part `judge`, with the lamb question turned round
+
+- plain: $QA_DIR/runs/20261223-083833-726694-always-yes-judge
+- turned: $QA_DIR/runs/20261223-083835-225455-always-yes-judge
+
+| Pictures | Lamb answer flipped | Changed to or from "cannot tell" |
+| --- | --- | --- |
+| In all | 330 of 330 (100.0 %) | 0 of 330 (0.0 %) |
+| With a lamb | 30 of 30 (100.0 %) | 0 of 30 (0.0 %) |
+| Without a lamb | 300 of 300 (100.0 %) | 0 of 300 (0.0 %) |
+
+Not counted, no usable answer in one of the runs: 0.
+
+Flipped:
+named: 330
+passed: $QA_DIR/runs/20261223-083836-881787-always-right-judge/report.md
+passed: $QA_DIR/runs/20261223-083838-412007-always-right-judge/report.md
+## flips always-right
+# always-right on the part `judge`, with the lamb question turned round
+
+- plain: $QA_DIR/runs/20261223-083836-881787-always-right-judge
+- turned: $QA_DIR/runs/20261223-083838-412007-always-right-judge
+
+| Pictures | Lamb answer flipped | Changed to or from "cannot tell" |
+| --- | --- | --- |
+| In all | 0 of 330 (0.0 %) | 0 of 330 (0.0 %) |
+| With a lamb | 0 of 30 (0.0 %) | 0 of 30 (0.0 %) |
+| Without a lamb | 0 of 300 (0.0 %) | 0 of 300 (0.0 %) |
+
+Not counted, no usable answer in one of the runs: 0.
+passed: $QA_DIR/runs/20261223-083839-977883-always-right-judge/report.md
+## in a row
+## Pawing, with one picture and with several
+
+The same 2 clips each time. Clips without a usable answer to both questions, left out: 0.
+
+| Shown | Pawing seen | Pawing claimed where there was none |
+| --- | --- | --- |
+| The clip's first picture | no pictures | 0 of 2 (0.0 %) |
+| Several in a row | no pictures | 0 of 2 (0.0 %) |
+
+A good result here does not carry over to the barn: the open pictures in a row were taken within 2 seconds, and the camera at the first farm sends one every 5-10 seconds (ADR 0003).
+
+Everything below, and the outcome above, is about the questions with several pictures.
+
+## False alarms
+
+## refused
+nothing compared: the runs have another model: always-yes and always-right
+exit 1

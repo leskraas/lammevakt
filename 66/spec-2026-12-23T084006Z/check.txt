@@ -1,0 +1,14 @@
+
+Done in 251ms using pnpm v10.28.0
+
+> nytt-lam@ check /tmp/claude-0/s/934817919280/scratchpad/f66/wt/66-spec/pocs/nytt-lam
+> cd picture-test && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t .
+
+Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+Installed 17 packages in 29ms
+....................................
+----------------------------------------------------------------------
+Ran 36 tests in 16.076s
+
+OK
