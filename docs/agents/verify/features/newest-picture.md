@@ -21,7 +21,8 @@
   page says «Henter siste bilde» over it, since the receiver has a newer one.
 - «Se natta», 407 px from the top at 390 px with and without an answer, opens [Natta](natta.md).
 - «Tall for 7 dager», 8 px from the bottom of the screen, opens [the numbers](numbers.md). On a screen too short for it
-  and «Prøv igjen», under about 620 px, it comes last on the page. It stands still with and without an answer on both.
+  and «Prøv igjen», under about 640 px, it comes last on the page. It stands still with and without an answer on both, also when the fact
+  takes three lines (a picture over 20 hours old on a small phone).
 - «Venter på det første bildet» before the camera has sent anything.
 
 ## How to get to it

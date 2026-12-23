@@ -616,12 +616,13 @@ test('on a phone on its side the picture, the age and the facts are all on the s
 })
 
 test('«Se natta» and «Tall for 7 dager» stand still with a picture, an old one and no answer, and «Prøv igjen» fits between', async ({ page, barn }) => {
+  test.setTimeout(60_000)
   await barn.upload(page, '#345')
   await page.goto(barn.url)
   const places = async () => {
     const found = []
-    // 375 × 553 is a small phone with the browser's bars: all three don't fit, so the page scrolls.
-    for (const [width, height] of [[375, 553], [390, 844], [320, 844]]) {
+    // The two first are small phones with the browser's bars: all three don't fit, so the page scrolls.
+    for (const [width, height] of [[375, 553], [320, 568], [390, 844], [320, 844]]) {
       await page.setViewportSize({ width, height })
       const [night, numbers] = [(await page.getByRole('link', { name: 'Se natta' }).boundingBox())!, (await page.getByRole('link', { name: 'Tall for 7 dager' }).boundingBox())!]
       expect(night).toMatchObject({ x: 16, width: width - 2 * 16, height: 56 })
@@ -640,7 +641,16 @@ test('«Se natta» and «Tall for 7 dager» stand still with a picture, an old o
   await expect(noAnswer(page)).toBeVisible(inTime)
   expect(await places()).toEqual(withPicture)
   const button = (await page.getByRole('button', { name: 'Prøv igjen' }).boundingBox())!
-  expect(button.y - withPicture[2][0] - 56).toBeCloseTo(16)
+  expect(button.y - withPicture.at(-1)![0] - 56).toBeCloseTo(16)
+
+  // From 20 hours the fact has its date and takes three lines on a small phone. That moves «Se natta» (#108), but not «Tall for 7 dager».
+  barn.wake()
+  barn.age((52 * 60 + 8) * 60 + 5)
+  await expect(age(page)).toHaveText('52 t 8 min uten bilder', inTime)
+  barn.silence()
+  await expect(noAnswer(page)).toBeVisible(inTime)
+  expect((await places()).map(([, numbers]) => numbers)).toEqual(withPicture.map(([, numbers]) => numbers))
+  expect((await page.locator('.lv-facts').boundingBox())!.height, 'three lines').toBeGreaterThan(60)
 })
 
 test('leaving Fjøset lets its picture go, so a night of going back and forth does not fill the phone', async ({ page, barn }) => {
