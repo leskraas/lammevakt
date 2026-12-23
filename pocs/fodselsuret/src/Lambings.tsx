@@ -20,6 +20,8 @@ const rowOf = (id: number) => `lambing-${id}`
 const rowOfTap = (tap: Tap) => (tap.kind === 'start' ? `start-${tap.key}` : rowOf(tap.id))
 const focusHeading = () => document.querySelector('h1')?.focus({ preventScroll: true })
 const CHECK = 'M5 12.5l4.5 4.5L19 7.5'
+/** What logs each step. */
+const LOGS = { water_bag: waterBag, lamb }
 /** Where a row stands. A start that is not saved stands where its clock would have put it. */
 const limitOf = (row: Lambing | Unstarted) => runningClock('tap' in row ? [{ kind: 'started', at: row.tap.at }] : row.steps).limitAt
 
@@ -165,7 +167,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   const change = (tap: Tap): Promise<Answer> =>
     ask(() => {
       if (tap.kind === 'start') return start({ data: { key: tap.key, name: tap.name, at: tap.at }, ...inTime() })
-      if (tap.kind !== 'finish') return (tap.kind === 'lamb' ? lamb : waterBag)({ data: { id: tap.id, key: tap.key, at: tap.at }, ...inTime() })
+      if (tap.kind !== 'finish') return LOGS[tap.kind]({ data: { id: tap.id, key: tap.key, at: tap.at }, ...inTime() })
       return finish({ data: { id: tap.id, at: tap.at }, ...inTime() })
     })
 
