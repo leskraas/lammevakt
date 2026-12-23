@@ -1,6 +1,7 @@
-"""What the command can ask. A model is a function that takes a picture's path
-and gives a posture, pawing and lamb answer, each one of the values in
-QUESTIONS or CANNOT_TELL. These stand-ins never open the picture."""
+"""The stand-ins the command can ask; Claude is in claude.py. A stand-in is a
+function that takes a picture's path and gives a posture, pawing and lamb
+answer, each one of the values in QUESTIONS or CANNOT_TELL. It never opens the
+picture."""
 
 from .answers import CANNOT_TELL, QUESTIONS
 

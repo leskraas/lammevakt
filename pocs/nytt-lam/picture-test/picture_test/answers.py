@@ -4,6 +4,8 @@ import csv
 from pathlib import Path
 
 CANNOT_TELL = "cannot tell"
+# Stands where a real model gave no usable answer. Never something a model says.
+NO_ANSWER = "no answer"
 # What a model is asked about a picture, and the right answers there are.
 # A right answer may also be empty: nobody can say, so it is not counted.
 QUESTIONS = {

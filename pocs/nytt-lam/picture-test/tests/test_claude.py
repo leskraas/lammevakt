@@ -1,0 +1,215 @@
+"""Runs the command against a fake Claude: a server on this machine that answers
+as the API does. The key is made up and nothing here can reach the real one."""
+
+import contextlib
+import csv
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from unittest.mock import patch
+
+from PIL import Image
+
+from picture_test import claude
+from picture_test.__main__ import main
+
+MADE_UP_KEY = "sk-ant-made-up-0123456789"
+COLUMNS = ["picture", "kind", "clip", "order", "part", "lamb", "posture", "pawing"]
+HAIKU, SONNET = "claude-haiku-5-5", "claude-sonnet-5-6"
+YES = {"posture": "upright", "pawing": "no", "lamb": "yes"}
+NO = {**YES, "lamb": "no"}
+
+
+def message(given, stop_reason="end_turn", tokens=(1000, 200)):
+    text = given if isinstance(given, str) else json.dumps(given)
+    return 200, {
+        "id": "msg_1", "type": "message", "role": "assistant", "model": HAIKU, "stop_reason": stop_reason, "stop_sequence": None,
+        "content": [{"type": "thinking", "thinking": "", "signature": "x"}, {"type": "text", "text": text}],
+        "usage": {"input_tokens": tokens[0], "output_tokens": tokens[1]},
+    }
+
+
+def error(status, text="no"):
+    return status, {"type": "error", "error": {"type": "some_error", "message": text}}
+
+
+class FakeClaude(BaseHTTPRequestHandler):
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.server.asked.append((dict(self.headers), body))
+        answers = self.server.answers
+        answer = answers[min(len(self.server.asked), len(answers)) - 1]
+        if answer == "silence":
+            time.sleep(0.6)
+            answer = message(NO)
+        status, reply = answer
+        data = json.dumps(reply).encode()
+        with contextlib.suppress(BrokenPipeError, ConnectionResetError):
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+    def log_message(self, *_):
+        pass
+
+
+class ClaudeTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        (self.folder / "pictures").mkdir()
+        self.fake = ThreadingHTTPServer(("127.0.0.1", 0), FakeClaude)
+        self.fake.asked, self.fake.answers = [], [message(NO)]
+        threading.Thread(target=self.fake.serve_forever, daemon=True).start()
+        self.addCleanup(self.fake.server_close)
+        self.addCleanup(self.fake.shutdown)
+        # Nothing else from the environment, so that a real key there is never used.
+        self.environment = {
+            "PATH": os.environ["PATH"], "NO_PROXY": "127.0.0.1", claude.KEY: MADE_UP_KEY,
+            "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{self.fake.server_port}",
+        }
+        self.pictures(["yes", "no", "no"])
+
+    def pictures(self, lambs, size=(280, 280)):
+        rows = [[f"{i}.jpg", "calm ewe", "", "", "judge", lamb, "upright", "no"] for i, lamb in enumerate(lambs)]
+        for row in rows:
+            Image.new("RGB", size).save(self.folder / "pictures" / row[0])
+        with open(self.folder / "answers.csv", "w", newline="") as file:
+            csv.writer(file).writerows([COLUMNS, *rows])
+
+    def arguments(self, model, *options):
+        return [str(a) for a in (self.folder / "pictures", self.folder / "answers.csv", model, "--part", "judge", "--runs", self.folder / "runs", *options)]
+
+    def run_command(self, model, *options, **environment):
+        """What it printed, how it stopped (or None), and the report and saved answers (or None)."""
+        out, stopped = io.StringIO(), None
+        variables = {k: v for k, v in {**self.environment, **environment}.items() if v is not None}
+        with patch.dict(os.environ, variables, clear=True), contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            try:
+                main(self.arguments(model, *options))
+            except SystemExit as error:
+                stopped = str(error)
+        runs = sorted(self.folder.glob("runs/*"))
+        self.report = (runs[-1] / "report.md").read_text() if runs else None
+        self.saved = json.loads((runs[-1] / "answers.json").read_text()) if runs else None
+        return out.getvalue(), stopped
+
+    def test_1_a_dry_run_says_the_price_and_asks_nothing_without_a_key(self):
+        self.pictures(["yes", "no"], size=(560, 281))  # 20 * 11 patches
+        tokens_in = 2 * (220 + claude.QUESTION_TOKENS)
+        for model, dollars_in, dollars_out in ((HAIKU, 0.1, 0.5), (SONNET, 2, 10)):
+            with self.subTest(model):
+                out, stopped = self.run_command(model, **{claude.KEY: None})
+                self.assertIsNone(stopped)
+                self.assertIn(f"dry run, nothing asked: 2 questions to {model}, about {tokens_in} tokens in and 1200 out", out)
+                self.assertIn(f"about ${(tokens_in * dollars_in + 1200 * dollars_out) / 1e6:.4f}", out)
+        self.assertEqual((self.fake.asked, self.report), ([], None))
+
+    def test_2_a_real_run_asks_once_per_picture_and_reports_the_cost(self):
+        self.fake.answers = [message(YES, tokens=(1000, 200)), message(NO, tokens=(1500, 400)), message(NO, tokens=(500, 300))]
+        out, stopped = self.run_command(SONNET, "--real", "--effort", "medium")
+        self.assertIsNone(stopped, out)
+        self.assertEqual(len(self.fake.asked), 3)
+        for _, body in self.fake.asked:
+            self.assertEqual((body["model"], body["output_config"]["effort"]), (SONNET, "medium"))
+            self.assertEqual([part["type"] for part in body["messages"][0]["content"]], ["image", "text"])
+            self.assertEqual(body["output_config"]["format"]["schema"]["properties"]["lamb"]["enum"], ["yes", "no", "cannot tell"])
+        for line in (
+            f"# {SONNET} on the part `judge`: passed",
+            "- Tokens: 3000 in, 900 out",
+            "- The run: $0.0150, of a limit of $10",  # 3000 * $2 + 900 * $10 per million
+            "- Per picture: $0.005000",
+            "- Per season, one camera, 60480 questions: $302.40",
+            "- No usable answer: 0 of 3 (0.0 %)",
+        ):
+            self.assertIn(line, self.report.splitlines())
+        self.assertRegex(self.report, "version `[0-9a-f]{8}`, effort `medium`")
+        self.assertIn(self.saved["question"], self.fake.asked[0][1]["messages"][0]["content"][1]["text"])
+
+    def test_3_does_not_start_over_the_limit(self):
+        _, stopped = self.run_command(SONNET, "--real", "--limit", "0.001")
+        self.assertIn("nothing asked", stopped)
+        self.assertIn("over the limit of $0.001", stopped)
+        self.assertEqual((self.fake.asked, self.report), ([], None))
+        with patch.dict(claude.PRICES, {SONNET: (10_000, 0)}):
+            self.assertIn("over the limit of $10", self.run_command(SONNET, "--real")[1])
+
+    def test_4_stops_when_the_limit_is_reached_and_gives_no_verdict(self):
+        self.fake.answers = [message(YES, tokens=(0, 3000))]  # 3 cents each
+        _, stopped = self.run_command(SONNET, "--real", "--limit", "0.06")
+        self.assertEqual(len(self.fake.asked), 2)
+        self.assertIn("not complete, 2 of 3 pictures asked about: the limit of $0.06 was reached", self.report)
+        self.assertNotRegex(self.report + stopped, "passed|failed")
+        self.assertEqual(len(self.saved["pictures"]), 2)
+
+    def test_5_no_usable_answer_has_its_own_line_and_is_never_no_lamb(self):
+        self.pictures(["yes", *["no"] * 7])
+        self.fake.answers = [
+            message("", "refusal"), message('{"posture": "upr', "max_tokens"), message("no lamb"), message({**NO, "lamb": "maybe"}),
+            message(NO, "schema_enforcement_failed"), error(400), "silence", message(NO),
+        ]
+        with patch.object(claude, "SECONDS_TO_ANSWER", 0.3), patch.object(claude, "RETRIES", 0):
+            self.run_command(HAIKU, "--real")
+        for line in (
+            "- No usable answer: 7 of 8 (87.5 %)", "  - refused: 1", "  - cut off: 1", "  - wrong form: 3", "  - error 400: 1", "  - no reply in time: 1",
+            "- In all: 0 of 1 (0.0 %)", "| 0.jpg | calm ewe | lamb | yes | no answer |",
+            "- Tokens: 6000 in, 1200 out",
+        ):
+            self.assertIn(line, self.report.splitlines())
+        lamb = self.report.split("## Lamb")[1].split("##")[0]
+        self.assertIn("| no | 1 of 7 (14.3 %) |", lamb)
+        self.assertIn("no reply in time. It counted against the limit", self.report)
+
+    def test_6_a_missing_or_refused_key_stops_at_once(self):
+        for key in (None, "", "made up", "made\nup"):
+            with self.subTest(key):
+                _, stopped = self.run_command(HAIKU, "--real", **{claude.KEY: key})
+                self.assertIn(f"nothing asked: {claude.KEY}", stopped)
+                self.assertIn("Create a key", stopped)
+        self.assertEqual((self.fake.asked, self.report), ([], None))
+        self.fake.answers = [message(YES), error(401)]
+        _, stopped = self.run_command(HAIKU, "--real")
+        self.assertEqual(len(self.fake.asked), 2)
+        self.assertIn("Claude refused the key (error 401). Create a key", stopped)
+        self.assertEqual([picture["given"] for picture in self.saved["pictures"]], [YES])
+
+    def test_7_the_key_is_sent_and_found_nowhere_else(self):
+        environment = {**self.environment, "ANTHROPIC_LOG": "debug"}
+        for answers in ([message(NO)], [message(YES), error(401, f"bad key {MADE_UP_KEY}")], [error(400, MADE_UP_KEY)]):
+            with self.subTest(answers):
+                self.fake.asked, self.fake.answers = [], answers
+                command = [sys.executable, "-m", "picture_test", *self.arguments(HAIKU, "--real")]
+                done = subprocess.run(command, env=environment, cwd=Path(claude.__file__).parent.parent, capture_output=True, text=True, timeout=60)
+                self.assertIn(MADE_UP_KEY, str(self.fake.asked[0][0]))
+                self.assertIn("DEBUG", done.stderr)
+                written = [path.read_text() for path in self.folder.glob("runs/*/*")]
+                self.assertTrue(written)
+                for text in (done.stdout, done.stderr, *written):
+                    self.assertNotIn(MADE_UP_KEY, text)
+
+    def test_8_a_model_without_a_price_is_refused(self):
+        out, _ = self.run_command("claude-opus-5-6", "--real")
+        self.assertIn("has no price", out)
+        self.assertEqual(self.fake.asked, [])
+
+    def test_9_each_answer_is_saved_before_the_next_question(self):
+        self.fake.answers = [message(YES), message(NO), message(NO)]
+        with patch.object(claude.Claude, "ask", side_effect=[{"given": YES, "cost": 0.1}, KeyboardInterrupt]), self.assertRaises(KeyboardInterrupt):
+            self.run_command(HAIKU, "--real")
+        (saved,) = self.folder.glob("runs/*/answers.json")
+        self.assertEqual([picture["given"] for picture in json.loads(saved.read_text())["pictures"]], [YES])
+
+
+if __name__ == "__main__":
+    unittest.main()
