@@ -1,7 +1,14 @@
 import { createRouter } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'
 
-export const getRouter = () => createRouter({ routeTree, defaultNotFoundComponent: NotFound })
+export function getRouter() {
+  const router = createRouter({ routeTree, defaultNotFoundComponent: NotFound, scrollRestoration: true })
+  // Following a link starts the new page at its title, for a screen reader too.
+  router.subscribe('onRendered', ({ fromLocation, pathChanged }) => {
+    if (fromLocation && pathChanged) document.querySelector('h1')?.focus({ preventScroll: true })
+  })
+  return router
+}
 
 function NotFound() {
   return (

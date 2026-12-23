@@ -2,7 +2,7 @@ import os
 import secrets
 import sqlite3
 from contextlib import closing
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 
 def _sync(folder):
@@ -12,6 +12,10 @@ def _sync(folder):
         os.fsync(fd)
     finally:
         os.close(fd)
+
+
+def _text(time):
+    return time.isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 class Store:
@@ -34,6 +38,7 @@ class Store:
                 " received_at TEXT NOT NULL, camera_file_name TEXT NOT NULL)"
             )
             db.execute("CREATE INDEX IF NOT EXISTS by_camera ON pictures (camera, number)")
+            db.execute("CREATE INDEX IF NOT EXISTS by_time ON pictures (camera, received_at)")
         for changed in (self._pictures, folder, folder.parent):
             _sync(changed)
 
@@ -48,7 +53,7 @@ class Store:
 
     def save(self, camera, camera_file_name, data):
         """Returns when the picture would survive a power cut."""
-        received_at = datetime.now(UTC).isoformat(timespec="milliseconds")
+        received_at = _text(datetime.now(UTC))
         id = secrets.token_hex(16)
         path = self._file(camera, id)
         try:
@@ -61,7 +66,7 @@ class Store:
                 db.execute(
                     "INSERT INTO pictures (camera, id, received_at, camera_file_name)"
                     " VALUES (?, ?, ?, ?)",
-                    (camera, id, received_at.replace("+00:00", "Z"), camera_file_name),
+                    (camera, id, received_at, camera_file_name),
                 )
         except (OSError, sqlite3.Error):
             path.unlink(missing_ok=True)
@@ -75,6 +80,24 @@ class Store:
                 " ORDER BY number DESC LIMIT 1",
                 (camera,),
             ).fetchone()
+
+    def week(self, camera):
+        """When the first picture ever came, or None, the time and size of each
+        from the last 8 days (7 days and the night before them), after the last
+        one before those, and what the clock says now."""
+        since = _text(datetime.now(UTC) - timedelta(days=8))
+        mine = "FROM pictures WHERE camera = ?"
+        with closing(self._db()) as db:
+            (first,) = db.execute(f"SELECT min(received_at) {mine}", (camera,)).fetchone()
+            found = db.execute(
+                f"SELECT received_at, id {mine} AND received_at >="
+                f" ifnull((SELECT max(received_at) {mine} AND received_at < ?), ?)"
+                " ORDER BY received_at, number",
+                (camera, camera, since, since),
+            ).fetchall()
+        folder = self._pictures / camera  # joined as text below: 100,000 Paths are slow
+        pictures = [(at, os.stat(f"{folder}/{id}.jpg").st_size) for at, id in found]
+        return first, pictures, _text(datetime.now(UTC))
 
     def read(self, camera, id):
         """The picture's bytes, or None when this camera has no such picture."""

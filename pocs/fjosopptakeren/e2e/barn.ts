@@ -10,6 +10,19 @@ import { expect, test as base, type Page } from '@playwright/test'
 
 export const KEY = 'made-up-key'
 
+/** Runs the receiver with the clock a test has set, or the machine's own until then. */
+const RECEIVER = `
+import sys, receiver.store
+from pathlib import Path
+class Clock(receiver.store.datetime):
+    @classmethod
+    def now(cls, tz=None):
+        said = Path(sys.argv[1] + ".clock")
+        return cls.fromisoformat(said.read_text()) if said.exists() else super().now(tz)
+receiver.store.datetime = Clock
+from receiver.__main__ import main
+main()`
+
 type Barn = {
   url: string
   /** What the app has written to its output. */
@@ -18,6 +31,10 @@ type Barn = {
   receivedAt: () => Promise<Date>
   /** Uploads a generated 4:3 picture as the camera does, and gives its bytes. */
   upload: (page: Page, colour: string) => Promise<Buffer>
+  /** Uploads bytes with the parts of a JPEG as the camera does, this many kB, at this time by the receiver's clock. */
+  uploadAt: (time: string, kB: number) => void
+  /** Sets the receiver's clock, for the pictures and the numbers. */
+  setClock: (time: string) => void
   /** Makes the newest picture this many seconds old. */
   age: (seconds: number) => void
   /** Stops and wakes the receiver's process. Stopped, it takes the call and says nothing. */
@@ -34,9 +51,11 @@ export const test = base.extend<{ barn: Barn }>({
     writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
     const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, HOST: '127.0.0.1', PORT: String(app) }
     // Its own process group, since uv starts the receiver as a child.
-    const receiver = spawn('uv', ['run', '--frozen', 'python', '-m', 'receiver', settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
+    const receiver = spawn('uv', ['run', '--frozen', 'python', '-c', RECEIVER, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
     const server = spawn(process.execPath, ['.output/server/index.mjs'], { env })
     let log = ''
+    const send = (picture: Buffer) => execFileSync('curl', ['-sS', '-T', '-', '--user', 'cam-1:made-up', `ftp://127.0.0.1:${ftp}/snap.jpg`], { input: picture })
+    const setClock = (time: string) => writeFileSync(`${settings}.clock`, new Date(time).toISOString().replace('Z', '+00:00'))
     for (const out of [server.stdout, server.stderr]) out.on('data', (text) => (log += text))
     const url = `http://127.0.0.1:${app}/`
     try {
@@ -63,9 +82,14 @@ export const test = base.extend<{ barn: Barn }>({
             return canvas.toDataURL('image/jpeg').split(',')[1]
           }, colour)
           const picture = Buffer.from(drawn, 'base64')
-          execFileSync('curl', ['-sS', '-T', '-', '--user', 'cam-1:made-up', `ftp://127.0.0.1:${ftp}/snap.jpg`], { input: picture })
+          send(picture)
           return picture
         },
+        uploadAt(time, kB) {
+          setClock(time)
+          send(Buffer.concat([Buffer.from('ffd8ffda0002', 'hex'), Buffer.alloc(kB * 1000 - 8), Buffer.from('ffd9', 'hex')]))
+        },
+        setClock,
         age(seconds) {
           const db = new DatabaseSync(join(folder, 'data/pictures.db'))
           db.prepare('UPDATE pictures SET received_at = ? WHERE number = (SELECT max(number) FROM pictures)').run(new Date(Date.now() - seconds * 1000).toISOString())

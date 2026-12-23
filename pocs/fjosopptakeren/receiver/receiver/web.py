@@ -21,13 +21,16 @@ def web_server(settings, store):
             return False
 
         def do_GET(self):
-            match = re.fullmatch(r"/cameras/([^/]+)/(?:newest|pictures/([^/]+))", self.path)
+            match = re.fullmatch(r"/cameras/([^/]+)/(newest|week|pictures/([^/]+))", self.path)
             if not match:
                 return self._json(404, {"error": "unknown address"})
-            camera, id = match.groups()
+            camera, asked, id = match.groups()
             if camera not in settings.cameras:
                 return self._json(404, {"error": "unknown camera"})
             try:
+                if asked == "week":
+                    first, pictures, now = store.week(camera)
+                    return self._json(200, {"now": now, "first": first, "pictures": pictures})
                 found = store.newest(camera) if id is None else store.read(camera, id)
             except (OSError, sqlite3.Error):
                 logging.exception("pictures can't be read camera=%s", camera)

@@ -459,6 +459,15 @@
   text-align: left;
 }
 
+/* Day block */
+.lv-heads{position:sticky;top:0;z-index:1;padding:11px 0 8px;background:var(--raised);color:var(--muted);font-size:14px;line-height:1.25}
+.lv-day{padding:11px 0;border-top:1px solid var(--line);font-size:16px}
+.lv-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
+.lv-line>:last-child{margin:0 0 0 auto;text-align:right}
+.lv-day h3{margin:0;font:inherit;font-weight:600} .lv-day b{font-weight:600} .lv-day small{margin-left:8px;color:var(--muted);font-size:14px;font-weight:400}
+.lv-four{display:grid;grid-template-columns:52fr 66fr 72fr 82fr;align-items:end;margin:4px 0 0;text-align:right} .lv-four>:first-child{text-align:left} .lv-four dd{margin:0}
+.lv-four dt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
 /* States */
 .lv-btn{touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:background-color 120ms ease-out,transform 120ms cubic-bezier(.23,1,.32,1)}
 @media (hover:hover) and (pointer:fine){.lv-btn:hover{background:#333c34}.lv-main:hover{background:#eef4ec}}

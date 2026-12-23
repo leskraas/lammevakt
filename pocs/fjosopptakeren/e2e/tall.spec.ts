@@ -1,0 +1,101 @@
+import { expect, type Page } from '@playwright/test'
+import { expectGoodPage, test } from './barn'
+
+test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to anything
+
+const amber = 'rgb(255, 180, 61)'
+/** A list's rows as they read: the name with its labels, the gap, and the four numbers. */
+const rows = (page: Page, list: number) =>
+  page.locator('.tall ul').nth(list).locator('.row').evaluateAll((all) =>
+    all.map((row) => [...row.querySelectorAll('h3, p, dd')].map((part) => part.textContent!.replace(/\s/g, ' ')).join(' | ')))
+
+// Every expected number here is worked out by hand from the pictures, never by the app's own code.
+test('the known set: from «Fjøset» to the numbers, and each one is what the uploaded pictures give by hand', async ({ page, barn }) => {
+  for (const [time, kB] of [
+    ['2027-04-05T12:00+02:00', 300], ['2027-04-05T18:00+02:00', 100], ['2027-04-05T23:30+02:00', 200],
+    ['2027-04-06T00:30+02:00', 100], ['2027-04-06T01:30+02:00', 300], ['2027-04-06T21:30+02:00', 200], ['2027-04-07T05:00+02:00', 400],
+  ] as const) barn.uploadAt(time, kB)
+  barn.setClock('2027-04-07T13:00+02:00')
+
+  await page.goto(barn.url)
+  await page.getByRole('link', { name: 'Tall for 7 dager' }).tap()
+  await expect(page.locator('.lv-num')).toHaveText('7 t største hull om natta')
+  await expect(page.locator('h1')).toBeFocused()
+  await expect(page.locator('.lv-facts')).toHaveText('Natt til i dag, fra 22:00Grense 10 min')
+  await expect(page.getByText('Regnet ut 13:00')).toBeVisible()
+  expect(await rows(page, 0)).toEqual([
+    'I dag ikke ferdig | 8 t fra 05:00, pågår | 0,077 | ett bilde | 400 kB | 0,4 MB',
+    '6. april | 20 t fra 01:30 | 0,13 | 10,5 t | 200 kB | 0,6 MB',
+    '5. april startet 12:00 | 6 t fra 12:00 | 0,25 | 5,8 t | 200 kB | 0,6 MB',
+    ...[4, 3, 2, 1].map((day) => `${day}. april | Før første bilde`),
+  ])
+  expect(await rows(page, 1)).toEqual(['I dag | 7 t fra 22:00', '6. april | 4 t 30 min fra 01:30'])
+  const gaps = await page.locator('.row p').evaluateAll((all) => all.map((gap) => getComputedStyle(gap).color))
+  expect(gaps.map((colour) => colour === amber), 'only the gap going on').toEqual([true, ...Array(8).fill(false)])
+  await expect(page.locator('.lv-num')).not.toHaveCSS('color', amber)
+  await expectGoodPage(page)
+
+  await page.getByRole('link', { name: 'Fjøset' }).tap()
+  await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeFocused()
+})
+
+test('a silent camera: days without pictures say so, gaps stand whole over midnight, and from 22 the new night counts', async ({ page, barn }) => {
+  for (const [time, kB] of [
+    ['2027-03-20T12:00+01:00', 100], ['2027-04-02T10:00:00+02:00', 1500], ['2027-04-02T10:00:15+02:00', 1500],
+    ['2027-04-05T23:40+02:00', 100], ['2027-04-06T00:17+02:00', 100], ['2027-04-06T16:59+02:00', 100],
+  ] as const) barn.uploadAt(time, kB)
+  barn.setClock('2027-04-07T23:10+02:00')
+
+  await page.goto(`${barn.url}tall`)
+  await expect(page.locator('.lv-num')).toHaveText('8 t største hull om natta')
+  await expect(page.getByText('Natt til i dag, hele natta')).toBeVisible()
+  expect(await rows(page, 0)).toEqual([
+    'I dag ikke ferdig | Ingen bilder siden 6. april 16:59',
+    '6. april | 30 t 11 min fra 16:59, pågår | 0,083 | 16,7 t | 100 kB | 0,2 MB',
+    '5. april | 85 t 39 min fra 2. april 10:00 | 0,042 | ett bilde | 100 kB | 0,1 MB',
+    '4. april | Ingen bilder',
+    '3. april | Ingen bilder',
+    '2. april | 309 t fra 20. mars 12:00 | 0,083 | 15,0 sek | 1,5 MB | 3 MB',
+    '1. april | Ingen bilder',
+  ])
+  expect(await rows(page, 1)).toEqual([
+    'I morgen ikke ferdig | 1 t 10 min fra 22:00, pågår',
+    'I dag | 8 t hele natta',
+    '6. april | 5 t 43 min fra 00:17',
+    ...[5, 4, 3, 2].map((day) => `${day}. april | 8 t hele natta`),
+  ])
+  await expect(page.getByText('Ingen bilder siden')).toHaveCSS('color', amber)
+  await expectGoodPage(page)
+})
+
+test('before there are numbers the page says why, and it asks again when it is taken up', async ({ page, barn }) => {
+  test.setTimeout(60_000)
+  const wake = () => page.evaluate(() => void document.dispatchEvent(new Event('visibilitychange')))
+  let letThrough = () => {}
+  const held = new Promise<void>((resolve) => (letThrough = resolve))
+  await page.route('**/_serverFn/**', (route) => held.then(() => route.continue()))
+  await page.goto(`${barn.url}tall`)
+  await expect(page.getByRole('status')).toHaveText('Henter tallene')
+  await expectGoodPage(page)
+  letThrough()
+  await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
+
+  barn.uploadAt('2027-04-07T02:00+02:00', 100)
+  barn.setClock('2027-04-07T02:30+02:00')
+  await wake()
+  await expect(page.locator('.lv-num')).toHaveText('30 min største hull om natta')
+  await expect(page.locator('.lv-num')).toHaveCSS('color', amber)
+  await expect(page.locator('.lv-facts')).toContainText('Natt til i dag (startet 02:00), fra 02:00, pågår')
+  expect((await rows(page, 0)).slice(0, 2)).toEqual(['I dag ikke ferdig startet 02:00 | 30 min fra 02:00, pågår | for tidlig | ett bilde | 100 kB | 0,1 MB', '6. april | Før første bilde'])
+  expect(await rows(page, 1)).toEqual(['I dag ikke ferdig startet 02:00 | 30 min fra 02:00, pågår'])
+
+  barn.silence()
+  await wake()
+  await expect(page.getByRole('status')).toHaveText('Får ikke kontakt med Lammevakt', { timeout: 12_000 })
+  await expect(page.locator('.lv-num, .lv-list'), 'old numbers never stand as new').toHaveCount(0)
+  await expectGoodPage(page)
+  barn.wake()
+  await page.getByRole('button', { name: 'Prøv igjen' }).tap()
+  await expect(page.locator('.lv-num')).toBeVisible()
+  await expect(page.locator('h1')).toBeFocused()
+})

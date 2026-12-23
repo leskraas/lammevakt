@@ -1,5 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { useRef, type ReactNode } from 'react'
+import { icon, Num, Retry } from '../parts'
 import { clockTime, clockTimeWithSeconds, duration, MINUTE } from '../times'
 import { useNewest } from '../useNewest'
 
@@ -38,7 +39,7 @@ function Barn() {
   }
 
   return (
-    <main>
+    <main className="barn">
       <header className="lv-top">
         <h1 className="lv-h1" ref={title} tabIndex={-1}>Fjøset</h1>
         <p className={blind ? 'lv-chip lv-over' : 'lv-chip'} role="status">{chip}</p>
@@ -56,43 +57,11 @@ function Barn() {
         <p className="lv-facts"><span>{fact}</span><span className="lv-muted">{side}</span></p>
         {state === 'silent' && <Retry ask={ask} onGone={() => title.current?.focus()} />}
       </div>
+      <Link to="/tall" className="lv-btn lv-bare to-numbers">Tall for 7 dager{icon(20, 2, <path d="M9 5l7 7-7 7" />)}</Link>
     </main>
   )
 }
 
-const Num = ({ ms, words, over }: { ms: number; words: string; over?: boolean }) => (
-  <p className={over ? 'lv-num lv-over' : 'lv-num'}>
-    <span className="lv-big">
-      {duration(ms).map(([n, unit], i) => <Fragment key={unit}>{i > 0 && ' '}<span>{n}<span className="lv-unit"> {unit}</span></span></Fragment>)}
-    </span>{' '}
-    <span>{words}</span>
-  </p>
-)
-
-function Retry({ ask, onGone }: { ask: () => Promise<void>; onGone: () => void }) {
-  const [busy, setBusy] = useState(false)
-  const button = useRef<HTMLButtonElement>(null)
-
-  // Cleaned up while the button is still on the page, so the focus can move on instead of being lost.
-  useLayoutEffect(() => {
-    const mine = button.current
-    return () => {
-      if (document.activeElement === mine) onGone()
-    }
-  }, [])
-
-  async function retry() {
-    if (busy) return
-    setBusy(true)
-    await Promise.all([ask(), new Promise((done) => setTimeout(done, 600))]) // long enough to be read
-    setBusy(false)
-  }
-  return <button className="lv-btn" ref={button} type="button" aria-disabled={busy} onClick={retry}>{busy ? 'Prøver' : 'Prøv igjen'}</button>
-}
-
-const icon = (size: number, strokeWidth: number, shape: ReactNode) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shape}</svg>
-)
 const ringWithDot = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" /></>)
 const ringWithSlash = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><path d="M6 18L18 6" /></>)
 const dashedRing = icon(20, 2, <circle cx="12" cy="12" r="8.5" strokeDasharray="3.4 3.3" />)

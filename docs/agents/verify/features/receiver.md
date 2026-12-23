@@ -16,7 +16,7 @@
 ## How to get to it
 
 Launch it as [the guide](../README.md) says. The app's addresses are
-`GET /cameras/<camera>/newest` and `GET /cameras/<camera>/pictures/<id>`.
+`GET /cameras/<camera>/newest`, `GET /cameras/<camera>/week` ([numbers.md](numbers.md)) and `GET /cameras/<camera>/pictures/<id>`.
 
 ## Driving it over FTP
 
