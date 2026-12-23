@@ -1,0 +1,68 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/water-bag.spec.ts:113:1 › the logged «Vannblære» says its time and its lambing, and axe finds nothing serious in the list (4.4s)
+
+
+  1) e2e/water-bag.spec.ts:113:1 › the logged «Vannblære» says its time and its lambing, and axe finds nothing serious in the list 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 40
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+    +     "help": "Elements must have their visible text as part of their accessible name",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=playwright",
+    +     "id": "label-content-name-mismatch",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "label-content-name-mismatch",
+    +             "impact": "serious",
+    +             "message": "Text inside the element is not included in the accessible name",
+    +             "relatedNodes": Array [],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Text inside the element is not included in the accessible name",
+    +         "html": "<button class=\"lv-btn lv-tall lv-stack lv-logged\" aria-label=\"Vannblære 12:35, Søye 2388\" aria-disabled=\"true\" aria-busy=\"false\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           ".lv-logged",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.semantics",
+    +       "wcag21a",
+    +       "wcag253",
+    +       "EN-301-549",
+    +       "EN-9.2.5.3",
+    +       "RGAAv4",
+    +       "RGAA-6.1.5",
+    +     ],
+    +   },
+    + ]
+
+      115 |   await expect(names(page)).toHaveText(['Søye 2388', 'B'])
+      116 |   const { violations } = await new AxeBuilder({ page }).analyze()
+    > 117 |   expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([])
+          |                                                                                            ^
+      118 |   await expect(lambing(page, 'Søye 2388').locator('.lv-logged')).toHaveAccessibleName(/^Vannblære \d\d:\d\d, Søye 2388$/)
+      119 |   await expect(waterBag(page, 'B')).toHaveAccessibleName('Vannblære, B')
+      120 | })
+        at /tmp/claude-0/s/969338876170/scratchpad/tmp.0qDWQW3xMz/wt/86-implement/pocs/fodselsuret/e2e/water-bag.spec.ts:117:92
+
+    Error Context: test-results/water-bag-the-logged-«Vann-e4fb2-nothing-serious-in-the-list/error-context.md
+
+  1 failed
+    e2e/water-bag.spec.ts:113:1 › the logged «Vannblære» says its time and its lambing, and axe finds nothing serious in the list 
