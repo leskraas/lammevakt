@@ -1,0 +1,13 @@
+Top of «Se natta» in px (height of the facts). Phone context, 844 high, Inter. Pictures aged on 2026-12-23.
+
+origin/main 9969816
+152 t 8 min, answer     390: 406.8 (41)     393: 408.5 (41)     402: 413.5 (41)
+152 t 8 min, no answer  390: 426.5 (60.75)  393: 428.2 (60.75)  402: 413.5 (41)
+
+6519d34 (the PR): the same at 390 and up; under 390 every state stands on one place.
+
+Height of the facts with the text put in by hand, 6519d34, 390 px, 52 t 8 min:
+Bilde 9. september  41
+Bilde 23. september 60.75
+Bilde 23. desember  41
+Bilde 3. juli       41
