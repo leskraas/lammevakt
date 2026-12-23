@@ -1,0 +1,4 @@
+import { createHmac, scryptSync } from 'node:crypto'
+const rate = (f) => { let n = 0; const end = performance.now() + 3000; while (performance.now() < end) { f(`made-up-guess-${n}`); n++ } return n / 3 }
+console.log('main, HMAC-SHA256 keyed with the code (guesses/s, one core):', Math.round(rate((c) => createHmac('sha256', c).update('fodselsuret').digest('hex'))))
+console.log('PR, scryptSync(code, "fodselsuret", 32) default cost (guesses/s, one core):', Math.round(rate((c) => scryptSync(c, 'fodselsuret', 32).toString('hex'))))

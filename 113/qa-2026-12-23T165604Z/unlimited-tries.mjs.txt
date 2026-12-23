@@ -1,0 +1,18 @@
+import { spawn } from 'node:child_process'
+import { createRequire } from 'node:module'
+const [W, MAIN] = process.argv.slice(2)
+const { chromium } = createRequire(W + '/pocs/fodselsuret/package.json')('@playwright/test')
+const URL_ = 'http://127.0.0.1:4152/'
+const server = spawn(process.execPath, ['.output/server/index.mjs'], { cwd: MAIN + '/pocs/fodselsuret', env: { ...process.env, FARM_CODE: 'lam-eksempel', DATABASE_URL: 'memory', HOST: '127.0.0.1', PORT: '4152' }, stdio: 'ignore' })
+for (;;) { try { const s = performance.now(); await (await fetch(URL_)).text(); console.log('first page on main, ms:', Math.round(performance.now() - s)); break } catch { await new Promise((r) => setTimeout(r, 100)) } }
+const browser = await chromium.launch(); const page = await browser.newPage()
+await page.goto(URL_); await page.getByLabel('Gårdskode').fill('feil-kode-000')
+const sent = page.waitForRequest((r) => r.method() === 'POST' && r.url().includes('/_serverFn/'))
+await page.getByRole('button', { name: 'Åpne' }).click()
+const req = await sent; const headers = await req.allHeaders(); delete headers['content-length']; const body = req.postData()
+const go = async (code) => { const r = await fetch(req.url(), { method: 'POST', headers, body: body.replace('feil-kode-000', code) }); return { status: r.status, in: r.headers.getSetCookie().some((c) => c.startsWith('fodselsuret=')) } }
+const s = performance.now(); const statuses = {}; let letIn = 0
+for (let i = 1; i <= 500; i++) { const a = await go(`feil-kode-${String(i).padStart(3, '0')}`); statuses[a.status] = (statuses[a.status] ?? 0) + 1; letIn += a.in }
+console.log('500 wrong codes in a row: statuses', statuses, 'let in:', letIn, 'seconds:', ((performance.now() - s) / 1000).toFixed(1))
+console.log('right code straight after:', await go('lam-eksempel'))
+await browser.close(); server.kill('SIGKILL'); process.exit(0)

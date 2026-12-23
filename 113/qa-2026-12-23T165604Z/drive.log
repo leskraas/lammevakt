@@ -1,0 +1,27 @@
+--- phone signs in on the main build
+cookie: <redacted>
+--- server now runs the PR build, same phone reloads
+code screen shown: true  lambing shown: 0
+axe code screen serious/critical: []
+wrong code: refused, cookie still: fodselsuret=<64 hex, HMAC-SHA256(code) [old]> httpOnly=true secure=true sameSite=Lax days=400
+right code (with spaces): list after 1860 ms
+cookie: <redacted>
+axe list serious/critical: []
+after reload, code screen count: 0 h1: 1 fødsel i gang
+a start is saved with the new cookie: <redacted>
+--- replayed requests
+new cookie               page: app | list 200 HAS lambing | start 200
+no cookie                page: code screen | list 200 no lambing | start 401
+old HMAC cookie          page: code screen | list 200 no lambing | start 401
+zeros                    page: code screen | list 200 no lambing | start 401
+empty                    page: code screen | list 200 no lambing | start 401
+new cookie, upper case   page: code screen | list 200 no lambing | start 401
+the code itself          page: code screen | list 200 no lambing | start 401
+--- response time: signed-in list request, ms (first after restart, then next 5)
+1550 7 6 6 5 5
+--- farm code changed on the server
+phone signed out: true
+the old code is refused: yes
+the new code opens the app: yes
+console errors: 0 []
+cookie value or code in server log: false

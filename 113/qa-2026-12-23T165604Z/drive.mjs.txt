@@ -1,0 +1,81 @@
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { createHmac, scryptSync } from 'node:crypto'
+import { createRequire } from 'node:module'
+const [W, MAIN, E] = process.argv.slice(2)
+const require = createRequire(W + '/pocs/fodselsuret/package.json')
+const { chromium } = require('@playwright/test')
+const AxeBuilder = require('@axe-core/playwright').default
+const CODE = 'lam-eksempel', URL_ = 'http://127.0.0.1:4151/'
+const kind = (v) => v === scryptSync(CODE, 'fodselsuret', 32).toString('hex') ? 'scrypt(code)' : v === createHmac('sha256', CODE).update('fodselsuret').digest('hex') ? 'HMAC-SHA256(code) [old]' : 'other'
+let server, log = ''
+async function serve(dir, code = CODE) {
+  if (server) { const gone = once(server, 'exit'); server.kill('SIGKILL'); await gone }
+  server = spawn(process.execPath, ['.output/server/index.mjs'], { cwd: dir, env: { ...process.env, FARM_CODE: code, DATABASE_URL: 'memory', SEED: 'Søye 2417:130', HOST: '127.0.0.1', PORT: '4151' } })
+  for (const o of [server.stdout, server.stderr]) o.on('data', (t) => (log += t))
+  for (;;) { try { await fetch(URL_); return } catch { await new Promise((r) => setTimeout(r, 100)) } }
+}
+const say = (...a) => console.log(...a)
+const browser = await chromium.launch()
+const errors = []
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+const page = await context.newPage()
+page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+page.on('pageerror', (e) => errors.push(e.message))
+const shot = (n, p = page) => p.screenshot({ path: `${E}/${n}.png` })
+const h1 = () => page.getByRole('heading', { level: 1 }).innerText()
+const field = () => page.getByLabel('Gårdskode')
+const signIn = async (code) => { await field().fill(code); await page.getByRole('button', { name: 'Åpne' }).tap() }
+const cookie = <redacted>
+const describe = (c) => c ? `${c.name}=<${c.value.length} hex, ${kind(c.value)}> httpOnly=${c.httpOnly} secure=${c.secure} sameSite=${c.sameSite} days=${Math.round((c.expires - Date.now() / 1000) / 86400)}` : 'none'
+const axe = async (label, p = page) => say('axe', label, 'serious/critical:', (await new AxeBuilder({ page: p }).analyze()).violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => v.id))
+
+say('--- phone signs in on the main build')
+await serve(MAIN + '/pocs/fodselsuret'); await page.goto(URL_); await signIn(CODE); await page.getByText('Søye 2417').waitFor()
+const old = await cookie(); say('cookie:'<redacted>'2-before-on-main-signed-in-390')
+
+say('--- server now runs the PR build, same phone reloads')
+await serve(W + '/pocs/fodselsuret'); await page.reload(); await field().waitFor()
+say('code screen shown:', await field().isVisible(), ' lambing shown:', await page.getByText('Søye 2417').count()); await shot('2-old-cookie-gets-code-screen-390'); await axe('code screen')
+await signIn('feil-kode-her'); await page.getByText('Feil kode. Prøv igjen.').waitFor(); await shot('3-wrong-code-390'); say('wrong code: refused, cookie still:', describe(await cookie()))
+const answers = []
+page.on('request', (r) => r.url().includes('/_serverFn/') && answers.push(r))
+const t = Date.now(); await signIn(`  ${CODE}  `); await page.getByText('Søye 2417').waitFor(); say('right code (with spaces): list after', Date.now() - t, 'ms')
+const c = await cookie(); say('cookie:'<redacted>'1-signed-in-new-cookie-390'); await axe('list')
+await page.reload(); await page.getByText('Søye 2417').waitFor(); say('after reload, code screen count:', await field().count(), 'h1:', await h1())
+await page.getByLabel('Søye eller binge').fill('Binge 3')
+const posted = page.waitForRequest((r) => r.method() === 'POST' && r.url().includes('/_serverFn/'))
+await page.getByRole('button', { name: 'Fødsel i gang' }).tap(); await page.getByRole('heading', { name: 'Binge 3' }).waitFor(); say('a start is saved with the new cookie: <redacted>'); await shot('3-start-lambing-390')
+await page.setViewportSize({ width: 1440, height: 900 }); await shot('3-signed-in-1440')
+
+say('--- replayed requests')
+const list = answers.find((r) => r.method() === 'GET'), start = await posted
+const ask = async (label, value) => {
+  const h = async (r) => { const x = await r.allHeaders(); delete x.cookie; delete x['content-length']; for (const k of Object.keys(x)) if (k.startsWith(':')) delete x[k]; if (value !== undefined) x.cookie = <redacted>
+  const html = await (await fetch(URL_, { headers: value === undefined ? {} : { cookie: <redacted>
+  const l = await fetch(list.url(), { headers: await h(list) }); const lt = await l.text()
+  const p = await fetch(start.url(), { method: 'POST', headers: await h(start), body: start.postData() })
+  say(label.padEnd(24), 'page:', html.includes('Gårdskode') ? 'code screen' : html.includes('Søye 2417') || html.includes('fødsler i gang') || html.includes('fødsel') ? 'app' : '?', '| list', l.status, lt.includes('2417') ? 'HAS lambing' : 'no lambing', '| start', p.status)
+}
+await ask('new cookie', c.value)
+await ask('no cookie', undefined)
+await ask('old HMAC cookie', old.value)
+await ask('zeros', '0'.repeat(64))
+await ask('empty', '')
+await ask('new cookie, upper case', c.value.toUpperCase())
+await ask('the code itself', CODE)
+
+say('--- response time: signed-in list request, ms (first after restart, then next 5)')
+await serve(W + '/pocs/fodselsuret')
+const times = []
+for (let i = 0; i < 6; i++) { const s = performance.now(); await (await fetch(URL_, { headers: { cookie: <redacted>
+say(times.join(' '))
+
+say('--- farm code changed on the server')
+await page.setViewportSize({ width: 390, height: 844 })
+await serve(W + '/pocs/fodselsuret', 'ny-gardskode-42'); await page.reload(); await field().waitFor(); say('phone signed out:', await field().isVisible()); await shot('3-new-code-signs-out-390')
+await signIn(CODE); await page.getByText('Feil kode. Prøv igjen.').waitFor(); say('the old code is refused: yes')
+await signIn('ny-gardskode-42'); await page.getByRole('heading', { name: 'Søye 2417' }).waitFor(); say('the new code opens the app: yes')
+say('console errors:', errors.length, errors)
+say('cookie value or code in server log:', log.includes(c.value) || log.includes(CODE) || log.includes(old.value))
+await browser.close(); server.kill('SIGKILL'); process.exit(0)

@@ -1,0 +1,3 @@
+4
+main, HMAC-SHA256 keyed with the code (guesses/s, one core): 549823
+PR, scryptSync(code, "fodselsuret", 32) default cost (guesses/s, one core): 29
