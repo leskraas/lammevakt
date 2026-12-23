@@ -6,7 +6,8 @@
 - **Verdict**: open, 2026-12-22.
 
 The farmer starts a lambing, sees how long is left to the straining limit, logs «Vannblære», which starts the
-30-minute clock instead, and ends it. Every phone with the farm's code shows the same lambings.
+30-minute clock instead, and each «Lam født», which starts the 1-hour clock again, and ends it.
+Every phone with the farm's code shows the same lambings.
 
 Which clock runs, since when and against which limit is decided in one place, `runningClock` in `src/clock.ts`: the
 last step logged.

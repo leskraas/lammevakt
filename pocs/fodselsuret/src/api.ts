@@ -66,6 +66,11 @@ export const waterBag = createServerFn({ method: 'POST' })
   .validator((input: Input<'water_bag'>) => input)
   .handler(({ data, context }) => change('water_bag', context.actor, data))
 
+export const lamb = createServerFn({ method: 'POST' })
+  .middleware([farmOnly])
+  .validator((input: Input<'lamb'>) => input)
+  .handler(({ data, context }) => change('lamb', context.actor, data))
+
 export const finish = createServerFn({ method: 'POST' })
   .middleware([farmOnly])
   .validator((input: Input<'finish'>) => input)
