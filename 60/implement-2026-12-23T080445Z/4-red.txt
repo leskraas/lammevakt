@@ -1,0 +1,72 @@
+### Broken: a question every 2.5 seconds
+--- a/pocs/fjosopptakeren/src/useNewest.ts
++++ b/pocs/fjosopptakeren/src/useNewest.ts
+-const ASK_EVERY = 5_000
++const ASK_EVERY = 2_500
+Running 1 test using 1 worker
+  ✘  1 e2e/newest.spec.ts:162:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again (11.7s)
+  1) e2e/newest.spec.ts:162:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again 
+    Error: expect(received).toBeGreaterThan(expected)
+    Expected: > 4800
+    Received:   2495
+      175 |   await expect.poll(() => questions.length, { timeout: 25_000 }).toBe(5)
+      176 |   const gaps = questions.slice(1).map((at, i) => at - questions[i])
+    > 177 |   expect(Math.min(...gaps)).toBeGreaterThan(4_800) // the timer is exact, the test's own clock is not
+          |                             ^
+      178 |   expect(Math.max(...gaps)).toBeLessThan(6_000)
+      179 |   await page.waitForTimeout(1_000)
+      180 |   expect(downloads).toHaveLength(2)
+        at /tmp/claude-0/s/973415279539/scratchpad/run.d5qm/wt/60-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:177:29
+    Error Context: test-results/newest-the-open-page-asks--4acc7-ce-when-it-is-visible-again/error-context.md
+  1 failed
+    e2e/newest.spec.ts:162:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again 
+
+### Broken: the picture is fetched on every question
+--- a/pocs/fjosopptakeren/src/api.ts
++++ b/pocs/fjosopptakeren/src/api.ts
+-export const pictureUrl = (id: string) => `/bilde/${id}`
++export const pictureUrl = (id: string) => `/bilde/${id}?${Date.now()}`
+Running 1 test using 1 worker
+  ✘  1 e2e/newest.spec.ts:162:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again (22.5s)
+  1) e2e/newest.spec.ts:162:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again 
+    Error: expect(received).toHaveLength(expected)
+    Expected length: 2
+    Received length: 94
+    Received array:  ["/bilde/2e96e42f7856e327bf89c5028dd630ef", "/bilde/2e96e42f7856e327bf89c5028dd630ef", "/bilde/2e96e42f7856e327bf89c5028dd630ef", "/bilde/2e96e42f7856e327bf89c5028dd630ef", "/bilde/2e96e42f7856e327bf89c5028dd630ef", "/bilde/2e96e42f7856e327bf89c5028dd630ef", "/bilde/2e96e42f7856e327bf89c5028dd630ef", "/bilde/2e96e42f7856e327bf89c5028dd630ef", "/bilde/2e96e42f7856e327bf89c5028dd630ef", "/bilde/2e96e42f7856e327bf89c5028dd630ef", …]
+      178 |   expect(Math.max(...gaps)).toBeLessThan(6_000)
+      179 |   await page.waitForTimeout(1_000)
+    > 180 |   expect(downloads).toHaveLength(2)
+          |                     ^
+      181 |   expect(new Set(downloads).size).toBe(2)
+      182 |
+      183 |   const turn = (hidden: boolean) =>
+        at /tmp/claude-0/s/973415279539/scratchpad/run.d5qm/wt/60-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:180:21
+    Error Context: test-results/newest-the-open-page-asks--4acc7-ce-when-it-is-visible-again/error-context.md
+  1 failed
+    e2e/newest.spec.ts:162:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again 
+
+### Broken: the page does not ask when it is visible again
+--- a/pocs/fjosopptakeren/src/useNewest.ts
++++ b/pocs/fjosopptakeren/src/useNewest.ts
+-    document.addEventListener('visibilitychange', wake)
++    
+Running 1 test using 1 worker
+  ✘  1 e2e/newest.spec.ts:162:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again (23.8s)
+  1) e2e/newest.spec.ts:162:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again 
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: 6
+    Received: 5
+    Call Log:
+    - Timeout 1000ms exceeded while waiting on the predicate
+      190 |   expect(questions).toHaveLength(5)
+      191 |   await turn(false)
+    > 192 |   await expect.poll(() => questions.length, { timeout: 1_000 }).toBe(6)
+          |                                                                 ^
+      193 | })
+      194 |
+      195 | test('on a phone on its side the picture, the age and the facts are all on the screen', async ({ page, barn }) => {
+        at /tmp/claude-0/s/973415279539/scratchpad/run.d5qm/wt/60-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:192:65
+    Error Context: test-results/newest-the-open-page-asks--4acc7-ce-when-it-is-visible-again/error-context.md
+  1 failed
+    e2e/newest.spec.ts:162:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again 
+

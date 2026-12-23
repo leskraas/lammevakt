@@ -1,0 +1,139 @@
+### Broken: no height cap on a phone on its side
+--- a/pocs/fjosopptakeren/src/styles.css
++++ b/pocs/fjosopptakeren/src/styles.css
+-@media (orientation: landscape) and (max-height: 500px) { .lv-shot { height: calc(100dvh - 160px); aspect-ratio: auto; } } /* the age stays on the screen when the phone is on its side */
++@media (orientation: landscape) and (max-height: 500px) { .lv-shot {  } } /* the age stays on the screen when the phone is on its side */
+Running 1 test using 1 worker
+  ✘  1 e2e/newest.spec.ts:195:1 › on a phone on its side the picture, the age and the facts are all on the screen (5.5s)
+  1) e2e/newest.spec.ts:195:1 › on a phone on its side the picture, the age and the facts are all on the screen 
+    Error: expect(locator).toBeInViewport() failed
+    Locator:  locator('.lv-num')
+    Expected: in viewport
+    Received: viewport ratio 0
+    Timeout:  5000ms
+    Call log:
+      - Expect "toBeInViewport" locator('.lv-num') with timeout 5000ms
+      - waiting for locator('.lv-num')
+        14 × locator resolved to <p class="lv-num">…</p>
+           - unexpected value "viewport ratio 0"
+      198 |   await page.goto(barn.url)
+      199 |   for (const part of [page.getByRole('status'), page.getByRole('img'), age(page), page.getByText(/^Kom /), page.getByText('Grense 10 min')]) {
+    > 200 |     await expect(part).toBeInViewport({ ratio: 1 })
+          |                        ^
+      201 |   }
+      202 | })
+      203 |
+        at /tmp/claude-0/s/973415279539/scratchpad/run.d5qm/wt/60-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:200:24
+    Error Context: test-results/newest-on-a-phone-on-its-s-ae2ef-facts-are-all-on-the-screen/error-context.md
+  1 failed
+    e2e/newest.spec.ts:195:1 › on a phone on its side the picture, the age and the facts are all on the screen 
+
+### Broken: the age does not wrap
+--- a/pocs/fjosopptakeren/src/styles.css
++++ b/pocs/fjosopptakeren/src/styles.css
+-.lv-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; font-size: 19px; line-height: 1.05; letter-spacing: -.01em; }
++.lv-num { display: flex; white-space: nowrap; align-items: baseline; gap: 0 7px; font-size: 19px; line-height: 1.05; letter-spacing: -.01em; }
+Running 1 test using 1 worker
+  ✘  1 e2e/newest.spec.ts:84:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends (11.0s)
+  1) e2e/newest.spec.ts:84:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends 
+    Error: no sideways scrolling at 195 px
+    expect(received).toBeLessThanOrEqual(expected)
+    Expected: <= 195
+    Received:    237
+       at barn.ts:93
+      91 |   for (const width of [195, 320, 390]) {
+      92 |     await page.setViewportSize({ width, height: 844 })
+    > 93 |     expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scrolling at ${width} px`).toBeLessThanOrEqual(width)
+         |                                                                                                                     ^
+      94 |   }
+      95 |   const { violations } = await new AxeBuilder({ page }).analyze()
+      96 |   expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([])
+        at expectGoodPage (/tmp/claude-0/s/973415279539/scratchpad/run.d5qm/wt/60-implement/pocs/fjosopptakeren/e2e/barn.ts:93:117)
+        at /tmp/claude-0/s/973415279539/scratchpad/run.d5qm/wt/60-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:105:3
+    Error Context: test-results/newest-the-age-goes-on-cou-2185c--says-that-the-camera-sends/error-context.md
+  1 failed
+    e2e/newest.spec.ts:84:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends 
+
+### Broken: the limit in too dark a grey
+--- a/pocs/fjosopptakeren/src/styles.css
++++ b/pocs/fjosopptakeren/src/styles.css
+-.lv-muted { color: var(--muted); }
++.lv-muted { color: #444; }
+Running 1 test using 1 worker
+  ✘  1 e2e/newest.spec.ts:84:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends (11.2s)
+  1) e2e/newest.spec.ts:84:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends 
+    Error: expect(received).toEqual(expected) // deep equality
+    - Expected  -  1
+    + Received  + 58
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+    +     "help": "Elements must meet minimum color contrast ratio thresholds",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": Object {
+    +               "bgColor": "#111412",
+    +               "contrastRatio": 1.9,
+    +               "expectedContrastRatio": "4.5:1",
+    +               "fgColor": "#444444",
+    +               "fontSize": "11.3pt (15px)",
+    +               "fontWeight": "normal",
+    +               "messageKey": null,
+    +             },
+    +             "id": "color-contrast",
+    +             "impact": "serious",
+    +             "message": "Element has insufficient color contrast of 1.9 (foreground color: #444444, background color: #111412, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<body>",
+    +                 "target": Array [
+    +                   "body",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 1.9 (foreground color: #444444, background color: #111412, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "html": "<span class=\"lv-muted\">Grense 10 min</span>",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           ".lv-muted",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.color",
+    +       "wcag2aa",
+    +       "wcag143",
+    +       "TTv5",
+    +       "TT13.c",
+    +       "EN-301-549",
+    +       "EN-9.1.4.3",
+    +       "ACT",
+    +       "RGAAv4",
+    +       "RGAA-3.2.1",
+    +     ],
+    +   },
+    + ]
+       at barn.ts:96
+      94 |   }
+      95 |   const { violations } = await new AxeBuilder({ page }).analyze()
+    > 96 |   expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([])
+         |                                                                                            ^
+      97 | }
+      98 |
+        at expectGoodPage (/tmp/claude-0/s/973415279539/scratchpad/run.d5qm/wt/60-implement/pocs/fjosopptakeren/e2e/barn.ts:96:92)
+        at /tmp/claude-0/s/973415279539/scratchpad/run.d5qm/wt/60-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:105:3
+    Error Context: test-results/newest-the-age-goes-on-cou-2185c--says-that-the-camera-sends/error-context.md
+  1 failed
+    e2e/newest.spec.ts:84:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends 
+

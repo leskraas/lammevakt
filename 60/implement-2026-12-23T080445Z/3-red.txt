@@ -1,0 +1,31 @@
+### Broken: the age comes from the phone's clock
+--- a/pocs/fjosopptakeren/src/useNewest.ts
++++ b/pocs/fjosopptakeren/src/useNewest.ts
+-        if (Math.abs(found.now - asked - ahead) > 1_500) ahead = found.now - asked
++        if (Math.abs(found.now - asked - ahead) > 1_500) ahead = 0
+Running 1 test using 1 worker
+  ✘  1 e2e/newest.spec.ts:146:1 › a phone whose clock is an hour wrong shows the same age (5.7s)
+  1) e2e/newest.spec.ts:146:1 › a phone whose clock is an hour wrong shows the same age ────────────
+    Error: 3600000 ms wrong
+    expect(locator).toHaveText(expected) failed
+    Locator:  locator('.lv-num')
+    Expected: "4 min siden siste bilde"
+    Received: "1 t 4 min siden siste bilde"
+    Timeout:  5000ms
+    Call log:
+      - 3600000 ms wrong locator('.lv-num') with timeout 5000ms
+      - waiting for locator('.lv-num')
+        13 × locator resolved to <p class="lv-num">…</p>
+           - unexpected value "1 t 4 min siden siste bilde"
+      155 |     const phone = await context.newPage()
+      156 |     await phone.goto(barn.url)
+    > 157 |     await expect(age(phone), `${wrong} ms wrong`).toHaveText('4 min siden siste bilde')
+          |                                                   ^
+      158 |     await context.close()
+      159 |   }
+      160 | })
+        at /tmp/claude-0/s/973415279539/scratchpad/run.d5qm/wt/60-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:157:51
+    Error Context: test-results/newest-a-phone-whose-clock-320f3-ur-wrong-shows-the-same-age/error-context.md
+  1 failed
+    e2e/newest.spec.ts:146:1 › a phone whose clock is an hour wrong shows the same age ─────────────
+

@@ -1,0 +1,62 @@
+### Broken: the age does not count between answers
+--- a/pocs/fjosopptakeren/src/useNewest.ts
++++ b/pocs/fjosopptakeren/src/useNewest.ts
+-    const clock = setInterval(look, 250)
++    const clock = setInterval(() => {}, 250)
+Running 1 test using 1 worker
+  ✘  1 e2e/newest.spec.ts:84:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends (10.8s)
+  1) e2e/newest.spec.ts:84:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends 
+    Error: every second, though the page asks only every fifth
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 3
+    + Received  + 1
+      Array [
+    -   "56 sek siden siste bilde",
+    +   "52 sek siden siste bilde",
+        "57 sek siden siste bilde",
+    -   "58 sek siden siste bilde",
+    -   "59 sek siden siste bilde",
+        "1 min siden siste bilde",
+      ]
+       97 |     return [...seen]
+       98 |   })
+    >  99 |   expect(counted.slice(-5), 'every second, though the page asks only every fifth').toEqual([56, 57, 58, 59].map((n) => `${n} sek siden siste bilde`).concat('1 min siden siste bilde'))
+          |                                                                                    ^
+      100 |   await expect(page.getByRole('status')).toHaveText('Venter')
+      101 |
+      102 |   barn.age(4 * 60 + 5)
+        at /tmp/claude-0/s/973415279539/scratchpad/run.d5qm/wt/60-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:99:84
+    Error Context: test-results/newest-the-age-goes-on-cou-2185c--says-that-the-camera-sends/error-context.md
+  1 failed
+    e2e/newest.spec.ts:84:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends 
+
+### Broken: the header always says that the camera sends
+--- a/pocs/fjosopptakeren/src/routes/index.tsx
++++ b/pocs/fjosopptakeren/src/routes/index.tsx
+-    chip = age < MINUTE ? <>{dottedRing}Kameraet sender</> : <>{dashedRing}Venter</>
++    chip = age < Infinity ? <>{dottedRing}Kameraet sender</> : <>{dashedRing}Venter</>
+Running 1 test using 1 worker
+  ✘  1 e2e/newest.spec.ts:84:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends (13.5s)
+  1) e2e/newest.spec.ts:84:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends 
+    Error: expect(locator).toHaveText(expected) failed
+    Locator:  getByRole('status')
+    Expected: "Venter"
+    Received: "Kameraet sender"
+    Timeout:  5000ms
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <p role="status" class="lv-chip">…</p>
+           - unexpected value "Kameraet sender"
+       98 |   })
+       99 |   expect(counted.slice(-5), 'every second, though the page asks only every fifth').toEqual([56, 57, 58, 59].map((n) => `${n} sek siden siste bilde`).concat('1 min siden siste bilde'))
+    > 100 |   await expect(page.getByRole('status')).toHaveText('Venter')
+          |                                          ^
+      101 |
+      102 |   barn.age(4 * 60 + 5)
+      103 |   await expect(age(page)).toHaveText('4 min siden siste bilde', inTime)
+        at /tmp/claude-0/s/973415279539/scratchpad/run.d5qm/wt/60-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:100:42
+    Error Context: test-results/newest-the-age-goes-on-cou-2185c--says-that-the-camera-sends/error-context.md
+  1 failed
+    e2e/newest.spec.ts:84:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends 
+

@@ -1,0 +1,72 @@
+### Broken: the page asks only once
+--- a/pocs/fjosopptakeren/src/useNewest.ts
++++ b/pocs/fjosopptakeren/src/useNewest.ts
+-      next = setTimeout(ask, ASK_EVERY)
++      
+Running 1 test using 1 worker
+  ✘  1 e2e/newest.spec.ts:112:1 › a new picture takes the old one’s place by itself, together with its time and age (17.3s)
+  1) e2e/newest.spec.ts:112:1 › a new picture takes the old one’s place by itself, together with its time and age 
+    Error: expect(locator).not.toHaveAttribute(expected) failed
+    Locator:  getByRole('img')
+    Expected: not "/bilde/145b4a9b2f110c4c991625c1617602d2"
+    Received: "/bilde/145b4a9b2f110c4c991625c1617602d2"
+    Timeout:  15000ms
+    Call log:
+      - Expect "not toHaveAttribute" getByRole('img') with timeout 15000ms
+      - waiting for getByRole('img')
+        34 × locator resolved to <img class="lv-img" decoding="sync" alt="Siste bilde fra fjøset, 08:58" src="/bilde/145b4a9b2f110c4c991625c1617602d2"/>
+           - unexpected value "/bilde/145b4a9b2f110c4c991625c1617602d2"
+      134 |   })
+      135 |   const sent = await barn.upload(page, '#543')
+    > 136 |   await expect(page.getByRole('img')).not.toHaveAttribute('src', old!, inTime)
+          |                                           ^
+      137 |   await page.waitForTimeout(500)
+      138 |
+      139 |   const src = await page.getByRole('img').getAttribute('src')
+        at /tmp/claude-0/s/973415279539/scratchpad/run.d5qm/wt/60-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:136:43
+    Error Context: test-results/newest-a-new-picture-takes-8208e-ether-with-its-time-and-age/error-context.md
+  1 failed
+    e2e/newest.spec.ts:112:1 › a new picture takes the old one’s place by itself, together with its time and age 
+
+### Broken: the page does not wait until the picture can be drawn
+--- a/pocs/fjosopptakeren/src/useNewest.ts
++++ b/pocs/fjosopptakeren/src/useNewest.ts
+-        if (found.picture && found.picture.id !== picture?.id) await drawable(found.picture.id, signal)
++        if (found.picture && found.picture.id !== picture?.id) void drawable(found.picture.id, signal)
+Running 1 test using 1 worker
+  ✘  1 e2e/newest.spec.ts:112:1 › a new picture takes the old one’s place by itself, together with its time and age (6.7s)
+  1) e2e/newest.spec.ts:112:1 › a new picture takes the old one’s place by itself, together with its time and age 
+    Error: expect(received).toEqual(expected) // deep equality
+    - Expected  - 2
+    + Received  + 7
+      Array [
+        Array [
+    +     "no picture",
+    +     StringMatching /^Kom /,
+    +     "old",
+    +   ],
+    +   Array [
+          "/bilde/3a758fe7f980a17f7e013146677ca28f",
+    -     StringMatching /^Kom /,
+    +     "Kom 08:59:14Grense 10 min",
+          "old",
+        ],
+        Array [
+    -     "/bilde/930c6f0d9a9762b0ed91cdc0e7ec4bd5",
+    +     "no picture",
+          "Kom 08:59:44Grense 10 min",
+          "new",
+        ],
+      ]
+      141 |   const frames = await page.evaluate(() => [...(window as any).frames_].map((frame) => JSON.parse(frame)))
+      142 |   const came = (await barn.receivedAt()).toLocaleTimeString('en-GB', { timeZone: 'Europe/Oslo' })
+    > 143 |   expect(frames).toEqual([[old, expect.stringMatching(/^Kom /), 'old'], [src, `Kom ${came}Grense 10 min`, 'new']])
+          |                  ^
+      144 | })
+      145 |
+      146 | test('a phone whose clock is an hour wrong shows the same age', async ({ page, barn, browser }) => {
+        at /tmp/claude-0/s/973415279539/scratchpad/run.d5qm/wt/60-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:143:18
+    Error Context: test-results/newest-a-new-picture-takes-8208e-ether-with-its-time-and-age/error-context.md
+  1 failed
+    e2e/newest.spec.ts:112:1 › a new picture takes the old one’s place by itself, together with its time and age 
+
