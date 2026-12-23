@@ -5,19 +5,14 @@ QUESTIONS or CANNOT_TELL. These stand-ins never open the picture."""
 from .answers import CANNOT_TELL, QUESTIONS
 
 
-def _always(**answer):
-    return lambda rows: lambda picture: answer
+MODELS = {
+    "always-yes": lambda picture: {"posture": "upright", "pawing": "yes", "lamb": "yes"},
+    "always-no": lambda picture: {"posture": "upright", "pawing": "no", "lamb": "no"},
+}
+# Not in MODELS: the only one that is given the right answers.
+ALWAYS_RIGHT = "always-right"
 
 
-def _always_right(rows):
+def always_right(rows):
     key = {row["picture"]: {q: row[q] or CANNOT_TELL for q in QUESTIONS} for row in rows}
     return lambda picture: key[picture.name]
-
-
-# Name -> a function that takes the rows to be asked about and gives the model.
-# Only the stand-in that answers right looks at the rows.
-MODELS = {
-    "always-yes": _always(posture="upright", pawing="yes", lamb="yes"),
-    "always-no": _always(posture="upright", pawing="no", lamb="no"),
-    "always-right": _always_right,
-}

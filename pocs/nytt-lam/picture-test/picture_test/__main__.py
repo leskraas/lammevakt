@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from .answers import PARTS, read_answers
-from .models import MODELS
+from .models import ALWAYS_RIGHT, MODELS, always_right
 from .report import report, verdict
 
 RUNS = Path(__file__).parent.parent / "runs"
@@ -23,7 +23,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="picture_test", description="Score a model's answers about a folder of pictures.")
     parser.add_argument("folder", type=Path, help="the folder of pictures")
     parser.add_argument("answers", type=Path, help="the answer file, a CSV")
-    parser.add_argument("model", choices=MODELS)
+    parser.add_argument("model", choices=[*MODELS, ALWAYS_RIGHT])
     parser.add_argument("--part", choices=PARTS, required=True, help="only judge gives a verdict")
     parser.add_argument("--questions-a-minute", type=positive, default=1)
     parser.add_argument("--hours-a-night", type=positive, default=8)
@@ -34,7 +34,7 @@ def main(argv=None):
     except (OSError, ValueError) as error:
         sys.exit(f"nothing asked: {error}")
 
-    ask = MODELS[args.model](rows)
+    ask = always_right(rows) if args.model == ALWAYS_RIGHT else MODELS[args.model]
     rows = [{**row, "given": ask(args.folder / row["picture"])} for row in rows]
 
     a_night = args.questions_a_minute * 60 * args.hours_a_night

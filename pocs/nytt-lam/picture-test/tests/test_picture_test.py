@@ -53,7 +53,7 @@ class PictureTest(unittest.TestCase):
         """With a model that gives these lamb answers, by picture, and else "no"."""
         def ask(picture):
             return {"posture": "cannot tell", "pawing": "cannot tell", "lamb": lamb_answers.get(picture.name, "no")}
-        with patch.dict(MODELS, {"made-up": lambda rows: ask}):
+        with patch.dict(MODELS, {"made-up": ask}):
             return self.run_command(rows, "made-up", *options)
 
     def test_1_counts_each_class_and_names_the_wrong_pictures(self):
@@ -135,7 +135,7 @@ class PictureTest(unittest.TestCase):
             row[COLUMNS.index(column)] = value
             return [SMALL[0], row]
         asked = []
-        with patch.dict(MODELS, {"asked": lambda rows: lambda picture: asked.append(picture)}):
+        with patch.dict(MODELS, {"asked": asked.append}):
             for rows, options, names in (
                 (SMALL, {"missing": ["g.jpg"]}, ["g.jpg", "not in the folder"]),
                 (changed("lamb", "maybe"), {}, ["b.jpg", "lamb", "maybe"]),
