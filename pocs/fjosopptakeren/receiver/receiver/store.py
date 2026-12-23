@@ -14,7 +14,7 @@ def _sync(folder):
         os.close(fd)
 
 
-def _text(at):
+def as_text(at):
     """Always as long, so that texts sort as the times do, and the first 15 characters name the ten minutes."""
     return at.isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
@@ -53,7 +53,7 @@ class Store:
 
     def save(self, camera, camera_file_name, data):
         """Returns when the picture would survive a power cut."""
-        received_at = _text(datetime.now(UTC))
+        received_at = as_text(datetime.now(UTC))
         id = secrets.token_hex(16)
         path = self._file(camera, id)
         try:
@@ -85,7 +85,7 @@ class Store:
         """What the clock says, the id and the time of the first picture in each ten minutes of
         the 24 hours up to then, newest first, and whether any picture came before them."""
         now = datetime.now(UTC)
-        start = _text(now - timedelta(days=1))
+        start = as_text(now - timedelta(days=1))
         with closing(self._db()) as db:
             pictures = db.execute(
                 "SELECT id, received_at FROM pictures WHERE number IN ("
@@ -96,7 +96,7 @@ class Store:
             before = db.execute(
                 "SELECT 1 FROM pictures WHERE camera = ? AND received_at < ? LIMIT 1", (camera, start)
             ).fetchone()
-        return _text(now), pictures, before is not None
+        return as_text(now), pictures, before is not None
 
     def read(self, camera, id):
         """The picture's bytes, or None when this camera has no such picture."""

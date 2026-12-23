@@ -35,7 +35,7 @@ type Barn = {
 
 /** Runs the real receiver and the built app. The phone has given the farm's code, unless `letIn` is false. */
 export const test = base.extend<{ barn: Barn; clock: string; letIn: boolean; farmCode: string }>({
-  /** What the receiver's store always takes the time to be, such as 2027-04-07T04:41:20+00:00. Empty: the right time. */
+  /** What the receiver's store and its count of codes always take the time to be, such as 2027-04-07T04:41:20+00:00. Empty: the right time. */
   clock: ['', { option: true }],
   letIn: [true, { option: true }],
   farmCode: [` ${CODE}\n`, { option: true }],
@@ -46,7 +46,7 @@ export const test = base.extend<{ barn: Barn; clock: string; letIn: boolean; far
     const clockFile = join(folder, 'clock')
     const setClock = (time: string) => writeFileSync(clockFile, time)
     setClock(clock)
-    const stopClock = clock && `import datetime, receiver.store; receiver.store.datetime = type("Stopped", (), {"now": lambda zone: datetime.datetime.fromisoformat(open("${clockFile}").read())})`
+    const stopClock = clock && `import datetime, receiver.store, receiver.tries; receiver.store.datetime = receiver.tries.datetime = type("Stopped", (), {"now": lambda zone: datetime.datetime.fromisoformat(open("${clockFile}").read())})`
     writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
     const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, FARM_CODE: farmCode, HOST: '127.0.0.1', PORT: String(app) }
     // Its own process group, since uv starts the receiver as a child.

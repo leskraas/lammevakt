@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
-import { askReceiver } from './receiver.server'
+import { askCamera } from './receiver.server'
 
 export type Picture = { id: string; receivedAt: number }
 
@@ -14,7 +14,7 @@ const toPicture = ({ id, receivedAt }: Told): Picture => ({ id, receivedAt: toTi
 
 /** The camera's newest picture, or null before the first, and what the receiver's own clock says now. */
 export const newest = createServerFn().handler((): Promise<{ picture: Picture | null; now: number }> =>
-  askReceiver('newest', async (answer) => {
+  askCamera('newest', async (answer) => {
     const { picture } = await answer.json()
     return { picture: picture && toPicture(picture), now: toTime(answer.headers.get('date')) }
   }),
@@ -22,7 +22,7 @@ export const newest = createServerFn().handler((): Promise<{ picture: Picture | 
 
 /** The first picture in each ten minutes of the 24 hours up to `now`, by the receiver's clock, newest first. `before`: a picture came earlier than that. */
 export const day = createServerFn().handler((): Promise<{ now: number; before: boolean; pictures: Picture[] }> =>
-  askReceiver('day', async (answer) => {
+  askCamera('day', async (answer) => {
     const { now, before, pictures } = await answer.json()
     return { now: toTime(now), before, pictures: pictures.map(toPicture) }
   }),
