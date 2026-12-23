@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useRef, type ReactNode } from 'react'
-import { dashedRing, icon } from '../icon'
+import { chevronRight, dashedRing, icon } from '../icon'
 import { Num } from '../parts'
 import { Retry } from '../Retry'
 import { ageAfterTime, clockTime, clockTimeWithSeconds, duration, MINUTE } from '../times'
@@ -62,7 +62,7 @@ function Barn() {
         <Link className="lv-btn" to="/natta">Se natta</Link>
         {state === 'silent' && <Retry ask={ask} onGone={() => title.current?.focus()} />}
       </div>
-      <Link to="/tall" className="lv-btn lv-bare lv-way">Tall for 7 dager{icon(20, 2, <path d="M9 5l7 7-7 7" />)}</Link>
+      <Link to="/tall" className="lv-btn lv-bare lv-way">Tall for 7 dager{chevronRight}</Link>
     </main>
   )
 }
