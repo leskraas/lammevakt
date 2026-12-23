@@ -70,6 +70,12 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
     const server = spawn(process.execPath, ['.output/server/index.mjs'], { env })
     let log = ''
     const send = (picture: Buffer) => execFileSync('curl', ['-sS', '-T', '-', '--user', 'cam-1:made-up', `ftp://127.0.0.1:${ftp}/snap.jpg`], { input: picture })
+    /** Waits while the receiver reads, for the page may be asking it. */
+    const openIndex = () => {
+      const db = new DatabaseSync(join(folder, 'data/pictures.db'))
+      db.exec('PRAGMA busy_timeout = 5000')
+      return db
+    }
     let stoppedAt: number | undefined
     const setClock = (time: string) => {
       stoppedAt = Date.parse(time)
@@ -109,7 +115,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
           return picture
         },
         fill(picture, times) {
-          const db = new DatabaseSync(join(folder, 'data/pictures.db'))
+          const db = openIndex()
           const add = db.prepare("INSERT INTO pictures (camera, id, received_at, camera_file_name) VALUES ('cam-1', ?, ?, '')")
           const drawn = join(folder, `${randomBytes(16).toString('hex')}.jpg`)
           writeFileSync(drawn, picture)
@@ -128,7 +134,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
         },
         setClock,
         age(seconds) {
-          const db = new DatabaseSync(join(folder, 'data/pictures.db'))
+          const db = openIndex()
           db.prepare('UPDATE pictures SET received_at = ? WHERE number = (SELECT max(number) FROM pictures)').run(new Date((stoppedAt ?? Date.now()) - seconds * 1000).toISOString())
           db.close()
         },
