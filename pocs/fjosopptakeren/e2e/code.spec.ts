@@ -14,11 +14,19 @@ async function give(page: Page, code: string) {
   await button(page).tap()
 }
 
+/** Where «Åpne» is at each width, the same in every state. 195 px is the phone with its text at 200 %. */
+async function expectButtonInPlace(page: Page) {
+  for (const [width, y] of [[195, 365.6], [320, 345.6], [390, 328.6]]) {
+    await page.setViewportSize({ width, height: 844 })
+    expect((await button(page).boundingBox())!.y, `${width} px`).toBeCloseTo(y, 0)
+  }
+}
+
 test('without the code every address shows only the code page, and a picture or a data call gives nothing', async ({ page, barn, browser, playwright }) => {
-  // The addresses of a picture and a data call, as a phone that is let in sees them.
   const other = await browser.newContext()
   await other.request.post(barn.url, { form: { code: CODE } })
   const inside = await other.newPage()
+  // The addresses of a picture and a data call, as a phone that is let in sees them.
   await barn.upload(inside, '#345')
   const asked = ['/bilde/', '/_serverFn/'].map((part) => inside.waitForResponse((answer) => answer.url().includes(part)))
   await inside.goto(barn.url)
@@ -33,6 +41,8 @@ test('without the code every address shows only the code page, and a picture or 
         const got = await stranger.fetch(answer.url(), { headers: { ...answer.request().headers(), accept, ...(cookie && { cookie }) } })
         expect([got.status(), await got.text()], answer.url()).toEqual([401, ''])
       }
+      const tried = await stranger.post(answer.url(), { form: { code: CODE }, headers: { cookie: cookie ?? '' }, maxRedirects: 0 })
+      expect([tried.status(), await tried.text(), tried.headers()['set-cookie']], `a try at ${answer.url()}`).toEqual([401, '', undefined])
     }
     for (const method of ['HEAD', 'PUT', 'DELETE', 'OPTIONS']) expect((await stranger.fetch(barn.url, { method, headers: { cookie: '' } })).status(), method).toBe(401)
     expect((await stranger.get(`${barn.url}icon.svg`)).status()).toBe(200)
@@ -46,6 +56,27 @@ test('without the code every address shows only the code page, and a picture or 
     expect(await page.locator('body').innerText()).toMatch(/^Fjøset\s+Gårdskode\s+Du skriver den bare én gang her\.\s+Åpne$/)
   }
   await expect(page).toHaveTitle('Fjøset')
+
+  const [{ name, value }] = await other.cookies()
+  const [, data] = answers
+  const elsewhere = await page.request.get(data.url(), { headers: { ...data.request().headers(), cookie: `${name}=${value}`, 'sec-fetch-site': 'cross-site' } })
+  expect(elsewhere.status(), 'another site can’t ask with the phone’s login').toBe(403)
+  const huge = await page.request.post(barn.url, { form: { code: 'x'.repeat(100_000) } })
+  expect([huge.status(), await huge.text()], 'far more than a code').toEqual([413, ''])
+})
+
+test('a phone let in meanwhile, in another tab, gets the page whatever it types', async ({ page, barn, context }) => {
+  for (const code of ['feil-kode', '']) {
+    await context.clearCookies()
+    await page.goto(barn.url)
+    const other = await context.newPage()
+    await other.goto(barn.url)
+    await give(other, CODE)
+    await expect(other.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
+    await give(page, code)
+    await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
+    await other.close()
+  }
 })
 
 test('the right code opens the page asked for, once per phone for over 90 days, and is found nowhere', async ({ page, barn, browser, context }) => {
@@ -77,37 +108,30 @@ test('the right code opens the page asked for, once per phone for over 90 days, 
 
 test('a wrong code says so and lets nobody in', async ({ page, barn }) => {
   await page.goto(barn.url)
-  // 195 px is the phone with its text at 200 %.
-  const tops = async () => {
-    const all: number[] = []
-    for (const width of [195, 320, 390]) {
-      await page.setViewportSize({ width, height: 844 })
-      all.push((await button(page).boundingBox())!.y)
-    }
-    return all
-  }
-  const before = await tops()
+  await expectButtonInPlace(page)
   await give(page, 'feil-kode')
   await expect(message(page)).toHaveText('Feil kode. Prøv igjen.')
   await expect(field(page)).toHaveAttribute('aria-invalid', 'true')
   await expect(field(page)).toHaveCSS('border-width', '2px')
-  expect(await tops()).toEqual(before)
+  await expectButtonInPlace(page)
   await expectGoodPage(page)
   expect(await page.context().cookies()).toEqual([])
 })
 
-for (const farmCode of ['', 'for-kort']) {
-  test.describe(`with FARM_CODE set to «${farmCode}»`, () => {
+for (const farmCode of ['', 'for-kort', 'for-lang'.repeat(26)]) {
+  test.describe(`with a FARM_CODE of ${farmCode.length} characters`, () => {
     test.use({ farmCode })
     test('the door stays shut, and only the log says why', async ({ page, barn }) => {
       await page.goto(barn.url)
       await expect(message(page)).toHaveText(NO_ANSWER)
+      await expectButtonInPlace(page)
+      await expectGoodPage(page)
       await give(page, farmCode || CODE)
       await expect(message(page)).toHaveText(NO_ANSWER)
       expect(await page.context().cookies()).toEqual([])
       expect(await page.evaluate(async () => (await fetch('/bilde/unknown')).status)).toBe(401)
       expect(barn.log()).toContain('FARM_CODE must be set')
-      expect(barn.log()).not.toContain('for-kort')
+      if (farmCode) expect(barn.log()).not.toContain(farmCode)
     })
   })
 }
