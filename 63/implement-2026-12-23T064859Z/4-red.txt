@@ -1,0 +1,16 @@
+### Broken: missing picture not noticed
+-    if not (Path(folder) / name).is_file():
++    if False:
+ERROR: test_8_stops_before_the_first_question (tests.test_picture_test.PictureTest.test_8_stops_before_the_first_question) [['g.jpg', 'not in the folder']]
+ERROR: test_8_stops_before_the_first_question (tests.test_picture_test.PictureTest.test_8_stops_before_the_first_question)
+Ran 10 tests in 0.356s
+FAILED (errors=2)
+
+### Broken: impossible value not noticed
+-        if row[question] and row[question] not in values:
++        if row[question] and False:
+ERROR: test_8_stops_before_the_first_question (tests.test_picture_test.PictureTest.test_8_stops_before_the_first_question) [['b.jpg', 'lamb', 'maybe']]
+ERROR: test_8_stops_before_the_first_question (tests.test_picture_test.PictureTest.test_8_stops_before_the_first_question)
+Ran 10 tests in 0.383s
+FAILED (errors=2)
+

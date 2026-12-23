@@ -1,0 +1,10 @@
+failed: /tmp/tmp.il5PPB3G11/runs/20261223-064732-264301-always-yes-judge/report.md
+failed: /tmp/tmp.il5PPB3G11/runs/20261223-064732-343886-always-no-judge/report.md
+passed: /tmp/tmp.il5PPB3G11/runs/20261223-064732-419589-always-right-judge/report.md
+not judged: /tmp/tmp.il5PPB3G11/runs/20261223-064732-492560-always-right-tune/report.md
+nothing asked: /tmp/tmp.il5PPB3G11/wrong.csv line 8, picture '7.jpg': lamb can't be 'maybe', only yes, no or empty
+nothing asked: /tmp/tmp.il5PPB3G11/answers.csv line 10, picture '9.jpg': not in the folder /tmp/tmp.il5PPB3G11/pictures
+# always-right on the part `tune`: not judged
+
+the instructions are tuned on the part `tune`.
+folders under runs: 4

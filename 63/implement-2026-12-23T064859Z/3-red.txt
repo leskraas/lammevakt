@@ -1,0 +1,28 @@
+### Broken: false alarms do not count
+-    return "passed" if enough and a_night <= FALSE_ALARMS_A_NIGHT else "failed", why
++    return "passed" if enough else "failed", why
+FAIL: test_5_the_stand_ins (tests.test_picture_test.PictureTest.test_5_the_stand_ins) [always-yes]
+AssertionError: '# always-yes on the part `judge`: passed' != '# always-yes on the part `judge`: failed'
+FAIL: test_6_the_pass_line (tests.test_picture_test.PictureTest.test_6_the_pass_line) (found=30, false_alarms=1, without=300)
+AssertionError: False is not true : # made-up on the part `judge`: passed
+Ran 10 tests in 0.361s
+FAILED (failures=2)
+
+### Broken: lambs found do not count
+-    return "passed" if enough and a_night <= FALSE_ALARMS_A_NIGHT else "failed", why
++    return "passed" if a_night <= FALSE_ALARMS_A_NIGHT else "failed", why
+FAIL: test_5_the_stand_ins (tests.test_picture_test.PictureTest.test_5_the_stand_ins) [always-no]
+AssertionError: '# always-no on the part `judge`: passed' != '# always-no on the part `judge`: failed'
+FAIL: test_6_the_pass_line (tests.test_picture_test.PictureTest.test_6_the_pass_line) (found=26, false_alarms=0, without=300)
+AssertionError: False is not true : # made-up on the part `judge`: passed
+Ran 10 tests in 0.395s
+FAILED (failures=2)
+
+### Broken: tune gives a verdict
+-    if part != "judge":
++    if False:
+FAIL: test_7_no_verdict_on_tune_or_without_both_kinds (tests.test_picture_test.PictureTest.test_7_no_verdict_on_tune_or_without_both_kinds) [the instructions are tuned on the part `tune`]
+AssertionError: False is not true : # always-right on the part `tune`: passed
+Ran 10 tests in 0.388s
+FAILED (failures=1)
+

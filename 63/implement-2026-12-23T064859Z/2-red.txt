@@ -1,0 +1,24 @@
+### Broken: kinds not told apart
+-        by_kind.setdefault(row["kind"], []).append(row)
++        by_kind.setdefault("all", []).append(row)
+FAIL: test_3_false_alarms_in_all_per_kind_and_per_night (tests.test_picture_test.PictureTest.test_3_false_alarms_in_all_per_kind_and_per_night)
+AssertionError: '| calm ewe | 0 of 1 (0.0 %) |' not found in '# made-up on the part `judge`: failed\n\n0.0 % of the pictures with a lamb found, at least 90 % needed; 240 false alarms a night, at most 1 allowed.\n\n- Pictures used: 5\n- Clip
+Ran 10 tests in 0.414s
+FAILED (failures=1)
+
+### Broken: the night's settings ignored
+-    a_night = args.questions_a_minute * 60 * args.hours_a_night
++    a_night = 480
+FAIL: test_3_false_alarms_in_all_per_kind_and_per_night (tests.test_picture_test.PictureTest.test_3_false_alarms_in_all_per_kind_and_per_night)
+AssertionError: '- Per night, at 1200 questions a night: about 600\n' not found in '# made-up on the part `judge`: failed\n\n0.0 % of the pictures with a lamb found, at least 90 % needed; 240 false alarms a night, at most 1 allowed.\n\n- Pi
+Ran 10 tests in 0.377s
+FAILED (failures=1)
+
+### Broken: none seen means none
+-        highest = (1 - 0.05 ** (1 / len(without))) * questions_a_night
++        highest = 0
+FAIL: test_4_no_false_alarm_still_says_how_many_it_could_be (tests.test_picture_test.PictureTest.test_4_no_false_alarm_still_says_how_many_it_could_be)
+AssertionError: 'none seen, but it could still be up to about 5 (95 % sure)' not found in '# always-right on the part `judge`: passed\n\n100.0 % of the pictures with a lamb found, at least 90 % needed; 0 false alarms a night, at most 1 allo
+Ran 10 tests in 0.441s
+FAILED (failures=1)
+

@@ -1,0 +1,36 @@
+### Broken: right answers are not compared
+-        table.append((value, _count(sum(row["given"][question] == value for row in of_class), len(of_class))))
++        table.append((value, _count(len(of_class), len(of_class))))
+FAIL: test_1_counts_each_class_and_names_the_wrong_pictures (tests.test_picture_test.PictureTest.test_1_counts_each_class_and_names_the_wrong_pictures)
+AssertionError: '| lying | 0 of 1 (0.0 %) |' not found in ['# always-yes on the part `judge`: failed', '', '100.0 % of the pictures with a lamb found, at least 90 % needed; 480 false alarms a night, at most 1 allowed.', '', '- Pictures used
+FAIL: test_2_cannot_tell_has_its_own_line_and_finds_no_lamb (tests.test_picture_test.PictureTest.test_2_cannot_tell_has_its_own_line_and_finds_no_lamb)
+AssertionError: '| yes | 1 of 2 (50.0 %) |' not found in '\n\n| Right answer | Answered right |\n| --- | --- |\n| yes | 2 of 2 (100.0 %) |\n| no | 2 of 2 (100.0 %) |\n\n- "cannot tell": 2 of 4 (50.0 %)\n- Not counted, nobody can say: 1\n\n'
+Ran 10 tests in 0.411s
+FAILED (failures=2)
+
+### Broken: cannot tell is not counted
+-    unsure = sum(row["given"][question] == CANNOT_TELL for row in counted)
++    unsure = sum(False for row in counted)
+FAIL: test_2_cannot_tell_has_its_own_line_and_finds_no_lamb (tests.test_picture_test.PictureTest.test_2_cannot_tell_has_its_own_line_and_finds_no_lamb)
+AssertionError: '- "cannot tell": 2 of 4 (50.0 %)' not found in '\n\n| Right answer | Answered right |\n| --- | --- |\n| yes | 1 of 2 (50.0 %) |\n| no | 1 of 2 (50.0 %) |\n\n- "cannot tell": 0 of 4 (0.0 %)\n- Not counted, nobody can say: 1\
+Ran 10 tests in 0.375s
+FAILED (failures=1)
+
+### Broken: clips counted as pictures
+-    clips = {row["clip"] for row in rows if row["clip"]}
++    clips = rows
+FAIL: test_1_counts_each_class_and_names_the_wrong_pictures (tests.test_picture_test.PictureTest.test_1_counts_each_class_and_names_the_wrong_pictures)
+AssertionError: '- Clips used: 3 (pictures from no clip: 1)' not found in ['# always-yes on the part `judge`: failed', '', '100.0 % of the pictures with a lamb found, at least 90 % needed; 480 false alarms a night, at most 1 allowed.', '', 
+Ran 10 tests in 0.364s
+FAILED (failures=1)
+
+### Broken: wrong pictures left out
+-        if row[question] and row["given"][question] != row[question]
++        if row[question] and False
+FAIL: test_1_counts_each_class_and_names_the_wrong_pictures (tests.test_picture_test.PictureTest.test_1_counts_each_class_and_names_the_wrong_pictures)
+AssertionError: '| a.jpg | ewe with lamb | posture | lying | upright |' not found in ['# always-yes on the part `judge`: failed', '', '100.0 % of the pictures with a lamb found, at least 90 % needed; 480 false alarms a night, at most 1 allo
+FAIL: test_2_cannot_tell_has_its_own_line_and_finds_no_lamb (tests.test_picture_test.PictureTest.test_2_cannot_tell_has_its_own_line_and_finds_no_lamb)
+AssertionError: '| a.jpg | ewe with lamb | lamb | yes | cannot tell |' not found in '# made-up on the part `judge`: failed\n\n50.0 % of the pictures with a lamb found, at least 90 % needed; 0 false alarms a night, at most 1 allowed.\n\n- Pi
+Ran 10 tests in 0.418s
+FAILED (failures=2)
+

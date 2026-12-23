@@ -1,0 +1,18 @@
+$ env -i, no network (unshare -rn), scripts/check-pocs.sh nytt-lam
+OSError: [Errno 101] Network is unreachable
+== pocs/nytt-lam
+Already up to date
+
+Done in 267ms using pnpm v10.28.0
+
+> nytt-lam@ check /tmp/claude-0/s/478406495326/scratchpad/f/wt/63-implement/pocs/nytt-lam
+> cd picture-test && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t .
+
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.386s
+
+OK
+exit 0
+$ git ls-files pocs/nytt-lam | pictures:
+0
