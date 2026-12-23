@@ -82,10 +82,14 @@ test('one tap on «Vannblære» puts the 30-minute clock in the place of the str
 
   await test.step('a lambing far down moves up past the ones it now comes before, and has the focus', async () => {
     await page.waitForTimeout(700) // the page woke up after the reload, and taps wait from then
+    await page.route(calls, async (route) => {
+      await page.evaluate(() => (document.activeElement as HTMLElement).blur()) // Safari never focuses a tapped button
+      await route.continue()
+    }, { times: 1 })
     await waterBag(page, 'F').tap()
     await expect(names(page)).toHaveText(['Past', 'Near', 'Straining', 'Tapped', 'F', 'E'])
-    await expect(lambing(page, 'F'), 'the focus is on the lambing').toContainText('30 min igjen')
-    expect(await page.evaluate(() => document.activeElement?.closest('li')?.id)).toBe(await lambing(page, 'F').getAttribute('id'))
+    await expect(lambing(page, 'F')).toContainText('30 min igjen')
+    await expect(lambing(page, 'F')).toBeFocused()
   })
 
   await test.step('without the code it is refused, and changes nothing', async () => {
