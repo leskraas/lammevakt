@@ -220,7 +220,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
       if (isUnsaved) {
         showUnsaved()
         quietUntil.current = Date.now() + QUIET
-        return
+        break
       }
       drop([tap])
       const saved = next?.lambings.find((lambing) => (tap.kind === 'start' ? lambing.key === tap.key : lambing.id === tap.id))

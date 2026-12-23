@@ -346,3 +346,17 @@ test('an unsaved step stays when contact is lost between the list and the reason
   await expect(row(page, 'B')).toHaveText(`B ferdig ${endedB.time}`)
   await onlyDiscard(page, 'A')
 })
+
+test('a list that comes while another step fails gets the reason too', async ({ page, browser, serve }) => {
+  const other = await twoPhones(page, browser, (await serve(4141, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
+  await page.route(calls, gone)
+  const waterBag = await tap(page, 'Vannblære, A', 2)
+  const ended = await tap(other, 'Ferdig, A', 1)
+  await page.unroute(calls, gone)
+  let posts = 0
+  await page.route(calls, (route) => (route.request().method() === 'POST' && ++posts <= 2 ? route.abort() : route.continue()))
+  await tap(page, 'Ferdig, B')
+  await expect(row(page, 'B')).toContainText('er ikke lagret. Klokka går fortsatt fra')
+  await expect(row(page, 'A')).toHaveText(`A ferdig ${ended.time}«Vannblære» ${waterBag.time} er ikke lagret. Fødselen er ferdig ${ended.time}.Forkast`)
+  expect(posts, 'two tries for B, and the question about A').toBe(3)
+})
