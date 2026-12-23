@@ -257,7 +257,7 @@ test('a «ferdig» line that comes after the list pauses the taps, so none lands
 })
 
 test('a step that waited for contact says why it was refused, when the other phone ended the lambing meanwhile', async ({ page, browser, serve }) => {
-  const other = await twoPhones(page, browser, (await serve(4137, { SEED: 'Søye 2388:50,B:40,C:30' })).url, ['Søye 2388', 'B', 'C'])
+  const other = await twoPhones(page, browser, (await serve(4138, { SEED: 'Søye 2388:50,B:40,C:30' })).url, ['Søye 2388', 'B', 'C'])
   await page.route(calls, gone)
   const waterBag = await tap(page, 'Vannblære, Søye 2388', 4)
   await tap(page, 'Vannblære, B', 3)
@@ -295,7 +295,7 @@ test('a step that waited for contact says why it was refused, when the other pho
 })
 
 test('a waiting step that was saved before the lambing ended gets no message', async ({ page, browser, serve }) => {
-  const other = await twoPhones(page, browser, (await serve(4138, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
+  const other = await twoPhones(page, browser, (await serve(4139, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
   const loseAnswers = async (route: Route) => {
     if (route.request().method() === 'POST') await route.fetch()
     await route.abort()
@@ -314,7 +314,7 @@ test('a waiting step that was saved before the lambing ended gets no message', a
 })
 
 test('an unsaved step stays when contact is lost between the list and the reason, also through the code screen', async ({ page, browser, serve }) => {
-  const other = await twoPhones(page, browser, (await serve(4139, { SEED: 'A:50,B:40,C:30' })).url, ['A', 'B', 'C'])
+  const other = await twoPhones(page, browser, (await serve(4140, { SEED: 'A:50,B:40,C:30' })).url, ['A', 'B', 'C'])
   await page.route(calls, gone)
   const waterBag = await tap(page, 'Vannblære, A', 2)
   await tap(page, 'Ferdig, B', 2)
