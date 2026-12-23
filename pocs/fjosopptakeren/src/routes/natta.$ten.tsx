@@ -67,7 +67,7 @@ function TenMinutes() {
         {picture && <img className="lv-img" key={picture.id} decoding="sync" src={pictureUrl(picture.id)} alt={`Bilde fra fjøset, ${timeWithSecondsOf(picture.receivedAt)}`} />}
       </div>
       <div className="ten">
-        <h1 className="lv-big" ref={title} tabIndex={-1}>{picture ? timeWithSecondsOf(picture.receivedAt) : '\u00a0'}</h1>
+        <h1 className="lv-big" ref={title} tabIndex={-1} aria-live="polite">{picture ? timeWithSecondsOf(picture.receivedAt) : '\u00a0'}</h1>
         <p className="lv-facts lv-muted">
           <span role="status">{at < 0 ? '\u00a0' : `Bilde ${at + 1} av ${pictures.length}`}</span>
           <span>{now && `${timeOf(start)}–${timeOf(now > start ? Math.min(start + TEN, now) : start + TEN)}`}</span>
