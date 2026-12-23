@@ -1,0 +1,30 @@
+===== criteria 3 and 4: retry 65 s later keeps the first tap time
+first tap times {"waterBag2388":"03:12:03","start":"03:12:04","ferdigBinge3":"03:12:05","waterBag2417":"03:12:06"}
+--- criterion 4: tap failed Vannblære again while still stopped
+times sent ["03:12:03","03:12:03"] card Søye 2388 startet 02:02 Ferdig 49 min igjen til 2 timer Pressveer i 1 t 11 min Grense 2–3 timer Vannblære «Vannblære» 03:12 er ikke lagret. Klokka går fortsatt fra 02:02. Prøv igjen Forkast
+--- criterion 4: tap failed Vannblære again, server back
+times sent ["03:12:03"] equal to first true card Søye 2388 startet 02:02 Ferdig 29 min igjen til 30 min 1 min siden vannblære Grense 30 min Vannblære 03:12 focus BUTTON# Vannblære, Søye 2388, 03:12
+--- criterion 4: tap failed Ferdig again, server back
+times sent ["03:12:05"] equal to first true rows ["Søye 2388 startet 02:02 Ferdig 29 min igjen til 30 min 1 min siden vannblære Grense 30 min Vannblære 03:12","Søye 2417 startet 01:52 Ferdig 39 min igjen til 2 timer Pressveer i 1 t 21 min Grense 2–3 timer Vannblære «Vannblære» 03:12 er ikke lagret. Klokka går fortsatt fra 01:52. Prøv igjen Forkast","Binge 3 ferdig 03:12","Søye 2501 «Fødsel i gang» 03:12 er ikke lagret. Ingen klokke går. Prøv igjen Forkast"] focus LI#lambing-3  Binge 3 ferdig 03:12
+--- criterion 3: Prøv igjen for the start and the other Vannblære
+times sent ["03:12:04","03:12:06"] equal to first true focus LI#lambing-1  Søye 2417
+rows after reload (server state) ["Søye 2388 startet 02:02 Ferdig 29 min igjen til 30 min 1 min siden vannblære Grense 30 min Vannblære 03:12","Søye 2417 startet 01:52 Ferdig 29 min igjen til 30 min 1 min siden vannblære Grense 30 min Vannblære 03:12","Søye 2501 startet 03:12 Ferdig 1 t 59 min igjen til 2 timer Pressveer i 1 min Grense 2–3 timer Vannblære"]
+
+===== criterion 3: answer lost, the list too (message shows, then Prøv igjen)
+start: after lost answer ["Søye 2501 «Fødsel i gang» 03:12 er ikke lagret. Ingen klokke går. Prøv igjen Forkast"]
+start: after Prøv igjen ["Søye 2501 startet 03:12 Ferdig 2 t igjen til 2 timer Pressveer i 0 min Grense 2–3 timer Vannblære"] focus LI#lambing-3  Søye 2501
+Vannblære: after lost answer ["Søye 2388 startet 02:02 Ferdig 50 min igjen til 2 timer Pressveer i 1 t 10 min Grense 2–3 timer Vannblære «Vannblære» 03:12 er ikke lagret. Klokka går fortsatt fra 02:02. Prøv igjen Forkast"]
+Vannblære: after Prøv igjen ["Søye 2388 startet 02:02 Ferdig 30 min igjen til 30 min 0 min siden vannblære Grense 30 min Vannblære 03:12"] focus LI#lambing-1  Søye 2388
+Ferdig: after lost answer ["Binge 3 startet 02:32 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære «Ferdig» 03:12 er ikke lagret. Klokka går fortsatt fra 02:32. Prøv igjen Forkast"]
+Ferdig: after Prøv igjen ["Binge 3 ferdig 03:12"] focus LI#lambing-2  Binge 3 ferdig 03:12
+h1 2 fødsler i gang contact [] answers dropped 11
+rows after reload (server state) ["Søye 2388 startet 02:02 Ferdig 30 min igjen til 30 min 0 min siden vannblære Grense 30 min Vannblære 03:12","Søye 2501 startet 03:12 Ferdig 2 t igjen til 2 timer Pressveer i 0 min Grense 2–3 timer Vannblære"]
+server log ➜ Listening on: http://127.0.0.1:4156/
+
+===== criterion 3: answer lost, the list still comes through
+start: after lost answer ["Søye 2501 startet 03:12 Ferdig 2 t igjen til 2 timer Pressveer i 0 min Grense 2–3 timer Vannblære"]
+Vannblære: after lost answer ["Søye 2388 startet 02:02 Ferdig 30 min igjen til 30 min 0 min siden vannblære Grense 30 min Vannblære 03:12"]
+Ferdig: after lost answer []
+h1 2 fødsler i gang contact ["Ingen kontakt siden 03:12"] answers dropped 7
+rows after reload (server state) ["Søye 2388 startet 02:02 Ferdig 30 min igjen til 30 min 0 min siden vannblære Grense 30 min Vannblære 03:12","Søye 2501 startet 03:12 Ferdig 2 t igjen til 2 timer Pressveer i 0 min Grense 2–3 timer Vannblære"]
+server log ➜ Listening on: http://127.0.0.1:4158/

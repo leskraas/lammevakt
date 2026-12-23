@@ -1,0 +1,133 @@
+
+> fodselsuret@ check /tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/73-qa/pocs/fodselsuret
+> vite build && tsc && playwright test
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 168 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/public/assets/styles-CEUG8DgM.css    5.75 kB │ gzip:   2.06 kB
+.output/public/assets/routes-KS5MWyqz.js    11.81 kB │ gzip:   4.67 kB
+.output/public/assets/index-BkvDXoim.js    352.99 kB │ gzip: 114.23 kB
+
+✓ built in 305ms
+vite v8.4.4 building ssr environment for production...
+transforming...
+✓ 138 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/nitro-service.json                               0.02 kB │ gzip:  0.04 kB
+node_modules/.nitro/vite/services/ssr/assets/styles-CEUG8DgM.css                       5.75 kB │ gzip:  2.06 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-BPz3IOq1.js         0.26 kB │ gzip:  0.17 kB
+node_modules/.nitro/vite/services/ssr/assets/start-BV2Yfwre.js                         0.26 kB │ gzip:  0.19 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-C-6GAgc6.js    0.58 kB │ gzip:  0.33 kB
+node_modules/.nitro/vite/services/ssr/assets/api-BW4eTLN-.js                           3.92 kB │ gzip:  1.48 kB
+node_modules/.nitro/vite/services/ssr/assets/router-B3fuTSZ0.js                        6.00 kB │ gzip:  2.67 kB
+node_modules/.nitro/vite/services/ssr/assets/farm.server-eaqznZBv.js                   8.46 kB │ gzip:  3.04 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-BLLWxw0t.js                       22.25 kB │ gzip:  7.04 kB
+node_modules/.nitro/vite/services/ssr/index.js                                       308.98 kB │ gzip: 76.28 kB
+
+✓ built in 159ms
+
+[nitro] o Building [Nitro] (preset: node-server, compatibility: 2026-12-23)
+[nitro] √ Generated public .output/public
+vite v8.4.4 building nitro environment for production...
+transforming...
+✓ 204 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/server/_ssr/start-BV2Yfwre.mjs                    0.12 kB │ gzip:   0.11 kB
+.output/server/_ssr/empty-plugin-adapters-BPz3IOq1.mjs    0.21 kB │ gzip:   0.15 kB
+.output/server/_tanstack-start-manifest_v-C-6GAgc6.mjs    0.64 kB │ gzip:   0.37 kB
+.output/server/_chunks/ssr-renderer.mjs                   1.07 kB │ gzip:   0.54 kB
+.output/server/_runtime.mjs                               1.28 kB │ gzip:   0.60 kB
+.output/server/_ssr/api-BW4eTLN-.mjs                      3.82 kB │ gzip:   1.45 kB
+.output/server/_ssr/router-B3fuTSZ0.mjs                   6.02 kB │ gzip:   2.60 kB
+.output/server/_ssr/farm.server-eaqznZBv.mjs              8.48 kB │ gzip:   3.07 kB
+.output/server/_libs/tanstack__history.mjs               11.58 kB │ gzip:   3.45 kB
+.output/server/index.mjs                                 23.47 kB │ gzip:   7.64 kB
+.output/server/_ssr/routes-BLLWxw0t.mjs                  23.80 kB │ gzip:   7.10 kB
+.output/server/_libs/@tanstack/react-router+[2...].mjs   38.77 kB │ gzip:   9.75 kB
+.output/server/_libs/h3+rou3+srvx.mjs                    89.13 kB │ gzip:  23.42 kB
+.output/server/_libs/neondatabase__serverless.mjs       185.46 kB │ gzip:  52.44 kB
+.output/server/_ssr/ssr.mjs                             301.41 kB │ gzip:  75.11 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs   674.68 kB │ gzip: 142.20 kB
+
+✓ built in 205ms
+[nitro] i Generated .output/nitro.json
+
+[nitro] √ You can preview this build using npx vite preview
+
+Running 32 tests using 2 workers
+
+  ✓   2 e2e/actions.spec.ts:25:1 › a start and a «Ferdig» each leave one log row: action, actor, lambing and time (2.0s)
+  ✓   3 e2e/actions.spec.ts:42:1 › the same start or «Ferdig» sent twice is one change and one log row (19ms)
+  ✓   4 e2e/actions.spec.ts:52:1 › when the log row cannot be written, the lambing is as it was (91ms)
+  ✓   5 e2e/actions.spec.ts:67:1 › an actor the action does not allow is refused: nothing changes and nothing is logged (10ms)
+  ✓   6 e2e/actions.spec.ts:76:1 › input an action does not take is refused: nothing changes and nothing is logged (20ms)
+  ✓   7 e2e/actions.spec.ts:90:1 › a «Vannblære» is one step with the time of the tap, and one log row, however often it is sent (14ms)
+  ✓   8 e2e/actions.spec.ts:107:1 › a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged (21ms)
+  ✓   9 e2e/actions.spec.ts:138:1 › a finished lambing takes no «Vannblære» (6ms)
+  ✓  10 e2e/actions.spec.ts:145:1 › a start and a «Ferdig» are saved with the time of the tap, which is never in the future (17ms)
+  ✓  11 e2e/clock.spec.ts:10:1 › the last step logged decides the clock, when it runs from and when its limit is reached (3ms)
+  ✓  12 e2e/clock.spec.ts:18:1 › the water bag clock counts to 30 minutes, then past it, and its limit line is full at 45 (2ms)
+  ✓  13 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (3.1s)
+  ✓  14 e2e/light-button.spec.ts:12:3 › the light button of the design system never lets the dark page through, and shows that it is pressed (520ms)
+  ✓  15 e2e/light-button.spec.ts:12:3 › the light button of this app never lets the dark page through, and shows that it is pressed (522ms)
+  ✓   1 e2e/answers.spec.ts:18:1 › a start whose answer is lost is one lambing, not two (7.8s)
+  ✓  16 e2e/open.spec.ts:4:1 › the farm's code opens the app once per phone, and nothing else does (2.9s)
+  ✓  18 e2e/open.spec.ts:76:1 › when the server fails, the page says so and only the log says why (769ms)
+  ✓  19 e2e/open.spec.ts:107:1 › when the database fails, the page says so and only the log says why (542ms)
+  ✓  20 e2e/open.spec.ts:120:1 › a database address pasted with something around it never reaches the log (467ms)
+  ✓  17 e2e/answers.spec.ts:69:1 › «Ferdig» shows when it can be used, and survives a lost answer (6.9s)
+  ✓  21 e2e/unsaved.spec.ts:31:1 › a step that is not saved says so and the old clock runs on, until «Prøv igjen» saves it with its first time (4.6s)
+  ✓  22 e2e/answers.spec.ts:135:1 › a slow answer never turns the clock back (2.5s)
+  ✓  24 e2e/answers.spec.ts:157:1 › the start bar never covers what has the focus (3.1s)
+  ✓  25 e2e/water-bag.spec.ts:10:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock (4.8s)
+  ✓  26 e2e/water-bag.spec.ts:112:1 › a «Vannblære» that is not saved leaves the clock running, and one whose answer is lost is one step (3.8s)
+  ✓  27 e2e/water-bag.spec.ts:132:1 › a lambing that moves out of view after a tap is brought back, also when another phone was first or no answer came (5.8s)
+  ✘  23 e2e/unsaved.spec.ts:75:1 › «Prøv igjen» saves the change with the time of the first tap, and «Forkast» changes nothing (30.0s)
+  ✓  28 e2e/unsaved.spec.ts:123:1 › a start that is not saved is a card without a clock, in view, and another can be started (4.9s)
+  ✓  29 e2e/unsaved.spec.ts:167:1 › «Ingen kontakt» stands from the first request that fails until one is answered, and moves no button (2.4s)
+  ✓  30 e2e/unsaved.spec.ts:203:1 › the message comes when the first try gets no answer, not when the last one gives up (3.0s)
+  ✓  31 e2e/unsaved.spec.ts:223:1 › a message that is in view does not scroll the list, also when the top of its lambing is not (4.5s)
+  ✓  32 e2e/unsaved.spec.ts:244:1 › a step the server refuses gets the same message, and is no lost contact (3.1s)
+
+
+  1) e2e/unsaved.spec.ts:75:1 › «Prøv igjen» saves the change with the time of the first tap, and «Forkast» changes nothing 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: page.waitForResponse: Test timeout of 30000ms exceeded.
+
+      86 |   const [waterBag, start] = new Set(sent)
+      87 |   await startServer()
+    > 88 |   const answers = () => page.waitForResponse((answer) => answer.request().method() === 'POST').then((answer) => answer.text())
+         |                              ^
+      89 |
+      90 |   await settle(page)
+      91 |   let answer = answers()
+        at answers (/tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/73-qa/pocs/fodselsuret/e2e/unsaved.spec.ts:88:30)
+        at /tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/73-qa/pocs/fodselsuret/e2e/unsaved.spec.ts:99:12
+
+    Error: locator.tap: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Prøv igjen, C', exact: true })
+
+
+       98 |   await settle(page)
+       99 |   answer = answers()
+    > 100 |   await button(page, 'Prøv igjen, C').tap()
+          |                                       ^
+      101 |   expect(await answer).toContain(`${start}`)
+      102 |   await expect(lambing(page, 'C')).toContainText('2 timer')
+      103 |   await expect(lambing(page, 'C')).toBeFocused()
+        at /tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/73-qa/pocs/fodselsuret/e2e/unsaved.spec.ts:100:39
+
+    Error Context: test-results/unsaved-«Prøv-igjen»-saves-0eef4-d-«Forkast»-changes-nothing/error-context.md
+
+  1 failed
+    e2e/unsaved.spec.ts:75:1 › «Prøv igjen» saves the change with the time of the first tap, and «Forkast» changes nothing 
+  31 passed (1.1m)
+ ELIFECYCLE  Command failed with exit code 1.

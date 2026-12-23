@@ -1,0 +1,29 @@
+===== criterion 5 at 390px
+last answer (page open) about 03:12:02 contact at open []
+top server stopped, after first failed request at 03:13:08 -> ["Ingen kontakt siden 03:12"]
+top buttons moved when it came: []
+top answered -> [] buttons moved when it went: []
+bottom server stopped, after first failed request at 03:13:11 -> ["Ingen kontakt siden 03:13"]
+bottom buttons moved when it came: []
+bottom answered -> [] buttons moved when it went: []
+--- from a failed tap, stays through more failures and Forkast, goes on an answer
+after failed tap ["Ingen kontakt siden 03:13"] inside bottom bar 1
+61 s later, another failed request ["Ingen kontakt siden 03:13"] unchanged true
+server back, Forkast (sends nothing) ["Ingen kontakt siden 03:13"]
+after an answered tap []
+===== criterion 5 at 1440px
+last answer (page open) about 03:12:02 contact at open []
+top server stopped, after first failed request at 03:13:08 -> ["Ingen kontakt siden 03:12"]
+top buttons moved when it came: []
+top answered -> [] buttons moved when it went: []
+bottom server stopped, after first failed request at 03:13:11 -> ["Ingen kontakt siden 03:13"]
+bottom buttons moved when it came: []
+bottom answered -> [] buttons moved when it went: []
+--- from a failed tap, stays through more failures and Forkast, goes on an answer
+after failed tap ["Ingen kontakt siden 03:13"] inside bottom bar 1
+61 s later, another failed request ["Ingen kontakt siden 03:13"] unchanged true
+server back, Forkast (sends nothing) ["Ingen kontakt siden 03:13"]
+after an answered tap []
+===== a server that hangs: when the message and the contact line come
+message after 12.4 s A startet 02:02 Ferdig 50 min igjen til 2 timer Pressveer i 1 t 10 min Grense 2–3 timer Vannblære «Vannblære» 03:12 er ikke lagret. Klokka går fortsatt fra 02:02. Prøv igjen Forkast contact ["Ingen kontakt siden 03:12"]
+busy ended after 37.0 s A startet 02:02 Ferdig 50 min igjen til 2 timer Pressveer i 1 t 10 min Grense 2–3 timer Vannblære «Vannblære» 03:12 er ikke lagret. Klokka går fortsatt fra 02:02. Prøv igjen Forkast

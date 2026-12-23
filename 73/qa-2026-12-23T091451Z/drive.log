@@ -1,0 +1,47 @@
+
+===== 390px
+rows at open ["Søye 2417 startet 01:02 Ferdig 10 min over 2 timer Pressveer i 2 t 10 min Grense 2–3 timer Vannblære","Søye 2388 startet 02:02 Ferdig 50 min igjen til 2 timer Pressveer i 1 t 10 min Grense 2–3 timer Vannblære","Binge 3 startet 02:32 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære"]
+--- criterion 1: server stopped, tap Vannblære Søye 2388
+card Søye 2388 startet 02:02 Ferdig 50 min igjen til 2 timer Pressveer i 1 t 10 min Grense 2–3 timer Vannblære «Vannblære» 03:12 er ikke lagret. Klokka går fortsatt fra 02:02. Prøv igjen Forkast
+contact ["Ingen kontakt siden 03:12"] focus BUTTON# Vannblære, Søye 2388
+buttons that changed position (ignoring unsaved frame) ["Ferdig, Binge 3@269,573","Vannblære, Binge 3@32,738"]
+gap step row -> frame 12
+--- criterion 1: Ferdig while stopped
+card Søye 2388 startet 02:02 Ferdig 50 min igjen til 2 timer Pressveer i 1 t 10 min Grense 2–3 timer Vannblære «Vannblære» 03:12 og «Ferdig» 03:12 er ikke lagret. Klokka går fortsatt fra 02:02. Prøv igjen Forkast focus BUTTON# Ferdig, Søye 2388
+--- criterion 2: start while stopped
+new card Søye 2501 «Fødsel i gang» 03:12 er ikke lagret. Ingen klokke går. Prøv igjen Forkast clocks in it 0 field "" focus BUTTON#
+card in view {"x":16,"y":517.703125,"width":358,"height":197.875} dock top 728
+rows ["Søye 2417 startet 01:02 Ferdig 10 min over 2 timer Pressveer i 2 t 10 min Grense 2–3 timer Vannblære","Søye 2388 startet 02:02 Ferdig 50 min igjen til 2 timer Pressveer i 1 t 10 min Grense 2–3 timer Vannblære «Vannblære» 03:12 og «Ferdig» 03:12 er ikke lagret. Klokka går fortsatt fra 02:02. Prøv igjen Forkast","Binge 3 startet 02:32 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære","Søye 2501 «Fødsel i gang» 03:12 er ikke lagret. Ingen klokke går. Prøv igjen Forkast","Binge 7 «Fødsel i gang» 03:12 er ikke lagret. Ingen klokke går. Prøv igjen Forkast"] h1 3 fødsler i gang field ""
+--- criterion 3: Forkast while server is up again
+after Forkast: Binge 7 cards 0 focus H1#  3 fødsler i gang requests sent by Forkast 0
+--- criterion 3: Prøv igjen
+start card Søye 2501 startet 03:12 Ferdig 2 t igjen til 2 timer Pressveer i 0 min Grense 2–3 timer Vannblære focus LI#lambing-4  Søye 2501 contact []
+tap time sent now 1797991925289 first time DIFFERENT
+rows after retry of both steps ["Søye 2417 startet 01:02 Ferdig 10 min over 2 timer Pressveer i 2 t 10 min Grense 2–3 timer Vannblære","Søye 2388 ferdig 03:12","Binge 3 startet 02:32 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære","Søye 2501 startet 03:12 Ferdig 2 t igjen til 2 timer Pressveer i 0 min Grense 2–3 timer Vannblære"] focus LI#lambing-2  Søye 2388 ferdig 03:12
+rows after reload ["Søye 2417 startet 01:02 Ferdig 10 min over 2 timer Pressveer i 2 t 10 min Grense 2–3 timer Vannblære","Binge 3 startet 02:32 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære","Søye 2501 startet 03:12 Ferdig 2 t igjen til 2 timer Pressveer i 0 min Grense 2–3 timer Vannblære"]
+posts [{"mode":"up"},{"mode":"up","at":"1797991925289"},{"mode":"up","at":"1797991923190"},{"mode":"up","at":"1797991924273"}]
+page errors (resource errors expected while stopped) ["Failed to load resource: net::ERR_CONNECTION_REFUSED"]
+
+===== 1440px
+rows at open ["Søye 2417 startet 01:02 Ferdig 10 min over 2 timer Pressveer i 2 t 10 min Grense 2–3 timer Vannblære","Søye 2388 startet 02:02 Ferdig 50 min igjen til 2 timer Pressveer i 1 t 10 min Grense 2–3 timer Vannblære","Binge 3 startet 02:32 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære"]
+--- criterion 1: server stopped, tap Vannblære Søye 2388
+card Søye 2388 startet 02:02 Ferdig 50 min igjen til 2 timer Pressveer i 1 t 10 min Grense 2–3 timer Vannblære «Vannblære» 03:12 er ikke lagret. Klokka går fortsatt fra 02:02. Prøv igjen Forkast
+contact ["Ingen kontakt siden 03:12"] focus BUTTON# Vannblære, Søye 2388
+buttons that changed position (ignoring unsaved frame) ["Ferdig, Binge 3@899,573","Vannblære, Binge 3@452,738"]
+gap step row -> frame 12
+--- criterion 1: Ferdig while stopped
+card Søye 2388 startet 02:02 Ferdig 50 min igjen til 2 timer Pressveer i 1 t 10 min Grense 2–3 timer Vannblære «Vannblære» 03:12 og «Ferdig» 03:12 er ikke lagret. Klokka går fortsatt fra 02:02. Prøv igjen Forkast focus BUTTON# Ferdig, Søye 2388
+--- criterion 2: start while stopped
+new card Søye 2501 «Fødsel i gang» 03:12 er ikke lagret. Ingen klokke går. Prøv igjen Forkast clocks in it 0 field "" focus BUTTON#
+card in view {"x":436,"y":596.109375,"width":568,"height":176.28125} dock top 784
+rows ["Søye 2417 startet 01:02 Ferdig 10 min over 2 timer Pressveer i 2 t 10 min Grense 2–3 timer Vannblære","Søye 2388 startet 02:02 Ferdig 50 min igjen til 2 timer Pressveer i 1 t 10 min Grense 2–3 timer Vannblære «Vannblære» 03:12 og «Ferdig» 03:12 er ikke lagret. Klokka går fortsatt fra 02:02. Prøv igjen Forkast","Binge 3 startet 02:32 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære","Søye 2501 «Fødsel i gang» 03:12 er ikke lagret. Ingen klokke går. Prøv igjen Forkast","Binge 7 «Fødsel i gang» 03:12 er ikke lagret. Ingen klokke går. Prøv igjen Forkast"] h1 3 fødsler i gang field ""
+--- criterion 3: Forkast while server is up again
+after Forkast: Binge 7 cards 0 focus H1#  3 fødsler i gang requests sent by Forkast 0
+--- criterion 3: Prøv igjen
+start card Søye 2501 startet 03:12 Ferdig 2 t igjen til 2 timer Pressveer i 0 min Grense 2–3 timer Vannblære focus LI#lambing-4  Søye 2501 contact []
+tap time sent now 1797991925244 first time DIFFERENT
+rows after retry of both steps ["Søye 2417 startet 01:02 Ferdig 10 min over 2 timer Pressveer i 2 t 10 min Grense 2–3 timer Vannblære","Søye 2388 ferdig 03:12","Binge 3 startet 02:32 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære","Søye 2501 startet 03:12 Ferdig 2 t igjen til 2 timer Pressveer i 0 min Grense 2–3 timer Vannblære"] focus LI#lambing-2  Søye 2388 ferdig 03:12
+rows after reload ["Søye 2417 startet 01:02 Ferdig 10 min over 2 timer Pressveer i 2 t 10 min Grense 2–3 timer Vannblære","Binge 3 startet 02:32 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære","Søye 2501 startet 03:12 Ferdig 2 t igjen til 2 timer Pressveer i 0 min Grense 2–3 timer Vannblære"]
+posts [{"mode":"up"},{"mode":"up","at":"1797991925244"},{"mode":"up","at":"1797991923109"},{"mode":"up","at":"1797991924208"}]
+page errors (resource errors expected while stopped) ["Failed to load resource: net::ERR_CONNECTION_REFUSED"]
+Note: the "first time DIFFERENT" lines above are a fault in this first probe: the proxy does not see requests sent while it is stopped, so it had no first time to compare with. drive-retry-lost.log records the times in the browser and compares them.

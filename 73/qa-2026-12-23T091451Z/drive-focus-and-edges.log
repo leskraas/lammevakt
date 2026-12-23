@@ -1,0 +1,18 @@
+===== M24 focus, by keyboard
+failed step -> BUTTON# Vannblære, B
+failed retry -> BUTTON# Prøv igjen, B
+Forkast on a step -> LI#lambing-2  B frames 0
+retry that saves -> LI#lambing-2  B
+retry that ends the lambing -> LI#lambing-3  C ferdig 03:12
+
+===== Ferdig whose first answer alone is lost (also two in a row)
+1 answer(s) lost ["A ferdig 03:12","B startet 02:02 Ferdig 50 min igjen til 2 timer Pressveer i 1 t 10 min Grense 2–3 timer Vannblære"] contact [] focus LI#lambing-1  A ferdig 03:12
+2 answer(s) lost ["A ferdig 03:12","B startet 02:02 Ferdig 50 min igjen til 2 timer Pressveer i 1 t 10 min Grense 2–3 timer Vannblære"] contact [] focus LI#lambing-1  A ferdig 03:12
+
+===== a start on a hanging server: the field
+when the card shows {"s":"12.4","value":"Søye 2501","readOnly":true,"busy":"true"}
+when the tries end {"s":"37.0","value":"","readOnly":false,"busy":"false"}
+
+===== 320px, longest name, contact line with its date
+name length 40 contact ["Ingen kontakt siden 23. desember 03:12"] overflow x 0 card WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW «Fødsel i gang» 23. desember 03:12 er ikke lagret. Ingen klokke går. Prøv igjen Forkast
+page errors ["Failed to load resource: net::ERR_CONNECTION_REFUSED"]
