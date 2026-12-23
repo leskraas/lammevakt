@@ -49,7 +49,7 @@ def summary(run):
     without, season = _answered_without(rows), _cost_a_season(run)
     sizes = sorted({len(row["pictures"]) for row in rows})
     if without:
-        alarms = f"{_rate(_alarms_a_night(without, run['questions_a_night']))} ({len(_says(without, 'lamb', 'yes'))} of {len(without)})"
+        alarms = f"{_a_night(without, run['questions_a_night'])} ({len(_says(without, 'lamb', 'yes'))} of {len(without)})"
     else:
         alarms = f"no answer about a {noun(run)} without a lamb"
     return {
@@ -175,16 +175,9 @@ def _false_alarms(without, questions_a_night, noun):
     if not without:
         return [f"No answer about a {noun} without a lamb, so nothing is known about false alarms."]
     alarms = _says(without, "lamb", "yes")
-    if alarms:
-        a_night = f"about {_rate(_alarms_a_night(without, questions_a_night))}"
-    else:
-        # The highest rate that still gives no false alarm in this many pictures one time in 20.
-        highest = (1 - 0.05 ** (1 / len(without))) * questions_a_night
-        up_to = f"{highest:.0f}" if highest >= 1 else f"{highest:.1g}"
-        a_night = f"none seen, but it could still be up to about {up_to} (95 % sure)"
     lines = [
         f"- In all: {count(len(alarms), len(without))}",
-        f"- Per night, at {questions_a_night:g} questions a night: {a_night}",
+        f"- Per night, at {questions_a_night:g} questions a night: {_a_night(without, questions_a_night)}{'' if alarms else ' (95 % sure)'}",
         "",
     ]
     by_kind = {}
@@ -216,6 +209,15 @@ def _answered_without(rows):
 
 def _alarms_a_night(without, questions_a_night):
     return round(len(_says(without, "lamb", "yes")) * questions_a_night / len(without), 9)
+
+
+def _a_night(without, questions_a_night):
+    """The false alarms per night in words, the same in the report and in the table."""
+    if alarms := _alarms_a_night(without, questions_a_night):
+        return f"about {_rate(alarms)}"
+    # The highest rate that still gives no false alarm in this many pictures one time in 20.
+    highest = (1 - 0.05 ** (1 / len(without))) * questions_a_night
+    return f"none seen, but it could still be up to about {f'{highest:.0f}' if highest >= 1 else f'{highest:.1g}'}"
 
 
 def _says(rows, question, value):

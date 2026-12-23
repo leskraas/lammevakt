@@ -5,6 +5,7 @@ import csv
 import io
 import json
 import os
+import re
 import shutil
 import tempfile
 import unittest
@@ -330,20 +331,37 @@ class PictureTest(unittest.TestCase):
         self.assertEqual(rows, [
             ["Run", "Model", "Wording", "Pictures per question", "Lambs found", "False alarms per night", "Posture right", "Pawing seen", "Pawing claimed where there was none", "Cost per season", "Outcome"],
             ["---"] * 11,
-            ["1", "always-yes", "plain", "1", "1 of 1 (100.0 %)", "480 (9 of 9)", "4 of 9 (44.4 %)", "2 of 2 (100.0 %)", "6 of 6 (100.0 %)", "nothing paid", "failed"],
-            ["2", "always-right", "plain", "2-3", "1 of 1 (100.0 %)", "0 (0 of 2)", "2 of 2 (100.0 %)", "1 of 1 (100.0 %)", "0 of 2 (0.0 %)", "nothing paid", "passed"],
-            ["3", "always-no", "turned", "1", "1 of 1 (100.0 %)", "480 (9 of 9)", "4 of 9 (44.4 %)", "0 of 2 (0.0 %)", "0 of 6 (0.0 %)", "nothing paid", "failed"],
+            ["1", "always-yes", "plain", "1", "1 of 1 (100.0 %)", "about 480 (9 of 9)", "4 of 9 (44.4 %)", "2 of 2 (100.0 %)", "6 of 6 (100.0 %)", "nothing paid", "failed"],
+            ["2", "always-right", "plain", "2-3", "1 of 1 (100.0 %)", "none seen, but it could still be up to about 373 (0 of 2)", "2 of 2 (100.0 %)", "1 of 1 (100.0 %)", "0 of 2 (0.0 %)", "nothing paid", "passed"],
+            ["3", "always-no", "turned", "1", "1 of 1 (100.0 %)", "about 480 (9 of 9)", "4 of 9 (44.4 %)", "0 of 2 (0.0 %)", "0 of 6 (0.0 %)", "nothing paid", "failed"],
         ])
         for report, (_, model, _, _, lambs, alarms, posture, seen, claimed, _, outcome) in zip(reports, rows[2:]):
             sections = {part.split("\n")[0]: part.splitlines() for part in report.split("## ")}
             self.assertIn(f"# {model} on the part `judge`: {outcome}", report)
             self.assertIn(f"| yes | {lambs} |", sections["Lamb"])
-            a_night, of = alarms.strip(")").split(" (")
-            self.assertIn(f"\n{lambs} {'clips' if model == 'always-right' else 'pictures'} with a lamb found, at least 90 % needed; {of} without one a false alarm, about {a_night} a night", report)
+            self.assert_same_false_alarms(alarms, report)
             self.assertIn(f"- Right in all: {posture}", sections["Posture"])
             self.assertIn(f"| yes | {seen} |", sections["Pawing"])
             self.assertIn(f"- Claimed where there was none: {claimed}", sections["Pawing"])
         self.assertNotIn("differ only in wording", compared)
+
+    def assert_same_false_alarms(self, cell, report):
+        a_night, of = cell.strip(")").split(" (")
+        section = report.split("## False alarms")[1].split("##")[0]
+        self.assertIn(f"\n- In all: {of} (", section)
+        self.assertRegex(section, rf"\n- Per night, at 480 questions a night: {re.escape(a_night)}( \(95 % sure\))?\n")
+
+    def test_23_no_false_alarm_on_tune_is_not_a_rate_of_none(self):
+        # Nothing is judged on tune, so only the section on false alarms says how many there could be.
+        runs, reports = [], []
+        for without in (300, 10):
+            reports.append(self.run_command([[*row[:4], "tune", *row[5:]] for row in many(3, without)], "always-right", part="tune"))
+            runs.append(self.run_folder)
+        for run, report, cell in zip(runs, reports, ("up to about 5 (0 of 300)", "up to about 124 (0 of 10)")):
+            row = self.compare(run, run).splitlines()[4]
+            cell = f"none seen, but it could still be {cell}"
+            self.assertIn(f"| {cell} |", row)
+            self.assert_same_false_alarms(cell, report)
 
 
 if __name__ == "__main__":

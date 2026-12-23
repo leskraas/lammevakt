@@ -357,7 +357,7 @@ class ClaudeTest(unittest.TestCase):
         self.fake.answers = [message("", "refusal")]
         self.run_command(SONNET, "--real")
         first_row, second_row = self.compared(first, self.run_folder)[4:6]
-        self.assertIn("| 1 of 1 (100.0 %) | 480 (1 of 1) | 2 of 3 (66.7 %) | none | 1 of 2 (50.0 %) |", first_row)
+        self.assertIn("| 1 of 1 (100.0 %) | about 480 (1 of 1) | 2 of 3 (66.7 %) | none | 1 of 2 (50.0 %) |", first_row)
         self.assertIn("| 0 of 1 (0.0 %) | no answer about a picture without a lamb | 0 of 3 (0.0 %) | none | none |", second_row)
 
     def test_19_pictures_in_a_row_with_the_question_turned(self):
