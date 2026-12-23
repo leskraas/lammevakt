@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page, type Request, type Route } from '@playwright/test'
-import { openFarm, test } from './serve'
+import { loseAnswer, openFarm, test } from './serve'
 
 // «Lam født» and the clock between lambs, also when a tap doesn't get through or the other phone was first.
 
@@ -134,13 +134,9 @@ test('two lambs that are not saved share the message, and «Prøv igjen» saves 
 test('a lamb whose answer is lost is one lamb, also when it is sent again with its twin', async ({ page, serve }) => {
   await openFarm(page, (await serve(4140, { SEED: 'A:50,B:40' })).url)
   await expect(names(page)).toHaveText(['A', 'B'])
-  const lose = async (route: Route) => {
-    if (route.request().method() === 'POST') await route.fetch()
-    await route.abort()
-  }
 
   await test.step('the list tells that it was saved', async () => {
-    const onlyList = (route: Route) => (route.request().method() === 'POST' ? lose(route) : route.continue())
+    const onlyList = (route: Route) => (route.request().method() === 'POST' ? loseAnswer(route) : route.continue())
     await page.route(calls, onlyList)
     for (const count of [1, 2]) {
       await settle(page)
@@ -153,11 +149,11 @@ test('a lamb whose answer is lost is one lamb, also when it is sent again with i
 
   await test.step('nothing tells, and it is sent again', async () => {
     await settle(page)
-    await page.route(calls, lose)
+    await page.route(calls, loseAnswer)
     await lamb(page, 'B').tap()
     await expect(lambing(page, 'B')).toContainText('er ikke lagret')
     await idle(page)
-    await page.unroute(calls, lose)
+    await page.unroute(calls, loseAnswer)
     await settle(page)
     await lamb(page, 'B').tap()
     await expect(lamb(page, 'B')).toContainText('2 lam')
@@ -219,16 +215,12 @@ test('the focus is not dropped when a lamb turns out to be saved and an older st
   await button(page, 'Vannblære, B').tap()
   await expect(frame(page)).toContainText('Siste steg er «Lam født»')
 
-  const lose = async (route: Route) => {
-    if (route.request().method() === 'POST') await route.fetch()
-    await route.abort()
-  }
   await settle(page)
-  await page.route(calls, lose)
+  await page.route(calls, loseAnswer)
   await lamb(page, 'B').tap()
   await expect(frame(page)).toHaveCount(2)
   await idle(page)
-  await page.unroute(calls, lose)
+  await page.unroute(calls, loseAnswer)
   await button(page, 'Prøv igjen, B').focus()
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
   await expect(lamb(page, 'B')).toContainText('2 lam')

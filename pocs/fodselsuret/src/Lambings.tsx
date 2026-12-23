@@ -229,6 +229,13 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
         break
       }
       drop([tap])
+      if (tap.kind !== 'start' && isEnded && !answer?.finishedAt) {
+        // Saved, and the lambing ended after it: only a new answer says when.
+        addLine(tap.id)
+        setChanged({ row: rowOf(tap.id), by: 'finish' })
+        addLine(tap.id, (await change(tap).catch(() => undefined))?.finishedAt)
+        continue
+      }
       const saved = next?.lambings.find((lambing) => (tap.kind === 'start' ? lambing.key === tap.key : lambing.id === tap.id))
       if (tap.kind !== 'start' && answer?.finishedAt) {
         addLine(tap.id, answer.finishedAt)

@@ -1,5 +1,5 @@
-import { expect, type Page, type Route } from '@playwright/test'
-import { openFarm, test } from './serve'
+import { expect, type Page } from '@playwright/test'
+import { loseAnswer, openFarm, test } from './serve'
 
 // What the page does when an answer comes late or never, as it will in a barn.
 
@@ -8,12 +8,6 @@ const field = (page: Page) => page.getByLabel('Søye eller binge')
 const startButton = (page: Page) => page.getByRole('button', { name: 'Fødsel i gang' })
 const shownAgain = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
 const calls = '**/_serverFn/**'
-
-/** The server gets the save, but the phone never gets the answer. */
-const loseAnswer = async (route: Route) => {
-  if (route.request().method() === 'POST') await route.fetch()
-  await route.abort()
-}
 
 test('a start whose answer is lost is one lambing, not two', async ({ page, serve }) => {
   await openFarm(page, (await serve(4116)).url)
