@@ -18,6 +18,7 @@ Not built yet (#18): marked gaps, tapping a picture, and saying anything but «H
 
 Launch the receiver and the app as [newest-picture.md](newest-picture.md) says, and open `http://127.0.0.1:14110/natta`.
 
+- What the page knows is `getByRole('status')`: «Henter natta», «Siste døgn til 06:41» or «Venter på det første bildet».
 - A picture is `getByRole('img', { name: 'Bilde fra fjøset, 06:40' })` in a `listitem`; dates are `h2`, hours `h3`.
 - Fill a day in the shell that launched the receiver, with a JPEG a browser can draw. 5 seconds apart is 17,280
   pictures and 144 or 145 small ones, since the day can start inside a ten minutes. Oldest first, as a camera sends them:
@@ -28,7 +29,7 @@ import datetime, secrets, sqlite3, sys
 folder, jpeg, step = sys.argv[1], open(sys.argv[2], "rb").read(), int(sys.argv[3])
 now = datetime.datetime.now(datetime.timezone.utc)
 with sqlite3.connect(f"{folder}/pictures.db") as db:
-    for ago in range(86400 - step, 0, -step):
+    for ago in range(86400 - step, -1, -step):
         id, at = secrets.token_hex(16), now - datetime.timedelta(seconds=ago)
         with open(f"{folder}/pictures/cam-1/{id}.jpg", "xb") as file: file.write(jpeg)
         db.execute("INSERT INTO pictures (camera, id, received_at, camera_file_name) VALUES ('cam-1', ?, ?, '')",

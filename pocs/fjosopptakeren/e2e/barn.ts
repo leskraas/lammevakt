@@ -1,7 +1,7 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { linkSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -80,10 +80,12 @@ export const test = base.extend<{ barn: Barn; clock: string }>({
         fill(picture, times) {
           const db = new DatabaseSync(join(folder, 'data/pictures.db'))
           const add = db.prepare("INSERT INTO pictures (camera, id, received_at, camera_file_name) VALUES ('cam-1', ?, ?, '')")
+          const drawn = join(folder, `${randomBytes(16).toString('hex')}.jpg`)
+          writeFileSync(drawn, picture)
           db.exec('BEGIN')
           for (const at of times) {
             const id = randomBytes(16).toString('hex')
-            writeFileSync(join(folder, `data/pictures/cam-1/${id}.jpg`), picture)
+            linkSync(drawn, join(folder, `data/pictures/cam-1/${id}.jpg`)) // a day of copies would be 400 MB
             add.run(id, new Date(at).toISOString())
           }
           db.exec('COMMIT')
