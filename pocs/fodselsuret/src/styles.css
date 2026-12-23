@@ -88,7 +88,9 @@ main > .lv-muted { margin-top: 15px; }
 .code label { display: block; margin-bottom: 8px; font-weight: 600; }
 .code p { min-height: 23px; margin: 8px 0 17px; } /* the hint and the taller error take the same room, so the button stays put */
 @media (max-width:383px) { #hint { min-height: 41px; } } /* here the hint takes two lines and the error one */
+@media (max-width:250px) { #hint { min-height: 61px; } } /* 390 px with the text at 200 % */
+@media (max-width:190px) { #hint { min-height: 81px; } } /* 360 px with the text at 200 % */
 .code .lv-btn { width: 100%; }
 .code [aria-invalid=true] { border: 2px solid var(--text); padding: 0 13px; }
-.said { display: flex; align-items: center; gap: 8px; }
-.said svg { flex: none; }
+.said { display: flex; align-items: flex-start; gap: 8px; }
+.said svg { flex: none; height: 1lh; } /* beside the first line, when there are more */

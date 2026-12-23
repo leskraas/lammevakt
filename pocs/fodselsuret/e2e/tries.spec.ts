@@ -17,10 +17,20 @@ test('ten wrong codes shut the door for everyone but the phones already in', asy
   const button = stranger.getByRole('button', { name: 'Åpne' })
   const says = stranger.getByRole('status')
   const tried = stranger.waitForRequest((request) => request.method() === 'POST' && request.url().includes('/_serverFn/'))
+  // In a phone's width, and in a small phone's with the text at 200 %.
+  const places = async () => {
+    const tops: number[] = []
+    for (const width of [390, 180]) {
+      await stranger.setViewportSize({ width, height: 844 })
+      tops.push((await button.evaluate((it) => it.getBoundingClientRect())).top)
+    }
+    return tops
+  }
+  const before = await places()
   await field.fill('feil-kode-00')
   await button.click()
   await expect(says).toHaveText('Feil kode. Prøv igjen.')
-  const { top } = await button.evaluate((it) => it.getBoundingClientRect())
+  expect(await places(), '«Åpne» stands still').toEqual(before)
 
   // The page's own request, sent many times at once: this is how a stranger tries them all.
   const request = await tried
@@ -38,7 +48,7 @@ test('ten wrong codes shut the door for everyone but the phones already in', asy
   expect(shown, 'never before the wait is over').toBe(clockTime(Math.ceil(Number(until) / 60_000) * 60_000))
   await expect(field).toHaveValue(CODE)
   await expect(field).toHaveAttribute('aria-invalid', 'false')
-  expect((await button.evaluate((it) => it.getBoundingClientRect())).top, '«Åpne» stands still').toBe(top)
+  expect(await places(), '«Åpne» stands still').toEqual(before)
   expect((await send(CODE)).headers.getSetCookie(), 'the right code gives no login').toEqual([])
   await stranger.reload()
   await expect(field).toBeVisible()
