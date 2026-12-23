@@ -9,4 +9,4 @@ export const newest = createServerFn().handler(async (): Promise<Picture | null>
   return picture && { id: picture.id, receivedAt: Date.parse(picture.receivedAt) }
 })
 
-export const pictureAt = (id: string) => `/bilde/${id}`
+export const pictureUrl = (id: string) => `/bilde/${id}`

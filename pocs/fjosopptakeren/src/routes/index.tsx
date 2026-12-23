@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { newest, pictureAt, type Picture } from '../api'
+import { newest, pictureUrl, type Picture } from '../api'
 import { clockTime, clockTimeWithSeconds } from '../times'
 
 export const Route = createFileRoute('/')({ component: Barn })
@@ -18,9 +18,9 @@ function Barn() {
       </header>
       <div className="lv-shot">
         {picture ? (
-          <img className="lv-img" src={pictureAt(picture.id)} alt={`Siste bilde fra fjøset, ${clockTime(picture.receivedAt)}`} />
+          <img className="lv-img" src={pictureUrl(picture.id)} alt={`Siste bilde fra fjøset, ${clockTime(picture.receivedAt)}`} />
         ) : (
-          <div className="no-picture">{BARN}</div>
+          <div className="no-picture">{barnIcon}</div>
         )}
       </div>
       <div className="say">
@@ -37,11 +37,11 @@ function Barn() {
 
 /** The picture once it can be drawn, so its time never stands under an empty box or a broken picture. */
 async function drawable(picture: Picture | null) {
-  if (picture) await Object.assign(new Image(), { src: pictureAt(picture.id) }).decode()
+  if (picture) await Object.assign(new Image(), { src: pictureUrl(picture.id) }).decode()
   return picture
 }
 
-const BARN = (
+const barnIcon = (
   <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M3 20V9.5L12 4l9 5.5V20" /><path d="M8 20v-7h8v7" /><path d="M8 13l8 7M16 13l-8 7" />
   </svg>
