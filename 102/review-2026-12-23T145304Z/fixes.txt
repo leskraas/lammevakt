@@ -1,0 +1,20 @@
+== title test before the fix
+  ✓  1 e2e/code.spec.ts:25:1 › without the code every address shows only the code page, and a picture or a data call gives nothing (1.3s)
+  ✘  2 e2e/natta.spec.ts:9:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time (6.2s)
+    Error: expect(page).toHaveTitle(expected) failed
+    Expected: "Natta, Fjøset"
+    Received: "Natta, Fjøsopptakeren"
+  1 failed
+  1 passed (7.3s)
+== /natta let through the door on purpose
+  ✓  2 e2e/natta.spec.ts:9:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time (2.0s)
+  ✘  1 e2e/code.spec.ts:25:1 › without the code every address shows only the code page, and a picture or a data call gives nothing (6.3s)
+    Error: expect(locator).toBeVisible() failed
+    Expected: visible
+    Error: element(s) not found
+  1 failed
+  1 passed (7.1s)
+== at the fix
+  ✓  2 e2e/code.spec.ts:25:1 › without the code every address shows only the code page, and a picture or a data call gives nothing (1.3s)
+  ✓  1 e2e/natta.spec.ts:9:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time (2.3s)
+  2 passed (3.1s)

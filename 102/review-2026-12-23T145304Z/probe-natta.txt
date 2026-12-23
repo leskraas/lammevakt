@@ -1,0 +1,14 @@
+no login GET /natta?a=1: 200 url=http://127.0.0.1:39685/natta?a=1 text="Fjøset\nGårdskode\n\nDu skriver den bare én gang her.\n\nÅpne" scripts=0 cache=no-store
+wrong code: Feil kode. Prøv igjen. url=http://127.0.0.1:39685/natta?a=1
+right code: url=http://127.0.0.1:39685/natta?a=1 title=Natta, Fjøsopptakeren
+day: let in 200 cache=-; stranger accept=*/* 401 empty
+day: let in 200 cache=-; stranger accept=text/html 401 empty
+picture: let in 200 cache=private, no-store; stranger accept=*/* 401 empty
+picture: let in 200 cache=private, no-store; stranger accept=text/html 401 empty
+picture: let in 200 cache=private, no-store; stranger accept=*/* 401 empty
+picture: let in 200 cache=private, no-store; stranger accept=text/html 401 empty
+picture: let in 200 cache=private, no-store; stranger accept=*/* 401 empty
+picture: let in 200 cache=private, no-store; stranger accept=text/html 401 empty
+Natta -> Fjøset -> Natta: data picture data picture
+login gone, open page fetches a kept picture: 401
+log holds code or key: false
