@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 from itertools import pairwise
 from typing import NamedTuple
 
-# Longer than this without a picture is a gap.
+# The day tells of each gap longer than this.
 _LIMIT = timedelta(minutes=10)
 
 

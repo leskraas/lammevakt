@@ -534,7 +534,7 @@ class ReceiverTest(unittest.TestCase):
         cameras = {
             "cam-1": ("2027-04-05T20:10:00.000Z",  # the last one before the day
                       "2027-04-06T07:55:00.000Z",
-                      "2027-04-06T08:05:00.000Z",  # exactly 10 minutes is no gap
+                      "2027-04-06T08:05:00.000Z",  # exactly 10 minutes is not over the limit
                       "2027-04-06T08:09:00.000Z",  # not the first of its ten minutes
                       "2027-04-06T08:19:00.001Z",
                       "2027-04-06T08:29:00.100Z", "2027-04-06T08:29:00.000Z",  # saved in the other order

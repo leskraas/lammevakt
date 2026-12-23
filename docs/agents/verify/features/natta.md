@@ -7,7 +7,7 @@
 - «Se natta» on Fjøset opens it; «Fjøset» at the top goes back.
 - «Siste døgn til 06:41», then dates («7. april») and hours («06»), newest first, three pictures across. Each is the
   first in its ten minutes, with its own time under it. Ten minutes without a picture are left out.
-- More than 10 minutes without a picture is a gap, counted from every picture and not only those shown: a dashed row
+- Each gap over 10 minutes, counted from every picture and not only the small ones, is a dashed row
   under the first picture after it, «37 min uten bilder» and «23:41–00:18». Its hour says «1 hull». A gap from before
   the day has its date and its whole length: «5. april 22:10–09:55». One going on now is on top in amber: «06:03–nå».
 - Beside «Siste døgn til 06:41»: «2 hull over 10 min» or «Ingen hull over 10 min». Under it a line over the 24 hours:

@@ -91,7 +91,7 @@ test('a stretch of more than 10 minutes without pictures is a row between its pi
   await page.goto(barn.url)
   barn.fill(await barn.draw(page, '#345'), [
     ...every(15, '6 06:40:00', '6 14:02:40'), ...every(15, '6 14:16:55', '6 20:00:00'),
-    ...every(15, '6 20:10:00', '6 23:41:06'), ...every(15, '7 00:18:12', '7 06:41:10'), // 20:00–20:10 is 10 minutes, and no gap
+    ...every(15, '6 20:10:00', '6 23:41:06'), ...every(15, '7 00:18:12', '7 06:41:10'), // 20:00–20:10 is 10 minutes, and not over the limit
   ])
   await page.goto(`${barn.url}natta`)
   await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41 2 hull over 10 min')
