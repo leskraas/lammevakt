@@ -17,7 +17,7 @@ function Barn() {
     row = <h2 className="lv-h2">Venter på det første bildet</h2>
     fact = 'Kameraet har ikke sendt noe ennå.'
   } else {
-    chip = age < MINUTE ? <>{dottedRing}Kameraet sender</> : <>{dashedRing}Venter</>
+    chip = age < MINUTE ? <>{ringWithDot}Kameraet sender</> : <>{dashedRing}Venter</>
     row = <Age ms={age} />
     fact = `Kom ${clockTimeWithSeconds(picture.receivedAt)}`
     limit = 'Grense 10 min'
@@ -56,6 +56,6 @@ const Age = ({ ms }: { ms: number }) => (
 const icon = (size: number, strokeWidth: number, shape: ReactNode) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shape}</svg>
 )
-const dottedRing = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" /></>)
+const ringWithDot = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" /></>)
 const dashedRing = icon(20, 2, <circle cx="12" cy="12" r="8.5" strokeDasharray="3.4 3.3" />)
 const barnIcon = icon(56, 1.3, <><path d="M3 20V9.5L12 4l9 5.5V20" /><path d="M8 20v-7h8v7" /><path d="M8 13l8 7M16 13l-8 7" /></>)
