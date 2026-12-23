@@ -1,0 +1,91 @@
+
+> fjosopptakeren@ test /tmp/claude-0/s/528667236381/scratchpad/f/wt/107-qa/pocs/fjosopptakeren
+> cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t . && cd .. && playwright test
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+Installed 3 packages in 2ms
+.........................
+----------------------------------------------------------------------
+Ran 25 tests in 14.577s
+
+OK
+(node:12647) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 47 tests using 2 workers
+
+(node:12664) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12663) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓   2 e2e/code.spec.ts:25:1 › without the code every address shows only the code page, and a picture or a data call gives nothing (1.1s)
+  ✓   1 e2e/code.spec.ts:68:1 › a phone let in meanwhile, in another tab, gets the page whatever it types (1.7s)
+  ✓   3 e2e/code.spec.ts:82:1 › the right code opens the page asked for, once per phone for over 90 days, and is found nowhere (1.6s)
+  ✓   4 e2e/code.spec.ts:109:1 › a wrong code says so and lets nobody in (1.5s)
+  ✓   5 e2e/code.spec.ts:124:5 › with a FARM_CODE of 0 characters › the door stays shut, and only the log says why (1.7s)
+  ✓   6 e2e/code.spec.ts:124:5 › with a FARM_CODE of 8 characters › the door stays shut, and only the log says why (1.7s)
+  ✓   8 e2e/code.spec.ts:139:1 › «Åpne» is where the sketch has it, also on a phone on its side (710ms)
+  ✓   7 e2e/code.spec.ts:124:5 › with a FARM_CODE of 208 characters › the door stays shut, and only the log says why (1.7s)
+  ✓   9 e2e/natta.spec.ts:8:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time (2.3s)
+  ✓  10 e2e/natta.spec.ts:38:1 › the page says that it fetches, that the camera has sent nothing, and when the first picture of a new camera came (2.9s)
+  ✓  12 e2e/natta.spec.ts:100:1 › a small picture that can’t be fetched becomes a dashed box with its time, and nothing around it moves (2.1s)
+  ✓  11 e2e/natta.spec.ts:59:1 › a day of 17,280 pictures is asked for once, in under 20 kB, only the small pictures near the screen are fetched, and nothing moves when they come (3.5s)
+  ✓  14 e2e/natta.spec.ts:154:1 › taken up again while it asks, the page does not say that no answer came (1.4s)
+  ✓  15 e2e/natta.spec.ts:165:1 › a new day tries only the failed pictures near the screen again (2.9s)
+  ✓  13 e2e/natta.spec.ts:127:1 › without an answer in 5 seconds the page says so, never in amber, and «Prøv igjen» asks again and moves the focus to «Natta» (7.8s)
+
+  ✓  17 e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came (3.3s)
+
+  ✓  18 e2e/newest.spec.ts:53:1 › for the first 5 seconds without the picture the page says that it is fetching, never a time over an empty box (1.0s)
+
+  ✓  16 e2e/natta.spec.ts:192:1 › taken up again, the phone asks once and shows the new day. Without an answer the old one stays (14.6s)
+
+  ✓  20 e2e/newest.spec.ts:121:1 › a new picture takes the old one’s place by itself, together with its time and age (7.9s)
+
+  ✓  19 e2e/newest.spec.ts:83:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends (25.8s)
+
+  ✓  21 e2e/newest.spec.ts:155:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (31.8s)
+
+  ✓  22 e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when (25.8s)
+
+  ✓  24 e2e/newest.spec.ts:309:1 › a question that fails at once leaves the page as it is for 5 seconds, and «Prøv igjen» asks at once (16.9s)
+
+  ✓  25 e2e/newest.spec.ts:362:1 › a download that stalls for 5 seconds is no answer either, with and without an earlier picture, and is started again (31.0s)
+
+  ✓  23 e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back (56.5s)
+
+  ✓  27 e2e/newest.spec.ts:419:1 › an answer and a picture that each take 3 seconds are not a stall: the picture is fetched once and shown (7.1s)
+
+  ✓  28 e2e/newest.spec.ts:436:1 › a download that stops halfway is no answer, counted from the last that came (9.1s)
+
+  ✓  29 e2e/newest.spec.ts:460:1 › a picture that can’t be drawn goes on reading as no contact, and one the browser never finishes drawing is fetched again (21.1s)
+
+  ✓  26 e2e/newest.spec.ts:393:1 › a picture on its way over a slow link is contact, also after a question that failed (54.8s)
+
+  ✓  30 e2e/newest.spec.ts:481:1 › taken up after two hours the page fetches, over a dimmed picture, and does not say what it knew or count the sleep (16.7s)
+
+  ✓  32 e2e/newest.spec.ts:550:1 › a phone whose clock is an hour wrong shows the same age (834ms)
+
+  ✓  31 e2e/newest.spec.ts:536:1 › a slow answer does not make the picture older (4.7s)
+
+  ✓  34 e2e/newest.spec.ts:599:1 › on a phone on its side the picture, the age and the facts are all on the screen (10.9s)
+
+  ✓  35 e2e/newest.spec.ts:618:1 › leaving Fjøset lets its picture go, so a night of going back and forth does not fill the phone (498ms)
+  ✓  36 e2e/newest.spec.ts:628:1 › a wrong address answers in Norwegian (1.1s)
+  ✓  37 e2e/receiver.spec.ts:9:1 › whatever goes wrong with the receiver, the caller hears only "No answer" and the log says why, without the key (5.0s)
+  ✓  33 e2e/newest.spec.ts:566:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again (22.9s)
+  ✓  39 e2e/ten.spec.ts:87:1 › a picture on its way leaves its box empty, never the last one under a new time (561ms)
+  ✓  40 e2e/ten.spec.ts:108:3 › the night the clocks go back › ten minutes that have not started are whole, and the ones that run end now (491ms)
+  ✓  41 e2e/ten.spec.ts:115:3 › the night the clocks go back › each 02:20 has its own address, a reload opens the same one, and another address is no page (1.1s)
+  ✓  38 e2e/ten.spec.ts:22:1 › a tap on a picture in Natta opens its ten minutes on that picture, and «Forrige» and «Neste» step through every one (8.6s)
+  ✓  42 e2e/ten.spec.ts:137:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again (2.6s)
+  ✓  43 e2e/ten.spec.ts:188:1 › the phone taken up on ten minutes asks for the day then, so going back asks for nothing and the farmer is not moved again (2.2s)
+  ✓  45 e2e/ten.spec.ts:253:1 › Natta opened again after a question without an answer asks again (632ms)
+  ✓  44 e2e/ten.spec.ts:218:1 › back in a newer day the opened picture stands where it stood, with the focus. Has it left the day, the focus is on «Natta» (3.1s)
+  ✓  47 e2e/ten.spec.ts:305:1 › a press on a picture in Natta answers with its tone, also with reduced motion (530ms)
+  ✓  46 e2e/ten.spec.ts:277:1 › the walk from Natta and back works with the keyboard alone, at every width (2.1s)
+
+  47 passed (3.6m)

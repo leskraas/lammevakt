@@ -1,0 +1,71 @@
+1 opened {"url":"/natta/2027-04-07T00:20Z","h1":"02:20:01","count":"Bilde 1 av 40","range":"02:20–02:30","src":"/bilde/3194bfce907ee0c54262eaf6fdc024ff","alt":"Bilde fra fjøset, 02:20:01","focus":"02:20:01","scrollY":0,"history":3,"title":"Bilder fra 02:20, Fjøset"} same picture as the tapped cell: true
+4 receiver asked on opening [{"path":"/cameras/cam-1/ten-minutes/2027-04-07T00:20Z","status":200,"bytes":3508}]
+4 /_serverFn/ on opening 1
+1 same time 20 02:24:46 Bilde 20 av 40 /bilde/f5078e3501be256b67c9512e399df5ac
+1 same time 21 02:24:46 Bilde 21 av 40 /bilde/87bc9eda8f23d09f6ee0ee6ae001d029
+1 forward steps matching 40 of 40
+1 at last, Neste aria-disabled true
+1 after tap on dead Neste Bilde 40 av 40
+1 backward steps matching 39 of 39; Forrige aria-disabled at first true
+3 history length before tap / after 78 steps 2 3
+4 receiver asked over the whole walk, list questions ["/cameras/cam-1/ten-minutes/2027-04-07T00:20Z"] /_serverFn/ 1
+budget downloads per picture: fetched 39 unique 39
+3 natta-link {"url":"/natta","focus":"Bilder fra 02:20","scrollY":994,"before":994} 4 /_serverFn/ on way back 0 receiver asked []
+3 phone-back {"url":"/natta","focus":"Bilder fra 02:20","scrollY":994,"before":994} 4 /_serverFn/ on way back 0 receiver asked []
+3 one more back leaves Natta to blank
+2 reload /natta/2027-04-07T00:20Z 02:20:01 Bilde 1 av 40 02:20–02:30
+3 back after reload {"focus":"Bilder fra 02:20","scrollY":659,"before":659} /_serverFn/ 1
+1 oldest cell (day starts inside its ten minutes) Bilder fra 06:41 06:41:25 Bilde 1 av 35 06:40–06:50
+3 back from oldest {"focus":"Bilder fra 06:41","scrollY":5917,"before":5917} /_serverFn/ 0
+1 newest 06:40:10 Bilde 1 av 5 06:40–06:41
+1 newest at last 06:41:10 Bilde 5 av 5
+3 forward again /natta/2027-04-07T04:40Z Bilde 1 av 5
+page errors []
+natta 195 px: scrollWidth 195 axe serious/critical []
+natta 320 px: scrollWidth 320 axe serious/critical []
+natta 390 px: scrollWidth 390 axe serious/critical []
+5 tabs to 02:20 28 first stops ["Fjøset","Bilder fra 06:40","Bilder fra 06:30"]
+5 focus on open 02:20:01
+ten 195 px: scrollWidth 195 axe serious/critical []
+ten 320 px: scrollWidth 320 axe serious/critical []
+ten 390 px: scrollWidth 390 axe serious/critical []
+5 tab Forrige true
+5 tab Neste
+5 Enter, Space Bilde 3 av 40
+5 Forrige by Enter Bilde 2 av 40
+5 shift-tab Natta
+5 back by keyboard Bilder fra 02:20 622 before 622
+M15/M16 {"shot":[390,219.375],"gapShotH1":16,"h1":["48px","600"],"gapH1Facts":6,"facts":["15px","rgb(170, 179, 170)"],"sliderRoom":64,"buttons":[[175,56,"true","rgba(0, 0, 0, 0)","none","rgb(170, 179, 170)"],[175,56,"false","rgb(43, 51, 44)","rgba(255, 255, 255, 0.06) 0px 1px 0px 0px inset","rgb(238, 241, 236)"]],"buttonGap":8,"natta":48,"transition":"background-color 0.12s ease-out, transform 0.12s cubic-bezier(0.23, 1, 0.32, 1)"}
+M20 press matrix(0.98, 0, 0, 0.98, 0, 0)
+M20 press reduced ["none","0s"]
+2 wrong 2027-04-07T00:25Z app 404 Siden finnes ikke | receiver 404 {"error": "unknown address"}
+2 wrong 2027-02-30T00:20Z app 404 Siden finnes ikke | receiver 404 {"error": "unknown address"}
+2 wrong 2027-04-07T00:20 app 404 Siden finnes ikke | receiver 404 {"error": "unknown address"}
+2 wrong 2027-04-07t00:20z app 404 Siden finnes ikke | receiver 404 {"error": "unknown address"}
+2 wrong 2027-04-07T00:20:00Z app 404 Siden finnes ikke | receiver 404 {"error": "unknown address"}
+2 wrong 2027-04-07T02:20+02:00 app 404 Siden finnes ikke | receiver 404 {"error": "unknown address"}
+2 wrong 2027-04-07T24:00Z app 404 Siden finnes ikke | receiver 404 {"error": "unknown address"}
+2 wrong 2027-13-01T00:00Z app 404 Siden finnes ikke | receiver 404 {"error": "unknown address"}
+2 wrong 0000-01-01T00:00Z app 404 Siden finnes ikke | receiver 404 {"error": "unknown address"}
+2 wrong x app 404 Siden finnes ikke | receiver 404 {"error": "unknown address"}
+2 wrong 2027-04-07T00:20Z/x app 404 Siden finnes ikke | receiver 404 {"error": "unknown address"}
+2 edge 0001-01-01T00:00Z 200     00:53–01:03
+2 edge 9999-12-31T23:50Z 200     00:50–01:00
+2 edge 2027-04-07T00%3A20Z 200 02:20:01 Bilde 1 av 40 02:20–02:30
+security receiver without key 401
+security serverFn without code 401 0
+2 twice-hour 0 /natta/2027-10-31T01:20Z 02:21:22 Bilde 1 av 1 02:20–02:30
+2 twice-hour 1 /natta/2027-10-31T00:20Z 02:21:11 Bilde 1 av 1 02:20–02:30
+budget Natta open: /_serverFn/ 1 bytes [19214] small pictures 23 cells 145
+4 17280: open ten minutes Bilde 1 av 120 /_serverFn/ 1 bytes [15891] receiver [["/cameras/cam-1/ten-minutes/2027-04-07T04:30Z",10388]]
+4 17280: back, /_serverFn/ 0 receiver asked 0
+budget ten minutes stays open 12 s: /_serverFn/ 0
+budget ten minutes, taken up: /_serverFn/ 1
+budget back after take up: /_serverFn/ 0
+budget Fjøset 20 s: /_serverFn/ 4
+budget Fjøset taken up, total 5
+budget axe Fjøset [] Natta []
+page errors []
+receiver ten minutes with 5 s pictures: bytes 10388
+app log has key or code false app log ➜ Listening on: http://127.0.0.1:14707/
+
