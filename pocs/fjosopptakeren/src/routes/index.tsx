@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useRef, type ReactNode } from 'react'
 import { dashedRing, icon } from '../icon'
-import { Num, Retry } from '../parts'
+import { Num } from '../parts'
+import { Retry } from '../Retry'
 import { clockTime, clockTimeWithSeconds, duration, MINUTE } from '../times'
 import { useNewest } from '../useNewest'
 

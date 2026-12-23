@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { week } from '../api'
 import { icon } from '../icon'
 import type { Day, Gap, Night, Numbers } from '../numbers'
-import { Num, Retry } from '../parts'
+import { Num } from '../parts'
+import { Retry } from '../Retry'
 import { dateOf, duration, HOUR, LIMIT, MINUTE, timeOf } from '../times'
 
 export const Route = createFileRoute('/tall')({ component: Page, head: () => ({ meta: [{ title: 'Tall for 7 dager' }] }) })
