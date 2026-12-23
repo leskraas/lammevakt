@@ -21,7 +21,8 @@ passord vises.
   før du går videre. Se [Hvor mye data](#hvor-mye-data) nederst.
 - Åpne PC-programmet **FoscamVMS**. Har du det ikke, hent det på `foscam.com/vms` og
   legg til kameraet med **Add Device** [manual].
-- Trykk på tannhjulet, så kommer **Device Settings** [manual]. Når det står
+- Finn kameraet i **Device List** til venstre. Trykk på det lille ikonet med tre streker
+  under navnet, og så **Setup**. Da kommer **Device Settings** [manual]. Når det står
   **Device Settings** under, er det her.
 - Ta bilde av det som står der fra før, så du kan stille det tilbake [oss].
 
