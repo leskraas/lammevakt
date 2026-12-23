@@ -1,11 +1,19 @@
+import type { Step } from './clock'
 import { database, type Statement } from './db.server'
 import { NAME_LENGTH } from './name'
 
 /** Who acts. The server decides it from how the caller got in, never from the input. */
 export type Actor = 'farm' | 'camera'
 
-/** A rule about the lambing or the time said no, so sending the same again at once changes nothing. */
-export class Refused extends Error {}
+/** The last step of a lambing, which says why another one was refused. */
+export type LastStep = { kind: Step['kind'] | 'finished'; at: number }
+
+/** A rule said no, so sending the same again at once changes nothing. `last` is there when it never will. */
+export class Refused extends Error {
+  constructor(message: string, readonly last?: LastStep) {
+    super(message)
+  }
+}
 
 type Action<Input> = {
   actors: Actor[]
@@ -81,12 +89,13 @@ const actions = {
       return { id, at }
     },
     locks: ({ id }) => id,
-    // Not before the start. It may be before the other phone's last step, when it was tapped first and saved late.
+    // Not before the step before it, by the minute: the other phone's newer step may have started a clock.
     // The first one saved counts, when both phones finish it.
     change: `change as (insert into step (lambing_id, kind, at)
-      select lambing_id, 'finished', $3::timestamptz from step
-      where lambing_id = $2::int and kind = 'started'
-        and date_trunc('minute', $3::timestamptz) between date_trunc('minute', at) and date_trunc('minute', $1::timestamptz)
+      select $2::int, 'finished', $3::timestamptz
+      from (select kind, at from step where lambing_id = $2::int order by id desc limit 1) last
+      where last.kind <> 'finished'
+        and date_trunc('minute', $3::timestamptz) between date_trunc('minute', last.at) and date_trunc('minute', $1::timestamptz)
       on conflict do nothing returning lambing_id)`,
     values: ({ id, at }) => [id, new Date(at).toISOString()],
     saved: ({ id }) => [`select id from step where lambing_id = $1 and kind = 'finished'`, [id]],
@@ -110,6 +119,11 @@ export async function runAction<Name extends keyof Actions>(name: Name, actor: A
   ]
   // The lock is a statement of its own: only the next one sees what another phone saved while this one waited.
   const lock: Statement[] = locks ? [['select from lambing where id = $1 for update', [locks(checked)]]] : []
-  const answers = await (await database()).transaction([...lock, save, saved(checked)])
-  if (!answers.at(-1)?.length) throw new Refused(`${name} was refused${locks ? ` for lambing ${locks(checked)}` : ''}`)
+  // Not for a time in the future on an ongoing lambing: that one can be saved later.
+  const last: Statement[] = locks
+    ? [[`select kind, extract(epoch from at)::float8 * 1000 as at from (select kind, at from step where lambing_id = $1 order by id desc limit 1) last
+         where kind = 'finished' or date_trunc('minute', $2::timestamptz) <= date_trunc('minute', $3::timestamptz)`, [locks(checked), new Date(checked.at).toISOString(), params[0]]]]
+    : []
+  const [found, [reason] = []] = (await (await database()).transaction([...lock, save, saved(checked), ...last])).slice(lock.length + 1)
+  if (!found.length) throw new Refused(`${name} was refused${locks ? ` for lambing ${locks(checked)}` : ''}`, reason as LastStep | undefined)
 }

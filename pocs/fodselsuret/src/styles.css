@@ -69,9 +69,12 @@ main > .lv-muted { margin-top: 15px; }
 .lv-lamb:focus { outline: none; }
 .head .lv-btn { flex: none; align-self: start; margin-right: -14px; }
 .not-started h2 { padding: 6px 0 12px; }
-.lv-steps + .lv-unsaved { margin-top: 12px; }
+.lv-steps ~ .lv-unsaved { margin-top: 12px; }
 .lv-unsaved > div { display: flex; gap: 8px; }
-.finished { display: flex; align-items: center; min-height: 72px; margin-bottom: 12px; padding: 0 16px; border-radius: 18px; color: var(--muted); }
+.lv-unsaved .lv-bare:only-child { margin-left: -14px; } /* alone, its word lines up with the message */
+.finished { margin-bottom: 12px; padding: 0 16px; border-radius: 18px; color: var(--muted); }
+.finished > p { display: flex; align-items: center; min-height: 72px; }
+.finished > .lv-unsaved { margin-bottom: 16px; color: var(--text); }
 .new { animation: new 1.6s; }
 @keyframes new { 0%, 80% { background: var(--control); } }
 .new .lv-stack:not(.lv-logged) { animation: new-step 1.6s; } /* or the button would vanish into the tone */

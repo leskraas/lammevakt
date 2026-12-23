@@ -10,6 +10,7 @@ what was not saved.
 - «Fødsel i gang» with an optional name, and «Ferdig».
 - «Vannblære»: the 30-minute clock takes the straining clock's place. It can be logged once, or skipped.
 - «er ikke lagret» with «Prøv igjen» and «Forkast»: in the lambing for a step, as its own card without a clock for a start.
+- A step the server refuses, since the other phone ended the lambing or logged a newer step, has the reason and only «Forkast».
 - «Ingen kontakt siden 03:12» above the start field, from the first request that fails until one is answered.
 - «Ingen kontakt.» with «Prøv igjen», when the server can't answer as the page opens.
 
@@ -42,6 +43,11 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   fortsatt fra 01:02.», and a second step joins it with «og». A new tap on a step that failed is «Prøv igjen».
   A tap is asked for twice, and then the list. The message comes when the first try gets no answer: at once for an aborted
   request, after 12 s for a server that hangs, whose other buttons wait for up to 36 s.
+- To get a refusal, use two phones: end the lambing on one, then tap «Vannblære» on the other without a reload. The lambing
+  becomes its line «<name> ferdig 03:15» with the message under it: ««Vannblære» 03:16 er ikke lagret. Fødselen er ferdig 03:15.»
+  Or tap «Ferdig» on a phone without contact, log «Vannblære» on the other in a later minute, then tap «Prøv igjen» with contact:
+  ««Ferdig» 03:11 er ikke lagret. Siste steg er «Vannblære» 03:12.» If the lambing is ended after that, the message stays under
+  its line with «Fødselen er ferdig». «Ferdig» on a lambing that is already finished is no refusal: its line has the first time.
 - To lose only the answer, `route.fetch()` and then `route.abort()`.
 - A second phone, or a phone without the code, is a new browser context.
 - The list's own request is the GET to `/_serverFn/` right after the right code, and each time the page is shown
@@ -49,10 +55,11 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   for nobody, and differs from the farm's. A start, a «Vannblære» and a «Ferdig» are POSTs; without the code they answer 401.
 - A start, a «Vannblære» and a «Ferdig» carry the time of the tap, in ms, and the first two a key the phone made:
   replaying a start with the farm's cookie gives the same lambing, not a new one.
-  The server refuses a time in the future, a step before the start, both by the whole minute, a second «Vannblære»
-  with another key, and any on a finished lambing. It still answers
-  200, but with the `error` «Refused» in the body and no list, and `water_bag was refused` stands in the server's output.
-  The page then shows «er ikke lagret», without «Ingen kontakt».
+  The server refuses a time in the future, a «Vannblære» or a «Ferdig» before the last step, both by the whole minute, a second
+  «Vannblære» with another key, and a «Vannblære» on a finished lambing. It still answers 200, with the list and `refused` in the
+  body. `last` in it is the lambing's last step and its time. It is missing for a time in the future on an ongoing lambing.
+  `water_bag was refused` stands in the server's output, and never in the answer or on the page.
+  The page then shows «er ikke lagret», without «Ingen kontakt», and with «Prøv igjen» only when there is no `last`.
 - The log of changes (`action_log`) has no screen and no request, and lives in the server's memory.
   `pnpm --dir pocs/fodselsuret exec playwright test e2e/actions.spec.ts` runs the actions and reads it, without a
   browser or a build: one row per change, none for a repeat or a refused actor, and no change without its row.
@@ -70,4 +77,4 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Every address but `/` leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4130.
+- `pnpm check` uses the ports 4112 to 4133.

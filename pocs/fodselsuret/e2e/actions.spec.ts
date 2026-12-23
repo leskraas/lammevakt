@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
-import { type Input, runAction } from '../src/actions.server'
+import { type Input, type LastStep, Refused, runAction } from '../src/actions.server'
 import { database, finishedAt, ongoing } from '../src/db.server'
 import { NAME_LENGTH } from '../src/name'
 
@@ -161,4 +161,33 @@ test('a start and a «Ferdig» are saved with the time of the tap, which is neve
   await runAction('finish', 'farm', { id: lambing.id, at: at + minute })
   await runAction('finish', 'farm', { id: lambing.id, at: at + 2 * minute })
   expect(await finishedAt(lambing.id), 'the first one counts').toBe(at + minute)
+})
+
+test('a refused step says which step came last, and changes nothing', async () => {
+  const minute = 60_000
+  const at = Math.floor(Date.now() / minute) * minute - 10 * minute
+  const key = randomUUID()
+  await runAction('start', 'farm', { key, name: 'Søye 14', at })
+  const { id } = (await ongoing()).lambings.find((one) => one.key === key)!
+  const tap = (minutes: number) => ({ id, key: randomUUID(), at: at + minutes * minute })
+  const refused = async (name: 'water_bag' | 'finish', minutes: number, last?: LastStep) => {
+    const error = await runAction(name, 'farm', tap(minutes)).catch((error) => error)
+    expect(error, `${name} at ${minutes} min`).toBeInstanceOf(Refused)
+    expect(error.last).toEqual(last)
+  }
+
+  await runAction('water_bag', 'farm', tap(5.5))
+  const before = await steps(id)
+  const rows = (await log()).length
+  await refused('finish', 4, { kind: 'water_bag', at: at + 5.5 * minute })
+  await refused('finish', 12) // in the future: it can be saved later
+  expect(await steps(id)).toEqual(before)
+  expect(await log()).toHaveLength(rows)
+
+  await runAction('finish', 'farm', tap(5)) // the same minute as the last step
+  await refused('water_bag', 6, { kind: 'finished', at: at + 5 * minute })
+  await refused('water_bag', 12, { kind: 'finished', at: at + 5 * minute })
+  await runAction('finish', 'farm', tap(4)) // no refusal: it is finished, with the first time
+  expect(await finishedAt(id)).toBe(at + 5 * minute)
+  expect(await log()).toHaveLength(rows + 1)
 })
