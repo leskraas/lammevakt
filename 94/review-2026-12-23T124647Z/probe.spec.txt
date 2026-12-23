@@ -1,0 +1,106 @@
+import { type Browser, expect, type Page, type Request, type Route } from '@playwright/test'
+import { CODE, openFarm, test } from './serve'
+
+// What the farmer sees when the other phone was first and the server refuses the tap, at once or
+// when it has waited for contact.
+
+const calls = '**/_serverFn/**'
+const MINUTE = 60_000
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const names = (page: Page) => page.getByRole('heading', { level: 2 })
+const row = (page: Page, name: string) => page.getByRole('listitem').filter({ hasText: new RegExp(`^${name}`) })
+const osloTime = (at: number) => new Date(at).toLocaleTimeString('nb-NO', { timeZone: 'Europe/Oslo', hour: '2-digit', minute: '2-digit' })
+const settle = (page: Page) => page.waitForTimeout(700) // taps wait 600 ms after the list changes
+const gone = (route: Route) => route.abort()
+/** The server gets the change, but nobody gets an answer. */
+const lose = async (route: Route) => {
+  if (route.request().method() === 'POST') await route.fetch()
+  await route.abort()
+}
+
+async function showAgain(page: Page) {
+  const answered = page.waitForResponse(calls)
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await (await answered).finished()
+  await settle(page)
+}
+
+/** Taps as if it was some minutes ago, and gives the time that was sent. */
+async function tap(page: Page, name: string, minutesAgo = 0) {
+  await settle(page)
+  const post = page.waitForRequest((request) => request.method() === 'POST')
+  await page.evaluate((ms) => {
+    const now = Date.now
+    const early = () => {
+      let asked = 0 // the page first asks whether it is too soon after a change, and then for the time of the tap
+      Date.now = () => now() - (asked++ ? ms : 0)
+      setTimeout(() => (Date.now = now))
+    }
+    document.addEventListener('click', early, { capture: true, once: true })
+  }, minutesAgo * MINUTE)
+  await button(page, name).tap()
+  const request = await post
+  await expect(page.locator('[aria-busy=true]'), 'no try is still on its way').toHaveCount(0)
+  return { request, time: osloTime(Number(request.postData()!.match(/\d{13}/)![0])) }
+}
+
+async function twoPhones(page: Page, browser: Browser, url: string, lambings: string[]) {
+  const other = await (await browser.newContext({ hasTouch: true })).newPage()
+  for (const phone of [page, other]) {
+    await openFarm(phone, url)
+    await expect(names(phone)).toHaveText(lambings)
+  }
+  return other
+}
+
+async function onlyDiscard(page: Page, name: string) {
+  await expect(row(page, name).locator('.lv-unsaved').getByRole('button')).toHaveText(['Forkast'])
+  await expect(button(page, `Forkast, ${name}`)).toBeVisible()
+  await expect(page.locator('body')).not.toContainText(/hjelp|ring |bør|refused/i)
+}
+
+
+test('probe: every kind waits on one lambing, first was saved, and only the list gets through', async ({ page, browser, serve }) => {
+  const LONG = 'Søye 2388 med veldig langt navn i binge'
+  const { url } = await serve(4160, { SEED: `${LONG}:50,B:40` })
+  const other = await twoPhones(page, browser, url, [LONG, 'B'])
+  await page.route(calls, lose)
+  await tap(page, `Vannblære, ${LONG}`, 6)
+  await page.unroute(calls, lose)
+  await page.route(calls, gone)
+  for (const ago of [5, 4, 3]) await tap(page, `Lam født, ${LONG}`, ago)
+  await tap(page, `Ferdig, ${LONG}`, 2)
+  await showAgain(other)
+  const ended = await tap(other, `Ferdig, ${LONG}`, 1)
+  await page.unroute(calls, gone)
+  const onlyList = (route: Route) => (route.request().method() === 'POST' ? route.abort() : route.continue())
+  await page.route(calls, onlyList)
+  await showAgain(page)
+  console.log('LIST ONLY:', await page.locator('.finished').innerText())
+  await page.unroute(calls, onlyList)
+  await showAgain(page)
+  await expect(page.locator('.finished')).toHaveText(new RegExp(`^${LONG} ferdig ${ended.time}(«Lam født» \\d\\d:\\d\\d( og )?){3} er ikke lagret. Fødselen er ferdig ${ended.time}.Forkast$`))
+  console.log('ANSWERED:', await page.locator('.finished').innerText())
+  for (const width of [390, 1440, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.screenshot({ path: `/tmp/claude-0/s/096513072333/scratchpad/run/evidence/94-review2/lamb-waited-${width}.png` })
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test('probe: a refused water bag and a waiting lamb end in one frame', async ({ page, browser, serve }) => {
+  const other = await twoPhones(page, browser, (await serve(4161, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
+  await tap(other, 'Lam født, A', 3)
+  await tap(page, 'Vannblære, A')
+  await expect(row(page, 'A')).toContainText('Siste steg er «Lam født»')
+  await page.route(calls, gone)
+  await settle(page)
+  await page.getByRole('button', { name: /^Lam født, 1 lam .*, A$/ }).tap()
+  await expect(row(page, 'A').locator('.lv-unsaved')).toHaveCount(2)
+  await expect(page.locator('[aria-busy=true]')).toHaveCount(0)
+  const ended = await tap(other, 'Ferdig, A')
+  await page.unroute(calls, gone)
+  await showAgain(page)
+  await expect(row(page, 'A').locator('.lv-unsaved')).toHaveCount(1)
+  await expect(row(page, 'A')).toHaveText(new RegExp(`^A ferdig ${ended.time}«Vannblære» \\d\\d:\\d\\d og «Lam født» \\d\\d:\\d\\d er ikke lagret. Fødselen er ferdig ${ended.time}.Forkast$`))
+})

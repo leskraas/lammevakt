@@ -1,0 +1,29 @@
+## isMissing as on main: a waiting step goes with its lambing
+ pocs/fodselsuret/src/unsaved.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+-  return !lambing?.steps.some(({ kind, key }) => (tap.kind === 'lamb' ? key === tap.key : kind === tap.kind))
++  return !!lambing && !lambing.steps.some(({ kind, key }) => (tap.kind === 'lamb' ? key === tap.key : kind === tap.kind))
+  ✘  1 e2e/refused.spec.ts:365:1 › a «Lam født» that waited for contact says why it was refused, but not one that had been saved (12.9s)
+    Error: expect(locator).toHaveText(expected) failed
+    Expected: "A ferdig 13:43"
+  1 failed
+## showEnded leaves lambs out
+ pocs/fodselsuret/src/Lambings.tsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+-      if (tap.kind === 'start' || !isGone(tap) || (tap.refused && seen.get(tap.id)?.finishedAt)) continue
++      if (tap.kind === 'start' || tap.kind === 'lamb' || !isGone(tap) || (tap.refused && seen.get(tap.id)?.finishedAt)) continue
+  ✘  1 e2e/refused.spec.ts:365:1 › a «Lam født» that waited for contact says why it was refused, but not one that had been saved (12.9s)
+    Error: expect(locator).toHaveText(expected) failed
+    Expected: "A ferdig 13:43"
+    Received: "A ferdig«Lam født» 13:40 er ikke lagret. Fødselen er ferdig.Forkast"
+  1 failed
+## a saved lamb is kept as refused
+ pocs/fodselsuret/src/Lambings.tsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+-      if (!tap.refused && !isDiscarded) answer.refused ? keep([{ ...tap, refused: answer.refused.last }]) : drop([tap])
++      if (!tap.refused && !isDiscarded) keep([{ ...tap, refused: answer.refused?.last ?? { kind: 'finished', at: answer.finishedAt! } }])
+  ✘  1 e2e/refused.spec.ts:365:1 › a «Lam født» that waited for contact says why it was refused, but not one that had been saved (12.9s)
+    Error: expect(locator).toHaveText(expected) failed
+    Expected: "A ferdig 13:44"
+    Received: "A ferdig 13:44«Lam født» 13:41 er ikke lagret. Fødselen er ferdig 13:44.Forkast"
+  1 failed
