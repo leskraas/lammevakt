@@ -1,0 +1,7 @@
+$ unshare -rn (loopback only) env -i PATH HOME=/nonexistent: python -W error::ResourceWarning -m unittest discover -s tests -t .   # no network, no ANTHROPIC_API_KEY
+.....................................................
+----------------------------------------------------------------------
+Ran 53 tests in 27.005s
+
+OK
+exit=0
