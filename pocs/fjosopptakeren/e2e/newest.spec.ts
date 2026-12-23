@@ -82,6 +82,7 @@ const age = (page: Page) => page.locator('.lv-num')
 const inTime = { timeout: 15_000 }
 
 test('the age goes on counting, and from 1 minute the page no longer says that the camera sends', async ({ page, barn }) => {
+  test.setTimeout(60_000)
   await barn.upload(page, '#345')
   barn.age(52)
   await page.goto(barn.url)
@@ -107,6 +108,43 @@ test('the age goes on counting, and from 1 minute the page no longer says that t
   barn.age((52 * 60 + 8) * 60 + 5)
   await expect(age(page)).toHaveText('52 t 8 min siden siste bilde', inTime)
   await expectGoodPage(page)
+
+  barn.age(2 * 60 * 60 + 5)
+  await expect(age(page)).toHaveText('2 t siden siste bilde', inTime)
+
+  barn.age(-20) // the receiver's clock was set back after the picture came
+  await expect(age(page)).toHaveText('0 sek siden siste bilde', inTime)
+})
+
+test('after 12 seconds without an answer the page no longer says what it knew, whatever the phone’s clock does', async ({ page, barn }) => {
+  test.setTimeout(90_000)
+  await page.addInitScript(() => {
+    const right = Date.now
+    Date.now = () => right() + ((window as any).wrong_ ?? 0)
+  })
+  await barn.upload(page, '#345')
+  await page.goto(barn.url)
+  await expect(page.getByRole('status')).toHaveText('Kameraet sender')
+  const src = await page.getByRole('img').getAttribute('src')
+  const expectSilence = async () => {
+    await expect(page.getByRole('heading', { name: 'Henter siste bilde' })).toBeVisible(inTime)
+    await expect(page.getByRole('status')).toBeEmpty()
+    await expect(page.getByText('Kom')).toHaveCount(0)
+    await expect(page.getByRole('img')).toHaveAttribute('src', src!)
+  }
+
+  await page.route('**/_serverFn/**', (route) => route.abort())
+  await page.waitForTimeout(6_000)
+  await expect(age(page), 'one question without an answer is not silence').toBeVisible()
+  await expectSilence()
+  await expectGoodPage(page)
+
+  await page.unroute('**/_serverFn/**')
+  await expect(age(page)).toBeVisible(inTime)
+
+  await page.route('**/_serverFn/**', (route) => route.abort())
+  await page.evaluate(() => ((window as any).wrong_ = -3_600_000))
+  await expectSilence()
 })
 
 test('a new picture takes the old one’s place by itself, together with its time and age', async ({ page, barn }) => {
@@ -141,6 +179,75 @@ test('a new picture takes the old one’s place by itself, together with its tim
   const frames = await page.evaluate(() => [...(window as any).frames_].map((frame) => JSON.parse(frame)))
   const came = (await barn.receivedAt()).toLocaleTimeString('en-GB', { timeZone: 'Europe/Oslo' })
   expect(frames).toEqual([[old, expect.stringMatching(/^Kom /), 'old'], [src, `Kom ${came}Grense 10 min`, 'new']])
+})
+
+test('a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows', async ({ page, barn, context }) => {
+  test.setTimeout(90_000)
+  const downloads: string[] = []
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url())
+    if (pathname.startsWith('/bilde/')) downloads.push(pathname)
+  })
+  await page.goto(barn.url)
+  await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
+  const sent = await barn.upload(page, '#345')
+  // Not with page.route: it turns the browser's cache off, and then the downloads can't be counted.
+  const network = await context.newCDPSession(page)
+  await network.send('Network.enable')
+  await network.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: sent.length / 7, uploadThroughput: -1 })
+
+  // The receiver has a picture, so the page may not say that none has come.
+  await expect(page.getByRole('heading', { name: 'Henter siste bilde' })).toBeVisible(inTime)
+  await expect(page.getByRole('img')).toBeVisible(inTime)
+  const first = await page.getByRole('img').getAttribute('src')
+
+  await page.evaluate(() => {
+    const rows = ((window as any).rows_ = new Set<string>())
+    const look = () => {
+      rows.add(document.querySelector('.number-row')!.textContent!.replace(/\d+/, 'N'))
+      requestAnimationFrame(look)
+    }
+    look()
+  })
+  await barn.upload(page, '#543')
+  await expect.poll(() => downloads.length, inTime).toBe(2)
+  await barn.upload(page, '#354') // the camera does not wait for a slow phone
+  await expect(page.getByRole('img')).toHaveAttribute('src', downloads[1], inTime)
+  await expect.poll(() => downloads.length, inTime).toBe(3)
+  await expect(page.getByRole('img')).toHaveAttribute('src', downloads[2], inTime)
+  expect(first).toBe(downloads[0])
+  expect(new Set(downloads).size, 'each picture once').toBe(3)
+  expect(await page.evaluate(() => [...(window as any).rows_])).toEqual(['N sek siden siste bilde'])
+})
+
+test('a download that stalls is given up after a minute, and the picture is fetched again', async ({ page, barn }) => {
+  await barn.upload(page, '#345')
+  await page.clock.install()
+  let downloads = 0
+  await page.route('**/bilde/**', async (route) => {
+    if (downloads++ > 0) await route.continue() // the first never gets an answer
+  })
+  await page.goto(barn.url)
+  await expect.poll(() => downloads).toBe(1)
+  await page.clock.fastForward(50_000)
+  await page.waitForTimeout(6_000)
+  expect(downloads, 'not given up yet').toBe(1)
+  await page.clock.fastForward(10_000)
+  await expect(page.getByRole('img')).toBeVisible(inTime)
+})
+
+test('a slow answer does not make the picture older', async ({ page, barn }) => {
+  await barn.upload(page, '#345')
+  barn.age(20)
+  const at = (await barn.receivedAt()).getTime()
+  await page.route('**/_serverFn/**', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 4_000))
+    await route.continue()
+  })
+  await page.goto(barn.url)
+  await expect(age(page)).toBeVisible()
+  const shown = parseInt((await age(page).textContent())!)
+  expect(Math.abs(shown - (Date.now() - at) / 1000)).toBeLessThan(2)
 })
 
 test('a phone whose clock is an hour wrong shows the same age', async ({ page, barn, browser }) => {

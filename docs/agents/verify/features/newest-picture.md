@@ -8,8 +8,10 @@
 - The age, «8 sek siden siste bilde», counting by itself. The header says «Kameraet sender» while it is under 1 minute
   and «Venter» from then on. At 10 minutes and more nothing else changes yet.
 - A new picture takes the old one's place within 15 seconds without a reload, together with its time and age.
-- «Henter siste bilde» until the picture can be drawn, and as long as the receiver does not answer or the picture
-  does not come. After 12 seconds without an answer it says so again: the last picture stays, its time and age go.
+- «Henter siste bilde» until the first picture can be drawn, and as long as the receiver does not answer. After 12
+  seconds without an answer it says so again: the last picture stays, its time and age go.
+- On a slow link a download goes on while the page asks, for up to 60 seconds, one at a time. Until the new picture
+  can be drawn the old one stays, with its own time and age.
 - «Venter på det første bildet» before the camera has sent anything.
 
 ## How to get to it
@@ -32,7 +34,8 @@ It shows the camera `cam-1`; `CAMERA=cam-2` in front shows another.
   picture the age stands there instead, `.lv-num`. The header's state is `getByRole('status')`.
 - The page asks with a GET to `/_serverFn/` when it is opened, every 5 seconds, and at once on `visibilitychange`.
   Hold those requests, or the ones to `/bilde/`, with `page.route` to stay on «Henter siste bilde». `page.route`
-  turns the browser's cache off, so count downloads without it.
+  turns the browser's cache off, so count downloads without it, and make the link slow with
+  `Network.emulateNetworkConditions`, as `e2e/newest.spec.ts` does.
 - Make the newest picture older with the script under «An older picture». The open page shows it at its next question.
 - A phone with a wrong clock: replace `Date.now` in `addInitScript`, as `e2e/newest.spec.ts` does.
 - The key: search every answer the browser gets, and `$QA_DIR/app-log`, for `$KEY`. `/bilde/unknown` answers 502
