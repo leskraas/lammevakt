@@ -26,7 +26,8 @@ bash`. Where HTTPS is re-signed (a cloud session's proxy), add
 It is for the Foscam SD4 and goes: camera position, FTP, motion detection,
 snapshot, a check, and the data estimate. It marks each step `[manual]` (from
 Foscam's manual for a group of models that names SD4) or `[oss]` (our advice),
-says none is tried on a real SD4, and never asks for the camera's own password.
+says none is tried on a real SD4, and never asks the farmer to send us the
+camera's own password; that one is only typed into FoscamVMS.
 Human detection goes off, in the phone app, before the snapshot step. It asks
 for no memory card and no video: **Record** stays off. Sound detection goes off
 too, or at least its **Record** and **Take snapshot**.

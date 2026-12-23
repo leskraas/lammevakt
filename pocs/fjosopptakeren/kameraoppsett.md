@@ -21,6 +21,10 @@ passord vises.
   før du går videre. Se [Hvor mye data](#hvor-mye-data) nederst.
 - Åpne PC-programmet **FoscamVMS**. Har du det ikke, hent det på `foscam.com/vms` og
   legg til kameraet med **Add Device** [manual].
+- Spør programmet om å lage en konto (**Create Account**), gjelder den bare på PC-en. Du
+  kan lage en, eller trykke **Cancel** [manual].
+- Når du legger til kameraet, spør programmet om brukernavn og passord. Det er kameraets
+  eget, ikke det du fikk av oss [manual]. Skriv det bare der, ikke send det til oss.
 - Finn kameraet i **Device List** til venstre. Trykk på det lille ikonet med tre streker
   under navnet, og så **Setup**. Da kommer **Device Settings** [manual]. Når det står
   **Device Settings** under, er det her.
