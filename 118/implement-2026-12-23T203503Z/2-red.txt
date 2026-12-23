@@ -1,0 +1,61 @@
+
+Running 4 tests using 1 worker
+
+  ✘  1 e2e/open.spec.ts:5:1 › the farm's code opens the app once per phone, and nothing else does (2.9s)
+  ✓  2 e2e/open.spec.ts:80:1 › when the server fails, the page says so and only the log says why (798ms)
+  ✘  3 e2e/open.spec.ts:111:1 › when the database fails, the page says so and only the log says why (5.7s)
+  ✓  4 e2e/open.spec.ts:128:1 › a database address pasted with something around it never reaches the log (539ms)
+
+
+  1) e2e/open.spec.ts:5:1 › the farm's code opens the app once per phone, and nothing else does › without the code, no page or request gives the list 
+
+    Error: made slowly, so the code cannot be guessed fast from it
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "822ba8da160e15bcb745672add5968c093bedc693783de8079069d22dd238860"
+    Received: "c0749760296b38be4fe4888d25e83eb484dbe397f2e40b53dd89f4821d15e9d5"
+
+      62 |     const farm = await ask(session)
+      63 |     expect(farm.page).toContain('Ingen fødsler i gang')
+    > 64 |     expect(key, 'made slowly, so the code cannot be guessed fast from it').toBe(scryptSync(CODE, 'fodselsuret memory', 32).toString('hex'))
+         |                                                                            ^
+      65 |     const nobody = await ask()
+      66 |     const fast = createHmac('sha256', CODE).update('fodselsuret').digest('hex') // what phones got before #103
+      67 |     const fromCode = scryptSync(CODE, 'fodselsuret', 32).toString('hex') // before #118: a stranger could make it from a guessed code, past the count
+        at /tmp/claude-0/s/607429895311/scratchpad/tmp.1JLdjtVnqu/wt/118-implement/pocs/fodselsuret/e2e/open.spec.ts:64:76
+        at /tmp/claude-0/s/607429895311/scratchpad/tmp.1JLdjtVnqu/wt/118-implement/pocs/fodselsuret/e2e/open.spec.ts:54:3
+
+    Error Context: test-results/open-the-farm-s-code-opens-4ab97-phone-and-nothing-else-does/error-context.md
+
+  2) e2e/open.spec.ts:111:1 › when the database fails, the page says so and only the log says why ──
+
+    Error: a phone let in before
+
+    expect(locator).toBeVisible() failed
+
+    Locator: getByText('Ingen kontakt.')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - a phone let in before getByText('Ingen kontakt.') with timeout 5000ms
+      - waiting for getByText('Ingen kontakt.')
+
+
+      121 |   await page.context().addCookies([{ name: 'fodselsuret', value: scryptSync(CODE, `fodselsuret ${address}`, 32).toString('hex'), url }])
+      122 |   await page.reload()
+    > 123 |   await expect(page.getByText('Ingen kontakt.'), 'a phone let in before').toBeVisible()
+          |                                                                           ^
+      124 |   expect(log()).toContain('NeonDbError')
+      125 |   expect((await Promise.all(answers.map((answer) => answer.catch(() => '')))).join()).not.toMatch(/Neon|made-up|connecting/)
+      126 | })
+        at /tmp/claude-0/s/607429895311/scratchpad/tmp.1JLdjtVnqu/wt/118-implement/pocs/fodselsuret/e2e/open.spec.ts:123:75
+
+    Error Context: test-results/open-when-the-database-fai-19ae1-o-and-only-the-log-says-why/error-context.md
+
+  2 failed
+    e2e/open.spec.ts:5:1 › the farm's code opens the app once per phone, and nothing else does ─────
+    e2e/open.spec.ts:111:1 › when the database fails, the page says so and only the log says why ───
+  2 passed (11.6s)

@@ -1,0 +1,57 @@
+
+Running 2 tests using 1 worker
+
+  ✘  1 e2e/tries.spec.ts:9:1 › ten wrong codes shut the door for everyone but the phones already in (3.3s)
+  ✘  2 e2e/tries.spec.ts:50:1 › the tenth wrong code within 10 minutes is refused, and so is all else for 10 minutes (2.0s)
+
+
+  1) e2e/tries.spec.ts:9:1 › ten wrong codes shut the door for everyone but the phones already in ──
+
+    Error: one of the ten was on the page
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 12
+    Received length: 0
+    Received array:  []
+
+      28 |   const send = (code: string) => fetch(request.url(), { method: 'POST', headers, body: request.postData()!.replace('feil-kode-00', code) })
+      29 |   const answers = await Promise.all(Array.from({ length: 20 }, async (_, i) => (await send(`feil-kode-${i + 10}`)).text()))
+    > 30 |   expect(answers.filter((answer) => answer.includes('refused')), 'one of the ten was on the page').toHaveLength(20 - 8)
+         |                                                                                                    ^
+      31 |   expect(log().split('farm codes refused')).toHaveLength(2)
+      32 |
+      33 |   await field.fill(CODE)
+        at /tmp/claude-0/s/607429895311/scratchpad/tmp.1JLdjtVnqu/wt/118-implement/pocs/fodselsuret/e2e/tries.spec.ts:30:100
+
+    Error Context: test-results/tries-ten-wrong-codes-shut-559d2-e-but-the-phones-already-in/error-context.md
+
+  2) e2e/tries.spec.ts:50:1 › the tenth wrong code within 10 minutes is refused, and so is all else for 10 minutes 
+
+    Error: the tenth
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 1
+
+      Object {
+    -   "state": "refused",
+    -   "until": 1807060860000,
+    +   "state": "wrong",
+      }
+
+      59 |   expect(await at(10), 'the first one is 10 minutes old').toEqual(wrong)
+      60 |   const refused = { state: 'refused', until: start + 21 * minute }
+    > 61 |   expect(await at(11), 'the tenth').toEqual(refused)
+         |                                     ^
+      62 |   expect(await at(20)).toEqual(refused)
+      63 |   expect(await at(20.9, true), 'the right one too').toEqual(refused)
+      64 |   expect(await at(21, true)).toEqual({ state: 'in' })
+        at /tmp/claude-0/s/607429895311/scratchpad/tmp.1JLdjtVnqu/wt/118-implement/pocs/fodselsuret/e2e/tries.spec.ts:61:37
+
+    Error Context: test-results/tries-the-tenth-wrong-code-2d8b4--is-all-else-for-10-minutes/error-context.md
+
+  2 failed
+    e2e/tries.spec.ts:9:1 › ten wrong codes shut the door for everyone but the phones already in ───
+    e2e/tries.spec.ts:50:1 › the tenth wrong code within 10 minutes is refused, and so is all else for 10 minutes 

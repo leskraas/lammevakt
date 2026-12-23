@@ -1,0 +1,3 @@
+first page on main, ms: 164
+500 wrong codes in a row: statuses { '200': 500 } let in: 0 seconds: 0.8
+right code straight after: { status: 200, in: true }
