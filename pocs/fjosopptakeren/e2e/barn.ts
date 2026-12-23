@@ -14,14 +14,14 @@ export const CODE = 'lam-eksempel'
 
 /** Runs the receiver with the clock a test has set, or the machine's own until then. */
 const RECEIVER = `
-import sys, receiver.store
+import sys, receiver.store, receiver.tries
 from pathlib import Path
 class Clock(receiver.store.datetime):
     @classmethod
     def now(cls, tz=None):
         said = Path(sys.argv[1] + ".clock")
         return cls.fromisoformat(said.read_text()) if said.exists() else super().now(tz)
-receiver.store.datetime = Clock
+receiver.store.datetime = receiver.tries.datetime = Clock
 from receiver.__main__ import main
 main()`
 
@@ -39,7 +39,7 @@ type Barn = {
   fill: (picture: Buffer, times: number[]) => void
   /** Uploads bytes with the parts of a JPEG as the camera does, this many kB, at this time by the receiver's clock. */
   uploadAt: (time: string, kB: number) => void
-  /** Stops the receiver's clock at this time, for the pictures, «Natta» and the numbers. */
+  /** Stops the receiver's clock at this time, for the pictures, «Natta», the numbers and the count of codes. */
   setClock: (time: string) => void
   /** Makes the newest picture this many seconds old. */
   age: (seconds: number) => void
@@ -49,15 +49,17 @@ type Barn = {
 }
 
 /** Runs the real receiver and the built app. The phone has given the farm's code, unless `letIn` is false. */
-export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string }>({
+export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; appKey: string }>({
   letIn: [true, { option: true }],
   farmCode: [` ${CODE}\n`, { option: true }],
-  barn: async ({ request, context, letIn, farmCode }, use) => {
+  /** The receiver's key as the app has it. */
+  appKey: [KEY, { option: true }],
+  barn: async ({ request, context, letIn, farmCode, appKey }, use) => {
     const [app, http, ftp] = await freePorts(3)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
     writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
-    const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, FARM_CODE: farmCode, HOST: '127.0.0.1', PORT: String(app) }
+    const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: appKey, FARM_CODE: farmCode, HOST: '127.0.0.1', PORT: String(app) }
     // Its own process group, since uv starts the receiver as a child.
     const receiver = spawn('uv', ['run', '--frozen', 'python', '-c', RECEIVER, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
     const server = spawn(process.execPath, ['.output/server/index.mjs'], { env })

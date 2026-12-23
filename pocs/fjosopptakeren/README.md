@@ -33,7 +33,13 @@ RECEIVER_URL=http://127.0.0.1:8080 RECEIVER_KEY="$KEY" pnpm dev   # http://127.0
 
 A phone gets in with the farm's code, typed once. `src/start.ts` puts one check, `src/door.server.ts`, in front of every
 address, so an address added later is shut too. Open to all are only the files in `public/` and the built scripts and
-styles. An address the framework can't read, such as `/%E0%A4%A`, gets its short error before the check. **Do not put the page online yet:** nothing limits how many codes a stranger may try.
+styles. An address the framework can't read, such as `/%E0%A4%A`, gets its short error before the check.
+
+The app compares the code, and the receiver counts: the tenth wrong code within 10 minutes makes it refuse every try, the
+right code too, for 10 minutes. It is one count for the whole farm, and a restart of the receiver forgets it. A phone already
+let in notices nothing. What such a phone keeps is made from the code and the receiver's key, so a stranger can't try codes
+past the count, and a new code or a new key logs every phone out. **An older receiver can't count, so with one this app lets nobody new in:** update the receiver first
+([receiver/deploy/README.md](receiver/deploy/README.md), step 2). **Do not put the page online yet:** the steps for it are not written.
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
 uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
@@ -89,6 +95,14 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 | `404 {"error": "unknown camera"}` | no account has that name |
 | `401 {"error": "key missing or wrong"}` | the same on every address |
 | `500 {"error": "the pictures can't be read"}` | the disk or the index failed; the log says how |
+
+After a try of the farm's code the app sends `POST /code/right` or `POST /code/wrong`, never the code itself:
+
+| Answer | Means |
+| --- | --- |
+| `200 {"answer": "in", "until": null}` | let the phone in |
+| `200 {"answer": "wrong", "until": null}` | it was wrong, and has been counted |
+| `200 {"answer": "refused", "until": "2027-04-07T01:22:20.000Z"}` | too many wrong ones: no code is taken before `until` |
 
 ### What it does not store
 
