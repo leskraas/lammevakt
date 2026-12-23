@@ -1,0 +1,280 @@
+
+=== refusal, cut off, wrong form, error
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 0, 1.8 s, requests to the fake: 10, run files: ['answers.json', 'report.md']
+stdout: failed, 6 of 10 pictures without a usable answer: $QA/na/runs/20261223-082019-356988-claude-haiku-5-5-judge/report.md
+stderr: 7 of 10, $0.0012 so far
+8 of 10, $0.0014 so far
+9 of 10, $0.0016 so far
+10 of 10, $0.0018 so far
+--- report.md ---
+# claude-haiku-5-5 on the part `judge`: failed
+
+1 of 2 (50.0 %) pictures with a lamb found, at least 90 % needed; 0 of 3 without one a false alarm, about 0 a night, at most 1 allowed.
+
+- Pictures used: 10
+- Clips used: 0 (pictures from no clip: 10)
+- No usable answer: 6 of 10 (60.0 %)
+  - cut off: 1
+  - error 400 some_error: 1
+  - refused: 1
+  - wrong form: 3
+
+## Cost
+
+- Question: version `c982b18e`, effort `low`
+- Tokens: 9000 in, 1800 out
+- The run: $0.0018, of a limit of $10
+- Per picture: $0.000200
+- Per season, one camera, 60480 questions: $12.10
+- Prices: $0.1 in and $0.5 out per million tokens, read 2026-12-23 from https://platform.claude.com/docs/en/about-claude/pricing
+
+
+
+=== every request: truncated body
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 1, 5.6 s, requests to the fake: 9, run files: ['answers.json', 'report.md']
+stderr: 1 of 10, $0.0242 so far
+2 of 10, $0.0483 so far
+3 of 10, $0.0725 so far
+not judged, not complete, 3 of 10 pictures asked about: 3 questions in a row failed, the last with no connection. See https://status.claude.com and the Claude Console
+$QA/na/runs/20261223-082021-076530-claude-haiku-5-5-judge/report.md
+--- report.md ---
+# claude-haiku-5-5 on the part `judge`: not judged
+
+not complete, 3 of 10 pictures asked about: 3 questions in a row failed, the last with no connection. See https://status.claude.com and the Claude Console.
+
+- Pictures used: 3
+- Clips used: 0 (pictures from no clip: 3)
+- No usable answer: 3 of 3 (100.0 %)
+  - no connection: 3
+
+## Cost
+
+- Question: version `c982b18e`, effort `low`
+- Tokens: 0 in, 0 out
+- The run: $0.0000, of a limit of $10
+- Not in these numbers: up to about $0.0725 for 9 tries with no reply. It counted against the limit.
+- Prices: $0.1 in and $0.5 out per million tokens, read 2026-12-23 from https://platform.claude.com/docs/en/about-claude/pricing
+
+
+
+=== every request: 200, JSON content type, not JSON
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 1, 1.7 s, requests to the fake: 1, run files: []
+stderr:   File "/usr/local/lib/python3.13/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+=== every request: 200, html
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 1, 1.6 s, requests to the fake: 3, run files: ['answers.json', 'report.md']
+stderr: 1 of 10, $0.0000 so far
+2 of 10, $0.0000 so far
+3 of 10, $0.0000 so far
+not judged, not complete, 3 of 10 pictures asked about: 3 questions in a row failed, the last with not a message from Claude. See https://status.claude.com and the Claude Console
+$QA/na/runs/20261223-082028-386148-claude-haiku-5-5-judge/report.md
+--- report.md ---
+# claude-haiku-5-5 on the part `judge`: not judged
+
+not complete, 3 of 10 pictures asked about: 3 questions in a row failed, the last with not a message from Claude. See https://status.claude.com and the Claude Console.
+
+- Pictures used: 3
+- Clips used: 0 (pictures from no clip: 3)
+- No usable answer: 3 of 3 (100.0 %)
+  - not a message from Claude: 3
+
+## Cost
+
+- Question: version `c982b18e`, effort `low`
+- Tokens: 0 in, 0 out
+- The run: $0.0000, of a limit of $10
+- Prices: $0.1 in and $0.5 out per million tokens, read 2026-12-23 from https://platform.claude.com/docs/en/about-claude/pricing
+
+
+
+=== every request: 500
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 1, 1.7 s, requests to the fake: 9, run files: ['answers.json', 'report.md']
+stderr: 1 of 10, $0.0000 so far
+2 of 10, $0.0000 so far
+3 of 10, $0.0000 so far
+not judged, not complete, 3 of 10 pictures asked about: 3 questions in a row failed, the last with error 500 some_error. See https://status.claude.com and the Claude Console
+$QA/na/runs/20261223-082029-998390-claude-haiku-5-5-judge/report.md
+--- report.md ---
+# claude-haiku-5-5 on the part `judge`: not judged
+
+not complete, 3 of 10 pictures asked about: 3 questions in a row failed, the last with error 500 some_error. See https://status.claude.com and the Claude Console.
+
+- Pictures used: 3
+- Clips used: 0 (pictures from no clip: 3)
+- No usable answer: 3 of 3 (100.0 %)
+  - error 500 some_error: 3
+
+## Cost
+
+- Question: version `c982b18e`, effort `low`
+- Tokens: 0 in, 0 out
+- The run: $0.0000, of a limit of $10
+- Prices: $0.1 in and $0.5 out per million tokens, read 2026-12-23 from https://platform.claude.com/docs/en/about-claude/pricing
+
+
+
+=== every request: 429
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 1, 1.7 s, requests to the fake: 9, run files: ['answers.json', 'report.md']
+stderr: 1 of 10, $0.0000 so far
+2 of 10, $0.0000 so far
+3 of 10, $0.0000 so far
+not judged, not complete, 3 of 10 pictures asked about: 3 questions in a row failed, the last with error 429 some_error. See https://status.claude.com and the Claude Console
+$QA/na/runs/20261223-082031-733431-claude-haiku-5-5-judge/report.md
+--- report.md ---
+# claude-haiku-5-5 on the part `judge`: not judged
+
+not complete, 3 of 10 pictures asked about: 3 questions in a row failed, the last with error 429 some_error. See https://status.claude.com and the Claude Console.
+
+- Pictures used: 3
+- Clips used: 0 (pictures from no clip: 3)
+- No usable answer: 3 of 3 (100.0 %)
+  - error 429 some_error: 3
+
+## Cost
+
+- Question: version `c982b18e`, effort `low`
+- Tokens: 0 in, 0 out
+- The run: $0.0000, of a limit of $10
+- Prices: $0.1 in and $0.5 out per million tokens, read 2026-12-23 from https://platform.claude.com/docs/en/about-claude/pricing
+
+
+
+=== every request: 529
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 1, 1.7 s, requests to the fake: 9, run files: ['answers.json', 'report.md']
+stderr: 1 of 10, $0.0000 so far
+2 of 10, $0.0000 so far
+3 of 10, $0.0000 so far
+not judged, not complete, 3 of 10 pictures asked about: 3 questions in a row failed, the last with error 529 some_error. See https://status.claude.com and the Claude Console
+$QA/na/runs/20261223-082033-432256-claude-haiku-5-5-judge/report.md
+--- report.md ---
+# claude-haiku-5-5 on the part `judge`: not judged
+
+not complete, 3 of 10 pictures asked about: 3 questions in a row failed, the last with error 529 some_error. See https://status.claude.com and the Claude Console.
+
+- Pictures used: 3
+- Clips used: 0 (pictures from no clip: 3)
+- No usable answer: 3 of 3 (100.0 %)
+  - error 529 some_error: 3
+
+## Cost
+
+- Question: version `c982b18e`, effort `low`
+- Tokens: 0 in, 0 out
+- The run: $0.0000, of a limit of $10
+- Prices: $0.1 in and $0.5 out per million tokens, read 2026-12-23 from https://platform.claude.com/docs/en/about-claude/pricing
+
+
+
+=== every request: connection closed, no reply
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 1, 5.7 s, requests to the fake: 9, run files: ['answers.json', 'report.md']
+stderr: 1 of 10, $0.0242 so far
+2 of 10, $0.0483 so far
+3 of 10, $0.0725 so far
+not judged, not complete, 3 of 10 pictures asked about: 3 questions in a row failed, the last with no connection. See https://status.claude.com and the Claude Console
+$QA/na/runs/20261223-082035-197799-claude-haiku-5-5-judge/report.md
+--- report.md ---
+# claude-haiku-5-5 on the part `judge`: not judged
+
+not complete, 3 of 10 pictures asked about: 3 questions in a row failed, the last with no connection. See https://status.claude.com and the Claude Console.
+
+- Pictures used: 3
+- Clips used: 0 (pictures from no clip: 3)
+- No usable answer: 3 of 3 (100.0 %)
+  - no connection: 3
+
+## Cost
+
+- Question: version `c982b18e`, effort `low`
+- Tokens: 0 in, 0 out
+- The run: $0.0000, of a limit of $10
+- Not in these numbers: up to about $0.0725 for 9 tries with no reply. It counted against the limit.
+- Prices: $0.1 in and $0.5 out per million tokens, read 2026-12-23 from https://platform.claude.com/docs/en/about-claude/pricing
+
+
+
+=== nothing listening (localhost)
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 1, 5.6 s, requests to the fake: 0, run files: ['answers.json', 'report.md']
+stderr: 2 of 10, $0.0483 so far
+3 of 10, $0.0725 so far
+not judged, not complete, 3 of 10 pictures asked about: 3 questions in a row failed, the last with no connection. See https://status.claude.com and the Claude Console
+$QA/na/runs/20261223-082040-845864-claude-haiku-5-5-judge/report.md
+
+=== missing key
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: unset]
+exit 1, 1.5 s, requests to the fake: 0, run files: []
+stderr: nothing asked: ANTHROPIC_API_KEY is not set. Create a key with a spending limit at https://platform.claude.com/settings/keys and set ANTHROPIC_API_KEY in this shell.
+
+=== empty key
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: <redacted>]
+exit 1, 1.5 s, requests to the fake: 0, run files: []
+stderr: nothing asked: ANTHROPIC_API_KEY is not set. Create a key with a spending limit at https://platform.claude.com/settings/keys and set ANTHROPIC_API_KEY in this shell.
+
+=== key with a space
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: <redacted>]
+exit 1, 1.5 s, requests to the fake: 0, run files: []
+stderr: nothing asked: ANTHROPIC_API_KEY has a space, a line break or another sign no key has. Create a key with a spending limit at https://platform.claude.com/settings/keys and set ANTHROPIC_API_KEY in this shell.
+
+=== error 401 on the first question
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 1, 1.7 s, requests to the fake: 1, run files: ['answers.json', 'report.md']
+stderr: not judged, not complete, 0 of 10 pictures asked about: Claude refused the key (error 401). Create a key with a spending limit at https://platform.claude.com/settings/keys and set ANTHROPIC_API_KEY in this shell.
+$QA/na/runs/20261223-082050-915643-claude-haiku-5-5-judge/report.md
+
+=== error 403 on the first question
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 1, 1.7 s, requests to the fake: 1, run files: ['answers.json', 'report.md']
+stderr: not judged, not complete, 0 of 10 pictures asked about: Claude refused the key (error 403). Create a key with a spending limit at https://platform.claude.com/settings/keys and set ANTHROPIC_API_KEY in this shell.
+$QA/na/runs/20261223-082052-586310-claude-haiku-5-5-judge/report.md
+
+=== error 402 on the first question
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 1, 1.7 s, requests to the fake: 1, run files: ['answers.json', 'report.md']
+stderr: not judged, not complete, 0 of 10 pictures asked about: Claude wants payment (error 402). Check the credit and the spending limit in the Claude Console.
+$QA/na/runs/20261223-082054-299254-claude-haiku-5-5-judge/report.md
+
+=== error 404 on the first question
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 1, 1.7 s, requests to the fake: 1, run files: ['answers.json', 'report.md']
+stderr: not judged, not complete, 0 of 10 pictures asked about: this key can't use claude-haiku-5-5 (error 404). Check the model and the key's workspace.
+$QA/na/runs/20261223-082056-021105-claude-haiku-5-5-judge/report.md
+
+=== 401 on the third question
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 1, 1.7 s, requests to the fake: 3, run files: ['answers.json', 'report.md']
+stderr: 1 of 10, $0.0002 so far
+2 of 10, $0.0004 so far
+not judged, not complete, 2 of 10 pictures asked about: Claude refused the key (error 401). Create a key with a spending limit at https://platform.claude.com/settings/keys and set ANTHROPIC_API_KEY in this shell.
+$QA/na/runs/20261223-082057-695616-claude-haiku-5-5-judge/report.md
+--- report.md ---
+# claude-haiku-5-5 on the part `judge`: not judged
+
+not complete, 2 of 10 pictures asked about: Claude refused the key (error 401). Create a key with a spending limit at https://platform.claude.com/settings/keys and set ANTHROPIC_API_KEY in this shell.
+
+- Pictures used: 2
+- Clips used: 0 (pictures from no clip: 2)
+- No usable answer: 0 of 2 (0.0 %)
+
+## Cost
+
+- Question: version `c982b18e`, effort `low`
+- Tokens: 2000 in, 400 out
+- The run: $0.0004, of a limit of $10
+- Per picture: $0.000200
+- Per season, one camera, 60480 questions: $12.10
+- Prices: $0.1 in and $0.5 out per million tokens, read 2026-12-23 from https://platform.claude.com/docs/en/about-claude/pricing
+
+

@@ -1,0 +1,101 @@
+"""Drives the real command as a subprocess against a fake Claude on 127.0.0.1. Made-up key, never printed."""
+import base64, csv, hashlib, json, os, secrets, shutil, socket, subprocess, sys, tempfile, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from PIL import Image
+
+APP = Path(sys.argv[1]); E = Path(sys.argv[2])
+KEY = "sk-ant-FAKE-qa-" + secrets.token_hex(12)
+PY = str(APP / ".venv/bin/python")
+ROOT = Path(tempfile.mkdtemp())
+ALL_TEXT = []
+
+class Fake(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        s = self.server
+        s.asked.append({"path": self.path, "key_ok": <redacted>("authorization") == "Bearer " + KEY, "key_in": sorted(k for k, v in self.headers.items() if KEY in v), "body": body})
+        a = s.answers[min(len(s.asked), len(s.answers)) - 1]
+        self.close_connection = True
+        kind = a[0]
+        if kind == "hang": return
+        if kind == "silent": time.sleep(3); return
+        if kind == "raw":
+            _, status, ctype, data, length = a
+        else:
+            status, obj = a; ctype = "application/json"; data = json.dumps(obj).encode(); length = len(data)
+        self.send_response(status); self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(length)); self.send_header("Connection", "close"); self.send_header("retry-after-ms", "1")
+        self.end_headers(); self.wfile.write(data)
+    def log_message(self, *_): pass
+
+srv = ThreadingHTTPServer(("127.0.0.1", 0), Fake)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = f"http://127.0.0.1:{srv.server_port}"
+assert URL.startswith("http://127.0.0.1:")
+
+def msg(lamb="no", stop="end_turn", tin=1000, tout=200, text=None):
+    text = json.dumps({"posture": "upright", "pawing": "no", "lamb": lamb}) if text is None else text
+    return 200, {"id": "m", "type": "message", "role": "assistant", "model": "x", "stop_reason": stop, "stop_sequence": None,
+                 "content": [{"type": "text", "text": text}], "usage": {"input_tokens": tin, "output_tokens": tout}}
+def err(status, text="no", **more):
+    return status, {"type": "error", "error": {"type": "some_error", "message": text, **more}}
+
+def folder(name, lambs, size=(280, 280), part="judge"):
+    d = ROOT / name; (d / "pictures").mkdir(parents=True)
+    with open(d / "answers.csv", "w", newline="") as f:
+        w = csv.writer(f); w.writerow("picture,kind,clip,order,part,lamb,posture,pawing".split(","))
+        for i, l in enumerate(lambs):
+            Image.new("RGB", size, (i % 256, i // 256, 7)).save(d / "pictures" / f"{i}.png")
+            w.writerow([f"{i}.png", "calm ewe", "", "", part, l, "upright", "no"])
+        Image.new("RGB", size, (9, 9, 9)).save(d / "pictures" / "other.png")
+        w.writerow(["other.png", "calm ewe", "", "", "tune", "no", "upright", "no"])
+    return d
+
+def run(d, model, *opts, key=KEY, answers=None, env=None, base=URL):
+    srv.asked, srv.answers = [], answers or [msg()]
+    shutil.rmtree(d / "runs", ignore_errors=True)
+    assert base.startswith("http://127.0.0.1:")
+    e = {"PATH": os.environ["PATH"], "HOME": str(ROOT), "NO_PROXY": "127.0.0.1", "ANTHROPIC_BASE_URL": base, **(env or {})}
+    if key is not None: e["ANTHROPIC_API_KEY"] = key
+    cmd = [PY, "-m", "picture_test", str(d / "pictures"), str(d / "answers.csv"), model, "--part", "judge", "--runs", str(d / "runs"), *opts]
+    t = time.time()
+    p = subprocess.run(cmd, cwd=APP, env=e, capture_output=True, text=True, timeout=600)
+    files = {f.name: f.read_text() for f in d.glob("runs/*/*")}
+    ALL_TEXT.extend([p.stdout, p.stderr, *files.values()])
+    return p, files, time.time() - t, list(srv.asked)
+
+log = None
+def start(name):
+    global log; log = open(E / name, "w")
+def say(*a):
+    text = " ".join(str(x) for x in a).replace(KEY, "<redacted key>").replace(str(ROOT), "$QA"); print(text, file=log, flush=True)
+def show(title, d, model, *opts, stderr_lines=4, report=False, **kw):
+    p, files, secs, asked = run(d, model, *opts, **kw)
+    say(f"\n=== {title}\n$ picture_test ... {model} --part judge {' '.join(opts)}   [key: {'set, made up' if kw.get('key', KEY) == KEY else 'unset' if kw.get('key', KEY) is None else 'malformed/empty'}]")
+    say(f"exit {p.returncode}, {secs:.1f} s, requests to the fake: {len(asked)}, run files: {sorted(files)}")
+    if p.stdout: say("stdout:", p.stdout.rstrip()[:1500])
+    if p.stderr:
+        lines = p.stderr.rstrip().split("\n"); say("stderr:", "\n".join(lines[-stderr_lines:])[:2000])
+    if report and "report.md" in files: say("--- report.md ---\n" + files["report.md"].split("## False alarms")[0])
+    return p, files, asked
+
+
+start("4-timeout-and-odd-reply.txt")
+d = folder("t", ["yes", "no", "no"])
+p, files, asked = show("header check", d, "claude-haiku-5-5", "--real")
+say("headers that carry the key:", sorted({h for a in asked for h in a["key_in"]}), "| requests:", len(asked))
+wrap = "import sys, runpy; from picture_test import claude; claude.SECONDS_TO_ANSWER = 1; sys.argv = ['picture_test', *sys.argv[1:]]; runpy.run_module('picture_test', run_name='__main__')"
+srv.asked, srv.answers = [], [("silent",), ("silent",), ("silent",), msg("no"), msg("no")]
+p = subprocess.run([PY, "-c", wrap, str(d/"pictures"), str(d/"answers.csv"), "claude-haiku-5-5", "--part", "judge", "--runs", str(d/"to"), "--real"], cwd=APP,
+    env={"PATH": os.environ["PATH"], "NO_PROXY": "127.0.0.1", "ANTHROPIC_BASE_URL": URL, "ANTHROPIC_API_KEY": KEY}, capture_output=True, text=True, timeout=120)
+ALL_TEXT.extend([p.stdout, p.stderr])
+say("\n=== real time-out on the first picture (time to answer set to 1 s instead of 120 s)")
+say("exit", p.returncode, "| requests:", len(srv.asked)); say(p.stdout.rstrip()); say(p.stderr.rstrip())
+say(next((d/"to").glob("*/report.md")).read_text().split("## Posture")[0])
+bad = ("raw", 200, "application/json", b"<html>", 6)
+p, files, _ = show("a 200 that says JSON and is not, on the third picture", d, "claude-haiku-5-5", "--real", answers=[msg("yes"), msg(), bad], stderr_lines=40)
+say("answers.json keeps", len(json.loads(files["answers.json"])["pictures"]), "answers; report.md written:", "report.md" in files)
+say(f"occurrences of the made-up key in outputs and run files: {sum(t.count(KEY) for t in ALL_TEXT)}")
+srv.shutdown(); shutil.rmtree(ROOT)

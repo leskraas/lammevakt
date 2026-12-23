@@ -1,0 +1,175 @@
+"""Drives the real command as a subprocess against a fake Claude on 127.0.0.1. Made-up key, never printed."""
+import base64, csv, hashlib, json, os, secrets, shutil, socket, subprocess, sys, tempfile, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from PIL import Image
+
+APP = Path(sys.argv[1]); E = Path(sys.argv[2])
+KEY = "sk-ant-FAKE-qa-" + secrets.token_hex(12)
+PY = str(APP / ".venv/bin/python")
+ROOT = Path(tempfile.mkdtemp())
+ALL_TEXT = []
+
+class Fake(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        s = self.server
+        s.asked.append({"path": self.path, "key_ok": <redacted>("authorization") == "Bearer " + KEY, "body": body})
+        a = s.answers[min(len(s.asked), len(s.answers)) - 1]
+        self.close_connection = True
+        kind = a[0]
+        if kind == "hang": return
+        if kind == "raw":
+            _, status, ctype, data, length = a
+        else:
+            status, obj = a; ctype = "application/json"; data = json.dumps(obj).encode(); length = len(data)
+        self.send_response(status); self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(length)); self.send_header("Connection", "close"); self.send_header("retry-after-ms", "1")
+        self.end_headers(); self.wfile.write(data)
+    def log_message(self, *_): pass
+
+srv = ThreadingHTTPServer(("127.0.0.1", 0), Fake)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+URL = f"http://127.0.0.1:{srv.server_port}"
+assert URL.startswith("http://127.0.0.1:")
+
+def msg(lamb="no", stop="end_turn", tin=1000, tout=200, text=None):
+    text = json.dumps({"posture": "upright", "pawing": "no", "lamb": lamb}) if text is None else text
+    return 200, {"id": "m", "type": "message", "role": "assistant", "model": "x", "stop_reason": stop, "stop_sequence": None,
+                 "content": [{"type": "text", "text": text}], "usage": {"input_tokens": tin, "output_tokens": tout}}
+def err(status, text="no", **more):
+    return status, {"type": "error", "error": {"type": "some_error", "message": text, **more}}
+
+def folder(name, lambs, size=(280, 280), part="judge"):
+    d = ROOT / name; (d / "pictures").mkdir(parents=True)
+    with open(d / "answers.csv", "w", newline="") as f:
+        w = csv.writer(f); w.writerow("picture,kind,clip,order,part,lamb,posture,pawing".split(","))
+        for i, l in enumerate(lambs):
+            Image.new("RGB", size, (i % 256, i // 256, 7)).save(d / "pictures" / f"{i}.png")
+            w.writerow([f"{i}.png", "calm ewe", "", "", part, l, "upright", "no"])
+        Image.new("RGB", size, (9, 9, 9)).save(d / "pictures" / "other.png")
+        w.writerow(["other.png", "calm ewe", "", "", "tune", "no", "upright", "no"])
+    return d
+
+def run(d, model, *opts, key=KEY, answers=None, env=None, base=URL):
+    srv.asked, srv.answers = [], answers or [msg()]
+    shutil.rmtree(d / "runs", ignore_errors=True)
+    assert base.startswith("http://127.0.0.1:")
+    e = {"PATH": os.environ["PATH"], "HOME": str(ROOT), "NO_PROXY": "127.0.0.1", "ANTHROPIC_BASE_URL": base, **(env or {})}
+    if key is not None: e["ANTHROPIC_API_KEY"] = key
+    cmd = [PY, "-m", "picture_test", str(d / "pictures"), str(d / "answers.csv"), model, "--part", "judge", "--runs", str(d / "runs"), *opts]
+    t = time.time()
+    p = subprocess.run(cmd, cwd=APP, env=e, capture_output=True, text=True, timeout=600)
+    files = {f.name: f.read_text() for f in d.glob("runs/*/*")}
+    ALL_TEXT.extend([p.stdout, p.stderr, *files.values()])
+    return p, files, time.time() - t, list(srv.asked)
+
+log = None
+def start(name):
+    global log; log = open(E / name, "w")
+def say(*a):
+    text = " ".join(str(x) for x in a).replace(KEY, "<redacted key>").replace(str(ROOT), "$QA"); print(text, file=log, flush=True)
+def show(title, d, model, *opts, stderr_lines=4, report=False, **kw):
+    p, files, secs, asked = run(d, model, *opts, **kw)
+    say(f"\n=== {title}\n$ picture_test ... {model} --part judge {' '.join(opts)}   [key: {'set, made up' if kw.get('key', KEY) == KEY else 'unset' if kw.get('key', KEY) is None else 'malformed/empty'}]")
+    say(f"exit {p.returncode}, {secs:.1f} s, requests to the fake: {len(asked)}, run files: {sorted(files)}")
+    if p.stdout: say("stdout:", p.stdout.rstrip()[:1500])
+    if p.stderr:
+        lines = p.stderr.rstrip().split("\n"); say("stderr:", "\n".join(lines[-stderr_lines:])[:2000])
+    if report and "report.md" in files: say("--- report.md ---\n" + files["report.md"].split("## False alarms")[0])
+    return p, files, asked
+
+# 1 dry run
+start("1-dry-run.txt")
+d = folder("dry", ["yes"] * 2 + ["no"] * 3, size=(1000, 1000))
+for m in ("claude-haiku-5-5", "claude-sonnet-5-6"):
+    show("no key, no --real", d, m, key=None)
+    show("key set, no --real", d, m)
+
+show("unpriced model", d, "claude-opus-5-6", key=None)
+
+# 2 real run, numbers checked independently
+start("2-real-run.txt")
+d = folder("real", ["yes", "no", "no", "no"])
+ans = [msg("yes", tin=1100, tout=150), msg("no", tin=1200, tout=250), msg("no", tin=1300, tout=350), msg("no", tin=1400, tout=450)]
+for m, (pin, pout) in (("claude-haiku-5-5", (0.10, 0.50)), ("claude-sonnet-5-6", (2, 10))):
+    p, files, asked = show("four judge pictures, one tune picture", d, m, "--real", answers=ans, report=True)
+    cost = (5000 * pin + 1200 * pout) / 1e6
+    say(f"expected: tokens 5000 in, 1200 out; run ${cost:.4f}; per picture ${cost/4:.6f}; season ${cost/4*60*24*7*6:.2f}")
+    sent = [hashlib.sha256(base64.b64decode(a["body"]["messages"][0]["content"][0]["source"]["data"])).hexdigest() for a in asked]
+    want = [hashlib.sha256((d / "pictures" / f"{i}.png").read_bytes()).hexdigest() for i in range(4)]
+    say(f"one picture per request, each judge picture once, in order: {sent == want}; images per request: {[sum(c['type']=='image' for c in a['body']['messages'][0]['content']) for a in asked]}; path {asked[0]['path']}; key sent as Authorization Bearer on every request: {all(a['key_ok'] for a in asked)}")
+    b = asked[0]["body"]; say("request (picture left out):", json.dumps({k: v for k, v in b.items() if k != "messages"}))
+
+# 3 limit
+start("3-limit.txt")
+d = folder("big", ["no"] * 1600)
+show("default limit, estimate over it (1600 pictures)", d, "claude-sonnet-5-6", "--real")
+show("dry run of the same", d, "claude-sonnet-5-6", key=None)
+d = folder("lim", ["yes", "no", "no", "no"])
+show("default limit reached by the first answer (1,000,000 tokens out = $10)", d, "claude-sonnet-5-6", "--real", answers=[msg(tin=0, tout=1_000_000)], report=True)
+show("default limit, two answers of $6", d, "claude-sonnet-5-6", "--real", answers=[msg(tin=0, tout=600_000)], report=True)
+p, files, _ = show("--limit 0.06, 3 cents an answer", d, "claude-sonnet-5-6", "--real", "--limit", "0.06", answers=[msg(tin=0, tout=3000)], report=True)
+j = json.loads(files["answers.json"]); say("answers.json: pictures", len(j["pictures"]), "of", j["pictures_in_all"], "| stopped:", j["stopped"])
+show("limit reached only by the last answer: run is complete", d, "claude-sonnet-5-6", "--real", "--limit", "0.12", answers=[msg(tin=0, tout=3000)])
+for bad in ("0", "-1", "nan", "inf"):
+    show("bad limit", d, "claude-sonnet-5-6", "--real", f"--limit={bad}")
+
+# 4 no usable answer and key errors
+start("4-no-answer-and-key.txt")
+d = folder("na", ["yes"] * 2 + ["no"] * 8)
+a = [msg("yes"), msg(stop="refusal", text=""), msg(stop="max_tokens", text='{"post'), msg(text="no lamb"), msg("no"),
+     err(400), msg("no"), msg(text='{"posture":"upright"}'), msg("no"), msg("yes", stop="pause_turn")]
+show("refusal, cut off, wrong form, error", d, "claude-haiku-5-5", "--real", answers=a, report=True)
+ok = json.dumps(msg()[1]).encode()
+odd = {"truncated body": ("raw", 200, "application/json", ok[:40], len(ok)),
+       "200, JSON content type, not JSON": ("raw", 200, "application/json", b"<html>", 6),
+       "200, html": ("raw", 200, "text/html", b"<html>log in</html>", 19),
+       "500": err(500), "429": err(429), "529": err(529), "connection closed, no reply": ("hang",)}
+for name, x in odd.items():
+    show(f"every request: {name}", d, "claude-haiku-5-5", "--real", answers=[x], report=True, stderr_lines=6)
+s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+show("nothing listening (localhost)", d, "claude-haiku-5-5", "--real", base=f"http://127.0.0.1:{port}")
+show("missing key", d, "claude-haiku-5-5", "--real", key=None)
+show("empty key", d, "claude-haiku-5-5", "--real", key="")
+show("key with a space", d, "claude-haiku-5-5", "--real", key="made up")
+for status in (401, 403, 402, 404):
+    show(f"error {status} on the first question", d, "claude-haiku-5-5", "--real", answers=[err(status)])
+p, files, _ = show("401 on the third question", d, "claude-haiku-5-5", "--real", answers=[msg(), msg(), err(401)], report=True)
+
+# 5 security
+start("5-key.txt")
+d = folder("sec", ["yes", "no", "no"])
+ALL_TEXT.clear()
+show("debug logging on, good run", d, "claude-haiku-5-5", "--real", env={"ANTHROPIC_LOG": "debug"}, stderr_lines=2)
+show("server echoes the key in a 400", d, "claude-haiku-5-5", "--real", env={"ANTHROPIC_LOG": "debug"}, answers=[err(400, KEY)], stderr_lines=2)
+show("server echoes the key in a 401", d, "claude-haiku-5-5", "--real", env={"ANTHROPIC_LOG": "debug"}, answers=[msg(), err(401, "bad " + KEY)], stderr_lines=2)
+show("key with a trailing newline", d, "claude-haiku-5-5", "--real", key=KEY + "\n")
+show("key with a line break inside", d, "claude-haiku-5-5", "--real", key=KEY + "\nx")
+show("key with a non-ASCII sign", d, "claude-haiku-5-5", "--real", key=KEY + "é")
+show("dry run with the key set and debug on", d, "claude-haiku-5-5", env={"ANTHROPIC_LOG": "debug"})
+say(f"\noutputs and run files scanned: {len(ALL_TEXT)}; occurrences of the made-up key: {sum(t.count(KEY) for t in ALL_TEXT)}")
+
+# is the variable read without --real?
+spy = """
+import os, sys, runpy, collections.abc
+real = os.environ
+class Spy(collections.abc.MutableMapping):
+    def __getitem__(s, k):
+        if k == 'ANTHROPIC_API_KEY': print('READ of ANTHROPIC_API_KEY', file=sys.__stderr__)
+        return real[k]
+    def __setitem__(s, k, v): real[k] = v
+    def __delitem__(s, k): del real[k]
+    def __iter__(s): return iter(real)
+    def __len__(s): return len(real)
+os.environ = Spy(); sys.argv = ['picture_test', *sys.argv[1:]]
+runpy.run_module('picture_test', run_name='__main__')
+"""
+for model, extra in (("claude-haiku-5-5", []), ("always-no", []), ("claude-haiku-5-5", ["--real"])):
+    srv.asked, srv.answers = [], [msg()]
+    p = subprocess.run([PY, "-c", spy, str(d/"pictures"), str(d/"answers.csv"), model, "--part", "judge", "--runs", str(d/"spy"), *extra], cwd=APP,
+        env={"PATH": os.environ["PATH"], "NO_PROXY": "127.0.0.1", "ANTHROPIC_BASE_URL": URL, "ANTHROPIC_API_KEY": KEY}, capture_output=True, text=True)
+    say(f"{model} {' '.join(extra)}: exit {p.returncode}, reads of the key variable: {p.stderr.count('READ of')}, requests: {len(srv.asked)}")
+srv.shutdown()
+shutil.rmtree(ROOT)

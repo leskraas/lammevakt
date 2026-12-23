@@ -1,0 +1,30 @@
+$ score always-yes --part judge
+failed: /tmp/tmp.aLo2rpscfO/runs/20261223-082125-089912-always-yes-judge/report.md
+exit 0; run folders: 1
+$ score always-no --part judge
+failed: /tmp/tmp.aLo2rpscfO/runs/20261223-082126-622292-always-no-judge/report.md
+exit 0; run folders: 2
+$ score always-right --part judge
+passed: /tmp/tmp.aLo2rpscfO/runs/20261223-082128-117502-always-right-judge/report.md
+exit 0; run folders: 3
+$ score always-right --part tune
+not judged: /tmp/tmp.aLo2rpscfO/runs/20261223-082129-607646-always-right-tune/report.md
+exit 0; run folders: 4
+$ score always-yes --part judge
+nothing asked: /tmp/tmp.aLo2rpscfO/wrong.csv line 8, picture '7.jpg': lamb can't be 'maybe', only yes, no or empty
+exit 1; run folders: 4
+$ score claude-haiku-5-5 --part judge
+dry run, nothing asked: 330 questions to claude-haiku-5-5, about 583440 tokens in and 198000 out (assumed: 600 per answer), about $0.1573. Add --real to ask and pay.
+exit 0; run folders: 4
+$ score claude-sonnet-5-6 --part judge
+dry run, nothing asked: 330 questions to claude-sonnet-5-6, about 583440 tokens in and 198000 out (assumed: 600 per answer), about $3.1469. Add --real to ask and pay.
+exit 0; run folders: 4
+$ score claude-opus-5-6 --part judge
+usage: picture_test [-h] --part {tune,judge}
+                    [--questions-a-minute QUESTIONS_A_MINUTE]
+                    [--hours-a-night HOURS_A_NIGHT]
+                    [--weeks-a-season WEEKS_A_SEASON] [--real] [--limit LIMIT]
+                    [--effort {low,medium,high,xhigh,max}] [--runs RUNS]
+                    folder answers model
+picture_test: error: argument model: 'claude-opus-5-6' is no stand-in and has no price in claude.py, choose from always-yes, always-no, always-right, claude-haiku-5-5, claude-sonnet-5-6
+exit 2; run folders: 4

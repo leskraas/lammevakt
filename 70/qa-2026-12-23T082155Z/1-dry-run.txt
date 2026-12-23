@@ -1,0 +1,28 @@
+
+=== no key, no --real
+$ picture_test ... claude-haiku-5-5 --part judge    [key: unset]
+exit 0, 1.5 s, requests to the fake: 0, run files: []
+stdout: dry run, nothing asked: 5 questions to claude-haiku-5-5, about 8840 tokens in and 3000 out (assumed: 600 per answer), about $0.0024. Add --real to ask and pay.
+
+=== key set, no --real
+$ picture_test ... claude-haiku-5-5 --part judge    [key: set, made up]
+exit 0, 1.5 s, requests to the fake: 0, run files: []
+stdout: dry run, nothing asked: 5 questions to claude-haiku-5-5, about 8840 tokens in and 3000 out (assumed: 600 per answer), about $0.0024. Add --real to ask and pay.
+
+=== no key, no --real
+$ picture_test ... claude-sonnet-5-6 --part judge    [key: unset]
+exit 0, 1.5 s, requests to the fake: 0, run files: []
+stdout: dry run, nothing asked: 5 questions to claude-sonnet-5-6, about 8840 tokens in and 3000 out (assumed: 600 per answer), about $0.0477. Add --real to ask and pay.
+
+=== key set, no --real
+$ picture_test ... claude-sonnet-5-6 --part judge    [key: set, made up]
+exit 0, 1.5 s, requests to the fake: 0, run files: []
+stdout: dry run, nothing asked: 5 questions to claude-sonnet-5-6, about 8840 tokens in and 3000 out (assumed: 600 per answer), about $0.0477. Add --real to ask and pay.
+
+=== unpriced model
+$ picture_test ... claude-opus-5-6 --part judge    [key: unset]
+exit 2, 1.5 s, requests to the fake: 0, run files: []
+stderr:                     [--weeks-a-season WEEKS_A_SEASON] [--real] [--limit LIMIT]
+                    [--effort {low,medium,high,xhigh,max}] [--runs RUNS]
+                    folder answers model
+picture_test: error: argument model: 'claude-opus-5-6' is no stand-in and has no price in claude.py, choose from always-yes, always-no, always-right, claude-haiku-5-5, claude-sonnet-5-6

@@ -1,0 +1,78 @@
+
+=== header check
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 0, 1.6 s, requests to the fake: 3, run files: ['answers.json', 'report.md']
+stdout: failed: $QA/t/runs/20261223-082115-854804-claude-haiku-5-5-judge/report.md
+stderr: 1 of 3, $0.0002 so far
+2 of 3, $0.0004 so far
+3 of 3, $0.0006 so far
+headers that carry the key: ['Authorization'] | requests: 3
+
+=== real time-out on the first picture (time to answer set to 1 s instead of 120 s)
+exit 0 | requests: 5
+failed, 1 of 3 pictures without a usable answer: $QA/t/to/20261223-082117-525200-claude-haiku-5-5-judge/report.md
+1 of 3, $0.0242 so far
+2 of 3, $0.0244 so far
+3 of 3, $0.0246 so far
+# claude-haiku-5-5 on the part `judge`: failed
+
+0 of 1 (0.0 %) pictures with a lamb found, at least 90 % needed; 0 of 2 without one a false alarm, about 0 a night, at most 1 allowed.
+
+- Pictures used: 3
+- Clips used: 0 (pictures from no clip: 3)
+- No usable answer: 1 of 3 (33.3 %)
+  - no reply in time: 1
+
+## Cost
+
+- Question: version `c982b18e`, effort `low`
+- Tokens: 2000 in, 400 out
+- The run: $0.0004, of a limit of $10
+- Per picture: $0.000200
+- Per season, one camera, 60480 questions: $12.10
+- Not in these numbers: up to about $0.0242 for 3 tries with no reply. It counted against the limit.
+- Prices: $0.1 in and $0.5 out per million tokens, read 2026-12-23 from https://platform.claude.com/docs/en/about-claude/pricing
+
+## False alarms
+
+A lamb claimed where there is none.
+
+- In all: 0 of 2 (0.0 %)
+- Per night, at 480 questions a night: none seen, but it could still be up to about 373 (95 % sure)
+
+| Kind of picture without a lamb | False alarms |
+| --- | --- |
+| calm ewe | 0 of 2 (0.0 %) |
+
+
+
+=== a 200 that says JSON and is not, on the third picture
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 1, 1.6 s, requests to the fake: 3, run files: ['answers.json']
+stderr:     )
+  File "/tmp/claude-0/s/295704842825/scratchpad/run.ya5D/wt/70-qa/pocs/nytt-lam/picture-test/.venv/lib/python3.13/site-packages/anthropic/_utils/_utils.py", line 294, in wrapper
+    return func(*args, **kwargs)
+  File "/tmp/claude-0/s/295704842825/scratchpad/run.ya5D/wt/70-qa/pocs/nytt-lam/picture-test/.venv/lib/python3.13/site-packages/anthropic/resources/messages/messages.py", line 1323, in create
+    return self._post(
+           ~~~~~~~~~~^
+        "/v1/messages",
+        ^^^^^^^^^^^^^^^
+    ...<30 lines>...
+        stream_cls=Stream[RawMessageStreamEvent],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/tmp/claude-0/s/295704842825/scratchpad/run.ya5D/wt/70-qa/pocs/nytt-lam/picture-test/.venv/lib/python3.13/site-packages/anthropic/_base_client.py", line 1845, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/295704842825/scratchpad/run.ya5D/wt/70-qa/pocs/nytt-lam/picture-test/.venv/lib/python3.13/site-packages/anthropic/_base_client.py", line 1367, in request
+    return self._request(cast_to, options, stream=stream, stream_cls=stream_cls)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/295704842825/scratchpad/run.ya5D/wt/70-qa/pocs/nytt-lam/picture-test/.venv/lib/python3.13/site-packages/anthropic/_base_client.py", line 1432, in _request
+    value = self._finalize_middleware_result(chain_result, request)
+  File "/tmp/claude-0/s/295704842825/scratchpad/run.ya5D/wt/70-qa/pocs/nytt-lam/picture-test/.venv/lib/python3.13/site-packages/anthropic/_base_client.py", line 1547, in _finalize_middleware_result
+    return response.parse()
+           ~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/295704842825/scratchpad/run.ya5D/wt/70-qa/pocs/nytt-lam/picture-test/.venv/lib/python3.13/site-packages/anthropic/_response.py", line 360
+answers.json keeps 2 answers; report.md written: False
+occurrences of the made-up key in outputs and run files: 0

@@ -1,0 +1,132 @@
+
+=== default limit, estimate over it (1600 pictures)
+$ picture_test ... claude-sonnet-5-6 --part judge --real   [key: set, made up]
+exit 1, 1.7 s, requests to the fake: 0, run files: []
+stderr: nothing asked: 1600 questions to claude-sonnet-5-6, about 915200 tokens in and 960000 out (assumed: 600 per answer), about $11.4304, is over the limit of $10
+
+=== dry run of the same
+$ picture_test ... claude-sonnet-5-6 --part judge    [key: unset]
+exit 0, 1.7 s, requests to the fake: 0, run files: []
+stdout: dry run, nothing asked: 1600 questions to claude-sonnet-5-6, about 915200 tokens in and 960000 out (assumed: 600 per answer), about $11.4304. Add --real to ask and pay.
+
+=== default limit reached by the first answer (1,000,000 tokens out = $10)
+$ picture_test ... claude-sonnet-5-6 --part judge --real   [key: set, made up]
+exit 1, 1.7 s, requests to the fake: 1, run files: ['answers.json', 'report.md']
+stderr: 1 of 4, $10.0000 so far
+not judged, not complete, 1 of 4 pictures asked about: the limit of $10 was reached
+$QA/lim/runs/20261223-082006-576610-claude-sonnet-5-6-judge/report.md
+--- report.md ---
+# claude-sonnet-5-6 on the part `judge`: not judged
+
+not complete, 1 of 4 pictures asked about: the limit of $10 was reached.
+
+- Pictures used: 1
+- Clips used: 0 (pictures from no clip: 1)
+- No usable answer: 0 of 1 (0.0 %)
+
+## Cost
+
+- Question: version `c982b18e`, effort `low`
+- Tokens: 0 in, 1000000 out
+- The run: $10.0000, of a limit of $10
+- Per picture: $10.000000
+- Per season, one camera, 60480 questions: $604800.00
+- Prices: $2 in and $10 out per million tokens, read 2026-12-23 from https://platform.claude.com/docs/en/about-claude/pricing
+
+
+
+=== default limit, two answers of $6
+$ picture_test ... claude-sonnet-5-6 --part judge --real   [key: set, made up]
+exit 1, 1.7 s, requests to the fake: 2, run files: ['answers.json', 'report.md']
+stderr: 1 of 4, $6.0000 so far
+2 of 4, $12.0000 so far
+not judged, not complete, 2 of 4 pictures asked about: the limit of $10 was reached
+$QA/lim/runs/20261223-082008-250943-claude-sonnet-5-6-judge/report.md
+--- report.md ---
+# claude-sonnet-5-6 on the part `judge`: not judged
+
+not complete, 2 of 4 pictures asked about: the limit of $10 was reached.
+
+- Pictures used: 2
+- Clips used: 0 (pictures from no clip: 2)
+- No usable answer: 0 of 2 (0.0 %)
+
+## Cost
+
+- Question: version `c982b18e`, effort `low`
+- Tokens: 0 in, 1200000 out
+- The run: $12.0000, of a limit of $10
+- Per picture: $6.000000
+- Per season, one camera, 60480 questions: $362880.00
+- Prices: $2 in and $10 out per million tokens, read 2026-12-23 from https://platform.claude.com/docs/en/about-claude/pricing
+
+
+
+=== --limit 0.06, 3 cents an answer
+$ picture_test ... claude-sonnet-5-6 --part judge --real --limit 0.06   [key: set, made up]
+exit 1, 1.6 s, requests to the fake: 2, run files: ['answers.json', 'report.md']
+stderr: 1 of 4, $0.0300 so far
+2 of 4, $0.0600 so far
+not judged, not complete, 2 of 4 pictures asked about: the limit of $0.06 was reached
+$QA/lim/runs/20261223-082009-902801-claude-sonnet-5-6-judge/report.md
+--- report.md ---
+# claude-sonnet-5-6 on the part `judge`: not judged
+
+not complete, 2 of 4 pictures asked about: the limit of $0.06 was reached.
+
+- Pictures used: 2
+- Clips used: 0 (pictures from no clip: 2)
+- No usable answer: 0 of 2 (0.0 %)
+
+## Cost
+
+- Question: version `c982b18e`, effort `low`
+- Tokens: 0 in, 6000 out
+- The run: $0.0600, of a limit of $0.06
+- Per picture: $0.030000
+- Per season, one camera, 60480 questions: $1814.40
+- Prices: $2 in and $10 out per million tokens, read 2026-12-23 from https://platform.claude.com/docs/en/about-claude/pricing
+
+
+answers.json: pictures 2 of 4 | stopped: not complete, 2 of 4 pictures asked about: the limit of $0.06 was reached
+
+=== limit reached only by the last answer: run is complete
+$ picture_test ... claude-sonnet-5-6 --part judge --real --limit 0.12   [key: set, made up]
+exit 0, 1.7 s, requests to the fake: 4, run files: ['answers.json', 'report.md']
+stdout: failed: $QA/lim/runs/20261223-082011-540988-claude-sonnet-5-6-judge/report.md
+stderr: 1 of 4, $0.0300 so far
+2 of 4, $0.0600 so far
+3 of 4, $0.0900 so far
+4 of 4, $0.1200 so far
+
+=== bad limit
+$ picture_test ... claude-sonnet-5-6 --part judge --real --limit=0   [key: set, made up]
+exit 2, 1.6 s, requests to the fake: 0, run files: []
+stderr:                     [--weeks-a-season WEEKS_A_SEASON] [--real] [--limit LIMIT]
+                    [--effort {low,medium,high,xhigh,max}] [--runs RUNS]
+                    folder answers model
+picture_test: error: argument --limit: invalid positive value: '0'
+
+=== bad limit
+$ picture_test ... claude-sonnet-5-6 --part judge --real --limit=-1   [key: set, made up]
+exit 2, 1.5 s, requests to the fake: 0, run files: []
+stderr:                     [--weeks-a-season WEEKS_A_SEASON] [--real] [--limit LIMIT]
+                    [--effort {low,medium,high,xhigh,max}] [--runs RUNS]
+                    folder answers model
+picture_test: error: argument --limit: invalid positive value: '-1'
+
+=== bad limit
+$ picture_test ... claude-sonnet-5-6 --part judge --real --limit=nan   [key: set, made up]
+exit 2, 1.5 s, requests to the fake: 0, run files: []
+stderr:                     [--weeks-a-season WEEKS_A_SEASON] [--real] [--limit LIMIT]
+                    [--effort {low,medium,high,xhigh,max}] [--runs RUNS]
+                    folder answers model
+picture_test: error: argument --limit: invalid positive value: 'nan'
+
+=== bad limit
+$ picture_test ... claude-sonnet-5-6 --part judge --real --limit=inf   [key: set, made up]
+exit 2, 1.5 s, requests to the fake: 0, run files: []
+stderr:                     [--weeks-a-season WEEKS_A_SEASON] [--real] [--limit LIMIT]
+                    [--effort {low,medium,high,xhigh,max}] [--runs RUNS]
+                    folder answers model
+picture_test: error: argument --limit: invalid positive value: 'inf'

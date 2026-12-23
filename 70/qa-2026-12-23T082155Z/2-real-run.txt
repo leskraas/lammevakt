@@ -1,0 +1,62 @@
+
+=== four judge pictures, one tune picture
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 0, 1.7 s, requests to the fake: 4, run files: ['answers.json', 'report.md']
+stdout: passed: $QA/real/runs/20261223-081957-708484-claude-haiku-5-5-judge/report.md
+stderr: 1 of 4, $0.0002 so far
+2 of 4, $0.0004 so far
+3 of 4, $0.0007 so far
+4 of 4, $0.0011 so far
+--- report.md ---
+# claude-haiku-5-5 on the part `judge`: passed
+
+1 of 1 (100.0 %) pictures with a lamb found, at least 90 % needed; 0 of 3 without one a false alarm, about 0 a night, at most 1 allowed.
+
+- Pictures used: 4
+- Clips used: 0 (pictures from no clip: 4)
+- No usable answer: 0 of 4 (0.0 %)
+
+## Cost
+
+- Question: version `c982b18e`, effort `low`
+- Tokens: 5000 in, 1200 out
+- The run: $0.0011, of a limit of $10
+- Per picture: $0.000275
+- Per season, one camera, 60480 questions: $16.63
+- Prices: $0.1 in and $0.5 out per million tokens, read 2026-12-23 from https://platform.claude.com/docs/en/about-claude/pricing
+
+
+expected: tokens 5000 in, 1200 out; run $0.0011; per picture $0.000275; season $16.63
+one picture per request, each judge picture once, in order: True; images per request: [1, 1, 1, 1]; path /v1/messages; key sent as Authorization Bearer on every request: True
+request (picture left out): {"max_tokens": 16000, "model": "claude-haiku-5-5", "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": {"type": "object", "properties": {"posture": {"type": "string", "enum": ["upright", "lying", "changing", "cannot tell"]}, "pawing": {"type": "string", "enum": ["yes", "no", "cannot tell"]}, "lamb": {"type": "string", "enum": ["yes", "no", "cannot tell"]}}, "required": ["posture", "pawing", "lamb"], "additionalProperties": false}}}, "thinking": {"type": "adaptive"}}
+
+=== four judge pictures, one tune picture
+$ picture_test ... claude-sonnet-5-6 --part judge --real   [key: set, made up]
+exit 0, 1.7 s, requests to the fake: 4, run files: ['answers.json', 'report.md']
+stdout: passed: $QA/real/runs/20261223-081959-396469-claude-sonnet-5-6-judge/report.md
+stderr: 1 of 4, $0.0037 so far
+2 of 4, $0.0086 so far
+3 of 4, $0.0147 so far
+4 of 4, $0.0220 so far
+--- report.md ---
+# claude-sonnet-5-6 on the part `judge`: passed
+
+1 of 1 (100.0 %) pictures with a lamb found, at least 90 % needed; 0 of 3 without one a false alarm, about 0 a night, at most 1 allowed.
+
+- Pictures used: 4
+- Clips used: 0 (pictures from no clip: 4)
+- No usable answer: 0 of 4 (0.0 %)
+
+## Cost
+
+- Question: version `c982b18e`, effort `low`
+- Tokens: 5000 in, 1200 out
+- The run: $0.0220, of a limit of $10
+- Per picture: $0.005500
+- Per season, one camera, 60480 questions: $332.64
+- Prices: $2 in and $10 out per million tokens, read 2026-12-23 from https://platform.claude.com/docs/en/about-claude/pricing
+
+
+expected: tokens 5000 in, 1200 out; run $0.0220; per picture $0.005500; season $332.64
+one picture per request, each judge picture once, in order: True; images per request: [1, 1, 1, 1]; path /v1/messages; key sent as Authorization Bearer on every request: True
+request (picture left out): {"max_tokens": 16000, "model": "claude-sonnet-5-6", "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": {"type": "object", "properties": {"posture": {"type": "string", "enum": ["upright", "lying", "changing", "cannot tell"]}, "pawing": {"type": "string", "enum": ["yes", "no", "cannot tell"]}, "lamb": {"type": "string", "enum": ["yes", "no", "cannot tell"]}}, "required": ["posture", "pawing", "lamb"], "additionalProperties": false}}}, "thinking": {"type": "adaptive"}}

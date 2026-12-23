@@ -1,0 +1,47 @@
+
+=== debug logging on, good run
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 0, 1.7 s, requests to the fake: 3, run files: ['answers.json', 'report.md']
+stdout: failed: $QA/sec/runs/20261223-082059-400221-claude-haiku-5-5-judge/report.md
+stderr: [2026-12-23 08:20:59 - anthropic._base_client:1619 - DEBUG] workspace_id: None
+3 of 3, $0.0006 so far
+
+=== server echoes the key in a 400
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 1, 1.7 s, requests to the fake: 3, run files: ['answers.json', 'report.md']
+stderr: not judged, not complete, 3 of 3 pictures asked about: 3 questions in a row failed, the last with error 400 some_error. See https://status.claude.com and the Claude Console
+$QA/sec/runs/20261223-082101-047831-claude-haiku-5-5-judge/report.md
+
+=== server echoes the key in a 401
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: set, made up]
+exit 1, 1.7 s, requests to the fake: 2, run files: ['answers.json', 'report.md']
+stderr: not judged, not complete, 1 of 3 pictures asked about: Claude refused the key (error 401). Create a key with a spending limit at https://platform.claude.com/settings/keys and set ANTHROPIC_API_KEY in this shell.
+$QA/sec/runs/20261223-082102-731467-claude-haiku-5-5-judge/report.md
+
+=== key with a trailing newline
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: <redacted>]
+exit 0, 1.6 s, requests to the fake: 3, run files: ['answers.json', 'report.md']
+stdout: failed: $QA/sec/runs/20261223-082104-406583-claude-haiku-5-5-judge/report.md
+stderr: 1 of 3, $0.0002 so far
+2 of 3, $0.0004 so far
+3 of 3, $0.0006 so far
+
+=== key with a line break inside
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: <redacted>]
+exit 1, 1.6 s, requests to the fake: 0, run files: []
+stderr: nothing asked: ANTHROPIC_API_KEY has a space, a line break or another sign no key has. Create a key with a spending limit at https://platform.claude.com/settings/keys and set ANTHROPIC_API_KEY in this shell.
+
+=== key with a non-ASCII sign
+$ picture_test ... claude-haiku-5-5 --part judge --real   [key: <redacted>]
+exit 1, 1.5 s, requests to the fake: 0, run files: []
+stderr: nothing asked: ANTHROPIC_API_KEY has a space, a line break or another sign no key has. Create a key with a spending limit at https://platform.claude.com/settings/keys and set ANTHROPIC_API_KEY in this shell.
+
+=== dry run with the key set and debug on
+$ picture_test ... claude-haiku-5-5 --part judge    [key: set, made up]
+exit 0, 1.6 s, requests to the fake: 0, run files: []
+stdout: dry run, nothing asked: 3 questions to claude-haiku-5-5, about 1716 tokens in and 1800 out (assumed: 600 per answer), about $0.0011. Add --real to ask and pay.
+
+outputs and run files scanned: 22; occurrences of the made-up key: 0
+claude-haiku-5-5 : exit 0, reads of the key variable: 0, requests: 0
+always-no : exit 0, reads of the key variable: 0, requests: 0
+claude-haiku-5-5 --real: exit 0, reads of the key variable: 1, requests: 3
