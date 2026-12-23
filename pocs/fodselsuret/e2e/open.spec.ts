@@ -80,7 +80,20 @@ test('when the server fails, the page says so and only the log says why', async 
 
   await page.goto(url)
   await expect(page.getByText('Ingen kontakt.')).toBeVisible()
-  await page.getByRole('button', { name: 'Prøv igjen' }).tap()
+  const again = page.getByRole('button', { name: 'Prøv igjen' })
+  let answer = () => {}
+  const held = new Promise<void>((resolve) => (answer = resolve))
+  await page.route('**/_serverFn/**', async (route) => {
+    await held
+    await route.continue()
+  })
+  await again.tap()
+  await expect(again).toHaveAttribute('aria-disabled', 'true')
+  await expect(again, 'it shows that it is asking').toHaveCSS('background-color', 'rgb(58, 68, 59)')
+  await expect(again).toHaveCSS('background-image', 'none')
+  answer()
+  await expect(again).toHaveAttribute('aria-disabled', 'false')
+  await page.unroute('**/_serverFn/**')
   await expect.poll(() => log().split('FARM_CODE').length).toBeGreaterThan(3) // up, opened, tried again
   await expect(page.getByText('Ingen kontakt.')).toBeVisible()
   await page.context().setOffline(true)
