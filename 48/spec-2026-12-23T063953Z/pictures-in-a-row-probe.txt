@@ -1,0 +1,26 @@
+Probes for the spec of #48, run 2, 2026-12-23. Read from the JSON files and README of
+https://huggingface.co/datasets/CondorG/LambingSheep at revision 148bd1f6a472900d284705e383b0c5a3592b7a5b.
+
+File name: <behaviour>_<clip>_<picture number in the clip>.jpg. A clip is 2 seconds. By its README the
+dataset took 1 picture of a standing or lying clip, 3 of a walking or pawing clip, 6 of a transition;
+fewer are left in the published files.
+
+Clips by the number of pictures left (behaviour: 2 pawing, 3 walking, 4 and 5 transitions)
+  test   pawing: 6 with 1, 14 with 2, 3 with 3    walking: 1 with 1, 22 with 2
+         transitions: 1 with 1, 1 with 2, 2 with 3, 6 with 4, 3 with 5, 1 with 7
+         standing 21 and lying 19, all with 1
+  train  pawing: 56 with 1, 111 with 2, 17 with 3, 1 with 4
+
+Picture tokens, ceil(width/28) * ceil(height/28), at most 4784
+  test   median 1092, mean 1328, largest 3744
+  train  median 1230, mean 1552, largest 4784
+
+Cost by price list and assumed answer length (1,600 tokens in; not measured)
+                     150 tokens out                    600 tokens out (more thinking)
+  claude-haiku-5-5   $0.0002 a question, $14 a season  $0.0005, $28 a season
+  claude-sonnet-5-6  $0.0047, $284 a season            $0.0092, $556 a season
+  450 questions: Haiku $0.11 to $0.21, Sonnet $2.12 to $4.14
+
+Reachable from here: the dataset's files on huggingface.co, Open Images pictures by id at
+https://open-images-dataset.s3.amazonaws.com/validation/<id>.jpg, PyPI (anthropic 2.25.0, pillow 13.0.0).
+No model was called and no key was used.
