@@ -289,6 +289,7 @@ test('the code page and the page behind it have the name, the icon and the way t
     expect(manifest).toMatchObject({ name: 'Fjøset', short_name: 'Fjøset', start_url: '/', display: 'standalone', background_color: '#111412', theme_color: '#111412' })
     expect(sizes).toEqual(['180x180', '192x192', '512x512'])
     expect(manifest.icons.map((icon: { sizes: string }) => icon.sizes)).toEqual(sizes.slice(1))
+    for (const { purpose } of manifest.icons) expect(purpose, 'Android rounds it too').toBe('any maskable')
   }
   await page.goto(barn.url)
   await expect(field(page)).toBeVisible()
