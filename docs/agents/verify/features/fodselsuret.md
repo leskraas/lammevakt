@@ -88,7 +88,8 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 
 - Use a phone context (`isMobile`, `hasTouch`, 390 × 844) before calling `tap()`.
 - Every button in the list ignores taps for 600 ms after the list changes or a message comes: wait before tapping.
-- A page clock that runs ahead (`page.clock.fastForward`) makes a start, too, a time in the future: reload first.
+- A page clock that runs ahead (`page.clock.fastForward`) makes every tap, a start too, a time in the future: reload
+  first. Even 700 ms is refused when it crosses into the next minute: wait with `page.waitForTimeout` instead.
 - The other phone's changes show after a reload or when the page is shown again, not live.
 - `SEED="A:119"` or `SEED="A:60:29"` passes the limit within a minute.
 - The count is the farm's, not the phone's: a test that uses it up shuts out every new context.
