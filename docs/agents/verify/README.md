@@ -57,7 +57,7 @@ For «Fjøset» and «Natta», set from what they do on 2026-12-23. `pnpm --dir 
 | What | Limit |
 | --- | --- |
 | Questions to `/_serverFn/` while Fjøset is open | 1 every 5 seconds, 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» unless one is on its way |
-| Questions to `/_serverFn/` when Natta is opened, and the size of the answer | 1, under 20 kB for a day without gaps; up to 34 kB when every picture has a gap around it |
+| Questions to `/_serverFn/` when Natta is opened, and the size of the answer | 1, under 20 kB for a day without gaps; under 35 kB with 144 gaps, the most a day can have |
 | Downloads of one picture (`/bilde/<id>`) | 1 |
 | axe findings, `serious` or `critical`, in any state | 0 |
 

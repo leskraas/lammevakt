@@ -139,13 +139,30 @@ test('28 gaps, the longest texts and pictures alone between two gaps fit on ever
   await expectGoodPage(page)
 })
 
-test('a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come', async ({ page, barn }) => {
-  await page.goto(barn.url)
-  barn.fill(await barn.draw(page, '#345'), Array.from({ length: 17_280 }, (_, i) => NOW - (17_280 - i) * 5_000))
+/** The size of each answer from the app's server from now on. */
+function answerSizes(page: Page) {
   const sizes: Promise<number>[] = []
   page.on('response', (answer) => {
     if (new URL(answer.url()).pathname.startsWith('/_serverFn/')) sizes.push(answer.body().then((body) => body.length))
   })
+  return sizes
+}
+
+test('the most gaps a day can have are asked for once, in under 35 kB', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  // One picture every 10 minutes and a tenth of a second, and one before the day.
+  barn.fill(await barn.draw(page, '#345'), Array.from({ length: 145 }, (_, i) => NOW - 24 * 3_600_000 + (i - 1) * 600_100))
+  const sizes = answerSizes(page)
+  await page.goto(`${barn.url}natta`)
+  await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41 144 hull over 10 min')
+  expect(sizes).toHaveLength(1)
+  expect(await sizes[0]).toBeLessThan(35_000)
+})
+
+test('a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  barn.fill(await barn.draw(page, '#345'), Array.from({ length: 17_280 }, (_, i) => NOW - (17_280 - i) * 5_000))
+  const sizes = answerSizes(page)
   let letThrough = () => {}
   const held = new Promise<void>((resolve) => (letThrough = resolve))
   await page.route('**/bilde/**', async (route) => {
