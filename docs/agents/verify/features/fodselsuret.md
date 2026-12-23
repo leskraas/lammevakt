@@ -1,6 +1,7 @@
 # Fødselsuret
 
-`pocs/fodselsuret/`: open the app with the farm's code, start a lambing, see its clock, log «Vannblære», end it.
+`pocs/fodselsuret/`: open the app with the farm's code, start a lambing, see its clock, log «Vannblære», end it, and see
+what was not saved.
 
 ## Sub-features
 
@@ -8,7 +9,9 @@
 - The list of ongoing lambings, nearest limit first, or «Ingen fødsler i gang».
 - «Fødsel i gang» with an optional name, and «Ferdig».
 - «Vannblære»: the 30-minute clock takes the straining clock's place. It can be logged once, or skipped.
-- «Ingen kontakt.» with «Prøv igjen», when the server can't answer.
+- «er ikke lagret» with «Prøv igjen» and «Forkast»: in the lambing for a step, as its own card without a clock for a start.
+- «Ingen kontakt siden 03:12» above the start field, from the first request that fails until one is answered.
+- «Ingen kontakt.» with «Prøv igjen», when the server can't answer as the page opens.
 
 ## How to get to it
 
@@ -34,14 +37,22 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Button «Vannblære, <name>». Once logged it has a check and its time, its name ends with the time
   («Vannblære, Søye 2388, 02:48»), and it is `aria-disabled` but keeps the focus. The lambing moves to its new place
   and has the class `new` for 1.6 s.
+- To stop the server, abort `**/_serverFn/**` with `page.route`: the database in memory is gone when the real one stops.
+  Buttons «Prøv igjen, <name>» and «Forkast, <name>». The message says ««Vannblære» 03:12 er ikke lagret. Klokka går
+  fortsatt fra 01:02.», and a second step joins it with «og». A new tap on a step that failed is «Prøv igjen».
+  A tap is asked for twice, and then the list. The message comes when the first try gets no answer: at once for an aborted
+  request, after 12 s for a server that hangs, whose other buttons wait for up to 36 s.
+- To lose only the answer, `route.fetch()` and then `route.abort()`.
 - A second phone, or a phone without the code, is a new browser context.
 - The list's own request is the GET to `/_serverFn/` right after the right code, and each time the page is shown
   again. Replay the list's request with its headers but no cookie, or a made-up one: the answer is the same as
   for nobody, and differs from the farm's. A start, a «Vannblære» and a «Ferdig» are POSTs; without the code they answer 401.
-- A start carries a key the phone made: replaying one with the farm's cookie gives the same lambing, not a new one.
-  A «Vannblære» carries a key and the time of the tap, in ms. The server refuses a time in the future or before the
-  start, by the whole minute, a second «Vannblære» with another key, and any on a finished lambing. It still answers
-  200, but with an `error` in the body and no list, and `water_bag was refused` stands in the server's output.
+- A start, a «Vannblære» and a «Ferdig» carry the time of the tap, in ms, and the first two a key the phone made:
+  replaying a start with the farm's cookie gives the same lambing, not a new one.
+  The server refuses a time in the future, a step before the start, both by the whole minute, a second «Vannblære»
+  with another key, and any on a finished lambing. It still answers
+  200, but with the `error` «Refused» in the body and no list, and `water_bag was refused` stands in the server's output.
+  The page then shows «er ikke lagret», without «Ingen kontakt».
 - The log of changes (`action_log`) has no screen and no request, and lives in the server's memory.
   `pnpm --dir pocs/fodselsuret exec playwright test e2e/actions.spec.ts` runs the actions and reads it, without a
   browser or a build: one row per change, none for a repeat or a refused actor, and no change without its row.
@@ -52,10 +63,11 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 ## Gotchas
 
 - Use a phone context (`isMobile`, `hasTouch`, 390 × 844) before calling `tap()`.
-- «Ferdig» and «Vannblære» ignore taps for 600 ms after the list changes: wait before tapping.
+- Every button in the list ignores taps for 600 ms after the list changes or a message comes: wait before tapping.
+- A page clock that runs ahead (`page.clock.fastForward`) makes a start, too, a time in the future: reload first.
 - The other phone's changes show after a reload or when the page is shown again, not live.
 - `SEED="A:119"` or `SEED="A:60:29"` passes the limit within a minute.
 - Every address but `/` leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4123.
+- `pnpm check` uses the ports 4112 to 4130.

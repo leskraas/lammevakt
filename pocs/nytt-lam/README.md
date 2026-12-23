@@ -72,6 +72,44 @@ from the first farm to Claude before the owner and the farmer have said yes.
 - Each answer is saved in `answers.json` as it comes. A run that was cut off
   can't go on: starting it again asks, and pays, from the beginning.
 
+### Does it just say yes, and do more pictures help?
+
+Two settings, for any model:
+
+- **`--wording turned`** asks "is the picture without a lamb?" instead of "is
+  there a lamb?". Only that question turns. The model answers what it was asked,
+  and the command turns the answer back, so the report reads as usual.
+- **`--in-a-row`** asks about clips instead of pictures: twice for each clip with at least 2
+  pictures that have an `order`, first with the clip's first picture alone, then
+  with its first 2 or 3 in order and numbered. The report sets pawing
+  with one picture beside pawing with several; the rest of it is about the
+  questions with several. A lamb or pawing in one of the pictures shown is in
+  the clip, also when the first picture alone does not show it; where the pictures differ in posture, posture is not counted.
+  There are few such clips, so read the counts: a run can pass by luck. And a good
+  result does not carry over to the barn, where the pictures are further apart.
+
+How often did the lamb answer flip? This reads two saved runs, asks nothing and costs nothing:
+
+```bash
+uv run --frozen python -m picture_test.compare runs/<plain run> runs/<turned run>
+```
+
+It counts the flips in all, with a lamb and without, and names the pictures. A
+change to or from "cannot tell" is counted apart. Runs that differ in more than
+the wording, such as in the answer file, the part or the pictures themselves, are
+refused. A run that was cut off is marked "not complete", with how many pictures
+only one of the runs was asked about. The name of a run's folder says `turned` and `in-a-row`.
+
+**The order of the real run**, a dry run before each:
+
+1. On `--part tune`: run each model with both wordings and with `--in-a-row`,
+   compare the reports, and change the words in `picture_test/question.py`. Repeat until it stops getting better.
+2. Choose the model, wording and pictures per question, and leave the words alone from here.
+3. Run that once on `--part judge`. That is the verdict. With `--in-a-row` it needs as
+   much as with one picture, 300 clips without a lamb and 30 with one; with fewer,
+   judge with one picture and use the clips for pawing only. Tuning after having seen it makes the
+   next verdict worth less.
+
 ### The answer file
 
 The answer file is a CSV, separated by commas, with one row per picture:

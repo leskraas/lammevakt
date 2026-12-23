@@ -11,6 +11,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
+from picture_test import compare
 from picture_test.__main__ import main
 from picture_test.models import MODELS
 
@@ -24,6 +25,16 @@ SMALL = [
     ["f.jpg", "calm ewe", "10", "1", "tune", "no", "lying", "no"],
     ["g.jpg", "ewe with lamb", "11", "1", "tune", "yes", "lying", "no"],
 ]
+CLIPS = [
+    ["p2.jpg", "ewe pawing", "1", "10", "judge", "no", "upright", ""],  # 10 comes after 9
+    ["p1.jpg", "ewe pawing", "1", "9", "judge", "no", "upright", "yes"],
+    *[[f"q{i}.jpg", "ewe with lamb", "2", str(i), "judge", "yes" if i == 2 else "no", "lying", "no"] for i in (4, 3, 2, 1)],
+    ["alone.jpg", "calm ewe", "3", "1", "judge", "no", "upright", "yes"],
+    ["dark.jpg", "dark", "1", "", "judge", "no", "", ""],
+    ["r1.jpg", "calm ewe", "4", "1", "judge", "no", "upright", "no"],
+    ["r2.jpg", "calm ewe", "4", "2", "judge", "no", "lying", "no"],
+]
+P, Q, R = "p1.jpg, p2.jpg", "q1.jpg, q2.jpg, q3.jpg", "r1.jpg, r2.jpg"
 
 
 def many(lambs, without):
@@ -51,8 +62,8 @@ class PictureTest(unittest.TestCase):
 
     def run_answers(self, rows, lamb_answers, *options):
         """With a model that gives these lamb answers, by picture, and else "no"."""
-        def ask(picture):
-            return {"posture": "cannot tell", "pawing": "cannot tell", "lamb": lamb_answers.get(picture.name, "no")}
+        def ask(pictures):
+            return {"posture": "cannot tell", "pawing": "cannot tell", "lamb": lamb_answers.get(pictures[0].name, "no")}
         with patch.dict(MODELS, {"made-up": ask}):
             return self.run_command(rows, "made-up", *options)
 
@@ -205,6 +216,104 @@ class PictureTest(unittest.TestCase):
                 self.run_command(SMALL, "asked", "--runs", self.folder / "file" / "runs")
         self.assertIn("nothing asked", str(stopped.exception))
         self.assertEqual(asked, [])
+
+    def compare(self, *runs):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            compare.main([str(run) for run in runs])
+        return out.getvalue()
+
+    def both_ways(self, rows, model, *options):
+        """The same run with each wording, and the comparison of the two."""
+        runs = []
+        for wording in ("plain", "turned"):
+            report = self.run_command(rows, model, "--wording", wording, *options)
+            runs.append(self.run_folder)
+        return report, self.compare(*runs)
+
+    def test_15_the_answer_to_the_turned_question_is_turned_back(self):
+        report, _ = self.both_ways(many(30, 300), "always-right")
+        self.assertTrue(report.startswith("# always-right on the part `judge`: passed\n"), report[:200])
+        self.assertIn("- The question about the lamb was turned round. Its answers are turned back here.", report.splitlines())
+        # Yes to "is it without a lamb?" finds none and raises no false alarm.
+        report, _ = self.both_ways(many(30, 300), "always-yes")
+        self.assertIn("\n0 of 30 (0.0 %) pictures with a lamb found, at least 90 % needed; 0 of 300 without one a false alarm", report)
+
+    def test_16_who_says_yes_to_anything_flips_on_every_picture(self):
+        _, compared = self.both_ways(SMALL, "always-yes")
+        for line in (
+            "# always-yes on the part `judge`, with the lamb question turned round",
+            "| In all | 5 of 5 (100.0 %) | 0 of 5 (0.0 %) |", "| With a lamb | 2 of 2 (100.0 %) | 0 of 2 (0.0 %) |",
+            "| Without a lamb | 2 of 2 (100.0 %) | 0 of 2 (0.0 %) |",
+            "| a.jpg | yes | yes | no |", "| c.jpg | no | yes | no |", "| e.jpg | nobody can say | yes | no |",
+        ):
+            self.assertIn(line, compared.splitlines())
+        _, compared = self.both_ways(SMALL, "always-right")
+        self.assertIn("| In all | 0 of 5 (0.0 %) | 0 of 5 (0.0 %) |", compared)
+        self.assertNotIn(".jpg", compared)
+        self.assertRegex(self.run_folder.name, "-turned-always-right-judge$")
+
+    def test_21_the_flips_of_runs_with_pictures_in_a_row_are_per_clip(self):
+        _, compared = self.both_ways(CLIPS, "always-yes", "--in-a-row")
+        for line in ("| Clips | Lamb answer flipped | Changed to or from \"cannot tell\" |", "| In all | 3 of 3 (100.0 %) | 0 of 3 (0.0 %) |", f"| {Q} | yes | yes | no |"):
+            self.assertIn(line, compared.splitlines())
+        self.assertRegex(self.run_folder.name, "-turned-in-a-row-always-yes-judge$")
+
+    def test_17_a_change_to_or_from_cannot_tell_is_no_flip(self):
+        self.run_answers(SMALL, {"a.jpg": "yes", "b.jpg": "yes", "c.jpg": "cannot tell"})
+        first = self.run_folder
+        self.run_answers(SMALL, {"a.jpg": "cannot tell", "b.jpg": "yes", "c.jpg": "yes", "d.jpg": "yes", "e.jpg": "yes"}, "--wording", "turned")
+        flipped, unsure = self.compare(first, self.run_folder).split('Changed to or from "cannot tell":')
+        self.assertIn("| In all | 1 of 5 (20.0 %) | 2 of 5 (40.0 %) |", flipped)
+        self.assertIn("| b.jpg | yes | yes | no |", flipped)
+        self.assertIn("| a.jpg | yes | yes | cannot tell |", unsure)
+        self.assertIn("| c.jpg | no | cannot tell | no |", unsure)
+
+    def test_18_clips_are_asked_about_with_one_picture_and_with_several(self):
+        # Sees pawing when shown more than one picture, and once where there is none.
+        def ask(pictures):
+            shown = ", ".join(picture.name for picture in pictures)
+            self.assertTrue(all(picture.is_file() for picture in pictures))
+            return {"posture": "upright", "pawing": "yes" if shown in (P, Q) else "no", "lamb": "yes" if shown == Q else "no"}
+        with patch.dict(MODELS, {"made-up": ask}):
+            report = self.run_command(CLIPS, "made-up", "--in-a-row")
+        saved = json.loads((self.run_folder / "answers.json").read_text())
+        self.assertEqual([row["picture"] for row in saved["pictures"]], ["p1.jpg", P, "q1.jpg", Q, "r1.jpg", R])
+        for line in (
+            "- Pictures used: 7",
+            "| The clip's first picture | 0 of 1 (0.0 %) | 0 of 2 (0.0 %) |", "| Several in a row | 1 of 1 (100.0 %) | 1 of 2 (50.0 %) |",
+            f"| {Q} | ewe with lamb | posture | lying | upright |",
+            "- In all: 0 of 2 (0.0 %)", "| Kind of clip without a lamb | False alarms |",
+            "Both are scored against what the clip shows, also when its first picture alone does not show it.",
+        ):
+            self.assertIn(line, report.splitlines())
+        self.assertNotIn("ADR 0003", report)  # it gives another number
+        self.assertIn("does not carry over to the barn", report)
+        self.assertIn("- Not counted, nobody can say: 1", report.split("## Posture")[1].split("##")[0])
+        self.assertIn("1 of 1 (100.0 %) clips with a lamb found", report)
+
+    def test_19_stops_without_clips_or_an_order_to_show_them_in(self):
+        for rows, why in ((CLIPS[6:8], "no clip in this part has 2 pictures"), ([CLIPS[1], ["x.jpg", *CLIPS[1][1:]]], "clip '1' has two pictures with the same order")):
+            with self.subTest(why), self.assertRaises(SystemExit) as stopped:
+                self.run_command(rows, "always-right", "--in-a-row")
+            self.assertIn(f"nothing asked: {why}", str(stopped.exception))
+
+    def test_20_refuses_runs_that_cannot_be_compared(self):
+        self.run_command(SMALL, "always-yes")
+        first = self.run_folder
+        self.run_command(SMALL[:4], "always-yes")
+        other_file = self.run_folder
+        self.run_command(SMALL, "always-no", "--wording", "turned")
+        other_model = self.run_folder
+        self.run_command(SMALL, "always-yes", part="tune")
+        old = self.folder / "old"
+        old.mkdir()
+        (old / "answers.json").write_text('{"part": "judge"}')
+        for run, why in ((first, "both runs have the wording plain"), (other_model, "another model"), (other_file, "another answer file"), (self.run_folder, "another part: judge and tune"), (old, "saved before runs could be compared"), (self.folder, "No such file")):
+            with self.subTest(why), self.assertRaises(SystemExit) as stopped:
+                self.compare(first, run)
+            self.assertIn("nothing compared: ", str(stopped.exception))
+            self.assertIn(why, str(stopped.exception))
 
 
 if __name__ == "__main__":
