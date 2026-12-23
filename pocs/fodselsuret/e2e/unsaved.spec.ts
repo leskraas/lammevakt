@@ -101,17 +101,19 @@ test('«Prøv igjen» saves the change with the time of the first tap, and «For
 
   await settle(page)
   const startAgain = await stopServer(page)
-  await button(page, 'Vannblære, B').tap()
-  await expect(lambing(page, 'B')).toContainText('er ikke lagret')
-  const message = (await lambing(page, 'B').locator('.lv-unsaved').boundingBox())!
-  expect(message.y + message.height, 'a message below the start bar comes into view').toBeLessThanOrEqual((await page.locator('.dock').boundingBox())!.y)
+  const barTop = (await page.locator('.dock').boundingBox())!.y
+  await button(page, 'Vannblære, C').evaluate((el, top) => scrollBy(0, el.getBoundingClientRect().bottom - top + 4), barTop)
+  await button(page, 'Vannblære, C').tap()
+  await expect(lambing(page, 'C')).toContainText('er ikke lagret')
+  const message = (await lambing(page, 'C').locator('.lv-unsaved').boundingBox())!
+  expect(message.y + message.height, 'a message below the start bar comes into view').toBeLessThanOrEqual(barTop - 36) // less the contact line
   await startAgain()
   await settle(page)
-  await button(page, 'Forkast, B').tap()
-  await expect(lambing(page, 'B')).not.toContainText('er ikke lagret')
-  await expect(lambing(page, 'B')).toBeFocused()
+  await button(page, 'Forkast, C').tap()
+  await expect(lambing(page, 'C')).not.toContainText('er ikke lagret')
+  await expect(lambing(page, 'C')).toBeFocused()
   await page.reload()
-  await expect(lambing(page, 'B')).toContainText('Pressveer i 40 min')
+  await expect(lambing(page, 'C')).toContainText('Pressveer i 0 min')
   await expect(names(page)).toHaveText(['A', 'B', 'C'])
 })
 
@@ -179,10 +181,12 @@ test('«Ingen kontakt» stands from the first request that fails until one is an
   await expect(page.locator('.dock')).toContainText('Ingen kontakt siden')
   expect(await boxes()).toEqual(before)
 
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+  const atTheBottom = await boxes()
   await startServer()
   await showAgain()
   await expect(noContact(page)).toHaveCount(0)
-  expect(await boxes()).toEqual(before)
+  expect(await boxes()).toEqual(atTheBottom)
 })
 
 test('a step the server refuses gets the same message, and is no lost contact', async ({ page, serve }) => {
