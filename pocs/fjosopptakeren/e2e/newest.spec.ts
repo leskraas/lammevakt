@@ -74,3 +74,9 @@ test('a picture that is slow or never comes leaves the page saying that it is fe
   await page.waitForLoadState('networkidle')
   await expectFetching()
 })
+
+test('a wrong address answers in Norwegian', async ({ page, barn }) => {
+  expect((await page.goto(`${barn.url}finnes-ikke`))?.status()).toBe(404)
+  await expect(page.getByRole('heading', { name: 'Siden finnes ikke' })).toBeVisible()
+  await expectGoodPage(page)
+})
