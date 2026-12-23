@@ -12,7 +12,7 @@
 - The address is in UTC, so the 02:20 that comes twice in October has two. A reload opens the same ten minutes.
   An address that is no ten minutes (`…T00:25Z`, 30 February) is `404`, «Siden finnes ikke».
 - «Natta» at the top and the phone's own back go to the same place in the list, with the focus on the picture that
-  was opened. Steps are not in the history.
+  was opened, also after a reload. Steps are not in the history.
 - Until the list is here the count is empty and both buttons look off. A picture on its way leaves the box empty.
 
 Not built yet (#18): the slider (its room is empty), going on past the ten minutes, the phone on its side, and

@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Outlet, useParams } from '@tanstack/react-router'
+import { createFileRoute, Link, Outlet, useLocation, useParams } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { day, pictureUrl, type Picture } from '../api'
 import { chevronLeft } from '../icon'
@@ -12,7 +12,8 @@ export const Route = createFileRoute('/natta')({
 /** Stays while one of its ten minutes is open, so that going back asks for nothing. */
 function Night() {
   const { ten } = useParams({ strict: false })
-  const opened = useRef<string>(undefined)
+  const { tapped } = useLocation().state
+  const opened = useRef<{ ten: string; scrollY?: number }>(undefined)
   const [seen, setSeen] = useState<Awaited<ReturnType<typeof day>>>()
 
   useEffect(() => {
@@ -20,8 +21,11 @@ function Night() {
   }, [ten])
 
   useLayoutEffect(() => {
-    if (ten) opened.current = ten
-    else if (seen && opened.current) document.getElementById(opened.current)?.focus() // the browser scrolls to it when it is off the screen
+    if (ten) opened.current = { ten, scrollY: tapped?.scrollY }
+    else if (seen && opened.current) {
+      if (opened.current.scrollY !== undefined) scrollTo(0, opened.current.scrollY) // after a reload the router tried before the list was here
+      document.getElementById(opened.current.ten)?.focus() // the browser scrolls to it when it is off the screen
+    }
   }, [ten, seen])
 
   if (ten) return <Outlet />
@@ -76,7 +80,7 @@ const Hour = ({ pictures, now }: { pictures: Picture[]; now: number }) => (
         const [ten, time] = [tenOf(picture.receivedAt), timeOf(picture.receivedAt)]
         return (
           <li key={ten}>
-            <Link className="lv-cell" id={ten} to="/natta/$ten" params={{ ten }} state={{ tapped: { picture, now } }} aria-label={`Bilder fra ${time}`}>
+            <Link className="lv-cell" id={ten} to="/natta/$ten" params={{ ten }} state={() => ({ tapped: { picture, now, scrollY } })} aria-label={`Bilder fra ${time}`}>
               <img className="lv-thumb lv-whole" loading="lazy" src={pictureUrl(picture.id)} alt={`Bilde fra fjøset, ${time}`} />
               {time}
             </Link>

@@ -149,14 +149,16 @@ test('«Natta» and the phone’s own back lead to the same place and the same p
   await page.goBack()
   await expect(time(page)).toHaveText('Fjøset') // nothing was added to the history
 
-  // After a reload Natta is not known any more, and it still finds the picture.
-  await page.goto(`${barn.url}natta`)
-  await cell(page, '02:20').tap()
-  await page.reload()
-  await expect(count(page)).toHaveText('Bilde 1 av 10')
-  for (const open of [async () => {}, () => page.goto('about:blank').then(() => page.goto(`${barn.url}natta/2027-04-07T00:20Z`))]) {
-    await open()
-    await page.getByRole('link', { name: 'Natta', exact: true }).tap()
+  // After a reload Natta is not known any more, and it still finds the place and the picture.
+  for (const goBack of back) {
+    await page.goto(`${barn.url}natta`)
+    await cell(page, '02:20').evaluate((link) => link.scrollIntoView({ block: 'end' }))
+    await page.evaluate(() => scrollBy(0, 37))
+    const place = await page.evaluate(() => scrollY)
+    await cell(page, '02:20').tap()
+    await page.reload()
+    await expect(count(page)).toHaveText('Bilde 1 av 10')
+    await goBack()
     await expect(cell(page, '02:20')).toBeFocused()
     await expect(cell(page, '02:20')).toBeInViewport()
   }
@@ -168,6 +170,11 @@ test('the walk from Natta and back works with the keyboard alone, at every width
   await page.goto(`${barn.url}natta`)
   await expect(cell(page, '06:40')).toBeVisible()
   await expectGoodPage(page)
+  await page.goto('about:blank')
+  await page.goto(`${barn.url}natta/2027-04-07T00:20Z`)
+  await page.getByRole('link', { name: 'Natta', exact: true }).tap()
+  await expect(cell(page, '02:20')).toBeFocused()
+  await expect(cell(page, '02:20')).toBeInViewport()
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
   await expect(cell(page, '06:40')).toBeFocused()
