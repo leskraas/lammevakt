@@ -26,10 +26,10 @@ async function openOther(browser: Browser, url: string) {
   return other
 }
 
-/** The focus is on something, and nothing at the bottom lies over it. */
-async function focusIsInView(page: Page) {
-  const [bottom, top] = await page.evaluate(() => [document.activeElement!.getBoundingClientRect().bottom, document.querySelector('.bottom')!.getBoundingClientRect().top])
-  expect(bottom).toBeLessThanOrEqual(top)
+/** Nothing at the bottom lies over what has the focus, or over this. */
+async function focusIsInView(page: Page, what = page.locator(':focus')) {
+  const [box, bottom] = [(await what.boundingBox())!, (await page.locator('.bottom').boundingBox())!]
+  expect(box.y + box.height).toBeLessThanOrEqual(bottom.y)
 }
 
 test('«Angre» takes back each kind of step, and the clock from before runs again, on both phones', async ({ page, browser, serve }) => {
@@ -139,13 +139,17 @@ test('without an answer the step stays and the bar says so, until «Prøv igjen�
   await expect(names(page)).toHaveText(['A'])
   await tap(page, 'Vannblære, A')
   await expect(bar(page)).toHaveCSS('border-style', 'none')
+  await page.evaluate(() => (document.body.style.paddingTop = '900px')) // the lambing is the last on a long page
   await page.route(calls, gone)
+  await button(page, 'Angre, A').focus()
   await tap(page, 'Angre, A')
   await expect(bar(page)).toHaveText(says('A: Vannblære TIME er ikke angret.Prøv igjen'))
   await expect(bar(page)).toHaveCSS('border', '1px dashed rgb(115, 125, 116)')
   await expect(bar(page).locator('svg')).toHaveCount(0)
   await expect(row(page, 'A')).toContainText('0 min siden vannblære')
   await expect(page.getByText('Ingen kontakt siden')).toBeVisible()
+  await expect(button(page, 'Prøv igjen, A')).toBeFocused()
+  await focusIsInView(page, row(page, 'A'))
 
   await page.unroute(calls, gone)
   await page.route(calls, loseAnswer, { times: 1 }) // it is undone, and the page asks again

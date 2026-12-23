@@ -34,7 +34,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   const [changed, setChanged] = useState<{ row: string; by: 'start' | 'step' | 'finish' | 'unsaved' }>() // the last change made here
   const unsaved = useUnsavedTaps()
   const bars = undos.use()
-  const bottom = useRef<HTMLDivElement>(null)
+  const barsBox = useRef<HTMLDivElement>(null)
   const [noContactSince, setNoContactSince] = useState<number>()
   const [now, setNow] = useState(first.now)
   const [typed, setTyped] = useState('')
@@ -151,7 +151,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
 
   // Before anything is scrolled into view: the list ends above the bars, however tall they are.
   useLayoutEffect(() => {
-    document.documentElement.style.setProperty('--bars', `${bottom.current!.offsetHeight}px`)
+    document.documentElement.style.setProperty('--bars', `${barsBox.current!.offsetHeight}px`)
   })
 
   useEffect(() => {
@@ -280,11 +280,11 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     // Without an answer the list may tell, but not for a lambing that is gone: the other phone may have ended it.
     const isUndone = answer ? !answer.refused : !!lambing && !lambing.steps.some(({ id }) => id === step.id)
     const refused = answer?.refused?.last
-    if (!isUndone && !refused) return setBar(unanswered)
     const left = bar.steps.slice(0, -1)
     if (refused) setBar({ ...bar, steps: [step], refused })
+    else if (!isUndone) setBar(unanswered)
     else setBar(left.length ? { ...bar, steps: left, isUnanswered: false } : undefined)
-    if (lambing) setChanged({ row: rowOf(bar.id), by: isUndone ? 'step' : 'unsaved' })
+    if (lambing || (!isUndone && !refused)) setChanged({ row: rowOf(bar.id), by: isUndone ? 'step' : 'unsaved' })
     else focusHeading()
   }
 
@@ -407,8 +407,8 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
           })}
         </ul>
       </main>
-      <div className="bottom" ref={bottom}>
-        <div className="bars" role="status">
+      <div className="bottom">
+        <div className="bars" role="status" ref={barsBox}>
           {bars.map((bar) => (
             <UndoBar
               key={bar.refused ? bar.steps[0].id : 'bar'} undo={bar} name={named(bar)} now={now} reason={bar.refused && reasonFor(bar.refused, now)}
