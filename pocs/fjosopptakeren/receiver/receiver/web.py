@@ -51,7 +51,7 @@ def web_server(settings, store):
                 day = {"now": now, "before": before, "pictures": [_picture(row) for row in pictures]}
                 return self._json(200, {"camera": camera, **day})
             if asked == "week":
-                first, pictures, now = found
+                now, first, pictures = found
                 return self._json(200, {"now": now, "first": first, "pictures": pictures})
             if found is None:
                 return self._json(404, {"error": "unknown picture"})

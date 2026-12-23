@@ -29,9 +29,9 @@ const when = (clock: Intl.DateTimeFormat) => (at: number, age: number) =>
 export const clockTime = when(minutes)
 export const clockTimeWithSeconds = when(seconds)
 
-const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric' })
+const dateAndHour = inOslo({ year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric' })
 /** The date and hour the clock in Norway shows, as numbers. The month is from 0, as in Date.UTC. */
 export function inNorway(at: number) {
-  const shown = Object.fromEntries(parts.formatToParts(at).map(({ type, value }) => [type, Number(value)]))
+  const shown = Object.fromEntries(dateAndHour.formatToParts(at).map(({ type, value }) => [type, Number(value)]))
   return { year: shown.year, month: shown.month - 1, day: shown.day, hour: shown.hour }
 }

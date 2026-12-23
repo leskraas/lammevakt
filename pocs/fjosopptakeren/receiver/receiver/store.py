@@ -100,10 +100,10 @@ class Store:
         return _text(now), pictures, before is not None
 
     def week(self, camera):
-        """When the first picture ever came, or None, the time and size of each
-        from the last 8 days (7 days and the night before them), after the last
-        one before those, and what the clock says now. Only the time counts of
-        that one before, so it has no size, and its file may be gone."""
+        """What the clock says, when the first picture ever came, or None, and the
+        time and size of each from the last 8 days (7 days and the night before
+        them), after the last one before those. Only the time counts of that
+        one before, so it has no size, and its file may be gone."""
         since = _text(datetime.now(UTC) - timedelta(days=8))
         mine = "FROM pictures WHERE camera = ?"
         with closing(self._db()) as db:
@@ -119,7 +119,7 @@ class Store:
             (at, os.stat(f"{folder}/{id}.jpg").st_size if at >= since else None)
             for at, id in found
         ]
-        return first, pictures, _text(datetime.now(UTC))
+        return _text(datetime.now(UTC)), first, pictures
 
     def read(self, camera, id):
         """The picture's bytes, or None when this camera has no such picture."""
