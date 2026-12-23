@@ -5,7 +5,7 @@ import { icon } from '../icon'
 import type { Day, Gap, Night, Numbers } from '../numbers'
 import { Num } from '../parts'
 import { Retry } from '../Retry'
-import { dateOf, duration, HOUR, LIMIT, MINUTE, timeOf } from '../times'
+import { dateOf, duration, HOUR, LIMIT, MINUTE, PATIENCE, timeOf } from '../times'
 
 export const Route = createFileRoute('/tall')({ component: Page, head: () => ({ meta: [{ title: 'Tall for 7 dager' }] }) })
 
@@ -17,7 +17,7 @@ function Page() {
   async function ask() {
     question.current?.abort() // so they never pile up on a slow line
     const mine = (question.current = new AbortController())
-    const limit = setTimeout(() => mine.abort(), 10_000) // the app gives the receiver 5 of them
+    const limit = setTimeout(() => mine.abort(), 2 * PATIENCE) // the week is the heaviest question, and the app gives the receiver half of it
     const answer = await week({ signal: mine.signal }).catch(() => 'silent' as const)
     clearTimeout(limit)
     if (mine === question.current) setSaid(answer) // old numbers never stand as new
