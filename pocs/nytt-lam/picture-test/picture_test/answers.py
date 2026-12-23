@@ -24,7 +24,7 @@ def read_answers(path, folder):
         except UnicodeDecodeError:
             raise ValueError(f"{path} is not UTF-8, save it as a UTF-8 CSV") from None
         except csv.Error as error:
-            raise ValueError(f"{path} line {reader.line_num}: {error}") from None
+            raise ValueError(f"{path} after line {reader.line_num}: {error}") from None
 
 
 def _rows(reader, path, folder):

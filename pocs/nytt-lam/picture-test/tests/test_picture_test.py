@@ -173,7 +173,7 @@ class PictureTest(unittest.TestCase):
 
     def test_11_names_an_answer_file_it_cannot_read(self):
         path = self.folder / "answers.csv"
-        for row, why in (("a.jpg,søye,,,judge,no,,\n", "is not UTF-8"), ('a.jpg,"calm ewe,,,judge,no,,\n', "line 2")):
+        for row, why in (("a.jpg,søye,,,judge,no,,\n", "is not UTF-8"), ('a.jpg,"calm ewe,,,judge,no,,\n', "after line 1: ")):
             path.write_bytes((",".join(COLUMNS) + "\n" + row).encode("latin-1"))
             with self.subTest(why), self.assertRaises(SystemExit) as stopped:
                 main([str(self.folder), str(path), "always-yes", "--part", "judge"])
