@@ -103,11 +103,11 @@ test('the bar lies 12 px above the start bar, has no timeout, and goes at the ne
 
   await settle(page)
   const top = (await page.locator('.dock').boundingBox())!.y
-  await button(page, 'Ferdig, A').evaluate((el, top) => {
-    document.body.style.paddingTop = '600px' // room to have it right above the start bar
+  await button(page, 'Ferdig, A').evaluate((el: HTMLElement, top) => {
+    document.body.style.paddingTop = '900px' // room to have it right above the start bar
     scrollBy(0, el.getBoundingClientRect().bottom - top)
+    el.click() // Playwright's tap would scroll it to the middle first
   }, top)
-  await tap(page, 'Ferdig, A')
   await expect(bar(page)).toContainText('A: Ferdig')
   await expect(row(page, 'A')).toBeFocused()
   await focusIsInView(page) // the bar came where the line was
