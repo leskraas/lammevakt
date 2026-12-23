@@ -21,3 +21,21 @@ export async function askReceiver<T>(path: string, read: (answer: Response) => P
 /** Asks about the farm's camera. */
 export const askCamera = <T>(path: string, read: (answer: Response) => Promise<T>) =>
   askReceiver(`/cameras/${process.env.CAMERA ?? 'cam-1'}/${path}`, read)
+
+/** A time the receiver gives. */
+export function toTime(text: string | null | undefined) {
+  const at = Date.parse(text ?? '')
+  if (Number.isNaN(at)) throw new Error('The receiver’s answer lacks a time')
+  return at
+}
+
+export type Counted = { state: 'in' } | { state: 'wrong' } | { state: 'refused'; until: number }
+
+/** Has a try counted, for the whole farm. The receiver hears only whether the code was right, never the code. */
+export const countTry = (right: boolean) =>
+  askReceiver(right ? '/code/right' : '/code/wrong', async (response): Promise<Counted> => {
+    const { answer, until } = await response.json()
+    if (answer === 'refused') return { state: 'refused', until: toTime(until) }
+    if (answer === (right ? 'in' : 'wrong')) return { state: answer }
+    throw new Error('The receiver’s answer to a try makes no sense')
+  }, 'POST')

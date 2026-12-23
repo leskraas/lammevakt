@@ -1,15 +1,10 @@
 import { createServerFn } from '@tanstack/react-start'
-import { askCamera } from './receiver.server'
+import { askCamera, toTime } from './receiver.server'
 
 export type Picture = { id: string; receivedAt: number }
 
 type Told = { id: string; receivedAt: string }
 
-function toTime(text: string | null | undefined) {
-  const at = Date.parse(text ?? '')
-  if (Number.isNaN(at)) throw new Error('The receiver’s answer lacks a time')
-  return at
-}
 const toPicture = ({ id, receivedAt }: Told): Picture => ({ id, receivedAt: toTime(receivedAt) })
 
 /** The camera's newest picture, or null before the first, and what the receiver's own clock says now. */

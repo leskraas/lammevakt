@@ -1,7 +1,7 @@
 import { createHash, scryptSync, timingSafeEqual } from 'node:crypto'
 import { getCookie, setCookie } from '@tanstack/react-start/server'
 import { codePage, type Says } from './CodePage.server'
-import { askReceiver } from './receiver.server'
+import { countTry } from './receiver.server'
 
 const COOKIE = 'fjosopptakeren'
 
@@ -34,21 +34,6 @@ async function typedCode(request: Request) {
   return new URLSearchParams(form).get('code')?.trim() ?? ''
 }
 
-type Counted = { answer: 'in' | 'wrong' } | { answer: 'refused'; until: string }
-
-/** The receiver counts the tries for the whole farm. It hears only whether the code was right, never the code. */
-async function count(right: boolean): Promise<Says | 'in'> {
-  try {
-    const counted: Counted = await askReceiver(right ? '/code/right' : '/code/wrong', (answer) => answer.json(), 'POST')
-    if (counted.answer === 'refused') return { state: 'refused', until: Date.parse(counted.until) }
-    if (counted.answer === 'wrong') return { state: 'wrong' }
-    if (right && counted.answer === 'in') return 'in'
-    throw new Error('The receiver’s answer makes no sense')
-  } catch {
-    return { state: 'silent' }
-  }
-}
-
 const page = (says: Says, opened: Says) => new Response(codePage(says, opened), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } })
 const empty = (status: number) => new Response(null, { status, headers: { 'cache-control': 'no-store' } })
 
@@ -67,8 +52,8 @@ export async function door(request: Request, pathname: string, isData: boolean) 
     const onwards = new Response(null, { status: 303, headers: { location: pathname + new URL(request.url).search } })
     if (letIn) return onwards // meanwhile, in another tab, so whatever it typed
     if (code === null || !typed) return page(opened, opened) // an empty field is no try
-    const said = await count(same(typed, code))
-    if (said !== 'in') return page(said, opened)
+    const said = await countTry(same(typed, code)).catch((): Says => ({ state: 'silent' })) // the log has it
+    if (said.state !== 'in') return page(said, opened)
     // 400 days is the longest a browser keeps a cookie.
     setCookie(COOKIE, loginFor(code), { httpOnly: true, secure: import.meta.env.PROD, sameSite: 'lax', path: '/', maxAge: 400 * 86_400 })
     return onwards
