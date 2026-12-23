@@ -254,3 +254,65 @@ test('a «ferdig» line that comes after the list pauses the taps, so none lands
   expect(posts, 'only the question about A').toHaveLength(1)
   await expect(names(page)).toHaveText(['B'])
 })
+
+test('a lambing stays on the screen while a step on it is on its way, also when the list lacks it', async ({ page, browser, serve }) => {
+  const other = await twoPhones(page, browser, (await serve(4144, { SEED: 'A:50,B:40,C:30' })).url, ['A', 'B', 'C'])
+  // Each try waits here until the test says how it goes.
+  const tries: Route[] = []
+  let isListLost = false
+  await page.route(calls, (route) => {
+    if (route.request().method() === 'POST') return void tries.push(route)
+    return isListLost ? route.abort() : route.continue()
+  })
+  const nextTry = async () => {
+    await expect.poll(() => tries.length, 'a try is on its way').toBe(1)
+    return tries.pop()!
+  }
+
+  await test.step('the first try: as it was, with the focus, and then the reason', async () => {
+    const ended = await tap(other, 'Ferdig, A', 1)
+    await settle(page)
+    await button(page, 'Vannblære, A').tap()
+    await button(page, 'Vannblære, A').focus()
+    const first = await nextTry()
+    await showAgain(page)
+    await expect(names(page)).toHaveText(['A', 'B', 'C'])
+    await expect(button(page, 'Vannblære, A')).toBeFocused()
+    await first.continue()
+    await expect(row(page, 'A')).toHaveText(new RegExp(`^A ferdig ${ended.time}«Vannblære» .* er ikke lagret. Fødselen er ferdig ${ended.time}.Forkast$`))
+    await expect(row(page, 'A')).toBeFocused()
+    await expect(names(page)).toHaveText(['B', 'C'])
+  })
+
+  await test.step('the second try: the message stays too, and the reason comes when nothing more is answered', async () => {
+    await tap(other, 'Ferdig, B', 1)
+    await settle(page)
+    await button(page, 'Vannblære, B').tap()
+    await (await nextTry()).abort()
+    const second = await nextTry()
+    await showAgain(page)
+    await expect(names(page)).toHaveText(['B', 'C'])
+    await expect(row(page, 'B').locator('.lv-unsaved')).toContainText('er ikke lagret. Klokka går fortsatt fra')
+    isListLost = true
+    await second.abort()
+    await expect(row(page, 'B')).toHaveText(/^B ferdig«Vannblære» .* er ikke lagret. Fødselen er ferdig.Forkast$/)
+    await expect(names(page)).toHaveText(['C'])
+    isListLost = false
+  })
+
+  await test.step('a «Ferdig»: its line comes with the answer', async () => {
+    // The end of the last step asked for B's time.
+    while (tries.length) await tries.pop()!.continue()
+    const ended = await tap(other, 'Ferdig, C', 1)
+    await settle(page)
+    await button(page, 'Ferdig, C').tap()
+    const first = await nextTry()
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await settle(page)
+    await expect(names(page)).toHaveText(['C'])
+    await first.continue()
+    await expect(row(page, 'C')).toHaveText(`C ferdig ${ended.time}`)
+    await expect(row(page, 'C')).toBeFocused()
+    await expect(names(page)).toHaveCount(0)
+  })
+})
