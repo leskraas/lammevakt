@@ -14,7 +14,7 @@ export const CODE = 'lam-eksempel'
 
 /** Runs the receiver with the clock a test has set, or the machine's own until then. */
 const RECEIVER = `
-import sys, receiver.store, receiver.tries
+import sys, http.server, receiver.store, receiver.tries
 from pathlib import Path
 class Clock(receiver.store.datetime):
     @classmethod
@@ -22,6 +22,8 @@ class Clock(receiver.store.datetime):
         said = Path(sys.argv[1] + ".clock")
         return cls.fromisoformat(said.read_text()) if said.exists() else super().now(tz)
 receiver.store.datetime = receiver.tries.datetime = Clock
+said_at = http.server.BaseHTTPRequestHandler.date_time_string
+http.server.BaseHTTPRequestHandler.date_time_string = lambda self, at=None: said_at(self, at or Clock.now().timestamp())
 from receiver.__main__ import main
 main()`
 
@@ -39,9 +41,9 @@ type Barn = {
   fill: (picture: Buffer, times: number[]) => void
   /** Uploads bytes with the parts of a JPEG as the camera does, this many kB, at this time by the receiver's clock. */
   uploadAt: (time: string, kB: number) => void
-  /** Stops the receiver's clock at this time, for the pictures, «Natta», the numbers and the count of codes. */
+  /** Stops the receiver's clock at this time, for its answers, the pictures, «Natta», the numbers and the count of codes. */
   setClock: (time: string) => void
-  /** Makes the newest picture this many seconds old. */
+  /** Makes the newest picture this many seconds old by the receiver's clock. */
   age: (seconds: number) => void
   /** Stops and wakes the receiver's process. Stopped, it takes the call and says nothing. */
   silence: () => void
@@ -65,7 +67,11 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
     const server = spawn(process.execPath, ['.output/server/index.mjs'], { env })
     let log = ''
     const send = (picture: Buffer) => execFileSync('curl', ['-sS', '-T', '-', '--user', 'cam-1:made-up', `ftp://127.0.0.1:${ftp}/snap.jpg`], { input: picture })
-    const setClock = (time: string) => writeFileSync(`${settings}.clock`, new Date(time).toISOString().replace('Z', '+00:00'))
+    let stoppedAt: number | undefined
+    const setClock = (time: string) => {
+      stoppedAt = Date.parse(time)
+      writeFileSync(`${settings}.clock`, new Date(time).toISOString().replace('Z', '+00:00'))
+    }
     for (const out of [server.stdout, server.stderr]) out.on('data', (text) => (log += text))
     const url = `http://127.0.0.1:${app}/`
     try {
@@ -120,7 +126,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
         setClock,
         age(seconds) {
           const db = new DatabaseSync(join(folder, 'data/pictures.db'))
-          db.prepare('UPDATE pictures SET received_at = ? WHERE number = (SELECT max(number) FROM pictures)').run(new Date(Date.now() - seconds * 1000).toISOString())
+          db.prepare('UPDATE pictures SET received_at = ? WHERE number = (SELECT max(number) FROM pictures)').run(new Date((stoppedAt ?? Date.now()) - seconds * 1000).toISOString())
           db.close()
         },
         silence: () => process.kill(-receiver.pid!, 'SIGSTOP'),
