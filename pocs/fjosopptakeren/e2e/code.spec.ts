@@ -14,9 +14,9 @@ async function give(page: Page, code: string) {
   await button(page).tap()
 }
 
-/** Where «Åpne» is at each width, the same in every state. 195 px is the phone with its text at 200 %. */
+/** Where «Åpne» is at each width, the same in every state. 180 and 195 px are 360 and 390 px phones with their text at 200 %. */
 async function expectButtonInPlace(page: Page) {
-  for (const [width, y] of [[195, 365.6], [320, 345.6], [390, 328.6]]) {
+  for (const [width, y] of [[180, 385.6], [195, 365.6], [320, 345.6], [390, 328.6]]) {
     await page.setViewportSize({ width, height: 844 })
     expect((await button(page).boundingBox())!.y, `${width} px`).toBeCloseTo(y, 0)
   }

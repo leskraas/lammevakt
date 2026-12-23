@@ -70,6 +70,7 @@ h1:focus { outline: none; } /* the focus only rests here when the button that ha
 .message svg { flex: none; }
 @media (max-width: 359px) { .message { min-height: 40px; } }
 @media (max-width: 250px) { .message { min-height: 60px; } } /* 390 px with the text at 200 % */
+@media (max-width: 190px) { .message { min-height: 80px; } } /* 360 px with the text at 200 % */
 @media (min-width: 600px) and (min-height: 600px) { .code { padding-top: calc(153px + env(safe-area-inset-top)); } }
 @media (orientation: landscape) and (max-height: 500px) { .code { padding-top: calc(16px + env(safe-area-inset-top)); } } /* a phone on its side: «Åpne» stays on the screen */
 
