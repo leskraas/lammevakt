@@ -19,16 +19,16 @@ test('a start whose answer is lost is one lambing, not two', async ({ page, serv
   await openFarm(page, (await serve(4116)).url)
   await expect(field(page)).toBeVisible()
 
-  await test.step('nothing gets through: the next tap finds the lambing that was stored', async () => {
+  await test.step('nothing gets through: «Prøv igjen» finds the lambing that was stored', async () => {
     await page.route(calls, loseAnswer)
     await field(page).fill('Binge 3')
     await startButton(page).tap()
-    await expect(startButton(page)).toHaveAttribute('aria-disabled', 'false')
-    await expect(names(page)).toHaveCount(0)
-    await expect(field(page)).toHaveValue('Binge 3')
-    await page.unroute(calls)
-    await startButton(page).tap()
+    await expect(page.getByRole('listitem')).toContainText('Ingen klokke går.')
     await expect(field(page)).toHaveValue('')
+    await page.unroute(calls)
+    await page.waitForTimeout(700)
+    await page.getByRole('button', { name: 'Prøv igjen, Binge 3' }).tap()
+    await expect(page.getByRole('listitem')).toContainText('2 t igjen')
     await expect(names(page)).toHaveText(['Binge 3'])
   })
 

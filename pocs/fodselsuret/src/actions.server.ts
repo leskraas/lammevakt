@@ -4,6 +4,9 @@ import { NAME_LENGTH } from './name'
 /** Who acts. The server decides it from how the caller got in, never from the input. */
 export type Actor = 'farm' | 'camera'
 
+/** A rule about the lambing or the time said no, so sending the same again changes nothing. */
+export class Refused extends Error {}
+
 type Action<Input> = {
   actors: Actor[]
   /** Throws when the input is not what the action takes. */
@@ -18,7 +21,7 @@ type Action<Input> = {
   change: string
   values: (input: Input) => unknown[]
   /** Finds the change, saved now or by the same request before. No row means that a rule refused it. */
-  saved?: (input: Input) => Statement
+  saved: (input: Input) => Statement
 }
 
 const action = <Input>(it: Action<Input>) => it
@@ -29,32 +32,38 @@ function checkKey(key: string) {
 function checkId(id: number) {
   if (!Number.isInteger(id)) throw new Error('Expected a lambing id')
 }
+function checkTime(at: number) {
+  if (!Number.isFinite(at)) throw new Error('Expected a time')
+}
 
-/** Everything that can change a lambing (ADR 0005). */
+/** Everything that can change a lambing (ADR 0005). `at` is the time of the tap, and never in the future, by the minute. */
 const actions = {
-  start: action<{ key: string; name: string }>({
+  start: action<{ key: string; name: string; at: number }>({
     actors: ['farm'],
-    check: ({ key, name }) => {
+    check: ({ key, name, at }) => {
       checkKey(key)
+      checkTime(at)
       if (typeof name !== 'string' || name.trim().length > NAME_LENGTH) throw new Error(`Expected a name of at most ${NAME_LENGTH} characters`)
-      return { key, name: name.trim() }
+      return { key, name: name.trim(), at }
     },
     // Safe to repeat: the same key is the same lambing.
-    change: `started as (insert into lambing (key, name) values ($2, $3) on conflict (key) do nothing returning id),
-      change as (insert into step (lambing_id, kind, at) select id, 'started', $1::timestamptz from started returning lambing_id)`,
-    values: ({ key, name }) => [key, name],
+    change: `started as (insert into lambing (key, name) select $2::uuid, $3
+        where date_trunc('minute', $4::timestamptz) <= date_trunc('minute', $1::timestamptz)
+        on conflict (key) do nothing returning id),
+      change as (insert into step (lambing_id, kind, at) select id, 'started', $4::timestamptz from started returning lambing_id)`,
+    values: ({ key, name, at }) => [key, name, new Date(at).toISOString()],
+    saved: ({ key }) => ['select id from lambing where key = $1', [key]],
   }),
-  /** `at` is the time of the tap. */
   water_bag: action<{ id: number; key: string; at: number }>({
     actors: ['farm'],
     check: ({ id, key, at }) => {
       checkId(id)
       checkKey(key)
-      if (!Number.isFinite(at)) throw new Error('Expected a time')
+      checkTime(at)
       return { id, key, at }
     },
     locks: ({ id }) => id,
-    // Not in the future, not before the step before it, both by the minute, and not on a finished lambing.
+    // Not before the step before it, by the minute, and not on a finished lambing.
     change: `change as (insert into step (lambing_id, kind, key, at)
       select $2::int, 'water_bag', $3::uuid, $4::timestamptz
       from (select kind, at from step where lambing_id = $2::int order by id desc limit 1) last
@@ -64,16 +73,23 @@ const actions = {
     values: ({ id, key, at }) => [id, key, new Date(at).toISOString()],
     saved: ({ id, key }) => ['select id from step where key = $1 and lambing_id = $2', [key, id]],
   }),
-  finish: action<number>({
+  finish: action<{ id: number; at: number }>({
     actors: ['farm'],
-    check: (id) => {
+    check: ({ id, at }) => {
       checkId(id)
-      return id
+      checkTime(at)
+      return { id, at }
     },
-    locks: (id) => id,
-    // The first one counts, when both phones finish it.
-    change: `change as (insert into step (lambing_id, kind, at) values ($2, 'finished', $1::timestamptz) on conflict do nothing returning lambing_id)`,
-    values: (id) => [id],
+    locks: ({ id }) => id,
+    // Not before the start. It may be before the other phone's last step, when it was tapped first and saved late.
+    // The first one saved counts, when both phones finish it.
+    change: `change as (insert into step (lambing_id, kind, at)
+      select lambing_id, 'finished', $3::timestamptz from step
+      where lambing_id = $2::int and kind = 'started'
+        and date_trunc('minute', $3::timestamptz) between date_trunc('minute', at) and date_trunc('minute', $1::timestamptz)
+      on conflict do nothing returning lambing_id)`,
+    values: ({ id, at }) => [id, new Date(at).toISOString()],
+    saved: ({ id }) => [`select id from step where lambing_id = $1 and kind = 'finished'`, [id]],
   }),
 }
 
@@ -94,6 +110,6 @@ export async function runAction<Name extends keyof Actions>(name: Name, actor: A
   ]
   // The lock is a statement of its own: only the next one sees what another phone saved while this one waited.
   const lock: Statement[] = locks ? [['select from lambing where id = $1 for update', [locks(checked)]]] : []
-  const answers = await (await database()).transaction([...lock, save, ...(saved ? [saved(checked)] : [])])
-  if (saved && !answers.at(-1)?.length) throw new Error(`${name} was refused for lambing ${locks?.(checked)}`)
+  const answers = await (await database()).transaction([...lock, save, saved(checked)])
+  if (!answers.at(-1)?.length) throw new Refused(`${name} was refused${locks ? ` for lambing ${locks(checked)}` : ''}`)
 }

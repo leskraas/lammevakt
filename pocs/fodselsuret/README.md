@@ -11,6 +11,9 @@ The farmer starts a lambing, sees how long is left to the straining limit, logs 
 Which clock runs, since when and against which limit is decided in one place, `runningClock` in `src/clock.ts`: the
 last step logged.
 
+A start or step that isn't saved says so where the farmer tapped, and «Prøv igjen» sends it with the time of the first
+tap. These taps live in `src/unsaved.ts`, outside the list, until the page is reloaded. Nothing is sent again by itself.
+
 Every change goes through `runAction` in `src/actions.server.ts` and leaves a row in the table `action_log`: the
 action, who acted, the lambing and the time (ADR 0005). No screen shows the log.
 
