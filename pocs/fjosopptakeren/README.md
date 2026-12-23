@@ -14,6 +14,7 @@ came and how old it is by the receiver's clock. While it is open it asks the rec
 without a picture it says that it can't see the barn, and after 5 seconds without an answer that it gets none.
 
 «Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first.
+It fetches only the pictures near the screen, and asks when it is opened and when the phone is taken up again.
 
 With the receiver running (below), and its key in `$KEY`:
 
