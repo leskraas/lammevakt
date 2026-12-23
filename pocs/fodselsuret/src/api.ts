@@ -1,7 +1,7 @@
 import { createMiddleware, createServerFn } from '@tanstack/react-start'
 import { setResponseStatus } from '@tanstack/react-start/server'
-import { type Actor, type Input, type LastStep, Refused, runAction } from './actions.server'
-import { finishedAt, ongoing } from './db.server'
+import { type Actor, type Input, Refused, runAction } from './actions.server'
+import { ongoing } from './db.server'
 import { signedIn, signIn } from './farm.server'
 
 /** How long the page waits for an answer. */
@@ -26,17 +26,20 @@ const farmOnly = createMiddleware({ type: 'function' })
     throw new Error('Not signed in')
   })
 
-/** Runs an action. A refusal is an answer too: its reason goes to the page as data, its text to the log. */
+/**
+ * Runs an action. A refusal is an answer too: its reason goes to the page as data, its text to the log.
+ * `finishedAt` is there when the lambing is finished, by this action or before it.
+ */
 async function change<Name extends Parameters<typeof runAction>[0]>(name: Name, actor: Actor, input: Input<Name>) {
-  let refused: { last?: LastStep } | undefined
-  try {
-    await runAction(name, actor, input)
-  } catch (error) {
-    if (!(error instanceof Refused)) throw error
-    console.error(error)
-    refused = { last: error.last }
-  }
-  return { refused, list: await ongoing() }
+  const { refused, last } = await runAction(name, actor, input).then(
+    (last) => ({ refused: undefined, last }),
+    (error) => {
+      if (!(error instanceof Refused)) throw error
+      console.error(error)
+      return { refused: { last: error.last }, last: error.last }
+    },
+  )
+  return { refused, finishedAt: last?.kind === 'finished' ? last.at : undefined, list: await ongoing() }
 }
 
 /** The ongoing lambings, or null when this phone has not given the farm's code. */
@@ -66,7 +69,4 @@ export const waterBag = createServerFn({ method: 'POST' })
 export const finish = createServerFn({ method: 'POST' })
   .middleware([farmOnly])
   .validator((input: Input<'finish'>) => input)
-  .handler(async ({ data, context }) => {
-    const answer = await change('finish', context.actor, data)
-    return { ...answer, finishedAt: answer.refused ? undefined : await finishedAt(data.id) }
-  })
+  .handler(({ data, context }) => change('finish', context.actor, data))

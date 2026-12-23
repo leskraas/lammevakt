@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 import { type Input, type LastStep, Refused, runAction } from '../src/actions.server'
-import { database, finishedAt, ongoing } from '../src/db.server'
+import { database, ongoing } from '../src/db.server'
 import { NAME_LENGTH } from '../src/name'
 
 // The rules that hold whoever acts, on the server's own code with a database in memory: no page.
@@ -159,8 +159,7 @@ test('a start and a «Ferdig» are saved with the time of the tap, which is neve
   expect(await log()).toHaveLength(logged)
 
   await runAction('finish', 'farm', { id: lambing.id, at: at + minute })
-  await runAction('finish', 'farm', { id: lambing.id, at: at + 2 * minute })
-  expect(await finishedAt(lambing.id), 'the first one counts').toBe(at + minute)
+  expect(await runAction('finish', 'farm', { id: lambing.id, at: at + 2 * minute }), 'the first one counts').toEqual({ kind: 'finished', at: at + minute })
 })
 
 test('a refused step says which step came last, and changes nothing', async () => {
@@ -187,7 +186,6 @@ test('a refused step says which step came last, and changes nothing', async () =
   await runAction('finish', 'farm', tap(5)) // the same minute as the last step
   await refused('water_bag', 6, { kind: 'finished', at: at + 5 * minute })
   await refused('water_bag', 12, { kind: 'finished', at: at + 5 * minute })
-  await runAction('finish', 'farm', tap(4)) // no refusal: it is finished, with the first time
-  expect(await finishedAt(id)).toBe(at + 5 * minute)
+  expect(await runAction('finish', 'farm', tap(4)), 'no refusal: it is finished, with the first time').toEqual({ kind: 'finished', at: at + 5 * minute })
   expect(await log()).toHaveLength(rows + 1)
 })

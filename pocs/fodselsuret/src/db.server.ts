@@ -98,9 +98,3 @@ export async function ongoing() {
   )) as Lambing[]
   return { now, lambings }
 }
-
-/** The time a lambing was finished. */
-export async function finishedAt(id: number): Promise<number> {
-  const { query } = await database()
-  return (await query(`select extract(epoch from at)::float8 * 1000 as at from step where lambing_id = $1 and kind = 'finished'`, [id]))[0].at
-}
