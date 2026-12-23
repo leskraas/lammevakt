@@ -72,8 +72,8 @@ class ReceiverTest(unittest.TestCase):
         self.addCleanup(self.process.wait)
         self.addCleanup(self.process.kill)
         for _ in range(100):
-            try:
-                return socket.create_connection(("127.0.0.1", self.port)).close()
+            try:  # the FTP port opens last
+                return socket.create_connection(("127.0.0.1", self.ftp_port)).close()
             except OSError:
                 time.sleep(0.05)
         self.fail(f"the receiver did not start: {self.log()}")
