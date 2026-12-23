@@ -1,6 +1,7 @@
 import { createHash, scryptSync, timingSafeEqual } from 'node:crypto'
 import { getCookie, setCookie } from '@tanstack/react-start/server'
 import { codePage, type Says } from './CodePage.server'
+import { countTry, receiverKey } from './receiver.server'
 
 const COOKIE = 'fjosopptakeren'
 
@@ -12,10 +13,16 @@ function farmCode() {
   return null
 }
 
-let made: { code: string; login: string } | undefined
-/** What a phone let in keeps. Made from the code, so a new code logs every phone out, and slowly, so the code can't be guessed from it. */
+let made: { code: string; key: string; login: string } | undefined
+/**
+ * What a phone let in keeps, or null without the receiver's key. Made from the code, so a new code logs every phone out,
+ * from the key, so a stranger can't turn a guessed code into a login and try that instead, past the receiver's count, and
+ * slowly, so neither can be guessed from it.
+ */
 function loginFor(code: string) {
-  if (made?.code !== code) made = { code, login: scryptSync(code, COOKIE, 32).toString('hex') }
+  const key = receiverKey()
+  if (!key) return null
+  if (made?.code !== code || made.key !== key) made = { code, key, login: scryptSync(code, `${COOKIE} ${key}`, 32).toString('hex') }
   return made.login
 }
 
@@ -33,28 +40,33 @@ async function typedCode(request: Request) {
   return new URLSearchParams(form).get('code')?.trim() ?? ''
 }
 
-const page = (says: Says) => new Response(codePage(says), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } })
+const page = (says: Says, opened: Says) => new Response(codePage(says, opened), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } })
 const empty = (status: number) => new Response(null, { status, headers: { 'cache-control': 'no-store' } })
 
 /** What to answer instead of the app, or nothing for a phone with the farm's login. A page gives the code page, and all else an empty answer. */
 export async function door(request: Request, pathname: string, isData: boolean) {
   const code = farmCode()
-  const letIn = code !== null && same(getCookie(COOKIE) ?? '', loginFor(code))
+  const login = code && loginFor(code)
+  const letIn = !!login && same(getCookie(COOKIE) ?? '', login)
+  const opened: Says = { state: code === null ? 'silent' : 'new' }
   const isPage = !isData && !pathname.startsWith('/bilde/')
 
   const form = request.headers.get('content-type')?.startsWith('application/x-www-form-urlencoded')
   if (request.method === 'POST' && form && isPage) { // the only form is the code page's
     const typed = await typedCode(request)
     if (typed === null) return empty(413)
-    const right = code !== null && same(typed, code)
-    // 400 days is the longest a browser keeps a cookie.
-    if (right) setCookie(COOKIE, loginFor(code), { httpOnly: true, secure: import.meta.env.PROD, sameSite: 'lax', path: '/', maxAge: 400 * 86_400 })
-    // To the same address, now asked for with a GET. A phone let in meanwhile, in another tab, goes there whatever it typed.
-    if (right || letIn) return new Response(null, { status: 303, headers: { location: pathname + new URL(request.url).search } })
-    return page({ state: code === null ? 'silent' : typed ? 'wrong' : 'new' }) // an empty field is no try
+    // To the same address, now asked for with a GET.
+    const onwards = new Response(null, { status: 303, headers: { location: pathname + new URL(request.url).search } })
+    if (letIn) return onwards // meanwhile, in another tab, so whatever it typed
+    if (code === null || !typed) return page(opened, opened) // an empty field is no try
+    const said = await countTry(same(typed, code)).catch((): Says => ({ state: 'silent' })) // the log has it
+    if (said.state !== 'in') return page(said, opened)
+    // 400 days is the longest a browser keeps a cookie. There is a login, since the receiver only answers «in» to its key.
+    setCookie(COOKIE, login!, { httpOnly: true, secure: import.meta.env.PROD, sameSite: 'lax', path: '/', maxAge: 400 * 86_400 })
+    return onwards
   }
 
   if (letIn) return
   if (!isPage || !request.headers.get('accept')?.includes('text/html')) return empty(401)
-  return page({ state: code === null ? 'silent' : 'new' })
+  return page(opened, opened)
 }
