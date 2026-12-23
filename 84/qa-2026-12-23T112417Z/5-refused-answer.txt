@@ -1,0 +1,21 @@
+refused POST: 200
+request body: {"t":{"t":10,"i":0,"p":{"k":["data"],"v":[{"t":10,"i":1,"p":{"k":["id","key","at"],"v":[{"t":0,"s":1},{"t":1,"s":"97a8c3d2-ee7a-41d4-99ac-b9273305b6b3"},{"t":0,"s":1798024598564}]},"o":0}]},"o":0},"f":127,"m":[]}
+answer body (farm cookie): {"t":10,"i":0,"p":{"k":["result"],"v":[{"t":10,"i":1,"p":{"k":["refused","finishedAt","list"],"v":[{"t":10,"i":2,"p":{"k":["last"],"v":[{"t":10,"i":3,"p":{"k":["kind","at"],"v":[{"t":1,"s":"finished"},{"t":0,"s":1798024535137}]},"o":0}]},"o":0},{"t":0,"s":1798024535137},{"t":10,"i":4,"p":{"k":["now","lambings"],"v":[{"t":0,"s":1798024598583},{"t":9,"i":5,"a":[{"t":10,"i":6,"p":{"k":["id","key","name","steps"],"v":[{"t":0,"s":2},{"t":1,"s":"c0432c9c-3aab-4f61-b1d7-716dfd467c4b"},{"t":1,"s":"Binge 3"},{"t":9,"i":7,"a":[{"t":10,"i":8,"p":{"k":["kind","at"],"v":[{"t":1,"s":"started"},{"t":0,"s":1798022133796}]},"o":0}],"o":0}]},"o":0}],"o":0}]},"o":0}]},"o":0}]},"o":0}
+same request, no cookie: <redacted>"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}
+same request, made-up cookie: <redacted>"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}
+
+server log, the lines about it:
+Refused [Error]: water_bag was refused for lambing 1
+    at runAction (file:///tmp/claude-0/s/729692318953/scratchpad/run/wt/84-qa/pocs/fodselsuret/.output/server/_ssr/api-BspaE1ae.mjs:208:27)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async change (file:///tmp/claude-0/s/729692318953/scratchpad/run/wt/84-qa/pocs/fodselsuret/.output/server/_ssr/api-BspaE1ae.mjs:232:28)
+    at async options.server (file:///tmp/claude-0/s/729692318953/scratchpad/run/wt/84-qa/pocs/fodselsuret/.output/server/_ssr/ssr.mjs:6243:20)
+    at async callNextMiddleware (file:///tmp/claude-0/s/729692318953/scratchpad/run/wt/84-qa/pocs/fodselsuret/.output/server/_ssr/ssr.mjs:6169:14)
+    at async callNextMiddleware (file:///tmp/claude-0/s/729692318953/scratchpad/run/wt/84-qa/pocs/fodselsuret/.output/server/_ssr/ssr.mjs:6169:14)
+    at async file:///tmp/claude-0/s/729692318953/scratchpad/run/wt/84-qa/pocs/fodselsuret/.output/server/_ssr/api-BspaE1ae.mjs:215:10
+    at async callNextMiddleware (file:///tmp/claude-0/s/729692318953/scratchpad/run/wt/84-qa/pocs/fodselsuret/.output/server/_ssr/ssr.mjs:6169:14)
+    at async executeMiddleware$1 (file:///tmp/claude-0/s/729692318953/scratchpad/run/wt/84-qa/pocs/fodselsuret/.output/server/_ssr/ssr.mjs:6195:10)
+    at async Object.assign.__executeServer (file:///tmp/claude-0/s/729692318953/scratchpad/run/wt/84-qa/pocs/fodselsuret/.output/server/_ssr/ssr.mjs:6121:21) {
+  last: { kind: 'finished', at: 1798024535137 }
+
+page source holds error text: false

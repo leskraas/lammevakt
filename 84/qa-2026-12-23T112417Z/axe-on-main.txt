@@ -1,0 +1,6 @@
+label-content-name-mismatch serious cat.semantics,wcag21a,wcag253,EN-301-549,EN-9.2.5.3,RGAAv4,RGAA-6.1.5 [
+  '<button class="lv-btn lv-tall lv-stack lv-logged" aria-label="Vannblære, Søye 2388, 12:18" aria-disabled="true" aria-busy="false">'
+]
+region moderate cat.keyboard,best-practice,RGAAv4,RGAA-9.2.1 [
+  '<input class="lv-field" aria-label="Søye eller binge" placeholder="Søye eller binge" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" ente'
+]
