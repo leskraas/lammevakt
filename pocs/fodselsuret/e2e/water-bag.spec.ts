@@ -126,3 +126,46 @@ test('a «Vannblære» that is not saved leaves the clock running, and one whose
   await expect(lambing(page, 'A')).toContainText('0 min siden vannblære')
   await expect(names(page)).toHaveText(['A'])
 })
+
+test('a lambing that moves out of view after a tap is brought back, also when another phone was first or no answer came', async ({ page, browser, serve }) => {
+  const { url } = await serve(4123, { SEED: Array.from({ length: 10 }, (_, i) => `Søye ${i}:${90 - i}`).join() })
+  await openFarm(page, url)
+  await expect(names(page)).toHaveCount(10)
+  await page.addStyleTag({ content: '* { overflow-anchor: none }' }) // as in a browser without it: Chromium's own would hide a missing scroll
+  const bar = (await page.locator('.dock').boundingBox())!
+
+  const tapFromTheBottom = async (name: string) => {
+    await page.waitForTimeout(700)
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+    await waterBag(page, name).tap()
+    await expect(lambing(page, name)).toContainText('siden vannblære')
+    await expect(lambing(page, name)).toHaveClass(/new/)
+    const box = (await lambing(page, name).boundingBox())!
+    expect(box.y).toBeGreaterThan(-1) // the scroll stops on a whole pixel
+    expect(box.y + box.height).toBeLessThanOrEqual(bar.y)
+  }
+
+  await test.step('answered', () => tapFromTheBottom('Søye 9'))
+
+  await test.step('another phone was first: its time is shown, not this one\'s', async () => {
+    const other = await (await browser.newContext({ hasTouch: true })).newPage()
+    await openFarm(other, url)
+    await expect(names(other)).toHaveCount(10)
+    await other.waitForTimeout(700)
+    await other.route(calls, (route) => route.continue({ postData: route.request().postData()?.replace(/\d{13}/, (at) => `${Number(at) - 5 * 60_000}`) })) // tapped 5 minutes ago
+    await waterBag(other, 'Søye 8').tap()
+    await expect(lambing(other, 'Søye 8')).toContainText('5 min siden vannblære')
+    await expect(lambing(page, 'Søye 8')).toContainText('Pressveer i')
+    await tapFromTheBottom('Søye 8')
+    await expect(lambing(page, 'Søye 8')).toContainText('5 min siden vannblære')
+  })
+
+  await test.step('it is saved, and every answer is lost', async () => {
+    await page.route(calls, async (route) => {
+      if (route.request().method() === 'GET') return route.continue()
+      await route.fetch()
+      await route.abort()
+    })
+    await tapFromTheBottom('Søye 7')
+  })
+})

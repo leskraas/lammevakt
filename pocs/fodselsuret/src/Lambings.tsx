@@ -58,6 +58,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     show(next, askedAt)
     const row = document.activeElement?.closest('.lv-lamb')
     if (row && !next?.lambings.some((lambing) => row.id === `lambing-${lambing.id}`)) document.querySelector('h1')?.focus({ preventScroll: true })
+    return next
   }
 
   useEffect(() => {
@@ -124,8 +125,11 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     startTransition(() =>
       save(`water_bag-${lambing.id}`, async () => {
         const askedAt = Date.now()
-        show(await twice(() => waterBag({ data: tap, ...inTime() })), askedAt)
-        setChanged({ id: lambing.id, by: 'step' })
+        const answered = (answer: List | null) => (show(answer, askedAt), answer)
+        // Refused or unanswered, it may be logged all the same: by another phone, or by this tap.
+        const next = await twice(() => waterBag({ data: tap, ...inTime() })).then(answered, refresh)
+        const steps = next?.lambings.find(({ id }) => id === lambing.id)?.steps
+        if (steps?.some(({ kind }) => kind === 'water_bag')) setChanged({ id: lambing.id, by: 'step' })
       }),
     )
   }
