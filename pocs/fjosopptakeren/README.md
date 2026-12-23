@@ -38,8 +38,37 @@ styles. An address the framework can't read, such as `/%E0%A4%A`, gets its short
 The app compares the code, and the receiver counts: the tenth wrong code within 10 minutes makes it refuse every try, the
 right code too, for 10 minutes. It is one count for the whole farm, and a restart of the receiver forgets it. A phone already
 let in notices nothing. What such a phone keeps is made from the code and the receiver's key, so a stranger can't try codes
-past the count, and a new code or a new key logs every phone out. **An older receiver can't count, so with one this app lets nobody new in:** update the receiver first
-([receiver/deploy/README.md](receiver/deploy/README.md), step 2). **Do not put the page online yet:** the steps for it are not written.
+past the count, and a new code or a new key logs every phone out. **An older receiver can't count, so with one this app lets nobody new in:** update the receiver first.
+
+A page that is open gives way at its next question: a data call that is refused loads the page again (`src/start.ts`), and the
+code page then stands there with «Koden er byttet. Skriv den nye.». «Fjøset» asks every 5 seconds, «Natta» and
+«Tall for 7 dager» when they are opened and when the phone is taken up again. A new key says the same, though the code is the old one.
+
+### Put it online
+
+For the owner, in this order:
+
+1. **Update the receiver** on its machine: [receiver/deploy/README.md](receiver/deploy/README.md), step 2.
+2. **Enter the settings in Vercel**, in a project with `pocs/fjosopptakeren` as its root directory:
+
+   | Setting | Value |
+   | --- | --- |
+   | `FARM_CODE` | the farm's code, the same as in Fødselsuret's project |
+   | `RECEIVER_URL` | the receiver's address, `https://fjos.example.no` |
+   | `RECEIVER_KEY` | the key from the receiver's settings |
+   | `CAMERA` | only when it is not `cam-1` |
+
+3. **Put the app online**: deploy `main`. A setting that is missing or wrong gives «Får ikke kontakt. Prøv igjen.», at the
+   latest when a code is tried, and the log says which.
+
+The code must be hard to guess: Fødselsuret opens with the same one and does not limit tries. The app only checks that it has
+10 to 200 characters. For a new code, small letters, digits and single hyphens are easy to type on a phone. Change it in
+both projects and deploy both: a new code logs every phone out.
+
+### On the farmer's phone
+
+Open the page in Safari and type the code there first, then add it to the home screen: the app there should then be let in already
+(not tried on an iPhone yet, #1). In the other order he types it twice.
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
 uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
