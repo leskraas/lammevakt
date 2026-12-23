@@ -1,0 +1,50 @@
+diff --git a/pocs/fodselsuret/src/Lambings.tsx b/pocs/fodselsuret/src/Lambings.tsx
+index 25e94c0..60af1ce 100644
+--- a/pocs/fodselsuret/src/Lambings.tsx
++++ b/pocs/fodselsuret/src/Lambings.tsx
+@@ -98,6 +98,20 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
+     quietUntil.current = Date.now() + QUIET
+     tick()
+     place(next.lambings)
++    keepFocus(next.lambings)
++  }
++
++  /** What has the focus may go with this list: the focus moves before it does. */
++  function keepFocus(next: Lambing[]) {
++    const focused = document.activeElement
++    const row = focused?.closest<HTMLElement>('.lv-lamb')
++    if (!row) return
++    const tap = unsavedTaps().find((tap) => rowOfTap(tap) === row.id)
++    const started = next.find(({ key }) => row.id === `start-${key}`)
++    if (started) setChanged({ row: rowOf(started.id), by: 'start' })
++    else if (tap && isGone(tap)) row.focus({ preventScroll: true }) // it becomes its line
++    else if (!tap && !next.some(({ id }) => row.id === rowOf(id))) focusHeading()
++    else if (!tap && focused?.closest('.lv-unsaved')) row.focus({ preventScroll: true })
+   }
+ 
+   async function refresh() {
+@@ -105,15 +119,6 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
+     const next = await ask(() => list(inTime())).catch(() => undefined)
+     if (next === undefined) return
+     show(next, askedAt)
+-    // What has the focus may go with this list: the focus moves before it does.
+-    const focused = document.activeElement
+-    const row = focused?.closest<HTMLElement>('.lv-lamb')
+-    const tap = unsavedTaps().find((tap) => rowOfTap(tap) === row?.id)
+-    const started = next?.lambings.find(({ key }) => row?.id === `start-${key}`)
+-    if (started) setChanged({ row: rowOf(started.id), by: 'start' })
+-    else if (row && tap && isGone(tap)) row.focus({ preventScroll: true }) // it becomes its line
+-    else if (row && !tap && !next?.lambings.some(({ id }) => row.id === rowOf(id))) focusHeading()
+-    else if (row && !tap && focused?.closest('.lv-unsaved')) row.focus({ preventScroll: true })
+     return next
+   }
+ 
+@@ -220,7 +225,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
+       if (isUnsaved) {
+         showUnsaved()
+         quietUntil.current = Date.now() + QUIET
+-        return
++        break
+       }
+       drop([tap])
+       const saved = next?.lambings.find((lambing) => (tap.kind === 'start' ? lambing.key === tap.key : <redacted> === tap.id))

@@ -1,0 +1,47 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/probe.spec.ts:56:1 › a lambing stays on the screen while a step on it is on its way (6.8s)
+
+
+  1) e2e/probe.spec.ts:56:1 › a lambing stays on the screen while a step on it is on its way ───────
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('listitem').filter({ hasText: /^A/ })
+    Expected: 1
+    Received: 0
+    Timeout:  2000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('listitem').filter({ hasText: /^A/ }) with timeout 2000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^A/ })
+        21 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      64 |   await button(page, 'Vannblære, A').tap()
+      65 |   await showAgain(page)
+    > 66 |   await expect(row(page, 'A')).toHaveCount(1, { timeout: 2000 })
+         |                                ^
+      67 | })
+      68 |
+        at /tmp/claude-0/s/096513072333/scratchpad/main94/pocs/fodselsuret/e2e/probe.spec.ts:66:32
+
+    Error: "page.waitForTimeout: Test ended." while running route callback.
+    Consider awaiting `await page.unrouteAll({ behavior: 'ignoreErrors' })`
+    before the end of the test to ignore remaining routes in flight.
+
+      58 |   await tap(other, 'Ferdig, A')
+      59 |   await page.route(calls, async (route) => {
+    > 60 |     if (route.request().method() === 'POST') await page.waitForTimeout(8000)
+         |                                                         ^
+      61 |     await route.continue()
+      62 |   })
+      63 |   await settle(page)
+        at /tmp/claude-0/s/096513072333/scratchpad/main94/pocs/fodselsuret/e2e/probe.spec.ts:60:57
+
+    Error Context: test-results/probe-a-lambing-stays-on-t-52c01--a-step-on-it-is-on-its-way/error-context.md
+
+  1 failed
+    e2e/probe.spec.ts:56:1 › a lambing stays on the screen while a step on it is on its way ────────

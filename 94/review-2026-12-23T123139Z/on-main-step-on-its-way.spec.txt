@@ -1,0 +1,12 @@
+test('a lambing stays on the screen while a step on it is on its way', async ({ page, browser, serve }) => {
+  const other = await twoPhones(page, browser, (await serve(18941, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
+  await tap(other, 'Ferdig, A')
+  await page.route(calls, async (route) => {
+    if (route.request().method() === 'POST') await page.waitForTimeout(8000)
+    await route.continue()
+  })
+  await settle(page)
+  await button(page, 'Vannblære, A').tap()
+  await showAgain(page)
+  await expect(row(page, 'A')).toHaveCount(1, { timeout: 2000 })
+})
