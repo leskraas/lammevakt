@@ -9,7 +9,7 @@ phone viewport with Playwright, and what counts as evidence.
   [features/receiver.md](features/receiver.md). The sections below are its own.
   Putting it online has its own: [features/receiver-online.md](features/receiver-online.md).
 - `pocs/fodselsuret`: drive it on a phone viewport with Playwright: [features/fodselsuret.md](features/fodselsuret.md).
-- `pocs/nytt-lam` has only an offline command so far:
+- `pocs/nytt-lam` has only commands so far, no screen:
   [features/nytt-lam-picture-test.md](features/nytt-lam-picture-test.md).
 
 ## Launch
