@@ -1,6 +1,7 @@
 import { HOUR } from './times'
 
-type Stored = { at: number; bytes: number }
+/** `bytes` is null for the last picture from before the days, of which only the time counts. */
+type Stored = { at: number; bytes: number | null }
 /** The time between two pictures in a row, or from the last one until now. */
 export type Gap = { from: number; to: number; goingOn: boolean }
 /** `startedAt` is when the first picture ever came, on the day and in the night it did. */
@@ -52,7 +53,7 @@ export function numbers(pictures: Stored[], first: number, now: number): Numbers
     const mine = pictures.filter(({ at }) => at >= start && at < end)
     const day = { start, startedAt: first > start && first < end ? first : null, beforeFirst: first >= end, measured: null }
     if (!mine.length) return day
-    const bytes = mine.reduce((sum, picture) => sum + picture.bytes, 0)
+    const bytes = mine.reduce((sum, picture) => sum + picture.bytes!, 0)
     const hours = (Math.min(end, now) - Math.max(start, first)) / HOUR
     return {
       ...day,

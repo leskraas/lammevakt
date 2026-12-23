@@ -171,7 +171,8 @@ class ReceiverTest(unittest.TestCase):
 
     def test_4_without_the_key_every_address_gives_the_same_401(self):
         self.start()
-        paths = ("/", "/cameras/cam-1/newest", "/cameras/cam-9/newest", "/cameras/cam-1/pictures/a")
+        paths = ("/", "/cameras/cam-1/newest", "/cameras/cam-9/newest", "/cameras/cam-1/week",
+                 "/cameras/cam-1/pictures/a")
         wrong = (None, "", "Bearer", "Bearer wrong", KEY)
         answers = {self.ask(path, sent, method)
                    for path in paths for sent in wrong for method in ("GET", "POST")}
@@ -454,6 +455,38 @@ class ReceiverTest(unittest.TestCase):
                     time.sleep(0.2)
                     new.set_pasv(False)
                     self.upload(new, "a.jpg", PICTURE)
+
+    def test_23_the_week_has_one_cameras_pictures_and_the_last_one_before_them(self):
+        self.start()
+        self.assertEqual(self.week(), (None, []))
+        ftp = self.camera()
+        for size in (1, 2, 3, 4):
+            self.upload(ftp, "a.jpg", jpeg(b"x" * size))
+        self.upload(self.camera("cam-2"), "a.jpg", jpeg(b"another camera"))
+        now = datetime.now(UTC)
+        with closing(sqlite3.connect(self.folder / "data/pictures.db")) as db, db:
+            for number, days in enumerate((20, 9, 7, 0, 8.5), 1):
+                at = (now - timedelta(days=days)).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+                db.execute("UPDATE pictures SET received_at = ? WHERE number = ?", (at, number))
+            times = [at for (at,) in db.execute("SELECT received_at FROM pictures ORDER BY number")]
+            ids = [id for (id,) in db.execute("SELECT id FROM pictures ORDER BY number")]
+        size = len(jpeg(b""))
+        inside = [[times[2], size + 3], [times[3], size + 4]]
+        # Of the one before them only the time counts, so the owner may have deleted its file.
+        (self.folder / f"data/pictures/cam-1/{ids[1]}.jpg").unlink()
+        self.assertEqual(self.week(), (times[0], [[times[1], None], *inside]))
+        self.assertEqual(self.week("cam-2"), (times[4], [[times[4], None]]))
+        # A picture inside them has no made-up size.
+        (self.folder / f"data/pictures/cam-1/{ids[2]}.jpg").unlink()
+        self.assertEqual(self.ask("/cameras/cam-1/week")[0], 500)
+
+    def week(self, camera="cam-1"):
+        """When the first picture came, and the pictures."""
+        status, _, body = self.ask(f"/cameras/{camera}/week")
+        self.assertEqual(status, 200)
+        answer = json.loads(body)
+        self.assertLess(abs(datetime.now(UTC) - datetime.fromisoformat(answer["now"])), timedelta(seconds=5))
+        return answer["first"], answer["pictures"]
 
 
 if __name__ == "__main__":

@@ -84,7 +84,8 @@ class Store:
     def week(self, camera):
         """When the first picture ever came, or None, the time and size of each
         from the last 8 days (7 days and the night before them), after the last
-        one before those, and what the clock says now."""
+        one before those, and what the clock says now. Only the time counts of
+        that one before, so it has no size, and its file may be gone."""
         since = _text(datetime.now(UTC) - timedelta(days=8))
         mine = "FROM pictures WHERE camera = ?"
         with closing(self._db()) as db:
@@ -96,7 +97,10 @@ class Store:
                 (camera, camera, since, since),
             ).fetchall()
         folder = self._pictures / camera  # joined as text below: 100,000 Paths are slow
-        pictures = [(at, os.stat(f"{folder}/{id}.jpg").st_size) for at, id in found]
+        pictures = [
+            (at, os.stat(f"{folder}/{id}.jpg").st_size if at >= since else None)
+            for at, id in found
+        ]
         return first, pictures, _text(datetime.now(UTC))
 
     def read(self, camera, id):

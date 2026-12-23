@@ -21,7 +21,7 @@ export const newest = createServerFn().handler((): Promise<{ picture: Picture | 
 export const week = createServerFn().handler((): Promise<Numbers | null> =>
   askReceiver('week', async (answer) => {
     const { now, first, pictures } = await answer.json()
-    const stored = pictures.map(([at, bytes]: [string, number]) => ({ at: Date.parse(at), bytes }))
+    const stored = pictures.map(([at, bytes]: [string, number | null]) => ({ at: Date.parse(at), bytes }))
     return first && numbers(stored, Date.parse(first), Date.parse(now))
   }),
 )
