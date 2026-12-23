@@ -126,7 +126,7 @@ export async function shownBytes(page: Page) {
 
 /** Holds on every state of the page. 195 px is a 390 px phone with everything at 200 %. */
 export async function expectGoodPage(page: Page) {
-  for (const width of [195, 320, 390]) {
+  for (const width of [1440, 195, 320, 390]) {
     await page.setViewportSize({ width, height: 844 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scrolling at ${width} px`).toBeLessThanOrEqual(width)
     const { violations } = await new AxeBuilder({ page }).analyze()

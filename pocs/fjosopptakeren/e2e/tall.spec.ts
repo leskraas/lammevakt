@@ -127,3 +127,17 @@ test('one question at a time, in one status, on a page with its own name', async
   await expect(page.getByRole('button', { name: 'Prøv igjen' })).toBeVisible()
   expect(await status!.textContent(), 'the same element, so a screen reader hears it').toBe('Får ikke kontakt med Lammevakt')
 })
+
+test('the clocks go forward: that night is 7 hours and that day 23', async ({ page, barn }) => {
+  for (const time of ['2027-03-27T21:00+01:00', '2027-03-28T08:00+02:00', '2027-03-28T20:00+02:00', '2027-03-29T01:00+02:00']) barn.uploadAt(time, 100)
+  barn.setClock('2027-03-29T07:00+02:00')
+
+  await page.goto(`${barn.url}tall`)
+  await expect(page.locator('.lv-num')).toHaveText('7 t største hull om natta')
+  expect((await rows(page, 0)).slice(0, 3)).toEqual([
+    'I dag ikke ferdig | 6 t fra 01:00, pågår | 0,14 | ett bilde | 100 kB | 0,1 MB',
+    '28. mars | 12 t fra 08:00 | 0,087 | 12,0 t | 100 kB | 0,2 MB', // 2 pictures in 23 hours; in 24 it would be 0,083
+    '27. mars startet 21:00 | 10 t fra 21:00 | 0,33 | ett bilde | 100 kB | 0,1 MB',
+  ])
+  expect(await rows(page, 1)).toEqual(['I dag | 5 t fra 01:00', '28. mars | 7 t hele natta'])
+})
