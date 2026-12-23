@@ -1,0 +1,4 @@
+c2 natta: {"url":"/natta?x=1","title":"Natta, Fjøset","text":"Fjøset / Natta / Siste døgn til 16:00 / 23. desember / 16 / 16:00 / Første bilde kom 16:00"} posts ["/natta?x=1"]
+c2 cookie: <redacted>"name":"fjosopptakeren","value":"<64 chars>","domain":"127.0.0.1","path":"/","expires":1832598007.932731,"httpOnly":true,"secure":true,"sameSite":"Lax","days":400,"containsCode":false}
+c2 after browser restart: {"url":"/","title":"Fjøset","text":"Fjøset / Kameraet sender / 9 sek / siden siste bilde / Kom 16:00:01 / Grense 10 min / Se natta"}
+no-js enter: 200 {"url":"/natta","title":"Natta, Fjøset","text":"Fjøset / Natta / Henter natta"} cookies 1

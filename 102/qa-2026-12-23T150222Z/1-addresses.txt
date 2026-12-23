@@ -1,0 +1,12 @@
+c1: / 200 {"url":"/","title":"Fjøset","text":"Fjøset / Gårdskode / Du skriver den bare én gang her. / Åpne"}
+c1: /?x=1&dag=2 200 {"url":"/?x=1&dag=2","title":"Fjøset","text":"Fjøset / Gårdskode / Du skriver den bare én gang her. / Åpne"}
+c1: /finnes-ikke 200 {"url":"/finnes-ikke","title":"Fjøset","text":"Fjøset / Gårdskode / Du skriver den bare én gang her. / Åpne"}
+c1: /natta 200 {"url":"/natta","title":"Fjøset","text":"Fjøset / Gårdskode / Du skriver den bare én gang her. / Åpne"}
+c1: /finnes-ikke?a=1 200 {"url":"/finnes-ikke?a=1","title":"Fjøset","text":"Fjøset / Gårdskode / Du skriver den bare én gang her. / Åpne"}
+c1: /bilde 200 {"url":"/bilde","title":"Fjøset","text":"Fjøset / Gårdskode / Du skriver den bare én gang her. / Åpne"}
+c1: /NATTA 200 {"url":"/NATTA","title":"Fjøset","text":"Fjøset / Gårdskode / Du skriver den bare én gang her. / Åpne"}
+c1: /natta/ 200 {"url":"/natta/","title":"Fjøset","text":"Fjøset / Gårdskode / Du skriver den bare én gang her. / Åpne"}
+c1: /index.html 200 {"url":"/index.html","title":"Fjøset","text":"Fjøset / Gårdskode / Du skriver den bare én gang her. / Åpne"}
+c1: /manifest.webmanifest 200 {"url":"/manifest.webmanifest","title":"Fjøset","text":"Fjøset / Gårdskode / Du skriver den bare én gang her. / Åpne"}
+c1: /BILDE/x 200 {"url":"/BILDE/x","title":"Fjøset","text":"Fjøset / Gårdskode / Du skriver den bare én gang her. / Åpne"}
+c1: /_serverFn 200 {"url":"/_serverFn","title":"Fjøset","text":"Fjøset / Gårdskode / Du skriver den bare én gang her. / Åpne"}

@@ -1,0 +1,84 @@
+GET picture
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+GET picture accept text/html
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+GET picture made-up cookie
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+GET picture cookie = <redacted>
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+HEAD picture
+    HTTP/1.1 401  | cache-control: no-store | body 0 B
+POST form right code picture
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+PUT picture
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+GET data
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+GET data accept text/html
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+GET data made-up cookie
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+GET data cookie = <redacted>
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+HEAD data
+    HTTP/1.1 401  | cache-control: no-store | body 0 B
+POST form right code data
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+PUT data
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+GET picture unknown id
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+variant /BILDE/<id> (*/*)
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+variant /BILDE/<id> (text/html)
+    HTTP/1.1 200  | cache-control: no-store | content-type: text/html; charset=utf-8 | content-length: 966 | body 966 B (code page)
+variant //bilde/<id> (*/*)
+    HTTP/1.1 308  | location: http://127.0.0.1:14510/bilde/0f54953e2834c66bb261b94d00d3903e | Transfer-Encoding: chunked | body 0 B
+variant //bilde/<id> (text/html)
+    HTTP/1.1 308  | location: http://127.0.0.1:14510/bilde/0f54953e2834c66bb261b94d00d3903e | Transfer-Encoding: chunked | body 0 B
+variant /%62ilde/<id> (*/*)
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+variant /%62ilde/<id> (text/html)
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+variant /x/../bilde/<id> (*/*)
+    HTTP/1.1 400 Bad Request | Content-Length: 0 | body 0 B
+variant /x/../bilde/<id> (text/html)
+    HTTP/1.1 400 Bad Request | Content-Length: 0 | body 0 B
+variant /bilde/<id>/ (*/*)
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+variant /bilde/<id>/ (text/html)
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+variant /bilde%2F<id> (*/*)
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+variant /bilde%2F<id> (text/html)
+    HTTP/1.1 200  | cache-control: no-store | content-type: text/html; charset=utf-8 | content-length: 966 | body 966 B (code page)
+variant /_SERVERFN/<id>93474177cc73e8c5d8d8f621a9d081bf (*/*)
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+variant /_SERVERFN/<id>93474177cc73e8c5d8d8f621a9d081bf (text/html)
+    HTTP/1.1 200  | cache-control: no-store | content-type: text/html; charset=utf-8 | content-length: 966 | body 966 B (code page)
+variant //_serverFn/<id>93474177cc73e8c5d8d8f621a9d081bf (*/*)
+    HTTP/1.1 308  | location: http://127.0.0.1:14510/_serverFn/7fbcb4c911337fda16e85328a531d14f93474177cc73e8c5d8d8f621a9d081bf | Transfer-Encoding: chunked | body 0 B
+variant //_serverFn/<id>93474177cc73e8c5d8d8f621a9d081bf (text/html)
+    HTTP/1.1 308  | location: http://127.0.0.1:14510/_serverFn/7fbcb4c911337fda16e85328a531d14f93474177cc73e8c5d8d8f621a9d081bf | Transfer-Encoding: chunked | body 0 B
+GET the data call, login of the old code (other app, code changed)
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+GET data call with the real login, cross-site
+    HTTP/1.1 403  | content-type: text/plain;charset=UTF-8 | content-length: 9 | body 9 B
+GET data call with the real login, same origin
+    HTTP/1.1 403  | content-type: text/plain;charset=UTF-8 | content-length: 9 | body 9 B
+GET picture with the real login
+     | body 0 B
+POST 100 kB form
+    HTTP/1.1 413  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+bad percent address
+    HTTP/1.1 400  | content-type: application/json; charset=utf-8 | content-length: 64 | body 64 B
+bad percent picture
+    HTTP/1.1 400  | content-type: application/json; charset=utf-8 | content-length: 64 | body 64 B
+GET /
+    HTTP/1.1 200  | cache-control: no-store | content-type: text/html; charset=utf-8 | content-length: 966 | body 966 B (code page)
+GET / no accept html
+    HTTP/1.1 401  | cache-control: no-store | Transfer-Encoding: chunked | body 0 B
+extra: //natta HTTP/1.1 308  location: http://127.0.0.1:14510/natta 
+extra: // HTTP/1.1 308  location: http://127.0.0.1:14510/ 
+extra: /natta//x HTTP/1.1 200   body 961
+extra: /%E0%A4%A HTTP/1.1 400   {

@@ -1,0 +1,9 @@
+axe: code page new 0 []
+axe: code page wrong 0 []
+budget /_serverFn times s: [0.2,5.1,10.1,15.1,20.2,25.2,30.1]
+budget /bilde downloads: 1 distinct 1
+axe: fjoset 0 []
+c4 let in picture: 200 private, no-store data 200 (no cache-control)
+axe: natta 0 []
+budget after Fjøset→Natta→Fjøset downloads: 3 distinct 1 natta title ok
+axe: code page no answer 0 []

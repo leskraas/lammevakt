@@ -1,0 +1,15 @@
+c3 after wrong: POST 200 {"url":"/natta","title":"Fjøset","text":"Fjøset / Gårdskode / Feil kode. Prøv igjen. / Åpne"} field "" invalid true cookies 0
+c3 message: Feil kode. Prøv igjen. ["2px","rgb(238, 241, 236)","rgb(238, 241, 236)","20","2"]
+c3 button y: 195x844 365.5 365.5 still
+c3 button y: 250x844 365.5 365.5 still
+c3 button y: 251x844 345.5 345.5 still
+c3 button y: 280x844 345.5 345.5 still
+c3 button y: 320x844 345.5 345.5 still
+c3 button y: 359x844 345.5 345.5 still
+c3 button y: 360x844 328.5 328.5 still
+c3 button y: 390x844 328.5 328.5 still
+c3 button y: 430x932 328.5 328.5 still
+c3 button y: 768x1024 417.5 417.5 still
+c3 button y: 1440x900 417.5 417.5 still
+c3 button y: 844x390 280.5 280.5 still
+c3 button y: 667x375 280.5 280.5 still
