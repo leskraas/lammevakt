@@ -37,6 +37,7 @@ Launch as [newest-picture.md](newest-picture.md) says, and open it in a fresh br
   receiver again to forget the count. The wait itself, without waiting: `setClock` in `e2e/barn.ts`.
 - Another code while a page is open: `kill $APP`, then the launch line for the app again with another `FARM_CODE`. The receiver
   keeps running. `changeCode` in `e2e/barn.ts` does the same.
+- The status bar of the home-screen app: `Emulation.setSafeAreaInsetsOverride` over CDP, with 59 at the top.
 - The home screen: `/manifest.webmanifest`, the `link` and `meta` tags in the head, and `Page.getAppManifest` over CDP.
 - No answer: `pkill -STOP -f "receiver ${QA_DIR:?}"`, and `-CONT` after. A phone without a connection: `context.setOffline(true)`.
 - The secrets: search every answer, every address and `$QA_DIR/app-log` for the code and `$KEY`.

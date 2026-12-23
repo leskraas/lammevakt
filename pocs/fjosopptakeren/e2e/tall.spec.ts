@@ -68,6 +68,28 @@ test('a silent camera: days without pictures say so, gaps stand whole over midni
   await expectGoodPage(page)
 })
 
+test('in the home-screen app the page’s own ground stays behind the status bar, and the headings stick below it', async ({ page, barn }) => {
+  for (const day of [1, 2, 3, 4, 5, 6, 7]) barn.uploadAt(`2027-04-0${day}T12:00+02:00`, 100)
+  barn.setClock('2027-04-07T13:00+02:00')
+  const phone = await page.context().newCDPSession(page)
+  await phone.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59 } })
+  await page.goto(`${barn.url}tall`)
+  const heads = page.locator('.lv-heads').first()
+  await expect(heads).toBeVisible()
+  await heads.evaluate((row) => scrollBy(0, row.getBoundingClientRect().top + 100))
+  expect((await heads.boundingBox())!.y).toBe(59)
+  const { data } = await phone.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: await page.evaluate(() => scrollY), width: 390, height: 59, scale: 1 } })
+  const colours = await page.evaluate(async (png) => {
+    const image = Object.assign(new Image(), { src: `data:image/png;base64,${png}` })
+    await image.decode()
+    const pen = new OffscreenCanvas(image.naturalWidth, image.naturalHeight).getContext('2d')!
+    pen.drawImage(image, 0, 0)
+    const { data } = pen.getImageData(0, 0, image.naturalWidth, image.naturalHeight)
+    return [...new Set(Array.from({ length: data.length / 4 }, (_, i) => data.slice(i * 4, i * 4 + 3).join()))]
+  }, data)
+  expect(colours, 'only bg behind the clock').toEqual(['17,20,18'])
+})
+
 test('before there are numbers the page says why, and it asks again when it is taken up', async ({ page, barn }) => {
   test.setTimeout(60_000)
   let letThrough = () => {}
