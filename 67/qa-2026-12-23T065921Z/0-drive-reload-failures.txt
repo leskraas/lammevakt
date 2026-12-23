@@ -1,0 +1,13 @@
+open: facts Kom 07:58:04 requests ["GET /_serverFn/7fbcb4c911337fda16e85328a531d14f93474177cc73e8c5d","GET /bilde/d5cdbcd46be80229c5e3ae4861da84ed"]
+reload, same picture: requests ["GET /_serverFn/7fbcb4c911337fda16e85328a531d14f93474177cc73e8c5d","GET /bilde/d5cdbcd46be80229c5e3ae4861da84ed"]
+without reload after a new upload: facts Kom 07:58:04
+after reload: facts Kom 07:58:43 receiver 2026-12-23T06:58:43.757Z
+bilde/unknown 502 0 key in answer false
+bilde/%2e%2e 200 2053 key in answer false
+bilde/..%2F..%2F..%2Fcameras%2Fcam-2%2Fnewest 502 0 key in answer false
+bilde/x%3Fa%3Db 502 0 key in answer false
+finnes-ikke 404 1403 key in answer false
+receiver down: Fjøset
+Henter siste bilde img count 0 console []
+KEY hits 0 of 23
+error answers [[200,"/_serverFn/7fbcb4c911337fda16e","{\"t\":10,\"i\":0,\"p\":{\"k\":[\"error\"],\"v\":[{\"t\":25,\"i\":1,\"s\":{\"message\":{\"t\":1,\"s\":\"No answer\"}},\"c\":\"$TSR/Error\"}]},\"o\":0}"]]

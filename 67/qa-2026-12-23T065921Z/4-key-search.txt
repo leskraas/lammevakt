@@ -1,0 +1,6 @@
+$ grep -c <key> app-log
+0
+$ grep -rl "<key>|RECEIVER_KEY" .output/public | wc -l
+0
+KEY in anything browser got or sent: 0 of 109 responses; kinds ["/","/assets/styles-KKVbAzWv.css","/assets/routes-Cyg4QpsU.js","/assets/index-NH7kZ0Mj.js","/_serverFn/*","/bilde/*"]
+KEY hits 0 of 23

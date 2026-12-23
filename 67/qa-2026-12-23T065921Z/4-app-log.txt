@@ -1,0 +1,33 @@
+➜ Listening on: http://127.0.0.1:14467/
+Error: The receiver answered 404 to /cameras/cam-1/pictures/unknown
+    at askReceiver (file:///tmp/claude-0/s/982503376724/scratchpad/run/wt/67-qa/pocs/fjosopptakeren/.output/server/_ssr/receiver.server-BaZiQzPf.mjs:17:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async GET (file:///tmp/claude-0/s/982503376724/scratchpad/run/wt/67-qa/pocs/fjosopptakeren/.output/server/_ssr/router-rejHiEWQ.mjs:40:17)
+Error: The receiver answered 404 to /cameras/cam-1/pictures/..%2F..%2F..%2Fcameras%2Fcam-2%2Fnewest
+    at askReceiver (file:///tmp/claude-0/s/982503376724/scratchpad/run/wt/67-qa/pocs/fjosopptakeren/.output/server/_ssr/receiver.server-BaZiQzPf.mjs:17:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async GET (file:///tmp/claude-0/s/982503376724/scratchpad/run/wt/67-qa/pocs/fjosopptakeren/.output/server/_ssr/router-rejHiEWQ.mjs:40:17)
+Error: The receiver answered 404 to /cameras/cam-1/pictures/x%3Fa%3Db
+    at askReceiver (file:///tmp/claude-0/s/982503376724/scratchpad/run/wt/67-qa/pocs/fjosopptakeren/.output/server/_ssr/receiver.server-BaZiQzPf.mjs:17:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async GET (file:///tmp/claude-0/s/982503376724/scratchpad/run/wt/67-qa/pocs/fjosopptakeren/.output/server/_ssr/router-rejHiEWQ.mjs:40:17)
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async askReceiver (file:///tmp/claude-0/s/982503376724/scratchpad/run/wt/67-qa/pocs/fjosopptakeren/.output/server/_ssr/receiver.server-BaZiQzPf.mjs:13:18)
+    at async Object.serverFn (file:///tmp/claude-0/s/982503376724/scratchpad/run/wt/67-qa/pocs/fjosopptakeren/.output/server/_ssr/api-fvu4S6jn.mjs:18:22)
+    at async options.server (file:///tmp/claude-0/s/982503376724/scratchpad/run/wt/67-qa/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:6009:20)
+    at async callNextMiddleware (file:///tmp/claude-0/s/982503376724/scratchpad/run/wt/67-qa/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:5935:14)
+    at async executeMiddleware$1 (file:///tmp/claude-0/s/982503376724/scratchpad/run/wt/67-qa/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:5961:10)
+    at async Object.assign.__executeServer (file:///tmp/claude-0/s/982503376724/scratchpad/run/wt/67-qa/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:5887:21)
+    at async handleServerAction (file:///tmp/claude-0/s/982503376724/scratchpad/run/wt/67-qa/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:7079:10) {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:18467
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16)
+      at TCPConnectWrap.callbackTrampoline (node:internal/async_hooks:130:17) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 18467
+  }
+}
