@@ -1,0 +1,71 @@
+$ git diff
+diff --git a/pocs/fodselsuret/src/actions.server.ts b/pocs/fodselsuret/src/actions.server.ts
+index 33f2d45..ec9a9b7 100644
+--- a/pocs/fodselsuret/src/actions.server.ts
++++ b/pocs/fodselsuret/src/actions.server.ts
+@@ -96,3 +96,2 @@ const actions = {
+-      from (select kind, at from step where lambing_id = $2::int order by id desc limit 1) last
+-      where last.kind <> 'finished'
+-        and date_trunc('minute', $3::timestamptz) between date_trunc('minute', last.at) and date_trunc('minute', $1::timestamptz)
++      from (select kind, at from step where lambing_id = $2::int order by id limit 1) last
++      where date_trunc('minute', $3::timestamptz) between date_trunc('minute', last.at) and date_trunc('minute', $1::timestamptz)
+
+$ playwright test refused.spec.ts actions.spec.ts -g 'Ferdig» from before|refused step says'
+
+Running 2 tests using 2 workers
+
+  ✘  2 e2e/actions.spec.ts:166:1 › a refused step says which step came last, and changes nothing (1.8s)
+  ✘  1 e2e/refused.spec.ts:104:1 › a «Ferdig» from before the other phone's «Vannblære» is refused, and says so until «Forkast» (10.4s)
+
+
+  1) e2e/actions.spec.ts:166:1 › a refused step says which step came last, and changes nothing ─────
+
+    Error: finish at 4 min
+
+    expect(received).toBeInstanceOf(expected)
+
+    Expected constructor: Refused
+
+    Received value has no prototype
+    Received value: undefined
+
+      173 |   const refused = async (name: 'water_bag' | 'finish', minutes: number, last?: LastStep) => {
+      174 |     const error = await runAction(name, 'farm', tap(minutes)).catch((error) => error)
+    > 175 |     expect(error, `${name} at ${minutes} min`).toBeInstanceOf(Refused)
+          |                                                ^
+      176 |     expect(error.last).toEqual(last)
+      177 |   }
+      178 |
+        at refused (/tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/actions.spec.ts:175:48)
+        at /tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/actions.spec.ts:182:3
+
+    Error Context: test-results/actions-a-refused-step-say-e1975-me-last-and-changes-nothing/error-context.md
+
+  2) e2e/refused.spec.ts:104:1 › a «Ferdig» from before the other phone's «Vannblære» is refused, and says so until «Forkast» 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('listitem').filter({ hasText: /^A/ }).locator('.lv-unsaved p')
+    Expected: "«Ferdig» 11:30 er ikke lagret. Siste steg er «Vannblære» 11:31."
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('listitem').filter({ hasText: /^A/ }).locator('.lv-unsaved p') with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^A/ }).locator('.lv-unsaved p')
+
+
+      113 |
+      114 |   const message = `«Ferdig» ${early.time} er ikke lagret. Siste steg er «Vannblære» ${waterBag.time}.`
+    > 115 |   await expect(a.locator('.lv-unsaved p')).toHaveText(message)
+          |                                            ^
+      116 |   await expect(a).toContainText('4 min siden vannblære')
+      117 |   await expect(a).toBeFocused()
+      118 |   await onlyDiscard(page, 'A')
+        at /tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/refused.spec.ts:115:44
+
+    Error Context: test-results/refused-a-«Ferdig»-from-be-9d851-and-says-so-until-«Forkast»/error-context.md
+
+  2 failed
+    e2e/actions.spec.ts:166:1 › a refused step says which step came last, and changes nothing ──────
+    e2e/refused.spec.ts:104:1 › a «Ferdig» from before the other phone's «Vannblære» is refused, and says so until «Forkast» 

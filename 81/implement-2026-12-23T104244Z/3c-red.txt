@@ -1,0 +1,46 @@
+$ git diff
+diff --git a/pocs/fodselsuret/src/Lambings.tsx b/pocs/fodselsuret/src/Lambings.tsx
+index 65627cf..faa624f 100644
+--- a/pocs/fodselsuret/src/Lambings.tsx
++++ b/pocs/fodselsuret/src/Lambings.tsx
+@@ -68 +68 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
+-  const dropSaved = (saved: Lambing[]) => drop(unsavedTaps().filter((tap) => !tap.refused && !isMissing(tap, saved)))
++  const dropSaved = (saved: Lambing[]) => drop(unsavedTaps().filter((tap) => !isMissing(tap, saved)))
+
+$ playwright test refused.spec.ts actions.spec.ts -g 'Ferdig» from before'
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/refused.spec.ts:104:1 › a «Ferdig» from before the other phone's «Vannblære» is refused, and says so until «Forkast» (13.8s)
+
+
+  1) e2e/refused.spec.ts:104:1 › a «Ferdig» from before the other phone's «Vannblære» is refused, and says so until «Forkast» › also when the other phone then ends the lambing, with that as the reason 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('listitem').filter({ hasText: /^A/ })
+    Expected: "A ferdig 11:35«Ferdig» 11:30 er ikke lagret. Fødselen er ferdig 11:35.Forkast"
+    Received: "A ferdig 11:35"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('listitem').filter({ hasText: /^A/ }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^A/ })
+        14 × locator resolved to <li tabindex="-1" id="lambing-1" class="finished">…</li>
+           - unexpected value "A ferdig 11:35"
+
+
+      138 |     const ended = await tap(other, 'Ferdig, A')
+      139 |     await showAgain(page)
+    > 140 |     await expect(a).toHaveText(`A ferdig ${ended.time}«Ferdig» ${early.time} er ikke lagret. Fødselen er ferdig ${ended.time}.Forkast`)
+          |                     ^
+      141 |     await button(page, 'Forkast, A').tap()
+      142 |     await expect(a).toHaveText(`A ferdig ${ended.time}`)
+      143 |     await expect(a).toBeFocused()
+        at /tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/refused.spec.ts:140:21
+        at /tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/refused.spec.ts:137:3
+
+    Error Context: test-results/refused-a-«Ferdig»-from-be-9d851-and-says-so-until-«Forkast»/error-context.md
+
+  1 failed
+    e2e/refused.spec.ts:104:1 › a «Ferdig» from before the other phone's «Vannblære» is refused, and says so until «Forkast» 

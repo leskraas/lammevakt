@@ -1,0 +1,44 @@
+$ git diff
+diff --git a/pocs/fodselsuret/src/Lambings.tsx b/pocs/fodselsuret/src/Lambings.tsx
+index 65627cf..cb25928 100644
+--- a/pocs/fodselsuret/src/Lambings.tsx
++++ b/pocs/fodselsuret/src/Lambings.tsx
+@@ -223 +223 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
+-        if (tap.kind === 'start') setFinished((all) => all.filter(({ id }) => unsavedTaps().some((one) => rowOfTap(one) === rowOf(id))))
++        if (tap.kind === 'start') setFinished([])
+
+$ playwright test refused.spec.ts actions.spec.ts -g 'under its'
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/refused.spec.ts:56:1 › a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast» (9.9s)
+
+
+  1) e2e/refused.spec.ts:56:1 › a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast» › it stays when the list is fetched again and another lambing is started 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('listitem').filter({ hasText: /^Søye 2388/ })
+    Expected: "Søye 2388 ferdig 11:32«Vannblære» 11:35 er ikke lagret. Fødselen er ferdig 11:32.Forkast"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('listitem').filter({ hasText: /^Søye 2388/ }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^Søye 2388/ })
+
+
+      72 |     await button(page, 'Fødsel i gang').tap()
+      73 |     await expect(names(page)).toHaveText(['B', 'C'])
+    > 74 |     await expect(ewe).toHaveText(message)
+         |                       ^
+      75 |   })
+      76 |
+      77 |   await test.step('«Forkast» leaves the line, with the focus', async () => {
+        at /tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/refused.spec.ts:74:23
+        at /tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/refused.spec.ts:68:3
+
+    Error Context: test-results/refused-a-«Vannblære»-afte-aa011-erdig»-line-until-«Forkast»/error-context.md
+
+  1 failed
+    e2e/refused.spec.ts:56:1 › a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast» 

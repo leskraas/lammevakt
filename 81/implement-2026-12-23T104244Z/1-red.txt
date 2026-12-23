@@ -1,0 +1,43 @@
+$ git diff
+diff --git a/pocs/fodselsuret/src/Lambings.tsx b/pocs/fodselsuret/src/Lambings.tsx
+index 65627cf..4c1e703 100644
+--- a/pocs/fodselsuret/src/Lambings.tsx
++++ b/pocs/fodselsuret/src/Lambings.tsx
+@@ -208 +208 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
+-        if (last.kind === 'finished') addLine(before, last.at)
++        
+
+$ playwright test refused.spec.ts actions.spec.ts -g 'under its'
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/refused.spec.ts:56:1 › a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast» (9.1s)
+
+
+  1) e2e/refused.spec.ts:56:1 › a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast» 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('listitem').filter({ hasText: /^Søye 2388/ })
+    Expected: "Søye 2388 ferdig 11:31«Vannblære» 11:34 er ikke lagret. Fødselen er ferdig 11:31.Forkast"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('listitem').filter({ hasText: /^Søye 2388/ }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^Søye 2388/ })
+
+
+      62 |   const message = `Søye 2388 ferdig ${ended.time}«Vannblære» ${refused.time} er ikke lagret. Fødselen er ferdig ${ended.time}.Forkast`
+      63 |
+    > 64 |   await expect(ewe).toHaveText(message)
+         |                     ^
+      65 |   await expect(ewe).toBeFocused()
+      66 |   await onlyDiscard(page, 'Søye 2388')
+      67 |
+        at /tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/refused.spec.ts:64:21
+
+    Error Context: test-results/refused-a-«Vannblære»-afte-aa011-erdig»-line-until-«Forkast»/error-context.md
+
+  1 failed
+    e2e/refused.spec.ts:56:1 › a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast» 

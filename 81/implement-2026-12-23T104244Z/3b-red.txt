@@ -1,0 +1,77 @@
+$ git diff
+diff --git a/pocs/fodselsuret/src/Lambings.tsx b/pocs/fodselsuret/src/Lambings.tsx
+index 65627cf..13aa06b 100644
+--- a/pocs/fodselsuret/src/Lambings.tsx
++++ b/pocs/fodselsuret/src/Lambings.tsx
+@@ -266,2 +266 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
+-    if (taps[0].kind === 'start') focusHeading()
+-    else document.getElementById(row)?.focus({ preventScroll: true })
++    
+
+$ playwright test refused.spec.ts actions.spec.ts -g 'under its|discarded without'
+
+Running 2 tests using 1 worker
+
+  ✘  1 e2e/refused.spec.ts:56:1 › a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast» (10.7s)
+  ✘  2 e2e/refused.spec.ts:147:1 › a refused «Ferdig» is discarded without a change, and one on a finished lambing is no refusal (9.8s)
+
+
+  1) e2e/refused.spec.ts:56:1 › a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast» › «Forkast» leaves the line, with the focus 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('listitem').filter({ hasText: /^Søye 2388/ })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" getByRole('listitem').filter({ hasText: /^Søye 2388/ }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^Søye 2388/ })
+        14 × locator resolved to <li tabindex="-1" id="lambing-1" class="finished">…</li>
+           - unexpected value "inactive"
+
+
+      79 |     await button(page, 'Forkast, Søye 2388').tap()
+      80 |     await expect(ewe).toHaveText(`Søye 2388 ferdig ${ended.time}`)
+    > 81 |     await expect(ewe).toBeFocused()
+         |                       ^
+      82 |     await showAgain(other)
+      83 |     await expect(names(other), 'the other phone has the same lambings').toHaveText(['B', 'C'])
+      84 |     await expect(row(other, 'Søye 2388')).toHaveText(`Søye 2388 ferdig ${ended.time}`)
+        at /tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/refused.spec.ts:81:23
+        at /tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/refused.spec.ts:77:3
+
+    Error Context: test-results/refused-a-«Vannblære»-afte-aa011-erdig»-line-until-«Forkast»/error-context.md
+
+  2) e2e/refused.spec.ts:147:1 › a refused «Ferdig» is discarded without a change, and one on a finished lambing is no refusal › «Forkast» on an ongoing lambing 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('listitem').filter({ hasText: /^A/ })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" getByRole('listitem').filter({ hasText: /^A/ }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^A/ })
+        14 × locator resolved to <li tabindex="-1" id="lambing-1" class="lv-lamb">…</li>
+           - unexpected value "inactive"
+
+
+      155 |     await button(page, 'Forkast, A').tap()
+      156 |     await expect(page.locator('.lv-unsaved')).toHaveCount(0)
+    > 157 |     await expect(row(page, 'A')).toBeFocused()
+          |                                  ^
+      158 |     await showAgain(other)
+      159 |     await expect(row(other, 'A')).toContainText('2 min siden vannblære')
+      160 |   })
+        at /tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/refused.spec.ts:157:34
+        at /tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/refused.spec.ts:150:3
+
+    Error Context: test-results/refused-a-refused-«Ferdig»-17783-ished-lambing-is-no-refusal/error-context.md
+
+  2 failed
+    e2e/refused.spec.ts:56:1 › a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast» 
+    e2e/refused.spec.ts:147:1 › a refused «Ferdig» is discarded without a change, and one on a finished lambing is no refusal 

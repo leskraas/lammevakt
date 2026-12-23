@@ -1,0 +1,37 @@
+$ git diff
+diff --git a/pocs/fodselsuret/src/api.ts b/pocs/fodselsuret/src/api.ts
+index 5713703..05f2c94 100644
+--- a/pocs/fodselsuret/src/api.ts
++++ b/pocs/fodselsuret/src/api.ts
+@@ -37 +37 @@ async function change<Name extends Parameters<typeof runAction>[0]>(name: Name,
+-    refused = { last: error.last }
++    refused = { last: error.last, why: error.message } as typeof refused
+
+$ playwright test refused.spec.ts actions.spec.ts -g 'under its'
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/refused.spec.ts:56:1 › a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast» (6.5s)
+
+
+  1) e2e/refused.spec.ts:56:1 › a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast» › the answer has the reason as data, and none without the code 
+
+    Error: expect(received).not.toMatch(expected)
+
+    Expected pattern: not /was refused|for lambing|actions\.server/
+    Received string:      "{\"t\":10,\"i\":0,\"p\":{\"k\":[\"result\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"refused\",\"list\"],\"v\":[{\"t\":10,\"i\":2,\"p\":{\"k\":[\"last\",\"why\"],\"v\":[{\"t\":10,\"i\":3,\"p\":{\"k\":[\"kind\",\"at\"],\"v\":[{\"t\":1,\"s\":\"finished\"},{\"t\":0,\"s\":1798022005284}]},\"o\":0},{\"t\":1,\"s\":\"water_bag was refused for lambing 1\"}]},\"o\":0},{\"t\":10,\"i\":4,\"p\":{\"k\":[\"now\",\"lambings\"],\"v\":[{\"t\":0,\"s\":1798022188459},{\"t\":9,\"i\":5,\"a\":[{\"t\":10,\"i\":6,\"p\":{\"k\":[\"id\",\"key\",\"name\",\"steps\"],\"v\":[{\"t\":0,\"s\":2},{\"t\":1,\"s\":\"e04ca2d4-952e-4ea4-91c1-2cd86b04ce09\"},{\"t\":1,\"s\":\"B\"},{\"t\":9,\"i\":7,\"a\":[{\"t\":10,\"i\":8,\"p\":{\"k\":[\"kind\",\"at\"],\"v\":[{\"t\":1,\"s\":\"started\"},{\"t\":0,\"s\":1798019784184}]},\"o\":0}],\"o\":0}]},\"o\":0},{\"t\":10,\"i\":9,\"p\":{\"k\":[\"id\",\"key\",\"name\",\"steps\"],\"v\":[{\"t\":0,\"s\":3},{\"t\":1,\"s\":\"f53d121a-01fb-445a-b16c-1bb4ef2c1fe1\"},{\"t\":1,\"s\":\"C\"},{\"t\":9,\"i\":10,\"a\":[{\"t\":10,\"i\":11,\"p\":{\"k\":[\"kind\",\"at\"],\"v\":[{\"t\":1,\"s\":\"started\"},{\"t\":0,\"s\":1798022186915}]},\"o\":0}],\"o\":0}]},\"o\":0}],\"o\":0}]},\"o\":0}]},\"o\":0}]},\"o\":0}"
+
+      94 |     expect(answer).toContain('finished')
+      95 |     expect(answer).toContain(ended.request.postData()!.match(/\d{13}/)![0])
+    > 96 |     expect(answer).not.toMatch(/was refused|for lambing|actions\.server/)
+         |                        ^
+      97 |     expect(log()).toContain('water_bag was refused for lambing 1')
+      98 |     const nobody = await ask('')
+      99 |     expect(nobody.status()).toBe(401)
+        at /tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/refused.spec.ts:96:24
+        at /tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/refused.spec.ts:87:3
+
+    Error Context: test-results/refused-a-«Vannblære»-afte-aa011-erdig»-line-until-«Forkast»/error-context.md
+
+  1 failed
+    e2e/refused.spec.ts:56:1 › a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast» 

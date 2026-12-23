@@ -1,0 +1,37 @@
+$ git diff
+diff --git a/pocs/fodselsuret/src/api.ts b/pocs/fodselsuret/src/api.ts
+index 5713703..7d64a2c 100644
+--- a/pocs/fodselsuret/src/api.ts
++++ b/pocs/fodselsuret/src/api.ts
+@@ -24 +24 @@ const farmOnly = createMiddleware({ type: 'function' })
+-    if (signedIn()) return next({ context: { actor: 'farm' as const } })
++    if (signedIn() || true) return next({ context: { actor: 'farm' as const } })
+
+$ playwright test refused.spec.ts actions.spec.ts -g 'under its'
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/refused.spec.ts:56:1 › a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast» (6.4s)
+
+
+  1) e2e/refused.spec.ts:56:1 › a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast» › the answer has the reason as data, and none without the code 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 200
+
+       97 |     expect(log()).toContain('water_bag was refused for lambing 1')
+       98 |     const nobody = await ask('')
+    >  99 |     expect(nobody.status()).toBe(401)
+          |                             ^
+      100 |     expect(await nobody.text()).not.toMatch(/finished|refused/i)
+      101 |   })
+      102 | })
+        at /tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/refused.spec.ts:99:29
+        at /tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/refused.spec.ts:87:3
+
+    Error Context: test-results/refused-a-«Vannblære»-afte-aa011-erdig»-line-until-«Forkast»/error-context.md
+
+  1 failed
+    e2e/refused.spec.ts:56:1 › a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast» 

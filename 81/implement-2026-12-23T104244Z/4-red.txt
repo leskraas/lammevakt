@@ -1,0 +1,65 @@
+$ git diff
+diff --git a/pocs/fodselsuret/src/actions.server.ts b/pocs/fodselsuret/src/actions.server.ts
+index 33f2d45..93aec0d 100644
+--- a/pocs/fodselsuret/src/actions.server.ts
++++ b/pocs/fodselsuret/src/actions.server.ts
+@@ -101 +101 @@ const actions = {
+-    saved: ({ id }) => [`select id from step where lambing_id = $1 and kind = 'finished'`, [id]],
++    saved: ({ id }) => [`select id from step where lambing_id = $1 and kind = 'finished' and at = (select null::timestamptz)`, [id]],
+
+$ playwright test refused.spec.ts actions.spec.ts -g 'no refusal|refused step says'
+
+Running 2 tests using 2 workers
+
+  ✘  2 e2e/actions.spec.ts:166:1 › a refused step says which step came last, and changes nothing (2.1s)
+  ✘  1 e2e/refused.spec.ts:147:1 › a refused «Ferdig» is discarded without a change, and one on a finished lambing is no refusal (12.8s)
+
+
+  1) e2e/actions.spec.ts:166:1 › a refused step says which step came last, and changes nothing ─────
+
+    Error: finish was refused for lambing 1
+
+       at ../src/actions.server.ts:128
+
+      126 |     : []
+      127 |   const [found, [reason] = []] = (await (await database()).transaction([...lock, save, saved(checked), ...last])).slice(lock.length + 1)
+    > 128 |   if (!found.length) throw new Refused(`${name} was refused${locks ? ` for lambing ${locks(checked)}` : ''}`, reason as LastStep | undefined)
+          |                            ^
+      129 | }
+      130 |
+        at runAction (/tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/src/actions.server.ts:128:28)
+        at /tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/actions.spec.ts:187:3
+
+    Error Context: test-results/actions-a-refused-step-say-e1975-me-last-and-changes-nothing/error-context.md
+
+  2) e2e/refused.spec.ts:147:1 › a refused «Ferdig» is discarded without a change, and one on a finished lambing is no refusal › «Ferdig» on both phones: the first time, and no message 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('listitem').filter({ hasText: /^B/ })
+    Expected: "B ferdig 11:33"
+    Received: "B ferdig 11:33«Ferdig» 11:36 er ikke lagret. Fødselen er ferdig 11:33.Forkast"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('listitem').filter({ hasText: /^B/ }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^B/ })
+        14 × locator resolved to <li tabindex="-1" id="lambing-2" class="finished">…</li>
+           - unexpected value "B ferdig 11:33«Ferdig» 11:36 er ikke lagret. Fødselen er ferdig 11:33.Forkast"
+
+
+      163 |     const first = await tap(other, 'Ferdig, B', 3)
+      164 |     await tap(page, 'Ferdig, B')
+    > 165 |     await expect(row(page, 'B')).toHaveText(`B ferdig ${first.time}`)
+          |                                  ^
+      166 |     await expect(page.locator('.lv-unsaved')).toHaveCount(0)
+      167 |   })
+      168 |
+        at /tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/refused.spec.ts:165:34
+        at /tmp/claude-0/s/729692318953/scratchpad/run/wt/81-implement/pocs/fodselsuret/e2e/refused.spec.ts:162:3
+
+    Error Context: test-results/refused-a-refused-«Ferdig»-17783-ished-lambing-is-no-refusal/error-context.md
+
+  2 failed
+    e2e/actions.spec.ts:166:1 › a refused step says which step came last, and changes nothing ──────
+    e2e/refused.spec.ts:147:1 › a refused «Ferdig» is discarded without a change, and one on a finished lambing is no refusal 
