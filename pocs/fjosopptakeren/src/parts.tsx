@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { duration } from './times'
 
 export const Num = ({ ms, words, over }: { ms: number; words: string; over?: boolean }) => (
@@ -30,7 +30,3 @@ export function Retry({ ask, onGone }: { ask: () => Promise<void>; onGone: () =>
   }
   return <button className="lv-btn" ref={button} type="button" aria-disabled={busy} onClick={retry}>{busy ? 'Prøver' : 'Prøv igjen'}</button>
 }
-
-export const icon = (size: number, strokeWidth: number, shape: ReactNode) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shape}</svg>
-)

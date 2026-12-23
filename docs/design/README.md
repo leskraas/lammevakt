@@ -139,9 +139,10 @@ Edge to edge, 16:9, fading into the ground. Never crop it: the ewe may be at
 the edge. A picture past the limit is dimmed and tagged «Gammelt bilde, 02:34».
 Before the first picture, show a dashed frame, never an example picture.
 
-**Night grid** (`lv-grid`, `lv-cell`, `lv-gap`). One picture per ten minutes,
+**Night grid** (`lv-grid`, `lv-cell`, `lv-thumb lv-whole`, `lv-gap`). One picture per ten minutes,
 newest first, three across, grouped by hour with what happened on the right:
-«1 lam», «1 hull». A gap over 10 minutes is a dashed cell with its length,
+«1 lam», «1 hull». The small picture is whole in a 3:2 box: another shape gets
+bars, since the ewe may be at the edge. A gap over 10 minutes is a dashed cell with its length,
 start and end.
 
 **Lambing** (`lv-lamb`, `lv-steps`). Always name, number, facts, line, steps.
@@ -154,8 +155,10 @@ line, four numbers below. The headings stand once, and stay on top while the lis
 its own line, on the right. At 200 % text each number has its own line and heading. Amber only for a gap going on now,
 from 10 minutes.
 
-**Way-in link** (`lv-btn lv-bare`). A quiet door to another page, at the bottom of the screen: text on the left, an
+**Way-in link** (`lv-btn lv-bare lv-way`). A quiet door to another page, at the bottom of the screen: text on the left, an
 arrow on the right, the full width, 56 high.
+
+**Back link** (`lv-btn lv-bare lv-back`). In the header: an arrow on the left and the name of the page it goes to.
 
 **Button** (`lv-btn`, `lv-main`, `lv-bare`, `lv-logged`). Light, ordinary or
 text only, and one light button per screen. Buttons have no border; fields do.

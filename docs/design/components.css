@@ -124,6 +124,16 @@
   background: none;
   box-shadow: none;
 }
+.lv-back { /* with lv-bare: its arrow stands over the margin */
+  margin-left: -8px;
+  padding: 0 14px 0 4px;
+}
+.lv-way { /* with lv-bare: as wide as the screen, so the focus ring goes inside */
+  width: 100%;
+  min-height: 56px;
+  justify-content: space-between;
+  padding: 0 16px;
+}
 .lv-logged {
   background: none;
   box-shadow: none;
@@ -366,6 +376,13 @@
   object-fit: cover;
   border-radius: 8px;
 }
+.lv-whole { /* with lv-thumb: another shape than 3:2 gets bars, never a crop */
+  aspect-ratio: 3/2;
+  min-height: 0; /* so that the text of a picture that fails does not stretch the box */
+  overflow: hidden;
+  object-fit: contain;
+  background: var(--raised);
+}
 .lv-gap {
   grid-column: 1 / -1;
   box-sizing: border-box;
@@ -487,5 +504,6 @@
 .lv-btn:active{background:var(--pressed);transform:scale(.98)}
 .lv-main:active{background:#b9c4b7;box-shadow:none}
 :focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.lv-way:focus-visible{outline-offset:-3px}
 .lv-field::placeholder{color:var(--muted);opacity:1}
 @media (prefers-reduced-motion:reduce){.lv-btn{transition:none}.lv-btn:active{transform:none}}

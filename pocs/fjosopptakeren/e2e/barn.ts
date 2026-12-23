@@ -1,6 +1,7 @@
 import { execFileSync, spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { linkSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -29,11 +30,15 @@ type Barn = {
   log: () => string
   /** When the receiver says the newest picture came. */
   receivedAt: () => Promise<Date>
+  /** A generated JPEG, 1280 px wide. */
+  draw: (page: Page, colour: string, height?: number) => Promise<Buffer>
   /** Uploads a generated 4:3 picture as the camera does, and gives its bytes. */
   upload: (page: Page, colour: string) => Promise<Buffer>
+  /** Stores the same picture as received at each of these times, in this order, without the camera's 60 a minute. */
+  fill: (picture: Buffer, times: number[]) => void
   /** Uploads bytes with the parts of a JPEG as the camera does, this many kB, at this time by the receiver's clock. */
   uploadAt: (time: string, kB: number) => void
-  /** Sets the receiver's clock, for the pictures and the numbers. */
+  /** Stops the receiver's clock at this time, for the pictures, «Natta» and the numbers. */
   setClock: (time: string) => void
   /** Makes the newest picture this many seconds old. */
   age: (seconds: number) => void
@@ -70,20 +75,37 @@ export const test = base.extend<{ barn: Barn }>({
           const answer = await request.get(`${env.RECEIVER_URL}/cameras/cam-1/newest`, { headers: { authorization: `Bearer ${KEY}` } })
           return new Date((await answer.json()).picture.receivedAt)
         },
-        async upload(page, colour) {
-          const drawn = await page.evaluate((fill) => {
-            const canvas = Object.assign(document.createElement('canvas'), { width: 1280, height: 960 })
+        async draw(page, colour, height = 960) {
+          const drawn = await page.evaluate(([fill, height]) => {
+            const canvas = Object.assign(document.createElement('canvas'), { width: 1280, height })
             const pen = canvas.getContext('2d')!
             pen.fillStyle = fill
-            pen.fillRect(0, 0, 1280, 960)
+            pen.fillRect(0, 0, 1280, height)
             pen.fillStyle = '#fff'
             pen.font = '48px sans-serif'
-            pen.fillText('Generert testbilde, ikke et ekte fjøs', 40, 920)
+            pen.fillText('Generert testbilde, ikke et ekte fjøs', 40, height - 40)
             return canvas.toDataURL('image/jpeg').split(',')[1]
-          }, colour)
-          const picture = Buffer.from(drawn, 'base64')
+          }, [colour, height] as const)
+          return Buffer.from(drawn, 'base64')
+        },
+        async upload(page, colour) {
+          const picture = await this.draw(page, colour)
           send(picture)
           return picture
+        },
+        fill(picture, times) {
+          const db = new DatabaseSync(join(folder, 'data/pictures.db'))
+          const add = db.prepare("INSERT INTO pictures (camera, id, received_at, camera_file_name) VALUES ('cam-1', ?, ?, '')")
+          const drawn = join(folder, `${randomBytes(16).toString('hex')}.jpg`)
+          writeFileSync(drawn, picture)
+          db.exec('BEGIN')
+          for (const at of times) {
+            const id = randomBytes(16).toString('hex')
+            linkSync(drawn, join(folder, `data/pictures/cam-1/${id}.jpg`)) // a day of copies would be 400 MB
+            add.run(id, new Date(at).toISOString())
+          }
+          db.exec('COMMIT')
+          db.close()
         },
         uploadAt(time, kB) {
           setClock(time)

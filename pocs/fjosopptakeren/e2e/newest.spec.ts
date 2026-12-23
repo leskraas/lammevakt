@@ -310,6 +310,8 @@ test('a question that fails at once leaves the page as it is for 5 seconds, and 
   await barn.upload(page, '#345')
   await page.goto(barn.url)
   await expect(age(page)).toBeVisible()
+  const nightTop = (await page.getByRole('link', { name: 'Se natta' }).boundingBox())!.y
+  expect(nightTop).toBeCloseTo(407, 0)
   let failed = 0
   await page.route('**/_serverFn/**', async (route) => {
     failed ||= Date.now()
@@ -328,9 +330,10 @@ test('a question that fails at once leaves the page as it is for 5 seconds, and 
 
   const retry = page.getByRole('button')
   await expect(retry).toHaveText('Prøv igjen')
-  const [button, facts] = [(await retry.boundingBox())!, (await page.locator('.lv-facts').boundingBox())!]
+  const [button, night] = [(await retry.boundingBox())!, (await page.getByRole('link', { name: 'Se natta' }).boundingBox())!]
   expect(button).toMatchObject({ x: 16, width: 390 - 2 * 16, height: 56 })
-  expect(button.y - facts.y - facts.height).toBeCloseTo(20)
+  expect(night.y, 'where it stands with an answer too').toBe(nightTop)
+  expect(button.y - night.y - night.height).toBeCloseTo(16)
   await page.waitForRequest('**/_serverFn/**') // so the next one the page sends by itself is 5 seconds away
   await page.waitForTimeout(300)
   const busyFor = retry.evaluate(async (button) => {
@@ -610,6 +613,42 @@ test('on a phone on its side the picture, the age and the facts are all on the s
   await page.setViewportSize({ width: 422, height: 195 }) // the same phone with everything at 200 %
   expect((await page.locator('.lv-shot').boundingBox())!.height, 'the picture is still a picture').toBeGreaterThanOrEqual(140)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(422)
+})
+
+test('«Se natta» and «Tall for 7 dager» stand still with a picture, an old one and no answer, and «Prøv igjen» fits between', async ({ page, barn }) => {
+  await barn.upload(page, '#345')
+  await page.goto(barn.url)
+  const places = async () => {
+    const found = []
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 })
+      const [night, numbers] = [(await page.getByRole('link', { name: 'Se natta' }).boundingBox())!, (await page.getByRole('link', { name: 'Tall for 7 dager' }).boundingBox())!]
+      expect(night).toMatchObject({ x: 16, width: width - 2 * 16, height: 56 })
+      expect(numbers).toEqual({ x: 0, y: 844 - 8 - 56, width, height: 56 })
+      found.push(night.y)
+    }
+    return found
+  }
+  await expect(age(page)).toContainText('siden siste bilde')
+  const withPicture = await places()
+  barn.age(38 * 60)
+  await expect(age(page)).toHaveText('38 min uten bilder', inTime)
+  expect(await places()).toEqual(withPicture)
+  barn.silence()
+  await expect(noAnswer(page)).toBeVisible(inTime)
+  expect(await places()).toEqual(withPicture)
+  const button = (await page.getByRole('button', { name: 'Prøv igjen' }).boundingBox())!
+  expect(button.y - withPicture[1] - 56).toBeCloseTo(16)
+})
+
+test('leaving Fjøset lets its picture go, so a night of going back and forth does not fill the phone', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  await barn.upload(page, '#345')
+  await expect(age(page)).toBeVisible(inTime)
+  const src = (await page.getByRole('img').getAttribute('src'))!
+  await page.getByRole('link', { name: 'Se natta' }).tap()
+  await expect(page.getByRole('heading', { name: 'Natta', level: 1 })).toBeVisible()
+  expect(await page.evaluate((src) => fetch(src).then(() => 'still there', () => 'gone'), src)).toBe('gone')
 })
 
 test('a wrong address answers in Norwegian', async ({ page, barn }) => {

@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { week } from '../api'
+import { icon } from '../icon'
 import type { Day, Gap, Night, Numbers } from '../numbers'
-import { icon, Num, Retry } from '../parts'
-import { date, duration, HOUR, hourAndMinute, LIMIT, MINUTE } from '../times'
+import { Num, Retry } from '../parts'
+import { dateOf, duration, HOUR, LIMIT, MINUTE, timeOf } from '../times'
 
 export const Route = createFileRoute('/tall')({ component: Page, head: () => ({ meta: [{ title: 'Tall for 7 dager' }] }) })
 
@@ -35,8 +36,8 @@ function Page() {
   return (
     <main>
       <header className="lv-top">
-        <Link to="/" className="lv-btn lv-bare back">{icon(20, 2, <path d="M15 5l-7 7 7 7" />)}Fjøset</Link>
-        {n && <span className="lv-muted lv-small">Regnet ut {hourAndMinute(n.now)}</span>}
+        <Link to="/" className="lv-btn lv-bare lv-back">{icon(20, 2, <path d="M15 5l-7 7 7 7" />)}Fjøset</Link>
+        {n && <span className="lv-muted lv-small">Regnet ut {timeOf(n.now)}</span>}
       </header>
       <div className="tall">
         <h1 className="lv-h1" ref={title} tabIndex={-1}>Tall for 7 dager</h1>
@@ -59,8 +60,8 @@ const Week = ({ days, nights, worst }: Numbers) => (
         <div className="number-row"><Num ms={worst.gap.to - worst.gap.from} words="største hull om natta" over={!!tone(worst.gap)} /></div>
         <p className="lv-facts">
           <span>
-            Natt til {nightName(worst)}{worst.startedAt && ` (startet ${hourAndMinute(worst.startedAt)})`},{' '}
-            {worst.wholeNight ? 'hele natta' : `fra ${hourAndMinute(worst.gap.from)}`}{worst.gap.goingOn && ', pågår'}
+            Natt til {nightName(worst)}{worst.startedAt && ` (startet ${timeOf(worst.startedAt)})`},{' '}
+            {worst.wholeNight ? 'hele natta' : `fra ${timeOf(worst.gap.from)}`}{worst.gap.goingOn && ', pågår'}
           </span>
           <span className="lv-muted">Grense 10 min</span>
         </p>
@@ -96,10 +97,10 @@ const Week = ({ days, nights, worst }: Numbers) => (
 
 function DayRow(day: Day) {
   const { isToday, silence } = day
-  const row = { name: isToday ? 'I dag' : date(day.start), labels: [isToday && 'ikke ferdig', started(day)] }
+  const row = { name: isToday ? 'I dag' : dateOf(day.start), labels: [isToday && 'ikke ferdig', started(day)] }
   if (!day.measured) {
     if (!silence) return <Row {...row} tone="lv-muted">{day.beforeFirst ? 'Før første bilde' : 'Ingen bilder'}</Row>
-    return <Row {...row} tone={tone(silence) ?? 'lv-muted'}>Ingen bilder <span className="nowrap">siden {date(silence.from)} {hourAndMinute(silence.from)}</span></Row>
+    return <Row {...row} tone={tone(silence) ?? 'lv-muted'}>Ingen bilder <span className="nowrap">siden {dateOf(silence.from)} {timeOf(silence.from)}</span></Row>
   }
   const { perHour, between, size, bytes, gap } = day.measured
   const four = [
@@ -110,7 +111,7 @@ function DayRow(day: Day) {
   ] as const
   return (
     <Row {...row} tone={tone(gap)} below={<dl className="lv-four">{four.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}>
-      <GapText gap={gap} day={gap.from < day.start ? `${date(gap.from)} ` : ''} />
+      <GapText gap={gap} day={gap.from < day.start ? `${dateOf(gap.from)} ` : ''} />
     </Row>
   )
 }
@@ -126,15 +127,15 @@ const Row = ({ name, labels, tone, children, below }: { name: string; labels: (s
 )
 
 const GapText = ({ gap, day = '' }: { gap: Gap; day?: string }) => (
-  <><b>{length(gap)}</b> <span className="nowrap">fra {day}{hourAndMinute(gap.from)}{gap.goingOn && ','}</span>{gap.goingOn && ' pågår'}</>
+  <><b>{length(gap)}</b> <span className="nowrap">fra {day}{timeOf(gap.from)}{gap.goingOn && ','}</span>{gap.goingOn && ' pågår'}</>
 )
 
 const S = '\u00a0' // no break between a number and its unit
 /** Amber: it goes on now and has passed the limit. */
 const tone = (gap: Gap) => (gap.goingOn && gap.to - gap.from >= LIMIT ? 'lv-over' : undefined)
 const length = (gap: Gap) => duration(gap.to - gap.from).flat().join(S)
-const nightName = ({ is, morning }: Night) => (is === 'today' ? 'i dag' : is === 'tomorrow' ? 'i morgen' : date(morning))
-const started = ({ startedAt }: Day | Night) => startedAt !== null && `startet ${hourAndMinute(startedAt)}`
+const nightName = ({ is, morning }: Night) => (is === 'today' ? 'i dag' : is === 'tomorrow' ? 'i morgen' : dateOf(morning))
+const started = ({ startedAt }: Day | Night) => startedAt !== null && `startet ${timeOf(startedAt)}`
 
 const norwegian = (options: Intl.NumberFormatOptions) => new Intl.NumberFormat('nb-NO', options)
 const [whole, twoDigits] = [norwegian({ maximumFractionDigits: 0 }), norwegian({ maximumSignificantDigits: 2 })]

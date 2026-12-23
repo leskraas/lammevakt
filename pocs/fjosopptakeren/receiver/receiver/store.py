@@ -14,8 +14,9 @@ def _sync(folder):
         os.close(fd)
 
 
-def _text(time):
-    return time.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+def _text(at):
+    """Always as long, so that texts sort as the times do, and the first 15 characters name the ten minutes."""
+    return at.isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 class Store:
@@ -80,6 +81,23 @@ class Store:
                 " ORDER BY number DESC LIMIT 1",
                 (camera,),
             ).fetchone()
+
+    def day(self, camera):
+        """What the clock says, the id and the time of the first picture in each ten minutes of
+        the 24 hours up to then, newest first, and whether any picture came before them."""
+        now = datetime.now(UTC)
+        start = _text(now - timedelta(days=1))
+        with closing(self._db()) as db:
+            pictures = db.execute(
+                "SELECT id, received_at FROM pictures WHERE number IN ("
+                " SELECT min(number) FROM pictures WHERE camera = ? AND received_at >= ?"
+                " GROUP BY substr(received_at, 1, 15)) ORDER BY number DESC",
+                (camera, start),
+            ).fetchall()
+            before = db.execute(
+                "SELECT 1 FROM pictures WHERE camera = ? AND received_at < ? LIMIT 1", (camera, start)
+            ).fetchone()
+        return _text(now), pictures, before is not None
 
     def week(self, camera):
         """When the first picture ever came, or None, the time and size of each

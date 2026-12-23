@@ -16,12 +16,22 @@ const inOslo = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(
 const minutes = inOslo({ hour: '2-digit', minute: '2-digit' })
 const seconds = inOslo({ hour: '2-digit', minute: '2-digit', second: '2-digit' })
 
-const dayAndMonth = inOslo({ day: 'numeric', month: 'long' })
-export const date = (at: number) => dayAndMonth.format(at).replace(' ', '\u00a0')
-export const hourAndMinute = (at: number) => minutes.format(at)
+const date = inOslo({ day: 'numeric', month: 'long' })
+const hour = inOslo({ hour: '2-digit' })
+/** «7. april», «06» and «06:41», in Norwegian time whatever the phone is set to. */
+export const dateOf = (at: number) => date.format(at).replace(' ', '\u00a0')
+export const hourOf = (at: number) => hour.format(at)
+export const timeOf = (at: number) => minutes.format(at)
 
 /** Norwegian time, whatever the phone is set to, with the date when it is more than 20 hours ago. */
 const when = (clock: Intl.DateTimeFormat) => (at: number, age: number) =>
-  (age > 20 * HOUR ? `${date(at)} ` : '') + clock.format(at)
+  (age > 20 * HOUR ? `${dateOf(at)} ` : '') + clock.format(at)
 export const clockTime = when(minutes)
 export const clockTimeWithSeconds = when(seconds)
+
+const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric' })
+/** The date and hour the clock in Norway shows, as numbers. The month is from 0, as in Date.UTC. */
+export function inNorway(at: number) {
+  const shown = Object.fromEntries(parts.formatToParts(at).map(({ type, value }) => [type, Number(value)]))
+  return { year: shown.year, month: shown.month - 1, day: shown.day, hour: shown.hour }
+}

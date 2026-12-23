@@ -1,4 +1,4 @@
-import { HOUR } from './times'
+import { HOUR, inNorway } from './times'
 
 /** `bytes` is null for the last picture from before the days, of which only the time counts. */
 type Stored = { at: number; bytes: number | null }
@@ -30,12 +30,6 @@ export type Night = {
 }
 export type Numbers = { now: number; days: Day[]; nights: Night[]; worst: Night | null }
 
-const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric' })
-function inNorway(at: number) {
-  const parts = Object.fromEntries(clock.formatToParts(at).map(({ type, value }) => [type, Number(value)]))
-  return { year: parts.year, month: parts.month - 1, day: parts.day, hour: parts.hour }
-}
-
 const length = (gap: Gap) => gap.to - gap.from
 /** The largest, and the newest of two that are equal. */
 const largest = (gaps: Gap[]) => gaps.reduce((a, b) => (length(b) >= length(a) ? b : a))
@@ -44,7 +38,7 @@ const largest = (gaps: Gap[]) => gaps.reduce((a, b) => (length(b) >= length(a) ?
 export function numbers(pictures: Stored[], first: number, now: number): Numbers {
   const today = inNorway(now)
   /** The moment the clock in Norway shows this whole hour, `back` days ago. The clock is one or two hours ahead of UTC. */
-  const hourOf = (back: number, hour: number) => {
+  const wholeHour = (back: number, hour: number) => {
     const shown = Date.UTC(today.year, today.month, today.day - back, hour)
     return inNorway(shown - 2 * HOUR).hour === hour ? shown - 2 * HOUR : shown - HOUR
   }
@@ -52,7 +46,7 @@ export function numbers(pictures: Stored[], first: number, now: number): Numbers
   const sevenDays = [0, 1, 2, 3, 4, 5, 6]
 
   const days = sevenDays.map((back): Day => {
-    const [start, end] = [hourOf(back, 0), hourOf(back - 1, 0)]
+    const [start, end] = [wholeHour(back, 0), wholeHour(back - 1, 0)]
     const mine = pictures.filter(({ at }) => at >= start && at < end)
     const isToday = back === 0
     const day = { start, isToday, startedAt: first > start && first < end ? first : null, beforeFirst: first >= end, silence: null, measured: null }
@@ -72,7 +66,7 @@ export function numbers(pictures: Stored[], first: number, now: number): Numbers
 
   const nights = sevenDays.flatMap((i): Night[] => {
     const back = today.hour >= 22 ? i - 1 : i // from 22 the night to tomorrow has begun
-    const [start, end] = [hourOf(back + 1, 22), hourOf(back, 6)]
+    const [start, end] = [wholeHour(back + 1, 22), wholeHour(back, 6)]
     const until = Math.min(end, now)
     const inside = gaps
       .filter(({ from, to }) => from < until && to > start)
@@ -80,7 +74,7 @@ export function numbers(pictures: Stored[], first: number, now: number): Numbers
     if (!inside.length) return []
     const gap = largest(inside)
     const is = back === 0 ? 'today' : back < 0 ? 'tomorrow' : null
-    return [{ morning: hourOf(back, 0), is, startedAt: first > start ? first : null, goingOn: now < end, gap, wholeNight: gap.from === start && gap.to === end }]
+    return [{ morning: wholeHour(back, 0), is, startedAt: first > start ? first : null, goingOn: now < end, gap, wholeNight: gap.from === start && gap.to === end }]
   })
   const worst = nights.reduce<Night | null>((a, b) => (a && length(a.gap) >= length(b.gap) ? a : b), null)
   return { now, days, nights, worst }

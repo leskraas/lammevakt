@@ -6,6 +6,10 @@ import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
+def _picture(row):
+    return {"id": row[0], "receivedAt": row[1]}
+
+
 def web_server(settings, store):
     class Handler(BaseHTTPRequestHandler):
         timeout = 10
@@ -21,23 +25,34 @@ def web_server(settings, store):
             return False
 
         def do_GET(self):
-            match = re.fullmatch(r"/cameras/([^/]+)/(newest|week|pictures/([^/]+))", self.path)
+            match = re.fullmatch(r"/cameras/([^/]+)/(newest|day|week|pictures/([^/]+))", self.path)
             if not match:
                 return self._json(404, {"error": "unknown address"})
             camera, asked, id = match.groups()
             if camera not in settings.cameras:
                 return self._json(404, {"error": "unknown camera"})
             try:
-                if asked == "week":
-                    first, pictures, now = store.week(camera)
-                    return self._json(200, {"now": now, "first": first, "pictures": pictures})
-                found = store.newest(camera) if id is None else store.read(camera, id)
+                if asked == "newest":
+                    found = store.newest(camera)
+                elif asked == "day":
+                    found = store.day(camera)
+                elif asked == "week":
+                    found = store.week(camera)
+                else:
+                    found = store.read(camera, id)
             except (OSError, sqlite3.Error):
                 logging.exception("pictures can't be read camera=%s", camera)
                 return self._json(500, {"error": "the pictures can't be read"})
-            if id is None:
-                picture = found and {"id": found[0], "receivedAt": found[1]}
-                return self._json(200, {"camera": camera, "picture": picture})
+            # Sent out here: an app that has hung up is an OSError too, and says nothing about the disk.
+            if asked == "newest":
+                return self._json(200, {"camera": camera, "picture": found and _picture(found)})
+            if asked == "day":
+                now, pictures, before = found
+                day = {"now": now, "before": before, "pictures": [_picture(row) for row in pictures]}
+                return self._json(200, {"camera": camera, **day})
+            if asked == "week":
+                first, pictures, now = found
+                return self._json(200, {"now": now, "first": first, "pictures": pictures})
             if found is None:
                 return self._json(404, {"error": "unknown picture"})
             self._answer(200, "image/jpeg", found)
