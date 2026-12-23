@@ -318,14 +318,14 @@ class ClaudeTest(unittest.TestCase):
         self.run_command(HAIKU, "--real")
         whole = self.run_folder
         said = {"given": NO, "cost": 0.1}
-        with patch.object(claude.Claude, "ask", side_effect=[said, KeyboardInterrupt]), self.assertRaises(KeyboardInterrupt):
+        with patch.object(claude.Claude, "ask", side_effect=[said, said, KeyboardInterrupt]), self.assertRaises(KeyboardInterrupt):
             self.run_command(HAIKU, "--real", "--wording", "turned")
         (cut_off,) = set(self.folder.glob("runs/*")) - {whole}
         lines = self.compared(whole, cut_off)
         self.assertTrue(lines[4].endswith("| failed |"), lines[4])
         self.assertTrue(lines[5].endswith("| $6048.00 | not judged |"), lines[5])
-        self.assertTrue(lines[8].startswith(f"- Run 2: {cut_off}, ") and lines[8].endswith(", not complete, 1 of 3 questions asked"), lines[8])
-        for line in ("Asked about in only one of the runs: 2.", "| In all | 0 of 1 (0.0 %) | 0 of 1 (0.0 %) |"):
+        self.assertTrue(lines[8].startswith(f"- Run 2: {cut_off}, ") and lines[8].endswith(", not complete, 2 of 3 questions asked"), lines[8])
+        for line in ("Asked about in only one of the runs: 1.", "| In all | 0 of 2 (0.0 %) | 0 of 2 (0.0 %) |"):
             self.assertIn(line, lines)
 
     def test_18_counts_no_flips_when_more_than_the_wording_differs(self):
