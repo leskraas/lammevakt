@@ -1,5 +1,5 @@
 /* Copied from docs/design/tokens.css and components.css: only what this POC uses. Changed on purpose, so do not copy
-   them again: .lv-top and .lv-h2 may wrap, for text at 200 %, and .lv-shot has no black behind it and does not slide
+   them again: .lv-top and .lv-h2 may wrap, for text at 200 %, .lv-big between the hours and the minutes, and .lv-shot has no black behind it and does not slide
    under the header, so the whole picture shows. */
 :root {
   color-scheme: dark;
@@ -10,9 +10,16 @@
 .lv-top { min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding: 0 16px; }
 .lv-h1 { font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
 .lv-h2 { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.lv-chip { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.lv-chip svg { flex: none; }
 .lv-shot { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; }
 .lv-img { display: block; width: 100%; height: 100%; object-fit: contain; } /* never cropped: a 4:3 camera gets bars */
+.lv-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; font-size: 19px; line-height: 1.05; letter-spacing: -.01em; }
+.lv-big { font-size: 48px; font-weight: 600; letter-spacing: -.035em; }
+.lv-big span { white-space: nowrap; }
+.lv-unit { font-size: 22px; font-weight: 600; letter-spacing: -.015em; }
 .lv-facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin-top: 6px; font-size: 15px; }
+.lv-muted { color: var(--muted); }
 :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 
 /* This app */
@@ -21,4 +28,5 @@ h1, h2, p { margin: 0; }
 main { max-width: 600px; margin: 0 auto; padding-top: env(safe-area-inset-top); }
 .no-picture { position: absolute; inset: 0 16px; display: grid; place-items: center; border: 1px dashed var(--edge); border-radius: 18px; color: var(--muted); }
 .say { padding: 16px 16px 0; }
-.number-row { min-height: 50px; display: flex; align-items: flex-end; } /* the same room with or without words, so nothing below moves */
+.number-row { min-height: 50.4px; display: flex; align-items: flex-end; } /* as high as the number (48 × 1.05), also with words or nothing, so nothing below moves */
+@media (orientation: landscape) and (max-height: 500px) { .lv-shot { height: max(100dvh - 160px, 140px); aspect-ratio: auto; } } /* the age stays on the screen when the phone is on its side; at 200 % the page scrolls instead, so there is still a picture */
