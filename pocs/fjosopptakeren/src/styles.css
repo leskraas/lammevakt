@@ -70,6 +70,7 @@ h1:focus { outline: none; } /* the focus only rests here when «Prøv igjen» go
 .count, .hour .lv-h3 { color: var(--text); }
 .end { color: var(--muted); font-size: 15px; }
 .day, .end { margin-top: 28px; }
+.lv-ends + .day { margin-top: 20px; }
 .hour { margin-top: 22px; }
 .day > .lv-h2 + .hour { margin-top: 10px; }
 .hour .lv-grid { margin-top: 8px; }

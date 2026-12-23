@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { day, pictureUrl, type Gap, type Picture } from '../api'
 import { DayLine } from '../dayLine'
 import { icon } from '../icon'
-import { dateOf, duration, HOUR, hourOf, timeOf } from '../times'
+import { dateAndTimeOf, dateOf, duration, HOUR, hourOf, timeOf } from '../times'
 
 export const Route = createFileRoute('/natta')({
   head: () => ({ meta: [{ title: 'Natta, Fjøsopptakeren' }] }),
@@ -52,7 +52,7 @@ function Night() {
               </section>
             ))}
             <p className="end">
-              {seen.before ? `Døgnet starter ${dayStart(seen.now)}` : `Første bilde kom ${timeOf(seen.pictures.at(-1)!.receivedAt)}`}
+              {seen.before ? `Døgnet starter ${dateAndTimeOf(seen.now - 24 * HOUR)}` : `Første bilde kom ${timeOf(seen.pictures.at(-1)!.receivedAt)}`}
             </p>
           </>
         )}
@@ -92,18 +92,13 @@ const Cell = ({ picture: { id, receivedAt } }: { picture: Picture }) => (
 )
 
 function GapRow({ gap: { from, to }, now }: { gap: Gap; now: number }) {
-  const began = from < now - 24 * HOUR ? `${dateOf(from)} ${timeOf(from)}` : timeOf(from)
+  const began = from < now - 24 * HOUR ? dateAndTimeOf(from) : timeOf(from)
   return (
     <li className={to ? 'lv-gap' : 'lv-gap lv-gapnow'}>
       <span><b>{duration((to ?? now) - from).flat().join('\u00a0')}</b> uten bilder</span>{' '}
       <span className="lv-muted">{began}–{to ? timeOf(to) : 'nå'}</span>
     </li>
   )
-}
-
-function dayStart(now: number) {
-  const start = now - 24 * HOUR
-  return `${dateOf(start)} ${timeOf(start)}`
 }
 
 /** In the order each group first turns up. */
