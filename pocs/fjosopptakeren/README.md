@@ -13,7 +13,8 @@ A TanStack Start app in `src/` (ADR 0002). «Fjøset» has the camera's newest p
 came and how old it is by the receiver's clock. While it is open it asks the receiver every 5 seconds. From 10 minutes
 without a picture it says that it can't see the barn, and after 5 seconds without an answer that it gets none.
 
-«Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first.
+«Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first,
+with each gap of more than 10 minutes where it was, and a line over the whole day.
 It fetches only the pictures near the screen, and asks when it is opened and when the phone is taken up again.
 
 «Tall for 7 dager», behind the link at the bottom, has the numbers the verdict needs, worked out in `src/numbers.ts`.
@@ -66,7 +67,7 @@ For the owner, in this order:
    | «Feil kode. Prøv igjen.» for the right code | `FARM_CODE` is mistyped. The log says nothing |
    | «Får ikke kontakt med Lammevakt» on «Fjøset», behind the code | `CAMERA` is wrong, when it is there from the start. The log says why |
 
-The code must be hard to guess: Fødselsuret opens with the same one and does not limit tries. The app only checks that it has
+The code must be hard to guess: Fødselsuret opens with the same one, and each app allows ten wrong tries per 10 minutes. The app only checks that it has
 10 to 200 characters. For a new code, small letters, digits and single hyphens are easy to type on a phone. Change it in
 both projects and deploy both: a new code logs every phone out.
 
@@ -125,7 +126,7 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 | --- | --- |
 | `200 {"camera": "cam-1", "picture": null}` | the camera has sent nothing yet |
 | `200 {"camera": "cam-1", "picture": {"id": "…", "receivedAt": "2026-12-22T09:46:20.303Z"}}` | the picture received last; its bytes are at `/cameras/cam-1/pictures/<id>` |
-| `200 {"camera": "cam-1", "now": "…", "before": true, "pictures": [{"id": "…", "receivedAt": "…"}, …]}` | from `/cameras/cam-1/day`: the first picture of each ten minutes in the 24 hours up to `now`, the receiver's clock, newest first; `before` says whether any picture came earlier |
+| `200 {"camera": "cam-1", "now": "…", "before": true, "pictures": [{"id": "…", "receivedAt": "…"}, …], "gaps": [{"from": "…", "to": "…"}, …]}` | from `/cameras/cam-1/day`: the first picture of each ten minutes in the 24 hours up to `now`, the receiver's clock, newest first; `before` says whether any picture came earlier; `gaps` has the times of the last picture before and the first after each stretch of more than 10 minutes without any, newest first, with `"to": null` while it goes on |
 | `200 {"now": "…", "first": "…", "pictures": [["2026-12-22T09:46:20.303Z", 350000], …]}` | from `/cameras/cam-1/week`: the clock, when the first picture ever came, and the time and bytes of each from the last 8 days, after the last one before them, which has `null` for its bytes |
 | `404 {"error": "unknown picture"}` | this camera has no picture with that id |
 | `404 {"error": "unknown camera"}` | no account has that name |

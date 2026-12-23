@@ -187,7 +187,7 @@ test('a new code takes the picture away from an open page, which says why, and o
   await expect(page.getByRole('img', { name: 'Siste bilde fra fjøset' })).toBeVisible({ timeout: 10_000 })
   const night = await context.newPage()
   await night.goto(`${barn.url}natta`)
-  await expect(night.getByRole('img')).toBeVisible()
+  await expect(night.getByRole('img', { name: 'Bilde fra fjøset' })).toBeVisible()
   await night.evaluate(() => {
     const seen = window as unknown as { said: string }
     seen.said = ''
@@ -205,7 +205,7 @@ test('a new code takes the picture away from an open page, which says why, and o
   await expectGoodPage(page)
 
   // «Natta» asks nothing while he looks, so it gives way when the phone is taken up again.
-  await expect(night.getByRole('img')).toBeVisible()
+  await expect(night.getByRole('img', { name: 'Bilde fra fjøset' })).toBeVisible()
   await takeUp(night)
   await expect(message(night)).toHaveText(CHANGED)
   expect(night.url()).toBe(`${barn.url}natta`)

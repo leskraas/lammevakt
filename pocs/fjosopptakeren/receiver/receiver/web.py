@@ -52,8 +52,8 @@ def web_server(settings, store):
             if asked == "newest":
                 return self._json(200, {"camera": camera, "picture": found and _picture(found)})
             if asked == "day":
-                now, pictures, before = found
-                day = {"now": now, "before": before, "pictures": [_picture(row) for row in pictures]}
+                day = {"now": found.now, "before": found.before, "pictures": [_picture(row) for row in found.pictures],
+                       "gaps": [{"from": a, "to": b} for a, b in found.gaps]}
                 return self._json(200, {"camera": camera, **day})
             if asked == "week":
                 now, first, pictures = found

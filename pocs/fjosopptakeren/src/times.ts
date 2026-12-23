@@ -26,6 +26,7 @@ const hour = inOslo({ hour: '2-digit' })
 export const dateOf = (at: number) => date.format(at).replace(' ', '\u00a0')
 export const hourOf = (at: number) => hour.format(at)
 export const timeOf = (at: number) => minutes.format(at)
+export const dateAndTimeOf = (at: number) => `${dateOf(at)} ${timeOf(at)}`
 
 /** Norwegian time, whatever the phone is set to, with the date when it is long ago. */
 const when = (clock: Intl.DateTimeFormat) => (at: number, age: number) =>

@@ -37,7 +37,10 @@ type Barn = {
   draw: (page: Page, colour: string, height?: number) => Promise<Buffer>
   /** Uploads a generated 4:3 picture as the camera does, and gives its bytes. */
   upload: (page: Page, colour: string) => Promise<Buffer>
-  /** Stores the same picture as received at each of these times, in this order, without the camera's 60 a minute. */
+  /**
+   * Stores the same picture as received at each of these times, in this order, without the camera's 60 a minute.
+   * Oldest first, as a camera sends them: the receiver's read of the day stops at the first one before it.
+   */
   fill: (picture: Buffer, times: number[]) => void
   /** Uploads bytes with the parts of a JPEG as the camera does, this many kB, at this time by the receiver's clock. */
   uploadAt: (time: string, kB: number) => void
@@ -74,6 +77,12 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
     }
     let server = startApp()
     const send = (picture: Buffer) => execFileSync('curl', ['-sS', '-T', '-', '--user', 'cam-1:made-up', `ftp://127.0.0.1:${ftp}/snap.jpg`], { input: picture })
+    /** Waits while the receiver reads, for the page may be asking it. */
+    const openIndex = () => {
+      const db = new DatabaseSync(join(folder, 'data/pictures.db'))
+      db.exec('PRAGMA busy_timeout = 5000')
+      return db
+    }
     let stoppedAt: number | undefined
     const setClock = (time: string) => {
       stoppedAt = Date.parse(time)
@@ -113,7 +122,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
           return picture
         },
         fill(picture, times) {
-          const db = new DatabaseSync(join(folder, 'data/pictures.db'))
+          const db = openIndex()
           const add = db.prepare("INSERT INTO pictures (camera, id, received_at, camera_file_name) VALUES ('cam-1', ?, ?, '')")
           const drawn = join(folder, `${randomBytes(16).toString('hex')}.jpg`)
           writeFileSync(drawn, picture)
@@ -132,7 +141,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
         },
         setClock,
         age(seconds) {
-          const db = new DatabaseSync(join(folder, 'data/pictures.db'))
+          const db = openIndex()
           db.prepare('UPDATE pictures SET received_at = ? WHERE number = (SELECT max(number) FROM pictures)').run(new Date((stoppedAt ?? Date.now()) - seconds * 1000).toISOString())
           db.close()
         },

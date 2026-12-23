@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
-import { pictureUrl, type Picture } from '../api'
+import { pictureUrl, type Gap, type Picture } from '../api'
+import { DayLine } from '../dayLine'
 import { icon } from '../icon'
 import { Retry } from '../Retry'
-import { dateOf, HOUR, hourOf, timeOf } from '../times'
+import { dateAndTimeOf, dateOf, duration, HOUR, hourOf, timeOf } from '../times'
 import { useNight } from '../useNight'
 
 export const Route = createFileRoute('/natta')({
@@ -15,6 +16,7 @@ function Night() {
   const { seen, silent, ask } = useNight()
   const title = useRef<HTMLHeadingElement>(null)
   const nothingYet = seen && !seen.before && !seen.pictures.length
+  const count = seen && `${seen.gaps.length || 'Ingen'} hull over 10 min`
 
   return (
     <main>
@@ -35,22 +37,21 @@ function Night() {
               <p className="lv-facts">Kameraet har ikke sendt noe ennå.</p>
             </>
           ) : (
-            <p className="sub">Siste døgn til {timeOf(seen.now)}</p>
+            <p className="lv-cap"><span>Siste døgn til {timeOf(seen.now)}</span> <span className="count">{count}</span></p>
           )}
         </div>
         {!seen && silent && <Retry ask={ask} onGone={() => title.current?.focus()} />}
         {seen && !nothingYet && (
           <>
-            {groupBy(seen.pictures, dateOf).map((ofDate) => (
-              <section className="day" key={dateOf(ofDate[0].receivedAt)}>
-                <h2 className="lv-h2">{dateOf(ofDate[0].receivedAt)}</h2>
-                {groupBy(ofDate, hourNumber).map((ofHour) => (
-                  <Hour key={hourNumber(ofHour[0].receivedAt)} pictures={ofHour} dayTo={seen.now} />
-                ))}
+            <DayLine now={seen.now} gaps={seen.gaps} first={seen.before ? undefined : seen.pictures.at(-1)!.receivedAt} label={`Siste døgn: ${count!.toLowerCase()}`} />
+            {groupBy(inOrder(seen), dateOf).map((ofDate) => (
+              <section className="day" key={dateOf(ofDate[0].at)}>
+                <h2 className="lv-h2">{dateOf(ofDate[0].at)}</h2>
+                {groupBy(ofDate, hourNumber).map((ofHour) => <Hour key={hourNumber(ofHour[0].at)} rows={ofHour} now={seen.now} />)}
               </section>
             ))}
             <p className="end">
-              {seen.before ? `Døgnet starter ${dayStart(seen.now)}` : `Første bilde kom ${timeOf(seen.pictures.at(-1)!.receivedAt)}`}
+              {seen.before ? `Døgnet starter ${dateAndTimeOf(seen.now - 24 * HOUR)}` : `Første bilde kom ${timeOf(seen.pictures.at(-1)!.receivedAt)}`}
             </p>
           </>
         )}
@@ -59,14 +60,28 @@ function Night() {
   )
 }
 
-const Hour = ({ pictures, dayTo }: { pictures: Picture[]; dayTo: number }) => (
-  <section className="hour">
-    <h3 className="lv-h3">{hourOf(pictures[0].receivedAt)}</h3>
-    <ol className="lv-grid">
-      {pictures.map((picture) => <SmallPicture key={picture.id} picture={picture} dayTo={dayTo} />)}
-    </ol>
-  </section>
-)
+type Row = { at: number; picture: Picture } | { at: number; gap: Gap }
+
+/** Newest first, with each gap between the pictures it lies between: under the first one after it, or on top while it goes on. */
+function inOrder({ now, pictures, gaps }: { now: number; pictures: Picture[]; gaps: Gap[] }): Row[] {
+  const rows = [...pictures.map((picture) => ({ at: picture.receivedAt, picture })), ...gaps.map((gap) => ({ at: gap.to ?? now, gap }))]
+  return rows.sort((a, b) => b.at - a.at) // a gap has the time of the picture it stands under, and the sort keeps their order
+}
+
+function Hour({ rows, now }: { rows: Row[]; now: number }) {
+  const gaps = rows.filter((row) => 'gap' in row).length
+  return (
+    <section className="hour">
+      <div className="lv-cap">
+        <h3 className="lv-h3">{hourOf(rows[0].at)}</h3>
+        {gaps > 0 && <span> {gaps} hull</span>}
+      </div>
+      <ol className="lv-grid">
+        {rows.map((row) => ('gap' in row ? <GapRow key={row.gap.from} gap={row.gap} now={now} /> : <SmallPicture key={row.picture.id} picture={row.picture} dayTo={now} />))}
+      </ol>
+    </section>
+  )
+}
 
 /** Fetched when it is less than 300 px from the screen. `loading="lazy"` fetches more than half of the day at once. */
 function SmallPicture({ picture: { id, receivedAt }, dayTo }: { picture: Picture; dayTo: number }) {
@@ -102,19 +117,24 @@ function SmallPicture({ picture: { id, receivedAt }, dayTo }: { picture: Picture
   )
 }
 
-const hourNumber = (at: number) => Math.floor(at / HOUR)
-
-function dayStart(now: number) {
-  const start = now - 24 * HOUR
-  return `${dateOf(start)} ${timeOf(start)}`
+function GapRow({ gap: { from, to }, now }: { gap: Gap; now: number }) {
+  const began = from < now - 24 * HOUR ? dateAndTimeOf(from) : timeOf(from)
+  return (
+    <li className={to ? 'lv-gap' : 'lv-gap lv-gapnow'}>
+      <span><b>{duration((to ?? now) - from).flat().join('\u00a0')}</b> uten bilder</span>{' '}
+      <span className="lv-muted">{began}–{to ? timeOf(to) : 'nå'}</span>
+    </li>
+  )
 }
 
-/** In the order each group first turns up. Not by neighbours: the times can disagree with the order by a moment, and a group must not come twice. */
-function groupBy(pictures: Picture[], groupOf: (at: number) => string | number) {
-  const groups = new Map<string | number, Picture[]>()
-  for (const picture of pictures) {
-    const group = groupOf(picture.receivedAt)
-    groups.set(group, [...(groups.get(group) ?? []), picture])
+const hourNumber = (at: number) => Math.floor(at / HOUR)
+
+/** In the order each group first turns up. */
+function groupBy(rows: Row[], groupOf: (at: number) => string | number) {
+  const groups = new Map<string | number, Row[]>()
+  for (const row of rows) {
+    const group = groupOf(row.at)
+    groups.set(group, [...(groups.get(group) ?? []), row])
   }
   return [...groups.values()]
 }
