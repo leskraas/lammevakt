@@ -12,6 +12,9 @@ export const STEP_NAMES = { started: TAP_NAMES.start, water_bag: TAP_NAMES.water
 /** Every lambing as it was last listed, with its end once an answer says when. Like the taps, it outlives the list. */
 export const seen = new Map<number, Lambing & { finishedAt?: number }>()
 
+/** The taps on their way to the server, which may still be saved. Not shown as unsaved, unless their lambing goes meanwhile. */
+export const sending = new Set<Tap>()
+
 /** The taps the server has not saved. Here and not in the list, so they outlive it; a reload loses them. */
 let taps: Tap[] = []
 const listeners = new Set<() => void>()

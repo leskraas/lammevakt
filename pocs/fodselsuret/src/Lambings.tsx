@@ -5,7 +5,7 @@ import { finish, inTime, lamb, list, start, waterBag } from './api'
 import { clockTime, duration, reading, runningClock, startTime, type Step } from './clock'
 import { Icon } from './Icon'
 import { NAME_LENGTH } from './name'
-import { drop, isMissing, keep, seen, STEP_NAMES, type StepTap, stepsOf, TAP_NAMES, type Tap, unsavedTaps, useUnsavedTaps } from './unsaved'
+import { drop, isMissing, keep, seen, sending, STEP_NAMES, type StepTap, stepsOf, TAP_NAMES, type Tap, unsavedTaps, useUnsavedTaps } from './unsaved'
 
 type List = NonNullable<Awaited<ReturnType<typeof list>>>
 type Lambing = List['lambings'][number]
@@ -80,13 +80,14 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
 
   /**
    * Takes in a list. What it has saved is no longer unsaved, but a refused step stays until the farmer discards it.
-   * A lambing never takes an unsaved step with it: its line comes at once, and `showEnded` finds the rest.
+   * A lambing never takes an unsaved step with it, nor one on its way: its line comes at once, and `showEnded` or `send` finds the rest.
    */
   function place(next: Lambing[]) {
     listed.current = next
     for (const lambing of next) seen.set(lambing.id, lambing)
     setLambings(next)
     drop(unsavedTaps().filter((tap) => !tap.refused && !isMissing(tap, next)))
+    keep([...sending].filter((tap) => isGone(tap) && !unsavedTaps().includes(tap)))
     for (const tap of unsavedTaps()) if (tap.kind !== 'start' && isGone(tap)) addLine(tap.id)
   }
 
@@ -178,7 +179,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
    */
   async function showEnded() {
     for (const tap of unsavedTaps()) {
-      if (tap.kind === 'start' || !isGone(tap) || (tap.refused && seen.get(tap.id)?.finishedAt)) continue
+      if (tap.kind === 'start' || !isGone(tap) || sending.has(tap) || (tap.refused && seen.get(tap.id)?.finishedAt)) continue
       const answer = await change(tap).catch(() => undefined)
       if (!answer) return
       const isDiscarded = !unsavedTaps().some(({ key }) => key === tap.key)
@@ -191,6 +192,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
 
   /** Sends the taps in order. A refused one is kept with its reason. From the first one that may be saved later, they are kept and shown as unsaved. */
   async function send(taps: Tap[]) {
+    for (const tap of taps) sending.add(tap)
     for (const [i, tap] of taps.entries()) {
       const askedAt = Date.now()
       let isShown = false
@@ -211,6 +213,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
       if (answer) show(answer.list, askedAt)
       // Refused or unanswered, it may be saved all the same: by another phone, or by this tap.
       const next = answer ? answer.list : await refresh()
+      sending.delete(tap)
       const isUnsaved = (!answer || !!answer.refused) && (!next || isMissing(tap, next.lambings))
       const refused = answer?.refused?.last
       const isEnded = !!next && isGone(tap)
@@ -235,6 +238,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
         setChanged({ row: rowOf(saved.id), by: tap.kind === 'start' ? 'start' : 'step' })
       } else focusHeading() // ended, by now
     }
+    for (const tap of taps) sending.delete(tap) // also those after one that failed
     void showEnded()
   }
 

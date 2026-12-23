@@ -60,6 +60,8 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   when only its answer was lost, leaves the line without a message. Each waiting step is one POST.
 - When only the list gets through (abort the POSTs), the line and the reason have no time until the page is shown again, or
   another step is sent, and a POST is answered. A waiting «Ferdig» is then the line without a time, and without a message.
+  The same shows when the POST gets no answer yet (hold it in `page.route`) and the page is shown again: the tap's own tries go on,
+  and the page doesn't ask about it again until they are over.
 - To lose only the answer, `route.fetch()` and then `route.abort()`.
 - A second phone, or a phone without the code, is a new browser context.
 - The list's own request is the GET to `/_serverFn/` right after the right code, and each time the page is shown
@@ -92,4 +94,4 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Every address but `/` leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4148.
+- `pnpm check` uses the ports 4112 to 4149.

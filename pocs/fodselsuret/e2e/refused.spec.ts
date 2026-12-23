@@ -348,6 +348,53 @@ test('an unsaved step stays when contact is lost between the list and the reason
   await onlyDiscard(page, 'A')
 })
 
+test('a step on its way stays when the list comes first, without its lambing, and contact is then lost', async ({ page, browser, serve }) => {
+  const other = await twoPhones(page, browser, (await serve(4149, { SEED: 'A:50,B:40,C:30' })).url, ['A', 'B', 'C'])
+  const ended = await tap(other, 'Ferdig, A', 2)
+  let held: Route[] = []
+  const hold = (route: Route) => (route.request().method() === 'POST' ? void held.push(route) : route.continue())
+  /** Taps, and the list comes while the server has not answered the tap. */
+  const tapThenList = async (name: string) => {
+    await settle(page)
+    await button(page, name).tap()
+    await expect.poll(() => held.length).toBe(1)
+    await showAgain(page)
+  }
+  const unanswered = /^A ferdig«Vannblære» \d\d:\d\d er ikke lagret\. Fødselen er ferdig\.Forkast$/
+  await page.route(calls, hold)
+
+  await test.step('the line comes at once, with the step as not saved', async () => {
+    await tapThenList('Vannblære, A')
+    await expect(row(page, 'A')).toHaveText(unanswered)
+    await expect(row(page, 'A')).toBeFocused()
+    expect(held, 'the page does not ask twice').toHaveLength(1)
+  })
+
+  await test.step('it stays when nothing more gets through, and has the reason at the next list', async () => {
+    await page.route(calls, gone)
+    await held[0].abort()
+    await expect(page.getByText('Ingen kontakt siden')).toBeVisible()
+    await settle(page)
+    await expect(row(page, 'A')).toHaveText(unanswered)
+    await page.unroute(calls, gone)
+    await page.unroute(calls, hold)
+    await showAgain(page)
+    await expect(row(page, 'A')).toHaveText(new RegExp(`^A ferdig ${ended.time}«Vannblære» \\d\\d:\\d\\d er ikke lagret\\. Fødselen er ferdig ${ended.time}\\.Forkast$`))
+    await onlyDiscard(page, 'A')
+  })
+
+  await test.step('a «Ferdig» on its way is the line without a message, and has the time with its answer', async () => {
+    held = []
+    const endedB = await tap(other, 'Ferdig, B', 1)
+    await page.route(calls, hold)
+    await tapThenList('Ferdig, B')
+    await expect(row(page, 'B')).toHaveText('B ferdig')
+    await held[0].continue()
+    await expect(row(page, 'B')).toHaveText(`B ferdig ${endedB.time}`)
+    await expect(names(page)).toHaveText(['C'])
+  })
+})
+
 test('a list that comes while another step fails gets the reason too', async ({ page, browser, serve }) => {
   const other = await twoPhones(page, browser, (await serve(4147, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
   await page.route(calls, gone)
