@@ -22,6 +22,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from receiver.ftp import RateLimit
+from receiver.tries import CodeTries
 
 ROOT = Path(__file__).parent.parent
 KEY = "app-key-1"
@@ -76,8 +77,8 @@ class ReceiverTest(unittest.TestCase):
         self.addCleanup(self.process.wait)
         self.addCleanup(self.process.kill)
         for _ in range(100):
-            try:
-                return socket.create_connection(("127.0.0.1", self.port)).close()
+            try:  # the FTP port opens last
+                return socket.create_connection(("127.0.0.1", self.ftp_port)).close()
             except OSError:
                 time.sleep(0.05)
         self.fail(f"the receiver did not start: {self.log()}")
@@ -176,7 +177,7 @@ class ReceiverTest(unittest.TestCase):
     def test_4_without_the_key_every_address_gives_the_same_401(self):
         self.start()
         paths = ("/", "/cameras/cam-1/newest", "/cameras/cam-9/newest", "/cameras/cam-1/day", "/cameras/cam-1/week",
-                 "/cameras/cam-1/pictures/a")
+                 "/cameras/cam-1/pictures/a", "/code/right", "/code/wrong")
         wrong = (None, "", "Bearer", "Bearer wrong", KEY)
         answers = {self.ask(path, sent, method)
                    for path in paths for sent in wrong for method in ("GET", "POST")}
@@ -529,7 +530,40 @@ class ReceiverTest(unittest.TestCase):
         self.assertLess(abs(datetime.now(UTC) - datetime.fromisoformat(answer["now"])), timedelta(seconds=5))
         return answer["first"], answer["pictures"]
 
-    def test_26_the_day_gives_each_gap_over_ten_minutes_counted_from_every_picture(self):
+    def test_26_ten_wrong_codes_in_ten_minutes_refuse_every_try_for_ten_more(self):
+        tries = CodeTries()
+        start = datetime(2027, 4, 7, 1, 0, tzinfo=UTC)
+        with patch("receiver.tries.datetime") as clock, self.assertLogs() as log:
+            def take(second, right=False):
+                clock.now.return_value = start + timedelta(seconds=second)
+                return tries.take(right)
+
+            self.assertEqual(take(0), ("wrong", None))
+            for _ in range(9):  # the first no longer counts
+                self.assertEqual(take(600), ("wrong", None))
+            self.assertEqual(take(601, right=True), ("in", None))
+            refused = ("refused", datetime(2027, 4, 7, 1, 21, 40, tzinfo=UTC))
+            self.assertEqual(take(700), refused)
+            self.assertEqual([take(1299), take(1299, right=True)], [refused, refused])
+            self.assertEqual([take(1300), take(1300, right=True)], [("wrong", None), ("in", None)])
+        self.assertEqual(len(log.output), 1)
+
+    def test_27_many_tries_at_once_do_not_slip_past(self):
+        self.start(  # slow to count, so that tries that don't wait for each other would meet
+            "import datetime, time, receiver.tries\n"
+            "class Slow(datetime.datetime):\n"
+            "    def __sub__(self, other): time.sleep(0.01); return super().__sub__(other)\n"
+            "receiver.tries.datetime = Slow"
+        )
+        self.assertEqual(self.ask("/code/maybe", method="POST")[0], 404)
+        self.assertEqual(self.ask("/code/right", method="POST")[2], b'{"answer": "in", "until": null}')
+        with ThreadPoolExecutor(20) as pool:
+            answers = [json.loads(answer[2])["answer"] for answer in
+                       pool.map(lambda _: self.ask("/code/wrong", method="POST"), range(20))]
+        self.assertEqual((answers.count("wrong"), answers.count("refused")), (9, 11))
+        self.assertIn(b'"refused"', self.ask("/code/right", method="POST")[2])
+
+    def test_28_the_day_gives_each_gap_over_ten_minutes_counted_from_every_picture(self):
         self.start(CLOCK_STOPPED)
         cameras = {
             "cam-1": ("2027-04-05T20:10:00.000Z",  # the last one before the day

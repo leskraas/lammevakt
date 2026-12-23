@@ -19,7 +19,7 @@ def _sync(folder):
         os.close(fd)
 
 
-def _text(at):
+def as_text(at):
     """Always as long, so that texts sort as the times do, and the first 15 characters name the ten minutes."""
     return at.isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
@@ -68,7 +68,7 @@ class Store:
 
     def save(self, camera, camera_file_name, data):
         """Returns when the picture would survive a power cut."""
-        received_at = _text(datetime.now(UTC))
+        received_at = as_text(datetime.now(UTC))
         id = secrets.token_hex(16)
         path = self._file(camera, id)
         try:
@@ -98,7 +98,7 @@ class Store:
 
     def day(self, camera):
         now = datetime.now(UTC)
-        start = _text(now - timedelta(days=1))
+        start = as_text(now - timedelta(days=1))
         firsts, times, before = {}, [], []
         with closing(self._db()) as db:
             # One read, so that pictures and gaps agree. It stops at the start of the day, however much is older.
@@ -115,14 +115,14 @@ class Store:
         gaps = [(a, b) for a, b in pairwise(times) if datetime.fromisoformat(b) - datetime.fromisoformat(a) > _LIMIT]
         if times and now - datetime.fromisoformat(times[-1]) > _LIMIT:
             gaps.append((times[-1], None))
-        return Day(_text(now), bool(before), [firsts[ten] for ten in sorted(firsts, reverse=True)], gaps[::-1])
+        return Day(as_text(now), bool(before), [firsts[ten] for ten in sorted(firsts, reverse=True)], gaps[::-1])
 
     def week(self, camera):
         """What the clock says, when the first picture ever came, or None, and the
         time and size of each from the last 8 days (7 days and the night before
         them), after the last one before those. Only the time counts of that
         one before, so it has no size, and its file may be gone."""
-        since = _text(datetime.now(UTC) - timedelta(days=8))
+        since = as_text(datetime.now(UTC) - timedelta(days=8))
         mine = "FROM pictures WHERE camera = ?"
         with closing(self._db()) as db:
             (first,) = db.execute(f"SELECT min(received_at) {mine}", (camera,)).fetchone()
@@ -137,7 +137,7 @@ class Store:
             (at, os.stat(f"{folder}/{id}.jpg").st_size if at >= since else None)
             for at, id in found
         ]
-        return _text(datetime.now(UTC)), first, pictures
+        return as_text(datetime.now(UTC)), first, pictures
 
     def read(self, camera, id):
         """The picture's bytes, or None when this camera has no such picture."""

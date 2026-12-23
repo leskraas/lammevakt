@@ -2,6 +2,8 @@ export const MINUTE = 60_000
 export const HOUR = 60 * MINUTE
 /** Without a picture this long, the page can't see the barn. */
 export const LIMIT = 10 * MINUTE
+/** A time longer ago than this has its date. */
+const DATED = 20 * HOUR
 /** How long a question may take to be answered, and a download under way may stand still, before it counts as no answer. The week's question gets twice this (tall.tsx). */
 export const PATIENCE = 5_000
 
@@ -26,11 +28,13 @@ export const hourOf = (at: number) => hour.format(at)
 export const timeOf = (at: number) => minutes.format(at)
 export const dateAndTimeOf = (at: number) => `${dateOf(at)} ${timeOf(at)}`
 
-/** Norwegian time, whatever the phone is set to, with the date when it is more than 20 hours ago. */
+/** Norwegian time, whatever the phone is set to, with the date when it is long ago. */
 const when = (clock: Intl.DateTimeFormat) => (at: number, age: number) =>
-  (age > 20 * HOUR ? `${dateOf(at)} ` : '') + clock.format(at)
+  (age > DATED ? `${dateOf(at)} ` : '') + clock.format(at)
 export const clockTime = when(minutes)
 export const clockTimeWithSeconds = when(seconds)
+/** The age to say after such a time: whole hours when the time has its date, so the line fits a 390 px phone. */
+export const ageAfterTime = (age: number) => (age > DATED ? age - (age % HOUR) : age)
 
 const dateAndHour = inOslo({ year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric' })
 /** The date and hour the clock in Norway shows, as numbers. The month is from 0, as in Date.UTC. */

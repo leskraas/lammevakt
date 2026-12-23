@@ -5,7 +5,8 @@ end it, and see what was not saved.
 
 ## Sub-features
 
-- The code screen: «Gårdskode», once per phone.
+- The code screen: «Gårdskode», once per phone. The cookie is made from the code with scrypt; a phone with a cookie from before
+  #103, a plain HMAC, gets the code screen again.
 - The list of ongoing lambings, nearest limit first, or «Ingen fødsler i gang».
 - «Fødsel i gang» with an optional name, and «Ferdig».
 - «Vannblære»: the 30-minute clock takes the straining clock's place. It can be logged once, or skipped,
