@@ -21,10 +21,7 @@ let made: { code: string; key: string; login: string } | undefined
  */
 function loginFor(code: string) {
   const key = receiverKey()
-  if (!key) {
-    console.error('RECEIVER_KEY must be set to the receiver’s key')
-    return null
-  }
+  if (!key) return null
   if (made?.code !== code || made.key !== key) made = { code, key, login: scryptSync(code, `${COOKIE} ${key}`, 32).toString('hex') }
   return made.login
 }
