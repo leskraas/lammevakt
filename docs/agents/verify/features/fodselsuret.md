@@ -40,10 +40,12 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   for nobody, and differs from the farm's. A start, a «Vannblære» and a «Ferdig» are POSTs; without the code they answer 401.
 - A start carries a key the phone made: replaying one with the farm's cookie gives the same lambing, not a new one.
   A «Vannblære» carries a key and the time of the tap, in ms. The server refuses a time in the future or before the
-  start, by the whole minute, a second «Vannblære» with another key, and any on a finished lambing: it answers 500.
+  start, by the whole minute, a second «Vannblære» with another key, and any on a finished lambing. It still answers
+  200, but with an `error` in the body and no list, and `water_bag was refused` stands in the server's output.
 - The log of changes (`action_log`) has no screen and no request, and lives in the server's memory.
   `pnpm --dir pocs/fodselsuret exec playwright test e2e/actions.spec.ts` runs the actions and reads it, without a
-  browser or a build (`e2e/clock.spec.ts` does the same for which clock runs): one row per change, none for a repeat or a refused actor, and no change without its row.
+  browser or a build: one row per change, none for a repeat or a refused actor, and no change without its row.
+- `e2e/clock.spec.ts`, run the same way, tests which clock runs and when its limit is reached.
 - `pocs/fodselsuret/e2e/` does all of this.
 - Evidence: screenshots at 390 and 1440 px, and the answers to the replayed requests.
 
