@@ -1,0 +1,156 @@
+### MODE=log
+Running 5 tests using 1 worker
+   58 ms  POST 1 sent
+   74 ms  POST 1 answered, answer dropped
+   84 ms  POST 2 sent
+   94 ms  POST 2 answered, answer dropped
+   99 ms  GET list
+  115 ms  POST 3 sent
+  123 ms  POST 3 answered, answer dropped
+  154 ms  last assertion passed: the test ends
+  ✓  1 e2e/probe.spec.ts:6:1 › probe (3.7s)
+   66 ms  POST 1 sent
+   83 ms  POST 1 answered, answer dropped
+   92 ms  POST 2 sent
+  102 ms  POST 2 answered, answer dropped
+  107 ms  GET list
+  121 ms  POST 3 sent
+  132 ms  POST 3 answered, answer dropped
+  162 ms  last assertion passed: the test ends
+  ✓  2 e2e/probe.spec.ts:6:1 › probe (3.2s)
+   63 ms  POST 1 sent
+   80 ms  POST 1 answered, answer dropped
+   88 ms  POST 2 sent
+   98 ms  POST 2 answered, answer dropped
+  104 ms  GET list
+  121 ms  POST 3 sent
+  131 ms  POST 3 answered, answer dropped
+  158 ms  last assertion passed: the test ends
+  ✓  3 e2e/probe.spec.ts:6:1 › probe (3.7s)
+   72 ms  POST 1 sent
+   90 ms  POST 1 answered, answer dropped
+  100 ms  POST 2 sent
+  111 ms  POST 2 answered, answer dropped
+  119 ms  GET list
+  138 ms  POST 3 sent
+  148 ms  POST 3 answered, answer dropped
+  166 ms  last assertion passed: the test ends
+  ✓  4 e2e/probe.spec.ts:6:1 › probe (3.7s)
+   65 ms  POST 1 sent
+   83 ms  POST 1 answered, answer dropped
+   91 ms  POST 2 sent
+  101 ms  POST 2 answered, answer dropped
+  106 ms  GET list
+  120 ms  POST 3 sent
+  132 ms  POST 3 answered, answer dropped
+  161 ms  last assertion passed: the test ends
+  ✓  5 e2e/probe.spec.ts:6:1 › probe (3.2s)
+  5 passed (20.4s)
+### MODE=freeze
+Running 5 tests using 1 worker
+   57 ms  POST 1 sent
+   73 ms  POST 1 answered, answer dropped
+   82 ms  POST 2 sent
+   90 ms  POST 2 answered, answer dropped
+   95 ms  GET list
+  108 ms  POST 3 sent
+  150 ms  last assertion passed: the test ends
+  ✘  1 e2e/probe.spec.ts:6:1 › probe (3.2s)
+   67 ms  POST 1 sent
+   84 ms  POST 1 answered, answer dropped
+   92 ms  POST 2 sent
+  102 ms  POST 2 answered, answer dropped
+  108 ms  GET list
+  125 ms  POST 3 sent
+  164 ms  last assertion passed: the test ends
+  ✘  2 e2e/probe.spec.ts:6:1 › probe (3.2s)
+   61 ms  POST 1 sent
+   78 ms  POST 1 answered, answer dropped
+   86 ms  POST 2 sent
+   95 ms  POST 2 answered, answer dropped
+  101 ms  GET list
+  115 ms  POST 3 sent
+  157 ms  last assertion passed: the test ends
+  ✘  3 e2e/probe.spec.ts:6:1 › probe (3.2s)
+   72 ms  POST 1 sent
+   88 ms  POST 1 answered, answer dropped
+   96 ms  POST 2 sent
+  105 ms  POST 2 answered, answer dropped
+  111 ms  GET list
+  124 ms  POST 3 sent
+  165 ms  last assertion passed: the test ends
+  ✘  4 e2e/probe.spec.ts:6:1 › probe (3.2s)
+   62 ms  POST 1 sent
+   76 ms  POST 1 answered, answer dropped
+   84 ms  POST 2 sent
+   93 ms  POST 2 answered, answer dropped
+   99 ms  GET list
+  110 ms  POST 3 sent
+  157 ms  last assertion passed: the test ends
+  ✘  5 e2e/probe.spec.ts:6:1 › probe (3.2s)
+  1) e2e/probe.spec.ts:6:1 › probe ─────────────────────────────────────────────────────────────────
+    Error: route.fetch: read ECONNRESET
+    Call log:
+      17 |     say(`POST ${n} sent`)
+      18 |     if (n === 3 && process.env.MODE === 'freeze') process.kill(server.pid, 'SIGSTOP')
+    > 19 |     await route.fetch()
+         |                 ^
+      20 |     say(`POST ${n} answered, answer dropped`)
+      21 |     await route.abort()
+      22 |   })
+        at pocs/fodselsuret/e2e/probe.spec.ts:19:17
+    Error Context: test-results/probe-probe/error-context.md
+  2) e2e/probe.spec.ts:6:1 › probe ─────────────────────────────────────────────────────────────────
+    Error: route.fetch: read ECONNRESET
+    Call log:
+      17 |     say(`POST ${n} sent`)
+      18 |     if (n === 3 && process.env.MODE === 'freeze') process.kill(server.pid, 'SIGSTOP')
+    > 19 |     await route.fetch()
+         |                 ^
+      20 |     say(`POST ${n} answered, answer dropped`)
+      21 |     await route.abort()
+      22 |   })
+        at pocs/fodselsuret/e2e/probe.spec.ts:19:17
+    Error Context: test-results/probe-probe-repeat1/error-context.md
+  3) e2e/probe.spec.ts:6:1 › probe ─────────────────────────────────────────────────────────────────
+    Error: route.fetch: read ECONNRESET
+    Call log:
+      17 |     say(`POST ${n} sent`)
+      18 |     if (n === 3 && process.env.MODE === 'freeze') process.kill(server.pid, 'SIGSTOP')
+    > 19 |     await route.fetch()
+         |                 ^
+      20 |     say(`POST ${n} answered, answer dropped`)
+      21 |     await route.abort()
+      22 |   })
+        at pocs/fodselsuret/e2e/probe.spec.ts:19:17
+    Error Context: test-results/probe-probe-repeat2/error-context.md
+  4) e2e/probe.spec.ts:6:1 › probe ─────────────────────────────────────────────────────────────────
+    Error: route.fetch: read ECONNRESET
+    Call log:
+      17 |     say(`POST ${n} sent`)
+      18 |     if (n === 3 && process.env.MODE === 'freeze') process.kill(server.pid, 'SIGSTOP')
+    > 19 |     await route.fetch()
+         |                 ^
+      20 |     say(`POST ${n} answered, answer dropped`)
+      21 |     await route.abort()
+      22 |   })
+        at pocs/fodselsuret/e2e/probe.spec.ts:19:17
+    Error Context: test-results/probe-probe-repeat3/error-context.md
+  5) e2e/probe.spec.ts:6:1 › probe ─────────────────────────────────────────────────────────────────
+    Error: route.fetch: read ECONNRESET
+    Call log:
+      17 |     say(`POST ${n} sent`)
+      18 |     if (n === 3 && process.env.MODE === 'freeze') process.kill(server.pid, 'SIGSTOP')
+    > 19 |     await route.fetch()
+         |                 ^
+      20 |     say(`POST ${n} answered, answer dropped`)
+      21 |     await route.abort()
+      22 |   })
+        at pocs/fodselsuret/e2e/probe.spec.ts:19:17
+    Error Context: test-results/probe-probe-repeat4/error-context.md
+  5 failed
+    e2e/probe.spec.ts:6:1 › probe ──────────────────────────────────────────────────────────────────
+    e2e/probe.spec.ts:6:1 › probe ──────────────────────────────────────────────────────────────────
+    e2e/probe.spec.ts:6:1 › probe ──────────────────────────────────────────────────────────────────
+    e2e/probe.spec.ts:6:1 › probe ──────────────────────────────────────────────────────────────────
+    e2e/probe.spec.ts:6:1 › probe ──────────────────────────────────────────────────────────────────

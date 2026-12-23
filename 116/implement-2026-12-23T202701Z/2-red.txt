@@ -1,0 +1,22 @@
+Running 1 test using 1 worker
+  ✘  1 e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer (12.1s)
+  1) e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer › when every answer is lost, the focus stays on the page 
+    Error: expect(locator).toBeFocused() failed
+    Locator:  getByRole('heading', { level: 1 })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+    Call log:
+        14 × locator resolved to <h1 tabindex="-1" class="lv-top" aria-live="polite">Ingen fødsler i gang</h1>
+      133 |     // The list is empty before the page asks once more for the time. Ending the test then stops the server with that request open.
+      134 |     await expect(startButton(page), 'the last try has given up').toHaveAttribute('aria-disabled', 'false')
+    > 135 |     await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+          |                                                           ^
+      136 |   })
+      137 | })
+      138 |
+        at pocs/fodselsuret/e2e/answers.spec.ts:135:59
+        at pocs/fodselsuret/e2e/answers.spec.ts:127:3
+    Error Context: test-results/answers-«Ferdig»-shows-whe-732ca--and-survives-a-lost-answer/error-context.md
+  1 failed
+    e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer ──────

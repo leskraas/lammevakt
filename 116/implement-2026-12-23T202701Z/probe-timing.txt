@@ -1,0 +1,85 @@
+### frozen 2 ms after POST 3 is sent
+  116 ms  POST 3 sent
+  148 ms  last assertion passed: the test ends
+  117 ms  POST 3 sent
+  161 ms  last assertion passed: the test ends
+  138 ms  POST 3 sent
+  170 ms  last assertion passed: the test ends
+  116 ms  POST 3 sent
+  148 ms  last assertion passed: the test ends
+    Error: route.fetch: socket hang up
+    Error: route.fetch: socket hang up
+    Error: route.fetch: socket hang up
+    Error: route.fetch: socket hang up
+  4 failed
+### frozen 3 ms after POST 3 is sent
+  129 ms  POST 3 sent
+  156 ms  last assertion passed: the test ends
+  126 ms  POST 3 sent
+  153 ms  last assertion passed: the test ends
+  133 ms  POST 3 sent
+  165 ms  last assertion passed: the test ends
+  129 ms  POST 3 sent
+  160 ms  last assertion passed: the test ends
+    Error: route.fetch: socket hang up
+    Error: route.fetch: socket hang up
+    Error: route.fetch: socket hang up
+    Error: route.fetch: socket hang up
+  4 failed
+### frozen 4 ms after POST 3 is sent
+  128 ms  POST 3 sent
+  163 ms  last assertion passed: the test ends
+  132 ms  POST 3 sent
+  162 ms  last assertion passed: the test ends
+  141 ms  POST 3 sent
+  171 ms  last assertion passed: the test ends
+  132 ms  POST 3 sent
+  157 ms  last assertion passed: the test ends
+    Error: route.fetch: socket hang up
+    Error: route.fetch: socket hang up
+    Error: route.fetch: socket hang up
+    Error: route.fetch: socket hang up
+  4 failed
+### frozen 5 ms after POST 3 is sent
+  133 ms  POST 3 sent
+  162 ms  last assertion passed: the test ends
+  138 ms  POST 3 sent
+  164 ms  last assertion passed: the test ends
+  136 ms  POST 3 sent
+  160 ms  last assertion passed: the test ends
+  117 ms  POST 3 sent
+  150 ms  last assertion passed: the test ends
+    Error: route.fetch: socket hang up
+    Error: route.fetch: socket hang up
+    Error: route.fetch: socket hang up
+    Error: route.fetch: socket hang up
+  4 failed
+### frozen 6 ms after POST 3 is sent
+  123 ms  POST 3 sent
+  155 ms  last assertion passed: the test ends
+  138 ms  POST 3 sent
+  169 ms  last assertion passed: the test ends
+  129 ms  POST 3 sent
+  136 ms  POST 3 answered, answer dropped
+  154 ms  last assertion passed: the test ends
+  124 ms  POST 3 sent
+  155 ms  last assertion passed: the test ends
+    Error: route.fetch: socket hang up
+    Error: route.fetch: socket hang up
+    Error: route.fetch: socket hang up
+  3 failed
+  1 passed (17.1s)
+### frozen 7 ms after POST 3 is sent
+  126 ms  POST 3 sent
+  161 ms  last assertion passed: the test ends
+  127 ms  POST 3 sent
+  165 ms  last assertion passed: the test ends
+  123 ms  POST 3 sent
+  171 ms  last assertion passed: the test ends
+  115 ms  POST 3 sent
+  150 ms  last assertion passed: the test ends
+    Error: route.fetch: socket hang up
+    Error: route.fetch: socket hang up
+    Error: route.fetch: socket hang up
+    Error: route.fetch: socket hang up
+  4 failed

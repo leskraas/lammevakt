@@ -1,0 +1,7 @@
+Running 5 tests using 1 worker
+  ✓  1 e2e/slowed.spec.ts:72:1 › «Ferdig» shows when it can be used, and survives a lost answer (7.4s)
+  ✓  2 e2e/slowed.spec.ts:72:1 › «Ferdig» shows when it can be used, and survives a lost answer (7.4s)
+  ✓  3 e2e/slowed.spec.ts:72:1 › «Ferdig» shows when it can be used, and survives a lost answer (7.4s)
+  ✓  4 e2e/slowed.spec.ts:72:1 › «Ferdig» shows when it can be used, and survives a lost answer (7.9s)
+  ✓  5 e2e/slowed.spec.ts:72:1 › «Ferdig» shows when it can be used, and survives a lost answer (7.8s)
+  5 passed (40.6s)
