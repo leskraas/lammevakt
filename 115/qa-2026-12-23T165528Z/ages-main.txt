@@ -1,0 +1,100 @@
+axe age22t48 answer: 0 serious/critical 
+axe age22t48 no answer: 0 serious/critical 
+== age22t48 (received_at 2026-12-22T18:04:20.000Z)
+  answer: "Ingen bilder siden 22. desember 19:04\nGrense 10 min"
+  no answer: "Får ikke kontakt med Lammevakt\nBilde 22. desember 19:04:20, 22 t 48 min gammelt"
+  320x844 Se natta 367.4 -> 387.1 -> 367.4 (moved 19.7), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  320x568 Se natta 367.4 -> 387.1 -> 367.4 (moved 19.7), Tall 531.2 -> 531.2, facts 41 -> 60.75, sideways 0
+  360x844 Se natta 389.9 -> 409.6 -> 389.9 (moved 19.7), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  360x568 Se natta 389.9 -> 409.6 -> 389.9 (moved 19.7), Tall 553.7 -> 553.7, facts 41 -> 60.75, sideways 0
+  375x844 Se natta 398.3 -> 418.1 -> 398.3 (moved 19.8), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  375x568 Se natta 398.3 -> 418.1 -> 398.3 (moved 19.8), Tall 562.1 -> 562.1, facts 41 -> 60.75, sideways 0
+axe age52t48 answer: 0 serious/critical 
+axe age52t48 no answer: 0 serious/critical 
+== age52t48 (received_at 2026-12-21T12:04:20.000Z)
+  answer: "Ingen bilder siden 21. desember 13:04\nGrense 10 min"
+  no answer: "Får ikke kontakt med Lammevakt\nBilde 21. desember 13:04:20, 52 t 48 min gammelt"
+  320x844 Se natta 367.4 -> 387.1 -> 367.4 (moved 19.7), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  320x568 Se natta 367.4 -> 387.1 -> 367.4 (moved 19.7), Tall 531.2 -> 531.2, facts 41 -> 60.75, sideways 0
+  360x844 Se natta 389.9 -> 409.6 -> 389.9 (moved 19.7), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  360x568 Se natta 389.9 -> 409.6 -> 389.9 (moved 19.7), Tall 553.7 -> 553.7, facts 41 -> 60.75, sideways 0
+  375x844 Se natta 398.3 -> 418.1 -> 398.3 (moved 19.8), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  375x568 Se natta 398.3 -> 418.1 -> 398.3 (moved 19.8), Tall 562.1 -> 562.1, facts 41 -> 60.75, sideways 0
+axe age88t58 answer: 0 serious/critical 
+axe age88t58 no answer: 0 serious/critical 
+== age88t58 (received_at 2026-12-19T23:54:20.000Z)
+  answer: "Ingen bilder siden 20. desember 00:54\nGrense 10 min"
+  no answer: "Får ikke kontakt med Lammevakt\nBilde 20. desember 00:54:20, 88 t 58 min gammelt"
+  320x844 Se natta 367.4 -> 387.1 -> 367.4 (moved 19.7), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  320x568 Se natta 367.4 -> 387.1 -> 367.4 (moved 19.7), Tall 531.2 -> 531.2, facts 41 -> 60.75, sideways 0
+  360x844 Se natta 389.9 -> 409.6 -> 389.9 (moved 19.7), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  360x568 Se natta 389.9 -> 409.6 -> 389.9 (moved 19.7), Tall 553.7 -> 553.7, facts 41 -> 60.75, sideways 0
+  375x844 Se natta 398.3 -> 418.1 -> 398.3 (moved 19.8), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  375x568 Se natta 398.3 -> 418.1 -> 398.3 (moved 19.8), Tall 562.1 -> 562.1, facts 41 -> 60.75, sideways 0
+axe age99t48 answer: 0 serious/critical 
+axe age99t48 no answer: 0 serious/critical 
+== age99t48 (received_at 2026-12-19T13:04:20.000Z)
+  answer: "Ingen bilder siden 19. desember 14:04\nGrense 10 min"
+  no answer: "Får ikke kontakt med Lammevakt\nBilde 19. desember 14:04:20, 99 t 49 min gammelt"
+  320x844 Se natta 367.4 -> 387.1 -> 367.4 (moved 19.7), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  320x568 Se natta 367.4 -> 387.1 -> 367.4 (moved 19.7), Tall 531.2 -> 531.2, facts 41 -> 60.75, sideways 0
+  360x844 Se natta 389.9 -> 409.6 -> 389.9 (moved 19.7), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  360x568 Se natta 389.9 -> 409.6 -> 389.9 (moved 19.7), Tall 553.7 -> 553.7, facts 41 -> 60.75, sideways 0
+  375x844 Se natta 398.3 -> 418.1 -> 398.3 (moved 19.8), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  375x568 Se natta 398.3 -> 418.1 -> 398.3 (moved 19.8), Tall 562.1 -> 562.1, facts 41 -> 60.75, sideways 0
+axe age100t8 answer: 0 serious/critical 
+axe age100t8 no answer: 0 serious/critical 
+== age100t8 (received_at 2026-12-19T12:44:20.000Z)
+  answer: "Ingen bilder siden 19. desember 13:44\nGrense 10 min"
+  no answer: "Får ikke kontakt med Lammevakt\nBilde 19. desember 13:44:20, 100 t 9 min gammelt"
+  320x844 Se natta 367.4 -> 387.1 -> 367.4 (moved 19.7), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  320x568 Se natta 367.4 -> 387.1 -> 367.4 (moved 19.7), Tall 531.2 -> 531.2, facts 41 -> 60.75, sideways 0
+  360x844 Se natta 389.9 -> 409.6 -> 389.9 (moved 19.7), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  360x568 Se natta 389.9 -> 409.6 -> 389.9 (moved 19.7), Tall 553.7 -> 553.7, facts 41 -> 60.75, sideways 0
+  375x844 Se natta 398.3 -> 418.1 -> 398.3 (moved 19.8), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  375x568 Se natta 398.3 -> 418.1 -> 398.3 (moved 19.8), Tall 562.1 -> 562.1, facts 41 -> 60.75, sideways 0
+axe age120t48 answer: 0 serious/critical 
+axe age120t48 no answer: 0 serious/critical 
+== age120t48 (received_at 2026-12-18T16:04:20.000Z)
+  answer: "Ingen bilder siden 18. desember 17:04\nGrense 10 min"
+  no answer: "Får ikke kontakt med Lammevakt\nBilde 18. desember 17:04:20, 120 t 49 min gammelt"
+  320x844 Se natta 387.3 -> 387.1 -> 387.3 (moved -0.2), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  320x568 Se natta 387.3 -> 387.1 -> 387.3 (moved -0.2), Tall 531.2 -> 531.2, facts 41 -> 60.75, sideways 0
+  360x844 Se natta 389.9 -> 409.6 -> 389.9 (moved 19.7), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  360x568 Se natta 389.9 -> 409.6 -> 389.9 (moved 19.7), Tall 553.7 -> 553.7, facts 41 -> 60.75, sideways 0
+  375x844 Se natta 398.3 -> 418.1 -> 398.3 (moved 19.8), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  375x568 Se natta 398.3 -> 418.1 -> 398.3 (moved 19.8), Tall 562.1 -> 562.1, facts 41 -> 60.75, sideways 0
+axe age200t48 answer: 0 serious/critical 
+axe age200t48 no answer: 0 serious/critical 
+== age200t48 (received_at 2026-12-15T08:04:20.000Z)
+  answer: "Ingen bilder siden 15. desember 09:04\nGrense 10 min"
+  no answer: "Får ikke kontakt med Lammevakt\nBilde 15. desember 09:04:20, 200 t 49 min gammelt"
+  320x844 Se natta 387.3 -> 387.1 -> 387.3 (moved -0.2), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  320x568 Se natta 387.3 -> 387.1 -> 387.3 (moved -0.2), Tall 531.2 -> 531.2, facts 41 -> 60.75, sideways 0
+  360x844 Se natta 389.9 -> 409.6 -> 389.9 (moved 19.7), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  360x568 Se natta 389.9 -> 409.6 -> 389.9 (moved 19.7), Tall 553.7 -> 553.7, facts 41 -> 60.75, sideways 0
+  375x844 Se natta 398.3 -> 418.1 -> 398.3 (moved 19.8), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  375x568 Se natta 398.3 -> 418.1 -> 398.3 (moved 19.8), Tall 562.1 -> 562.1, facts 41 -> 60.75, sideways 0
+axe age720t48 answer: 0 serious/critical 
+axe age720t48 no answer: 0 serious/critical 
+== age720t48 (received_at 2026-11-23T16:04:20.000Z)
+  answer: "Ingen bilder siden 23. november 17:04\nGrense 10 min"
+  no answer: "Får ikke kontakt med Lammevakt\nBilde 23. november 17:04:20, 720 t 50 min gammelt"
+  320x844 Se natta 387.3 -> 387.1 -> 387.3 (moved -0.2), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  320x568 Se natta 387.3 -> 387.1 -> 387.3 (moved -0.2), Tall 531.2 -> 531.2, facts 41 -> 60.75, sideways 0
+  360x844 Se natta 389.9 -> 409.6 -> 389.9 (moved 19.7), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  360x568 Se natta 389.9 -> 409.6 -> 389.9 (moved 19.7), Tall 553.7 -> 553.7, facts 41 -> 60.75, sideways 0
+  375x844 Se natta 398.3 -> 418.1 -> 398.3 (moved 19.8), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  375x568 Se natta 398.3 -> 418.1 -> 398.3 (moved 19.8), Tall 562.1 -> 562.1, facts 41 -> 60.75, sideways 0
+axe age1000t48 answer: 0 serious/critical 
+axe age1000t48 no answer: 0 serious/critical 
+== age1000t48 (received_at 2026-11-12T00:04:20.000Z)
+  answer: "Ingen bilder siden 12. november 01:04\nGrense 10 min"
+  no answer: "Får ikke kontakt med Lammevakt\nBilde 12. november 01:04:20, 1000 t 50 min gammelt"
+  320x844 Se natta 387.3 -> 387.1 -> 387.3 (moved -0.2), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  320x568 Se natta 387.3 -> 387.1 -> 387.3 (moved -0.2), Tall 531.2 -> 531.2, facts 41 -> 60.75, sideways 0
+  360x844 Se natta 409.8 -> 409.6 -> 409.8 (moved -0.2), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  360x568 Se natta 409.8 -> 409.6 -> 409.8 (moved -0.2), Tall 553.7 -> 553.7, facts 41 -> 60.75, sideways 0
+  375x844 Se natta 418.3 -> 418.1 -> 418.3 (moved -0.2), Tall 780 -> 780, facts 41 -> 60.75, sideways 0
+  375x568 Se natta 418.3 -> 418.1 -> 418.3 (moved -0.2), Tall 562.1 -> 562.1, facts 41 -> 60.75, sideways 0
+axe total: 0 serious/critical over 18 states
