@@ -16,7 +16,10 @@ test('a picture the camera sends by FTP is on the phone when the page is opened,
   await page.goto(barn.url)
   await expect(page.getByRole('heading', { name: 'Henter siste bilde' })).toBeVisible()
   await expect(page.locator('.no-picture')).toBeVisible()
+  await expect(page.locator('meta[name=viewport]')).not.toHaveAttribute('content', /user-scalable|maximum-scale/) // pinch zoom stays on
   await expectGoodPage(page)
+  expect(await page.locator('.no-picture').boundingBox()).toMatchObject({ x: 16, width: 390 - 2 * 16 })
+  const factsTop = await page.locator('.lv-facts').evaluate((facts) => facts.getBoundingClientRect().top)
 
   letThrough()
   await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
@@ -37,6 +40,7 @@ test('a picture the camera sends by FTP is on the phone when the page is opened,
   const shown = await page.request.get(await picture.evaluate((img: HTMLImageElement) => img.currentSrc))
   expect(await shown.body()).toEqual(sent)
   await expectGoodPage(page)
+  expect(await page.locator('.lv-facts').evaluate((facts) => facts.getBoundingClientRect().top), 'the facts have not moved').toBe(factsTop)
 
   expect((await page.request.get(`${barn.url}bilde/unknown`)).status()).toBe(502)
   await expect.poll(barn.log).toContain('The receiver answered 404')

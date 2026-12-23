@@ -1,4 +1,6 @@
-/* Copied from docs/design/tokens.css and components.css: only what this POC uses. */
+/* Copied from docs/design/tokens.css and components.css: only what this POC uses. Changed on purpose, so do not copy
+   them again: .lv-top and .lv-h2 may wrap, for text at 200 %, and .lv-shot has no black behind it and does not slide
+   under the header, so the whole picture shows. */
 :root {
   color-scheme: dark;
   --bg: #111412; --edge: #737d74; --muted: #aab3aa; --text: #eef1ec;
