@@ -69,6 +69,8 @@ score always-right --part judge --in-a-row; R3=$(last always-right-judge)
 cat "$R3/report.md"       # "Pawing, with one picture and with several", on the same 2 clips
 flips "$Y1" "$R2"         # exit 1: another model
 score always-right --part tune; flips "$R1" "$(last always-right-tune)"   # exit 1: another part
+printf x >> "$QA_DIR/pictures/1.jpg"; score always-right --part judge --wording turned
+flips "$R1" "$(last always-right-judge)"   # exit 1: another set of pictures
 ```
 
 No Claude command above adds a folder under `$QA_DIR/runs`. `--real` is driven only

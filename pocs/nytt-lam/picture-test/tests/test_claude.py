@@ -85,8 +85,8 @@ class ClaudeTest(unittest.TestCase):
         }
         self.pictures(["yes", "no", "no"])
 
-    def pictures(self, lambs, size=(280, 280), clip=""):
-        rows = [[f"{i}.jpg", "calm ewe", clip, i, "judge", lamb, "upright", "no"] for i, lamb in enumerate(lambs)]
+    def pictures(self, lambs, size=(280, 280), clips=""):
+        rows = [[f"{i}.jpg", "calm ewe", clips[i:i + 1], i, "judge", lamb, "upright", "no"] for i, lamb in enumerate(lambs)]
         for row in rows:
             Image.new("RGB", size, (row[3] * 40, 0, 0)).save(self.folder / "pictures" / row[0])
         with open(self.folder / "answers.csv", "w", newline="") as file:
@@ -288,7 +288,7 @@ class ClaudeTest(unittest.TestCase):
             self.assertIn(line, out.getvalue().splitlines())
 
     def test_16_pictures_in_a_row_are_numbered_and_priced(self):
-        self.pictures(["no"] * 3, clip="1")
+        self.pictures(["no"] * 3, clips="111")
         tokens_in = 4 * 100 + 2 * claude.QUESTION_TOKENS  # the first alone, then all three
         out, _ = self.run_command(SONNET, "--in-a-row", "--wording", "turned", **{claude.KEY: None})
         self.assertIn(f"dry run, nothing asked: 2 questions to {SONNET}, about {tokens_in} tokens in and 1200 out", out)
@@ -304,6 +304,58 @@ class ClaudeTest(unittest.TestCase):
         self.assertIn("numbered in that order", several[-1]["text"])
         self.assertIn("- The run: $0.0030, of a limit of $10", self.report)
         self.assertIn("- Per season, one camera, 60480 questions: $120.96", self.report)  # only the questions with several
+
+    def compared(self, *runs):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            compare.main([str(run) for run in runs])
+        return out.getvalue().splitlines()
+
+    def test_17_a_run_that_was_cut_off_is_compared_as_not_complete(self):
+        self.run_command(HAIKU, "--real")
+        whole = self.run_folder
+        said = {"given": NO, "cost": 0.1}
+        with patch.object(claude.Claude, "ask", side_effect=[said, KeyboardInterrupt]), self.assertRaises(KeyboardInterrupt):
+            self.run_command(HAIKU, "--real", "--wording", "turned")
+        (cut_off,) = set(self.folder.glob("runs/*")) - {whole}
+        lines = self.compared(whole, cut_off)
+        for line in (f"- plain: {whole}", f"- turned: {cut_off}, not complete, 1 of 3 questions asked", "Asked about in only one of the runs: 2.", "| In all | 0 of 1 (0.0 %) | 0 of 1 (0.0 %) |"):
+            self.assertIn(line, lines)
+
+    def test_18_refuses_runs_that_differ_in_more_than_the_wording(self):
+        self.pictures(["no"] * 3, clips="111")
+        self.run_command(HAIKU, "--real")
+        first = self.run_folder
+        def refused(why, *options):
+            self.run_command(HAIKU, "--real", "--wording", "turned", *options)
+            with self.subTest(why), self.assertRaises(SystemExit) as stopped:
+                self.compared(first, self.run_folder)
+            self.assertIn(f"nothing compared: the runs have another {why}: ", str(stopped.exception))
+        refused("--in-a-row setting", "--in-a-row")
+        refused("effort", "--effort", "high")
+        with patch("picture_test.__main__.VERSION", "00000000"):
+            refused("version of the words")
+        self.pictures(["no"] * 3, clips="111", size=(140, 140))  # other pictures under the same names
+        refused("set of pictures")
+
+    def test_19_pictures_in_a_row_with_the_question_turned(self):
+        self.pictures(["yes", "no"], clips="11")
+        said = {"posture": "upright", "pawing": "no", "without_lamb": "no"}
+        self.fake.answers = [message({**said, "without_lamb": "yes"}), message(said)]
+        self.run_command(HAIKU, "--real", "--in-a-row", "--wording", "turned")
+        several = self.fake.asked[1][1]["messages"][0]["content"][-1]["text"]
+        self.assertIn("- without_lamb: are all the pictures without a lamb, newborn or older?", several)
+        self.assertEqual([row["given"]["lamb"] for row in self.saved["pictures"]], ["no", "yes"])
+        self.assertEqual(self.saved["questions"][1], several)
+
+    def test_20_a_clip_without_both_answers_is_in_neither_row_about_pawing(self):
+        self.pictures(["no"] * 4, clips="1122")
+        self.fake.answers = [message("", "refusal"), message({**NO, "pawing": "yes"}), message(NO)]
+        self.run_command(HAIKU, "--real", "--in-a-row")
+        for line in (
+            "The same 1 clips each time. Clips without a usable answer to both questions, left out: 1.",
+            "| The clip's first picture | none | 0 of 1 (0.0 %) |", "| Several in a row | none | 0 of 1 (0.0 %) |",
+        ):
+            self.assertIn(line, self.report.splitlines())
 
 
 if __name__ == "__main__":

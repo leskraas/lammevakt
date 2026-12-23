@@ -37,6 +37,12 @@ def version_of(rows):
     return hashlib.sha256(json.dumps(sorted([row[column] for column in COLUMNS] for row in rows)).encode()).hexdigest()[:8]
 
 
+def version_of_pictures(rows, folder):
+    """The same when the questions show the same pictures, by name and content."""
+    names = sorted({name for row in rows for name in row["pictures"]})
+    return hashlib.sha256(json.dumps([[name, hashlib.sha256((folder / name).read_bytes()).hexdigest()] for name in names]).encode()).hexdigest()[:8]
+
+
 def one_at_a_time(rows):
     """One question per picture. `pictures` names what a question shows, and `picture` is what the report calls it."""
     return [{**row, "pictures": [row["picture"]]} for row in rows]

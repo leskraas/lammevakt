@@ -6,7 +6,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from .answers import CANNOT_TELL, MOST_IN_A_ROW, PARTS, QUESTIONS, in_a_row, one_at_a_time, read_answers, version_of
+from .answers import CANNOT_TELL, MOST_IN_A_ROW, PARTS, QUESTIONS, in_a_row, one_at_a_time, read_answers, version_of, version_of_pictures
 from .claude import ANSWER_TOKENS, EFFORTS, KEY, PRICES, PRICES_READ, CannotGoOn, Claude, estimated_tokens_in, price
 from .models import ALWAYS_RIGHT, MODELS, always_right
 from .question import VERSION, WORDINGS, translated, words
@@ -106,6 +106,7 @@ def main(argv=None):
                 "price": PRICES[args.model], "prices_read": PRICES_READ,
                 "questions": [words(args.wording, several) for several in ((False, True) if args.in_a_row else (False,))],
             }
+        run["pictures_version"] = version_of_pictures(rows, args.folder)
         # Before the first question, so that no answer is lost for want of a place to save it.
         started = datetime.now(UTC).strftime("%Y%m%d-%H%M%S-%f")
         settings = ("turned-" if args.wording == "turned" else "") + ("in-a-row-" if args.in_a_row else "")

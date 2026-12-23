@@ -12,13 +12,14 @@ from .report import count, noun, scored, table
 # If anything else differs, a flip would say nothing about the wording. The last two are only in runs that asked Claude.
 MUST_MATCH = {
     "part": "part", "answers_version": "answer file", "model": "model", "in_a_row": "--in-a-row setting",
+    "pictures_version": "set of pictures",
     "effort": "effort", "question_version": "version of the words",
 }
 
 
 def read_run(folder):
     run = json.loads((folder / "answers.json").read_text(encoding="utf-8"))
-    if missing := {"answers_version", "wording", "in_a_row"} - run.keys():
+    if missing := {"answers_version", "pictures_version", "wording", "in_a_row"} - run.keys():
         raise ValueError(f"{folder} was saved before runs could be compared, it has no {', '.join(sorted(missing))}")
     return run
 
@@ -31,8 +32,15 @@ def refuse_unlike(first, second):
         raise ValueError(f"both runs have the wording {first['wording']}")
 
 
+def not_complete(run):
+    """Why, or None. A run that was cut off had no time to save that it stopped."""
+    asked, in_all = len(run["pictures"]), run["questions_in_all"]
+    return run["stopped"] or (f"not complete, {asked} of {in_all} questions asked" if asked < in_all else None)
+
+
 def flips(first, second):
-    """Only what both runs were asked about."""
+    """Only what both runs were asked about, and how much that leaves out."""
+    only_one = {row["picture"] for row in scored(first)} ^ {row["picture"] for row in scored(second)}
     answers = {row["picture"]: row["given"]["lamb"] for row in scored(second)}
     pairs = [(row, row["given"]["lamb"], answers[row["picture"]]) for row in scored(first) if row["picture"] in answers]
     usable = [pair for pair in pairs if NO_ANSWER not in pair[1:]]
@@ -45,7 +53,7 @@ def flips(first, second):
         (f"{noun(first).capitalize()}s", "Lamb answer flipped", f'Changed to or from "{CANNOT_TELL}"'),
         [(name, *(count(of(found, lambs), of(usable, lambs)) for found in (flipped, unsure))) for name, lambs in groups.items()],
     )
-    lines += ["", f"Not counted, no usable answer in one of the runs: {len(pairs) - len(usable)}."]
+    lines += ["", f"Not counted, no usable answer in one of the runs: {len(pairs) - len(usable)}.", "", f"Asked about in only one of the runs: {len(only_one)}."]
     for title, found in (("Flipped", flipped), (f'Changed to or from "{CANNOT_TELL}"', unsure)):
         if found:
             named = [(row["picture"], row["lamb"] or "nobody can say", one, other) for row, one, other in found]
@@ -64,7 +72,7 @@ def main(argv=None):
         sys.exit(f"nothing compared: {error}")
     lines = [f"# {runs[0]['model']} on the part `{runs[0]['part']}`, with the lamb question turned round", ""]
     for folder, run in zip(folders, runs):
-        lines += [f"- {run['wording']}: {folder}" + (f", {run['stopped']}" if run["stopped"] else "")]
+        lines += [f"- {run['wording']}: {folder}" + (f", {why}" if (why := not_complete(run)) else "")]
     print("\n".join([*lines, "", *flips(*runs)]))
 
 

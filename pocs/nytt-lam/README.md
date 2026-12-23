@@ -96,7 +96,9 @@ uv run --frozen python -m picture_test.compare runs/<plain run> runs/<turned run
 
 It counts the flips in all, with a lamb and without, and names the pictures. A
 change to or from "cannot tell" is counted apart. Runs that differ in more than
-the wording, such as in the answer file or part, are refused.
+the wording, such as in the answer file, the part or the pictures themselves, are
+refused. A run that was cut off is marked "not complete", with how many pictures
+only one of the runs was asked about. The name of a run's folder says `turned` and `in-a-row`.
 
 **The order of the real run**, a dry run before each:
 
