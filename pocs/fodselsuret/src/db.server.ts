@@ -68,14 +68,19 @@ async function inMemory(): Promise<Database> {
   const local = new PGlite()
   const query: Query = async (sql, params) => (await local.query<Record<string, any>>(sql, params)).rows
   await query(SCHEMA)
-  // SEED="Søye 2417:130,Binge 3:82:24" gives lambings that started that many minutes ago, the last one with a water bag
-  // 24 minutes ago. Nobody ran an action, so the log is empty.
+  // SEED="Søye 2417:130,Binge 3:82:24,Søye 2388:152::48" gives lambings that started that many minutes ago, then the
+  // water bag, which may be empty, and then each lamb. Nobody ran an action, so the log is empty.
   for (const [ewe, ...minutes] of (process.env.SEED ?? '').split(',').filter(Boolean).map((s) => s.split(':')))
     await query(
       `with l as (insert into lambing (key, name) values ($1, $2) returning id)
-       insert into step (lambing_id, kind, at) select id, kind, at from l, unnest(array['started', 'water_bag'], $3::timestamptz[]) s (kind, at)
+       insert into step (lambing_id, kind, at) select id, kind, at from l, unnest($3::text[], $4::timestamptz[]) s (kind, at)
        where at is not null order by at`,
-      [randomUUID(), ewe, minutes.map((ago) => new Date(Date.now() - Number(ago) * 60_000).toISOString())],
+      [
+        randomUUID(),
+        ewe,
+        minutes.map((_, i) => ['started', 'water_bag'][i] ?? 'lamb'),
+        minutes.map((ago) => (ago ? new Date(Date.now() - Number(ago) * 60_000).toISOString() : null)),
+      ],
     )
   return {
     query,
@@ -92,7 +97,7 @@ export async function ongoing() {
   const { query } = await database()
   const now = Date.now() // before the list is read, so a later answer is never taken for an older one
   const lambings = (await query(
-    `select l.id, l.key, l.name, json_agg(json_build_object('kind', s.kind, 'at', extract(epoch from s.at)::float8 * 1000) order by s.id) as steps
+    `select l.id, l.key, l.name, json_agg(json_strip_nulls(json_build_object('kind', s.kind, 'at', extract(epoch from s.at)::float8 * 1000, 'key', s.key)) order by s.id) as steps
      from lambing l join step s on s.lambing_id = l.id
      group by l.id having not bool_or(s.kind = 'finished')`,
   )) as Lambing[]
