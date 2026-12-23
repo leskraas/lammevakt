@@ -1,0 +1,102 @@
+$ compare 20261223-100857-973848-always-yes-judge 20261223-100859-494328-turned-always-yes-judge 
+# Runs on the part `judge`, side by side
+
+| Run | Model | Wording | Pictures per question | Lambs found | False alarms per night | Posture right | Pawing seen | Pawing claimed where there was none | Cost per season | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | always-yes | plain | 1 | 30 of 30 (100.0 %) | about 480 (300 of 300) | 300 of 330 (90.9 %) | none | 330 of 330 (100.0 %) | nothing paid | failed |
+| 2 | always-yes | turned | 1 | 0 of 30 (0.0 %) | none seen, but it could still be up to about 5 (0 of 300) | 300 of 330 (90.9 %) | none | 330 of 330 (100.0 %) | nothing paid | failed |
+
+- Run 1: $QA_DIR/runs/20261223-100857-973848-always-yes-judge, 480 questions a night, 60480 a season
+- Run 2: $QA_DIR/runs/20261223-100859-494328-turned-always-yes-judge, 480 questions a night, 60480 a season
+
+## Run 1 and 2: how often the lamb answer flipped with the wording
+
+| Pictures | Lamb answer flipped | Changed to or from "cannot tell" |
+| --- | --- | --- |
+| In all | 330 of 330 (100.0 %) | 0 of 330 (0.0 %) |
+| With a lamb | 30 of 30 (100.0 %) | 0 of 30 (0.0 %) |
+exit 0
+
+$ compare 20261223-100901-030897-always-right-judge 20261223-100902-564905-turned-always-right-judge 
+# Runs on the part `judge`, side by side
+
+| Run | Model | Wording | Pictures per question | Lambs found | False alarms per night | Posture right | Pawing seen | Pawing claimed where there was none | Cost per season | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | always-right | plain | 1 | 30 of 30 (100.0 %) | none seen, but it could still be up to about 5 (0 of 300) | 330 of 330 (100.0 %) | none | 0 of 330 (0.0 %) | nothing paid | passed |
+| 2 | always-right | turned | 1 | 30 of 30 (100.0 %) | none seen, but it could still be up to about 10 (0 of 300) | 330 of 330 (100.0 %) | none | 0 of 330 (0.0 %) | nothing paid | passed |
+
+- Run 1: $QA_DIR/runs/20261223-100901-030897-always-right-judge, 480 questions a night, 60480 a season
+- Run 2: $QA_DIR/runs/20261223-100902-564905-turned-always-right-judge, 960 questions a night, 120960 a season
+
+## Run 1 and 2: how often the lamb answer flipped with the wording
+
+| Pictures | Lamb answer flipped | Changed to or from "cannot tell" |
+| --- | --- | --- |
+| In all | 0 of 330 (0.0 %) | 0 of 330 (0.0 %) |
+| With a lamb | 0 of 30 (0.0 %) | 0 of 30 (0.0 %) |
+| Without a lamb | 0 of 300 (0.0 %) | 0 of 300 (0.0 %) |
+
+Not counted, no usable answer in one of the runs: 0.
+
+Asked about in only one of the runs: 0.
+exit 0
+
+$ compare 20261223-100857-973848-always-yes-judge 20261223-100901-030897-always-right-judge 20261223-100904-253140-in-a-row-always-right-judge 
+# Runs on the part `judge`, side by side
+
+| Run | Model | Wording | Pictures per question | Lambs found | False alarms per night | Posture right | Pawing seen | Pawing claimed where there was none | Cost per season | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | always-yes | plain | 1 | 30 of 30 (100.0 %) | about 480 (300 of 300) | 300 of 330 (90.9 %) | none | 330 of 330 (100.0 %) | nothing paid | failed |
+| 2 | always-right | plain | 1 | 30 of 30 (100.0 %) | none seen, but it could still be up to about 5 (0 of 300) | 330 of 330 (100.0 %) | none | 0 of 330 (0.0 %) | nothing paid | passed |
+| 3 | always-right | plain | 3 | 1 of 1 (100.0 %) | none seen, but it could still be up to about 456 (0 of 1) | 2 of 2 (100.0 %) | none | 0 of 2 (0.0 %) | nothing paid | passed |
+
+- Run 1: $QA_DIR/runs/20261223-100857-973848-always-yes-judge, 480 questions a night, 60480 a season
+- Run 2: $QA_DIR/runs/20261223-100901-030897-always-right-judge, 480 questions a night, 60480 a season
+- Run 3: $QA_DIR/runs/20261223-100904-253140-in-a-row-always-right-judge, 480 questions a night, 60480 a season
+
+No flips counted: no two of these runs differ only in wording.
+exit 0
+
+$ compare 20261223-100857-973848-always-yes-judge 
+usage: picture_test.compare [-h] run [run ...]
+picture_test.compare: error: give two or more runs
+exit 2
+
+$ compare 20261223-100857-973848-always-yes-judge 20261223-100901-030897-always-right-judge 20261223-100905-889806-always-right-tune 
+nothing compared: $QA_DIR/runs/20261223-100905-889806-always-right-tune can't be compared with $QA_DIR/runs/20261223-100857-973848-always-yes-judge, it has another part: tune and judge
+exit 1
+
+$ compare 20261223-100905-889806-always-right-tune 20261223-100905-889806-always-right-tune 
+# Runs on the part `tune`, side by side
+
+| Run | Model | Wording | Pictures per question | Lambs found | False alarms per night | Posture right | Pawing seen | Pawing claimed where there was none | Cost per season | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | always-right | plain | 1 | none | none seen, but it could still be up to about 124 (0 of 10) | 10 of 10 (100.0 %) | none | 0 of 10 (0.0 %) | nothing paid | not judged |
+| 2 | always-right | plain | 1 | none | none seen, but it could still be up to about 124 (0 of 10) | 10 of 10 (100.0 %) | none | 0 of 10 (0.0 %) | nothing paid | not judged |
+
+- Run 1: $QA_DIR/runs/20261223-100905-889806-always-right-tune, 480 questions a night, 60480 a season
+- Run 2: $QA_DIR/runs/20261223-100905-889806-always-right-tune, 480 questions a night, 60480 a season
+
+No flips counted: no two of these runs differ only in wording.
+exit 0
+
+- Per night, at 480 questions a night: none seen, but it could still be up to about 124 (95 % sure)
+
+$ compare 20261223-100901-030897-always-right-judge 20261223-100907-521451-turned-always-right-judge 
+nothing compared: $QA_DIR/runs/20261223-100907-521451-turned-always-right-judge can't be compared with $QA_DIR/runs/20261223-100901-030897-always-right-judge, it has another set of pictures: d086eca1 and c092ce42
+exit 1
+
+$ compare 20261223-100907-521451-turned-always-right-judge 20261223-100904-253140-in-a-row-always-right-judge 
+# Runs on the part `judge`, side by side
+
+| Run | Model | Wording | Pictures per question | Lambs found | False alarms per night | Posture right | Pawing seen | Pawing claimed where there was none | Cost per season | Outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | always-right | turned | 1 | 30 of 30 (100.0 %) | none seen, but it could still be up to about 5 (0 of 300) | 330 of 330 (100.0 %) | none | 0 of 330 (0.0 %) | nothing paid | passed |
+| 2 | always-right | plain | 3 | 1 of 1 (100.0 %) | none seen, but it could still be up to about 456 (0 of 1) | 2 of 2 (100.0 %) | none | 0 of 2 (0.0 %) | nothing paid | passed |
+
+- Run 1: $QA_DIR/runs/20261223-100907-521451-turned-always-right-judge, 480 questions a night, 60480 a season
+- Run 2: $QA_DIR/runs/20261223-100904-253140-in-a-row-always-right-judge, 480 questions a night, 60480 a season
+
+No flips counted: no two of these runs differ only in wording.
+exit 0
+
