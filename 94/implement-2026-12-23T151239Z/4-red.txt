@@ -1,0 +1,34 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/refused.spec.ts:351:1 › a step on its way stays when the list comes first, without its lambing, and contact is then lost (10.4s)
+
+
+  1) e2e/refused.spec.ts:351:1 › a step on its way stays when the list comes first, without its lambing, and contact is then lost › the line comes at once, with the step as not saved 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('listitem').filter({ hasText: /^A/ })
+    Expected pattern: /^A ferdig«Vannblære» \d\d:\d\d er ikke lagret\. Fødselen er ferdig\.Forkast$/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('listitem').filter({ hasText: /^A/ }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^A/ })
+
+
+      366 |   await test.step('the line comes at once, with the step as not saved', async () => {
+      367 |     await tapThenList('Vannblære, A')
+    > 368 |     await expect(row(page, 'A')).toHaveText(unanswered)
+          |                                  ^
+      369 |     await expect(row(page, 'A')).toBeFocused()
+      370 |     expect(held, 'the page does not ask twice').toHaveLength(1)
+      371 |   })
+        at /tmp/claude-0/s/096513072333/scratchpad/run/wt/94-implement/pocs/fodselsuret/e2e/refused.spec.ts:368:34
+        at /tmp/claude-0/s/096513072333/scratchpad/run/wt/94-implement/pocs/fodselsuret/e2e/refused.spec.ts:366:3
+
+    Error Context: test-results/refused-a-step-on-its-way--29938-ng-and-contact-is-then-lost/error-context.md
+
+  1 failed
+    e2e/refused.spec.ts:351:1 › a step on its way stays when the list comes first, without its lambing, and contact is then lost 
