@@ -1,0 +1,118 @@
+(node:21077) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 2 workers
+
+(node:21093) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/4] e2e/newest.spec.ts:383:1 › a picture on its way over a slow link is contact, also after a question that failed
+(node:21094) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2/4] e2e/newest.spec.ts:409:1 › an answer and a picture that each take 3 seconds are not a stall: the picture is fetched once and shown
+e2e/newest.spec.ts:383:1 › a picture on its way over a slow link is contact, also after a question that failed
+
+
+e2e/newest.spec.ts:409:1 › an answer and a picture that each take 3 seconds are not a stall: the picture is fetched once and shown
+
+
+e2e/newest.spec.ts:383:1 › a picture on its way over a slow link is contact, also after a question that failed
+
+
+  1) e2e/newest.spec.ts:409:1 › an answer and a picture that each take 3 seconds are not a stall: the picture is fetched once and shown 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Kameraet sender"
+    Received: "Vet ikke"
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 10000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <p role="status" class="lv-chip"></p>
+           - unexpected value ""
+        10 × locator resolved to <p role="status" class="lv-chip">…</p>
+           - unexpected value "Vet ikke"
+
+
+      419 |   await page.goto(barn.url)
+      420 |   const seen = await watch(page)
+    > 421 |   await expect(page.getByRole('status')).toHaveText('Kameraet sender', { timeout: 10_000 })
+          |                                          ^
+      422 |   expect(downloads).toBe(1)
+      423 |   expect((await seen()).join('\n')).not.toContain('Vet ikke')
+      424 | })
+        at /tmp/claude-0/s/525860806480/scratchpad/wt/78-review/pocs/fjosopptakeren/e2e/newest.spec.ts:421:42
+
+    Error Context: test-results/newest-an-answer-and-a-pic-7b4ed-e-is-fetched-once-and-shown/error-context.md
+
+
+(node:21308) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[3/4] e2e/newest.spec.ts:426:1 › a download that stops halfway is no answer, counted from the last that came
+e2e/newest.spec.ts:426:1 › a download that stops halfway is no answer, counted from the last that came
+
+
+[4/4] e2e/newest.spec.ts:450:1 › a picture that can’t be drawn goes on reading as no contact, and one the browser never finishes drawing is fetched again
+e2e/newest.spec.ts:450:1 › a picture that can’t be drawn goes on reading as no contact, and one the browser never finishes drawing is fetched again
+
+
+
+
+  2) e2e/newest.spec.ts:383:1 › a picture on its way over a slow link is contact, also after a question that failed 
+
+    Error: expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Vet ikke"
+    Received string:        "Kameraet sender | N sek siden siste bilde | Kom NGrense N min |  | - | - | none
+    Vet ikke | N sek uten svar | Får ikke kontakt med LammevaktBilde N, N sek gammelt |  | - | - | none"
+
+      395 |   await expect.poll(async () => (await shownBytes(page)).equals(second), { timeout: 25_000 }).toBe(true)
+      396 |   expect(failed).toBeGreaterThan(1)
+    > 397 |   expect((await seen()).join('\n')).not.toContain('Vet ikke')
+          |                                         ^
+      398 |
+      399 |   await page.unroute('**/_serverFn/**')
+      400 |   await page.route('**/_serverFn/**', (route) => route.abort())
+        at /tmp/claude-0/s/525860806480/scratchpad/wt/78-review/pocs/fjosopptakeren/e2e/newest.spec.ts:397:41
+
+    Error Context: test-results/newest-a-picture-on-its-wa-1262f-fter-a-question-that-failed/error-context.md
+
+
+  3) e2e/newest.spec.ts:450:1 › a picture that can’t be drawn goes on reading as no contact, and one the browser never finishes drawing is fetched again 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Kameraet sender"
+    Received: "Vet ikke"
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 15000ms
+      - waiting for getByRole('status')
+        34 × locator resolved to <p role="status" class="lv-chip">…</p>
+           - unexpected value "Vet ikke"
+
+
+      466 |   await page.evaluate(() => ((window as any).stuck_ = 1))
+      467 |   await expect.poll(() => page.evaluate(() => (window as any).stuck_), inTime).toBe(0)
+    > 468 |   await expect(page.getByRole('status')).toHaveText('Kameraet sender', inTime)
+          |                                          ^
+      469 | })
+      470 |
+      471 | test('taken up after two hours the page fetches, over a dimmed picture, and does not say what it knew or count the sleep', async ({ page, barn }) => {
+        at /tmp/claude-0/s/525860806480/scratchpad/wt/78-review/pocs/fjosopptakeren/e2e/newest.spec.ts:468:42
+
+    Error Context: test-results/newest-a-picture-that-can’-b74b6-es-drawing-is-fetched-again/error-context.md
+
+
+  3 failed
+    e2e/newest.spec.ts:383:1 › a picture on its way over a slow link is contact, also after a question that failed 
+    e2e/newest.spec.ts:409:1 › an answer and a picture that each take 3 seconds are not a stall: the picture is fetched once and shown 
+    e2e/newest.spec.ts:450:1 › a picture that can’t be drawn goes on reading as no contact, and one the browser never finishes drawing is fetched again 
+  1 passed (57.5s)

@@ -1,0 +1,3 @@
+HOURS 70.328125 320
+DROP ["0 ms Kameraet sender","9926 ms Vet ikke","10093 ms Kameraet sender"]
+  2 passed (13.5s)
