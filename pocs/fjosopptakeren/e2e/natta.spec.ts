@@ -81,3 +81,17 @@ test('a day of 17,280 pictures is asked for once, in under 20 kB, and nothing mo
   expect(sizes).toHaveLength(1)
   expect(await sizes[0]).toBeLessThan(20_000)
 })
+
+test('a small picture that fails keeps its box, also with everything at 200 %', async ({ page, barn }) => {
+  await page.route('**/bilde/**', (route) => route.fulfill({ status: 502 }))
+  await page.setViewportSize({ width: 195, height: 844 })
+  await page.goto(barn.url)
+  barn.fill(await barn.draw(page, '#345'), [NOW])
+  const failed = page.waitForResponse('**/bilde/**')
+  await page.goto(`${barn.url}natta`)
+  await failed
+  const picture = page.getByRole('img')
+  await expect(picture).toHaveJSProperty('complete', true)
+  const box = (await picture.boundingBox())!
+  expect(box.width / box.height).toBeCloseTo(3 / 2)
+})

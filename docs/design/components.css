@@ -368,6 +368,8 @@
 }
 .lv-whole { /* with lv-thumb: another shape than 3:2 gets bars, never a crop */
   aspect-ratio: 3/2;
+  min-height: 0; /* so that the text of a picture that fails does not stretch the box */
+  overflow: hidden;
   object-fit: contain;
   background: var(--raised);
 }
