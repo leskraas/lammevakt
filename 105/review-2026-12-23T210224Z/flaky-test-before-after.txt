@@ -1,0 +1,27 @@
+pnpm exec playwright test natta -g "the most gaps a day can have" --repeat-each 40   (head 849763f, before the fix)
+      1 15 passed (37.7s)
+      1 25 failed
+      1 Error: database is locked
+     10 Error: expect(locator).toHaveText(expected) failed
+     14 Error: expect(received).toHaveLength(expected)
+     10 Error: response.body: Protocol error (Network.getResponseBody): No resource with given identifier found
+     14 Expected length: 1
+     10 Expected: "Siste døgn til 06:41 144 hull over 10 min"
+     14 Received array:  [Promise {}, Promise {}]
+     14 Received length: 2
+     10 Received: "Får ikke kontakt med Lammevakt"
+
+same, --repeat-each 100   (after the fix)
+      1 100 passed (1.3m)
+
+probe: a write to SQLite while another process reads
+busy_timeout 0: database is locked
+busy_timeout 5000: saved
+
+pnpm exec playwright test natta --repeat-each 6   (head e815f0d)
+  90 passed (3.4m)
+
+scripts/check-pocs.sh fjosopptakeren   (head e815f0d)
+Ran 28 tests in 15.560s
+OK
+  61 passed (4.8m)
