@@ -1,0 +1,138 @@
+## Broken: opens on the first picture, not the tapped one (src/routes/natta.$ten.tsx)
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/ten.spec.ts:14:1 › a tap on a picture in Natta opens its ten minutes on that picture, and «Forrige» and «Neste» step through every one (9.3s)
+
+
+  1) e2e/ten.spec.ts:14:1 › a tap on a picture in Natta opens its ten minutes on that picture, and «Forrige» and «Neste» step through every one 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Bilde 2 av 2"
+    Received: "Bilde 1 av 2"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        - locator resolved to <span role="status"> </span>
+        - unexpected value " "
+        13 × locator resolved to <span role="status">Bilde 1 av 2</span>
+           - unexpected value "Bilde 1 av 2"
+
+
+      68 |   await page.goBack()
+      69 |   await cell(page, '06:45').tap() // whole, also when the day starts inside them
+    > 70 |   await expect(count(page)).toHaveText('Bilde 2 av 2')
+         |                             ^
+      71 |   await expect(time(page)).toHaveText('06:45:00')
+      72 | })
+      73 |
+        at /tmp/claude-0/s/528667236381/scratchpad/f/wt/91-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:70:29
+
+    Error Context: test-results/ten-a-tap-on-a-picture-in--c5684-ste»-step-through-every-one/error-context.md
+
+  1 failed
+    e2e/ten.spec.ts:14:1 › a tap on a picture in Natta opens its ten minutes on that picture, and «Forrige» and «Neste» step through every one 
+
+## Broken: steps by the time, not the ID (src/routes/natta.$ten.tsx)
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/ten.spec.ts:14:1 › a tap on a picture in Natta opens its ten minutes on that picture, and «Forrige» and «Neste» step through every one (7.6s)
+
+
+  1) e2e/ten.spec.ts:14:1 › a tap on a picture in Natta opens its ten minutes on that picture, and «Forrige» and «Neste» step through every one 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Bilde 21 av 40"
+    Received: "Bilde 20 av 40"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <span role="status">Bilde 20 av 40</span>
+           - unexpected value "Bilde 20 av 40"
+
+
+      50 |     const second = 1 + i * 15 - (i === 20 ? 15 : 0)
+      51 |     const shown = `02:${20 + Math.floor(second / 60)}:${String(second % 60).padStart(2, '0')}`
+    > 52 |     await expect(count(page)).toHaveText(`Bilde ${i + 1} av 40`)
+         |                               ^
+      53 |     await expect(time(page)).toHaveText(shown)
+      54 |     await expect(picture).toHaveAccessibleName(`Bilde fra fjøset, ${shown}`)
+      55 |     seen.push((await picture.getAttribute('src'))!)
+        at /tmp/claude-0/s/528667236381/scratchpad/f/wt/91-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:52:31
+
+    Error Context: test-results/ten-a-tap-on-a-picture-in--c5684-ste»-step-through-every-one/error-context.md
+
+  1 failed
+    e2e/ten.spec.ts:14:1 › a tap on a picture in Natta opens its ten minutes on that picture, and «Forrige» and «Neste» step through every one 
+
+## Broken: keeps the last picture until the new one is here (src/routes/natta.$ten.tsx)
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/ten.spec.ts:74:1 › a picture on its way leaves its box empty, never the last one under a new time (943ms)
+
+
+  1) e2e/ten.spec.ts:74:1 › a picture on its way leaves its box empty, never the last one under a new time 
+
+    Error: the page’s own black
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Array [
+    -   17,
+    -   20,
+    -   18,
+    +   51,
+    +   68,
+    +   84,
+        255,
+      ]
+
+      87 |     return [...pen.getImageData(0, 0, 1, 1).data]
+      88 |   }, onScreen.toString('base64'))
+    > 89 |   expect(colour, 'the page’s own black').toEqual([0x11, 0x14, 0x12, 255])
+         |                                          ^
+      90 | })
+      91 |
+      92 | test.describe('the night the clocks go back', () => {
+        at /tmp/claude-0/s/528667236381/scratchpad/f/wt/91-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:89:42
+
+    Error Context: test-results/ten-a-picture-on-its-way-l-e19bc-e-last-one-under-a-new-time/error-context.md
+
+  1 failed
+    e2e/ten.spec.ts:74:1 › a picture on its way leaves its box empty, never the last one under a new time 
+
+## Broken: the receiver sorts by time, not by the order received
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+F
+======================================================================
+FAIL: test_25_ten_minutes_are_all_their_pictures_in_the_order_received (tests.test_receiver.ReceiverTest.test_25_ten_minutes_are_all_their_pictures_in_the_order_received)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/528667236381/scratchpad/f/wt/91-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 518, in test_25_ten_minutes_are_all_their_pictures_in_the_order_received
+    self.assertEqual(ten(at), (200, {"camera": "cam-1", "now": "2027-04-07T04:41:20.000Z", "pictures": pictures}))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (200,[75 chars] 'id-4', 'receivedAt': '2027-04-07T00:20:00.00[176 chars]'}]}) != (200,[75 chars] 'id-3', 'receivedAt': '2027-04-07T00:20:01.00[176 chars]'}]})
+
+First differing element 1:
+{'cam[69 chars] 'id-4', 'receivedAt': '2027-04-07T00:20:00.00[175 chars]Z'}]}
+{'cam[69 chars] 'id-3', 'receivedAt': '2027-04-07T00:20:01.00[175 chars]Z'}]}
+
+Diff is 794 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.123s
+
+FAILED (failures=1)

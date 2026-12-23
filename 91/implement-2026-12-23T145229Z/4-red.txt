@@ -1,0 +1,30 @@
+## Broken: asks for Natta again on the way back (src/routes/natta.tsx)
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/ten.spec.ts:116:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again (1.9s)
+
+
+  1) e2e/ten.spec.ts:116:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again 
+
+    Error: one question for the ten minutes, none for Natta
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [{"_guid": "response@2f747deb5f3bb95fc5c5ec67022377fa", "_type": "Response"}, {"_guid": "response@4e8f77c4ce4956c7d612a2e9a93b30cc", "_type": "Response"}]
+
+      139 |     await expect.poll(() => page.evaluate(() => scrollY)).toBe(place)
+      140 |     await page.waitForLoadState('networkidle')
+    > 141 |     expect(answers, 'one question for the ten minutes, none for Natta').toHaveLength(i + 1)
+          |                                                                         ^
+      142 |   }
+      143 |   expect((await answers[0].text()).match(/[0-9a-f]{32}/g), 'those pictures only').toHaveLength(10)
+      144 |   await page.goBack()
+        at /tmp/claude-0/s/528667236381/scratchpad/f/wt/91-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:141:73
+
+    Error Context: test-results/ten-«Natta»-and-the-phone’-7b1db-atta-is-not-asked-for-again/error-context.md
+
+  1 failed
+    e2e/ten.spec.ts:116:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again 

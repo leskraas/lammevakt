@@ -1,0 +1,64 @@
+## Broken: both 02:20 get one address (src/times.ts)
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/ten.spec.ts:95:3 › the night the clocks go back › each 02:20 has its own address, a reload opens the same one, and another address is no page (5.8s)
+
+
+  1) e2e/ten.spec.ts:95:3 › the night the clocks go back › each 02:20 has its own address, a reload opens the same one, and another address is no page 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected: "http://127.0.0.1:34401/natta/2027-10-31T01:20Z"
+    Received: "http://127.0.0.1:34401/natta/2027-10-31T00:20Z"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="nb">…</html>
+           - unexpected value "http://127.0.0.1:34401/natta/2027-10-31T00:20Z"
+
+
+       99 |       await page.goto(`${barn.url}natta`)
+      100 |       await cell(page, '02:21').nth(nth).tap()
+    > 101 |       await expect(page).toHaveURL(`${barn.url}natta/${address}`)
+          |                          ^
+      102 |       for (const open of [() => page.reload(), () => page.goto('about:blank').then(() => page.goto(`${barn.url}natta/${address}`))]) {
+      103 |         await open()
+      104 |         await expect(time(page)).toHaveText(shown)
+        at /tmp/claude-0/s/528667236381/scratchpad/f/wt/91-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:101:26
+
+    Error Context: test-results/ten-the-night-the-clocks-g-768be--another-address-is-no-page/error-context.md
+
+  1 failed
+    e2e/ten.spec.ts:95:3 › the night the clocks go back › each 02:20 has its own address, a reload opens the same one, and another address is no page 
+
+## Broken: takes any address (src/times.ts)
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/ten.spec.ts:95:3 › the night the clocks go back › each 02:20 has its own address, a reload opens the same one, and another address is no page (1.0s)
+
+
+  1) e2e/ten.spec.ts:95:3 › the night the clocks go back › each 02:20 has its own address, a reload opens the same one, and another address is no page 
+
+    Error: 2027-10-31T00:25Z
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 404
+    Received: 200
+
+      108 |     }
+      109 |     for (const wrong of ['2027-10-31T00:25Z', '2027-02-30T00:20Z', '2027-10-31T00:20', '2027-10-31', '02:20', 'x']) {
+    > 110 |       expect((await page.goto(`${barn.url}natta/${wrong}`))!.status(), wrong).toBe(404)
+          |                                                                               ^
+      111 |       await expect(time(page)).toHaveText('Siden finnes ikke')
+      112 |     }
+      113 |   })
+        at /tmp/claude-0/s/528667236381/scratchpad/f/wt/91-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:110:79
+
+    Error Context: test-results/ten-the-night-the-clocks-g-768be--another-address-is-no-page/error-context.md
+
+  1 failed
+    e2e/ten.spec.ts:95:3 › the night the clocks go back › each 02:20 has its own address, a reload opens the same one, and another address is no page 

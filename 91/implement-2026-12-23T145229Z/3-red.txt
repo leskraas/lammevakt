@@ -1,0 +1,98 @@
+## Broken: Natta’s list is not kept while ten minutes are open (src/routes/natta.tsx)
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/ten.spec.ts:116:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again (6.1s)
+
+
+  1) e2e/ten.spec.ts:116:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1103
+    Received: 1216
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      137 |     await goBack()
+      138 |     await expect(cell(page, '02:20')).toBeFocused()
+    > 139 |     await expect.poll(() => page.evaluate(() => scrollY)).toBe(place)
+          |                                                           ^
+      140 |     await page.waitForLoadState('networkidle')
+      141 |     expect(answers, 'one question for the ten minutes, none for Natta').toHaveLength(i + 1)
+      142 |   }
+        at /tmp/claude-0/s/528667236381/scratchpad/f/wt/91-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:139:59
+
+    Error Context: test-results/ten-«Natta»-and-the-phone’-7b1db-atta-is-not-asked-for-again/error-context.md
+
+  1 failed
+    e2e/ten.spec.ts:116:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again 
+
+## Broken: no focus on the way back (src/routes/natta.tsx)
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/ten.spec.ts:116:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again (6.4s)
+
+
+  1) e2e/ten.spec.ts:116:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('link', { name: 'Bilder fra 02:20', exact: true })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" getByRole('link', { name: 'Bilder fra 02:20', exact: true }) with timeout 5000ms
+      - waiting for getByRole('link', { name: 'Bilder fra 02:20', exact: true })
+        14 × locator resolved to <a class="lv-cell" id="2027-04-07T00:20Z" aria-label="Bilder fra 02:20" href="/natta/2027-04-07T00:20Z">…</a>
+           - unexpected value "inactive"
+
+
+      136 |     await expect(count(page)).toHaveText('Bilde 4 av 10')
+      137 |     await goBack()
+    > 138 |     await expect(cell(page, '02:20')).toBeFocused()
+          |                                       ^
+      139 |     await expect.poll(() => page.evaluate(() => scrollY)).toBe(place)
+      140 |     await page.waitForLoadState('networkidle')
+      141 |     expect(answers, 'one question for the ten minutes, none for Natta').toHaveLength(i + 1)
+        at /tmp/claude-0/s/528667236381/scratchpad/f/wt/91-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:138:39
+
+    Error Context: test-results/ten-«Natta»-and-the-phone’-7b1db-atta-is-not-asked-for-again/error-context.md
+
+  1 failed
+    e2e/ten.spec.ts:116:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again 
+
+## Broken: «Natta» adds to the history (src/routes/natta.$ten.tsx)
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/ten.spec.ts:116:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again (6.4s)
+
+
+  1) e2e/ten.spec.ts:116:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1103
+    Received: 1216
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      137 |     await goBack()
+      138 |     await expect(cell(page, '02:20')).toBeFocused()
+    > 139 |     await expect.poll(() => page.evaluate(() => scrollY)).toBe(place)
+          |                                                           ^
+      140 |     await page.waitForLoadState('networkidle')
+      141 |     expect(answers, 'one question for the ten minutes, none for Natta').toHaveLength(i + 1)
+      142 |   }
+        at /tmp/claude-0/s/528667236381/scratchpad/f/wt/91-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:139:59
+
+    Error Context: test-results/ten-«Natta»-and-the-phone’-7b1db-atta-is-not-asked-for-again/error-context.md
+
+  1 failed
+    e2e/ten.spec.ts:116:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again 

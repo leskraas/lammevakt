@@ -1,0 +1,102 @@
+== pocs/fjosopptakeren
+✓ 168 modules transformed.
+✓ built in 487ms
+✓ 137 modules transformed.
+✓ built in 278ms
+✓ 206 modules transformed.
+✓ built in 231ms
+Ran 25 tests in 14.851s
+OK
+  ✓   1 e2e/natta.spec.ts:9:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time (2.4s)
+  ✓   2 e2e/natta.spec.ts:39:1 › the page says that it fetches, that the camera has sent nothing, and when the first picture of a new camera came (2.9s)
+  ✓   4 e2e/natta.spec.ts:87:1 › a small picture that fails keeps its box, also with everything at 200 % (923ms)
+  ✓   3 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.1s)
+  ✓   6 e2e/newest.spec.ts:53:1 › for the first 5 seconds without the picture the page says that it is fetching, never a time over an empty box (1.3s)
+  ✓   5 e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came (3.9s)
+  ✓   8 e2e/newest.spec.ts:121:1 › a new picture takes the old one’s place by itself, together with its time and age (7.9s)
+  ✓   7 e2e/newest.spec.ts:83:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends (25.8s)
+  ✓   9 e2e/newest.spec.ts:155:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (31.8s)
+  ✓  10 e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when (26.0s)
+  ✓  12 e2e/newest.spec.ts:309:1 › a question that fails at once leaves the page as it is for 5 seconds, and «Prøv igjen» asks at once (16.6s)
+  ✓  13 e2e/newest.spec.ts:362:1 › a download that stalls for 5 seconds is no answer either, with and without an earlier picture, and is started again (26.7s)
+  ✓  11 e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back (56.8s)
+  ✓  15 e2e/newest.spec.ts:419:1 › an answer and a picture that each take 3 seconds are not a stall: the picture is fetched once and shown (7.0s)
+  ✓  16 e2e/newest.spec.ts:436:1 › a download that stops halfway is no answer, counted from the last that came (9.0s)
+  ✓  17 e2e/newest.spec.ts:460:1 › a picture that can’t be drawn goes on reading as no contact, and one the browser never finishes drawing is fetched again (21.1s)
+  ✓  14 e2e/newest.spec.ts:393:1 › a picture on its way over a slow link is contact, also after a question that failed (55.1s)
+  ✓  18 e2e/newest.spec.ts:481:1 › taken up after two hours the page fetches, over a dimmed picture, and does not say what it knew or count the sleep (17.2s)
+  ✓  20 e2e/newest.spec.ts:550:1 › a phone whose clock is an hour wrong shows the same age (1.2s)
+  ✓  19 e2e/newest.spec.ts:536:1 › a slow answer does not make the picture older (5.0s)
+  ✓  22 e2e/newest.spec.ts:599:1 › on a phone on its side the picture, the age and the facts are all on the screen (11.2s)
+  ✓  23 e2e/newest.spec.ts:618:1 › leaving Fjøset lets its picture go, so a night of going back and forth does not fill the phone (521ms)
+  ✓  24 e2e/newest.spec.ts:628:1 › a wrong address answers in Norwegian (1.2s)
+  ✓  25 e2e/receiver.spec.ts:9:1 › whatever goes wrong with the receiver, the caller hears only "No answer" and the log says why, without the key (5.0s)
+  ✓  21 e2e/newest.spec.ts:566:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again (22.2s)
+  ✓  27 e2e/ten.spec.ts:74:1 › a picture on its way leaves its box empty, never the last one under a new time (870ms)
+  ✓  28 e2e/ten.spec.ts:95:3 › the night the clocks go back › each 02:20 has its own address, a reload opens the same one, and another address is no page (1.4s)
+  ✓  26 e2e/ten.spec.ts:14:1 › a tap on a picture in Natta opens its ten minutes on that picture, and «Forrige» and «Neste» step through every one (5.5s)
+  ✓  29 e2e/ten.spec.ts:116:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again (2.9s)
+  ✓  30 e2e/ten.spec.ts:160:1 › the walk from Natta and back works with the keyboard alone, at every width (2.6s)
+  30 passed (3.1m)
+== pocs/fodselsuret
+✓ 168 modules transformed.
+✓ built in 385ms
+✓ 138 modules transformed.
+✓ built in 195ms
+✓ 204 modules transformed.
+✓ built in 234ms
+  ✓   2 e2e/actions.spec.ts:25:1 › a start and a «Ferdig» each leave one log row: action, actor, lambing and time (2.2s)
+  ✓   3 e2e/actions.spec.ts:42:1 › the same start or «Ferdig» sent twice is one change and one log row (38ms)
+  ✓   4 e2e/actions.spec.ts:52:1 › when the log row cannot be written, the lambing is as it was (144ms)
+  ✓   5 e2e/actions.spec.ts:67:1 › an actor the action does not allow is refused: nothing changes and nothing is logged (33ms)
+  ✓   6 e2e/actions.spec.ts:76:1 › input an action does not take is refused: nothing changes and nothing is logged (17ms)
+  ✓   7 e2e/actions.spec.ts:90:1 › a «Vannblære» is one step with the time of the tap, and one log row, however often it is sent (27ms)
+  ✓   8 e2e/actions.spec.ts:107:1 › a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged (28ms)
+  ✓   9 e2e/actions.spec.ts:138:1 › a finished lambing takes no «Vannblære» (19ms)
+  ✓  10 e2e/actions.spec.ts:145:1 › a start and a «Ferdig» are saved with the time of the tap, which is never in the future (27ms)
+  ✓  11 e2e/actions.spec.ts:165:1 › a refused step says which step came last, and changes nothing (26ms)
+  ✓  12 e2e/actions.spec.ts:193:1 › each «Lam født» is one more step, with one log row, however often it is sent (13ms)
+  ✓  13 e2e/actions.spec.ts:206:1 › a «Lam født» without its log row, or by an actor it does not allow, changes nothing (11ms)
+  ✓  14 e2e/actions.spec.ts:221:1 › after a lamb no «Vannblære» is saved, whatever its time, and no step from before the lamb (38ms)
+  ✓  15 e2e/clock.spec.ts:10:1 › the last step logged decides the clock, when it runs from and when its limit is reached (2ms)
+  ✓  16 e2e/clock.spec.ts:18:1 › the water bag clock counts to 30 minutes, then past it, and its limit line is full at 45 (5ms)
+  ✓  17 e2e/clock.spec.ts:27:1 › the clock between lambs counts to 1 hour from the last lamb, then past it, and its limit line is full at 1 h 30 min (2ms)
+  ✓   1 e2e/answers.spec.ts:18:1 › a start whose answer is lost is one lambing, not two (8.4s)
+  ✓  18 e2e/lamb.spec.ts:31:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones (7.2s)
+  ✓  20 e2e/lamb.spec.ts:102:1 › two lambs that are not saved share the message, and «Prøv igjen» saves both, in order (5.3s)
+  ✓  19 e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer (7.1s)
+  ✓  22 e2e/answers.spec.ts:137:1 › a slow answer never turns the clock back (3.6s)
+  ✓  21 e2e/lamb.spec.ts:134:1 › a lamb whose answer is lost is one lamb, also when it is sent again with its twin (6.8s)
+  ✓  23 e2e/answers.spec.ts:159:1 › the start bar never covers what has the focus (3.4s)
+  ✓  25 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (4.3s)
+  ✓  26 e2e/light-button.spec.ts:12:3 › the light button of the design system never lets the dark page through, and shows that it is pressed (555ms)
+  ✓  27 e2e/light-button.spec.ts:12:3 › the light button of this app never lets the dark page through, and shows that it is pressed (563ms)
+  ✓  24 e2e/lamb.spec.ts:170:1 › a step the other phone was before with a lamb or «Ferdig» has the reason and only «Forkast» (6.4s)
+  ✓  28 e2e/open.spec.ts:4:1 › the farm's code opens the app once per phone, and nothing else does (4.0s)
+  ✓  30 e2e/open.spec.ts:76:1 › when the server fails, the page says so and only the log says why (750ms)
+  ✓  31 e2e/open.spec.ts:107:1 › when the database fails, the page says so and only the log says why (580ms)
+  ✓  29 e2e/lamb.spec.ts:211:1 › the focus is not dropped when a lamb turns out to be saved and an older step is refused (5.3s)
+  ✓  32 e2e/open.spec.ts:120:1 › a database address pasted with something around it never reaches the log (577ms)
+  ✓  34 e2e/serve.spec.ts:8:1 › a test opens the list, which starts the database (3.3s)
+  ✓  35 e2e/serve.spec.ts:15:1 › its server is gone when the next test starts (2ms)
+  ✓  33 e2e/refused.spec.ts:56:1 › a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast» (7.6s)
+  ✓  36 e2e/unsaved.spec.ts:34:1 › a step that is not saved says so and the old clock runs on, until «Prøv igjen» saves it with its first time (5.2s)
+  ✓  38 e2e/unsaved.spec.ts:78:1 › «Prøv igjen» saves the change with the time of the first tap, and «Forkast» changes nothing (7.0s)
+  ✓  37 e2e/refused.spec.ts:104:1 › a «Ferdig» from before the other phone's «Vannblære» is refused, and says so until «Forkast» (9.5s)
+  ✓  39 e2e/unsaved.spec.ts:126:1 › a start that is not saved is a card without a clock, in view, and another can be started (5.4s)
+  ✓  41 e2e/unsaved.spec.ts:170:1 › «Ingen kontakt» stands from the first request that fails until one is answered, and moves no button (2.9s)
+  ✓  42 e2e/unsaved.spec.ts:206:1 › the message comes when the first try gets no answer, not when the last one gives up (3.6s)
+  ✓  40 e2e/refused.spec.ts:147:1 › a refused «Ferdig» is discarded without a change, and one on a finished lambing is no refusal (11.1s)
+  ✓  43 e2e/unsaved.spec.ts:226:1 › a message that is in view does not scroll the list, also when the top of its lambing is not (5.6s)
+  ✓  45 e2e/unsaved.spec.ts:247:1 › a step the server refuses gets the same message, and is no lost contact (3.6s)
+  ✓  44 e2e/refused.spec.ts:183:1 › a refused step never leaves the screen when only the list gets through, and has the time as soon as an answer gives it (9.9s)
+  ✓  46 e2e/water-bag.spec.ts:11:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock (6.1s)
+  ✓  47 e2e/refused.spec.ts:213:1 › a step whose answers were all lost is saved after all, also when the lambing was ended after it (6.3s)
+  ✓  48 e2e/water-bag.spec.ts:113:1 › a logged «Vannblære» and «Lam født» say their time and their lambing, and axe finds nothing serious in the list (3.7s)
+  ✓  50 e2e/water-bag.spec.ts:123:1 › a «Vannblære» that is not saved leaves the clock running, and one whose answer is lost is one step (4.4s)
+  ✓  49 e2e/refused.spec.ts:232:1 › a «ferdig» line that comes after the list pauses the taps, so none lands on another lambing (7.5s)
+  ✓  51 e2e/water-bag.spec.ts:143:1 › a lambing that moves out of view after a tap is brought back, also when another phone was first or no answer came (6.4s)
+  51 passed (1.6m)
+== pocs/nytt-lam
+Ran 53 tests in 26.711s
+OK
