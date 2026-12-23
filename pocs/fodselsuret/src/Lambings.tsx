@@ -105,11 +105,12 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     const focused = document.activeElement
     const row = focused?.closest<HTMLElement>('.lv-lamb')
     const tap = unsavedTaps().find((tap) => rowOfTap(tap) === row?.id)
+    const noneToRetry = !unsavedTaps().some((tap) => rowOfTap(tap) === row?.id && !tap.refused) // «Prøv igjen» goes, but not a refused step's frame
     const started = next?.lambings.find(({ key }) => row?.id === `start-${key}`)
     if (started) setChanged({ row: rowOf(started.id), by: 'start' })
     else if (row && tap && isGone(tap)) row.focus({ preventScroll: true }) // it becomes its line
     else if (row && !tap && !next?.lambings.some(({ id }) => row.id === rowOf(id))) focusHeading()
-    else if (row && !tap && focused?.closest('.lv-unsaved')) row.focus({ preventScroll: true })
+    else if (row && noneToRetry && focused?.closest('.lv-unsaved')?.querySelector('.again')) row.focus({ preventScroll: true })
     return next
   }
 

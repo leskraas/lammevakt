@@ -207,3 +207,31 @@ test('a step the other phone was before with a lamb or «Ferdig» has the reason
     await expect(lamb(page, 'B')).toContainText('1 lam')
   })
 })
+
+test('the focus is not dropped when a lamb turns out to be saved and an older step is refused', async ({ page, browser, serve }) => {
+  const { url } = await serve(4142, { SEED: 'B:40' })
+  await openFarm(page, url)
+  const other = await openOther(browser, url)
+  for (const phone of [page, other]) await expect(names(phone)).toHaveText(['B'])
+  await settle(other)
+  await lamb(other, 'B').tap()
+  await expect(lamb(other, 'B')).toContainText('1 lam')
+  await button(page, 'Vannblære, B').tap()
+  await expect(frame(page)).toContainText('Siste steg er «Lam født»')
+
+  const lose = async (route: Route) => {
+    if (route.request().method() === 'POST') await route.fetch()
+    await route.abort()
+  }
+  await settle(page)
+  await page.route(calls, lose)
+  await lamb(page, 'B').tap()
+  await expect(frame(page)).toHaveCount(2)
+  await idle(page)
+  await page.unroute(calls, lose)
+  await button(page, 'Prøv igjen, B').focus()
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(lamb(page, 'B')).toContainText('2 lam')
+  await expect(frame(page), 'the refused one stays').toHaveCount(1)
+  await expect(lambing(page, 'B')).toBeFocused()
+})
