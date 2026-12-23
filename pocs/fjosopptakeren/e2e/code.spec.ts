@@ -49,7 +49,7 @@ test('without the code every address shows only the code page, and a picture or 
     await stranger.dispose()
   }
 
-  for (const path of ['', 'finnes-ikke?a=1', 'bilde']) {
+  for (const path of ['', 'natta', 'finnes-ikke?a=1', 'bilde']) {
     await page.goto(barn.url + path)
     await expect(field(page)).toBeVisible()
     expect(page.url()).toBe(barn.url + path)
