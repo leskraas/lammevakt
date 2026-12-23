@@ -20,6 +20,9 @@ type Barn = {
   upload: (page: Page, colour: string) => Promise<Buffer>
   /** Makes the newest picture this many seconds old. */
   age: (seconds: number) => void
+  /** Stops and wakes the receiver's process. Stopped, it takes the call and says nothing. */
+  silence: () => void
+  wake: () => void
 }
 
 /** Runs the real receiver and the built app. */
@@ -68,6 +71,8 @@ export const test = base.extend<{ barn: Barn }>({
           db.prepare('UPDATE pictures SET received_at = ? WHERE number = (SELECT max(number) FROM pictures)').run(new Date(Date.now() - seconds * 1000).toISOString())
           db.close()
         },
+        silence: () => process.kill(-receiver.pid!, 'SIGSTOP'),
+        wake: () => process.kill(-receiver.pid!, 'SIGCONT'),
       })
     } finally {
       server.kill()
@@ -84,6 +89,15 @@ async function freePorts(count: number) {
   const ports = held.map((server) => (server.address() as AddressInfo).port)
   await Promise.all(held.map((server) => once(server.close(), 'close')))
   return ports
+}
+
+/** The bytes of the picture on the screen. */
+export async function shownBytes(page: Page) {
+  const base64 = await page.getByRole('img').evaluate(async (img: HTMLImageElement) => {
+    const bytes = new Uint8Array(await (await fetch(img.currentSrc)).arrayBuffer())
+    return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
+  })
+  return Buffer.from(base64, 'base64')
 }
 
 /** Holds on every state of the page. 195 px is a 390 px phone with everything at 200 %. */
