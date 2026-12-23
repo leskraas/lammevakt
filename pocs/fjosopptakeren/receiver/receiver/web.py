@@ -25,7 +25,7 @@ def web_server(settings, store):
             return False
 
         def do_GET(self):
-            match = re.fullmatch(r"/cameras/([^/]+)/(newest|day|pictures/([^/]+))", self.path)
+            match = re.fullmatch(r"/cameras/([^/]+)/(newest|day|week|pictures/([^/]+))", self.path)
             if not match:
                 return self._json(404, {"error": "unknown address"})
             camera, asked, id = match.groups()
@@ -36,6 +36,8 @@ def web_server(settings, store):
                     found = store.newest(camera)
                 elif asked == "day":
                     found = store.day(camera)
+                elif asked == "week":
+                    found = store.week(camera)
                 else:
                     found = store.read(camera, id)
             except (OSError, sqlite3.Error):
@@ -48,6 +50,9 @@ def web_server(settings, store):
                 day = {"now": found.now, "before": found.before, "pictures": [_picture(row) for row in found.pictures],
                        "gaps": [{"from": a, "to": b} for a, b in found.gaps]}
                 return self._json(200, {"camera": camera, **day})
+            if asked == "week":
+                now, first, pictures = found
+                return self._json(200, {"now": now, "first": first, "pictures": pictures})
             if found is None:
                 return self._json(404, {"error": "unknown picture"})
             self._answer(200, "image/jpeg", found)

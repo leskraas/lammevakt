@@ -2,7 +2,7 @@ export const MINUTE = 60_000
 export const HOUR = 60 * MINUTE
 /** Without a picture this long, the page can't see the barn. */
 export const LIMIT = 10 * MINUTE
-/** How long a question may take to be answered, and a download under way may stand still, before it counts as no answer. */
+/** How long a question may take to be answered, and a download under way may stand still, before it counts as no answer. The week's question gets twice this (tall.tsx). */
 export const PATIENCE = 5_000
 
 /** Whole units, rounded down: 8 s → [[8, 'sek']], 4 min → [[4, 'min']], 52 h 8 min → [[52, 't'], [8, 'min']]. */
@@ -31,3 +31,10 @@ const when = (clock: Intl.DateTimeFormat) => (at: number, age: number) =>
   (age > 20 * HOUR ? `${dateOf(at)} ` : '') + clock.format(at)
 export const clockTime = when(minutes)
 export const clockTimeWithSeconds = when(seconds)
+
+const dateAndHour = inOslo({ year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric' })
+/** The date and hour the clock in Norway shows, as numbers. The month is from 0, as in Date.UTC. */
+export function inNorway(at: number) {
+  const shown = Object.fromEntries(dateAndHour.formatToParts(at).map(({ type, value }) => [type, Number(value)]))
+  return { year: shown.year, month: shown.month - 1, day: shown.day, hour: shown.hour }
+}

@@ -124,6 +124,16 @@
   background: none;
   box-shadow: none;
 }
+.lv-back { /* with lv-bare: its arrow stands over the margin */
+  margin-left: -8px;
+  padding: 0 14px 0 4px;
+}
+.lv-way { /* with lv-bare: as wide as the screen, so the focus ring goes inside */
+  width: 100%;
+  min-height: 56px;
+  justify-content: space-between;
+  padding: 0 16px;
+}
 .lv-logged {
   background: none;
   box-shadow: none;
@@ -493,11 +503,34 @@
   text-align: left;
 }
 
+/* Day block. Its list has the headings first, and must not clip, or they scroll away. */
+.lv-list:has(>.lv-heads){margin:10px 0 0;padding:0 14px;overflow:visible;list-style:none;container-type:inline-size}
+.lv-heads{position:sticky;top:0;z-index:1;padding:11px 0 8px;background:var(--raised);color:var(--muted);font-size:14px;line-height:1.25}
+.lv-day{padding:11px 0;border-top:1px solid var(--line);font-size:16px}
+.lv-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
+.lv-line>:last-child{margin:0 0 0 auto;text-align:right}
+.lv-day h3{flex:none;margin:0;font:inherit;font-weight:600} .lv-day b{font-weight:600;white-space:nowrap} .lv-day small{margin-left:8px;color:var(--muted);font-size:14px;font-weight:400}
+.lv-four{display:grid;grid-template-columns:52fr 66fr 72fr 82fr;align-items:end;margin:4px 0 0;text-align:right} .lv-four>:first-child{text-align:left} .lv-four dd{margin:0;white-space:nowrap}
+.lv-four dt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@container (max-width:305px){ /* a 320 px phone */
+  .lv-four{grid-template-columns:40fr 57fr 52fr 82fr;gap:0 8px}
+  .lv-four dd,.lv-line p{font-size:15px}
+}
+@container (max-width:240px){ /* text at 200 %: one number per line, with its heading */
+  .lv-heads .lv-four{display:none}
+  .lv-day .lv-line>:last-child{margin-left:0;text-align:left}
+  .lv-day h3{flex:initial}
+  .lv-day .lv-four{grid-template-columns:1fr;text-align:left}
+  .lv-day .lv-four>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+  .lv-four dt{position:static;width:auto;height:auto;clip-path:none;color:var(--muted);font-size:14px}
+}
+
 /* States */
 .lv-btn{touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:background-color 120ms ease-out,transform 120ms cubic-bezier(.23,1,.32,1)}
 @media (hover:hover) and (pointer:fine){.lv-btn:hover{background:#333c34}.lv-main:hover{background:#eef4ec}}
 .lv-btn:active{background:var(--pressed);transform:scale(.98)}
 .lv-main:active{background:#b9c4b7;box-shadow:none}
 :focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.lv-way:focus-visible{outline-offset:-3px}
 .lv-field::placeholder{color:var(--muted);opacity:1}
 @media (prefers-reduced-motion:reduce){.lv-btn{transition:none}.lv-btn:active{transform:none}}

@@ -1,9 +1,11 @@
 import { expect, type Page, type Route } from '@playwright/test'
-import { expectGoodPage, test } from './barn'
+import { expectGoodPage, takeUp, test } from './barn'
 
 // 06:41 in Norway, and the phone may be set to anything.
-test.use({ clock: '2027-04-07T04:41:20+00:00', timezoneId: 'Pacific/Auckland' })
-const NOW = Date.parse('2027-04-07T04:41:20Z')
+test.use({ timezoneId: 'Pacific/Auckland' })
+const CLOCK = '2027-04-07T04:41:20Z'
+const NOW = Date.parse(CLOCK)
+test.beforeEach(({ barn }) => barn.setClock(CLOCK))
 
 /** The paths the page asks for from now on that start with this, in order. */
 function asksFor(page: Page, start: string) {
@@ -14,14 +16,6 @@ function asksFor(page: Page, start: string) {
   })
   return paths
 }
-
-/** The phone sleeps and is taken up again. */
-const takeUp = (page: Page) => page.evaluate(() => {
-  for (const hidden of [true, false]) {
-    Object.defineProperty(document, 'hidden', { value: hidden, configurable: true })
-    document.dispatchEvent(new Event('visibilitychange'))
-  }
-})
 
 test('«Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time', async ({ page, barn }) => {
   await page.goto(barn.url)
@@ -36,6 +30,7 @@ test('«Se natta» opens the last day, newest first: the first picture of each t
   expect(await page.locator('.day h2, .day h3, .day .lv-cell').allTextContents()).toEqual(['7.\u00a0april', '06', '06:40', '06:30', '00', '00:18', '6.\u00a0april', '23', '23:59', '06', '06:45'])
   await expect(page.getByText('Døgnet starter 6.\u00a0april 06:41', { exact: true })).toBeVisible()
   await expect(page).toHaveTitle('Natta, Fjøset')
+  await expect(page.locator('h1')).toBeFocused()
   await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41 3 hull over 10 min')
 
   for (const [time, height] of [['06:40', 720], ['00:18', 960]] as const) {

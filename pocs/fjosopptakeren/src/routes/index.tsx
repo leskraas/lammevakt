@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { Fragment, useRef, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { dashedRing, icon } from '../icon'
+import { Num } from '../parts'
 import { Retry } from '../Retry'
 import { clockTime, clockTimeWithSeconds, duration, MINUTE } from '../times'
 import { useNewest } from '../useNewest'
@@ -40,7 +41,7 @@ function Barn() {
   }
 
   return (
-    <main>
+    <main className="barn">
       <header className="lv-top">
         <h1 className="lv-h1" ref={title} tabIndex={-1}>Fjøset</h1>
         <p className={blind ? 'lv-chip lv-over' : 'lv-chip'} role="status">{chip}</p>
@@ -59,18 +60,10 @@ function Barn() {
         <Link className="lv-btn" to="/natta">Se natta</Link>
         {state === 'silent' && <Retry ask={ask} onGone={() => title.current?.focus()} />}
       </div>
+      <Link to="/tall" className="lv-btn lv-bare lv-way">Tall for 7 dager{icon(20, 2, <path d="M9 5l7 7-7 7" />)}</Link>
     </main>
   )
 }
-
-const Num = ({ ms, words, over }: { ms: number; words: string; over?: boolean }) => (
-  <p className={over ? 'lv-num lv-over' : 'lv-num'}>
-    <span className="lv-big">
-      {duration(ms).map(([n, unit], i) => <Fragment key={unit}>{i > 0 && ' '}<span>{n}<span className="lv-unit"> {unit}</span></span></Fragment>)}
-    </span>{' '}
-    <span>{words}</span>
-  </p>
-)
 
 const ringWithDot = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" /></>)
 const ringWithSlash = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><path d="M6 18L18 6" /></>)

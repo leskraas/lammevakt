@@ -21,7 +21,7 @@ function Night() {
   return (
     <main>
       <header className="lv-top">
-        <Link className="lv-btn lv-bare" to="/">
+        <Link className="lv-btn lv-bare lv-back" to="/">
           {icon(20, 2, <path d="M15 5l-7 7 7 7" />)}
           Fjøset
         </Link>
