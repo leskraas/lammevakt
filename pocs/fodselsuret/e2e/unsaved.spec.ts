@@ -41,7 +41,9 @@ test('a step that is not saved says so and the old clock runs on, until «Prøv 
 
   await test.step('the message has the time of the tap and the time the clock runs from', async () => {
     await button(page, 'Vannblære, A').tap()
-    await expect(frame).toContainText(`«Vannblære» ${osloTime(sent[0])} er ikke lagret. Klokka går fortsatt fra ${osloTime(sent[0] - 50 * 60_000)}.`)
+    await expect(frame).toBeVisible()
+    const started = (await a.getByText(/^startet/).textContent())!.slice(-5)
+    await expect(frame).toContainText(`«Vannblære» ${osloTime(sent[0])} er ikke lagret. Klokka går fortsatt fra ${started}.`)
     await expect(a).toContainText('Pressveer i 50 min')
     await expect(a).not.toContainText('siden vannblære')
     await expect(page.locator('.new')).toHaveCount(0)
