@@ -10,7 +10,8 @@
 ## The page
 
 A TanStack Start app in `src/` (ADR 0002): one page, «Fjøset», with the camera's newest picture, when it
-came and how old it is by the receiver's clock. While it is open it asks the receiver every 5 seconds.
+came and how old it is by the receiver's clock. While it is open it asks the receiver every 5 seconds. From 10 minutes
+without a picture it says that it can't see the barn, and after 5 seconds without an answer that it gets none.
 
 With the receiver running (below), and its key in `$KEY`:
 

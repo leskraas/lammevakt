@@ -1,99 +1,189 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { newest, pictureUrl, type Picture } from './api'
+import { LIMIT } from './times'
 
 const ASK_EVERY = 5_000
+/** How long nothing may come, from the question or from a download under way, before it counts as no answer. */
+const PATIENCE = 5_000
 const RECENT = 12_000
-/** Long enough for a big picture on a weak link: a download given up starts from nothing again. */
-const DOWNLOAD_LIMIT = 60_000
+
+type Shown = Picture & { src: string }
 
 type Seen = {
-  picture: Picture | null
+  picture: Shown | null
   /** The picture's age by the receiver's clock. */
   age: number
-  /** The receiver answered a moment ago, and its picture is not the first one still on its way, so the page may say what it knows. */
-  recent: boolean
+  /** What the page may say. Only `waiting`, `seeing` and `blind` rest on a recent answer from the receiver. */
+  state:
+    | 'fetching' // nothing is known yet, or no longer
+    | 'silent' // no answer for longer than our patience
+    | 'waiting' // the camera has not sent anything
+    | 'seeing'
+    | 'blind' // no picture for 10 minutes
+  /** How long the receiver has not answered. */
+  silentFor: number
 }
 
-/** Asks for the newest picture for as long as the page is open. */
+/** Asks for the newest picture for as long as the page is open. `ask` asks at once, or joins the question on its way. */
 export function useNewest() {
-  const [seen, setSeen] = useState<Seen>({ picture: null, age: 0, recent: false })
+  const [seen, setSeen] = useState<Seen>({ picture: null, age: 0, state: 'fetching', silentFor: 0 })
+  const askNow = useRef(async () => {})
 
   useEffect(() => {
     // The phone's clock only measures how long ago something happened here. It goes on while the phone sleeps, unlike performance.now().
-    let picture: Picture | null = null // the one on the screen
+    let picture: Shown | null = null // the one on the screen
     let found: Picture | null = null // the newest the receiver has told about
-    let download: HTMLImageElement | undefined
     let ahead = 0 // the receiver's clock minus the phone's
+    let asked = -Infinity
     let answered = -Infinity
-    let question: AbortController | undefined
+    let failingSince: number | null = null // the first question without an answer, or the last byte of a download that stalled
+    let question: AbortController | undefined // set until it is answered
+    let asking: Promise<void> | undefined // the question and the download it led to
+    let download: Promise<void> | undefined
+    let stopDownload = () => {}
     let next: ReturnType<typeof setTimeout>
+
+    const isRecent = (at: number) => Math.abs(Date.now() - at) < RECENT // a clock set back is no answer either
+    const upToDate = () => found?.id === picture?.id
 
     function look() {
       const now = Date.now()
-      const recent = Math.abs(now - answered) < RECENT // a clock set back is no answer either
-      setSeen({ picture, age: picture ? now + ahead - picture.receivedAt : 0, recent: recent && (picture !== null || found === null) })
+      const age = picture ? now + ahead - picture.receivedAt : 0
+      // Asleep nobody asks, and then nothing is known about the receiver.
+      const silentFor = failingSince !== null && isRecent(asked) ? now - failingSince : 0
+      setSeen({ picture, age, state: silentFor >= PATIENCE ? 'silent' : isRecent(answered) ? known(age) : 'fetching', silentFor })
+    }
+
+    function known(age: number) {
+      if (picture && age < LIMIT) return 'seeing'
+      if (!upToDate()) return 'fetching' // a newer picture is on its way, so the old one can't say that the barn is out of sight
+      return picture ? 'blind' : 'waiting'
+    }
+
+    function fail(since: number) {
+      if (isRecent(since)) failingSince ??= since // else the phone slept meanwhile
+    }
+
+    function show(shown: Shown | null) {
+      if (picture) URL.revokeObjectURL(picture.src)
+      picture = shown
     }
 
     /** Asks now, and again in 5 seconds. A question not answered by then is given up. */
-    async function ask() {
+    function ask() {
       clearTimeout(next)
       next = setTimeout(ask, ASK_EVERY)
+      if (!isRecent(asked)) {
+        failingSince = null
+        stopDownload() // it fell asleep with the phone
+      } else if (question) fail(asked)
       question?.abort()
-      const { signal } = (question = new AbortController())
-      const asked = Date.now()
-      try {
-        const answer = await newest({ signal })
-        if (signal.aborted) return
-        answered = Date.now()
-        // The receiver said `now`, in whole seconds, at some moment between the two. What fits already stays, so the age does not jump.
-        ahead = Math.min(Math.max(ahead, answer.now - answered), answer.now + 1_000 - asked)
-        found = answer.picture
-        if (!found || found.id === picture?.id) picture = found
-        look()
-        fetchFound()
-      } catch {} // the next question may get an answer
+      asked = Date.now()
+      const mine = answer(asked, (question = new AbortController())).finally(() => {
+        if (asking === mine) asking = undefined
+      })
+      asking = mine
+      look()
+      return mine
     }
 
-    /**
-     * Shows the newest picture once it can be drawn at once, so its time never stands under an empty box or another picture.
-     * One download at a time, and the questions go on meanwhile: on a slow link each picture still gets through.
-     */
-    async function fetchFound() {
-      if (download || !found || found.id === picture?.id) return
-      const fetched = found
-      const image = (download = new Image())
-      let limit: ReturnType<typeof setTimeout> | undefined
+    async function answer(since: number, mine: AbortController) {
       try {
-        image.src = pictureUrl(fetched.id)
-        await Promise.race([image.decode(), new Promise((_, reject) => (limit = setTimeout(reject, DOWNLOAD_LIMIT)))])
-        picture = fetched
+        const said = await newest({ signal: mine.signal })
+        if (question !== mine || !isRecent(since)) return
+        question = undefined
+        const now = Date.now()
+        // The receiver said `now`, in whole seconds, at some moment between the two. What fits already stays, so the age does not jump.
+        ahead = Math.min(Math.max(ahead, said.now - now), said.now + 1_000 - since)
+        found = said.picture
+        if (!found) show(null)
+        else if (picture && upToDate()) picture = { ...found, src: picture.src }
+        if (upToDate()) failingSince = null
+        // A page that knew nothing waits for the picture too, instead of flashing what the old one says.
+        if (upToDate() || isRecent(answered)) answered = now
       } catch {
-        image.src = '' // stops a download that stalled; the next question starts it again
+        if (question !== mine) return
+        question = undefined
+        fail(since)
+        return look()
       }
-      clearTimeout(limit)
-      download = undefined
-      if (picture !== fetched) return
       look()
-      fetchFound() // the camera may have sent another meanwhile
+      await fetchFound(Date.now()) // the answer is something that came, so the picture has its own 5 seconds
+    }
+
+    /** One download at a time, and the questions go on meanwhile: on a slow link each picture still gets through. */
+    function fetchFound(since: number) {
+      if (!found || upToDate()) return
+      download ??= fetchPicture(found, since).then((drawn) => {
+        download = undefined
+        look()
+        if (drawn) fetchFound(Date.now()) // the camera may have sent another meanwhile
+      })
+      return download
+    }
+
+    /** Shows the picture once it can be drawn at once, so its time never stands under an empty box or another picture. */
+    async function fetchPicture(wanted: Picture, heard: number) {
+      const stop = new AbortController()
+      stopDownload = () => stop.abort()
+      let limit: ReturnType<typeof setTimeout> | undefined
+      const wait = () => {
+        clearTimeout(limit)
+        limit = setTimeout(stopDownload, heard + PATIENCE - Date.now())
+      }
+      let src = ''
+      const failingBefore = failingSince
+      let whole = false
+      try {
+        wait()
+        const { ok, body } = await fetch(pictureUrl(wanted.id), { signal: stop.signal })
+        if (!ok || !body) throw new Error('No picture')
+        const parts: BlobPart[] = []
+        const reader = body.getReader()
+        for (let part = await reader.read(); !part.done; part = await reader.read()) {
+          parts.push(part.value)
+          heard = Date.now()
+          failingSince = null // a picture under way is contact
+          wait()
+        }
+        whole = true
+        src = URL.createObjectURL(new Blob(parts, { type: 'image/jpeg' }))
+        const image = new Image()
+        image.src = src
+        const givenUp = new Promise((_, reject) => stop.signal.addEventListener('abort', reject))
+        await Promise.race([image.decode(), givenUp])
+        show({ ...wanted, src })
+        answered = Date.now()
+        failingSince = null
+        return true
+      } catch {
+        URL.revokeObjectURL(src)
+        // A picture that can't be drawn arrives each time it is tried, and that must not start the count over.
+        if (whole && isRecent(heard)) failingSince ??= failingBefore
+        fail(heard) // the next question starts it again
+        return false
+      } finally {
+        clearTimeout(limit)
+      }
     }
 
     function wake() {
-      if (document.hidden) return
-      look()
-      ask()
+      if (!document.hidden) ask()
     }
 
+    askNow.current = () => asking ?? ask()
     ask()
     const clock = setInterval(look, 250)
     document.addEventListener('visibilitychange', wake)
     return () => {
       question?.abort()
-      if (download) download.src = ''
+      question = undefined
+      stopDownload()
       clearTimeout(next)
       clearInterval(clock)
       document.removeEventListener('visibilitychange', wake)
     }
   }, [])
 
-  return seen
+  return { ...seen, ask: () => askNow.current() }
 }
