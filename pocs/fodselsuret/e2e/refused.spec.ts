@@ -321,3 +321,46 @@ test('a lambing stays on the screen while a step on it is on its way, also when 
     await expect(names(page)).toHaveCount(0)
   })
 })
+
+test('a step is saved, and then the other phone ends its lambing before the answer comes: its line takes its place', async ({ page, browser, serve }) => {
+  const other = await twoPhones(page, browser, (await serve(4145, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
+  const tries = await holdTries(page)
+  /** The server saves the step that is on its way, and the other phone ends the lambing before we hear of it. */
+  const savedThenEnded = async (name: string) => {
+    const route = await tries.next()
+    const response = await route.fetch()
+    await showAgain(other)
+    const { time } = await tap(other, `Ferdig, ${name}`)
+    await showAgain(page)
+    return { time, answer: () => route.fulfill({ response }) }
+  }
+
+  await test.step('one step: the line has the focus, and no time until an answer says when', async () => {
+    await settle(page)
+    await button(page, 'Vannblære, A').tap()
+    await button(page, 'Vannblære, A').focus()
+    const { answer } = await savedThenEnded('A')
+    await expect(names(page)).toHaveText(['A', 'B'])
+    await answer()
+    await expect(row(page, 'A')).toHaveText('A ferdig')
+    await expect(row(page, 'A')).toBeFocused()
+    await expect(names(page)).toHaveText(['B'])
+  })
+
+  await test.step('two steps: the line is there while the second is on its way', async () => {
+    await settle(page)
+    await button(page, 'Vannblære, B').tap()
+    await (await tries.next()).abort()
+    await (await tries.next()).abort()
+    await expect(page.locator('[aria-busy=true]')).toHaveCount(0)
+    await settle(page)
+    await button(page, 'Ferdig, B').tap()
+    const { time, answer } = await savedThenEnded('B')
+    await answer()
+    const second = await tries.next()
+    await expect(row(page, 'B')).toHaveText('B ferdig')
+    await second.continue()
+    await expect(row(page, 'B')).toHaveText(`B ferdig ${time}`)
+    await expect(row(page, 'B')).toBeFocused()
+  })
+})

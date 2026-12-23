@@ -57,7 +57,8 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   have no time until a later POST is answered. «Ferdig» on a lambing that is already finished is no refusal: its line has the first time.
 - While a step is on its way its lambing stays, also when the page is shown again and the new list lacks it. To see it, end the
   lambing on the other phone, hold the POST in `page.route`, tap «Vannblære» and dispatch `visibilitychange`: the lambing stands with its
-  clock until the POST goes on, and then becomes its «ferdig» line with the reason.
+  clock until the POST goes on, and then becomes its «ferdig» line with the reason. When the step was saved before the lambing
+  was ended (`route.fetch()` first, and `route.fulfill()` later), the line has no message and no time.
 - To lose only the answer, `route.fetch()` and then `route.abort()`.
 - A second phone, or a phone without the code, is a new browser context.
 - The list's own request is the GET to `/_serverFn/` right after the right code, and each time the page is shown
@@ -90,4 +91,4 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Every address but `/` leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4144.
+- `pnpm check` uses the ports 4112 to 4145.

@@ -251,7 +251,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
       }
       drop([tap])
       const saved = next?.find((lambing) => (tap.kind === 'start' ? lambing.key === tap.key : lambing.id === tap.id))
-      if (before && answer?.finishedAt) {
+      if (before && answer && (answer.finishedAt || isEnded)) {
         addLine(before, answer.finishedAt)
         setChanged({ row: rowOf(before.id), by: 'finish' })
       } else if (saved) {
