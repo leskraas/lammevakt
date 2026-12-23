@@ -364,3 +364,59 @@ test('a step is saved, and then the other phone ends its lambing before the answ
     await expect(row(page, 'B')).toBeFocused()
   })
 })
+
+test('a «Ferdig» without an answer on a lambing the other phone ended', async ({ page, browser, serve }) => {
+  const other = await twoPhones(page, browser, (await serve(4146, { SEED: 'A:50,B:40,C:30' })).url, ['A', 'B', 'C'])
+  const tries = await holdTries(page)
+  const tapEnded = async (name: string) => {
+    const ended = await tap(other, `Ferdig, ${name}`, 1)
+    await settle(page)
+    await button(page, `Ferdig, ${name}`).tap()
+    await button(page, `Ferdig, ${name}`).focus()
+    return ended
+  }
+
+  await test.step('the line that comes while a try hangs has the focus, and nothing to try again', async () => {
+    const ended = await tapEnded('A')
+    await (await tries.next()).abort()
+    const second = await tries.next()
+    await showAgain(page)
+    await (await tries.next()).continue() // the question about the time
+    await expect(row(page, 'A')).toHaveText(`A ferdig ${ended.time}`)
+    await expect(row(page, 'A')).toBeFocused()
+    await second.continue()
+    await expect(button(page, 'Fødsel i gang')).toHaveAttribute('aria-disabled', 'false')
+    await expect(row(page, 'A')).toHaveText(`A ferdig ${ended.time}`)
+  })
+
+  await test.step('when it leaves, the taps pause, so none lands on the lambing that moves up', async () => {
+    await tapEnded('B')
+    await (await tries.next()).abort()
+    await (await tries.next()).abort()
+    const third = await tries.next()
+    await settle(page)
+    const posts: string[] = []
+    page.on('request', (request) => request.method() === 'POST' && posts.push(request.url()))
+    await page.evaluate(() => {
+      const early = () => {
+        if (document.querySelector('[aria-label="Ferdig, B"]')) return void requestAnimationFrame(early)
+        document.querySelector<HTMLElement>('[aria-label="Lam født, C"]')!.click()
+      }
+      early()
+    })
+    await third.abort()
+    await expect(names(page)).toHaveText(['C'])
+    await settle(page)
+    expect(posts, 'nothing is logged on C').toEqual([])
+  })
+
+  await test.step('after two tries and a list without an answer it is not asked for a third time', async () => {
+    await tapEnded('C')
+    const first = await tries.next()
+    await showAgain(page)
+    tries.isListLost = true
+    await first.abort()
+    await (await tries.next()).abort()
+    await expect(button(page, 'Fødsel i gang')).toHaveAttribute('aria-disabled', 'false')
+  })
+})

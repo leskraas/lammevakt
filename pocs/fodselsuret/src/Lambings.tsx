@@ -76,6 +76,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   }
   /** From here on the screen follows the newest list again. */
   function letGo() {
+    if (held()) quietUntil.current = Date.now() + QUIET // it leaves, and the others move up
     onItsWay.current = undefined
     showListed()
   }
@@ -202,7 +203,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
       if (!lambing || !answer) continue
       addLine(lambing, answer.finishedAt)
       if (tap.kind !== 'finish' && !answer.refused) drop([tap]) // it was saved: only the answer was lost
-      if (document.activeElement?.matches('body, h1')) setChanged({ row: rowOf(lambing.id), by: 'finish' })
+      if (document.activeElement?.matches(`body, h1, #${rowOf(lambing.id)} *`)) setChanged({ row: rowOf(lambing.id), by: 'finish' })
     }
   }
 
@@ -235,7 +236,8 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
       const next = newList?.lambings ?? (newList === undefined && isGone(tap) ? listed.current : undefined)
       const isEnded = !!next && isGone(tap)
       // The list says that it is finished, but only the answer says when. A «Ferdig» has then got what it asked for.
-      if (!answer && isEnded && tap.kind === 'finish') answer = await change(tap).catch(() => undefined)
+      // Not when the list was lost too: nobody answers, and the other buttons wait.
+      if (!answer && newList && isEnded && tap.kind === 'finish') answer = await change(tap).catch(() => undefined)
       letGo()
       const last: Refusal['last'] | undefined = answer?.refused?.last ?? (!answer && isEnded && tap.kind !== 'finish' ? { kind: 'finished' } : undefined)
       if (before && last && next && (last.kind === 'finished' || isEnded || isMissing(tap, next))) {
@@ -336,7 +338,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
             return 'finishedAt' in row ? (
               <li key={row.id} id={rowOf(row.id)} className="finished" tabIndex={-1}>
                 <p>{named(row)} ferdig{timeIfKnown(row.finishedAt, now)}</p>
-                {frames(steps, row, '')}
+                {frames(steps.filter((tap) => tap.refused), row, '')}
               </li>
             ) : (
               <li key={row.id} id={rowOf(row.id)} className="lv-lamb" tabIndex={-1}>
