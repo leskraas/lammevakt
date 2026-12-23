@@ -4,6 +4,7 @@ the ends of a JPEG, never from a barn, and nothing here asks a real model."""
 import csv
 import io
 import json
+import os
 import shutil
 import tempfile
 import unittest
@@ -242,7 +243,7 @@ class PictureTest(unittest.TestCase):
     def test_16_who_says_yes_to_anything_flips_on_every_picture(self):
         _, compared = self.both_ways(SMALL, "always-yes")
         for line in (
-            "# always-yes on the part `judge`, with the lamb question turned round",
+            "## Run 1 and 2, which differ only in wording",
             "| In all | 5 of 5 (100.0 %) | 0 of 5 (0.0 %) |", "| With a lamb | 2 of 2 (100.0 %) | 0 of 2 (0.0 %) |",
             "| Without a lamb | 2 of 2 (100.0 %) | 0 of 2 (0.0 %) |",
             "| a.jpg | yes | yes | no |", "| c.jpg | no | yes | no |", "| e.jpg | nobody can say | yes | no |",
@@ -303,17 +304,46 @@ class PictureTest(unittest.TestCase):
         first = self.run_folder
         self.run_command(SMALL[:4], "always-yes")
         other_file = self.run_folder
-        self.run_command(SMALL, "always-no", "--wording", "turned")
-        other_model = self.run_folder
         self.run_command(SMALL, "always-yes", part="tune")
         old = self.folder / "old"
         old.mkdir()
         (old / "answers.json").write_text('{"part": "judge"}')
-        for run, why in ((first, "both runs have the wording plain"), (other_model, "another model"), (other_file, "another answer file"), (self.run_folder, "another part: judge and tune"), (old, "saved before runs could be compared"), (self.folder, "No such file")):
-            with self.subTest(why), self.assertRaises(SystemExit) as stopped:
-                self.compare(first, run)
-            self.assertIn("nothing compared: ", str(stopped.exception))
-            self.assertIn(why, str(stopped.exception))
+        for run, why in ((other_file, "another answer file"), (self.run_folder, "another part: tune and judge"), (old, "saved before runs could be compared"), (self.folder, "No such file")):
+            with self.subTest(why), redirect_stdout(io.StringIO()) as out, self.assertRaises(SystemExit) as stopped:
+                compare.main([str(folder) for folder in (first, first, run)])
+            self.assertEqual(out.getvalue(), "")
+            for said in ("nothing compared: ", str(run), why):
+                self.assertIn(said, str(stopped.exception))
+        with redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+            self.compare(first)
+        self.assertIn("give two or more runs", err.getvalue())
+
+    def test_22_saved_runs_side_by_side_with_the_numbers_of_their_reports(self):
+        runs, reports = [], []
+        for model, options in (("always-yes", ()), ("always-right", ("--in-a-row",)), ("always-no", ("--wording", "turned"))):
+            reports.append(self.run_command(CLIPS, model, *options))
+            runs.append(self.run_folder)
+        # Without a network or a key.
+        with patch.dict(os.environ, clear=True), patch("socket.socket", side_effect=AssertionError("used the network")):
+            compared = self.compare(*runs)
+        rows = [line.strip("| ").split(" | ") for line in compared.splitlines() if line.startswith("| ")]
+        self.assertEqual(rows, [
+            ["Run", "Model", "Wording", "Pictures per question", "Lambs found", "False alarms per night", "Posture right", "Pawing seen", "Pawing claimed where there was none", "Cost per season", "Outcome"],
+            ["---"] * 11,
+            ["1", "always-yes", "plain", "1", "1 of 1 (100.0 %)", "480 (9 of 9)", "4 of 9 (44.4 %)", "2 of 2 (100.0 %)", "6 of 6 (100.0 %)", "nothing paid", "failed"],
+            ["2", "always-right", "plain", "2-3", "1 of 1 (100.0 %)", "0 (0 of 2)", "2 of 2 (100.0 %)", "1 of 1 (100.0 %)", "0 of 2 (0.0 %)", "nothing paid", "passed"],
+            ["3", "always-no", "turned", "1", "1 of 1 (100.0 %)", "480 (9 of 9)", "4 of 9 (44.4 %)", "0 of 2 (0.0 %)", "0 of 6 (0.0 %)", "nothing paid", "failed"],
+        ])
+        for report, (_, model, _, _, lambs, alarms, posture, seen, claimed, _, outcome) in zip(reports, rows[2:]):
+            sections = {part.split("\n")[0]: part.splitlines() for part in report.split("## ")}
+            self.assertIn(f"# {model} on the part `judge`: {outcome}", report)
+            self.assertIn(f"| yes | {lambs} |", sections["Lamb"])
+            a_night, of = alarms.strip(")").split(" (")
+            self.assertIn(f"\n{lambs} {'clips' if model == 'always-right' else 'pictures'} with a lamb found, at least 90 % needed; {of} without one a false alarm, about {a_night} a night", report)
+            self.assertIn(f"- Right in all: {posture}", sections["Posture"])
+            self.assertIn(f"| yes | {seen} |", sections["Pawing"])
+            self.assertIn(f"- Claimed where there was none: {claimed}", sections["Pawing"])
+        self.assertNotIn("differ only in wording", compared)
 
 
 if __name__ == "__main__":

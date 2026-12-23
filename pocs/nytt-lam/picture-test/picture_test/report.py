@@ -17,24 +17,53 @@ def noun(run):
     return "clip" if run["in_a_row"] else "picture"
 
 
+def not_complete(run):
+    """Why, or None. A run that was cut off had no time to save that it stopped."""
+    asked, in_all = len(run["pictures"]), run["questions_in_all"]
+    return run["stopped"] or (f"not complete, {asked} of {in_all} questions asked" if asked < in_all else None)
+
+
 def outcome_of(run):
-    """"passed", "failed" or "not judged", and why. `stopped` says why not every question was asked."""
+    """"passed", "failed" or "not judged", and why."""
     rows = scored(run)
     lambs, without = _lamb_is(rows, "yes"), _answered_without(rows)
-    if run["stopped"]:
-        return "not judged", run["stopped"]
+    if why := not_complete(run):
+        return "not judged", why
     if run["part"] != "judge":
         return "not judged", f"the instructions are tuned on the part `{run['part']}`"
     if not lambs or not without:
         return "not judged", f"no {'answer about a ' if lambs and _lamb_is(rows, 'no') else ''}{noun(run)} {'without' if lambs else 'with'} a lamb"
     found, alarms = _says(lambs, "lamb", "yes"), _says(without, "lamb", "yes")
-    a_night = round(len(alarms) * run["questions_a_night"] / len(without), 9)
+    a_night = _alarms_a_night(without, run["questions_a_night"])
     enough = len(found) * 100 >= LAMBS_FOUND_PERCENT * len(lambs)
     why = (
         f"{count(len(found), len(lambs))} {noun(run)}s with a lamb found, at least {LAMBS_FOUND_PERCENT} % needed; "
         f"{len(alarms)} of {len(without)} without one a false alarm, about {_rate(a_night)} a night, at most {FALSE_ALARMS_A_NIGHT} allowed"
     )
     return "passed" if enough and a_night <= FALSE_ALARMS_A_NIGHT else "failed", why
+
+
+def summary(run):
+    """The run in one table row, by column. The report holds the same numbers."""
+    rows = scored(run)
+    without, season = _answered_without(rows), _cost_a_season(run)
+    sizes = sorted({len(row["pictures"]) for row in rows})
+    if without:
+        alarms = f"{_rate(_alarms_a_night(without, run['questions_a_night']))} ({len(_says(without, 'lamb', 'yes'))} of {len(without)})"
+    else:
+        alarms = f"no answer about a {noun(run)} without a lamb"
+    return {
+        "Model": run["model"],
+        "Wording": run["wording"],
+        "Pictures per question": "-".join(str(size) for size in sizes) or "none asked",
+        "Lambs found": _seen_of("lamb", "yes", rows),
+        "False alarms per night": alarms,
+        "Posture right": _right_in_all("posture", rows),
+        "Pawing seen": _seen_of("pawing", "yes", rows),
+        "Pawing claimed where there was none": _claimed_pawing(rows),
+        "Cost per season": f"${season:.2f}" if season is not None else "not known" if "price" in run else "nothing paid",
+        "Outcome": outcome_of(run)[0],
+    }
 
 
 def report(run):
@@ -63,6 +92,8 @@ def report(run):
     ]
     for question, values in QUESTIONS.items():
         lines += ["", f"## {question.capitalize()}", "", *_score(question, values, rows)]
+        if question == "pawing":
+            lines += [f"- Claimed where there was none: {_claimed_pawing(rows)}"]
     wrong = [
         (row["picture"], row["kind"], question, row[question], row["given"][question])
         for row in rows
@@ -85,6 +116,12 @@ def _no_answers(rows):
     return lines + [f"  - {reason}: {reasons.count(reason)}" for reason in sorted(set(reasons))]
 
 
+def _cost_a_season(run):
+    """For one camera, or None when no answer was paid for. A clip's first picture alone is only for the comparison."""
+    costs = [row["cost"] for row in scored(run) if "cost" in row]
+    return sum(costs) / len(costs) * run["questions_a_season"] if costs else None
+
+
 def _cost(run):
     rows = run["pictures"]
     known = [row for row in rows if "cost" in row]
@@ -96,13 +133,11 @@ def _cost(run):
         f"- Tokens: {sum(row['tokens_in'] for row in known)} in, {sum(row['tokens_out'] for row in known)} out",
         f"- The run: ${cost:.4f}, of a limit of ${run['limit']:g}",
     ]
-    # What a camera would be asked: a clip's first picture alone is only for the comparison.
-    costs = [row["cost"] for row in scored(run) if "cost" in row]
-    if costs:
-        each = sum(costs) / len(costs)
+    season = _cost_a_season(run)
+    if season is not None:
         lines += [
-            f"- Per {'question with pictures in a row' if run['in_a_row'] else 'picture'}: ${each:.6f}",
-            f"- Per season, one camera, {run['questions_a_season']:g} questions: ${each * run['questions_a_season']:.2f}",
+            f"- Per {'question with pictures in a row' if run['in_a_row'] else 'picture'}: ${season / run['questions_a_season']:.6f}",
+            f"- Per season, one camera, {run['questions_a_season']:g} questions: ${season:.2f}",
         ]
     unknown = sum(row.get("may_have_cost", 0) for row in rows)
     if unknown:
@@ -141,7 +176,7 @@ def _false_alarms(without, questions_a_night, noun):
         return [f"No answer about a {noun} without a lamb, so nothing is known about false alarms."]
     alarms = _says(without, "lamb", "yes")
     if alarms:
-        a_night = f"about {_rate(len(alarms) * questions_a_night / len(without))}"
+        a_night = f"about {_rate(_alarms_a_night(without, questions_a_night))}"
     else:
         # The highest rate that still gives no false alarm in this many pictures one time in 20.
         highest = (1 - 0.05 ** (1 / len(without))) * questions_a_night
@@ -165,6 +200,7 @@ def _score(question, values, rows):
     return [
         *table(("Right answer", "Answered right"), [(value, _seen_of(question, value, rows)) for value in values]),
         "",
+        f"- Right in all: {_right_in_all(question, rows)}",
         f'- "{CANNOT_TELL}": {count(unsure, len(counted))}',
         f"- Not counted, nobody can say: {len(rows) - len(counted)}",
     ]
@@ -178,6 +214,10 @@ def _answered_without(rows):
     return [row for row in _lamb_is(rows, "no") if row["given"]["lamb"] != NO_ANSWER]
 
 
+def _alarms_a_night(without, questions_a_night):
+    return round(len(_says(without, "lamb", "yes")) * questions_a_night / len(without), 9)
+
+
 def _says(rows, question, value):
     return [row for row in rows if row["given"][question] == value]
 
@@ -188,8 +228,13 @@ def _seen_of(question, value, rows):
     return count(len(_says(of_class, question, value)), len(of_class))
 
 
+def _right_in_all(question, rows):
+    counted = [row for row in rows if row[question]]
+    return count(sum(row["given"][question] == row[question] for row in counted), len(counted))
+
+
 def _claimed_pawing(rows):
-    without = [row for row in rows if row["pawing"] == "no"]
+    without = [row for row in rows if row["pawing"] == "no" and row["given"]["pawing"] != NO_ANSWER]
     return count(len(_says(without, "pawing", "yes")), len(without))
 
 

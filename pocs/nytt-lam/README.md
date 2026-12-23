@@ -88,22 +88,26 @@ Two settings, for any model:
   There are few such clips, so read the counts: a run can pass by luck. And a good
   result does not carry over to the barn, where the pictures are further apart.
 
-How often did the lamb answer flip? This reads two saved runs, asks nothing and costs nothing:
+Put two or more saved runs side by side. It asks nothing, costs nothing and needs no key:
 
 ```bash
-uv run --frozen python -m picture_test.compare runs/<plain run> runs/<turned run>
+uv run --frozen python -m picture_test.compare runs/<run> runs/<another run> ...
 ```
 
-It counts the flips in all, with a lamb and without, and names the pictures. A
-change to or from "cannot tell" is counted apart. Runs that differ in more than
-the wording, such as in the answer file, the part or the pictures themselves, are
-refused. A run that was cut off is marked "not complete", with how many pictures
-only one of the runs was asked about. The name of a run's folder says `turned` and `in-a-row`.
+It prints one table with a row per run and the numbers from each run's own report: lambs
+found, false alarms per night, posture, pawing, cost per season and the outcome. Below it, each run's
+folder and settings. A run with another answer file or part, or with other pictures under the
+same names, is refused. A run that was cut off is marked "not complete" and is not judged.
+
+For two of the runs that differ only in wording it also counts how often the lamb answer
+flipped: in all, with a lamb and without, with the names of the pictures. A change to or from
+"cannot tell" is counted apart, and so are pictures only one of the runs was asked about. The name of a
+run's folder says `turned` and `in-a-row`.
 
 **The order of the real run**, a dry run before each:
 
 1. On `--part tune`: run each model with both wordings and with `--in-a-row`,
-   compare the reports, and change the words in `picture_test/question.py`. Repeat until it stops getting better.
+   put them side by side, and change the words in `picture_test/question.py`. Repeat until it stops getting better.
 2. Choose the model, wording and pictures per question, and leave the words alone from here.
 3. Run that once on `--part judge`. That is the verdict. With `--in-a-row` it needs as
    much as with one picture, 300 clips without a lamb and 30 with one; with fewer,

@@ -8,7 +8,7 @@
 - A wrong answer file stops it before the first question.
 - With a Claude model: a dry run with the price, unless `--real` is given.
 - The lamb question turned round, and pictures in a row from the same clip.
-- How often the lamb answer flipped between two saved runs.
+- Saved runs side by side in one table, and how often the lamb answer flipped between two that differ only in wording.
 - A real run: its cost, its limit, and answers that can't be used.
 - A second command fetches the open pictures and writes their answer file.
 
@@ -70,24 +70,25 @@ score claude-sonnet-5-6 --part judge   # the same, about 20 times the price
 score claude-opus-5-6 --part judge     # exit 2, has no price
 ```
 
-The question turned round, pictures in a row, and the flips:
+The question turned round, pictures in a row, and runs side by side:
 
 ```bash
 score claude-haiku-5-5 --part judge --in-a-row --wording turned   # dry run: 4 questions, two for each of 2 clips
-flips() { (cd pocs/nytt-lam/picture-test && uv run --frozen python -m picture_test.compare "$@"); }
+side() { (cd pocs/nytt-lam/picture-test && uv run --frozen python -m picture_test.compare "$@"); }
 last() { ls -d "$QA_DIR"/runs/*-"$1" | tail -1; }
 score always-yes --part judge; Y1=$(last always-yes-judge)
 score always-yes --part judge --wording turned; Y2=$(last always-yes-judge)
-flips "$Y1" "$Y2"         # flipped on 330 of 330, 30 of 30 with a lamb, 300 of 300 without; names them
+side "$Y1" "$Y2"          # two rows, and flipped on 330 of 330, 30 of 30 with a lamb, 300 of 300 without; names them
 score always-right --part judge; R1=$(last always-right-judge)
 score always-right --part judge --wording turned; R2=$(last always-right-judge)
-flips "$R1" "$R2"         # flipped on 0 of 330
+side "$R1" "$R2"          # flipped on 0 of 330
 score always-right --part judge --in-a-row; R3=$(last always-right-judge)
 cat "$R3/report.md"       # "Pawing, with one picture and with several", on the same 2 clips
-flips "$Y1" "$R2"         # exit 1: another model
-score always-right --part tune; flips "$R1" "$(last always-right-tune)"   # exit 1: another part
+side "$Y1" "$R1" "$R3"    # three rows, pictures per question 1, 1 and 3, no flips; the numbers are in each report.md
+side "$Y1"                # exit 2: give two or more runs
+score always-right --part tune; side "$Y1" "$R1" "$(last always-right-tune)"   # exit 1: names the run, another part, no table
 printf x >> "$QA_DIR/pictures/1.jpg"; score always-right --part judge --wording turned
-flips "$R1" "$(last always-right-judge)"   # exit 1: another set of pictures
+side "$R1" "$(last always-right-judge)"   # exit 1: another set of pictures
 ```
 
 No Claude command above adds a folder under `$QA_DIR/runs`. `--real` is driven only
