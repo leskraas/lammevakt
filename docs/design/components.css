@@ -273,6 +273,7 @@
   position: absolute;
   top: 0;
   height: 10px;
+  min-width: 1px; /* one picture alone between two gaps */
   background: var(--run);
   border-radius: 2px;
 }
@@ -296,6 +297,15 @@
   margin-top: 5px;
   font-size: 13px;
   color: var(--muted);
+}
+.lv-dayline { /* the 24-hour line: holds lv-seen, lv-hole and lv-blind, with the hours in an lv-ends after it */
+  position: relative;
+  height: 10px;
+  margin-top: 14px;
+}
+.lv-dayline + .lv-ends span { /* the middle of the hour stands at its place */
+  position: absolute;
+  transform: translateX(-50%);
 }
 .lv-row {
   box-sizing: border-box;
@@ -379,12 +389,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 0 12px;
   min-height: 56px;
-  padding: 0 14px;
+  padding: 6px 14px;
   border: 1px dashed var(--edge);
   border-radius: 12px;
   font-size: 16px;
+}
+.lv-gapnow { /* with lv-gap: going on now. The times in it are lv-muted */
+  border-color: var(--past);
+  color: var(--past);
 }
 .lv-seg {
   flex: none;
@@ -457,7 +472,8 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 0 16px;
   font-size: 15px;
   color: var(--muted);
 }

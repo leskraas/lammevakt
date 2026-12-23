@@ -458,7 +458,7 @@ class ReceiverTest(unittest.TestCase):
 
     def test_23_the_day_is_the_first_picture_of_each_ten_minutes_and_whether_any_came_before(self):
         self.start(
-            "import datetime, receiver.store; receiver.store.datetime = type('Stopped', (),"
+            "import datetime, receiver.store; receiver.store.datetime = type('Stopped', (datetime.datetime,),"
             " {'now': lambda zone: datetime.datetime(2027, 4, 7, 4, 41, 20, tzinfo=zone)})"
         )
 
@@ -466,7 +466,7 @@ class ReceiverTest(unittest.TestCase):
             return json.loads(self.ask(f"/cameras/{camera}/day")[2])
 
         now = "2027-04-07T04:41:20.000Z"
-        self.assertEqual(day(), {"camera": "cam-1", "now": now, "before": False, "pictures": []})
+        self.assertEqual(day(), {"camera": "cam-1", "now": now, "before": False, "pictures": [], "gaps": []})
         times = ("2027-04-06T04:41:20.000Z", "2027-04-06T04:49:59.999Z", "2027-04-06T04:50:00.000Z",
                  "2027-04-07T04:40:01.000Z", "2027-04-07T04:40:00.000Z")  # the last two change places
         with closing(sqlite3.connect(self.folder / "data/pictures.db")) as db, db:
@@ -476,6 +476,37 @@ class ReceiverTest(unittest.TestCase):
         expected = [{"id": f"id-{i}", "receivedAt": times[i]} for i in (3, 2, 0)]
         self.assertEqual((day()["before"], day()["pictures"]), (False, expected))
         self.assertEqual((day("cam-2")["before"], day("cam-2")["pictures"]), (True, []))
+
+    def test_25_the_day_gives_each_gap_over_ten_minutes_counted_from_every_picture(self):
+        self.start(
+            "import datetime, receiver.store; receiver.store.datetime = type('Stopped', (datetime.datetime,),"
+            " {'now': lambda zone: datetime.datetime(2027, 4, 7, 4, 41, 20, tzinfo=zone)})"
+        )
+        cameras = {
+            "cam-1": ("2027-04-05T20:10:00.000Z",  # the last one before the day
+                      "2027-04-06T07:55:00.000Z",
+                      "2027-04-06T08:05:00.000Z",  # exactly 10 minutes is no gap
+                      "2027-04-06T08:09:00.000Z",  # not the first of its ten minutes
+                      "2027-04-06T08:19:00.001Z",
+                      "2027-04-06T08:29:00.100Z", "2027-04-06T08:29:00.000Z",  # saved in the other order
+                      "2027-04-06T08:39:00.000Z",
+                      "2027-04-07T04:31:19.999Z"),
+            "cam-2": ("2027-04-04T20:00:00.000Z", "2027-04-05T00:33:12.000Z"),
+        }
+        with closing(sqlite3.connect(self.folder / "data/pictures.db")) as db, db:
+            db.executemany(
+                "INSERT INTO pictures (camera, id, received_at, camera_file_name) VALUES (?, ?, ?, '')",
+                [(camera, f"{camera}-{i}", at) for camera, times in cameras.items() for i, at in enumerate(times)],
+            )
+        gaps = {camera: [(gap["from"][5:], gap["to"] and gap["to"][5:])
+                         for gap in json.loads(self.ask(f"/cameras/{camera}/day")[2])["gaps"]] for camera in cameras}
+        self.assertEqual(gaps, {
+            "cam-1": [("04-07T04:31:19.999Z", None),
+                      ("04-06T08:39:00.000Z", "04-07T04:31:19.999Z"),
+                      ("04-06T08:09:00.000Z", "04-06T08:19:00.001Z"),
+                      ("04-05T20:10:00.000Z", "04-06T07:55:00.000Z")],
+            "cam-2": [("04-05T00:33:12.000Z", None)],
+        })
 
     def test_24_an_app_that_hangs_up_is_not_logged_as_pictures_that_cant_be_read(self):
         self.start(

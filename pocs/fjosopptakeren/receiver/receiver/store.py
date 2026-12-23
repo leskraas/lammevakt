@@ -3,6 +3,10 @@ import secrets
 import sqlite3
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
+from itertools import pairwise
+
+# Longer than this without a picture is a gap.
+_LIMIT = timedelta(minutes=10)
 
 
 def _sync(folder):
@@ -83,7 +87,8 @@ class Store:
 
     def day(self, camera):
         """What the clock says, the id and the time of the first picture in each ten minutes of
-        the 24 hours up to then, newest first, and whether any picture came before them."""
+        the 24 hours up to then, newest first, whether any picture came before them, and the times
+        of the pictures around each gap, newest first. A gap going on now has None for the second."""
         now = datetime.now(UTC)
         start = _text(now - timedelta(days=1))
         with closing(self._db()) as db:
@@ -94,9 +99,19 @@ class Store:
                 (camera, start),
             ).fetchall()
             before = db.execute(
-                "SELECT 1 FROM pictures WHERE camera = ? AND received_at < ? LIMIT 1", (camera, start)
-            ).fetchone()
-        return _text(now), pictures, before is not None
+                "SELECT received_at FROM pictures WHERE camera = ? AND received_at < ? ORDER BY number DESC LIMIT 1",
+                (camera, start),
+            ).fetchall()
+            # Sorted, since two pictures saved at once can be numbered in the other order.
+            of_day = db.execute(
+                "SELECT received_at FROM pictures WHERE camera = ? AND received_at >= ? ORDER BY received_at",
+                (camera, start),
+            ).fetchall()
+        times = [at for (at,) in before + of_day]
+        gaps = [(a, b) for a, b in pairwise(times) if datetime.fromisoformat(b) - datetime.fromisoformat(a) > _LIMIT]
+        if times and now - datetime.fromisoformat(times[-1]) > _LIMIT:
+            gaps.append((times[-1], None))
+        return _text(now), pictures, bool(before), gaps[::-1]
 
     def read(self, camera, id):
         """The picture's bytes, or None when this camera has no such picture."""

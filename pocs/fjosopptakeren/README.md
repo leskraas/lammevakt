@@ -13,7 +13,8 @@ A TanStack Start app in `src/` (ADR 0002). «Fjøset» has the camera's newest p
 came and how old it is by the receiver's clock. While it is open it asks the receiver every 5 seconds. From 10 minutes
 without a picture it says that it can't see the barn, and after 5 seconds without an answer that it gets none.
 
-«Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first.
+«Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first,
+with each gap of more than 10 minutes where it was, and a line over the whole day.
 
 With the receiver running (below), and its key in `$KEY`:
 
@@ -73,7 +74,7 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 | --- | --- |
 | `200 {"camera": "cam-1", "picture": null}` | the camera has sent nothing yet |
 | `200 {"camera": "cam-1", "picture": {"id": "…", "receivedAt": "2026-12-22T09:46:20.303Z"}}` | the picture received last; its bytes are at `/cameras/cam-1/pictures/<id>` |
-| `200 {"camera": "cam-1", "now": "…", "before": true, "pictures": [{"id": "…", "receivedAt": "…"}, …]}` | from `/cameras/cam-1/day`: the first picture of each ten minutes in the 24 hours up to `now`, the receiver's clock, newest first; `before` says whether any picture came earlier |
+| `200 {"camera": "cam-1", "now": "…", "before": true, "pictures": [{"id": "…", "receivedAt": "…"}, …], "gaps": [{"from": "…", "to": "…"}, …]}` | from `/cameras/cam-1/day`: the first picture of each ten minutes in the 24 hours up to `now`, the receiver's clock, newest first; `before` says whether any picture came earlier; `gaps` has the times of the last picture before and the first after each stretch of more than 10 minutes without any, newest first, with `"to": null` while it goes on |
 | `404 {"error": "unknown picture"}` | this camera has no picture with that id |
 | `404 {"error": "unknown camera"}` | no account has that name |
 | `401 {"error": "key missing or wrong"}` | the same on every address |

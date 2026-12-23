@@ -35,7 +35,7 @@ export const test = base.extend<{ barn: Barn; clock: string }>({
   /** What the receiver's store always takes the time to be, such as 2027-04-07T04:41:20+00:00. Empty: the right time. */
   clock: ['', { option: true }],
   barn: async ({ request, clock }, use) => {
-    const stopClock = clock && `import datetime, receiver.store; receiver.store.datetime = type("Stopped", (), {"now": lambda zone: datetime.datetime.fromisoformat("${clock}")})`
+    const stopClock = clock && `import datetime, receiver.store; receiver.store.datetime = type("Stopped", (datetime.datetime,), {"now": lambda zone: datetime.datetime.fromisoformat("${clock}")})`
     const [app, http, ftp] = await freePorts(3)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')

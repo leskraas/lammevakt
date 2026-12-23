@@ -4,7 +4,7 @@
    and has a busy look, and .lv-bare takes both back and stands with its icon over the margin. */
 :root {
   color-scheme: dark;
-  --bg: #111412; --raised: #1a1f1b; --control: #2b332c; --pressed: #3a443b; --edge: #737d74; --muted: #aab3aa; --text: #eef1ec; --past: #ffb43d;
+  --bg: #111412; --raised: #1a1f1b; --control: #2b332c; --pressed: #3a443b; --edge: #737d74; --muted: #aab3aa; --run: #c3ccc2; --text: #eef1ec; --past: #ffb43d;
   --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -24,6 +24,7 @@
 .lv-unit { font-size: 22px; font-weight: 600; letter-spacing: -.015em; }
 .lv-over { color: var(--past); }
 .lv-facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin-top: 6px; font-size: 15px; }
+.lv-cap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; font-size: 15px; color: var(--muted); }
 .lv-muted { color: var(--muted); }
 .lv-btn {
   display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 56px; padding: 0 14px; border: 0; border-radius: 12px;
@@ -40,6 +41,15 @@
 .lv-cell { display: flex; flex-direction: column; gap: 5px; font-size: 14px; }
 .lv-thumb { display: block; width: 100%; border-radius: 8px; }
 .lv-whole { aspect-ratio: 3/2; min-height: 0; overflow: hidden; object-fit: contain; background: var(--raised); }
+.lv-gap { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 56px; padding: 6px 14px; border: 1px dashed var(--edge); border-radius: 12px; font-size: 16px; }
+.lv-gap b { font-weight: 600; }
+.lv-gapnow { border-color: var(--past); color: var(--past); }
+.lv-dayline { position: relative; height: 10px; margin-top: 14px; }
+.lv-seen { position: absolute; top: 0; height: 10px; min-width: 1px; background: var(--run); border-radius: 2px; }
+.lv-hole { position: absolute; top: 4px; height: 0; border-top: 2px dashed var(--edge); }
+.lv-blind { position: absolute; top: 0; height: 10px; border: 2px solid var(--past); border-radius: 2px; }
+.lv-ends { position: relative; height: 20px; margin-top: 5px; font-size: 13px; color: var(--muted); }
+.lv-dayline + .lv-ends span { position: absolute; transform: translateX(-50%); }
 :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 
 /* This app */
@@ -56,7 +66,9 @@ h1:focus { outline: none; } /* the focus only rests here when «Prøv igjen» go
 @media (orientation: landscape) and (max-height: 500px) { .lv-shot { height: max(100dvh - 160px, 140px); aspect-ratio: auto; } } /* the age stays on the screen when the phone is on its side; at 200 % the page scrolls instead, so there is still a picture */
 .night { padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
 .night > [role=status] > .lv-h2 { margin-top: 20px; } /* a sentence instead of the days */
-.sub, .end { margin-top: 2px; color: var(--muted); font-size: 15px; }
+.night > [role=status] > .lv-cap { margin-top: 2px; }
+.count, .hour .lv-h3 { color: var(--text); }
+.end { color: var(--muted); font-size: 15px; }
 .day, .end { margin-top: 28px; }
 .hour { margin-top: 22px; }
 .day > .lv-h2 + .hour { margin-top: 10px; }

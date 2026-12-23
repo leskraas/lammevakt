@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { expectGoodPage, test } from './barn'
 
 // 06:41 in Norway, and the phone may be set to anything.
@@ -16,10 +16,10 @@ test('«Se natta» opens the last day, newest first: the first picture of each t
   await expect(page).toHaveURL(`${barn.url}natta`)
   await expect(page.getByRole('heading', { name: 'Natta', level: 1 })).toBeVisible()
   await expect(page.getByText('Siste døgn til 06:41', { exact: true })).toBeVisible()
-  expect(await page.locator('.day h2, .day h3, .day li').allTextContents()).toEqual(['7.\u00a0april', '06', '06:40', '06:30', '00', '00:18', '6.\u00a0april', '23', '23:59', '06', '06:45'])
+  expect(await page.locator('.day h2, .day h3, .day .lv-cell').allTextContents()).toEqual(['7.\u00a0april', '06', '06:40', '06:30', '00', '00:18', '6.\u00a0april', '23', '23:59', '06', '06:45'])
   await expect(page.getByText('Døgnet starter 6.\u00a0april 06:41', { exact: true })).toBeVisible()
   await expect(page).toHaveTitle('Natta, Fjøsopptakeren')
-  await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41')
+  await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41 3 hull over 10 min')
 
   for (const [time, height] of [['06:40', 720], ['00:18', 960]] as const) {
     const picture = page.getByRole('img', { name: `Bilde fra fjøset, ${time}`, exact: true })
@@ -55,6 +55,88 @@ test('the page says that it fetches, that the camera has sent nothing, and when 
   await page.reload()
   await expect(page.getByText('Første bilde kom 04:12', { exact: true })).toBeVisible()
   await expect(page.getByText('Døgnet starter')).toHaveCount(0)
+  expect(await line(page), 'dashed until the first picture').toEqual([['lv-hole', 0, 89.7], ['lv-seen', 89.7, 90.2], ['lv-blind', 90.2, 100]])
+})
+
+/** Every `step` seconds from one Norwegian time to another, such as '6 23:41:06' in April. */
+const at = (time: string) => Date.parse(`2027-04-0${time.replace(' ', 'T')}+02:00`)
+const every = (step: number, from: string, to: string) => {
+  const times = []
+  for (let t = at(from); t < at(to); t += step * 1000) times.push(t)
+  return [...times, at(to)]
+}
+/** Each piece of the 24-hour line, with where it begins and ends in per cent of the line. */
+const line = (page: Page) => page.locator('.lv-dayline').evaluate((line) => {
+  const whole = line.getBoundingClientRect()
+  return [...line.children].map((piece) => {
+    const { left, right } = piece.getBoundingClientRect()
+    return [piece.className, ...[left, right].map((x) => Math.round(((x - whole.left) / whole.width) * 1000) / 10)]
+  })
+})
+const rows = (page: Page) => page.locator('.day li')
+
+test('a stretch of more than 10 minutes without pictures is a row between its pictures, counted, and at its place on the line', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  barn.fill(await barn.draw(page, '#345'), [
+    ...every(15, '6 06:40:00', '6 14:02:40'), ...every(15, '6 14:16:55', '6 20:00:00'),
+    ...every(15, '6 20:10:00', '6 23:41:06'), ...every(15, '7 00:18:12', '7 06:41:10'), // 20:00–20:10 is 10 minutes, and no gap
+  ])
+  await page.goto(`${barn.url}natta`)
+  await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41 2 hull over 10 min')
+  const gaps = rows(page).filter({ hasText: 'uten bilder' })
+  await expect(gaps).toHaveText(['37 min uten bilder 23:41–00:18', '14 min uten bilder 14:02–14:16'])
+  await expect(page.locator('.hour').filter({ hasText: 'hull' }).locator('.lv-cap')).toHaveText(['00 1 hull', '14 1 hull'])
+  const texts = await rows(page).allTextContents()
+  const row = texts.findIndex((text) => text.startsWith('37'))
+  expect([texts[row - 1], texts[row + 1]]).toEqual(['00:18', '23:40'])
+  expect((await gaps.first().boundingBox())!.height).toBe(56)
+
+  await expect(page.getByRole('img', { name: 'Siste døgn: 2 hull over 10 min', exact: true })).toBeVisible()
+  expect(await line(page)).toEqual([['lv-seen', 0, 30.6], ['lv-hole', 30.6, 31.6], ['lv-seen', 31.6, 70.8], ['lv-hole', 70.8, 73.4], ['lv-seen', 73.4, 100]])
+  const hours = page.locator('.lv-ends span')
+  await expect(hours).toHaveText(['06', '00', '18', '12'])
+  const [noon, whole] = [(await hours.last().boundingBox())!, (await page.locator('.lv-dayline').boundingBox())!]
+  expect((noon.x + noon.width / 2 - whole.x) / whole.width).toBeCloseTo((5 * 3600 + 18 * 60 + 40) / 86400, 2)
+})
+
+test('a gap going on now stands on top in amber, and one from before the day keeps its length and has its date', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  barn.fill(await barn.draw(page, '#345'), [at('5 22:10:03'), ...every(15, '6 09:55:09', '7 06:03:10')])
+  await page.goto(`${barn.url}natta`)
+  await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41 2 hull over 10 min')
+  await expect(rows(page).first()).toHaveText('38 min uten bilder 06:03–nå')
+  await expect(rows(page).last()).toHaveText('11 t 45 min uten bilder 5. april 22:10–09:55')
+  const amber = 'rgb(255, 180, 61)'
+  for (const [row, colour] of [[rows(page).first(), amber], [rows(page).last(), 'rgb(115, 125, 116)']] as const) {
+    await expect(row).toHaveCSS('border-color', colour)
+  }
+  await expect(rows(page).first().getByText('uten bilder')).toHaveCSS('color', amber)
+  await expect(page.locator('.lv-blind')).toHaveCSS('border-color', amber)
+  expect(await line(page)).toEqual([['lv-hole', 0, 13.5], ['lv-seen', 13.5, 97.3], ['lv-blind', 97.3, 100]])
+  await expectGoodPage(page)
+})
+
+test('after 52 hours without a picture that one gap is the whole day', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  barn.fill(await barn.draw(page, '#345'), [at('5 02:33:12')])
+  await page.goto(`${barn.url}natta`)
+  await expect(rows(page)).toHaveText(['52 t 8 min uten bilder 5. april 02:33–nå'])
+  await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41 1 hull over 10 min')
+  await expect(page.locator('.hour .lv-cap')).toHaveText('06 1 hull')
+  expect(await line(page)).toEqual([['lv-blind', 0, 100]])
+  await expectGoodPage(page)
+})
+
+test('28 gaps, the longest texts and pictures alone between two gaps fit on every width', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  // One picture every 47 minutes: 26 gaps between them, one before and one going on.
+  barn.fill(await barn.draw(page, '#345'), [at('5 22:10:03'), ...Array.from({ length: 27 }, (_, i) => at('6 09:55:09') + i * 47 * 60_000)])
+  await page.goto(`${barn.url}natta`)
+  await expect(page.getByRole('img', { name: 'Siste døgn: 28 hull over 10 min', exact: true })).toBeVisible()
+  await expect(rows(page).filter({ hasText: 'uten bilder' })).toHaveCount(28)
+  const alone = await page.locator('.lv-seen').evaluateAll((all) => all.map((piece) => piece.getBoundingClientRect().width))
+  expect(alone, 'a picture alone keeps two gaps apart').toEqual(Array(27).fill(1))
+  await expectGoodPage(page)
 })
 
 test('a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come', async ({ page, barn }) => {
@@ -76,10 +158,12 @@ test('a day of 17,280 pictures is asked for once, in under 20 kB, and nothing mo
   const places = () => cells.evaluateAll((all) => all.map((cell) => cell.getBoundingClientRect().top))
   const before = await places()
   letThrough()
-  await expect(page.getByRole('img').first()).toHaveJSProperty('naturalHeight', 960)
+  await expect(page.getByRole('img', { name: 'Bilde' }).first()).toHaveJSProperty('naturalHeight', 960)
   await page.waitForLoadState('networkidle')
   expect(await places()).toEqual(before)
 
+  await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41 Ingen hull over 10 min')
+  await expect(page.getByRole('img', { name: 'Siste døgn: ingen hull over 10 min' })).toBeVisible()
   expect(sizes).toHaveLength(1)
   expect(await sizes[0]).toBeLessThan(20_000)
 })
@@ -92,7 +176,7 @@ test('a small picture that fails keeps its box, also with everything at 200 %', 
   const failed = page.waitForResponse('**/bilde/**')
   await page.goto(`${barn.url}natta`)
   await failed
-  const picture = page.getByRole('img')
+  const picture = page.getByRole('img', { name: 'Bilde' })
   await expect(picture).toHaveJSProperty('complete', true)
   const box = (await picture.boundingBox())!
   expect(box.width / box.height).toBeCloseTo(3 / 2)

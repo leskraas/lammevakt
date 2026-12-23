@@ -45,8 +45,9 @@ def web_server(settings, store):
             if asked == "newest":
                 return self._json(200, {"camera": camera, "picture": found and _picture(found)})
             if asked == "day":
-                now, pictures, before = found
-                day = {"now": now, "before": before, "pictures": [_picture(row) for row in pictures]}
+                now, pictures, before, gaps = found
+                day = {"now": now, "before": before, "pictures": [_picture(row) for row in pictures],
+                       "gaps": [{"from": a, "to": b} for a, b in gaps]}
                 return self._json(200, {"camera": camera, **day})
             if found is None:
                 return self._json(404, {"error": "unknown picture"})
