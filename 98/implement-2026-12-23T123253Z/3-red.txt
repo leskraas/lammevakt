@@ -1,0 +1,48 @@
+Broken on purpose: any code opens (src/door.server.ts)
+
+
+Running 1 test using 1 worker
+
+
+
+
+[1/1] e2e/code.spec.ts:78:1 › a wrong code says so and lets nobody in
+  1) e2e/code.spec.ts:78:1 › a wrong code says so and lets nobody in ───────────────────────────────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Feil kode. Prøv igjen."
+    Received: "Venter"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        - waiting for navigation to finish...
+        - navigated to "http://127.0.0.1:42255/"
+        2 × locator resolved to <p role="status" class="lv-chip"></p>
+          - unexpected value ""
+        12 × locator resolved to <p role="status" class="lv-chip">…</p>
+           - unexpected value "Venter"
+
+
+      89 |   const before = await tops()
+      90 |   await give(page, 'feil-kode')
+    > 91 |   await expect(message(page)).toHaveText('Feil kode. Prøv igjen.')
+         |                               ^
+      92 |   await expect(field(page)).toHaveAttribute('aria-invalid', 'true')
+      93 |   await expect(field(page)).toHaveCSS('border-width', '2px')
+      94 |   expect(await tops()).toEqual(before)
+        at /tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/e2e/code.spec.ts:91:31
+
+    Error Context: test-results/code-a-wrong-code-says-so-and-lets-nobody-in/error-context.md
+
+
+  1 failed
+    e2e/code.spec.ts:78:1 › a wrong code says so and lets nobody in ────────────────────────────────
+(node:5328) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5344) ExperimentalWarning: SQLite is an experimental feature and might change at any time

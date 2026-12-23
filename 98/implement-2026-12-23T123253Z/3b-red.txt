@@ -1,0 +1,44 @@
+Broken on purpose: the message line takes no room before a try (src/styles.css)
+
+
+Running 1 test using 1 worker
+
+
+
+
+[1/1] e2e/code.spec.ts:78:1 › a wrong code says so and lets nobody in
+  1) e2e/code.spec.ts:78:1 › a wrong code says so and lets nobody in ───────────────────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Array [
+    -   280.53125,
+    -   280.53125,
+    -   280.53125,
+    +   365.53125,
+    +   345.53125,
+    +   328.53125,
+      ]
+
+      92 |   await expect(field(page)).toHaveAttribute('aria-invalid', 'true')
+      93 |   await expect(field(page)).toHaveCSS('border-width', '2px')
+    > 94 |   expect(await tops()).toEqual(before)
+         |                        ^
+      95 |   await expectGoodPage(page)
+      96 |   expect(await page.context().cookies()).toEqual([])
+      97 | })
+        at /tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/e2e/code.spec.ts:94:24
+
+    Error Context: test-results/code-a-wrong-code-says-so-and-lets-nobody-in/error-context.md
+
+
+  1 failed
+    e2e/code.spec.ts:78:1 › a wrong code says so and lets nobody in ────────────────────────────────
+(node:7534) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7550) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7550) ExperimentalWarning: SQLite is an experimental feature and might change at any time

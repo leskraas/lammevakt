@@ -1,0 +1,35 @@
+Broken on purpose: the login ends when the browser is closed (src/door.server.ts)
+
+
+Running 1 test using 1 worker
+
+
+
+
+[1/1] e2e/code.spec.ts:51:1 › the right code opens the page asked for, once per phone for over 90 days, and is found nowhere
+  1) e2e/code.spec.ts:51:1 › the right code opens the page asked for, once per phone for over 90 days, and is found nowhere 
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 7776000000
+    Received:   -1798028808854
+
+      64 |   const [cookie] = await context.cookies()
+      65 |   expect(cookie).toMatchObject({ httpOnly: true, secure: true, sameSite: 'Lax', path: '/' })
+    > 66 |   expect(cookie.expires * 1000 - Date.now()).toBeGreaterThan(90 * 86_400_000)
+         |                                              ^
+      67 |   const later = await browser.newContext({ storageState: await context.storageState() }) // the phone's browser was closed meanwhile
+      68 |   const again = await later.newPage()
+      69 |   await again.goto(barn.url)
+        at /tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/e2e/code.spec.ts:66:46
+
+    Error Context: test-results/code-the-right-code-opens--f6af5-0-days-and-is-found-nowhere/error-context.md
+
+
+  1 failed
+    e2e/code.spec.ts:51:1 › the right code opens the page asked for, once per phone for over 90 days, and is found nowhere 
+(node:4909) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4925) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4925) ExperimentalWarning: SQLite is an experimental feature and might change at any time

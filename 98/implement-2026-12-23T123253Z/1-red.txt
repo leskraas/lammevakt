@@ -1,0 +1,45 @@
+Broken on purpose: an address that does not exist is left open (src/door.server.ts)
+
+
+Running 1 test using 1 worker
+
+
+
+
+[1/1] e2e/code.spec.ts:17:1 › without the code every address shows only the code page, and a picture or a data call gives nothing
+
+
+  1) e2e/code.spec.ts:17:1 › without the code every address shows only the code page, and a picture or a data call gives nothing 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByLabel('Gårdskode')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByLabel('Gårdskode') with timeout 5000ms
+      - waiting for getByLabel('Gårdskode')
+
+
+      42 |   for (const path of ['', 'finnes-ikke?a=1', 'bilde']) {
+      43 |     await page.goto(barn.url + path)
+    > 44 |     await expect(field(page)).toBeVisible()
+         |                               ^
+      45 |     expect(page.url()).toBe(barn.url + path)
+      46 |     expect(await page.locator('body').innerText()).toMatch(/^Fjøset\s+Gårdskode\s+Du skriver den bare én gang her\.\s+Åpne$/)
+      47 |   }
+        at /tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/e2e/code.spec.ts:44:31
+
+    Error Context: test-results/code-without-the-code-ever-ca902-r-a-data-call-gives-nothing/error-context.md
+
+
+  1 failed
+    e2e/code.spec.ts:17:1 › without the code every address shows only the code page, and a picture or a data call gives nothing 
+(node:4722) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4738) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4738) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+e2e/code.spec.ts:17:1 › without the code every address shows only the code page, and a picture or a data call gives nothing

@@ -1,0 +1,95 @@
+Broken on purpose: the log shows the value (src/door.server.ts)
+
+
+Running 2 tests using 2 workers
+
+
+
+
+
+
+[1/2] e2e/code.spec.ts:102:5 › with FARM_CODE set to «» › the door stays shut, and only the log says why
+
+[2/2] e2e/code.spec.ts:102:5 › with FARM_CODE set to «for-kort» › the door stays shut, and only the log says why
+  1) e2e/code.spec.ts:102:5 › with FARM_CODE set to «for-kort» › the door stays shut, and only the log says why 
+
+    Error: expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "for-kort"
+    Received string:        "(node:6947) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    ➜ Listening on: http://127.0.0.1:34449/
+    Error: FARM_CODE must be set, with 10 to 200 characters, not for-kort
+        at farmCode (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:108:51)
+        at shutFor (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:125:26)
+        at door (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:155:15)
+        at file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:174:100
+        at runNext (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:8246:20)
+        at executeMiddleware (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:8292:9)
+        at startRequestResolver (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:8500:37)
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        at async file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:5254:11
+    Error: FARM_CODE must be set, with 10 to 200 characters, not for-kort
+        at farmCode (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:108:51)
+        at shutFor (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:125:26)
+        at door (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:155:15)
+        at file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:174:100
+        at runNext (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:8246:20)
+        at executeMiddleware (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:8292:9)
+        at startRequestResolver (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:8500:37)
+        at Object.fetch (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:5268:42)
+        at file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:5254:23
+        at AsyncLocalStorage.run (node:internal/async_local_storage/async_hooks:91:14)
+    Error: FARM_CODE must be set, with 10 to 200 characters, not for-kort
+        at farmCode (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:108:51)
+        at shutFor (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:125:26)
+        at door (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:155:15)
+        at file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:174:100
+        at runNext (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:8246:20)
+        at executeMiddleware (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:8292:9)
+        at startRequestResolver (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:8500:37)
+        at Object.fetch (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:5268:42)
+        at file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:5254:23
+        at AsyncLocalStorage.run (node:internal/async_local_storage/async_hooks:91:14)
+    Error: FARM_CODE must be set, with 10 to 200 characters, not for-kort
+        at farmCode (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:108:51)
+        at tryCode (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:134:16)
+        at door (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:159:24)
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        at async file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:174:94
+    Error: FARM_CODE must be set, with 10 to 200 characters, not for-kort
+        at farmCode (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:108:51)
+        at shutFor (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:125:26)
+        at door (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:155:15)
+        at file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/start-CrGrCcvL.mjs:174:100
+        at runNext (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:8246:20)
+        at executeMiddleware (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:8292:9)
+        at startRequestResolver (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:8500:37)
+        at Object.fetch (file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:5268:42)
+        at file:///tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:5254:23
+        at AsyncLocalStorage.run (node:internal/async_local_storage/async_hooks:91:14)
+    "
+
+      108 |       expect(await page.evaluate(async () => (await fetch('/bilde/unknown')).status)).toBe(401)
+      109 |       expect(barn.log()).toContain('FARM_CODE must be set')
+    > 110 |       expect(barn.log()).not.toContain('for-kort')
+          |                              ^
+      111 |     })
+      112 |   })
+      113 | }
+        at /tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/e2e/code.spec.ts:110:30
+
+    Error Context: test-results/code-with-FARM-CODE-set-to-01e70-t-and-only-the-log-says-why/error-context.md
+
+
+  1 failed
+    e2e/code.spec.ts:102:5 › with FARM_CODE set to «for-kort» › the door stays shut, and only the log says why 
+  1 passed (1.6s)
+(node:6762) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6778) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6779) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6778) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:6779) ExperimentalWarning: SQLite is an experimental feature and might change at any time

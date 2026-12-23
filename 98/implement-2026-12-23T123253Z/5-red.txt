@@ -1,0 +1,80 @@
+Broken on purpose: a short or missing code is accepted (src/door.server.ts)
+
+
+Running 2 tests using 2 workers
+
+
+
+
+
+
+[1/2] e2e/code.spec.ts:102:5 › with FARM_CODE set to «for-kort» › the door stays shut, and only the log says why
+
+[2/2] e2e/code.spec.ts:102:5 › with FARM_CODE set to «» › the door stays shut, and only the log says why
+  1) e2e/code.spec.ts:102:5 › with FARM_CODE set to «for-kort» › the door stays shut, and only the log says why 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Får ikke kontakt. Prøv igjen."
+    Received: "Du skriver den bare én gang her."
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <p id="message" role="status" class="message">…</p>
+           - unexpected value "Du skriver den bare én gang her."
+
+
+      102 |     test('the door stays shut, and only the log says why', async ({ page, barn }) => {
+      103 |       await page.goto(barn.url)
+    > 104 |       await expect(message(page)).toHaveText(NO_ANSWER)
+          |                                   ^
+      105 |       await give(page, farmCode || CODE)
+      106 |       await expect(message(page)).toHaveText(NO_ANSWER)
+      107 |       expect(await page.context().cookies()).toEqual([])
+        at /tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/e2e/code.spec.ts:104:35
+
+    Error Context: test-results/code-with-FARM-CODE-set-to-01e70-t-and-only-the-log-says-why/error-context.md
+
+
+  2) e2e/code.spec.ts:102:5 › with FARM_CODE set to «» › the door stays shut, and only the log says why 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Får ikke kontakt. Prøv igjen."
+    Received: "Du skriver den bare én gang her."
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <p id="message" role="status" class="message">…</p>
+           - unexpected value "Du skriver den bare én gang her."
+
+
+      102 |     test('the door stays shut, and only the log says why', async ({ page, barn }) => {
+      103 |       await page.goto(barn.url)
+    > 104 |       await expect(message(page)).toHaveText(NO_ANSWER)
+          |                                   ^
+      105 |       await give(page, farmCode || CODE)
+      106 |       await expect(message(page)).toHaveText(NO_ANSWER)
+      107 |       expect(await page.context().cookies()).toEqual([])
+        at /tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/e2e/code.spec.ts:104:35
+
+    Error Context: test-results/code-with-FARM-CODE-set-to-fd051-t-and-only-the-log-says-why/error-context.md
+
+
+  2 failed
+    e2e/code.spec.ts:102:5 › with FARM_CODE set to «» › the door stays shut, and only the log says why 
+    e2e/code.spec.ts:102:5 › with FARM_CODE set to «for-kort» › the door stays shut, and only the log says why 
+(node:6487) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6503) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6504) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6504) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:6503) ExperimentalWarning: SQLite is an experimental feature and might change at any time

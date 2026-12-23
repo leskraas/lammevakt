@@ -1,0 +1,47 @@
+Broken on purpose: a data call is left open (src/door.server.ts)
+
+
+Running 1 test using 1 worker
+
+
+
+
+[1/1] e2e/code.spec.ts:17:1 › without the code every address shows only the code page, and a picture or a data call gives nothing
+
+
+  1) e2e/code.spec.ts:17:1 › without the code every address shows only the code page, and a picture or a data call gives nothing 
+
+    Error: http://127.0.0.1:36477/_serverFn/7fbcb4c911337fda16e85328a531d14f93474177cc73e8c5d8d8f621a9d081bf
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   401,
+    -   "",
+    +   200,
+    +   "{\"t\":10,\"i\":0,\"p\":{\"k\":[\"result\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"picture\",\"now\"],\"v\":[{\"t\":10,\"i\":2,\"p\":{\"k\":[\"id\",\"receivedAt\"],\"v\":[{\"t\":1,\"s\":\"4b9afb8eb14700ceb4ed15ce1cd407bc\"},{\"t\":0,\"s\":1798028853482}]},\"o\":0},{\"t\":0,\"s\":1798028853000}]},\"o\":0}]},\"o\":0}",
+      ]
+
+      32 |       for (const accept of ['*/*', 'text/html']) {
+      33 |         const got = await stranger.fetch(answer.url(), { headers: { ...answer.request().headers(), accept, ...(cookie && { cookie }) } })
+    > 34 |         expect([got.status(), await got.text()], answer.url()).toEqual([401, ''])
+         |                                                                ^
+      35 |       }
+      36 |     }
+      37 |     for (const method of ['HEAD', 'PUT', 'DELETE', 'OPTIONS']) expect((await stranger.fetch(barn.url, { method, headers: { cookie:<redacted>'' } })).status(), method).toBe(401)
+        at /tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/e2e/code.spec.ts:34:64
+
+    Error Context: test-results/code-without-the-code-ever-ca902-r-a-data-call-gives-nothing/error-context.md
+
+
+  1 failed
+    e2e/code.spec.ts:17:1 › without the code every address shows only the code page, and a picture or a data call gives nothing 
+(node:6300) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6317) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6317) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+e2e/code.spec.ts:17:1 › without the code every address shows only the code page, and a picture or a data call gives nothing

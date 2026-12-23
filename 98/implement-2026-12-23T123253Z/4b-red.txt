@@ -1,0 +1,40 @@
+Broken on purpose: the phone keeps the picture (src/routes/bilde.$id.ts)
+
+
+Running 1 test using 1 worker
+
+
+
+
+[1/1] e2e/code.spec.ts:17:1 › without the code every address shows only the code page, and a picture or a data call gives nothing
+
+
+  1) e2e/code.spec.ts:17:1 › without the code every address shows only the code page, and a picture or a data call gives nothing 
+
+    Error: the phone keeps no picture
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "private, no-store"
+    Received: "private, max-age=31536000, immutable"
+
+      25 |   const answers = await Promise.all(asked)
+      26 |   expect(answers.map((answer) => answer.status())).toEqual([200, 200])
+    > 27 |   expect(answers[0].headers()['cache-control'], 'the phone keeps no picture').toBe('private, no-store')
+         |                                                                               ^
+      28 |
+      29 |   for (const cookie of [undefined, 'fjosopptakeren=made-up']) {
+      30 |     const stranger = await playwright.request.newContext()
+        at /tmp/claude-0/s/686195706424/scratchpad/wt/98-implement/pocs/fjosopptakeren/e2e/code.spec.ts:27:79
+
+    Error Context: test-results/code-without-the-code-ever-ca902-r-a-data-call-gives-nothing/error-context.md
+
+
+  1 failed
+    e2e/code.spec.ts:17:1 › without the code every address shows only the code page, and a picture or a data call gives nothing 
+(node:5890) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5906) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5906) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+e2e/code.spec.ts:17:1 › without the code every address shows only the code page, and a picture or a data call gives nothing
