@@ -174,7 +174,6 @@ function answerSizes(page: Page) {
 }
 
 test('the most gaps a day can have are asked for once, in under 35 kB', async ({ page, barn }) => {
-  await page.goto(barn.url)
   // One picture every 10 minutes and a tenth of a second, and one before the day.
   barn.fill(await barn.draw(page, '#345'), Array.from({ length: 145 }, (_, i) => NOW - 24 * 3_600_000 + (i - 1) * 600_100))
   const sizes = answerSizes(page)
