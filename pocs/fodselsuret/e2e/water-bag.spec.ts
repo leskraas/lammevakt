@@ -1,9 +1,10 @@
+import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page, type Request } from '@playwright/test'
 import { openFarm, test } from './serve'
 
 const lambing = (page: Page, name: string) => page.getByRole('listitem').filter({ has: page.getByRole('heading', { name, exact: true }) })
 const names = (page: Page) => page.getByRole('heading', { level: 2 })
-const waterBag = (page: Page, name: string) => page.getByRole('button', { name: `Vannblære, ${name}` })
+const waterBag = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(`^Vannblære( \\d\\d:\\d\\d)?, ${name}$`) })
 const calls = '**/_serverFn/**'
 const AMBER = 'rgb(255, 180, 61)'
 
@@ -61,7 +62,7 @@ test('one tap on «Vannblære» puts the 30-minute clock in the place of the str
   })
 
   await test.step('it stays in its place with its time, and cannot be logged again', async () => {
-    await expect(button).toHaveText(/^Vannblære\d\d:\d\d$/)
+    await expect(button).toHaveText(/^Vannblære \d\d:\d\d$/)
     await expect(button).toHaveAttribute('aria-disabled', 'true')
     await expect(button, 'no hand, since it does nothing').toHaveCSS('cursor', 'default')
     const sent = saves.length
@@ -77,7 +78,7 @@ test('one tap on «Vannblære» puts the 30-minute clock in the place of the str
     await page.reload()
     for (const phone of [page, other]) {
       await expect(lambing(phone, 'Tapped')).toContainText('30 min igjen til 30 min')
-      await expect(waterBag(phone, 'Tapped')).toHaveText(/^Vannblære\d\d:\d\d$/)
+      await expect(waterBag(phone, 'Tapped')).toHaveText(/^Vannblære \d\d:\d\d$/)
     }
   })
 
@@ -107,6 +108,15 @@ test('one tap on «Vannblære» puts the 30-minute clock in the place of the str
     await page.reload()
     await expect(lambing(page, 'E')).toContainText('0 min siden vannblære')
   })
+})
+
+test('the logged «Vannblære» says its time and its lambing, and axe finds nothing serious in the list', async ({ page, serve }) => {
+  await openFarm(page, (await serve(4139, { SEED: 'Søye 2388:50:5,B:40' })).url)
+  await expect(names(page)).toHaveText(['Søye 2388', 'B'])
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([])
+  await expect(lambing(page, 'Søye 2388').locator('.lv-logged')).toHaveAccessibleName(/^Vannblære \d\d:\d\d, Søye 2388$/)
+  await expect(waterBag(page, 'B')).toHaveAccessibleName('Vannblære, B')
 })
 
 test('a «Vannblære» that is not saved leaves the clock running, and one whose answer is lost is one step', async ({ page, serve }) => {
