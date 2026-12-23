@@ -1,0 +1,72 @@
+BROKEN in receiver/receiver/store.py:
+@@ -93 +93 @@ class Store:
+-                " GROUP BY substr(received_at, 1, 15)) ORDER BY number DESC",
++                " GROUP BY substr(received_at, 1, 16)) ORDER BY number DESC",
+Running 1 test using 1 worker
+  ✘  1 e2e/natta.spec.ts:58:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (6.2s)
+  1) e2e/natta.spec.ts:58:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come 
+    Error: expect(locator).toHaveCount(expected) failed
+    Locator:  getByRole('listitem')
+    Expected: 145
+    Received: 1441
+    Timeout:  5000ms
+    Call log:
+      - Expect "toHaveCount" getByRole('listitem') with timeout 5000ms
+      - waiting for getByRole('listitem')
+        - locator resolved to 0 elements
+        - unexpected value "0"
+        13 × locator resolved to 1441 elements
+           - unexpected value "1441"
+      71 |   await page.goto(`${barn.url}natta`)
+      72 |   const cells = page.getByRole('listitem')
+    > 73 |   await expect(cells).toHaveCount(145) // the day starts inside a ten minutes
+         |                       ^
+      74 |   const places = () => cells.evaluateAll((all) => all.map((cell) => cell.getBoundingClientRect().top))
+      75 |   const before = await places()
+      76 |   letThrough()
+        at /tmp/claude-0/s/079328736365/scratchpad/run/wt/88-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:73:23
+    Error Context: test-results/natta-a-day-of-17-280-pict-2d463-oves-when-the-pictures-come/error-context.md
+  1 failed
+    e2e/natta.spec.ts:58:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come 
+BROKEN in src/routes/natta.tsx:
+@@ -12 +12 @@ function Night() {
+-    day().then(setSeen, () => {}) // without an answer the page goes on saying that it fetches (#18 has the rest)
++    day().then(setSeen, () => {}); day() // without an answer the page goes on saying that it fetches (#18 has the rest)
+Running 1 test using 1 worker
+  ✘  1 e2e/natta.spec.ts:58:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (1.9s)
+  1) e2e/natta.spec.ts:58:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come 
+    Error: expect(received).toHaveLength(expected)
+    Expected length: 1
+    Received length: 2
+    Received array:  [Promise {}, Promise {}]
+      79 |   expect(await places()).toEqual(before)
+      80 |
+    > 81 |   expect(sizes).toHaveLength(1)
+         |                 ^
+      82 |   expect(await sizes[0]).toBeLessThan(20_000)
+      83 | })
+      84 |
+        at /tmp/claude-0/s/079328736365/scratchpad/run/wt/88-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:81:17
+    Error Context: test-results/natta-a-day-of-17-280-pict-2d463-oves-when-the-pictures-come/error-context.md
+  1 failed
+    e2e/natta.spec.ts:58:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come 
+BROKEN in src/api.ts:
+@@ -23 +23 @@ export const day = createServerFn().handler((): Promise<{ now: number; before: b
+-    return { now: Date.parse(now), before, pictures: pictures.map((told: { id: string; receivedAt: string }) => ({ ...told, receivedAt: Date.parse(told.receivedAt) })) }
++    return { now: Date.parse(now), before, pictures: pictures.map((told: { id: string; receivedAt: string }) => ({ ...told, camera: "cam-1", receivedAt: Date.parse(told.receivedAt) })) }
+Running 1 test using 1 worker
+  ✘  1 e2e/natta.spec.ts:58:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (1.9s)
+  1) e2e/natta.spec.ts:58:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come 
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 20000
+    Received:   23419
+      80 |
+      81 |   expect(sizes).toHaveLength(1)
+    > 82 |   expect(await sizes[0]).toBeLessThan(20_000)
+         |                          ^
+      83 | })
+      84 |
+        at /tmp/claude-0/s/079328736365/scratchpad/run/wt/88-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:82:26
+    Error Context: test-results/natta-a-day-of-17-280-pict-2d463-oves-when-the-pictures-come/error-context.md
+  1 failed
+    e2e/natta.spec.ts:58:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come 

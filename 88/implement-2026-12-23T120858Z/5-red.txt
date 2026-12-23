@@ -1,0 +1,108 @@
+BROKEN in src/styles.css:
+@@ -39 +39 @@
+-.lv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
++.lv-grid { display: grid; grid-template-columns: repeat(3, 114px); gap: 12px 8px; }
+Running 1 test using 1 worker
+  ✘  1 e2e/natta.spec.ts:9:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time (567ms)
+  1) e2e/natta.spec.ts:9:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time 
+    Error: no sideways scrolling at 195 px
+    expect(received).toBeLessThanOrEqual(expected)
+    Expected: <= 195
+    Received:    252
+       at barn.ts:130
+      128 |   for (const width of [195, 320, 390]) {
+      129 |     await page.setViewportSize({ width, height: 844 })
+    > 130 |     expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scrolling at ${width} px`).toBeLessThanOrEqual(width)
+          |                                                                                                                     ^
+      131 |     const { violations } = await new AxeBuilder({ page }).analyze()
+      132 |     expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical'), `axe at ${width} px`).toEqual([])
+      133 |   }
+        at expectGoodPage (/tmp/claude-0/s/079328736365/scratchpad/run/wt/88-implement/pocs/fjosopptakeren/e2e/barn.ts:130:117)
+        at /tmp/claude-0/s/079328736365/scratchpad/run/wt/88-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:29:3
+    Error Context: test-results/natta-«Se-natta»-opens-the-c8800-es-whole-under-its-own-time/error-context.md
+  1 failed
+    e2e/natta.spec.ts:9:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time 
+BROKEN in src/styles.css:
+@@ -29 +29 @@
+-  display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 56px; padding: 0 14px; border: 0; border-radius: 12px;
++  display: flex; align-items: center; justify-content: center; gap: 7px; width: 358px; min-height: 56px; padding: 0 14px; border: 0; border-radius: 12px;
+Running 1 test using 1 worker
+  ✘  1 e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came (402ms)
+  1) e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came 
+    Error: no sideways scrolling at 195 px
+    expect(received).toBeLessThanOrEqual(expected)
+    Expected: <= 195
+    Received:    374
+       at barn.ts:130
+      128 |   for (const width of [195, 320, 390]) {
+      129 |     await page.setViewportSize({ width, height: 844 })
+    > 130 |     expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scrolling at ${width} px`).toBeLessThanOrEqual(width)
+          |                                                                                                                     ^
+      131 |     const { violations } = await new AxeBuilder({ page }).analyze()
+      132 |     expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical'), `axe at ${width} px`).toEqual([])
+      133 |   }
+        at expectGoodPage (/tmp/claude-0/s/079328736365/scratchpad/run/wt/88-implement/pocs/fjosopptakeren/e2e/barn.ts:130:117)
+        at /tmp/claude-0/s/079328736365/scratchpad/run/wt/88-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:20:3
+    Error Context: test-results/newest-a-picture-the-camer-75d5b-pened-with-the-time-it-came/error-context.md
+  1 failed
+    e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came 
+BROKEN in src/styles.css:
+@@ -59 +59 @@ h1:focus { outline: none; } /* the focus only rests here when «Prøv igjen» go
+-.sub, .end { margin-top: 2px; color: var(--muted); font-size: 15px; }
++.sub, .end { margin-top: 2px; color: #444; font-size: 15px; }
+Running 1 test using 1 worker
+  ✘  1 e2e/natta.spec.ts:9:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time (922ms)
+  1) e2e/natta.spec.ts:9:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time 
+    Error: axe at 195 px
+    expect(received).toEqual(expected) // deep equality
+    - Expected  -  1
+    + Received  + 93
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+    +     "help": "Elements must meet minimum color contrast ratio thresholds",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": Object {
+    +               "bgColor": "#111412",
+    +               "contrastRatio": 1.9,
+    +               "expectedContrastRatio": "4.5:1",
+    +               "fgColor": "#444444",
+    +               "fontSize": "11.3pt (15px)",
+    +               "fontWeight": "normal",
+    +               "messageKey": null,
+    +             },
+    +             "id": "color-contrast",
+    +             "impact": "serious",
+    +             "message": "Element has insufficient color contrast of 1.9 (foreground color: #444444, background color: #111412, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<body>",
+    +                 "target": Array [
+    +                   "body",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 1.9 (foreground color: #444444, background color: #111412, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "html": "<p class=\"sub\">Siste døgn til 06:41</p>",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           ".sub",
+    +         ],
+    +       },
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": Object {

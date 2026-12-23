@@ -1,0 +1,26 @@
+BROKEN in receiver/receiver/store.py:
+@@ -99 +99 @@ class Store:
+-        return _text(now), pictures, before is not None
++        return _text(now), pictures, True
+Running 1 test using 1 worker
+  ✘  1 e2e/natta.spec.ts:37:1 › the page says that it fetches, that the camera has sent nothing, and when the first picture of a new camera came (6.1s)
+  1) e2e/natta.spec.ts:37:1 › the page says that it fetches, that the camera has sent nothing, and when the first picture of a new camera came 
+    Error: expect(locator).toBeVisible() failed
+    Locator: getByRole('heading', { name: 'Venter på det første bildet' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Venter på det første bildet' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Venter på det første bildet' })
+      46 |   await expectGoodPage(page)
+      47 |   letThrough()
+    > 48 |   await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
+         |                                                                                    ^
+      49 |   await expect(page.getByText('Kameraet har ikke sendt noe ennå.', { exact: true })).toBeVisible()
+      50 |   await expectGoodPage(page)
+      51 |
+        at /tmp/claude-0/s/079328736365/scratchpad/run/wt/88-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:48:84
+    Error Context: test-results/natta-the-page-says-that-i-d44f1-icture-of-a-new-camera-came/error-context.md
+  1 failed
+    e2e/natta.spec.ts:37:1 › the page says that it fetches, that the camera has sent nothing, and when the first picture of a new camera came 

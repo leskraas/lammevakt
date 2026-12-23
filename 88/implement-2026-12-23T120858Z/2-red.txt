@@ -1,0 +1,28 @@
+BROKEN in src/styles.css:
+@@ -42 +42 @@
+-.lv-whole { aspect-ratio: 3/2; object-fit: contain; background: var(--raised); }
++.lv-whole { aspect-ratio: 3/2; object-fit: cover; background: var(--raised); }
+Running 1 test using 1 worker
+  ✘  1 e2e/natta.spec.ts:9:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time (5.5s)
+  1) e2e/natta.spec.ts:9:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time 
+    Error: expect(locator).toHaveCSS(expected) failed
+    Locator:  getByRole('img', { name: 'Bilde fra fjøset, 06:40', exact: true })
+    Expected: "contain"
+    Received: "cover"
+    Timeout:  5000ms
+    Call log:
+      - Expect "toHaveCSS" getByRole('img', { name: 'Bilde fra fjøset, 06:40', exact: true }) with timeout 5000ms
+      - waiting for getByRole('img', { name: 'Bilde fra fjøset, 06:40', exact: true })
+        14 × locator resolved to <img loading="lazy" class="lv-thumb lv-whole" alt="Bilde fra fjøset, 06:40" src="/bilde/c5aad9fac36df23c0c3f4b3dbfe677ed"/>
+           - unexpected value "cover"
+      23 |     const picture = page.getByRole('img', { name: `Bilde fra fjøset, ${time}`, exact: true })
+      24 |     await expect(picture).toHaveJSProperty('naturalHeight', height)
+    > 25 |     await expect(picture).toHaveCSS('object-fit', 'contain')
+         |                           ^
+      26 |     const box = (await picture.boundingBox())!
+      27 |     expect(box.width / box.height, 'the same box for every shape').toBeCloseTo(3 / 2)
+      28 |   }
+        at /tmp/claude-0/s/079328736365/scratchpad/run/wt/88-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:25:27
+    Error Context: test-results/natta-«Se-natta»-opens-the-c8800-es-whole-under-its-own-time/error-context.md
+  1 failed
+    e2e/natta.spec.ts:9:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time 

@@ -1,0 +1,2 @@
+scan of 30 days 145 48 ms
+from the last picture before the day 145 True 7 ms
