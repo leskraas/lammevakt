@@ -24,6 +24,8 @@ type Barn = {
   upload: (page: Page, colour: string) => Promise<Buffer>
   /** Stores the same picture as received at each of these times, in this order, without the camera's 60 a minute. */
   fill: (picture: Buffer, times: number[]) => void
+  /** Moves a stopped clock (`clock` below) to this time. */
+  setClock: (time: string) => void
   /** Makes the newest picture this many seconds old. */
   age: (seconds: number) => void
   /** Stops and wakes the receiver's process. Stopped, it takes the call and says nothing. */
@@ -38,10 +40,13 @@ export const test = base.extend<{ barn: Barn; clock: string; letIn: boolean; far
   letIn: [true, { option: true }],
   farmCode: [` ${CODE}\n`, { option: true }],
   barn: async ({ request, context, clock, letIn, farmCode }, use) => {
-    const stopClock = clock && `import datetime, receiver.store; receiver.store.datetime = type("Stopped", (), {"now": lambda zone: datetime.datetime.fromisoformat("${clock}")})`
     const [app, http, ftp] = await freePorts(3)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
+    const clockFile = join(folder, 'clock')
+    const setClock = (time: string) => writeFileSync(clockFile, time)
+    setClock(clock)
+    const stopClock = clock && `import datetime, receiver.store; receiver.store.datetime = type("Stopped", (), {"now": lambda zone: datetime.datetime.fromisoformat(open("${clockFile}").read())})`
     writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
     const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, FARM_CODE: farmCode, HOST: '127.0.0.1', PORT: String(app) }
     // Its own process group, since uv starts the receiver as a child.
@@ -95,6 +100,7 @@ export const test = base.extend<{ barn: Barn; clock: string; letIn: boolean; far
           db.exec('COMMIT')
           db.close()
         },
+        setClock,
         age(seconds) {
           const db = new DatabaseSync(join(folder, 'data/pictures.db'))
           db.prepare('UPDATE pictures SET received_at = ? WHERE number = (SELECT max(number) FROM pictures)').run(new Date(Date.now() - seconds * 1000).toISOString())

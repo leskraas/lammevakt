@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { newest, pictureUrl, type Picture } from './api'
-import { LIMIT } from './times'
+import { LIMIT, PATIENCE } from './times'
 
 const ASK_EVERY = 5_000
-/** How long nothing may come, from the question or from a download under way, before it counts as no answer. */
-const PATIENCE = 5_000
 const RECENT = 12_000
 
 type Shown = Picture & { src: string }

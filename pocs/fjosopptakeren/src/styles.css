@@ -44,6 +44,7 @@
 .lv-cell { display: flex; flex-direction: column; gap: 5px; font-size: 14px; }
 .lv-thumb { display: block; width: 100%; border-radius: 8px; }
 .lv-whole { aspect-ratio: 3/2; min-height: 0; overflow: hidden; object-fit: contain; background: var(--raised); }
+.lv-missing { border: 1px dashed var(--edge); background: none; }
 :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 
 /* This app */
@@ -75,6 +76,7 @@ h1:focus { outline: none; } /* the focus only rests here when «Prøv igjen» go
 /* Natta */
 .night { padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
 .night > [role=status] > .lv-h2 { margin-top: 20px; } /* a sentence instead of the days */
+.night > .lv-btn { margin-top: 20px; }
 .sub, .end { margin-top: 2px; color: var(--muted); font-size: 15px; }
 .day, .end { margin-top: 28px; }
 .hour { margin-top: 22px; }
