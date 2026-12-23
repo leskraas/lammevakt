@@ -1,0 +1,57 @@
+Broken on purpose: an undone step is kept in the list (src/actions.server.ts)
+$ playwright test actions.spec.ts -g "an undo takes back|undone «Ferdig»"
+
+
+Running 2 tests using 1 worker
+
+  ✘  1 e2e/actions.spec.ts:244:1 › an undo takes back the last step with one log row, however often it is sent, and the rows from before stay (1.4s)
+  ✘  2 e2e/actions.spec.ts:269:1 › an undone «Ferdig» puts the lambing back, and an undone start takes it out for good (1.4s)
+
+
+  1) e2e/actions.spec.ts:244:1 › an undo takes back the last step with one log row, however often it is sent, and the rows from before stay 
+
+    error: syntax error at or near "returning"
+        at de.Oe (/tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pg-protocol/src/parser.ts:442:11)
+        at de.et (/tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pg-protocol/src/parser.ts:220:16)
+        at de.parse (/tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pg-protocol/src/parser.ts:104:21)
+        at z.Ie (/tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pglite/src/pglite.ts:832:26)
+        at /tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pglite/src/pglite.ts:783:16
+        at null.<anonymous> (wasm://wasm/0241bbbe:1:5659532)
+        at null.<anonymous> (wasm://wasm/0241bbbe:1:2279901)
+        at null.<anonymous> (wasm://wasm/0241bbbe:1:2306903)
+        at null.<anonymous> (wasm://wasm/0241bbbe:1:2307468)
+        at null.<anonymous> (wasm://wasm/0241bbbe:1:5322661)
+        at null.<anonymous> (wasm://wasm/0241bbbe:1:3819850)
+        at z.execProtocolRawSync (/tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pglite/src/pglite.ts:1036:17)
+        at z.execProtocolRaw (/tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pglite/src/pglite.ts:1074:23)
+        at z.execProtocolStream (/tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pglite/src/pglite.ts:1163:16)
+        at z.u (/tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pglite/src/base.ts:169:32)
+        at /tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pglite/src/base.ts:267:36
+
+    Error Context: test-results/actions-an-undo-takes-back-8cf0d-d-the-rows-from-before-stay/error-context.md
+
+  2) e2e/actions.spec.ts:269:1 › an undone «Ferdig» puts the lambing back, and an undone start takes it out for good 
+
+    error: syntax error at or near "returning"
+        at de.Oe (/tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pg-protocol/src/parser.ts:442:11)
+        at de.et (/tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pg-protocol/src/parser.ts:220:16)
+        at de.parse (/tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pg-protocol/src/parser.ts:104:21)
+        at z.Ie (/tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pglite/src/pglite.ts:832:26)
+        at /tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pglite/src/pglite.ts:783:16
+        at null.<anonymous> (wasm://wasm/0241bbbe:1:5659532)
+        at null.<anonymous> (wasm://wasm/0241bbbe:1:2279901)
+        at null.<anonymous> (wasm://wasm/0241bbbe:1:2306903)
+        at null.<anonymous> (wasm://wasm/0241bbbe:1:2307468)
+        at null.<anonymous> (wasm://wasm/0241bbbe:1:5322661)
+        at null.<anonymous> (wasm://wasm/0241bbbe:1:3819850)
+        at z.execProtocolRawSync (/tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pglite/src/pglite.ts:1036:17)
+        at z.execProtocolRaw (/tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pglite/src/pglite.ts:1074:23)
+        at z.execProtocolStream (/tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pglite/src/pglite.ts:1163:16)
+        at z.u (/tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pglite/src/base.ts:169:32)
+        at /tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/node_modules/.pnpm/@electric-sql+pglite@0.6.3/node_modules/@electric-sql/pglite/src/base.ts:267:36
+
+    Error Context: test-results/actions-an-undone-«Ferdig»-1cc03-start-takes-it-out-for-good/error-context.md
+
+  2 failed
+    e2e/actions.spec.ts:244:1 › an undo takes back the last step with one log row, however often it is sent, and the rows from before stay 
+    e2e/actions.spec.ts:269:1 › an undone «Ferdig» puts the lambing back, and an undone start takes it out for good 

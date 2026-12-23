@@ -1,0 +1,29 @@
+Broken on purpose: the camera may undo (src/actions.server.ts)
+$ playwright test actions.spec.ts -g "an undo that is refused"
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/actions.spec.ts:285:1 › an undo that is refused, or has no log row, changes nothing (1.4s)
+
+
+  1) e2e/actions.spec.ts:285:1 › an undo that is refused, or has no log row, changes nothing ───────
+
+    Error: expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"at": 1798065308428, "id": 1, "kind": "started"}
+
+      293 |   const step = await lastId(id)
+      294 |
+    > 295 |   await expect(runAction('undo', 'camera', { id, step })).rejects.toThrow('camera may not run undo')
+          |                                                                   ^
+      296 |   await expect(runAction('undo', 'farm', { id, step: 0.5 })).rejects.toThrow('Expected a step id')
+      297 |   await expect(runAction('undo', 'farm', { id: 0.5, step })).rejects.toThrow('Expected a lambing id')
+      298 |   await expect(runAction('undo', 'farm', { id: other.id, step }), 'the step of another lambing').rejects.toBeInstanceOf(Refused)
+        at /tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/e2e/actions.spec.ts:295:67
+
+    Error Context: test-results/actions-an-undo-that-is-re-11bf0--no-log-row-changes-nothing/error-context.md
+
+  1 failed
+    e2e/actions.spec.ts:285:1 › an undo that is refused, or has no log row, changes nothing ────────

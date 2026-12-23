@@ -1,0 +1,36 @@
+Broken on purpose: «Angre» forgets the first of two lambs (src/Lambings.tsx)
+$ playwright test undo.spec.ts -g "two lambs"
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/undo.spec.ts:129:1 › two lambs saved together share the bar, and «Angre» takes back only the last (10.5s)
+
+
+  1) e2e/undo.spec.ts:129:1 › two lambs saved together share the bar, and «Angre» takes back only the last 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.lv-undo')
+    Expected pattern: /^A: Lam født \d\d:\d\dAngre$/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" locator('.lv-undo') with timeout 5000ms
+      - waiting for locator('.lv-undo')
+
+
+      139 |   await expect(row(page, 'A')).toContainText(/1 lam, \d\d:\d\d/)
+      140 |   await expect(row(page, 'A')).toBeFocused()
+    > 141 |   await expect(bar(page)).toHaveText(says('A: Lam født TIMEAngre'))
+          |                           ^
+      142 |   await tap(page, 'Angre, A')
+      143 |   await expect(row(page, 'A')).toContainText('20 min siden vannblære')
+      144 |   await expect(bar(page)).toHaveCount(0)
+        at /tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/e2e/undo.spec.ts:141:27
+
+    Error Context: test-results/undo-two-lambs-saved-toget-a16cf-e»-takes-back-only-the-last/error-context.md
+
+  1 failed
+    e2e/undo.spec.ts:129:1 › two lambs saved together share the bar, and «Angre» takes back only the last 

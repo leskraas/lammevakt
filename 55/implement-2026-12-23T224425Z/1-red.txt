@@ -1,0 +1,37 @@
+Broken on purpose: no bar after a step (src/Lambings.tsx)
+$ playwright test undo.spec.ts -g "takes back each kind"
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/undo.spec.ts:35:1 › «Angre» takes back each kind of step, and the clock from before runs again, on both phones (8.1s)
+
+
+  1) e2e/undo.spec.ts:35:1 › «Angre» takes back each kind of step, and the clock from before runs again, on both phones › Vannblære 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.lv-undo')
+    Expected pattern: /^Søye 2417: Vannblære \d\d:\d\dAngre$/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" locator('.lv-undo') with timeout 5000ms
+      - waiting for locator('.lv-undo')
+
+
+      43 |       await tap(page, `${step}, Søye 2417`)
+      44 |       await expect(ewe).toContainText(`0 min ${clock}`)
+    > 45 |       await expect(bar(page)).toHaveText(says(`Søye 2417: ${step} TIMEAngre`))
+         |                               ^
+      46 |       await focusIsInView(page)
+      47 |       await tap(page, 'Angre, Søye 2417')
+      48 |       await expect(ewe).toContainText('Pressveer i 50 min')
+        at /tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/e2e/undo.spec.ts:45:31
+        at /tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/e2e/undo.spec.ts:42:5
+
+    Error Context: test-results/undo-«Angre»-takes-back-ea-c751e-e-runs-again-on-both-phones/error-context.md
+
+  1 failed
+    e2e/undo.spec.ts:35:1 › «Angre» takes back each kind of step, and the clock from before runs again, on both phones 

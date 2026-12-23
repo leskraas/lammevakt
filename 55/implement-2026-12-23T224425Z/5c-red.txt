@@ -1,0 +1,91 @@
+Broken on purpose: the undo leaves no log row (src/actions.server.ts)
+$ playwright test actions.spec.ts -g "an undo takes back|undone «Ferdig»|an undo that is refused"
+
+
+Running 3 tests using 1 worker
+
+  ✘  1 e2e/actions.spec.ts:244:1 › an undo takes back the last step with one log row, however often it is sent, and the rows from before stay (1.6s)
+  ✘  2 e2e/actions.spec.ts:269:1 › an undone «Ferdig» puts the lambing back, and an undone start takes it out for good (1.7s)
+  ✘  3 e2e/actions.spec.ts:285:1 › an undo that is refused, or has no log row, changes nothing (1.7s)
+
+
+  1) e2e/actions.spec.ts:244:1 › an undo takes back the last step with one log row, however often it is sent, and the rows from before stay 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 6
+    + Received  + 0
+
+    @@ -3,12 +3,6 @@
+          "action": "water_bag",
+          "actor": "farm",
+          "at": 2026-12-23T22:35:15.353Z,
+          "lambing_id": 1,
+        },
+    -   Object {
+    -     "action": "lamb",
+    -     "actor": "farm",
+    -     "at": 2026-12-23T22:35:15.358Z,
+    -     "lambing_id": 1,
+    -   },
+      ]
+
+      256 |   expect(await steps(id), 'the clock from before runs from its own start').toEqual(before)
+      257 |   const after = await logged()
+    > 258 |   expect(after.slice(0, -1)).toEqual(rows)
+          |                              ^
+      259 |   expect(after.at(-1)).toEqual({ action: 'undo', actor: 'farm', lambing_id: id, at: expect.any(Date) })
+      260 |   expect(after.at(-1)!.at.getTime()).toBeGreaterThanOrEqual(from)
+      261 |
+        at /tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/e2e/actions.spec.ts:258:30
+
+    Error Context: test-results/actions-an-undo-takes-back-8cf0d-d-the-rows-from-before-stay/error-context.md
+
+  2) e2e/actions.spec.ts:269:1 › an undone «Ferdig» puts the lambing back, and an undone start takes it out for good 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 0
+
+      Array [
+        "finish",
+    -   "undo",
+        "finish",
+    -   "undo",
+    -   "undo",
+      ]
+
+      280 |   await runAction('start', 'farm', { key, name: 'Søye 19', at: Date.now() })
+      281 |   expect(await names(), 'the same start sent again').not.toContain('Søye 19')
+    > 282 |   expect((await logged()).map(({ action }) => action)).toEqual(['finish', 'undo', 'finish', 'undo', 'undo'])
+          |                                                        ^
+      283 | })
+      284 |
+      285 | test('an undo that is refused, or has no log row, changes nothing', async () => {
+        at /tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/e2e/actions.spec.ts:282:56
+
+    Error Context: test-results/actions-an-undone-«Ferdig»-1cc03-start-takes-it-out-for-good/error-context.md
+
+  3) e2e/actions.spec.ts:285:1 › an undo that is refused, or has no log row, changes nothing ───────
+
+    Error: expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"at": 1798065317847, "id": 1, "kind": "started"}
+
+      301 |   await query('alter table action_log add constraint broken check (false) not valid')
+      302 |   try {
+    > 303 |     await expect(runAction('undo', 'farm', { id, step })).rejects.toThrow(/broken/)
+          |                                                                   ^
+      304 |   } finally {
+      305 |     await query('alter table action_log drop constraint broken')
+      306 |   }
+        at /tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/e2e/actions.spec.ts:303:67
+
+    Error Context: test-results/actions-an-undo-that-is-re-11bf0--no-log-row-changes-nothing/error-context.md
+
+  3 failed
+    e2e/actions.spec.ts:244:1 › an undo takes back the last step with one log row, however often it is sent, and the rows from before stay 
+    e2e/actions.spec.ts:269:1 › an undone «Ferdig» puts the lambing back, and an undone start takes it out for good 
+    e2e/actions.spec.ts:285:1 › an undo that is refused, or has no log row, changes nothing ────────

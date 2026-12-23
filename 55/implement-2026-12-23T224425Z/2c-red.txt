@@ -1,0 +1,30 @@
+Broken on purpose: the room for the bar is not measured (src/Lambings.tsx)
+$ playwright test undo.spec.ts -g "12 px above"
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/undo.spec.ts:81:1 › the bar lies 12 px above the start bar, has no timeout, and goes at the next tap or a reload (4.5s)
+
+
+  1) e2e/undo.spec.ts:81:1 › the bar lies 12 px above the start bar, has no timeout, and goes at the next tap or a reload 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 708
+    Received:    716.265625
+
+      30 | async function focusIsInView(page: Page, what = page.locator(':focus')) {
+      31 |   const [box, bottom] = [(await what.boundingBox())!, (await page.locator('.bottom').boundingBox())!]
+    > 32 |   expect(box.y + box.height).toBeLessThanOrEqual(bottom.y)
+         |                              ^
+      33 | }
+      34 |
+      35 | test('«Angre» takes back each kind of step, and the clock from before runs again, on both phones', async ({ page, browser, serve }) => {
+        at focusIsInView (/tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/e2e/undo.spec.ts:32:30)
+        at /tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/e2e/undo.spec.ts:113:3
+
+    Error Context: test-results/undo-the-bar-lies-12-px-ab-e4756-at-the-next-tap-or-a-reload/error-context.md
+
+  1 failed
+    e2e/undo.spec.ts:81:1 › the bar lies 12 px above the start bar, has no timeout, and goes at the next tap or a reload 

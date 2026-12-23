@@ -1,0 +1,61 @@
+Broken on purpose: any step can be undone (src/actions.server.ts)
+$ playwright test undo.spec.ts actions.spec.ts -g "refused with the reason|an undo that is refused"
+
+
+Running 2 tests using 2 workers
+
+  ✘  1 e2e/actions.spec.ts:285:1 › an undo that is refused, or has no log row, changes nothing (1.8s)
+  ✘  2 e2e/undo.spec.ts:171:1 › an undo after a newer step on the other phone is refused with the reason, until «Forkast» (10.4s)
+
+
+  1) e2e/actions.spec.ts:285:1 › an undo that is refused, or has no log row, changes nothing ───────
+
+    Error: the step of another lambing
+
+    expect(received).rejects.toBeInstanceOf(expected)
+
+    Expected constructor: Refused
+    Received constructor: V
+
+
+      296 |   await expect(runAction('undo', 'farm', { id, step: 0.5 })).rejects.toThrow('Expected a step id')
+      297 |   await expect(runAction('undo', 'farm', { id: 0.5, step })).rejects.toThrow('Expected a lambing id')
+    > 298 |   await expect(runAction('undo', 'farm', { id: other.id, step }), 'the step of another lambing').rejects.toBeInstanceOf(Refused)
+          |                                                                                                          ^
+      299 |   await expect(runAction('undo', 'farm', { id, step: start }), 'a newer step has come').rejects.toMatchObject({ last: { kind: 'lamb', at: lamb.at } })
+      300 |   const { query } = await database()
+      301 |   await query('alter table action_log add constraint broken check (false) not valid')
+        at /tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/e2e/actions.spec.ts:298:106
+
+    Error Context: test-results/actions-an-undo-that-is-re-11bf0--no-log-row-changes-nothing/error-context.md
+
+  2) e2e/undo.spec.ts:171:1 › an undo after a newer step on the other phone is refused with the reason, until «Forkast» 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.lv-undo')
+    Expected pattern: /^A: Vannblære \d\d:\d\d er ikke angret\. Siste steg er «Lam født» \d\d:\d\d\.Forkast$/
+    Received string:  "A: Vannblære 23:35 er ikke angret.Prøv igjen"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveText" locator('.lv-undo') with timeout 5000ms
+      - waiting for locator('.lv-undo')
+        14 × locator resolved to <div class="lv-undo lv-undo-failed">…</div>
+           - unexpected value "A: Vannblære 23:35 er ikke angret.Prøv igjen"
+
+
+      180 |   await tap(page, 'Angre, A')
+      181 |   const refused = says('A: Vannblære TIME er ikke angret\\. Siste steg er «Lam født» TIME\\.Forkast')
+    > 182 |   await expect(bar(page)).toHaveText(refused)
+          |                           ^
+      183 |   await expect(row(page, 'A')).toContainText('0 min siden siste lam')
+      184 |   await expect(row(page, 'A')).toBeFocused()
+      185 |   await expect(page.locator('body')).not.toContainText(/hjelp|ring |bør|refused/i)
+        at /tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/e2e/undo.spec.ts:182:27
+
+    Error Context: test-results/undo-an-undo-after-a-newer-cf276--the-reason-until-«Forkast»/error-context.md
+
+  2 failed
+    e2e/actions.spec.ts:285:1 › an undo that is refused, or has no log row, changes nothing ────────
+    e2e/undo.spec.ts:171:1 › an undo after a newer step on the other phone is refused with the reason, until «Forkast» 

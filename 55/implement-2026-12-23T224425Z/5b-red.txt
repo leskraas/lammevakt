@@ -1,0 +1,44 @@
+Broken on purpose: an undone tap that is sent again counts (src/actions.server.ts)
+$ playwright test actions.spec.ts -g "an undo takes back"
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/actions.spec.ts:244:1 › an undo takes back the last step with one log row, however often it is sent, and the rows from before stay (1.5s)
+
+
+  1) e2e/actions.spec.ts:244:1 › an undo takes back the last step with one log row, however often it is sent, and the rows from before stay 
+
+    Error: an undone step stays undone
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 5
+
+    @@ -6,6 +6,11 @@
+        Object {
+          "at": 1798065312523,
+          "key": "<redacted>",
+          "kind": "water_bag",
+        },
+    +   Object {
+    +     "at": 1798065312528,
+    +     "key": "<redacted>",
+    +     "kind": "lamb",
+    +   },
+      ]
+
+      261 |
+      262 |   await runAction('lamb', 'farm', lamb) // the tap comes once more, late
+    > 263 |   expect(await steps(id), 'an undone step stays undone').toEqual(before)
+          |                                                          ^
+      264 |   await runAction('undo', 'farm', { id, step: await lastId(id) })
+      265 |   await runAction('water_bag', 'farm', { ...waterBag, key: randomUUID() })
+      266 |   expect((await steps(id))?.at(-1), 'a new tap logs it again').toMatchObject({ kind: 'water_bag' })
+        at /tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/e2e/actions.spec.ts:263:58
+
+    Error Context: test-results/actions-an-undo-takes-back-8cf0d-d-the-rows-from-before-stay/error-context.md
+
+  1 failed
+    e2e/actions.spec.ts:244:1 › an undo takes back the last step with one log row, however often it is sent, and the rows from before stay 

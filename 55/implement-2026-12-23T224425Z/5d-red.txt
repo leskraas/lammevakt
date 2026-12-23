@@ -1,0 +1,29 @@
+Broken on purpose: the undo forgets what it took back, so a repeat is a refusal (src/actions.server.ts)
+$ playwright test actions.spec.ts -g "an undo takes back"
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/actions.spec.ts:244:1 › an undo takes back the last step with one log row, however often it is sent, and the rows from before stay (1.6s)
+
+
+  1) e2e/actions.spec.ts:244:1 › an undo takes back the last step with one log row, however often it is sent, and the rows from before stay 
+
+    Error: undo was refused for lambing 1
+
+       at ../src/actions.server.ts:155
+
+      153 |     : []
+      154 |   const [found, [lastStep] = []] = (await (await database()).transaction([...lock, save, saved(checked), ...last])).slice(lock.length + 1)
+    > 155 |   if (!found.length) throw new Refused(`${name} was refused${locks ? ` for lambing ${locks(checked)}` : ''}`, lastStep as LastStep | undefined)
+          |                            ^
+      156 |   return lastStep as LastStep | undefined
+      157 | }
+      158 |
+        at runAction (/tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/src/actions.server.ts:155:28)
+        at /tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/e2e/actions.spec.ts:255:34
+
+    Error Context: test-results/actions-an-undo-takes-back-8cf0d-d-the-rows-from-before-stay/error-context.md
+
+  1 failed
+    e2e/actions.spec.ts:244:1 › an undo takes back the last step with one log row, however often it is sent, and the rows from before stay 

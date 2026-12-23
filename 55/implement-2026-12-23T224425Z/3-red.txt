@@ -1,0 +1,38 @@
+Broken on purpose: an undo without an answer says nothing (src/Lambings.tsx)
+$ playwright test undo.spec.ts -g "without an answer"
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/undo.spec.ts:147:1 › without an answer the step stays and the bar says so, until «Prøv igjen» takes it back once (8.9s)
+
+
+  1) e2e/undo.spec.ts:147:1 › without an answer the step stays and the bar says so, until «Prøv igjen» takes it back once 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.lv-undo')
+    Expected pattern: /^A: Vannblære \d\d:\d\d er ikke angret.Prøv igjen$/
+    Received string:  "A: Vannblære 23:34Angre"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveText" locator('.lv-undo') with timeout 5000ms
+      - waiting for locator('.lv-undo')
+        14 × locator resolved to <div class="lv-undo">…</div>
+           - unexpected value "A: Vannblære 23:34Angre"
+
+
+      154 |   await button(page, 'Angre, A').focus()
+      155 |   await tap(page, 'Angre, A')
+    > 156 |   await expect(bar(page)).toHaveText(says('A: Vannblære TIME er ikke angret.Prøv igjen'))
+          |                           ^
+      157 |   await expect(bar(page)).toHaveCSS('border', '1px dashed rgb(115, 125, 116)')
+      158 |   await expect(bar(page).locator('svg')).toHaveCount(0)
+      159 |   await expect(row(page, 'A')).toContainText('0 min siden vannblære')
+        at /tmp/claude-0/s/853716247968/scratchpad/s/wt/55-implement/pocs/fodselsuret/e2e/undo.spec.ts:156:27
+
+    Error Context: test-results/undo-without-an-answer-the-9b0c9-v-igjen»-takes-it-back-once/error-context.md
+
+  1 failed
+    e2e/undo.spec.ts:147:1 › without an answer the step stays and the bar says so, until «Prøv igjen» takes it back once 
