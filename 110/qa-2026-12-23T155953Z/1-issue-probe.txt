@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 e2e/probe.spec.ts:72:1 › a lambing stays on the screen while a step on it is on its way (4.8s)
+
+  1 passed (5.5s)

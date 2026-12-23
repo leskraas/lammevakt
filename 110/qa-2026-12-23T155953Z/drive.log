@@ -1,0 +1,89 @@
+
+== 1: slow «Vannblære» on lambing A the other phone ended; page shown again
+  request POST /_serverFn/…
+  request GET /_serverFn/…
+  response 200 GET
+  after the new list, step still on its way: "2 fødsler i gang\nA\nstartet 16:07\nFerdig\n\n1 t 10 min\nigjen til 2 timer\n\nPressveer i 50 min\nGrense 2–3 timer\n\nVannblære\nLam født\nB\nstartet 16:17\nFerdig\n\n1 t 20 min\nigjen til 2 timer\n\nPressveer i 40 min\nGrense 2–3 timer\n\nVannblære\nLam født" | focus=Vannblære, A
+axe Vannblære on its way: 0 serious/critical 
+  response 200 POST
+  after the answer: "1 fødsel i gang\n\nA ferdig 16:56\n\n«Vannblære» 16:57 er ikke lagret. Fødselen er ferdig 16:56.\n\nForkast\nB\nstartet 16:17\nFerdig\n\n1 t 20 min\nigjen til 2 timer\n\nPressveer i 40 min\nGrense 2–3 timer\n\nVannblære\nLam født" | focus=lambing-1
+axe Vannblære answered: 0 serious/critical 
+
+== 1: slow «Lam født» on lambing A the other phone ended; page shown again
+  request POST /_serverFn/…
+  request GET /_serverFn/…
+  response 200 GET
+  after the new list, step still on its way: "2 fødsler i gang\nA\nstartet 16:07\nFerdig\n\n1 t 10 min\nigjen til 2 timer\n\nPressveer i 50 min\nGrense 2–3 timer\n\nVannblære\nLam født\nB\nstartet 16:17\nFerdig\n\n1 t 20 min\nigjen til 2 timer\n\nPressveer i 40 min\nGrense 2–3 timer\n\nVannblære\nLam født" | focus=Lam født, A
+axe Lam født on its way: 0 serious/critical 
+  response 200 POST
+  after the answer: "1 fødsel i gang\n\nA ferdig 16:56\n\n«Lam født» 16:57 er ikke lagret. Fødselen er ferdig 16:56.\n\nForkast\nB\nstartet 16:17\nFerdig\n\n1 t 20 min\nigjen til 2 timer\n\nPressveer i 40 min\nGrense 2–3 timer\n\nVannblære\nLam født" | focus=lambing-1
+axe Lam født answered: 0 serious/critical 
+
+== 1: slow «Ferdig» on lambing A the other phone ended; page shown again
+  request POST /_serverFn/…
+  request GET /_serverFn/…
+  response 200 GET
+  after the new list, step still on its way: "2 fødsler i gang\nA\nstartet 16:07\nFerdig\n\n1 t 10 min\nigjen til 2 timer\n\nPressveer i 50 min\nGrense 2–3 timer\n\nVannblære\nLam født\nB\nstartet 16:17\nFerdig\n\n1 t 20 min\nigjen til 2 timer\n\nPressveer i 40 min\nGrense 2–3 timer\n\nVannblære\nLam født" | focus=Ferdig, A
+axe Ferdig on its way: 0 serious/critical 
+  response 200 POST
+  after the answer: "1 fødsel i gang\n\nA ferdig 16:56\n\nB\nstartet 16:17\nFerdig\n\n1 t 20 min\nigjen til 2 timer\n\nPressveer i 40 min\nGrense 2–3 timer\n\nVannblære\nLam født" | focus=lambing-1
+axe Ferdig answered: 0 serious/critical 
+
+== 1: only lambing A, both tries hang (server never answers the POST); page shown again during each try
+  request POST /_serverFn/…
+  request GET /_serverFn/…
+  response 200 GET
+  shown again at 2 s: "1 fødsel i gang\nA\nstartet 16:08\nFerdig\n\n1 t 10 min\nigjen til 2 timer\n\nPressveer i 50 min\nGrense 2–3 timer\n\nVannblære\nLam født" | focus=Vannblære, A
+  request POST /_serverFn/…
+  request GET /_serverFn/…
+  response 200 GET
+  shown again at 15 s: "1 fødsel i gang\nA\nstartet 16:08\nFerdig\n\n1 t 10 min\nigjen til 2 timer\n\nPressveer i 50 min\nGrense 2–3 timer\n\nVannblære\nLam født\n\n«Vannblære» 16:58 er ikke lagret. Klokka går fortsatt fra 16:08.\n\nPrøv igjen\nForkast" | focus=Vannblære, A
+  request GET /_serverFn/…
+  response 200 GET
+  request POST /_serverFn/…
+  both tries gave up at 25 s: "Ingen fødsler i gang\n\nA ferdig\n\n«Vannblære» 16:58 er ikke lagret. Fødselen er ferdig.\n\nForkast" | focus=lambing-1
+axe gave up: 0 serious/critical 
+
+== 2: the step is saved, the other phone ends A before the answer arrives
+  request POST /_serverFn/…
+  request GET /_serverFn/…
+  response 200 GET
+  answer still held: "2 fødsler i gang\nA\nstartet 16:08\nFerdig\n\n1 t 10 min\nigjen til 2 timer\n\nPressveer i 50 min\nGrense 2–3 timer\n\nVannblære\nLam født\nB\nstartet 16:18\nFerdig\n\n1 t 20 min\nigjen til 2 timer\n\nPressveer i 40 min\nGrense 2–3 timer\n\nVannblære\nLam født" | focus=Vannblære, A
+  response 200 POST
+  answer arrived: "1 fødsel i gang\n\nA ferdig\n\nB\nstartet 16:18\nFerdig\n\n1 t 20 min\nigjen til 2 timer\n\nPressveer i 40 min\nGrense 2–3 timer\n\nVannblære\nLam født" | focus=lambing-1
+axe saved then ended: 0 serious/critical 
+  request GET /_serverFn/…
+  response 200 GET
+  shown once more: "1 fødsel i gang\n\nA ferdig\n\nB\nstartet 16:18\nFerdig\n\n1 t 20 min\nigjen til 2 timer\n\nPressveer i 40 min\nGrense 2–3 timer\n\nVannblære\nLam født" | focus=lambing-1
+
+== requests: open, start a lambing, tap, show again
+ open
+  request POST /_serverFn/…
+  response 200 POST
+  request GET /_serverFn/…
+ start
+  response 200 GET
+  request POST /_serverFn/…
+  response 200 POST
+ Vannblære
+  request POST /_serverFn/…
+  response 200 POST
+ shown again
+  request GET /_serverFn/…
+  response 200 GET
+axe ordinary list: 0 serious/critical 
+
+== 1: a step that failed; lambing ended on the other phone; «Prøv igjen» slow; page shown again
+  request POST /_serverFn/…
+  console error: Failed to load resource: net::ERR_FAILED
+  request POST /_serverFn/…
+  console error: Failed to load resource: net::ERR_FAILED
+  request GET /_serverFn/…
+  console error: Failed to load resource: net::ERR_FAILED
+  request POST /_serverFn/…
+  request GET /_serverFn/…
+  response 200 GET
+  retry on its way, after the new list: "2 fødsler i gang\nA\nstartet 16:09\nFerdig\n\n1 t 10 min\nigjen til 2 timer\n\nPressveer i 50 min\nGrense 2–3 timer\n\nVannblære\nLam født\n\n«Vannblære» 16:59 er ikke lagret. Klokka går fortsatt fra 16:09.\n\nPrøv igjen\nForkast\nB\nstartet 16:19\nFerdig\n\n1 t 20 min\nigjen til 2 timer\n\nPressveer i 40 min\nGrense 2–3 timer\n\nVannblære\nLam født" | focus=Prøv igjen, A
+  response 200 POST
+  answered: "1 fødsel i gang\n\nA ferdig 16:59\n\n«Vannblære» 16:59 er ikke lagret. Fødselen er ferdig 16:59.\n\nForkast\nB\nstartet 16:19\nFerdig\n\n1 t 20 min\nigjen til 2 timer\n\nPressveer i 40 min\nGrense 2–3 timer\n\nVannblære\nLam født" | focus=lambing-1
+axe retry answered: 0 serious/critical 
