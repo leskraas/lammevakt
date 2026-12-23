@@ -25,6 +25,10 @@
   posture or pawing is a wrong answer, not a false alarm.
 - **Sign of life** (_tegn på liv_): a short status, such as «alt rolig, sist
   sjekket 02:14», that shows the system is watching without an alert.
+- **Gap** (_hull_): the time between two pictures in a row from one camera; the
+  time from the last one until now is a gap going on. The limit is 10 minutes.
+- **Night** (_natt_): 22:00–06:00 Norwegian time, named by the day it ends:
+  «natt til 6. april» begins on the 5th.
 - **Silence** (_stillhet_): no alert. Under job 3 it must mean nothing is
   happening, never that the system is blind.
 - **Camera** (_kamera_): the farmer's own camera in the barn. We never
