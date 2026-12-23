@@ -76,9 +76,9 @@ tried again, five tries in all; then the command names the picture and stops.
 | cat | 5 | 0 | 0 | 19 | 0 | 0 |
 | sack | 2 | 0 | 0 | 9 | 0 | 0 |
 | hay or straw | 7 | 0 | 0 | 27 | 0 | 0 |
-| sheep far away | 4 | 0 | 0 | 14 | 0 | 1 |
+| sheep far away | 4 | 0 | 0 | 13 | 0 | 2 |
 | no sheep | 5 | 0 | 0 | 21 | 0 | 1 |
-| **All** | 70 | 15 | 21 | 310 | 53 | 22 |
+| **All** | 70 | 15 | 21 | 309 | 53 | 23 |
 
 - **Not tested**, because no open picture of it was found: an empty pen. Also
   missing: night pictures, straw bedding under the sheep, a birth. The sacks
@@ -89,13 +89,17 @@ tried again, five tries in all; then the command names the picture and stops.
   (CC BY 2.0), picked by eye. The blurred and dark pictures are copies of
   LambingSheep pictures without a lamb.
 - **Pictures in a row are much alike**: the 47 LambingSheep pictures with a lamb
-  in `judge` come from 32 clips, so they count for less than 47 separate ones.
+  in `judge` come from 32 clips, so they count for less than 47 separate ones. Of the 309
+  without a lamb, 116 come from 54 clips and 54 are blurred or dark copies of those, so the
+  report's line on how many false alarms there could still be is too hopeful.
 - **How the lambs were marked**: a Claude model looked at every picture twice, the second
   time mirrored, in another order and under a number instead of its name. Both looks were made in
   the same session, so the second is not fully independent. Pictures with sheep were looked
   at in full size (the largest scaled to about 2,000 pixels), most others in smaller copies.
   Where the looks disagreed, or neither could say, the picture is unclear and not counted.
-- **Look at the wrong pictures a report names**: a Claude model marked what Claude models are tested on.
+  A review in a fresh session looked once more, mostly at smaller copies, and made one more unclear.
+- **Look at the wrong pictures a report names**: a Claude model marked what Claude models are tested on,
+  and one wrong mark can decide: a single false alarm in `judge` is about 1.6 a night, and fails.
 - **To correct one**, change its sign in `picture_test/marks.txt` (nothing: no
   lamb, `+`: a lamb, `?`: unclear) and run the fetch command again. It prints the
   table above anew.
