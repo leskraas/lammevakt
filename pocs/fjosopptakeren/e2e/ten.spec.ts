@@ -1,5 +1,5 @@
 import { expect, type Page, type Response } from '@playwright/test'
-import { expectGoodPage, test } from './barn'
+import { asksFor, expectGoodPage, takeUp, test } from './barn'
 
 // 06:41 in Norway, and the phone may be set to anything.
 test.use({ clock: '2027-04-07T04:41:20+00:00', timezoneId: 'Pacific/Auckland' })
@@ -10,6 +10,14 @@ const previous = (page: Page) => page.getByRole('button', { name: 'Forrige' })
 const next = (page: Page) => page.getByRole('button', { name: 'Neste' })
 const count = (page: Page) => page.getByRole('status')
 const time = (page: Page) => page.getByRole('heading', { level: 1 })
+
+/** The phone is taken up on ten minutes, and the new day is there before the farmer goes back. */
+async function dayComes(page: Page) {
+  const answer = page.waitForResponse('**/_serverFn/**')
+  await takeUp(page)
+  await (await answer).finished()
+  await page.waitForTimeout(300) // nothing on the page shows that it came
+}
 
 test('a tap on a picture in Natta opens its ten minutes on that picture, and «Forrige» and «Neste» step through every one', async ({ page, barn }) => {
   await page.goto(barn.url)
@@ -180,34 +188,30 @@ test('«Natta» and the phone’s own back lead to the same place and the same p
 test('the phone taken up on ten minutes asks for the day then, so going back asks for nothing and the farmer is not moved again', async ({ page, barn }) => {
   const picture = await barn.draw(page, '#345')
   barn.fill(picture, [NOW - 20_000])
-  let asked = 0
-  page.on('request', (request) => {
-    if (new URL(request.url()).pathname.startsWith('/_serverFn/')) asked++
-  })
-  const takeUp = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  const asked = asksFor(page, '/_serverFn/')
   await page.goto(`${barn.url}natta/2027-04-07T04:40Z`)
   await expect(count(page)).toHaveText('Bilde 1 av 1')
-  await takeUp()
-  await page.waitForLoadState('networkidle')
-  expect(asked, 'no day is wanted before Natta is shown').toBe(1)
+  await takeUp(page)
+  await page.waitForTimeout(500)
+  expect(asked, 'no day is wanted before Natta is shown').toHaveLength(1)
 
   await page.getByRole('link', { name: 'Natta', exact: true }).tap()
   await cell(page, '06:41').tap()
   await expect(count(page)).toHaveText('Bilde 1 av 1')
+  expect(asked).toHaveLength(3)
   barn.setClock('2027-04-07T05:12:00+00:00')
   barn.fill(picture, [Date.parse('2027-04-07T05:11:00Z')])
-  const before = asked
-  await takeUp()
-  await expect.poll(() => asked).toBe(before + 1)
-  await page.waitForLoadState('networkidle')
+  await dayComes(page)
   await page.goBack()
   await expect(page.locator('.sub')).toHaveText('Siste døgn til 07:12')
   await expect(cell(page, '06:41')).toBeFocused()
+  await page.waitForTimeout(500)
+  expect(asked, 'one for the day, none on the way back').toHaveLength(4)
 
   await cell(page, '07:11').focus()
-  await takeUp()
-  await expect.poll(() => asked).toBe(before + 2)
-  await page.waitForLoadState('networkidle')
+  barn.setClock('2027-04-07T05:13:00+00:00')
+  await takeUp(page)
+  await expect(page.locator('.sub')).toHaveText('Siste døgn til 07:13')
   await expect(cell(page, '07:11'), 'a newer day does not take the focus back').toBeFocused()
 })
 

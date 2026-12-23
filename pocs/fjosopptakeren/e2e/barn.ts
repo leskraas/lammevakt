@@ -127,6 +127,24 @@ async function freePorts(count: number) {
   return ports
 }
 
+/** The paths the page asks for from now on that start with this, in order. */
+export function asksFor(page: Page, start: string) {
+  const paths: string[] = []
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url())
+    if (pathname.startsWith(start)) paths.push(pathname)
+  })
+  return paths
+}
+
+/** The phone sleeps and is taken up again. */
+export const takeUp = (page: Page) => page.evaluate(() => {
+  for (const hidden of [true, false]) {
+    Object.defineProperty(document, 'hidden', { value: hidden, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }
+})
+
 /** The bytes of the picture on the screen. */
 export async function shownBytes(page: Page) {
   const base64 = await page.getByRole('img').evaluate(async (img: HTMLImageElement) => {
