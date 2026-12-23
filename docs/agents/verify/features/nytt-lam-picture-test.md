@@ -15,9 +15,10 @@ file; the stand-ins never open a picture, so any bytes will do:
 ```bash
 export QA_DIR=$(mktemp -d); mkdir "$QA_DIR/pictures"
 echo "picture,kind,clip,order,part,lamb,posture,pawing" > "$QA_DIR/answers.csv"
-for i in $(seq 330); do
+for i in $(seq 340); do
   printf '\xff\xd8\xff\xd9' > "$QA_DIR/pictures/$i.jpg"
   [ "$i" -le 30 ] && row="ewe with lamb,1,$i,judge,yes,lying,no" || row="calm ewe,2,$i,judge,no,upright,no"
+  [ "$i" -gt 330 ] && row="calm ewe,3,$i,tune,no,upright,no"
   echo "$i.jpg,$row" >> "$QA_DIR/answers.csv"
 done
 score() { (cd pocs/nytt-lam/picture-test && uv run --frozen python -m picture_test "$QA_DIR/pictures" "${ANSWERS:-$QA_DIR/answers.csv}" "$@" --runs "$QA_DIR/runs"); }
@@ -29,13 +30,13 @@ score() { (cd pocs/nytt-lam/picture-test && uv run --frozen python -m picture_te
 score always-yes --part judge     # failed: 300 of 300 false alarms, about 480 a night
 score always-no --part judge      # failed: 0 of 30 lambs
 score always-right --part judge   # passed: "up to about 5" false alarms a night
-score always-right --part tune    # not judged: no row is in that part
+score always-right --part tune    # not judged: the instructions are tuned on the part `tune`; 10 pictures used
 sed 's/^7.jpg,\(.*\),yes,/7.jpg,\1,maybe,/' "$QA_DIR/answers.csv" > "$QA_DIR/wrong.csv"
 ANSWERS="$QA_DIR/wrong.csv" score always-yes --part judge   # exit 1, names 7.jpg, lamb and 'maybe'
 rm "$QA_DIR/pictures/9.jpg"; score always-yes --part judge  # exit 1, names 9.jpg
 ```
 
-Each run prints its verdict and the path of its `report.md`; the two that stop
+Each run prints its outcome and the path of its `report.md`; the two that stop
 add no folder under `$QA_DIR/runs`. Evidence: the output and the reports.
 Clean up with `rm -r "${QA_DIR:?}"`.
 

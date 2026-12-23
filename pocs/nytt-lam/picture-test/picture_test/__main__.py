@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .answers import CANNOT_TELL, PARTS, QUESTIONS, read_answers
 from .models import ALWAYS_RIGHT, MODELS, always_right
-from .report import report, verdict
+from .report import outcome_of, report
 
 RUNS = Path(__file__).parent.parent / "runs"
 
@@ -32,7 +32,7 @@ def main(argv=None):
     parser.add_argument("folder", type=Path, help="the folder of pictures")
     parser.add_argument("answers", type=Path, help="the answer file, a CSV")
     parser.add_argument("model", choices=[*MODELS, ALWAYS_RIGHT])
-    parser.add_argument("--part", choices=PARTS, required=True, help="only judge gives a verdict")
+    parser.add_argument("--part", choices=PARTS, required=True, help="only judge can say passed or failed")
     parser.add_argument("--questions-a-minute", type=positive, default=1)
     parser.add_argument("--hours-a-night", type=positive, default=8)
     parser.add_argument("--runs", type=Path, default=RUNS, help="where the run gets its folder")
@@ -53,7 +53,7 @@ def main(argv=None):
     saved = {"model": args.model, "part": args.part, "questions_a_night": a_night, "pictures": rows}
     (run / "answers.json").write_text(json.dumps(saved, indent=1, ensure_ascii=False), encoding="utf-8")
     (run / "report.md").write_text(report(args.model, args.part, rows, a_night), encoding="utf-8")
-    print(f"{verdict(args.part, rows, a_night)[0]}: {run / 'report.md'}")
+    print(f"{outcome_of(args.part, rows, a_night)[0]}: {run / 'report.md'}")
 
 
 if __name__ == "__main__":

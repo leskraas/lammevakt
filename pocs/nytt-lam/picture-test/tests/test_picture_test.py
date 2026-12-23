@@ -126,9 +126,9 @@ class PictureTest(unittest.TestCase):
 
     def test_14_a_near_miss_shows_the_counts(self):
         self.assertIn("188 of 209 (90.0 %) pictures with a lamb found, at least 90 % needed", self.scored(188, 209, 0, 300))
-        self.assertIn("5 false alarms in 2399 pictures, about 1 a night, at most 1 allowed", self.scored(30, 30, 5, 2399))
+        self.assertIn("5 of 2399 without one a false alarm, about 1 a night, at most 1 allowed", self.scored(30, 30, 5, 2399))
 
-    def test_7_no_verdict_on_tune_or_without_both_kinds(self):
+    def test_7_not_judged_on_tune_or_without_both_kinds(self):
         for rows, part, why in (
             (SMALL, "tune", "the instructions are tuned on the part `tune`"),
             (many(3, 0), "judge", "no picture without a lamb"),

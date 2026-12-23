@@ -6,7 +6,7 @@ LAMBS_FOUND_PERCENT = 90
 FALSE_ALARMS_A_NIGHT = 1
 
 
-def verdict(part, rows, questions_a_night):
+def outcome_of(part, rows, questions_a_night):
     """"passed", "failed" or "not judged", and why."""
     lambs, without = _lamb_is(rows, "yes"), _lamb_is(rows, "no")
     if part != "judge":
@@ -18,13 +18,13 @@ def verdict(part, rows, questions_a_night):
     enough = len(found) * 100 >= LAMBS_FOUND_PERCENT * len(lambs)
     why = (
         f"{_count(len(found), len(lambs))} pictures with a lamb found, at least {LAMBS_FOUND_PERCENT} % needed; "
-        f"{len(alarms)} false alarms in {len(without)} pictures, about {_rate(a_night)} a night, at most {FALSE_ALARMS_A_NIGHT} allowed"
+        f"{len(alarms)} of {len(without)} without one a false alarm, about {_rate(a_night)} a night, at most {FALSE_ALARMS_A_NIGHT} allowed"
     )
     return "passed" if enough and a_night <= FALSE_ALARMS_A_NIGHT else "failed", why
 
 
 def report(model, part, rows, questions_a_night):
-    outcome, why = verdict(part, rows, questions_a_night)
+    outcome, why = outcome_of(part, rows, questions_a_night)
     clips = {row["clip"] for row in rows if row["clip"]}
     loose = sum(not row["clip"] for row in rows)
     lines = [

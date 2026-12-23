@@ -18,15 +18,15 @@ cd pocs/nytt-lam/picture-test
 uv run --frozen python -m picture_test <folder> <answers.csv> always-yes --part judge
 ```
 
-It prints the verdict and where `report.md` is. Each run gets its own folder
+It prints passed, failed or not judged, and where `report.md` is. Each run gets its own folder
 under `runs/`, with the report and, in `answers.json`, every answer the model
 gave beside the right one. Git ignores `runs/` and `pictures/` here: never
 commit a picture.
 
 - **Models**: `always-yes`, `always-no` and `always-right`. The first two must
-  fail, whatever the pictures are. A new model goes in `picture_test/models.py`.
+  never pass. A new model goes in `picture_test/models.py`.
 - **`--part`**: tune the instructions on `tune`, judge them on `judge`. Only
-  `judge` gives a verdict, and only with pictures both with and without a lamb.
+  `judge` can say passed or failed, and only with pictures both with and without a lamb.
 - **Passed**: at least 90 % of the pictures with a lamb found, and at most one
   false alarm a night. "Cannot tell" on a picture with a lamb is not found; on
   one without, it is no false alarm.
