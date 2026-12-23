@@ -40,7 +40,8 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - To stop the server, abort `**/_serverFn/**` with `page.route`: the database in memory is gone when the real one stops.
   Buttons «Prøv igjen, <name>» and «Forkast, <name>». The message says ««Vannblære» 03:12 er ikke lagret. Klokka går
   fortsatt fra 01:02.», and a second step joins it with «og». A new tap on a step that failed is «Prøv igjen».
-  Each step is asked for twice, and then the list, so a server that hangs is up to 36 s; an aborted request is at once.
+  A tap is asked for twice, and then the list. The message comes when the first try gets no answer: at once for an aborted
+  request, after 12 s for a server that hangs, whose other buttons wait for up to 36 s.
 - To lose only the answer, `route.fetch()` and then `route.abort()`.
 - A second phone, or a phone without the code, is a new browser context.
 - The list's own request is the GET to `/_serverFn/` right after the right code, and each time the page is shown
@@ -69,4 +70,4 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Every address but `/` leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4128.
+- `pnpm check` uses the ports 4112 to 4130.

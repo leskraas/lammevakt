@@ -158,7 +158,8 @@ answered, in a fixed place above the buttons. No «er du sikker?».
 that no clock is running, or since when the old one runs. «Prøv igjen» keeps
 the time of the first tap. Not amber. A step's frame stands under its steps, a
 start's in its own card where its limit puts it. «Ingen kontakt siden 03:12»
-stands in the bottom bar, whose room is always kept, so no button moves.
+stands in the bottom bar. The end of the list always keeps room for it, so no
+button moves.
 `screens.html` still draws both on top.
 
 **Alert.** The first line must work half asleep: who, the number, the limit.
