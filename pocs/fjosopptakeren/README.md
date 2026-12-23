@@ -16,7 +16,7 @@ without a picture it says that it can't see the barn, and after 5 seconds withou
 «Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first.
 A tap on one opens every picture from its ten minutes, large and one at a time, at an address in UTC such as
 `/natta/2027-04-07T00:20Z`.
-It fetches only the pictures near the screen, and «Natta» asks when it is first shown and when the phone is taken up again.
+«Natta» fetches only the pictures near the screen, and asks when it is first shown and when the phone is taken up again.
 
 With the receiver running (below), and its key in `$KEY`:
 

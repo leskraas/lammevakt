@@ -11,14 +11,15 @@
 - A picture is whole in a 3:2 box, with bars when it has another shape. The box is there before the picture.
 - The end: «Døgnet starter 6. april 06:41», or «Første bilde kom 04:12» when nothing came before the day.
 - A small picture is fetched when it is less than 300 px from the screen, 23 of 145 on opening at 390 × 844. One that
-  can't be fetched is a dashed box of the same size with its time. After a new day has come it is tried again when it is
-  near the screen.
+  can't be fetched is a dashed box of the same size with its time. After a new day has come, or on the way back from ten
+  minutes, it is tried again when it is near the screen.
 - «Henter natta» until the answer comes. After 5 seconds without one, or at once when the question fails:
   «Får ikke kontakt med Lammevakt» and «Prøv igjen», «Prøver» while it asks. Never amber. When the day then comes the
-  focus is on the heading «Natta».
+  focus is on the heading «Natta», or on the picture that was opened when the farmer came from its ten minutes.
 - When the phone is taken up again the page asks once and shows the new day, «til 07:12», also when one of its ten
   minutes is open then. Without an answer the old day stays, with its old «til …» and nothing else said. It never asks
-  while the farmer looks.
+  while the farmer looks. On the way back to a newer day the opened picture stands where it stood when it was tapped. Has
+  it left the day, the focus is on «Natta».
 - «Venter på det første bildet» when the camera has never sent anything.
 - Each picture is a link to [its ten minutes](ten-minutes.md).
 
@@ -51,6 +52,6 @@ EOF
 - Pictures far from the screen are an empty box and no `img` until they come near it: scroll before judging one.
 - Pictures that can't be fetched: `page.route('**/bilde/**', (route) => route.fulfill({ status: 502 }))`. The boxes are `.lv-missing`.
 - No answer: stop the receiver, as [newest-picture.md](newest-picture.md) says.
-- Taking the phone up again: send `visibilitychange` to `document`, as `e2e/natta.spec.ts` does. Else reload to see newer
-  pictures: the way back from ten minutes does not ask.
+- Taking the phone up again: send `visibilitychange` to `document`, as `takeUp` in `e2e/barn.ts` does. Else reload to
+  see newer pictures: the way back from ten minutes does not ask.
 - Open `/natta` directly when counting questions: Fjøset asks too, every 5 seconds until it is left.
