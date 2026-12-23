@@ -6,9 +6,9 @@ import { clockTime, clockTimeWithSeconds } from '../times'
 export const Route = createFileRoute('/')({ component: Barn })
 
 function Barn() {
-  const [picture, setPicture] = useState<Picture | null>() // undefined until the receiver has answered
+  const [picture, setPicture] = useState<Picture | null>() // undefined until there is an answer to show
   useEffect(() => {
-    newest().then(setPicture, () => {}) // no answer: the page goes on saying that it is fetching
+    newest().then(drawable).then(setPicture, () => {}) // no answer: the page goes on saying that it is fetching
   }, [])
 
   return (
@@ -33,6 +33,12 @@ function Barn() {
       </div>
     </main>
   )
+}
+
+/** The picture once it can be drawn, so its time never stands under an empty box or a broken picture. */
+async function drawable(picture: Picture | null) {
+  if (picture) await Object.assign(new Image(), { src: pictureAt(picture.id) }).decode()
+  return picture
 }
 
 const BARN = (

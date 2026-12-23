@@ -45,3 +45,28 @@ test('a picture the camera sends by FTP is on the phone when the page is opened,
   expect(all.includes('Venter på det første bildet'), 'the scripts were read too').toBe(true)
   expect(all.includes(KEY), 'the key was sent to the browser').toBe(false)
 })
+
+test('a picture that is slow or never comes leaves the page saying that it is fetching, never a time over an empty box', async ({ page, barn }) => {
+  await barn.upload(page, '#345')
+  let fail = () => {}
+  const failed = new Promise<void>((resolve) => (fail = resolve))
+  await page.route('**/bilde/**', async (route) => {
+    await failed
+    await route.fulfill({ status: 502 })
+  })
+  const expectFetching = async () => {
+    await expect(page.getByRole('heading', { name: 'Henter siste bilde' })).toBeVisible()
+    await expect(page.locator('.no-picture')).toBeVisible()
+    await expect(page.getByRole('img')).toHaveCount(0)
+    await expect(page.getByText('Kom')).toHaveCount(0)
+  }
+
+  const asked = page.waitForRequest('**/bilde/**')
+  await page.goto(barn.url)
+  await asked
+  await expectFetching()
+
+  fail()
+  await page.waitForLoadState('networkidle')
+  await expectFetching()
+})
