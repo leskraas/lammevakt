@@ -1,0 +1,11 @@
+.lv-cap fontSize=15px; color=rgb(170, 179, 170); h=20.25
+.count color=rgb(238, 241, 236); h=20.25
+.lv-dayline marginTop=14px; h=10
+.lv-seen backgroundColor=rgb(195, 204, 194); h=10
+.lv-hole height=2px; backgroundImage=repeating-linear-gradient(90deg, rgb(115, 125, 116) 0px, rgb(115, 125, 116) 3px, rgba(0, 0, 0, 0) 3px, rgba(0, 0, 0, 0) 6px); h=2
+.lv-blind borderTop=2px solid rgb(255, 180, 61); h=10
+.lv-ends fontSize=13px; color=rgb(170, 179, 170); h=20
+.lv-gap:not(.lv-gapnow) borderTop=1px dashed rgb(115, 125, 116); borderRadius=12px; fontSize=16px; minHeight=56px; transitionDuration=0s; h=56
+.lv-gapnow borderTopColor=rgb(255, 180, 61); h=56
+.lv-back minHeight=48px; transitionDuration=0s; h=48
+animations 0

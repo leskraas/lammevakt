@@ -1,0 +1,1179 @@
+{
+ "fidelity-natta-demo-mobile": {
+  "status": "Siste døgn til 06:41\n2 hull over 10 min",
+  "line": "Siste døgn: 2 hull over 10 min",
+  "pieces": [
+   [
+    "lv-seen",
+    0,
+    30.6
+   ],
+   [
+    "lv-hole",
+    30.6,
+    31.6
+   ],
+   [
+    "lv-seen",
+    31.6,
+    70.8
+   ],
+   [
+    "lv-hole",
+    70.8,
+    73.4
+   ],
+   [
+    "lv-seen",
+    73.4,
+    100
+   ]
+  ],
+  "hours": [
+   "06",
+   "00",
+   "18",
+   "12"
+  ],
+  "gaps": [
+   "37 min uten bilder | 23:41–00:18 h=56",
+   "14 min uten bilder | 14:02–14:16 h=56"
+  ],
+  "hourCaps": [
+   "00 1 hull",
+   "14 1 hull"
+  ],
+  "dates": [
+   "7. april",
+   "6. april"
+  ],
+  "end": "Døgnet starter 6. april 06:41",
+  "sw": 390,
+  "buttons": 0,
+  "amber": [],
+  "axe": [],
+  "fn": 1,
+  "sizes": [
+   19195
+  ],
+  "bilde": 23,
+  "console": []
+ },
+ "fidelity-natta-demo-desktop": {
+  "status": "Siste døgn til 06:41\n2 hull over 10 min",
+  "line": "Siste døgn: 2 hull over 10 min",
+  "pieces": [
+   [
+    "lv-seen",
+    0,
+    30.6
+   ],
+   [
+    "lv-hole",
+    30.6,
+    31.6
+   ],
+   [
+    "lv-seen",
+    31.6,
+    70.8
+   ],
+   [
+    "lv-hole",
+    70.8,
+    73.4
+   ],
+   [
+    "lv-seen",
+    73.4,
+    100
+   ]
+  ],
+  "hours": [
+   "06",
+   "00",
+   "18",
+   "12"
+  ],
+  "gaps": [
+   "37 min uten bilder | 23:41–00:18 h=56",
+   "14 min uten bilder | 14:02–14:16 h=56"
+  ],
+  "hourCaps": [
+   "00 1 hull",
+   "14 1 hull"
+  ],
+  "dates": [
+   "7. april",
+   "6. april"
+  ],
+  "end": "Døgnet starter 6. april 06:41",
+  "sw": 1440,
+  "buttons": 0,
+  "amber": [],
+  "axe": [],
+  "fn": 1,
+  "sizes": [
+   19195
+  ],
+  "bilde": 17,
+  "console": []
+ },
+ "fidelity-natta-hull-mobile": {
+  "status": "Siste døgn til 06:41\n2 hull over 10 min",
+  "line": "Siste døgn: 2 hull over 10 min",
+  "pieces": [
+   [
+    "lv-seen",
+    0,
+    30.6
+   ],
+   [
+    "lv-hole",
+    30.6,
+    31.6
+   ],
+   [
+    "lv-seen",
+    31.6,
+    70.8
+   ],
+   [
+    "lv-hole",
+    70.8,
+    73.4
+   ],
+   [
+    "lv-seen",
+    73.4,
+    100
+   ]
+  ],
+  "hours": [
+   "06",
+   "00",
+   "18",
+   "12"
+  ],
+  "gaps": [
+   "37 min uten bilder | 23:41–00:18 h=56",
+   "14 min uten bilder | 14:02–14:16 h=56"
+  ],
+  "hourCaps": [
+   "00 1 hull",
+   "14 1 hull"
+  ],
+  "dates": [
+   "7. april",
+   "6. april"
+  ],
+  "end": "Døgnet starter 6. april 06:41",
+  "sw": 390,
+  "buttons": 0,
+  "amber": [],
+  "axe": [],
+  "fn": 1,
+  "sizes": [
+   19195
+  ],
+  "bilde": 54,
+  "console": []
+ },
+ "fidelity-natta-pagar-mobile": {
+  "status": "Siste døgn til 06:41\n3 hull over 10 min",
+  "line": "Siste døgn: 3 hull over 10 min",
+  "pieces": [
+   [
+    "lv-seen",
+    0,
+    30.6
+   ],
+   [
+    "lv-hole",
+    30.6,
+    31.6
+   ],
+   [
+    "lv-seen",
+    31.6,
+    70.8
+   ],
+   [
+    "lv-hole",
+    70.8,
+    73.4
+   ],
+   [
+    "lv-seen",
+    73.4,
+    97.3
+   ],
+   [
+    "lv-blind",
+    97.4,
+    100
+   ]
+  ],
+  "hours": [
+   "06",
+   "00",
+   "18",
+   "12"
+  ],
+  "gaps": [
+   "38 min uten bilder | 06:03–nå h=56",
+   "37 min uten bilder | 23:41–00:18 h=56",
+   "14 min uten bilder | 14:02–14:16 h=56"
+  ],
+  "hourCaps": [
+   "06 1 hull",
+   "00 1 hull",
+   "14 1 hull"
+  ],
+  "dates": [
+   "7. april",
+   "6. april"
+  ],
+  "end": "Døgnet starter 6. april 06:41",
+  "sw": 390,
+  "buttons": 0,
+  "amber": [
+   "lv-blind",
+   "lv-gap lv-gapnow",
+   "SPAN",
+   "B"
+  ],
+  "axe": [],
+  "fn": 1,
+  "sizes": [
+   18760
+  ],
+  "bilde": 19,
+  "console": []
+ },
+ "fidelity-natta-ingen-mobile": {
+  "status": "Siste døgn til 06:41\n1 hull over 10 min",
+  "line": "Siste døgn: 1 hull over 10 min",
+  "pieces": [
+   [
+    "lv-blind",
+    0,
+    100
+   ]
+  ],
+  "hours": [
+   "06",
+   "00",
+   "18",
+   "12"
+  ],
+  "gaps": [
+   "52 t 8 min uten bilder | 5. april 02:33–nå h=56"
+  ],
+  "hourCaps": [
+   "06 1 hull"
+  ],
+  "dates": [
+   "7. april"
+  ],
+  "end": "Døgnet starter 6. april 06:41",
+  "sw": 390,
+  "buttons": 0,
+  "amber": [
+   "lv-blind",
+   "lv-gap lv-gapnow",
+   "SPAN",
+   "B"
+  ],
+  "axe": [],
+  "fn": 1,
+  "sizes": [
+   303
+  ],
+  "bilde": 0,
+  "console": []
+ },
+ "fidelity-natta-nytt-mobile": {
+  "status": "Siste døgn til 06:41\nIngen hull over 10 min",
+  "line": "Siste døgn: ingen hull over 10 min",
+  "pieces": [
+   [
+    "lv-hole",
+    0,
+    89.6
+   ],
+   [
+    "lv-seen",
+    89.6,
+    100
+   ]
+  ],
+  "hours": [
+   "06",
+   "00",
+   "18",
+   "12"
+  ],
+  "gaps": [],
+  "hourCaps": [],
+  "dates": [
+   "7. april"
+  ],
+  "end": "Første bilde kom 04:12",
+  "sw": 390,
+  "buttons": 0,
+  "amber": [],
+  "axe": [],
+  "fn": 1,
+  "sizes": [
+   2302
+  ],
+  "bilde": 16,
+  "console": []
+ },
+ "fidelity-natta-forste-mobile": {
+  "status": "Venter på det første bildet\n\nKameraet har ikke sendt noe ennå.",
+  "hours": [],
+  "gaps": [],
+  "hourCaps": [],
+  "dates": [],
+  "sw": 390,
+  "buttons": 0,
+  "amber": [],
+  "axe": [],
+  "fn": 1,
+  "sizes": [
+   213
+  ],
+  "bilde": 0,
+  "console": []
+ },
+ "fidelity-natta-verst-mobile": {
+  "status": "Siste døgn til 06:41\n28 hull over 10 min",
+  "line": "Siste døgn: 28 hull over 10 min",
+  "pieces": [
+   [
+    "lv-hole",
+    0,
+    13.5
+   ],
+   [
+    "lv-seen",
+    13.5,
+    13.7
+   ],
+   [
+    "lv-hole",
+    13.5,
+    17.4
+   ],
+   [
+    "lv-seen",
+    17.4,
+    18.9
+   ],
+   [
+    "lv-hole",
+    19,
+    41
+   ],
+   [
+    "lv-seen",
+    41,
+    41.2
+   ],
+   [
+    "lv-hole",
+    41,
+    42.4
+   ],
+   [
+    "lv-seen",
+    42.4,
+    42.6
+   ],
+   [
+    "lv-hole",
+    42.5,
+    44.3
+   ],
+   [
+    "lv-seen",
+    44.3,
+    44.6
+   ],
+   [
+    "lv-hole",
+    44.5,
+    45.6
+   ],
+   [
+    "lv-seen",
+    45.6,
+    45.9
+   ],
+   [
+    "lv-hole",
+    45.7,
+    46.9
+   ],
+   [
+    "lv-seen",
+    46.9,
+    47.2
+   ],
+   [
+    "lv-hole",
+    47.1,
+    50.4
+   ],
+   [
+    "lv-seen",
+    50.4,
+    50.7
+   ],
+   [
+    "lv-hole",
+    50.6,
+    53.8
+   ],
+   [
+    "lv-seen",
+    53.8,
+    54.1
+   ],
+   [
+    "lv-hole",
+    53.9,
+    57.1
+   ],
+   [
+    "lv-seen",
+    57.1,
+    57.4
+   ],
+   [
+    "lv-hole",
+    57.3,
+    59.6
+   ],
+   [
+    "lv-seen",
+    59.6,
+    59.9
+   ],
+   [
+    "lv-hole",
+    59.8,
+    62.7
+   ],
+   [
+    "lv-seen",
+    62.7,
+    62.9
+   ],
+   [
+    "lv-hole",
+    62.9,
+    64.6
+   ],
+   [
+    "lv-seen",
+    64.6,
+    66
+   ],
+   [
+    "lv-hole",
+    66,
+    67.7
+   ],
+   [
+    "lv-seen",
+    67.7,
+    68.6
+   ],
+   [
+    "lv-hole",
+    68.6,
+    70.9
+   ],
+   [
+    "lv-seen",
+    70.9,
+    71.2
+   ],
+   [
+    "lv-hole",
+    71,
+    72.3
+   ],
+   [
+    "lv-seen",
+    72.3,
+    72.6
+   ],
+   [
+    "lv-hole",
+    72.3,
+    73.9
+   ],
+   [
+    "lv-seen",
+    73.9,
+    74.2
+   ],
+   [
+    "lv-hole",
+    74.1,
+    77.7
+   ],
+   [
+    "lv-seen",
+    77.7,
+    78
+   ],
+   [
+    "lv-hole",
+    77.7,
+    80.9
+   ],
+   [
+    "lv-seen",
+    80.9,
+    81.2
+   ],
+   [
+    "lv-hole",
+    81,
+    84.1
+   ],
+   [
+    "lv-seen",
+    84.1,
+    84.4
+   ],
+   [
+    "lv-hole",
+    84.1,
+    85.1
+   ],
+   [
+    "lv-seen",
+    85.1,
+    85.3
+   ],
+   [
+    "lv-hole",
+    85.1,
+    88.9
+   ],
+   [
+    "lv-seen",
+    89,
+    89.2
+   ],
+   [
+    "lv-hole",
+    89,
+    90.5
+   ],
+   [
+    "lv-seen",
+    90.5,
+    91.4
+   ],
+   [
+    "lv-hole",
+    91.4,
+    93.4
+   ],
+   [
+    "lv-seen",
+    93.4,
+    93.7
+   ],
+   [
+    "lv-hole",
+    93.4,
+    96.4
+   ],
+   [
+    "lv-seen",
+    96.4,
+    96.7
+   ],
+   [
+    "lv-hole",
+    96.6,
+    97.5
+   ],
+   [
+    "lv-seen",
+    97.6,
+    97.8
+   ],
+   [
+    "lv-hole",
+    97.6,
+    98.9
+   ],
+   [
+    "lv-seen",
+    98.9,
+    99.2
+   ],
+   [
+    "lv-blind",
+    98.3,
+    100
+   ]
+  ],
+  "hours": [
+   "06",
+   "00",
+   "18",
+   "12"
+  ],
+  "gaps": [
+   "12 min uten bilder | 06:28–nå h=56",
+   "19 min uten bilder | 06:06–06:26 h=56",
+   "13 min uten bilder | 05:52–06:06 h=56",
+   "43 min uten bilder | 05:06–05:50 h=56",
+   "29 min uten bilder | 04:36–05:06 h=56",
+   "21 min uten bilder | 04:02–04:24 h=56",
+   "55 min uten bilder | 03:06–04:02 h=56",
+   "13 min uten bilder | 02:52–03:06 h=56",
+   "45 min uten bilder | 02:07–02:52 h=56",
+   "46 min uten bilder | 01:19–02:06 h=56",
+   "51 min uten bilder | 00:28–01:19 h=56",
+   "23 min uten bilder | 00:02–00:25 h=56",
+   "19 min uten bilder | 23:43–00:02 h=56",
+   "33 min uten bilder | 23:08–23:42 h=56",
+   "23 min uten bilder | 22:32–22:56 h=56",
+   "24 min uten bilder | 21:46–22:11 h=56",
+   "40 min uten bilder | 21:02–21:43 h=56",
+   "32 min uten bilder | 20:27–20:59 h=56",
+   "46 min uten bilder | 19:37–20:24 h=56",
+   "46 min uten bilder | 18:49–19:36 h=56",
+   "47 min uten bilder | 17:59–18:47 h=56",
+   "18 min uten bilder | 17:39–17:57 h=56",
+   "16 min uten bilder | 17:21–17:38 h=56",
+   "26 min uten bilder | 16:53–17:19 h=56",
+   "20 min uten bilder | 16:31–16:51 h=56",
+   "5 t 16 min uten bilder | 11:14–16:31 h=56",
+   "57 min uten bilder | 09:55–10:52 h=56",
+   "11 t 45 min uten bilder | 5. april 22:10–09:55 h=57"
+  ],
+  "hourCaps": [
+   "06 3 hull",
+   "05 2 hull",
+   "04 2 hull",
+   "03 1 hull",
+   "02 2 hull",
+   "01 1 hull",
+   "00 2 hull",
+   "23 1 hull",
+   "22 2 hull",
+   "21 1 hull",
+   "20 2 hull",
+   "19 1 hull",
+   "18 1 hull",
+   "17 3 hull",
+   "16 2 hull",
+   "10 1 hull",
+   "09 1 hull"
+  ],
+  "dates": [
+   "7. april",
+   "6. april"
+  ],
+  "end": "Døgnet starter 6. april 06:41",
+  "sw": 390,
+  "buttons": 0,
+  "amber": [
+   "lv-blind",
+   "lv-gap lv-gapnow",
+   "SPAN",
+   "B"
+  ],
+  "axe": [],
+  "fn": 1,
+  "sizes": [
+   7690
+  ],
+  "bilde": 6,
+  "console": []
+ },
+ "fidelity-natta-verst-320": {
+  "status": "Siste døgn til 06:41\n28 hull over 10 min",
+  "line": "Siste døgn: 28 hull over 10 min",
+  "pieces": [
+   [
+    "lv-hole",
+    0,
+    13.5
+   ],
+   [
+    "lv-seen",
+    13.5,
+    13.8
+   ],
+   [
+    "lv-hole",
+    13.5,
+    17.4
+   ],
+   [
+    "lv-seen",
+    17.4,
+    19
+   ],
+   [
+    "lv-hole",
+    19,
+    41
+   ],
+   [
+    "lv-seen",
+    41,
+    41.3
+   ],
+   [
+    "lv-hole",
+    41,
+    42.4
+   ],
+   [
+    "lv-seen",
+    42.4,
+    42.7
+   ],
+   [
+    "lv-hole",
+    42.5,
+    44.3
+   ],
+   [
+    "lv-seen",
+    44.3,
+    44.7
+   ],
+   [
+    "lv-hole",
+    44.5,
+    45.6
+   ],
+   [
+    "lv-seen",
+    45.6,
+    46
+   ],
+   [
+    "lv-hole",
+    45.7,
+    46.9
+   ],
+   [
+    "lv-seen",
+    46.9,
+    47.3
+   ],
+   [
+    "lv-hole",
+    47.1,
+    50.4
+   ],
+   [
+    "lv-seen",
+    50.4,
+    50.7
+   ],
+   [
+    "lv-hole",
+    50.6,
+    53.8
+   ],
+   [
+    "lv-seen",
+    53.8,
+    54.1
+   ],
+   [
+    "lv-hole",
+    53.9,
+    57.1
+   ],
+   [
+    "lv-seen",
+    57.1,
+    57.5
+   ],
+   [
+    "lv-hole",
+    57.3,
+    59.6
+   ],
+   [
+    "lv-seen",
+    59.6,
+    60
+   ],
+   [
+    "lv-hole",
+    59.8,
+    62.7
+   ],
+   [
+    "lv-seen",
+    62.7,
+    63
+   ],
+   [
+    "lv-hole",
+    62.9,
+    64.6
+   ],
+   [
+    "lv-seen",
+    64.6,
+    66
+   ],
+   [
+    "lv-hole",
+    66,
+    67.7
+   ],
+   [
+    "lv-seen",
+    67.7,
+    68.6
+   ],
+   [
+    "lv-hole",
+    68.6,
+    70.9
+   ],
+   [
+    "lv-seen",
+    70.9,
+    71.3
+   ],
+   [
+    "lv-hole",
+    71,
+    72.3
+   ],
+   [
+    "lv-seen",
+    72.3,
+    72.6
+   ],
+   [
+    "lv-hole",
+    72.3,
+    73.9
+   ],
+   [
+    "lv-seen",
+    73.9,
+    74.3
+   ],
+   [
+    "lv-hole",
+    74.1,
+    77.7
+   ],
+   [
+    "lv-seen",
+    77.7,
+    78
+   ],
+   [
+    "lv-hole",
+    77.7,
+    80.9
+   ],
+   [
+    "lv-seen",
+    80.9,
+    81.3
+   ],
+   [
+    "lv-hole",
+    81,
+    84.1
+   ],
+   [
+    "lv-seen",
+    84.1,
+    84.5
+   ],
+   [
+    "lv-hole",
+    84.1,
+    85.1
+   ],
+   [
+    "lv-seen",
+    85.1,
+    85.4
+   ],
+   [
+    "lv-hole",
+    85.1,
+    88.9
+   ],
+   [
+    "lv-seen",
+    89,
+    89.3
+   ],
+   [
+    "lv-hole",
+    89,
+    90.5
+   ],
+   [
+    "lv-seen",
+    90.5,
+    91.4
+   ],
+   [
+    "lv-hole",
+    91.4,
+    93.4
+   ],
+   [
+    "lv-seen",
+    93.4,
+    93.8
+   ],
+   [
+    "lv-hole",
+    93.4,
+    96.4
+   ],
+   [
+    "lv-seen",
+    96.4,
+    96.8
+   ],
+   [
+    "lv-hole",
+    96.6,
+    97.5
+   ],
+   [
+    "lv-seen",
+    97.5,
+    97.9
+   ],
+   [
+    "lv-hole",
+    97.5,
+    98.9
+   ],
+   [
+    "lv-seen",
+    98.9,
+    99.3
+   ],
+   [
+    "lv-blind",
+    97.9,
+    100
+   ]
+  ],
+  "hours": [
+   "06",
+   "00",
+   "18",
+   "12"
+  ],
+  "gaps": [
+   "12 min uten bilder | 06:28–nå h=56",
+   "19 min uten bilder | 06:06–06:26 h=56",
+   "13 min uten bilder | 05:52–06:06 h=56",
+   "43 min uten bilder | 05:06–05:50 h=56",
+   "29 min uten bilder | 04:36–05:06 h=56",
+   "21 min uten bilder | 04:02–04:24 h=56",
+   "55 min uten bilder | 03:06–04:02 h=56",
+   "13 min uten bilder | 02:52–03:06 h=56",
+   "45 min uten bilder | 02:07–02:52 h=56",
+   "46 min uten bilder | 01:19–02:06 h=56",
+   "51 min uten bilder | 00:28–01:19 h=56",
+   "23 min uten bilder | 00:02–00:25 h=56",
+   "19 min uten bilder | 23:43–00:02 h=56",
+   "33 min uten bilder | 23:08–23:42 h=56",
+   "23 min uten bilder | 22:32–22:56 h=56",
+   "24 min uten bilder | 21:46–22:11 h=56",
+   "40 min uten bilder | 21:02–21:43 h=56",
+   "32 min uten bilder | 20:27–20:59 h=56",
+   "46 min uten bilder | 19:37–20:24 h=56",
+   "46 min uten bilder | 18:49–19:36 h=56",
+   "47 min uten bilder | 17:59–18:47 h=56",
+   "18 min uten bilder | 17:39–17:57 h=56",
+   "16 min uten bilder | 17:21–17:38 h=56",
+   "26 min uten bilder | 16:53–17:19 h=56",
+   "20 min uten bilder | 16:31–16:51 h=56",
+   "5 t 16 min uten bilder | 11:14–16:31 h=57",
+   "57 min uten bilder | 09:55–10:52 h=56",
+   "11 t 45 min uten bilder | 5. april 22:10–09:55 h=57"
+  ],
+  "hourCaps": [
+   "06 3 hull",
+   "05 2 hull",
+   "04 2 hull",
+   "03 1 hull",
+   "02 2 hull",
+   "01 1 hull",
+   "00 2 hull",
+   "23 1 hull",
+   "22 2 hull",
+   "21 1 hull",
+   "20 2 hull",
+   "19 1 hull",
+   "18 1 hull",
+   "17 3 hull",
+   "16 2 hull",
+   "10 1 hull",
+   "09 1 hull"
+  ],
+  "dates": [
+   "7. april",
+   "6. april"
+  ],
+  "end": "Døgnet starter 6. april 06:41",
+  "sw": 320,
+  "buttons": 0,
+  "amber": [
+   "lv-blind",
+   "lv-gap lv-gapnow",
+   "SPAN",
+   "B"
+  ],
+  "axe": [],
+  "fn": 1,
+  "sizes": [
+   7690
+  ],
+  "bilde": 4,
+  "console": []
+ },
+ "fidelity-natta-henter-mobile": {
+  "status": "Henter natta",
+  "hours": [],
+  "gaps": [],
+  "hourCaps": [],
+  "dates": [],
+  "sw": 390,
+  "buttons": 0,
+  "amber": [],
+  "axe": [],
+  "fn": 1,
+  "sizes": [],
+  "bilde": 0,
+  "console": []
+ },
+ "fidelity-natta-utensvar-mobile": {
+  "status": "Får ikke kontakt med Lammevakt",
+  "hours": [],
+  "gaps": [],
+  "hourCaps": [],
+  "dates": [],
+  "sw": 390,
+  "buttons": 0,
+  "amber": [],
+  "axe": [],
+  "fn": 1,
+  "sizes": [],
+  "bilde": 0,
+  "console": [
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "fidelity-natta-bildefeil-mobile": {
+  "status": "Siste døgn til 06:41\n2 hull over 10 min",
+  "line": "Siste døgn: 2 hull over 10 min",
+  "pieces": [
+   [
+    "lv-seen",
+    0,
+    30.6
+   ],
+   [
+    "lv-hole",
+    30.6,
+    31.6
+   ],
+   [
+    "lv-seen",
+    31.6,
+    70.8
+   ],
+   [
+    "lv-hole",
+    70.8,
+    73.4
+   ],
+   [
+    "lv-seen",
+    73.4,
+    100
+   ]
+  ],
+  "hours": [
+   "06",
+   "00",
+   "18",
+   "12"
+  ],
+  "gaps": [
+   "37 min uten bilder | 23:41–00:18 h=56",
+   "14 min uten bilder | 14:02–14:16 h=56"
+  ],
+  "hourCaps": [
+   "00 1 hull",
+   "14 1 hull"
+  ],
+  "dates": [
+   "7. april",
+   "6. april"
+  ],
+  "end": "Døgnet starter 6. april 06:41",
+  "sw": 390,
+  "buttons": 0,
+  "amber": [],
+  "axe": [],
+  "fn": 1,
+  "sizes": [
+   19195
+  ],
+  "bilde": 23,
+  "console": [
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+   "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  ]
+ }
+}

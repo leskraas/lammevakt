@@ -1,0 +1,81 @@
+--- C1 boundaries: receiver answer and rows
+gap lengths s (newest first): [ 601, 659.999, 600.001 ]
+rows [
+  '10 min uten bilder | 03:42–03:52',
+  '10 min uten bilder | 03:01–03:12',
+  '10 min uten bilder | 02:21–02:31'
+] count 3 hull over 10 min
+around first row 03:52 / 10 min uten bilder 03:42–03:52 / 03:40
+--- C2 gap from before the day, ended; and going on since before the day
+ended [ '11 t 45 min uten bilder | 5. april 22:10–09:55' ] 1 hull over 10 min pictures 126
+ongoing30h [ '30 t uten bilder | 6. april 00:41–nå' ] 1 hull over 10 min pictures 0
+--- C4 access with 28 gaps, pictures and without
+195 195 elements past the edge [] axe serious/critical []
+320 320 elements past the edge [] axe serious/critical []
+390 390 elements past the edge [] axe serious/critical []
+image nodes named for the line [ [ 'image', 'Siste døgn: 28 hull over 10 min', 55 ] ]
+- main:
+  - link "Fjøset":
+    - /url: /
+  - heading "Natta" [level=1]
+  - status:
+    - paragraph: Siste døgn til 06:41 28 hull over 10 min
+  - 'img "Siste døgn: 28 hull over 10 min"'
+  - heading "7. april" [level=2]
+  - heading "06" [level=3]
+  - text: 3 hull
+  - list:
+    - listitem: 12 min uten bilder 06:28–nå
+    - listitem:
+      - img "Bilde fra fjøset, 06:26"
+tab walk [
+  'BODY FjøsetNattaSiste døgn til 06:4',
+  'A Fjøset',
+  'BODY FjøsetNattaSiste døgn til 06:4',
+  'A Fjøset'
+]
+--- owner 1: fetch only near, failed picture dashed, with gap rows
+gaps 71 hull over 10 min fetched on open 5 cells within 300 px 5 of 72
+dashed [ [ '06:21', 'dashed', 114, 76 ] ] img box [ 114, 76 ]
+after scrolling to the end: requests 72 distinct 72
+--- owner 2: taken up again
+before {
+  status: 'Siste døgn til 06:41 | 1 hull over 10 min',
+  label: 'Siste døgn: 1 hull over 10 min',
+  rows: [ '21 min uten bilder 06:20–nå', '06:20' ],
+  line: [ 'lv-hole 0.0-98.5', 'lv-seen 98.5-98.8', 'lv-blind 98.3-100.0' ],
+  buttons: 0
+}
+questions after 11 s open 1
+after take up {
+  status: 'Siste døgn til 07:12 | 2 hull over 10 min',
+  label: 'Siste døgn: 2 hull over 10 min',
+  rows: [
+    '07:11',
+    '20 min uten bilder 06:50–07:11',
+    '06:50',
+    '30 min uten bilder 06:20–06:50',
+    '06:20'
+  ],
+  line: [
+    'lv-hole 0.0-96.4',
+    'lv-seen 96.4-96.7',
+    'lv-hole 96.4-98.5',
+    'lv-seen 98.5-98.8',
+    'lv-hole 98.5-99.9',
+    'lv-seen 99.9-100.2'
+  ],
+  buttons: 0
+} questions 2
+receiver silent: unchanged true questions 3 axe []
+phone offline: unchanged true
+back online Siste døgn til 08:00 | 3 hull over 10 min rows [ '49 min uten bilder 07:11–nå', '07:11' ] console [ 'Failed to load resource: net::ERR_INTERNET_DISCONNECTED' ]
+--- owner 3 / budgets: answer sizes and questions
+17,280 pictures, no gap | count Ingen hull over 10 min | questions 1 | answer bytes [ 19250 ] | receiver ms 36 bytes 12567 | pictures fetched on open 23 of 145 distinct 23 | axe [] | console []
+144 gaps | count 144 hull over 10 min | questions 1 | answer bytes [ 34237 ] | receiver ms 4 bytes 22846 | pictures fetched on open 5 of 144 distinct 5 | axe [] | console []
+day with 2 gaps, every 5 s | count 2 hull over 10 min | questions 1 | answer bytes [ 19195 ] | receiver ms 33 bytes 12536 | pictures fetched on open 23 of 143 distinct 23 | axe [] | console []
+--- budgets: Fjøset (main flow) and Prøv igjen on Natta
+Fjøset 16 s open: questions 4 intervals ms [ 4998, 4998, 5000 ] picture downloads 1 distinct 1
+Fjøset visible again: questions 1 axe [] console []
+Natta from Fjøset: questions in 6 s 1
+Prøv igjen: questions 1 focus Natta count 2 hull over 10 min
