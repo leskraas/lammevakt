@@ -1,0 +1,189 @@
+## main: Vannblære buttons at open (390)
+[
+  {
+    "ariaLabel": "Vannblære, Søye 2388, 12:59",
+    "visible": "Vannblære 12:59",
+    "ariaDisabled": "true",
+    "box": "32,225,326,56",
+    "nameContainsVisible": false
+  },
+  {
+    "ariaLabel": "Vannblære, B",
+    "visible": "Vannblære",
+    "ariaDisabled": "false",
+    "box": "32,481,326,56",
+    "nameContainsVisible": true
+  }
+]
+## main: axe
+{
+  "defaultAnalyze": [
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "nodes": [
+        "<button class=\"lv-btn lv-tall lv-stack lv-logged\" aria-label=\"Vannblære, Søye 2388, 12:59\" aria-disabled=\"true\" aria-busy=\"false\">"
+      ]
+    },
+    {
+      "id": "region",
+      "impact": "moderate",
+      "nodes": [
+        "<input class=\"lv-field\" aria-label=\"Søye eller binge\" placeholder=\"Søye eller binge\" maxlength=\"40\" autocomplete=\"off\" autocorrect=\"off\" spellcheck=\"false\" enterkeyhint=\"go\" value=\"\" name=\"name\">"
+      ]
+    }
+  ],
+  "labelContentNameMismatchRule": [
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "nodes": 1
+    }
+  ]
+}
+## head: Vannblære buttons at open (390)
+[
+  {
+    "ariaLabel": "Vannblære 12:59, Søye 2388",
+    "visible": "Vannblære 12:59",
+    "ariaDisabled": "true",
+    "box": "32,225,326,56",
+    "nameContainsVisible": true
+  },
+  {
+    "ariaLabel": "Vannblære, B",
+    "visible": "Vannblære",
+    "ariaDisabled": "false",
+    "box": "32,481,326,56",
+    "nameContainsVisible": true
+  }
+]
+## head: axe
+{
+  "defaultAnalyze": [
+    {
+      "id": "region",
+      "impact": "moderate",
+      "nodes": [
+        "<input class=\"lv-field\" aria-label=\"Søye eller binge\" placeholder=\"Søye eller binge\" maxlength=\"40\" autocomplete=\"off\" autocorrect=\"off\" spellcheck=\"false\" enterkeyhint=\"go\" value=\"\" name=\"name\">"
+      ]
+    }
+  ],
+  "labelContentNameMismatchRule": []
+}
+## head: axe (1440)
+{
+  "defaultAnalyze": [
+    {
+      "id": "region",
+      "impact": "moderate",
+      "nodes": [
+        "<input class=\"lv-field\" aria-label=\"Søye eller binge\" placeholder=\"Søye eller binge\" maxlength=\"40\" autocomplete=\"off\" autocorrect=\"off\" spellcheck=\"false\" enterkeyhint=\"go\" value=\"\" name=\"name\" style=\"\">"
+      ]
+    }
+  ],
+  "labelContentNameMismatchRule": []
+}
+## head: unlogged button by exact name «Vannblære, B»
+1
+## head: accessibility tree of B before
+"- listitem:\n  - heading \"B\" [level=2]\n  - text: startet 12:24\n  - button \"Ferdig, B\": Ferdig\n  - paragraph: 1 t 20 min igjen til 2 timer\n  - paragraph: Pressveer i 40 min Grense 2–3 timer\n  - button \"Vannblære, B\": Vannblære"
+## head: after tap on B: buttons
+[
+  {
+    "ariaLabel": "Vannblære 12:59, Søye 2388",
+    "visible": "Vannblære 12:59",
+    "ariaDisabled": "true",
+    "box": "32,225,326,56",
+    "nameContainsVisible": true
+  },
+  {
+    "ariaLabel": "Vannblære 13:04, B",
+    "visible": "Vannblære 13:04",
+    "ariaDisabled": "true",
+    "box": "32,481,326,56",
+    "nameContainsVisible": true
+  }
+]
+## head: requests for the tap
+[
+  "POST"
+]
+## head: accessibility tree after
+"- list:\n  - listitem:\n    - heading \"Søye 2388\" [level=2]\n    - text: startet 12:14\n    - button \"Ferdig, Søye 2388\": Ferdig\n    - paragraph: 25 min igjen til 30 min\n    - paragraph: 5 min siden vannblære Grense 30 min\n    - button \"Vannblære 12:59, Søye 2388\" [disabled]: Vannblære 12:59\n  - listitem:\n    - heading \"B\" [level=2]\n    - text: startet 12:24\n    - button \"Ferdig, B\": Ferdig\n    - paragraph: 30 min igjen til 30 min\n    - paragraph: 0 min siden vannblære Grense 30 min\n    - button \"Vannblære 13:04, B\" [disabled]: Vannblære 13:04"
+## head: focused name
+"Vannblære 13:04, B"
+## head: axe after tap
+{
+  "defaultAnalyze": [
+    {
+      "id": "region",
+      "impact": "moderate",
+      "nodes": [
+        "<input class=\"lv-field\" aria-label=\"Søye eller binge\" placeholder=\"Søye eller binge\" maxlength=\"40\" autocomplete=\"off\" autocorrect=\"off\" spellcheck=\"false\" enterkeyhint=\"go\" value=\"\" name=\"name\" style=\"\">"
+      ]
+    }
+  ],
+  "labelContentNameMismatchRule": []
+}
+## head: after reload
+[
+  {
+    "ariaLabel": "Vannblære 12:59, Søye 2388",
+    "visible": "Vannblære 12:59",
+    "ariaDisabled": "true",
+    "box": "32,225,326,56",
+    "nameContainsVisible": true
+  },
+  {
+    "ariaLabel": "Vannblære 13:04, B",
+    "visible": "Vannblære 13:04",
+    "ariaDisabled": "true",
+    "box": "32,481,326,56",
+    "nameContainsVisible": true
+  }
+]
+## head: tabs to reach «Vannblære, Uten navn»
+2
+## head: after Enter
+{
+  "focused": "Vannblære 13:04, Uten navn",
+  "buttons": [
+    {
+      "ariaLabel": "Vannblære 12:59, Søye 2388",
+      "visible": "Vannblære 12:59",
+      "ariaDisabled": "true",
+      "box": "32,119,326,56",
+      "nameContainsVisible": true
+    },
+    {
+      "ariaLabel": "Vannblære 13:04, B",
+      "visible": "Vannblære 13:04",
+      "ariaDisabled": "true",
+      "box": "32,375,326,56",
+      "nameContainsVisible": true
+    },
+    {
+      "ariaLabel": "Vannblære 13:04, Uten navn",
+      "visible": "Vannblære 13:04",
+      "ariaDisabled": "true",
+      "box": "32,632,326,56",
+      "nameContainsVisible": true
+    }
+  ]
+}
+## head: axe at end
+{
+  "defaultAnalyze": [
+    {
+      "id": "region",
+      "impact": "moderate",
+      "nodes": [
+        "<input class=\"lv-field\" aria-label=\"Søye eller binge\" placeholder=\"Søye eller binge\" maxlength=\"40\" autocomplete=\"off\" autocorrect=\"off\" spellcheck=\"false\" enterkeyhint=\"go\" name=\"name\" value=\"\" style=\"\">"
+      ]
+    }
+  ],
+  "labelContentNameMismatchRule": []
+}
+## head: console errors
+[]

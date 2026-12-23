@@ -1,0 +1,134 @@
+== pocs/fodselsuret
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +128
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 128, reused 128, downloaded 0, added 128, done
+
+dependencies:
++ @neondatabase/serverless 1.2.2
++ @tanstack/react-router 1.171.0
++ @tanstack/react-start 1.170.1
++ react 19.3.1
++ react-dom 19.3.1
+
+devDependencies:
++ @axe-core/playwright 4.14.1
++ @electric-sql/pglite 0.6.3
++ @playwright/test 1.63.0
++ @types/node 22.20.8
++ @types/react 19.3.4
++ @types/react-dom 19.3.0
++ @vitejs/plugin-react 6.3.1
++ nitro 3.0.261211-rc
++ typescript 7.0.2
++ vite 8.4.4
+
+Done in 497ms using pnpm v10.28.0
+
+> fodselsuret@ check /tmp/claude-0/s/969338876170/scratchpad/tmp.0qDWQW3xMz/wt/87-qa/pocs/fodselsuret
+> vite build && tsc && playwright test
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 168 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/public/assets/styles-yCOU28X6.css    5.90 kB │ gzip:   2.10 kB
+.output/public/assets/routes-C4R15Zr-.js    13.00 kB │ gzip:   5.07 kB
+.output/public/assets/index-IyfreEim.js    352.93 kB │ gzip: 114.20 kB
+
+✓ built in 265ms
+vite v8.4.4 building ssr environment for production...
+transforming...
+✓ 138 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/nitro-service.json                               0.02 kB │ gzip:  0.04 kB
+node_modules/.nitro/vite/services/ssr/assets/styles-yCOU28X6.css                       5.90 kB │ gzip:  2.10 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-BPz3IOq1.js         0.26 kB │ gzip:  0.17 kB
+node_modules/.nitro/vite/services/ssr/assets/start-BV2Yfwre.js                         0.26 kB │ gzip:  0.19 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-B6z5JOcD.js    0.60 kB │ gzip:  0.33 kB
+node_modules/.nitro/vite/services/ssr/assets/farm.server-BdA-rvJ7.js                   0.88 kB │ gzip:  0.51 kB
+node_modules/.nitro/vite/services/ssr/assets/router-C7FMl8FD.js                        5.98 kB │ gzip:  2.67 kB
+node_modules/.nitro/vite/services/ssr/assets/api-BspaE1ae.js                          11.94 kB │ gzip:  4.23 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-CotUNFpC.js                       25.09 kB │ gzip:  7.82 kB
+node_modules/.nitro/vite/services/ssr/index.js                                       308.98 kB │ gzip: 76.29 kB
+
+✓ built in 140ms
+
+[nitro] o Building [Nitro] (preset: node-server, compatibility: 2026-12-23)
+[nitro] √ Generated public .output/public
+vite v8.4.4 building nitro environment for production...
+transforming...
+✓ 204 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/server/_ssr/start-BV2Yfwre.mjs                    0.12 kB │ gzip:   0.11 kB
+.output/server/_ssr/empty-plugin-adapters-BPz3IOq1.mjs    0.21 kB │ gzip:   0.15 kB
+.output/server/_tanstack-start-manifest_v-B6z5JOcD.mjs    0.65 kB │ gzip:   0.37 kB
+.output/server/_ssr/farm.server-BdA-rvJ7.mjs              0.93 kB │ gzip:   0.54 kB
+.output/server/_chunks/ssr-renderer.mjs                   1.07 kB │ gzip:   0.54 kB
+.output/server/_runtime.mjs                               1.28 kB │ gzip:   0.60 kB
+.output/server/_ssr/router-C7FMl8FD.mjs                   6.00 kB │ gzip:   2.60 kB
+.output/server/_libs/tanstack__history.mjs               11.58 kB │ gzip:   3.45 kB
+.output/server/_ssr/api-BspaE1ae.mjs                     11.81 kB │ gzip:   4.19 kB
+.output/server/index.mjs                                 23.47 kB │ gzip:   7.64 kB
+.output/server/_ssr/routes-CotUNFpC.mjs                  26.65 kB │ gzip:   7.88 kB
+.output/server/_libs/@tanstack/react-router+[2...].mjs   38.77 kB │ gzip:   9.75 kB
+.output/server/_libs/h3+rou3+srvx.mjs                    89.13 kB │ gzip:  23.42 kB
+.output/server/_libs/neondatabase__serverless.mjs       185.46 kB │ gzip:  52.44 kB
+.output/server/_ssr/ssr.mjs                             301.41 kB │ gzip:  75.11 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs   674.68 kB │ gzip: 142.20 kB
+
+✓ built in 188ms
+[nitro] i Generated .output/nitro.json
+
+[nitro] √ You can preview this build using npx vite preview
+
+Running 42 tests using 2 workers
+
+  ✓   2 e2e/actions.spec.ts:25:1 › a start and a «Ferdig» each leave one log row: action, actor, lambing and time (1.6s)
+  ✓   3 e2e/actions.spec.ts:42:1 › the same start or «Ferdig» sent twice is one change and one log row (29ms)
+  ✓   4 e2e/actions.spec.ts:52:1 › when the log row cannot be written, the lambing is as it was (74ms)
+  ✓   5 e2e/actions.spec.ts:67:1 › an actor the action does not allow is refused: nothing changes and nothing is logged (12ms)
+  ✓   6 e2e/actions.spec.ts:76:1 › input an action does not take is refused: nothing changes and nothing is logged (9ms)
+  ✓   7 e2e/actions.spec.ts:90:1 › a «Vannblære» is one step with the time of the tap, and one log row, however often it is sent (13ms)
+  ✓   8 e2e/actions.spec.ts:107:1 › a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged (22ms)
+  ✓   9 e2e/actions.spec.ts:138:1 › a finished lambing takes no «Vannblære» (7ms)
+  ✓  10 e2e/actions.spec.ts:145:1 › a start and a «Ferdig» are saved with the time of the tap, which is never in the future (22ms)
+  ✓  11 e2e/actions.spec.ts:165:1 › a refused step says which step came last, and changes nothing (21ms)
+  ✓  12 e2e/clock.spec.ts:10:1 › the last step logged decides the clock, when it runs from and when its limit is reached (3ms)
+  ✓  13 e2e/clock.spec.ts:18:1 › the water bag clock counts to 30 minutes, then past it, and its limit line is full at 45 (2ms)
+  ✓  14 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (2.9s)
+  ✓  15 e2e/light-button.spec.ts:12:3 › the light button of the design system never lets the dark page through, and shows that it is pressed (491ms)
+  ✓  16 e2e/light-button.spec.ts:12:3 › the light button of this app never lets the dark page through, and shows that it is pressed (488ms)
+  ✓   1 e2e/answers.spec.ts:18:1 › a start whose answer is lost is one lambing, not two (7.2s)
+  ✓  17 e2e/open.spec.ts:4:1 › the farm's code opens the app once per phone, and nothing else does (2.8s)
+  ✓  19 e2e/open.spec.ts:76:1 › when the server fails, the page says so and only the log says why (646ms)
+  ✓  20 e2e/open.spec.ts:107:1 › when the database fails, the page says so and only the log says why (433ms)
+  ✓  21 e2e/open.spec.ts:120:1 › a database address pasted with something around it never reaches the log (415ms)
+  ✓  18 e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer (6.4s)
+  ✓  23 e2e/answers.spec.ts:137:1 › a slow answer never turns the clock back (2.4s)
+  ✓  22 e2e/refused.spec.ts:56:1 › a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast» (5.7s)
+  ✓  24 e2e/answers.spec.ts:159:1 › the start bar never covers what has the focus (2.4s)
+  ✓  26 e2e/serve.spec.ts:8:1 › a test opens the list, which starts the database (1.6s)
+  ✓  27 e2e/serve.spec.ts:15:1 › its server is gone when the next test starts (1ms)
+  ✓  28 e2e/unsaved.spec.ts:34:1 › a step that is not saved says so and the old clock runs on, until «Prøv igjen» saves it with its first time (4.0s)
+  ✓  25 e2e/refused.spec.ts:104:1 › a «Ferdig» from before the other phone's «Vannblære» is refused, and says so until «Forkast» (8.6s)
+  ✓  29 e2e/unsaved.spec.ts:78:1 › «Prøv igjen» saves the change with the time of the first tap, and «Forkast» changes nothing (6.2s)
+  ✓  31 e2e/unsaved.spec.ts:126:1 › a start that is not saved is a card without a clock, in view, and another can be started (4.2s)
+  ✓  30 e2e/refused.spec.ts:147:1 › a refused «Ferdig» is discarded without a change, and one on a finished lambing is no refusal (10.0s)
+  ✓  32 e2e/unsaved.spec.ts:170:1 › «Ingen kontakt» stands from the first request that fails until one is answered, and moves no button (2.3s)
+  ✓  34 e2e/unsaved.spec.ts:206:1 › the message comes when the first try gets no answer, not when the last one gives up (3.0s)
+  ✓  33 e2e/refused.spec.ts:183:1 › a refused step never leaves the screen when only the list gets through, and has the time as soon as an answer gives it (8.4s)
+  ✓  35 e2e/unsaved.spec.ts:226:1 › a message that is in view does not scroll the list, also when the top of its lambing is not (4.5s)
+  ✓  37 e2e/unsaved.spec.ts:247:1 › a step the server refuses gets the same message, and is no lost contact (3.0s)
+  ✓  36 e2e/refused.spec.ts:213:1 › a step whose answers were all lost is saved after all, also when the lambing was ended after it (4.9s)
+  ✓  38 e2e/water-bag.spec.ts:11:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock (4.6s)
+  ✓  40 e2e/water-bag.spec.ts:113:1 › the logged «Vannblære» says its time and its lambing, and axe finds nothing serious in the list (2.5s)
+  ✓  39 e2e/refused.spec.ts:232:1 › a «ferdig» line that comes after the list pauses the taps, so none lands on another lambing (6.5s)
+  ✓  41 e2e/water-bag.spec.ts:122:1 › a «Vannblære» that is not saved leaves the clock running, and one whose answer is lost is one step (3.7s)
+  ✓  42 e2e/water-bag.spec.ts:142:1 › a lambing that moves out of view after a tap is brought back, also when another phone was first or no answer came (5.6s)
+
+  42 passed (1.1m)
