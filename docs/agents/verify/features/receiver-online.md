@@ -32,6 +32,9 @@ Human detection goes off, in the phone app, before the snapshot step. It asks
 for no memory card and no video: **Record** stays off. Sound detection goes off
 too, or at least its **Record** and **Take snapshot**.
 
+The manuals behind `[manual]`: [the long one, V1.2](https://asset.conrad.com/media10/add/160267/c1/-/en/002575645ML01/navodila-za-uporabo-2575645-foscam-sd4-fscsd4-wlan-ip-nadzorna-kamera-2304-x-1536-piksel.pdf),
+which the guide's menu names come from, and [the short one for SD2/HT2/SD4](https://asset.conrad.com/media10/add/160267/c1/-/en/002575645ML00/navodila-za-uporabo-2575645-foscam-sd4-fscsd4-wlan-ip-nadzorna-kamera-2304-x-1536-piksel.pdf).
+
 ## Gotchas
 
 - `.local` makes Caddy sign the certificate itself. Let's Encrypt, Oracle's own
