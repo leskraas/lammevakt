@@ -1,0 +1,27 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+TIMEOUT=30 WAITS=(1, 4, 15, 60)
+   0.0s server: 2_205_011.jpg try 1 -> stops-halfway
+   0.0s server: 0123456789abcdef.jpg try 1 -> silent
+   0.0s server: 4_001_003.jpg try 1 -> 429
+   0.0s server: 2_205_012.jpg try 1 -> half-says-whole
+   0.0s server: 0_204_000.jpg try 1 -> text
+   1.0s server: 2_205_011.jpg try 2 -> whole picture
+   1.0s server: 4_001_003.jpg try 2 -> whole picture
+   1.1s server: 0_204_000.jpg try 2 -> whole picture
+   1.1s server: 2_205_012.jpg try 2 -> whole picture
+  31.1s server: 0123456789abcdef.jpg try 2 -> whole picture
+| Kind | tune: no lamb | lamb | unclear | judge: no lamb | lamb | unclear |
+| --- | --- | --- | --- | --- | --- | --- |
+| calm ewe | 0 | 0 | 0 | 1 | 0 | 0 |
+| lamb | 0 | 0 | 0 | 0 | 1 | 0 |
+| ewe pawing | 0 | 0 | 0 | 0 | 0 | 1 |
+| blurred | 0 | 0 | 0 | 1 | 0 | 0 |
+| sheep far away | 0 | 0 | 0 | 1 | 0 | 0 |
+| ewe lying down or getting up | 1 | 0 | 0 | 0 | 0 | 0 |
+| dark | 1 | 0 | 0 | 0 | 0 | 0 |
+| **All** | 2 | 0 | 0 | 3 | 1 | 1 |
+
+7 pictures: /tmp/claude-0/s/713836509568/scratchpad/s/qa-data-72/f-once/answers.csv
+exit=0
+after 31s the folder holds: ['0123456789abcdef.jpg', '0_204_000-blurred.jpg', '0_204_000.jpg', '2_205_011.jpg', '2_205_012.jpg', '4_001_003-dark.jpg', '4_001_003.jpg', 'answers.csv']
+files whose bytes are not the whole picture: []

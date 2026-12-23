@@ -1,0 +1,31 @@
+== folder
+492
+491
+0
+219M	/tmp/claude-0/s/713836509568/scratchpad/s/qa-data-72/open
+== run again, complete folder
+491 pictures: /tmp/claude-0/s/713836509568/scratchpad/s/qa-data-72/open/answers.csv
+exit=0
+== run again with a dead proxy (no network)
+491 pictures: /tmp/claude-0/s/713836509568/scratchpad/s/qa-data-72/open/answers.csv
+== one downloaded picture and one copy removed
+removed 0_204_000.jpg 0_057_043-dark.jpg
+ASKED https://huggingface.co/datasets/CondorG/LambingSheep/resolve/148bd1f6a472900d284705e383b0c5a3592b7a5b/test/0_204_000.jpg
+491 pictures: /tmp/claude-0/s/713836509568/scratchpad/s/qa-data-72/open/answers.csv
+exit=0
+files written since:
+0_057_043-dark.jpg
+0_204_000.jpg
+answers.csv
+== the score command reads the folder and the answer file
+-- always-yes
+failed: /tmp/claude-0/s/713836509568/scratchpad/s/qa-data-72/runs/20261223-082250-823256-always-yes-judge/report.md
+-- always-no
+failed: /tmp/claude-0/s/713836509568/scratchpad/s/qa-data-72/runs/20261223-082250-890666-always-no-judge/report.md
+-- always-right
+passed: /tmp/claude-0/s/713836509568/scratchpad/s/qa-data-72/runs/20261223-082250-958871-always-right-judge/report.md
+== git
+image files on branch commits:
+0
+pocs/nytt-lam/.gitignore:5:picture-test/pictures/	pocs/nytt-lam/picture-test/pictures/x.jpg
+pocs/nytt-lam/.gitignore:5:picture-test/pictures/	pocs/nytt-lam/picture-test/pictures/answers.csv

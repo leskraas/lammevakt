@@ -1,0 +1,16 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+TIMEOUT=30 WAITS=(1, 4, 15, 60)
+   0.0s server: 0_204_000.jpg try 1 -> stops-halfway
+   0.0s server: 2_205_012.jpg try 1 -> whole picture
+   0.0s server: 2_205_011.jpg try 1 -> whole picture   0.0s server: 0123456789abcdef.jpg try 1 -> whole picture
+
+   0.0s server: 4_001_003.jpg try 1 -> whole picture
+   1.0s server: 0_204_000.jpg try 2 -> stops-halfway
+   5.0s server: 0_204_000.jpg try 3 -> stops-halfway
+  20.0s server: 0_204_000.jpg try 4 -> stops-halfway
+  80.0s server: 0_204_000.jpg try 5 -> stops-halfway
+stopped before writing answers.csv; one from an earlier run is unchanged. Run it again to fetch the rest. Could not fetch:
+0_204_000.jpg: IncompleteRead(85476 bytes read, 85477 more expected)
+exit=1
+after 80s the folder holds: ['0123456789abcdef.jpg', '2_205_011.jpg', '2_205_012.jpg', '4_001_003.jpg']
+files whose bytes are not the whole picture: []

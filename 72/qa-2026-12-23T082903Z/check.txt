@@ -1,0 +1,18 @@
+== pocs/nytt-lam
+Already up to date
+
+Done in 248ms using pnpm v10.28.0
+
+> nytt-lam@ check /tmp/claude-0/s/713836509568/scratchpad/s/wt/72-qa/pocs/nytt-lam
+> cd picture-test && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t .
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+Installed 1 package in 1ms
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 7.456s
+
+OK
+exit=0

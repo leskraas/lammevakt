@@ -1,0 +1,36 @@
+== an unclear picture: empty lamb in answers.csv
+0_192_009.jpg,calm ewe,0_192,009,judge,upright,no,
+0_200_018.jpg,calm ewe,0_200,018,judge,upright,no,
+== judge report: pictures counted (389 rows in judge; 23 unclear)
+53 of 53 (100.0 %) pictures with a lamb found, at least 90 % needed; 309 of 309 without one a false alarm, about 480 a night, at most 1 allowed.
+- Pictures used: 385
+- Clips used: 100 (pictures from no clip: 148)
+## False alarms
+A lamb claimed where there is none.
+| Kind of picture without a lamb | False alarms |
+- Not counted, nobody can say: 202
+- Not counted, nobody can say: 202
+## Lamb
+- Not counted, nobody can say: 23
+## Wrong pictures
+| Picture | Kind | Question | Right answer | Given |
+== one sign changed on one line: 0_204_000 -> +
+10c10
+< 0_200_018? 0_201_020+ 0_202_028? 0_203_004+ 0_204_000 0_20
+---
+> 0_200_018? 0_201_020+ 0_202_028? 0_203_004+ 0_204_000+ 0_2
+| calm ewe | 9 | 0 | 2 | 16 | 0 | 6 |
+| lamb | 0 | 15 | 0 | 0 | 54 | 0 |
+| blurred | 6 | 0 | 0 | 26 | 1 | 0 |
+| **All** | 70 | 15 | 21 | 307 | 55 | 23 |
+0_204_000.jpg,lamb,0_204,000,judge,upright,no,yes
+0_204_000-blurred.jpg,blurred,0_204,,judge,,,yes
+== changed to ?
+| **All** | 70 | 15 | 21 | 307 | 53 | 25 |
+0_204_000.jpg,calm ewe,0_204,000,judge,upright,no,
+0_204_000-blurred.jpg,blurred,0_204,,judge,,,
+== sign on the copy (second occurrence too)
+stopped: /tmp/claude-0/s/713836509568/scratchpad/s/qa-data-72/marks.txt line 29: '0_204_000+' is a copy: change the sign of its original under [judge: LambingSheep]
+exit=1 (run again on its own, the status of the command itself)
+== back to the committed list
+| **All** | 70 | 15 | 21 | 309 | 53 | 23 |

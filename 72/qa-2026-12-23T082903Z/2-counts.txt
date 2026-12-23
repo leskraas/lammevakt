@@ -1,0 +1,14 @@
+('judge', 'no') 309
+('judge', 'unclear') 23
+('judge', 'yes') 53
+('tune', 'no') 70
+('tune', 'unclear') 21
+('tune', 'yes') 15
+clips: 131 clips in both parts: 0
+rows: 491 jpg files: 491 same set: True
+files that do not read as whole JPEG: 0 (one, dc979cc4b88ae026.jpg, is a camera JPEG with a second frame, which Pillow calls MPO; it reads whole)
+identical files: 0
+same bytes in both parts: 0
+/tmp/claude-0/s/713836509568/scratchpad/s/qa-data-72/counts.py:29: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  d = list(Image.open(folder+"/"+f).convert("L").resize((16,16)).getdata()); m=sum(d)/len(d)
+near-alike pairs across parts: 0 []

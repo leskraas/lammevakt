@@ -1,0 +1,16 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+TIMEOUT=30 WAITS=(1, 4, 15, 60)
+   0.0s server: 2_205_011.jpg try 1 -> whole picture
+   0.0s server: 0_204_000.jpg try 1 -> text
+   0.0s server: 0123456789abcdef.jpg try 1 -> whole picture
+   0.0s server: 2_205_012.jpg try 1 -> whole picture
+   0.0s server: 4_001_003.jpg try 1 -> whole picture
+   1.0s server: 0_204_000.jpg try 2 -> text
+   5.0s server: 0_204_000.jpg try 3 -> text
+  20.0s server: 0_204_000.jpg try 4 -> text
+  80.0s server: 0_204_000.jpg try 5 -> text
+stopped before writing answers.csv; one from an earlier run is unchanged. Run it again to fetch the rest. Could not fetch:
+0_204_000.jpg: the source answered with something that is no JPEG
+exit=1
+after 80s the folder holds: ['0123456789abcdef.jpg', '2_205_011.jpg', '2_205_012.jpg', '4_001_003.jpg']
+files whose bytes are not the whole picture: []

@@ -1,0 +1,29 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+test_1_writes_the_folder_and_answer_file_the_test_reads (test_fetch.FetchTest.test_1_writes_the_folder_and_answer_file_the_test_reads) ... ok
+test_2_run_again_fetches_only_what_is_missing (test_fetch.FetchTest.test_2_run_again_fetches_only_what_is_missing) ... ok
+test_3_one_changed_sign_corrects_a_picture_and_its_copy (test_fetch.FetchTest.test_3_one_changed_sign_corrects_a_picture_and_its_copy) ... ok
+test_4_the_kind_follows_the_sign_for_open_images_too (test_fetch.FetchTest.test_4_the_kind_follows_the_sign_for_open_images_too) ... ok
+test_5_a_bad_download_is_tried_again (test_fetch.FetchTest.test_5_a_bad_download_is_tried_again) ... ok
+test_6_a_download_that_keeps_failing_is_named_and_not_saved (test_fetch.FetchTest.test_6_a_download_that_keeps_failing_is_named_and_not_saved) ... ok
+test_7_an_error_without_a_message_is_named_by_its_type (test_fetch.FetchTest.test_7_an_error_without_a_message_is_named_by_its_type) ... ok
+test_8_a_wrong_list_stops_before_the_first_download (test_fetch.FetchTest.test_8_a_wrong_list_stops_before_the_first_download) ... ok
+test_9_the_real_list_holds_what_a_verdict_needs (test_fetch.FetchTest.test_9_the_real_list_holds_what_a_verdict_needs) ... ok
+test_10_a_run_must_name_its_part (test_picture_test.PictureTest.test_10_a_run_must_name_its_part) ... ok
+test_11_names_an_answer_file_it_cannot_read (test_picture_test.PictureTest.test_11_names_an_answer_file_it_cannot_read) ... ok
+test_12_stops_at_an_answer_a_model_cannot_give (test_picture_test.PictureTest.test_12_stops_at_an_answer_a_model_cannot_give) ... ok
+test_13_asks_nothing_when_the_run_has_nowhere_to_be_saved (test_picture_test.PictureTest.test_13_asks_nothing_when_the_run_has_nowhere_to_be_saved) ... ok
+test_14_a_near_miss_shows_the_counts (test_picture_test.PictureTest.test_14_a_near_miss_shows_the_counts) ... ok
+test_1_counts_each_class_and_names_the_wrong_pictures (test_picture_test.PictureTest.test_1_counts_each_class_and_names_the_wrong_pictures) ... ok
+test_2_cannot_tell_has_its_own_line_and_finds_no_lamb (test_picture_test.PictureTest.test_2_cannot_tell_has_its_own_line_and_finds_no_lamb) ... ok
+test_3_false_alarms_in_all_per_kind_and_per_night (test_picture_test.PictureTest.test_3_false_alarms_in_all_per_kind_and_per_night) ... ok
+test_4_no_false_alarm_still_says_how_many_it_could_be (test_picture_test.PictureTest.test_4_no_false_alarm_still_says_how_many_it_could_be) ... ok
+test_5_the_stand_ins (test_picture_test.PictureTest.test_5_the_stand_ins) ... ok
+test_6_the_pass_line (test_picture_test.PictureTest.test_6_the_pass_line) ... ok
+test_7_not_judged_on_tune_or_without_both_kinds (test_picture_test.PictureTest.test_7_not_judged_on_tune_or_without_both_kinds) ... ok
+test_8_stops_before_the_first_question (test_picture_test.PictureTest.test_8_stops_before_the_first_question) ... ok
+test_9_each_run_keeps_its_answers_in_its_own_folder (test_picture_test.PictureTest.test_9_each_run_keeps_its_answers_in_its_own_folder) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 7.436s
+
+OK

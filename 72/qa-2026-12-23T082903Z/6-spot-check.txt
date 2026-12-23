@@ -1,0 +1,14 @@
+QA's own look at the fetched pictures, on contact sheets outside the repo (no picture is kept here).
+
+Looked at, all from the part `judge`:
+- 116 LambingSheep pictures marked "no lamb" (calm ewe 17, ewe pawing 43, walking or lying down 56), at up to 640 px wide,
+  with some back pens and one detail cut out larger: no clear lamb found.
+- 139 Open Images pictures marked "no lamb" (person, dog, cat, sack, hay or straw, sheep far away, no sheep, other sheep),
+  at up to 384 px wide: each shows the kind it is listed under.
+- the 54 blurred and dark copies, at up to 274 px wide: all visibly blurred or dark.
+Not looked at: the pictures marked lamb or unclear, and the part `tune`.
+
+For the owner to judge (not counted as failures):
+- validation or test id f1e5875520627dfe ([judge: other sheep], "no lamb"): a flock of small, round-faced sheep that could be called lambs.
+  The list says a lamb of any age counts, so this one may belong under "?".
+- 0_204_000 ([judge: LambingSheep], "no lamb"): a small head shows behind the standing ewe; a lying ewe or a lamb, QA can't say.
