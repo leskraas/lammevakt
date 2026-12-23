@@ -1,0 +1,56 @@
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✘  1 e2e/newest.spec.ts:618:1 › «Se natta» and «Tall for 7 dager» stand still with a picture, an old one and no answer, and «Prøv igjen» fits between (26.1s)
+
+
+  1) e2e/newest.spec.ts:618:1 › «Se natta» and «Tall for 7 dager» stand still with a picture, an old one and no answer, and «Prøv igjen» fits between 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Array [
+        Array [
+    -     398.328125,
+    +     418.078125,
+          562.125,
+        ],
+        Array [
+    -     367.390625,
+    +     387.140625,
+          531.1875,
+        ],
+        Array [
+          406.765625,
+          780,
+        ],
+        Array [
+    -     403.953125,
+    +     423.703125,
+          780,
+        ],
+        Array [
+    -     367.390625,
+    +     387.140625,
+          780,
+        ],
+      ]
+
+      650 |   barn.silence()
+      651 |   await expect(noAnswer(page)).toBeVisible(inTime)
+    > 652 |   expect(await places()).toEqual(withPicture)
+          |                          ^
+      653 |   expect((await page.locator('.lv-facts .lv-muted').boundingBox())!.height, 'two lines under the fact, three in all').toBeGreaterThan(40)
+      654 | })
+      655 |
+        at pocs/fjosopptakeren/e2e/newest.spec.ts:652:26
+
+    Error Context: test-results/newest-«Se-natta»-and-«Tal-3b915-d-«Prøv-igjen»-fits-between/error-context.md
+
+  1 failed
+    e2e/newest.spec.ts:618:1 › «Se natta» and «Tall for 7 dager» stand still with a picture, an old one and no answer, and «Prøv igjen» fits between 

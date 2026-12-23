@@ -1,0 +1,32 @@
+M picture 390x844 Se natta: 406.8, Tall for 7 dager: 780.0 facts 41
+M picture 320x844 Se natta: 387.1, Tall for 7 dager: 780.0 facts 60.75
+M picture 375x553 Se natta: 418.1, Tall for 7 dager: 562.1 facts 60.75
+M picture 320x568 Se natta: 387.1, Tall for 7 dager: 531.2 facts 60.75
+M picture 360x560 Se natta: 409.6, Tall for 7 dager: 553.7 facts 60.75
+M picture 385x844 Se natta: 423.7, Tall for 7 dager: 780.0 facts 60.75
+M picture 389x844 Se natta: 426.0, Tall for 7 dager: 780.0 facts 60.75
+M picture 844x390 Se natta: 417.4, Tall for 7 dager: 581.2 facts 41
+M old 390x844 Se natta: 406.8, Tall for 7 dager: 780.0 facts 41
+M old 320x844 Se natta: 387.1, Tall for 7 dager: 780.0 facts 60.75
+M old 375x553 Se natta: 418.1, Tall for 7 dager: 562.1 facts 60.75
+M old 320x568 Se natta: 387.1, Tall for 7 dager: 531.2 facts 60.75
+M old 360x560 Se natta: 409.6, Tall for 7 dager: 553.7 facts 60.75
+M old 385x844 Se natta: 423.7, Tall for 7 dager: 780.0 facts 60.75
+M old 389x844 Se natta: 426.0, Tall for 7 dager: 780.0 facts 60.75
+M old 844x390 Se natta: 417.4, Tall for 7 dager: 581.2 facts 41
+M days-old 390x844 Se natta: 406.8, Tall for 7 dager: 780.0 facts 41
+M days-old 320x844 Se natta: 387.1, Tall for 7 dager: 780.0 facts 60.75
+M days-old 375x553 Se natta: 418.1, Tall for 7 dager: 562.1 facts 60.75
+M days-old 320x568 Se natta: 387.1, Tall for 7 dager: 531.2 facts 60.75
+M days-old 360x560 Se natta: 409.6, Tall for 7 dager: 553.7 facts 60.75
+M days-old 385x844 Se natta: 423.7, Tall for 7 dager: 780.0 facts 60.75
+M days-old 389x844 Se natta: 426.0, Tall for 7 dager: 780.0 facts 60.75
+M days-old 844x390 Se natta: 417.4, Tall for 7 dager: 581.2 facts 41
+M days-old-no-answer 390x844 Se natta: 406.8, Prøv igjen: 478.8, Tall for 7 dager: 780.0 facts 41
+M days-old-no-answer 320x844 Se natta: 387.1, Prøv igjen: 459.1, Tall for 7 dager: 780.0 facts 60.75
+M days-old-no-answer 375x553 Se natta: 418.1, Prøv igjen: 490.1, Tall for 7 dager: 562.1 facts 60.75
+M days-old-no-answer 320x568 Se natta: 387.1, Prøv igjen: 459.1, Tall for 7 dager: 531.2 facts 60.75
+M days-old-no-answer 360x560 Se natta: 409.6, Prøv igjen: 481.6, Tall for 7 dager: 553.7 facts 60.75
+M days-old-no-answer 385x844 Se natta: 423.7, Prøv igjen: 495.7, Tall for 7 dager: 780.0 facts 60.75
+M days-old-no-answer 389x844 Se natta: 426.0, Prøv igjen: 498.0, Tall for 7 dager: 780.0 facts 60.75
+M days-old-no-answer 844x390 Se natta: 417.4, Prøv igjen: 489.4, Tall for 7 dager: 581.2 facts 41
