@@ -8,6 +8,9 @@
 The farmer starts a lambing, sees how long is left to the straining limit, and ends it. Every phone with the
 farm's code shows the same lambings.
 
+Every change goes through `runAction` in `src/actions.server.ts` and leaves a row in the table `action_log`: the
+action, who acted, the lambing and the time (ADR 0005). No screen shows the log.
+
 `pnpm install --frozen-lockfile && pnpm dev` opens it on <http://127.0.0.1:4111> with the made-up code
 `lam-eksempel` and a database in memory (`DATABASE_URL=memory`). `pnpm check` builds it and drives the flow in a phone-sized browser, which
 `pnpm exec playwright install chromium` fetches once. How to drive it by hand:
