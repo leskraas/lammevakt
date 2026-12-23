@@ -72,6 +72,7 @@ h1:focus { outline: none; } /* the focus only rests here when «Prøv igjen» go
 @media (min-width: 600px) and (min-height: 600px) { .code { padding-top: calc(153px + env(safe-area-inset-top)); } }
 @media (orientation: landscape) and (max-height: 500px) { .code { padding-top: calc(16px + env(safe-area-inset-top)); } } /* a phone on its side: «Åpne» stays on the screen */
 
+/* Natta */
 .night { padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
 .night > [role=status] > .lv-h2 { margin-top: 20px; } /* a sentence instead of the days */
 .sub, .end { margin-top: 2px; color: var(--muted); font-size: 15px; }
