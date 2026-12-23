@@ -23,10 +23,17 @@ bash`. Where HTTPS is re-signed (a cloud session's proxy), add
 
 ## Reading the guide
 
-It covers FTP, motion area and snapshot, marks each step `[manual]` (from the
-FI9926P manual) or `[oss]` (our advice), says none is tried on this camera, and
-never asks for the camera's own password. It asks for no memory card and no
-video: **Recording** stays off.
+It is for the Foscam SD4 and goes: camera position, FTP, motion detection,
+snapshot, a check, and the data estimate. It marks each step `[manual]` (from
+Foscam's manual for a group of models that names SD4) or `[oss]` (our advice),
+says none is tried on a real SD4, and never asks the farmer to send us the
+camera's own password; that one is only typed into FoscamVMS.
+Human detection goes off, in the phone app, before the snapshot step. It asks
+for no memory card and no video: **Record** stays off. Sound detection goes off
+too, or at least its **Record** and **Take snapshot**.
+
+The manuals behind `[manual]`: [the long one, V1.2](https://asset.conrad.com/media10/add/160267/c1/-/en/002575645ML01/navodila-za-uporabo-2575645-foscam-sd4-fscsd4-wlan-ip-nadzorna-kamera-2304-x-1536-piksel.pdf),
+which the guide's menu names come from, and [the short one for SD2/HT2/SD4](https://asset.conrad.com/media10/add/160267/c1/-/en/002575645ML00/navodila-za-uporabo-2575645-foscam-sd4-fscsd4-wlan-ip-nadzorna-kamera-2304-x-1536-piksel.pdf).
 
 ## Gotchas
 

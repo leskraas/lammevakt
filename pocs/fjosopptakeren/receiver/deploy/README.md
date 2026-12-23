@@ -9,7 +9,9 @@ the machine can be swapped without a visit to the farm.
 
 1. **The machine**: Ubuntu 24.04 with your SSH key. On Oracle: `VM.Standard.E2.1.Micro`
    or `VM.Standard.A1.Flex`, in your home region, with the boot volume set to
-   200 GB, all that is free: 30 days of pictures are about 105 GB (an estimate).
+   200 GB, all that is free: 30 days of pictures are about 60 GB for each camera
+   at one every 15 seconds (an estimate; [the camera guide](../../kameraoppsett.md#hvor-mye-data)
+   has other intervals).
 2. **Its address**: give it a public IPv4 address that stays (Oracle: a
    *reserved* public IP).
 3. **The provider's firewall** (Oracle: the subnet's security list), open to
@@ -70,7 +72,7 @@ ssh ubuntu@$HOST 'sudo systemctl restart fjosopptakeren; sleep 5; systemctl is-a
 ```
 
 - **Add a camera**: one line under `[cameras]`, `cam-2 = "<password>"`.
-  `openssl rand -hex 8` makes a password. The camera takes no `&` or `=` in it.
+  `openssl rand -hex 8` makes a password.
 - **Change a password**: change it in the camera's line. The old one is refused
   from the restart on, so change it in the camera too.
 
