@@ -12,6 +12,19 @@ import { expect, test as base, type Page } from '@playwright/test'
 export const KEY = 'made-up-key'
 export const CODE = 'lam-eksempel'
 
+/** Runs the receiver with the clock a test has set, or the machine's own until then. */
+const RECEIVER = `
+import sys, receiver.store
+from pathlib import Path
+class Clock(receiver.store.datetime):
+    @classmethod
+    def now(cls, tz=None):
+        said = Path(sys.argv[1] + ".clock")
+        return cls.fromisoformat(said.read_text()) if said.exists() else super().now(tz)
+receiver.store.datetime = Clock
+from receiver.__main__ import main
+main()`
+
 type Barn = {
   url: string
   /** What the app has written to its output. */
@@ -24,7 +37,9 @@ type Barn = {
   upload: (page: Page, colour: string) => Promise<Buffer>
   /** Stores the same picture as received at each of these times, in this order, without the camera's 60 a minute. */
   fill: (picture: Buffer, times: number[]) => void
-  /** Moves a stopped clock (`clock` below) to this time. */
+  /** Uploads bytes with the parts of a JPEG as the camera does, this many kB, at this time by the receiver's clock. */
+  uploadAt: (time: string, kB: number) => void
+  /** Stops the receiver's clock at this time, for the pictures, «Natta» and the numbers. */
   setClock: (time: string) => void
   /** Makes the newest picture this many seconds old. */
   age: (seconds: number) => void
@@ -34,25 +49,21 @@ type Barn = {
 }
 
 /** Runs the real receiver and the built app. The phone has given the farm's code, unless `letIn` is false. */
-export const test = base.extend<{ barn: Barn; clock: string; letIn: boolean; farmCode: string }>({
-  /** What the receiver's store always takes the time to be, such as 2027-04-07T04:41:20+00:00. Empty: the right time. */
-  clock: ['', { option: true }],
+export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string }>({
   letIn: [true, { option: true }],
   farmCode: [` ${CODE}\n`, { option: true }],
-  barn: async ({ request, context, clock, letIn, farmCode }, use) => {
+  barn: async ({ request, context, letIn, farmCode }, use) => {
     const [app, http, ftp] = await freePorts(3)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
-    const clockFile = join(folder, 'clock')
-    const setClock = (time: string) => writeFileSync(clockFile, time)
-    setClock(clock)
-    const stopClock = clock && `import datetime, receiver.store; receiver.store.datetime = type("Stopped", (), {"now": lambda zone: datetime.datetime.fromisoformat(open("${clockFile}").read())})`
     writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
     const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, FARM_CODE: farmCode, HOST: '127.0.0.1', PORT: String(app) }
     // Its own process group, since uv starts the receiver as a child.
-    const receiver = spawn('uv', ['run', '--frozen', 'python', '-c', `${stopClock}\nfrom receiver.__main__ import main; main()`, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
+    const receiver = spawn('uv', ['run', '--frozen', 'python', '-c', RECEIVER, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
     const server = spawn(process.execPath, ['.output/server/index.mjs'], { env })
     let log = ''
+    const send = (picture: Buffer) => execFileSync('curl', ['-sS', '-T', '-', '--user', 'cam-1:made-up', `ftp://127.0.0.1:${ftp}/snap.jpg`], { input: picture })
+    const setClock = (time: string) => writeFileSync(`${settings}.clock`, new Date(time).toISOString().replace('Z', '+00:00'))
     for (const out of [server.stdout, server.stderr]) out.on('data', (text) => (log += text))
     const url = `http://127.0.0.1:${app}/`
     try {
@@ -83,7 +94,7 @@ export const test = base.extend<{ barn: Barn; clock: string; letIn: boolean; far
         },
         async upload(page, colour) {
           const picture = await this.draw(page, colour)
-          execFileSync('curl', ['-sS', '-T', '-', '--user', 'cam-1:made-up', `ftp://127.0.0.1:${ftp}/snap.jpg`], { input: picture })
+          send(picture)
           return picture
         },
         fill(picture, times) {
@@ -99,6 +110,10 @@ export const test = base.extend<{ barn: Barn; clock: string; letIn: boolean; far
           }
           db.exec('COMMIT')
           db.close()
+        },
+        uploadAt(time, kB) {
+          setClock(time)
+          send(Buffer.concat([Buffer.from('ffd8ffda0002', 'hex'), Buffer.alloc(kB * 1000 - 8), Buffer.from('ffd9', 'hex')]))
         },
         setClock,
         age(seconds) {
@@ -135,9 +150,18 @@ export async function shownBytes(page: Page) {
   return Buffer.from(base64, 'base64')
 }
 
+/** The phone sleeps, long enough for a question asked by mistake to be sent, and is taken up again. */
+export const takeUp = (page: Page) => page.evaluate(async () => {
+  for (const hidden of [true, false]) {
+    Object.defineProperty(document, 'hidden', { value: hidden, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    if (hidden) await new Promise((slept) => setTimeout(slept, 200))
+  }
+})
+
 /** Holds on every state of the page. 195 px is a 390 px phone with everything at 200 %. */
 export async function expectGoodPage(page: Page) {
-  for (const width of [195, 320, 390]) {
+  for (const width of [1440, 195, 320, 390]) {
     await page.setViewportSize({ width, height: 844 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scrolling at ${width} px`).toBeLessThanOrEqual(width)
     const { violations } = await new AxeBuilder({ page }).analyze()
