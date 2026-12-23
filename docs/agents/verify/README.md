@@ -29,7 +29,7 @@ passive_ports = [21000, 21099]
 cam-1 = "qa-password"
 cam-2 = "qa-password"
 EOF
-(cd pocs/fjosopptakeren/receiver && exec uv run --frozen python -m receiver "$QA_DIR/settings.toml") 2> "$QA_DIR/log" &
+(cd pocs/fjosopptakeren/receiver && exec uv run --frozen python -m receiver "$QA_DIR/settings.toml") 2> "$QA_DIR/log" & RECEIVER=$!
 until grep -q "receiver ready" "$QA_DIR/log"; do sleep 0.2; done
 ```
 
@@ -53,4 +53,4 @@ None yet.
 
 ## Cleanup
 
-`kill $!` in the shell that launched it, then `rm -r "$QA_DIR"`.
+`kill $RECEIVER` in the shell that launched it, then `rm -r "$QA_DIR"`.
