@@ -15,7 +15,10 @@ const settle = (page: Page) => page.waitForTimeout(700) // taps wait 600 ms afte
 async function stopServer(page: Page) {
   const gone = (route: Route) => route.abort()
   await page.route(calls, gone)
-  return () => page.unroute(calls, gone)
+  return async () => {
+    await expect(page.locator('[aria-busy=true]'), 'no try is still on its way').toHaveCount(0) // it would get through and save by itself
+    await page.unroute(calls, gone)
+  }
 }
 
 /** The times the page sends with its taps, in ms. */
