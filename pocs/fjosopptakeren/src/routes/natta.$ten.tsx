@@ -53,7 +53,7 @@ function TenMinutes() {
   return (
     <main>
       <header className="lv-top">
-        <Link className="lv-btn lv-bare" to="/natta" resetScroll={false} onClick={(event) => {
+        <Link className="lv-btn lv-bare lv-back" to="/natta" resetScroll={false} onClick={(event) => {
           if (!tapped || event.metaKey || event.ctrlKey || event.shiftKey) return
           event.preventDefault() // Natta is the place before this one, so go there as the phone's own back does
           if (!left.current) history.back()

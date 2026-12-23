@@ -44,7 +44,7 @@ function Night() {
   return (
     <main>
       <header className="lv-top">
-        <Link className="lv-btn lv-bare" to="/">
+        <Link className="lv-btn lv-bare lv-back" to="/">
           {chevronLeft}
           Fjøset
         </Link>

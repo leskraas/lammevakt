@@ -2,8 +2,10 @@ import { expect, type Page, type Response } from '@playwright/test'
 import { asksFor, expectGoodPage, takeUp, test } from './barn'
 
 // 06:41 in Norway, and the phone may be set to anything.
-test.use({ clock: '2027-04-07T04:41:20+00:00', timezoneId: 'Pacific/Auckland' })
-const NOW = Date.parse('2027-04-07T04:41:20Z')
+test.use({ timezoneId: 'Pacific/Auckland' })
+const CLOCK = '2027-04-07T04:41:20Z'
+const NOW = Date.parse(CLOCK)
+test.beforeEach(({ barn }) => barn.setClock(CLOCK))
 
 const cell = (page: Page, time: string) => page.getByRole('link', { name: `Bilder fra ${time}`, exact: true })
 const previous = (page: Page) => page.getByRole('button', { name: 'Forrige' })
@@ -103,7 +105,7 @@ test('a picture on its way leaves its box empty, never the last one under a new 
 })
 
 test.describe('the night the clocks go back', () => {
-  test.use({ clock: '2027-10-31T05:00:00+00:00' })
+  test.beforeEach(({ barn }) => barn.setClock('2027-10-31T05:00:00Z'))
 
   test('ten minutes that have not started are whole, and the ones that run end now', async ({ page, barn }) => {
     for (const [address, range] of [['2027-10-31T05:10Z', '06:10–06:20'], ['2027-10-31T05:00Z', '06:00–06:10'], ['2027-10-31T04:50Z', '05:50–06:00']]) {
@@ -225,7 +227,7 @@ test('back in a newer day the opened picture stands where it stood, with the foc
   const threeHours = async () => {
     barn.fill(picture, Array.from({ length: 18 }, (_, i) => now + i * 600_000))
     now += 3 * 3_600_000
-    barn.setClock(new Date(now).toISOString().replace('Z', '+00:00'))
+    barn.setClock(new Date(now).toISOString())
     await dayComes(page)
   }
   for (const [block, goBack] of [['center', () => page.goBack()], ['end', () => page.getByRole('link', { name: 'Natta', exact: true }).tap()]] as const) {

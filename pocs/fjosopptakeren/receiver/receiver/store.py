@@ -14,7 +14,7 @@ def _sync(folder):
         os.close(fd)
 
 
-def _text(at):
+def as_text(at):
     """Always as long, so that texts sort as the times do, and the first 15 characters name the ten minutes."""
     return at.isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
@@ -54,7 +54,7 @@ class Store:
 
     def save(self, camera, camera_file_name, data):
         """Returns when the picture would survive a power cut."""
-        received_at = _text(datetime.now(UTC))
+        received_at = as_text(datetime.now(UTC))
         id = secrets.token_hex(16)
         path = self._file(camera, id)
         try:
@@ -86,7 +86,7 @@ class Store:
         """What the clock says, the id and the time of the first picture in each ten minutes of
         the 24 hours up to then, newest first, and whether any picture came before them."""
         now = datetime.now(UTC)
-        start = _text(now - timedelta(days=1))
+        start = as_text(now - timedelta(days=1))
         with closing(self._db()) as db:
             pictures = db.execute(
                 "SELECT id, received_at FROM pictures WHERE number IN ("
@@ -97,7 +97,29 @@ class Store:
             before = db.execute(
                 "SELECT 1 FROM pictures WHERE camera = ? AND received_at < ? LIMIT 1", (camera, start)
             ).fetchone()
-        return _text(now), pictures, before is not None
+        return as_text(now), pictures, before is not None
+
+    def week(self, camera):
+        """What the clock says, when the first picture ever came, or None, and the
+        time and size of each from the last 8 days (7 days and the night before
+        them), after the last one before those. Only the time counts of that
+        one before, so it has no size, and its file may be gone."""
+        since = as_text(datetime.now(UTC) - timedelta(days=8))
+        mine = "FROM pictures WHERE camera = ?"
+        with closing(self._db()) as db:
+            (first,) = db.execute(f"SELECT min(received_at) {mine}", (camera,)).fetchone()
+            found = db.execute(
+                f"SELECT received_at, id {mine} AND received_at >="
+                f" ifnull((SELECT max(received_at) {mine} AND received_at < ?), ?)"
+                " ORDER BY received_at, number",
+                (camera, camera, since, since),
+            ).fetchall()
+        folder = self._pictures / camera  # joined as text below: 100,000 Paths are slow
+        pictures = [
+            (at, os.stat(f"{folder}/{id}.jpg").st_size if at >= since else None)
+            for at, id in found
+        ]
+        return as_text(datetime.now(UTC)), first, pictures
 
     def ten_minutes(self, camera, start):
         """What the clock says, and the id and the time of every picture in the ten minutes from
@@ -108,9 +130,9 @@ class Store:
             pictures = db.execute(
                 "SELECT id, received_at FROM pictures WHERE camera = ? AND received_at BETWEEN ? AND ?"
                 " ORDER BY number",
-                (camera, _text(start), _text(last)),
+                (camera, as_text(start), as_text(last)),
             ).fetchall()
-        return _text(now), pictures
+        return as_text(now), pictures
 
     def read(self, camera, id):
         """The picture's bytes, or None when this camera has no such picture."""

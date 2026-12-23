@@ -25,5 +25,5 @@ Launch as [newest-picture.md](newest-picture.md) says and fill a day as [natta.m
 - Open one with `getByRole('link', { name: 'Bilder fra 06:40' })`. The count is `getByRole('status')`, the time `h1`.
 - A button that leads nowhere has `aria-disabled`, not `disabled`: it keeps the focus.
 - With the keyboard: the focus starts on the time. Tab goes to «Forrige» and «Neste», Shift+Tab to «Natta».
-- For the hour that comes twice, stop the receiver's clock as `clock` in `e2e/barn.ts` does.
+- For the hour that comes twice, stop the receiver's clock as `setClock` in `e2e/barn.ts` does.
 - Evidence: screenshots at 195, 320, 390 and 1440 px, and the questions to `/_serverFn/`: 1 to open, 0 on the way back.

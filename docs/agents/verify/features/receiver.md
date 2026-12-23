@@ -6,20 +6,23 @@
 - The newest picture of a camera and its time, or "nothing sent yet".
 - The last day of a camera: the first picture of each ten minutes.
 - Ten minutes of a camera: every picture in them, in the order received.
+- The last 8 days of a camera: the time and bytes of each picture ([numbers.md](numbers.md)).
 - The picture itself, at its own address, only under its own camera.
 - Active mode (`PORT`) works too, and a login goes on when an older one ends.
 - A restart keeps every picture and account.
 - An upload that is cut off, not a JPEG, too big, one too many (in a
   minute or at once) or aimed outside its folder is not stored, and the log says why.
 - An unknown camera gets its own answer.
+- Counts wrong farm codes: the tenth within 10 minutes, and every try for 10 minutes after it, is refused.
 - Nothing without the app's key.
 - The receiver does not start with wrong settings.
 
 ## How to get to it
 
 Launch it as [the guide](../README.md) says. The app's addresses are
-`GET /cameras/<camera>/newest`, `GET /cameras/<camera>/day`,
-`GET /cameras/<camera>/ten-minutes/<YYYY-MM-DDTHH:M0Z>` and `GET /cameras/<camera>/pictures/<id>`.
+`GET /cameras/<camera>/newest`, `GET /cameras/<camera>/day`, `GET /cameras/<camera>/week` ([numbers.md](numbers.md)),
+`GET /cameras/<camera>/ten-minutes/<YYYY-MM-DDTHH:M0Z>`, `GET /cameras/<camera>/pictures/<id>`, `POST /code/right` and
+`POST /code/wrong`.
 
 ## Driving it over FTP
 
@@ -99,9 +102,19 @@ ask /cameras/cam-1/day -H "Authorization: Bearer $KEY"      # 200, "before": fal
 ask /cameras/cam-1/ten-minutes/2027-04-07T00:20Z -H "Authorization: Bearer $KEY"   # 200, "pictures": [] before any upload
 ask /cameras/cam-1/ten-minutes/2027-04-07T00:25Z -H "Authorization: Bearer $KEY"   # 404 {"error": "unknown address"}: not ten minutes
 ask /cameras/cam-9/newest -H "Authorization: Bearer $KEY"   # 404 {"error": "unknown camera"}
-for path in / /cameras/cam-1/newest /cameras/cam-1/day /cameras/cam-9/newest; do
+for path in / /cameras/cam-1/newest /cameras/cam-1/day /cameras/cam-1/week /cameras/cam-9/newest; do
   ask $path; ask $path -H "Authorization: Bearer wrong"     # the same 401 every time
 done
+```
+
+The count of farm codes. It needs a receiver that has just started, since only a restart or 10 minutes forgets it:
+
+```bash
+code() { echo "$(curl -s -X POST -H "Authorization: Bearer $KEY" "http://127.0.0.1:$PORT/code/$1")"; }   # one write, so 20 at once don't mix their lines
+ask /code/right -X POST                                     # 401
+code right                                                  # {"answer": "in", "until": null}
+export -f code; seq 20 | xargs -P 20 -I{} bash -c 'code wrong' | sort | uniq -c   # 9 × "wrong", 11 × "refused" with the same "until"
+code right                                                  # "refused" too
 ```
 
 Wrong settings: change one thing in a copy of the settings file and start the

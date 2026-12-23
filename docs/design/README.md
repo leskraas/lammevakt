@@ -46,9 +46,12 @@ Screens are in Norwegian bokmål, with the terms in `GLOSSARY.md`.
 - A button says what the farmer would say, in at most three words.
 - Full sentences only where a misunderstanding is dangerous: «Ingen klokke går.»
 - Clock: 03:12. Duration: «45 min», «2 t», «2 t 10 min», whole minutes rounded
-  down. Seconds only for the age of the last picture, under one minute, and
-  for the time of a picture. Date: «6. april».
+  down. The age of a picture after its time and date, whole hours:
+  «Bilde 6. april 20:08:58, 52 t gammelt». Seconds only for the age of the last
+  picture, under one minute, and for the time of a picture. Date: «6. april».
 - At most 90 words on a screen.
+- «Tall for 7 dager» leaves three of these rules, because it is read to judge the POC: seconds for a gap under one
+  minute, decimals, and about 175 words.
 
 ## Colour
 
@@ -149,8 +152,19 @@ Sorted by the limit that comes first; passing time alone never reorders the
 list. «Ferdig» sits by the name, far from the steps. A long name wraps. On
 Fjøset a lambing is one row: name, number and a thin limit line.
 
+**Day block** (`lv-heads`, `lv-day`, `lv-line`, `lv-four`). One day in a list: its name and the largest gap on one
+line, four numbers below. The headings stand once, and stay on top while the list scrolls. A gap that doesn't fit takes
+its own line, on the right. At 200 % text each number has its own line and heading. Amber only for a gap going on now,
+from 10 minutes.
+
+**Way-in link** (`lv-btn lv-bare lv-way`). A quiet door to another page, at the bottom of the screen: text on the left, an
+arrow on the right, the full width, 56 high.
+
+**Back link** (`lv-btn lv-bare lv-back`). In the header: an arrow on the left and the name of the page it goes to.
+
 **Button** (`lv-btn`, `lv-main`, `lv-bare`, `lv-logged`). Light, ordinary or
 text only, and one light button per screen. Buttons have no border; fields do.
+`lv-bare` is only the look: a link to another page is a way-in or a back link.
 A logged step keeps its place, without a surface, with a check and the time.
 
 **Undo bar** (`lv-undo`). Says what was saved and when, only after the server
