@@ -1,6 +1,6 @@
 # Fjøsopptakeren
 
-- **Idea**: the camera the farmer already has sends a picture every 5–10
+- **Idea**: the camera the farmer already has sends a picture every 5–15
   seconds by FTP; the farmer sees the latest picture and a timeline, and
   marks «Lam født nå».
 - **Job**: 3 (trust the silence), and data for POC 2.

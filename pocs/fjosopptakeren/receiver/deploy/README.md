@@ -9,7 +9,7 @@ the machine can be swapped without a visit to the farm.
 
 1. **The machine**: Ubuntu 24.04 with your SSH key. On Oracle: `VM.Standard.E2.1.Micro`
    or `VM.Standard.A1.Flex`, in your home region, with the boot volume set to
-   200 GB, all that is free: 30 days of pictures are about 105 GB (an estimate).
+   200 GB, all that is free: 30 days of pictures are about 60 GB at one every 15 seconds (an estimate).
 2. **Its address**: give it a public IPv4 address that stays (Oracle: a
    *reserved* public IP).
 3. **The provider's firewall** (Oracle: the subnet's security list), open to
