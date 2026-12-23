@@ -130,6 +130,8 @@ test('«Ferdig» shows when it can be used, and survives a lost answer', async (
     await done('E').focus()
     await done('E').tap()
     await expect(names(page)).toHaveCount(0)
+    // The list is empty before the page asks once more for the time. Ending the test then stops the server with that request open.
+    await expect(startButton(page), 'the last try has given up').toHaveAttribute('aria-disabled', 'false')
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
   })
 })
