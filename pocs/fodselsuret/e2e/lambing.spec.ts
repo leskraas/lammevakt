@@ -95,7 +95,7 @@ test('the farmer starts lambings, sees their clocks and ends them, on two phones
     for (const cookie of ['', `fodselsuret=${'0'.repeat(64)}`])
       for (const [request, data] of sent) {
         const answer = await ask(request, data, cookie)
-        expect(await answer.text()).not.toMatch(/Binge 3|startedAt/)
+        expect(await answer.text()).not.toMatch(/Binge 3|started/)
         expect(answer.status()).toBe(request === list ? 200 : 401)
       }
     await page.reload()

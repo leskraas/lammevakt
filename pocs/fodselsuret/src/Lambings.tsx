@@ -1,7 +1,7 @@
 import { useRouter } from '@tanstack/react-router'
 import { Fragment, startTransition, useEffect, useOptimistic, useRef, useState } from 'react'
-import { finish, inTime, list, start } from './api'
-import { clockTime, duration, startTime, straining } from './clock'
+import { finish, inTime, list, start, waterBag } from './api'
+import { clockTime, duration, reading, runningClock, startTime, type Step } from './clock'
 import { Icon } from './Icon'
 import { NAME_LENGTH } from './name'
 
@@ -11,17 +11,19 @@ type Finished = Lambing & { finishedAt: number }
 
 const QUIET = 600 // ms after a change where a tap may be meant for what was there before
 const named = (lambing: Lambing) => lambing.name || 'Uten navn'
-const words = (minutes: number) => duration(minutes).flat().join(' ')
+const CHECK = 'M5 12.5l4.5 4.5L19 7.5'
+/** Once more, for the time: the answer may be all that was lost. */
+const twice = <T,>(ask: () => Promise<T>) => ask().catch(ask)
 
 /** The ongoing lambings and their clocks. Holds its own list, so losing contact never takes the clocks away. */
 export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   const router = useRouter()
   const [lambings, setLambings] = useState(first.lambings)
   const [finished, setFinished] = useState<Finished[]>([]) // here, since the last start
-  const [changed, setChanged] = useState<number>() // the lambing last started or finished here
+  const [changed, setChanged] = useState<{ id: number; by: 'start' | 'step' | 'finish' }>() // the last change made here
   const [now, setNow] = useState(first.now)
   const [typed, setTyped] = useState('')
-  const [saving, setSaving] = useOptimistic<number | 'start' | null>(null) // shows at once and ends with the action
+  const [saving, setSaving] = useOptimistic<string | null>(null) // shows at once and ends with the action
   const isSaving = useRef(false)
   const newest = useRef(first.now)
   const phoneIsBehind = useRef(0) // ms between the phone's clock and the server's
@@ -45,7 +47,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     if (!started) return
     unanswered.current = undefined
     setFinished([])
-    setChanged(started.id)
+    setChanged({ id: started.id, by: 'start' })
     setTyped('')
   }
 
@@ -56,6 +58,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     show(next, askedAt)
     const row = document.activeElement?.closest('.lv-lamb')
     if (row && !next?.lambings.some((lambing) => row.id === `lambing-${lambing.id}`)) document.querySelector('h1')?.focus({ preventScroll: true })
+    return next
   }
 
   useEffect(() => {
@@ -78,13 +81,23 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   }, [])
 
   useEffect(() => {
-    const row = document.getElementById(`lambing-${changed}`)
-    if (finished.some((f) => f.id === changed)) row?.focus({ preventScroll: true }) // «Ferdig», which had the focus, is gone
-    else row?.scrollIntoView({ block: 'center' })
-  }, [changed, finished])
+    const row = changed && document.getElementById(`lambing-${changed.id}`)
+    if (!row) return
+    if (changed.by !== 'start' && !row.contains(document.activeElement)) row.focus({ preventScroll: true }) // «Ferdig» is gone, and Safari never focuses a tapped button
+    if (changed.by === 'finish') return
+    row.scrollIntoView({ block: changed.by === 'start' ? 'center' : 'nearest' })
+    // By hand, so the tone starts over on a second change, and is gone before a later one moves the row.
+    const settle = () => row.classList.remove('new')
+    row.classList.add('new')
+    row.addEventListener('animationend', settle)
+    return () => {
+      row.removeEventListener('animationend', settle)
+      settle()
+    }
+  }, [changed])
 
   /** One save at a time. When it fails, nothing changes but what the server says. */
-  async function save(what: number | 'start', run: () => Promise<void>) {
+  async function save(what: string, run: () => Promise<void>) {
     if (isSaving.current) return
     isSaving.current = true
     setSaving(what)
@@ -106,22 +119,35 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     })
   }
 
-  function onFinish(lambing: Lambing) {
+  function onWaterBag(lambing: Lambing) {
     if (Date.now() < quietUntil.current) return
+    const tap = { id: lambing.id, key: crypto.randomUUID(), at: Date.now() + phoneIsBehind.current }
     startTransition(() =>
-      save(lambing.id, async () => {
+      save(`water_bag-${lambing.id}`, async () => {
         const askedAt = Date.now()
-        const ask = () => finish({ data: lambing.id, ...inTime() })
-        const answer = await ask().catch(ask) // once more, for the time: the answer may be all that was lost
-        show(answer.list, askedAt)
-        setFinished((all) => [...all, { ...lambing, finishedAt: answer.at }])
-        setChanged(lambing.id)
+        const answered = (answer: List | null) => (show(answer, askedAt), answer)
+        // Refused or unanswered, it may be logged all the same: by another phone, or by this tap.
+        const next = await twice(() => waterBag({ data: tap, ...inTime() })).then(answered, refresh)
+        const steps = next?.lambings.find(({ id }) => id === lambing.id)?.steps
+        if (steps?.some(({ kind }) => kind === 'water_bag')) setChanged({ id: lambing.id, by: 'step' })
       }),
     )
   }
 
-  // Every clock has the same limit, so the first to start is the first to reach it.
-  const rows: (Lambing | Finished)[] = [...lambings, ...finished].sort((a, b) => a.startedAt - b.startedAt || a.id - b.id)
+  function onFinish(lambing: Lambing) {
+    if (Date.now() < quietUntil.current) return
+    startTransition(() =>
+      save(`finish-${lambing.id}`, async () => {
+        const askedAt = Date.now()
+        const answer = await twice(() => finish({ data: lambing.id, ...inTime() }))
+        show(answer.list, askedAt)
+        setFinished((all) => [...all, { ...lambing, finishedAt: answer.at }])
+        setChanged({ id: lambing.id, by: 'finish' })
+      }),
+    )
+  }
+
+  const rows: (Lambing | Finished)[] = [...lambings, ...finished].sort((a, b) => runningClock(a.steps).limitAt - runningClock(b.steps).limitAt || a.id - b.id)
   return (
     <>
       <main>
@@ -134,19 +160,22 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
                 <span>{named(row)} ferdig {clockTime(row.finishedAt)}</span>
               </li>
             ) : (
-              <li key={row.id} id={`lambing-${row.id}`} className={row.id === changed ? 'lv-lamb new' : 'lv-lamb'}>
+              <li key={row.id} id={`lambing-${row.id}`} className="lv-lamb" tabIndex={-1}>
                 <div className="head">
                   <div>
-                    <h2>{named(row)}</h2> <span className="lv-small lv-muted">startet {startTime(row.startedAt, now)}</span>
+                    <h2>{named(row)}</h2> <span className="lv-small lv-muted">startet {startTime(row.steps[0].at, now)}</span>
                   </div>
                   <button
-                    className="lv-btn lv-bare" aria-label={`Ferdig, ${named(row)}`} aria-disabled={saving !== null} aria-busy={saving === row.id}
+                    className="lv-btn lv-bare" aria-label={`Ferdig, ${named(row)}`} aria-disabled={saving !== null} aria-busy={saving === `finish-${row.id}`}
                     onClick={() => onFinish(row)}
                   >
-                    <Icon d="M5 12.5l4.5 4.5L19 7.5" />Ferdig
+                    <Icon d={CHECK} />Ferdig
                   </button>
                 </div>
-                <Clock startedAt={row.startedAt} now={now} />
+                <Clock steps={row.steps} now={now} />
+                <div className="lv-steps">
+                  <WaterBag lambing={row} waits={saving !== null} busy={saving === `water_bag-${row.id}`} onTap={() => onWaterBag(row)} />
+                </div>
               </li>
             ),
           )}
@@ -159,15 +188,28 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
             defaultValue={typed} readOnly={saving === 'start'} autoComplete="off" autoCorrect="off" spellCheck={false}
             enterKeyHint="go"
           />
-          <button className="lv-btn lv-main" aria-disabled={saving !== null}>Fødsel i gang</button>
+          <button className="lv-btn lv-main" aria-disabled={saving !== null} aria-busy={saving === 'start'}>Fødsel i gang</button>
         </div>
       </form>
     </>
   )
 }
 
-function Clock({ startedAt, now }: { startedAt: number; now: number }) {
-  const { gone, past, toLimit, toLimitShare, pastShare } = straining(startedAt, now)
+function WaterBag({ lambing, waits, busy, onTap }: { lambing: Lambing; waits: boolean; busy: boolean; onTap: () => void }) {
+  const logged = lambing.steps.find((step) => step.kind === 'water_bag')
+  const time = logged && clockTime(logged.at)
+  return (
+    <button
+      className={logged ? 'lv-btn lv-tall lv-stack lv-logged' : 'lv-btn lv-tall lv-stack'} aria-label={`Vannblære, ${named(lambing)}${time ? `, ${time}` : ''}`}
+      aria-disabled={waits || !!logged} aria-busy={busy} onClick={logged ? undefined : onTap}
+    >
+      Vannblære{time && <span className="lv-sub"><Icon d={CHECK} size={16} />{time}</span>}
+    </button>
+  )
+}
+
+function Clock({ steps, now }: { steps: Step[]; now: number }) {
+  const { past, toLimit, toLimitShare, pastShare, limitName, limitText, fact } = reading(steps, now)
   return (
     <>
       <p className={past ? 'lv-num lv-over' : 'lv-num'}>
@@ -176,9 +218,9 @@ function Clock({ startedAt, now }: { startedAt: number; now: number }) {
             <Fragment key={unit}>{i > 0 && ' '}{n}<span className="lv-unit"> {unit}</span></Fragment>
           ))}
         </span>{' '}
-        <span>{past ? 'over' : 'igjen til'} 2 timer</span>
+        <span>{past ? 'over' : 'igjen til'} {limitName}</span>
       </p>
-      <p className="lv-facts"><span>Pressveer i {words(gone)}</span> <span className="lv-muted">Grense 2–3 timer</span></p>
+      <p className="lv-facts"><span>{fact}</span> <span className="lv-muted">{limitText}</span></p>
       <div className="lv-limit" aria-hidden="true">
         <span className="lv-la"><span className="lv-fr" style={{ width: `${toLimitShare * 100}%` }} /></span>
         <span className="lv-lb"><span className="lv-fp" style={{ width: `${pastShare * 100}%` }} /></span>

@@ -7,7 +7,7 @@ export function NoContact({ onRetry }: { onRetry?: () => void }) {
   return (
     <main className="code">
       <p role="alert">Ingen kontakt.</p>
-      <button className="lv-btn lv-main" aria-disabled={busy} onClick={() => busy || (onRetry ?? router.invalidate)()}>Prøv igjen</button>
+      <button className="lv-btn lv-main" aria-disabled={busy} aria-busy={busy} onClick={() => busy || (onRetry ?? router.invalidate)()}>Prøv igjen</button>
     </main>
   )
 }

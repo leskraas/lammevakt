@@ -56,7 +56,7 @@ function Code() {
         <p id="hint" role="status" className={wrong ? 'wrong' : 'lv-small lv-muted'}>
           {wrong ? <><Icon d="M12 7v6M12 16.5v.5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18" />Feil kode. Prøv igjen.</> : 'Du skriver den bare én gang på denne telefonen.'}
         </p>
-        <button className="lv-btn lv-main" aria-disabled={busy}>Åpne</button>
+        <button className="lv-btn lv-main" aria-disabled={busy} aria-busy={busy}>Åpne</button>
       </form>
     </main>
   )

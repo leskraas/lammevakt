@@ -48,6 +48,14 @@ export const start = createServerFn({ method: 'POST' })
     return ongoing()
   })
 
+export const waterBag = createServerFn({ method: 'POST' })
+  .middleware([farmOnly])
+  .validator((input: Input<'water_bag'>) => input)
+  .handler(async ({ data, context }) => {
+    await runAction('water_bag', context.actor, data)
+    return ongoing()
+  })
+
 export const finish = createServerFn({ method: 'POST' })
   .middleware([farmOnly])
   .validator((id: Input<'finish'>) => id)
