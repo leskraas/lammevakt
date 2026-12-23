@@ -1,0 +1,186 @@
+++ mktemp -d
++ export QA_DIR=/tmp/tmp.FQMZVxDwIa
++ QA_DIR=/tmp/tmp.FQMZVxDwIa
++ mkdir /tmp/tmp.FQMZVxDwIa/pictures
++ score always-yes --part judge
+failed: /tmp/tmp.FQMZVxDwIa/runs/20261223-091200-289520-always-yes-judge/report.md
++ score always-no --part judge
+failed: /tmp/tmp.FQMZVxDwIa/runs/20261223-091201-860975-always-no-judge/report.md
++ score always-right --part judge
+passed: /tmp/tmp.FQMZVxDwIa/runs/20261223-091203-463060-always-right-judge/report.md
++ score always-right --part tune
+not judged: /tmp/tmp.FQMZVxDwIa/runs/20261223-091205-084226-always-right-tune/report.md
++ sed 's/^7.jpg,\(.*\),yes,/7.jpg,\1,maybe,/' /tmp/tmp.FQMZVxDwIa/answers.csv
++ ANSWERS=/tmp/tmp.FQMZVxDwIa/wrong.csv
++ score always-yes --part judge
+nothing asked: /tmp/tmp.FQMZVxDwIa/wrong.csv line 8, picture '7.jpg': lamb can't be 'maybe', only yes, no or empty
++ rm /tmp/tmp.FQMZVxDwIa/pictures/9.jpg
++ score always-yes --part judge
+nothing asked: /tmp/tmp.FQMZVxDwIa/answers.csv line 10, picture '9.jpg': not in the folder /tmp/tmp.FQMZVxDwIa/pictures
+import sys; from pathlib import Path; from PIL import Image
+for p in Path(sys.argv[1]).glob('\''*.jpg'\''): Image.new('\''RGB'\'', (1000, 1000)).save(p)
+Image.new('\''RGB'\'', (1000, 1000)).save(sys.argv[1] + '\''/9.jpg'\'')' /tmp/tmp.FQMZVxDwIa/pictures
++ score claude-haiku-5-5 --part judge
+dry run, nothing asked: 330 questions to claude-haiku-5-5, about 597630 tokens in and 198000 out (assumed: 600 per answer), about $0.1588. Add --real to ask and pay.
++ score claude-sonnet-5-6 --part judge
+dry run, nothing asked: 330 questions to claude-sonnet-5-6, about 597630 tokens in and 198000 out (assumed: 600 per answer), about $3.1753. Add --real to ask and pay.
++ score claude-opus-5-6 --part judge
+usage: picture_test [-h] --part {tune,judge} [--wording {plain,turned}]
+                    [--in-a-row] [--questions-a-minute QUESTIONS_A_MINUTE]
+                    [--hours-a-night HOURS_A_NIGHT]
+                    [--weeks-a-season WEEKS_A_SEASON] [--real] [--limit LIMIT]
+                    [--effort {low,medium,high,xhigh,max}] [--runs RUNS]
+                    folder answers model
+picture_test: error: argument model: 'claude-opus-5-6' is no stand-in and has no price in claude.py, choose from always-yes, always-no, always-right, claude-haiku-5-5, claude-sonnet-5-6
++ score claude-haiku-5-5 --part judge --in-a-row --wording turned
+dry run, nothing asked: 4 questions to claude-haiku-5-5, about 12428 tokens in and 2400 out (assumed: 600 per answer), about $0.0024. Add --real to ask and pay.
++ score always-yes --part judge
+failed: /tmp/tmp.FQMZVxDwIa/runs/20261223-091217-523271-always-yes-judge/report.md
+++ last always-yes-judge
++ Y1=/tmp/tmp.FQMZVxDwIa/runs/20261223-091217-523271-always-yes-judge
++ score always-yes --part judge --wording turned
+failed: /tmp/tmp.FQMZVxDwIa/runs/20261223-091219-679620-turned-always-yes-judge/report.md
+++ last always-yes-judge
++ Y2=/tmp/tmp.FQMZVxDwIa/runs/20261223-091219-679620-turned-always-yes-judge
++ flips /tmp/tmp.FQMZVxDwIa/runs/20261223-091217-523271-always-yes-judge /tmp/tmp.FQMZVxDwIa/runs/20261223-091219-679620-turned-always-yes-judge
+# always-yes on the part `judge`, with the lamb question turned round
+
+- plain: /tmp/tmp.FQMZVxDwIa/runs/20261223-091217-523271-always-yes-judge
+- turned: /tmp/tmp.FQMZVxDwIa/runs/20261223-091219-679620-turned-always-yes-judge
+
+| Pictures | Lamb answer flipped | Changed to or from "cannot tell" |
+| --- | --- | --- |
+| In all | 330 of 330 (100.0 %) | 0 of 330 (0.0 %) |
+| With a lamb | 30 of 30 (100.0 %) | 0 of 30 (0.0 %) |
+| Without a lamb | 300 of 300 (100.0 %) | 0 of 300 (0.0 %) |
+
+Not counted, no usable answer in one of the runs: 0.
+
+Asked about in only one of the runs: 0.
+
+Flipped:
+
+| Picture | Lamb | plain | turned |
+| --- | --- | --- | --- |
++ score always-right --part judge
+passed: /tmp/tmp.FQMZVxDwIa/runs/20261223-091221-704280-always-right-judge/report.md
+++ last always-right-judge
++ R1=/tmp/tmp.FQMZVxDwIa/runs/20261223-091221-704280-always-right-judge
++ score always-right --part judge --wording turned
+passed: /tmp/tmp.FQMZVxDwIa/runs/20261223-091223-594421-turned-always-right-judge/report.md
+++ last always-right-judge
++ R2=/tmp/tmp.FQMZVxDwIa/runs/20261223-091223-594421-turned-always-right-judge
++ flips /tmp/tmp.FQMZVxDwIa/runs/20261223-091221-704280-always-right-judge /tmp/tmp.FQMZVxDwIa/runs/20261223-091223-594421-turned-always-right-judge
+# always-right on the part `judge`, with the lamb question turned round
+
+- plain: /tmp/tmp.FQMZVxDwIa/runs/20261223-091221-704280-always-right-judge
+- turned: /tmp/tmp.FQMZVxDwIa/runs/20261223-091223-594421-turned-always-right-judge
+
+| Pictures | Lamb answer flipped | Changed to or from "cannot tell" |
+| --- | --- | --- |
+| In all | 0 of 330 (0.0 %) | 0 of 330 (0.0 %) |
+| With a lamb | 0 of 30 (0.0 %) | 0 of 30 (0.0 %) |
+| Without a lamb | 0 of 300 (0.0 %) | 0 of 300 (0.0 %) |
+
+Not counted, no usable answer in one of the runs: 0.
+
+Asked about in only one of the runs: 0.
++ score always-right --part judge --in-a-row
+passed: /tmp/tmp.FQMZVxDwIa/runs/20261223-091225-533315-in-a-row-always-right-judge/report.md
+++ last always-right-judge
++ R3=/tmp/tmp.FQMZVxDwIa/runs/20261223-091225-533315-in-a-row-always-right-judge
++ cat /tmp/tmp.FQMZVxDwIa/runs/20261223-091225-533315-in-a-row-always-right-judge/report.md
+# always-right on the part `judge`: passed
+
+1 of 1 (100.0 %) clips with a lamb found, at least 90 % needed; 0 of 1 without one a false alarm, about 0 a night, at most 1 allowed.
+
+- Pictures used: 6
+- Clips used: 2 (pictures from no clip: 0)
+
+## Pawing, with one picture and with several
+
+The same 2 clips each time. Clips without a usable answer to both questions, left out: 0.
+
+| Shown | Pawing seen | Pawing claimed where there was none |
+| --- | --- | --- |
+| The clip's first picture | none | 0 of 2 (0.0 %) |
+| Several in a row | none | 0 of 2 (0.0 %) |
+
+Both are scored against what the clip shows, also when its first picture alone does not show it.
+
+A good result here does not carry over to the barn: the open pictures in a row were taken within 2 seconds, and the camera at the first farm sends one every 5-10 seconds.
+
+Everything below, and the outcome above, is about the questions with several pictures.
+
+## False alarms
+
+A lamb claimed where there is none.
+
+- In all: 0 of 1 (0.0 %)
+- Per night, at 480 questions a night: none seen, but it could still be up to about 456 (95 % sure)
+
+| Kind of clip without a lamb | False alarms |
+| --- | --- |
+| calm ewe | 0 of 1 (0.0 %) |
+
+## Posture
+
+| Right answer | Answered right |
+| --- | --- |
+| upright | 1 of 1 (100.0 %) |
+| lying | 1 of 1 (100.0 %) |
+| changing | none |
+
+- "cannot tell": 0 of 2 (0.0 %)
+- Not counted, nobody can say: 0
+
+## Pawing
+
+| Right answer | Answered right |
+| --- | --- |
+| yes | none |
+| no | 2 of 2 (100.0 %) |
+
+- "cannot tell": 0 of 2 (0.0 %)
+- Not counted, nobody can say: 0
+
+## Lamb
+
+| Right answer | Answered right |
+| --- | --- |
+| yes | 1 of 1 (100.0 %) |
+| no | 1 of 1 (100.0 %) |
+
+- "cannot tell": 0 of 2 (0.0 %)
+- Not counted, nobody can say: 0
+
+## Wrong pictures
+
+None.
++ flips /tmp/tmp.FQMZVxDwIa/runs/20261223-091217-523271-always-yes-judge /tmp/tmp.FQMZVxDwIa/runs/20261223-091223-594421-turned-always-right-judge
+nothing compared: the runs have another model: always-yes and always-right
++ score always-right --part tune
+not judged: /tmp/tmp.FQMZVxDwIa/runs/20261223-091227-608233-always-right-tune/report.md
+++ last always-right-tune
++ flips /tmp/tmp.FQMZVxDwIa/runs/20261223-091221-704280-always-right-judge /tmp/tmp.FQMZVxDwIa/runs/20261223-091227-608233-always-right-tune
+nothing compared: the runs have another part: judge and tune
++ printf x
++ score always-right --part judge --wording turned
+passed: /tmp/tmp.FQMZVxDwIa/runs/20261223-091229-937689-turned-always-right-judge/report.md
+++ last always-right-judge
++ flips /tmp/tmp.FQMZVxDwIa/runs/20261223-091221-704280-always-right-judge /tmp/tmp.FQMZVxDwIa/runs/20261223-091229-937689-turned-always-right-judge
+nothing compared: the runs have another set of pictures: 599588a1 and 0b57eda7
+++ last in-a-row-always-right-judge
++ cat /tmp/tmp.FQMZVxDwIa/runs/20261223-091225-533315-in-a-row-always-right-judge/report.md
+20261223-091200-289520-always-yes-judge
+20261223-091201-860975-always-no-judge
+20261223-091203-463060-always-right-judge
+20261223-091205-084226-always-right-tune
+20261223-091217-523271-always-yes-judge
+20261223-091219-679620-turned-always-yes-judge
+20261223-091221-704280-always-right-judge
+20261223-091223-594421-turned-always-right-judge
+20261223-091225-533315-in-a-row-always-right-judge
+20261223-091227-608233-always-right-tune
+20261223-091229-937689-turned-always-right-judge
++ rm -r /tmp/tmp.FQMZVxDwIa

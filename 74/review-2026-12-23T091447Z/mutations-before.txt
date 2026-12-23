@@ -1,0 +1,7 @@
+At 1121ce5: one line broken at a time, whole suite run
+no in_a_row in MUST_MATCH: OK
+no effort in MUST_MATCH: OK
+no question_version in MUST_MATCH: OK
+turned question about several is the plain one: OK
+pairs without a usable answer kept: OK
+dead filter removed: OK

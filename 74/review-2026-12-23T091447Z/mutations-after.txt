@@ -1,0 +1,8 @@
+After the fixes: one line broken at a time, whole suite run
+no in_a_row in MUST_MATCH: FAILED (failures=1, errors=1)
+no effort in MUST_MATCH: FAILED (failures=1, errors=1)
+no question_version in MUST_MATCH: FAILED (failures=1, errors=1)
+no pictures_version in MUST_MATCH: FAILED (failures=1, errors=1)
+cut-off run not marked: FAILED (failures=1)
+turned question about several is the plain one: FAILED (failures=1)
+pairs without a usable answer kept: FAILED (failures=1)
