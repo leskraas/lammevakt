@@ -1,0 +1,3 @@
+# the two cookie functions, a made-up code, one core, 3 seconds each
+hmac 549335.4 guesses a second, one core
+scrypt 28.2 guesses a second, one core
