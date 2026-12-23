@@ -1,0 +1,180 @@
+
+=== criterion 1, mobile
+[A waiting, no contact]
+   row: Søye 2388 startet 20:17 Ferdig 1 t 10 min igjen til 2 timer Pressveer i 50 min Grense 2–3 timer Vannblære Lam født «Vannblære» 21:03 er ikke lagret. Klokka går fortsatt fra 20:17. Prøv igjen Forkast
+   row: Binge 3 startet 20:27 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære Lam født
+   focus: BUTTON "Søye 2388 startet 20:17 Ferdig 1 t 10 min igjen til 2 timer "
+[B after Ferdig]
+   row: Søye 2388 ferdig 21:07
+   row: Binge 3 startet 20:27 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "Søye 2388 ferdig 21:07"
+[A shown again, no tap]
+   row: Søye 2388 ferdig 21:07 «Vannblære» 21:03 er ikke lagret. Fødselen er ferdig 21:07. Forkast
+   row: Binge 3 startet 20:27 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "Søye 2388 ferdig 21:07 «Vannblære» 21:03 er ikke lagret. Fød"
+   requests at this showing: GET=1 POST=1
+   buttons in line: ["Forkast"]
+[A shown once more]
+   row: Søye 2388 ferdig 21:07 «Vannblære» 21:03 er ikke lagret. Fødselen er ferdig 21:07. Forkast
+   row: Binge 3 startet 20:27 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "Søye 2388 ferdig 21:07 «Vannblære» 21:03 er ikke lagret. Fød"
+   requests: GET=1 POST=0
+[B (server state)]
+   row: Søye 2388 ferdig 21:07
+   row: Binge 3 startet 20:27 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "Søye 2388 ferdig 21:07"
+   server log: ["Refused [Error]: water_bag was refused for lambing 1"]
+[A after Forkast]
+   row: Søye 2388 ferdig 21:07
+   row: Binge 3 startet 20:27 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "Søye 2388 ferdig 21:07"
+
+=== criterion 1, desktop
+[A waiting, no contact]
+   row: Søye 2388 startet 20:18 Ferdig 1 t 10 min igjen til 2 timer Pressveer i 50 min Grense 2–3 timer Vannblære Lam født «Vannblære» 21:04 er ikke lagret. Klokka går fortsatt fra 20:18. Prøv igjen Forkast
+   row: Binge 3 startet 20:28 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære Lam født
+   focus: BUTTON "Søye 2388 startet 20:18 Ferdig 1 t 10 min igjen til 2 timer "
+[B after Ferdig]
+   row: Søye 2388 ferdig 21:08
+   row: Binge 3 startet 20:28 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "Søye 2388 ferdig 21:08"
+[A shown again, no tap]
+   row: Søye 2388 ferdig 21:08 «Vannblære» 21:04 er ikke lagret. Fødselen er ferdig 21:08. Forkast
+   row: Binge 3 startet 20:28 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "Søye 2388 ferdig 21:08 «Vannblære» 21:04 er ikke lagret. Fød"
+   requests at this showing: GET=1 POST=1
+   buttons in line: ["Forkast"]
+[A shown once more]
+   row: Søye 2388 ferdig 21:08 «Vannblære» 21:04 er ikke lagret. Fødselen er ferdig 21:08. Forkast
+   row: Binge 3 startet 20:28 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "Søye 2388 ferdig 21:08 «Vannblære» 21:04 er ikke lagret. Fød"
+   requests: GET=1 POST=0
+[B (server state)]
+   row: Søye 2388 ferdig 21:08
+   row: Binge 3 startet 20:28 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "Søye 2388 ferdig 21:08"
+   server log: ["Refused [Error]: water_bag was refused for lambing 1"]
+[A after Forkast]
+   row: Søye 2388 ferdig 21:08
+   row: Binge 3 startet 20:28 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "Søye 2388 ferdig 21:08"
+
+=== criterion 1, «Lam født», and two steps on one lambing; a new start instead of showing the page again
+[A waiting]
+   row: Søye 2388 startet 20:18 Ferdig 1 t 10 min igjen til 2 timer Pressveer i 50 min Grense 2–3 timer Vannblære Lam født «Vannblære» 21:04 og «Lam født» 21:05 er ikke lagret. Klokka går fortsatt fra 20:18. Prøv igjen Forkast
+   row: C startet 20:23 Ferdig 1 t 15 min igjen til 2 timer Pressveer i 45 min Grense 2–3 timer Vannblære Lam født «Lam født» 21:04 er ikke lagret. Klokka går fortsatt fra 20:23. Prøv igjen Forkast
+   row: D startet 20:28 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære Lam født
+   focus: BUTTON "Søye 2388 startet 20:18 Ferdig 1 t 10 min igjen til 2 timer "
+[A shown again]
+   row: Søye 2388 ferdig 21:08 «Vannblære» 21:04 og «Lam født» 21:05 er ikke lagret. Fødselen er ferdig 21:08. Forkast
+   row: C ferdig 21:08 «Lam født» 21:04 er ikke lagret. Fødselen er ferdig 21:08. Forkast
+   row: D startet 20:28 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "Søye 2388 ferdig 21:08 «Vannblære» 21:04 og «Lam født» 21:05"
+   frames in Søye 2388: 1 / frames in C: 1
+[A after starting E, never shown again]
+   row: Søye 2388 ferdig 21:08 «Vannblære» 21:04 og «Lam født» 21:05 er ikke lagret. Fødselen er ferdig 21:08. Forkast
+   row: C ferdig 21:08 «Lam født» 21:04 er ikke lagret. Fødselen er ferdig 21:08. Forkast
+   row: D ferdig 21:08 «Vannblære» 21:07 er ikke lagret. Fødselen er ferdig 21:08. Forkast
+   row: E startet 21:08 Ferdig 2 t igjen til 2 timer Pressveer i 0 min Grense 2–3 timer Vannblære Lam født
+   focus: BUTTON "Fødsel i gang"
+
+=== criterion 2: waiting «Ferdig»
+[A waiting Ferdig]
+   row: A startet 20:18 Ferdig 1 t 10 min igjen til 2 timer Pressveer i 50 min Grense 2–3 timer Vannblære Lam født «Ferdig» 21:07 er ikke lagret. Klokka går fortsatt fra 20:18. Prøv igjen Forkast
+   row: B startet 20:23 Ferdig 1 t 15 min igjen til 2 timer Pressveer i 45 min Grense 2–3 timer Vannblære Lam født
+   row: C startet 20:28 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære Lam født
+   row: D startet 20:33 Ferdig 1 t 25 min igjen til 2 timer Pressveer i 35 min Grense 2–3 timer Vannblære Lam født
+   focus: BUTTON "A startet 20:18 Ferdig 1 t 10 min igjen til 2 timer Pressvee"
+[A shown again]
+   row: A ferdig 21:05
+   row: B startet 20:23 Ferdig 1 t 15 min igjen til 2 timer Pressveer i 45 min Grense 2–3 timer Vannblære Lam født
+   row: C startet 20:28 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære Lam født
+   row: D startet 20:33 Ferdig 1 t 25 min igjen til 2 timer Pressveer i 35 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "A ferdig 21:05"
+   requests: GET=1 POST=1 frames: 0
+[B]
+   row: A ferdig 21:05
+   row: B startet 20:23 Ferdig 1 t 15 min igjen til 2 timer Pressveer i 45 min Grense 2–3 timer Vannblære Lam født
+   row: C startet 20:28 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære Lam født
+   row: D startet 20:33 Ferdig 1 t 25 min igjen til 2 timer Pressveer i 35 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "A ferdig 21:05"
+
+=== criterion 3: saved, only the answer lost (Vannblære, Lam født, Ferdig)
+[A after lost answers]
+   row: A ferdig 21:05
+   row: B startet 20:23 Ferdig 1 t 15 min igjen til 2 timer Pressveer i 45 min Grense 2–3 timer Vannblære Lam født «Vannblære» 21:08 er ikke lagret. Klokka går fortsatt fra 20:23. Prøv igjen Forkast
+   row: C startet 20:28 Ferdig 1 t 20 min igjen til 2 timer Pressveer i 40 min Grense 2–3 timer Vannblære Lam født «Lam født» 21:08 er ikke lagret. Klokka går fortsatt fra 20:28. Prøv igjen Forkast
+   row: D startet 20:33 Ferdig 1 t 25 min igjen til 2 timer Pressveer i 35 min Grense 2–3 timer Vannblære Lam født «Ferdig» 21:08 er ikke lagret. Klokka går fortsatt fra 20:33. Prøv igjen Forkast
+   focus: BUTTON "D startet 20:33 Ferdig 1 t 25 min igjen til 2 timer Pressvee"
+[B sees them saved]
+   row: B startet 20:23 Ferdig 30 min igjen til 30 min 0 min siden vannblære Grense 30 min Vannblære 21:08 Lam født
+   row: C startet 20:28 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære Lam født 1 lam, 21:08
+   row: A ferdig 21:05
+   focus: LI "A ferdig 21:05"
+[A shown again]
+   row: A ferdig 21:05
+   row: B ferdig 21:08
+   row: C ferdig 21:08
+   row: D ferdig 21:08
+   focus: LI "D ferdig 21:08"
+   frames: 0
+   server refusals: []
+
+=== criterion 4: contact aborted between list and reason
+[list got through, reason did not]
+   row: A ferdig «Vannblære» 21:06 er ikke lagret. Fødselen er ferdig. Forkast
+   row: B ferdig «Lam født» 21:07 er ikke lagret. Fødselen er ferdig. Forkast
+   row: C startet 20:38 Ferdig 1 t 30 min igjen til 2 timer Pressveer i 30 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "B ferdig «Lam født» 21:07 er ikke lagret. Fødselen er ferdig"
+[next list, still no reason]
+   row: A ferdig «Vannblære» 21:06 er ikke lagret. Fødselen er ferdig. Forkast
+   row: B ferdig «Lam født» 21:07 er ikke lagret. Fødselen er ferdig. Forkast
+   row: C startet 20:38 Ferdig 1 t 30 min igjen til 2 timer Pressveer i 30 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "B ferdig «Lam født» 21:07 er ikke lagret. Fødselen er ferdig"
+[no contact at all]
+   row: A ferdig «Vannblære» 21:06 er ikke lagret. Fødselen er ferdig. Forkast
+   row: B ferdig «Lam født» 21:07 er ikke lagret. Fødselen er ferdig. Forkast
+   row: C startet 20:38 Ferdig 1 t 30 min igjen til 2 timer Pressveer i 30 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "B ferdig «Lam født» 21:07 er ikke lagret. Fødselen er ferdig"
+[contact back, next fetch]
+   row: A ferdig 21:08 «Vannblære» 21:06 er ikke lagret. Fødselen er ferdig 21:08. Forkast
+   row: B ferdig 21:08 «Lam født» 21:07 er ikke lagret. Fødselen er ferdig 21:08. Forkast
+   row: C startet 20:38 Ferdig 1 t 30 min igjen til 2 timer Pressveer i 30 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "B ferdig 21:08 «Lam født» 21:07 er ikke lagret. Fødselen er "
+
+=== criterion 4: contact hung between list and reason
+[list got through, reason did not]
+   row: A ferdig «Vannblære» 21:07 er ikke lagret. Fødselen er ferdig. Forkast
+   row: B ferdig «Lam født» 21:07 er ikke lagret. Fødselen er ferdig. Forkast
+   row: C startet 20:39 Ferdig 1 t 30 min igjen til 2 timer Pressveer i 30 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "B ferdig «Lam født» 21:07 er ikke lagret. Fødselen er ferdig"
+[next list, still no reason]
+   row: A ferdig «Vannblære» 21:07 er ikke lagret. Fødselen er ferdig. Forkast
+   row: B ferdig «Lam født» 21:07 er ikke lagret. Fødselen er ferdig. Forkast
+   row: C startet 20:39 Ferdig 1 t 30 min igjen til 2 timer Pressveer i 30 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "B ferdig «Lam født» 21:07 er ikke lagret. Fødselen er ferdig"
+[after 14 s hung]
+   row: A ferdig «Vannblære» 21:07 er ikke lagret. Fødselen er ferdig. Forkast
+   row: B ferdig «Lam født» 21:07 er ikke lagret. Fødselen er ferdig. Forkast
+   row: C startet 20:39 Ferdig 1 t 30 min igjen til 2 timer Pressveer i 30 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "B ferdig «Lam født» 21:07 er ikke lagret. Fødselen er ferdig"
+[no contact at all]
+   row: A ferdig «Vannblære» 21:07 er ikke lagret. Fødselen er ferdig. Forkast
+   row: B ferdig «Lam født» 21:07 er ikke lagret. Fødselen er ferdig. Forkast
+   row: C startet 20:39 Ferdig 1 t 30 min igjen til 2 timer Pressveer i 30 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "B ferdig «Lam født» 21:07 er ikke lagret. Fødselen er ferdig"
+[contact back, next fetch]
+   row: A ferdig 21:08 «Vannblære» 21:07 er ikke lagret. Fødselen er ferdig 21:08. Forkast
+   row: B ferdig 21:08 «Lam født» 21:07 er ikke lagret. Fødselen er ferdig 21:08. Forkast
+   row: C startet 20:39 Ferdig 1 t 30 min igjen til 2 timer Pressveer i 30 min Grense 2–3 timer Vannblære Lam født
+   focus: LI "B ferdig 21:08 «Lam født» 21:07 er ikke lagret. Fødselen er "
+
+=== axe serious/critical
+refused mobile: 0
+refused desktop: 0
+several refused: 0
+waiting Ferdig: 0
+saved after all: 0
+no reason yet (aborted): 0
+no reason yet (hung): 0
+page errors: []
