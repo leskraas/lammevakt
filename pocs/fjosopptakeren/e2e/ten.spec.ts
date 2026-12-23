@@ -1,5 +1,5 @@
 import { expect, type Page, type Response } from '@playwright/test'
-import { asksFor, expectGoodPage, takeUp, test } from './barn'
+import { asksFor, downloadsOf, expectGoodPage, forget, takeUp, test } from './barn'
 
 // 06:41 in Norway, and the phone may be set to anything.
 test.use({ timezoneId: 'Pacific/Auckland' })
@@ -185,6 +185,67 @@ test('«Natta» and the phone’s own back lead to the same place and the same p
   await page.getByRole('link', { name: 'Natta', exact: true }).tap()
   await expect(cell(page, '02:20')).toBeFocused()
   await expect(cell(page, '02:20')).toBeInViewport()
+})
+
+test('each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  barn.fill(await barn.draw(page, '#345'), Array.from({ length: 1_440 }, (_, i) => NOW - (1_440 - i) * 60_000))
+  const downloads = await downloadsOf(page)
+  const drawn = () => expect.poll(() => page.getByRole('img').evaluateAll((all) => all.length > 0 && all.every((img) => (img as HTMLImageElement).naturalHeight === 960))).toBe(true)
+  await page.goto(`${barn.url}natta`)
+  await cell(page, '02:20').evaluate((link) => link.scrollIntoView({ block: 'center' }))
+  await expect(cell(page, '02:20').getByRole('img')).toBeVisible()
+  await drawn()
+  await page.waitForLoadState('networkidle')
+  const small = downloads.length
+  expect(small, 'the small pictures near the screen').toBeGreaterThan(20)
+
+  for (const visit of ['first', 'second']) {
+    await cell(page, '02:20').tap()
+    for (let i = 1; i <= 10; i++) {
+      await expect(count(page)).toHaveText(`Bilde ${i} av 10`)
+      await drawn()
+      if (i < 10) await next(page).tap()
+    }
+    await forget(page)
+    for (let i = 9; i >= 1; i--) {
+      await previous(page).tap()
+      await expect(count(page)).toHaveText(`Bilde ${i} av 10`)
+      await drawn()
+    }
+    await forget(page)
+    await page.goBack()
+    await expect(cell(page, '02:20')).toBeFocused()
+    await drawn()
+    await page.waitForLoadState('networkidle')
+    expect(downloads.length - small, `${visit} visit: the nine that Natta did not have`).toBe(9)
+  }
+  expect(new Set(downloads).size, 'each picture once').toBe(downloads.length)
+})
+
+test('a small picture still on its way when ten minutes are opened is not downloaded again on the way back', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  const picture = await barn.draw(page, '#345')
+  barn.fill(picture, Array.from({ length: 12 }, (_, i) => NOW - (12 - i) * 600_000))
+  const downloads = await downloadsOf(page)
+  const network = await page.context().newCDPSession(page)
+  await network.send('Network.enable')
+  const speed = (downloadThroughput: number) => network.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput, uploadThroughput: -1 })
+  await page.goto(barn.url)
+  await page.waitForLoadState('networkidle')
+  downloads.length = 0
+  await speed(picture.length * 4) // three seconds for them all
+  await page.getByRole('link', { name: 'Se natta' }).tap()
+  await expect(page.getByRole('img')).toHaveCount(12)
+  await cell(page, '06:31').tap()
+  await expect(time(page)).toHaveText('06:31:20')
+  expect(downloads.length, 'some are still on their way').toBeLessThan(12)
+  await expect.poll(() => downloads.length, { timeout: 10_000 }).toBe(12)
+  await forget(page)
+  await page.goBack()
+  await expect.poll(() => page.getByRole('img').evaluateAll((all) => all.filter((img) => (img as HTMLImageElement).naturalHeight === 960).length)).toBe(12)
+  await page.waitForLoadState('networkidle')
+  expect(downloads, 'none came twice').toHaveLength(12)
 })
 
 test('the phone taken up on ten minutes asks for the day then, so going back asks for nothing and the farmer is not moved again', async ({ page, barn }) => {

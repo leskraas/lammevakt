@@ -1,6 +1,7 @@
 import { createFileRoute, Link, Outlet, useLocation, useParams, useRouter } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { pictureUrl, type Picture } from '../api'
+import { hold, letGo } from '../held'
 import { chevronLeft } from '../icon'
 import { Retry } from '../Retry'
 import { dateOf, HOUR, hourOf, tenOf, timeOf } from '../times'
@@ -11,7 +12,7 @@ export const Route = createFileRoute('/natta')({
   component: Night,
 })
 
-/** Stays while one of its ten minutes is open, so that going back asks for nothing. */
+/** Stays while one of its ten minutes is open, so that going back asks for nothing, and no picture is downloaded twice. */
 function Night() {
   const { ten } = useParams({ strict: false })
   const { tapped } = useLocation().state
@@ -19,6 +20,8 @@ function Night() {
   const opened = useRef<{ ten: string; top?: number }>(undefined)
   const { seen, silent, ask } = useNight(!ten)
   const title = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => letGo, [])
 
   useLayoutEffect(() => {
     if (ten) opened.current = { ten, top: tapped?.top }
@@ -121,7 +124,7 @@ function SmallPicture({ picture, dayTo }: { picture: Picture; dayTo: number }) {
     <li ref={cell}>
       <Link className="lv-cell" id={ten} to="/natta/$ten" params={{ ten }} state={() => ({ tapped: { picture, now: dayTo, top: cell.current?.getBoundingClientRect().top } })} aria-label={`Bilder fra ${time}`}>
         {near && !failed ? (
-          <img className="lv-thumb lv-whole" src={pictureUrl(id)} alt={`Bilde fra fjøset, ${time}`} onError={fail} />
+          <img className="lv-thumb lv-whole" src={pictureUrl(id)} alt={`Bilde fra fjøset, ${time}`} ref={hold} onError={fail} />
         ) : (
           <span className={failed ? 'lv-thumb lv-whole lv-missing' : 'lv-thumb lv-whole'} />
         )}

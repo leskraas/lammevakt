@@ -13,6 +13,8 @@
   An address that is no ten minutes (`…T00:25Z`, 30 February) is `404`, «Siden finnes ikke».
 - «Natta» at the top and the phone's own back go to the same place in the list, with the focus on the picture that
   was opened, also after a reload. Steps are not in the history.
+- A picture that has come is not downloaded again before Natta is left: not on the way back, nor on a step back, nor when the
+  ten minutes are opened again.
 - Until the list is here the count is empty and both buttons look off. A picture on its way leaves the box empty.
 
 Not built yet (#18): the slider (its room is empty), going on past the ten minutes, the phone on its side, and
@@ -27,3 +29,5 @@ Launch as [newest-picture.md](newest-picture.md) says and fill a day as [natta.m
 - With the keyboard: the focus starts on the time. Tab goes to «Forrige» and «Neste», Shift+Tab to «Natta».
 - For the hour that comes twice, stop the receiver's clock as `setClock` in `e2e/barn.ts` does.
 - Evidence: screenshots at 195, 320, 390 and 1440 px, and the questions to `/_serverFn/`: 1 to open, 0 on the way back.
+- Count downloads without `page.route`, which turns the browser's cache off, and let the browser forget first, with
+  `HeapProfiler.collectGarbage` as `forget` in `e2e/barn.ts` does. A way back within seconds hides a second download.

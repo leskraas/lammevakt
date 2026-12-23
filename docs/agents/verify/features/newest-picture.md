@@ -87,5 +87,5 @@ EOF
 - The first HTML always says «Henter siste bilde»: the page asks the receiver itself, after it is drawn.
 - The age counts from the receiver's clock (its `Date` header, whole seconds), so it can be a second or two off.
 - `RECEIVER_URL` or `RECEIVER_KEY` missing or wrong looks the same as no answer. The app's output says which.
-- The phone keeps no picture (`no-store`): only the open page holds the one it shows.
+- The phone keeps no picture (`no-store`): only the open page holds the one it shows, and «Natta» and its ten minutes hold theirs until «Natta» is left.
 - `pnpm test` picks free ports, and uses curl for the upload.

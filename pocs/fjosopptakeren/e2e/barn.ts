@@ -160,6 +160,28 @@ export function asksFor(page: Page, start: string) {
   return paths
 }
 
+/** The pictures that have come over the line from now on, in order, without the ones the browser still had. Not with page.route: it turns the browser's cache off. */
+export async function downloadsOf(page: Page) {
+  const paths: string[] = []
+  const network = await page.context().newCDPSession(page)
+  const asked = new Map<string, string>()
+  network.on('Network.requestWillBeSent', ({ requestId, request }) => asked.set(requestId, new URL(request.url).pathname))
+  network.on('Network.requestServedFromCache', ({ requestId }) => asked.delete(requestId))
+  network.on('Network.loadingFinished', ({ requestId }) => {
+    const path = asked.get(requestId)
+    if (path?.startsWith('/bilde/')) paths.push(path)
+  })
+  await network.send('Network.enable')
+  return paths
+}
+
+/** The browser lets go of all it may, as a phone does after a while or when it needs the memory. */
+export async function forget(page: Page) {
+  const heap = await page.context().newCDPSession(page)
+  await heap.send('HeapProfiler.collectGarbage')
+  await heap.detach()
+}
+
 /** The bytes of the picture on the screen. */
 export async function shownBytes(page: Page) {
   const base64 = await page.getByRole('img').evaluate(async (img: HTMLImageElement) => {

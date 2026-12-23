@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound, useLocation, useRouter } from '@tanstack/react-router'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { pictureUrl, tenMinutes, type Picture } from '../api'
+import { hold } from '../held'
 import { chevronLeft, chevronRight } from '../icon'
 import { isTen, TEN, timeOf, timeWithSecondsOf } from '../times'
 
@@ -64,7 +65,7 @@ function TenMinutes() {
         </Link>
       </header>
       <div className="lv-shot">
-        {picture && <img className="lv-img" key={picture.id} decoding="sync" src={pictureUrl(picture.id)} alt={`Bilde fra fjøset, ${timeWithSecondsOf(picture.receivedAt)}`} />}
+        {picture && <img className="lv-img" key={picture.id} decoding="sync" src={pictureUrl(picture.id)} alt={`Bilde fra fjøset, ${timeWithSecondsOf(picture.receivedAt)}`} ref={hold} />}
       </div>
       <div className="ten">
         <h1 className="lv-big" ref={title} tabIndex={-1} aria-live="polite">{picture ? timeWithSecondsOf(picture.receivedAt) : '\u00a0'}</h1>
