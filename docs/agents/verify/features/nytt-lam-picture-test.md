@@ -6,11 +6,14 @@
 - False alarms in all, per kind of picture and per night.
 - Passed, failed or not judged. Every wrong picture by name.
 - A wrong answer file stops it before the first question.
+- With a Claude model: a dry run with the price, unless `--real` is given.
+- A real run: its cost, its limit, and answers that can't be used.
 - A second command fetches the open pictures and writes their answer file.
 
 ## How to get to it
 
-Two commands, no screen or key; only `fetch` uses the network. Needs `uv`. Make pictures and an answer
+Two commands, no screen or key; only `fetch` uses the network. **Never run `--real`**: it spends
+the owner's money. Needs `uv`. Make pictures and an answer
 file; the stand-ins never open a picture, so any bytes will do:
 
 ```bash
@@ -53,7 +56,26 @@ fetch --marks "$QA_DIR/marks.txt"         # exit 1: a sign on the copy too, chan
 Bad downloads can't be provoked at the real sources: `tests/test_fetch.py` has a
 web server that answers with text, says 429, stops halfway or stays silent.
 
-Each scoring run prints its outcome and the path of its `report.md`; the two that stop
+Claude needs real pictures, since the price comes from their size:
+
+```bash
+(cd pocs/nytt-lam/picture-test && uv run --frozen python -c "
+import sys; from pathlib import Path; from PIL import Image
+for p in Path(sys.argv[1]).glob('*.jpg'): Image.new('RGB', (1000, 1000)).save(p)
+Image.new('RGB', (1000, 1000)).save(sys.argv[1] + '/9.jpg')" "$QA_DIR/pictures")
+score claude-haiku-5-5 --part judge    # dry run, nothing asked: 330 questions, tokens and price
+score claude-sonnet-5-6 --part judge   # the same, about 20 times the price
+score claude-opus-5-6 --part judge     # exit 2, has no price
+```
+
+None of these adds a folder under `$QA_DIR/runs`. `--real` is driven only
+against the fake Claude in `picture-test/tests/test_claude.py`, one test per rule:
+
+```bash
+(cd pocs/nytt-lam/picture-test && uv run --frozen python -m unittest -v tests.test_claude)
+```
+
+Each run with a stand-in prints its outcome and the path of its `report.md`; the two that stop
 add no folder under `$QA_DIR/runs`. Evidence: the output and the reports.
 Clean up with `rm -r "${QA_DIR:?}"`.
 
