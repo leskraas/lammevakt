@@ -1,0 +1,30 @@
+$ git status --short --branch
+## agent/104-receiver-tests-wait-ftp...origin/agent/104-receiver-tests-wait-ftp
+$ curl / (no key)
+401
+$ FTP upload a.jpg as cam-1
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> PASV
+< 227 Entering passive mode (127,0,0,1,82,23).
+> TYPE I
+< 200 Type set to: Binary.
+> STOR a.jpg
+< 125 Data connection already open. Transfer starting.
+< 226 Transfer complete.
+$ GET /cameras/cam-1/newest
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Wed, 23 Dec 2026 16:32:27 GMT
+Content-Type: application/json
+Content-Length: 116
+
+{"camera": "cam-1", "picture": {"id": "4445d0af734d4740970a9c078262740c", "receivedAt": "2026-12-23T16:32:27.633Z"}}
+$ receiver log
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-23 16:32:27,547 receiver ready ftp=127.0.0.1:12121 http=127.0.0.1:18080

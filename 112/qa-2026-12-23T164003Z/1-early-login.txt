@@ -1,0 +1,37 @@
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+test_log_in_at_once (__main__.Early.test_log_in_at_once) ... ERROR
+
+======================================================================
+ERROR: test_log_in_at_once (__main__.Early.test_log_in_at_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/probe112/probe.py", line 16, in test_log_in_at_once
+    self.camera()
+    ~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/521162651072/scratchpad/probe112/test_main.py", line 101, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+----------------------------------------------------------------------
+Ran 1 test in 0.160s
+
+FAILED (errors=1)
+test_main FAILED
+test_log_in_at_once (__main__.Early.test_log_in_at_once) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.166s
+
+OK
+test_pr passed
