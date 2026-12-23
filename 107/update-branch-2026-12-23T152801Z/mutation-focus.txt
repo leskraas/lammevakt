@@ -1,0 +1,9 @@
+    Error: a newer day does not take the focus back
+    expect(locator).toBeFocused() failed
+    Expected: focused
+    Received: inactive
+      - a newer day does not take the focus back getByRole('link', { name: 'Bilder fra 07:11', exact: true }) with timeout 5000ms
+      209 |   await expect.poll(() => asked).toBe(before + 2)
+    > 211 |   await expect(cell(page, '07:11'), 'a newer day does not take the focus back').toBeFocused()
+    Error Context: test-results/ten-the-phone-taken-up-on--e048c-e-farmer-is-not-moved-again/error-context.md
+  1 failed

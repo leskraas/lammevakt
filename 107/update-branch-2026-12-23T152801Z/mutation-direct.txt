@@ -1,0 +1,6 @@
+    Error: no day is wanted before Natta is shown
+    Expected: 1
+    Received: 3
+    > 192 |   expect(asked, 'no day is wanted before Natta is shown').toBe(1)
+    Error Context: test-results/ten-the-phone-taken-up-on--e048c-e-farmer-is-not-moved-again/error-context.md
+  1 failed

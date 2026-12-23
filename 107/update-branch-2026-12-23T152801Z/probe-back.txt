@@ -1,0 +1,4 @@
+natta opened: bilde 23, serverFn 2
+ten opened: bilde 0, serverFn 1
+back: bilde 0, serverFn 0
+  1 passed (3.6s)
