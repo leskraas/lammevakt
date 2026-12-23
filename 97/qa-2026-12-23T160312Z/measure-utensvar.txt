@@ -1,0 +1,21 @@
+main: 17px/400 x=0.0 y=0.0 w=390.0 h=245.9 color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) radius=0px pad=0px pos=static
+.lv-top: 17px/400 x=0.0 y=0.0 w=390.0 h=52.0 color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) radius=0px pad=0px 16px pos=static
+.lv-back: 16px/600 x=8.0 y=2.0 w=91.8 h=48.0 color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) radius=12px pad=0px 14px 0px 4px pos=static
+.lv-back svg: 16px/600 x=12.0 y=16.0 w=20.0 h=20.0 color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) radius=0px pad=0px pos=static
+.lv-top span none
+h1: 22px/600 x=16.0 y=52.0 w=358.0 h=27.5 color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) radius=0px pad=0px pos=static
+.number-row: 17px/400 x=16.0 y=91.5 w=358.0 h=50.4 color=rgb(238, 241, 236) bg=rgba(0, 0, 0, 0) radius=0px pad=0px pos=static
+.lv-num none
+.lv-facts none
+h2.lv-h3 none
+.note none
+.lv-list none
+.lv-heads none
+.lv-day none
+.lv-day h3 none
+.lv-day p none
+.lv-day p b none
+.lv-four none
+.lv-day dd none
+.lv-day small none
+button: 16px/600 x=16.0 y=161.9 w=358.0 h=56.0 color=rgb(238, 241, 236) bg=rgb(43, 51, 44) radius=12px pad=0px 14px pos=static

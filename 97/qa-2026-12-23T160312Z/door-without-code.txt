@@ -1,0 +1,49 @@
+week question: /_serverFn/ead8fafd0c1c00382aedaa2385f60c756080cd14970746e1c... (headers sent: accept, referer, sec-ch-ua, sec-ch-ua-mobile, sec-ch-ua-platform, user-agent, x-tsr-serverfn)
+-- no cookie
+GET /tall as a browser                                               200    966 bytes code page 
+GET /tall as a script                                                401      0 bytes  
+GET /TALL                                                            200    966 bytes code page 
+GET /tall/                                                           200    966 bytes code page 
+GET /%74all                                                          200    966 bytes code page 
+GET //tall                                                           308      0 bytes  
+the week question                                                    401      0 bytes  
+the week question, accept text/html                                  401      0 bytes  
+the week question, without x-tsr-serverFn                            401      0 bytes  
+the week question, HEAD                                              401      0 bytes  
+-- made-up cookie
+GET /tall as a browser                                               200    966 bytes code page 
+GET /tall as a script                                                401      0 bytes  
+GET /TALL                                                            200    966 bytes code page 
+GET /tall/                                                           200    966 bytes code page 
+GET /%74all                                                          200    966 bytes code page 
+GET //tall                                                           308      0 bytes  
+the week question                                                    401      0 bytes  
+the week question, accept text/html                                  401      0 bytes  
+the week question, without x-tsr-serverFn                            401      0 bytes  
+the week question, HEAD                                              401      0 bytes  
+-- cookie = <redacted>
+GET /tall as a browser                                               200    966 bytes code page 
+GET /tall as a script                                                401      0 bytes  
+GET /TALL                                                            200    966 bytes code page 
+GET /tall/                                                           200    966 bytes code page 
+GET /%74all                                                          200    966 bytes code page 
+GET //tall                                                           308      0 bytes  
+the week question                                                    401      0 bytes  
+the week question, accept text/html                                  401      0 bytes  
+the week question, without x-tsr-serverFn                            401      0 bytes  
+the week question, HEAD                                              401      0 bytes  
+-- phone with the code (control)
+GET /tall as a browser                                               200   2858 bytes  
+GET /tall as a script                                                200   2858 bytes  
+GET /TALL                                                            200   2858 bytes  
+GET /tall/                                                           307      0 bytes  
+GET /%74all                                                          200   2858 bytes  
+GET //tall                                                           308      0 bytes  
+the week question                                                    200   4342 bytes has the numbers 
+the week question, accept text/html                                  200   4341 bytes has the numbers 
+the week question, without x-tsr-serverFn                            200   4342 bytes has the numbers 
+the week question, HEAD                                              405      0 bytes  
+-- receiver, its own address
+GET /cameras/cam-1/week, no key                                   401 33 bytes b'{"error": "key missing or wrong"}'
+GET /cameras/cam-1/week, wrong key                                401 33 bytes b'{"error": "key missing or wrong"}'
+GET /cameras/cam-1/week, with the key (control)                   200 430 bytes 

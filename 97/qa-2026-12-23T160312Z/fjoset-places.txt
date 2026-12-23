@@ -1,0 +1,6 @@
+new 320: Se natta y=367.4 h=56, Tall y=780.0 h=56 w=320 bottom gap=8.0
+new 390: Se natta y=406.8 h=56, Tall y=780.0 h=56 w=390 bottom gap=8.0
+old 320: Se natta y=367.4 h=56, Tall y=780.0 h=56 w=320 bottom gap=8.0
+old 390: Se natta y=406.8 h=56, Tall y=780.0 h=56 w=390 bottom gap=8.0
+no answer 320: Se natta y=367.4 h=56, Tall y=780.0 h=56 w=320 bottom gap=8.0
+no answer 390: Se natta y=406.8 h=56, Tall y=780.0 h=56 w=390 bottom gap=8.0

@@ -1,0 +1,6 @@
+Fjoset open 20.5 s: questions 5, intervals s 5.0 5.0 5.0 5.0; picture downloads 1, distinct 1
+Fjoset axe serious/critical: 0
+Natta opened, 17 280 pictures: questions 1, answer bytes 19214, small pictures fetched 22 of 145, distinct 22
+Tall opened, 17 280 pictures: numbers shown after 302 ms, answer bytes 2494
+  questions after 6 s: 1
+  questions after taken up once: 2

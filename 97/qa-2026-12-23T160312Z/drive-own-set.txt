@@ -1,0 +1,43 @@
+## width 390
+url http://127.0.0.1:14110/tall focused=H1:Tall for 7 dager
+Fjøset / Regnet ut 16:58 / Tall for 7 dager /  / 8 t / største hull om natta /  / Natt til 22. desember, hele natta
+list 0
+I dag ikke ferdig | 9 t 58 min fra 07:00, pågår {rgb(255, 180, 61)} | Bilder i timen | 0,18 | Snitt mellom | 3,3 t | Snitt størrelse | 233 kB | Data | 0,7 MB
+22. desember | 40 t fra 21. desember 05:00 {rgb(238, 241, 236)} | Bilder i timen | 0,042 | Snitt mellom | ett bilde | Snitt størrelse | 400 kB | Data | 0,4 MB
+21. desember | 40 t fra 05:00 {rgb(238, 241, 236)} | Bilder i timen | 0,042 | Snitt mellom | ett bilde | Snitt størrelse | 1,8 MB | Data | 1,8 MB
+20. desember | 57 t 10 min fra 18. desember 14:00 {rgb(238, 241, 236)} | Bilder i timen | 0,042 | Snitt mellom | ett bilde | Snitt størrelse | 1,2 MB | Data | 1,2 MB
+19. desember | Ingen bilder {rgb(170, 179, 170)}
+18. desember startet 09:00 | 57 t 10 min fra 14:00 {rgb(238, 241, 236)} | Bilder i timen | 0,2 | Snitt mellom | 2,5 t | Snitt størrelse | 300 kB | Data | 0,9 MB
+17. desember | Før første bilde {rgb(170, 179, 170)}
+list 1
+I dag | 5 t 20 min fra 00:40 {rgb(238, 241, 236)}
+22. desember | 8 t hele natta {rgb(238, 241, 236)}
+21. desember | 5 t 50 min fra 23:10 {rgb(238, 241, 236)}
+20. desember | 8 t hele natta {rgb(238, 241, 236)}
+19. desember | 8 t hele natta {rgb(238, 241, 236)}
+requests to /_serverFn/ from Tall in 12 s: 1
+answer: [{"status":200,"bytes":4342}]
+axe serious/critical: 0
+console errors: [] scrollWidth 390
+keyboard walk reaches http://127.0.0.1:14110/tall
+## width 1440
+url http://127.0.0.1:14110/tall focused=H1:Tall for 7 dager
+Fjøset / Regnet ut 16:58 / Tall for 7 dager /  / 8 t / største hull om natta /  / Natt til 22. desember, hele natta
+list 0
+I dag ikke ferdig | 9 t 58 min fra 07:00, pågår {rgb(255, 180, 61)} | Bilder i timen | 0,18 | Snitt mellom | 3,3 t | Snitt størrelse | 233 kB | Data | 0,7 MB
+22. desember | 40 t fra 21. desember 05:00 {rgb(238, 241, 236)} | Bilder i timen | 0,042 | Snitt mellom | ett bilde | Snitt størrelse | 400 kB | Data | 0,4 MB
+21. desember | 40 t fra 05:00 {rgb(238, 241, 236)} | Bilder i timen | 0,042 | Snitt mellom | ett bilde | Snitt størrelse | 1,8 MB | Data | 1,8 MB
+20. desember | 57 t 10 min fra 18. desember 14:00 {rgb(238, 241, 236)} | Bilder i timen | 0,042 | Snitt mellom | ett bilde | Snitt størrelse | 1,2 MB | Data | 1,2 MB
+19. desember | Ingen bilder {rgb(170, 179, 170)}
+18. desember startet 09:00 | 57 t 10 min fra 14:00 {rgb(238, 241, 236)} | Bilder i timen | 0,2 | Snitt mellom | 2,5 t | Snitt størrelse | 300 kB | Data | 0,9 MB
+17. desember | Før første bilde {rgb(170, 179, 170)}
+list 1
+I dag | 5 t 20 min fra 00:40 {rgb(238, 241, 236)}
+22. desember | 8 t hele natta {rgb(238, 241, 236)}
+21. desember | 5 t 50 min fra 23:10 {rgb(238, 241, 236)}
+20. desember | 8 t hele natta {rgb(238, 241, 236)}
+19. desember | 8 t hele natta {rgb(238, 241, 236)}
+requests to /_serverFn/ from Tall in 12 s: 1
+answer: [{"status":200,"bytes":4342}]
+axe serious/critical: 0
+console errors: [] scrollWidth 1440
