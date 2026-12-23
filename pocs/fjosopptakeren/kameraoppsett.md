@@ -124,7 +124,7 @@ Se i appen igjen at haken fortsatt står på **Motion detection** [oss].
 
 **Device Settings → Video → Snapshot** [manual]
 
-1. La **Manual snap quality** stå som den er [oss]. **High** kan gi større bilder og
+1. Sett **Manual snap quality** til **Medium** [oss]. **High** kan gi større bilder og
    bruke mer data.
 2. **Pictures save to**: **FTP** [manual].
 3. Slå på **Enable timing to capture** [manual].
@@ -155,8 +155,10 @@ Si fra til familie og avløsere at kameraet tar bilder [oss].
 ## Hvor mye data
 
 **Dette er et anslag, ikke noe vi har målt** [oss]. Et bilde fra SD4 kan være opptil
-2304 x 1536 punkter [manual]. Vi regner med at det er rundt 350 kB, og at kameraet
-sender hele døgnet. Ligger søyene stille, kan det bli mindre.
+2304 x 1536 punkter [manual]. Vi regner med at det er rundt 350 kB med kvaliteten
+**Medium**, og at kameraet sender hele døgnet. Ligger søyene stille, kan det bli mindre.
+Sender kameraet egne bilder ved bevegelse i tillegg, kan det bli mye mer. Følg med på
+databruken de første dagene, og si fra til oss hvis den er høyere enn i tabellen.
 
 | Et bilde hvert | I døgnet | På 30 dager |
 | --- | --- | --- |
