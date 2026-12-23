@@ -1,0 +1,53 @@
+filled 17263
+fjoset: questions in first 1 s 1 downloads 1
+fjoset: questions after 11.5 s 3 gaps ms [4998,5000] downloads 1 unique 1
+fjoset: questions on visible 1
+natta from Fjøset: small pictures in day 145 fetched on opening 23 unique 23 questions 1 answer bytes [19214]
+direct: fetched on opening (slow link) 23 questions 1 sub Siste døgn til 16:10
+scroll ~450 px/s to the end: {"steps":61,"visibleCellsNotRequested":0,"visibleCellsNotYetDrawn":0,"fetched":145,"unique":145}
+after scrolling back up, downloads 145
+C2 502 {"parts":317,"moved":0,"sameCount":true,"missing":[{"border":"1px dashed rgb(115, 125, 116)","w":114,"h":76,"time":"16:00"},{"border":"1px dashed rgb(115, 125, 116)","w":114,"h":76,"time":"15:40"},{"border":"1px dashed rgb(115, 125, 116)","w":114,"h":76,"time":"15:30"}]}
+C2 abort {"parts":317,"moved":0,"sameCount":true,"missing":[{"border":"1px dashed rgb(115, 125, 116)","w":114,"h":76,"time":"16:00"},{"border":"1px dashed rgb(115, 125, 116)","w":114,"h":76,"time":"15:40"},{"border":"1px dashed rgb(115, 125, 116)","w":114,"h":76,"time":"15:30"}]}
+C3 silent after ms from navigation 5201 from question 5110
+button Prøv igjen {"x":16,"y":144.1875,"width":358,"height":56}
+colours ["rgb(238, 241, 236)","rgba(0, 0, 0, 0)","rgb(43, 51, 44)"]
+questions while silent, untouched 1
+after tap Prøver true questions 2 status Får ikke kontakt med Lammevakt
+questions after unanswered tap(s) 2 status Får ikke kontakt med Lammevakt
+C3 answered tap: focus H1 Natta buttons left 0 sub Siste døgn til 16:11
+keyboard focus BUTTON Prøv igjen
+keyboard: after Enter focus H1 Natta
+C4 opened Siste døgn til 16:11 newest 16:10 questions 1
+after 70 s of looking: questions 1 sub Siste døgn til 16:11
+taken up: questions 2 sub Siste døgn til 16:12 newest 16:10 cells 145
+taken up, no answer: questions 3 sub Siste døgn til 16:12 same as before true list same true buttons 0 status Siste døgn til 16:12
+answered again: questions 4 sub Siste døgn til 16:13
+downloads total 32 unique 32
+motion no-preference {"transform":"matrix(0.98, 0, 0, 0.98, 0, 0)","transition":"background-color 0.12s ease-out, transform 0.12s cubic-bezier(0.23, 1, 0.32, 1)"} targets [["Fjøset",48],["Prøv igjen",54.8800048828125]]
+motion reduce {"transform":"none","transition":"none"} targets [["Fjøset",48],["Prøv igjen",56]]
+┌─────────┬───────────────────┬───────┬─────────────┬───────────────────┬─────┬───────┐
+│ (index) │ state             │ width │ scrollWidth │ seriousOrCritical │ ids │ other │
+├─────────┼───────────────────┼───────┼─────────────┼───────────────────┼─────┼───────┤
+│ 0       │ 'nothing-yet'     │ 195   │ 195         │ 0                 │ ''  │ 0     │
+│ 1       │ 'nothing-yet'     │ 320   │ 320         │ 0                 │ ''  │ 0     │
+│ 2       │ 'nothing-yet'     │ 390   │ 390         │ 0                 │ ''  │ 0     │
+│ 3       │ 'failed-pictures' │ 195   │ 195         │ 0                 │ ''  │ 0     │
+│ 4       │ 'failed-pictures' │ 320   │ 320         │ 0                 │ ''  │ 0     │
+│ 5       │ 'failed-pictures' │ 390   │ 390         │ 0                 │ ''  │ 0     │
+│ 6       │ 'asking'          │ 195   │ 195         │ 0                 │ ''  │ 0     │
+│ 7       │ 'asking'          │ 320   │ 320         │ 0                 │ ''  │ 0     │
+│ 8       │ 'asking'          │ 390   │ 390         │ 0                 │ ''  │ 0     │
+│ 9       │ 'no-answer'       │ 195   │ 195         │ 0                 │ ''  │ 0     │
+│ 10      │ 'no-answer'       │ 320   │ 320         │ 0                 │ ''  │ 0     │
+│ 11      │ 'no-answer'       │ 390   │ 390         │ 0                 │ ''  │ 0     │
+│ 12      │ 'asking-again'    │ 195   │ 195         │ 0                 │ ''  │ 0     │
+│ 13      │ 'asking-again'    │ 320   │ 320         │ 0                 │ ''  │ 0     │
+│ 14      │ 'asking-again'    │ 390   │ 390         │ 0                 │ ''  │ 0     │
+│ 15      │ 'woken-no-answer' │ 195   │ 195         │ 0                 │ ''  │ 0     │
+│ 16      │ 'woken-no-answer' │ 320   │ 320         │ 0                 │ ''  │ 0     │
+│ 17      │ 'woken-no-answer' │ 390   │ 390         │ 0                 │ ''  │ 0     │
+│ 18      │ 'day'             │ 195   │ 195         │ 0                 │ ''  │ 0     │
+│ 19      │ 'day'             │ 320   │ 320         │ 0                 │ ''  │ 0     │
+│ 20      │ 'day'             │ 390   │ 390         │ 0                 │ ''  │ 0     │
+└─────────┴───────────────────┴───────┴─────────────┴───────────────────┴─────┴───────┘
+console errors 8 ["Failed to load resource: the server responded with a status of 502 (Bad Gateway)","Failed to load resource: net::ERR_FAILED"]
