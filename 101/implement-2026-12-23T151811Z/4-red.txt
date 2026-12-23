@@ -1,0 +1,36 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/refused.spec.ts:258:1 › a lambing stays on the screen while a step on it is on its way, also when the list lacks it (9.9s)
+
+
+  1) e2e/refused.spec.ts:258:1 › a lambing stays on the screen while a step on it is on its way, also when the list lacks it › the first try: as it was, with the focus, and then the reason 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('button', { name: 'Vannblære, A', exact: true })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" getByRole('button', { name: 'Vannblære, A', exact: true }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Vannblære, A', exact: true })
+        14 × locator resolved to <button aria-busy="true" aria-disabled="true" aria-label="Vannblære, A" class="lv-btn lv-tall lv-stack">Vannblære </button>
+           - unexpected value "inactive"
+
+
+      278 |     await showAgain(page)
+      279 |     await expect(names(page)).toHaveText(['A', 'B', 'C'])
+    > 280 |     await expect(button(page, 'Vannblære, A')).toBeFocused()
+          |                                                ^
+      281 |     await first.continue()
+      282 |     await expect(row(page, 'A')).toHaveText(new RegExp(`^A ferdig ${ended.time}«Vannblære» .* er ikke lagret. Fødselen er ferdig ${ended.time}.Forkast$`))
+      283 |     await expect(row(page, 'A')).toBeFocused()
+        at /tmp/claude-0/s/044837610534/scratchpad/run.FtxV/wt/101-implement/pocs/fodselsuret/e2e/refused.spec.ts:280:48
+        at /tmp/claude-0/s/044837610534/scratchpad/run.FtxV/wt/101-implement/pocs/fodselsuret/e2e/refused.spec.ts:272:3
+
+    Error Context: test-results/refused-a-lambing-stays-on-ce792-also-when-the-list-lacks-it/error-context.md
+
+  1 failed
+    e2e/refused.spec.ts:258:1 › a lambing stays on the screen while a step on it is on its way, also when the list lacks it 

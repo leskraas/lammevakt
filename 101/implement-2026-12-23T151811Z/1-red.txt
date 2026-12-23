@@ -1,0 +1,41 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/refused.spec.ts:258:1 › a lambing stays on the screen while a step on it is on its way, also when the list lacks it (10.0s)
+
+
+  1) e2e/refused.spec.ts:258:1 › a lambing stays on the screen while a step on it is on its way, also when the list lacks it › the first try: as it was, with the focus, and then the reason 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('heading', { level: 2 })
+    Timeout: 5000ms
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+    -   "A",
+        "B",
+        "C",
+      ]
+
+    Call log:
+      - Expect "toHaveText" getByRole('heading', { level: 2 }) with timeout 5000ms
+      - waiting for getByRole('heading', { level: 2 })
+        14 × locator resolved to 2 elements
+
+
+      277 |     const first = await nextTry()
+      278 |     await showAgain(page)
+    > 279 |     await expect(names(page)).toHaveText(['A', 'B', 'C'])
+          |                               ^
+      280 |     await expect(button(page, 'Vannblære, A')).toBeFocused()
+      281 |     await page.screenshot({ path: test.info().outputPath('on-its-way.png') })
+      282 |     await first.continue()
+        at /tmp/claude-0/s/044837610534/scratchpad/run.FtxV/wt/101-implement/pocs/fodselsuret/e2e/refused.spec.ts:279:31
+        at /tmp/claude-0/s/044837610534/scratchpad/run.FtxV/wt/101-implement/pocs/fodselsuret/e2e/refused.spec.ts:272:3
+
+    Error Context: test-results/refused-a-lambing-stays-on-ce792-also-when-the-list-lacks-it/error-context.md
+
+  1 failed
+    e2e/refused.spec.ts:258:1 › a lambing stays on the screen while a step on it is on its way, also when the list lacks it 

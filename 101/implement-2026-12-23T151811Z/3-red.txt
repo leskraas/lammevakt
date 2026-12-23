@@ -1,0 +1,34 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/refused.spec.ts:258:1 › a lambing stays on the screen while a step on it is on its way, also when the list lacks it (12.3s)
+
+
+  1) e2e/refused.spec.ts:258:1 › a lambing stays on the screen while a step on it is on its way, also when the list lacks it › the second try: the message stays too, and the reason comes when nothing more is answered 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('listitem').filter({ hasText: /^B/ })
+    Expected pattern: /^B ferdig«Vannblære» .* er ikke lagret. Fødselen er ferdig.Forkast$/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('listitem').filter({ hasText: /^B/ }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^B/ })
+
+
+      296 |     isListLost = true
+      297 |     await second.abort()
+    > 298 |     await expect(row(page, 'B')).toHaveText(/^B ferdig«Vannblære» .* er ikke lagret. Fødselen er ferdig.Forkast$/)
+          |                                  ^
+      299 |     await expect(names(page)).toHaveText(['C'])
+      300 |     isListLost = false
+      301 |   })
+        at /tmp/claude-0/s/044837610534/scratchpad/run.FtxV/wt/101-implement/pocs/fodselsuret/e2e/refused.spec.ts:298:34
+        at /tmp/claude-0/s/044837610534/scratchpad/run.FtxV/wt/101-implement/pocs/fodselsuret/e2e/refused.spec.ts:287:3
+
+    Error Context: test-results/refused-a-lambing-stays-on-ce792-also-when-the-list-lacks-it/error-context.md
+
+  1 failed
+    e2e/refused.spec.ts:258:1 › a lambing stays on the screen while a step on it is on its way, also when the list lacks it 
