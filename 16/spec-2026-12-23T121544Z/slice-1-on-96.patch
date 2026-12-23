@@ -1,0 +1,619 @@
+diff --git a/GLOSSARY.md b/GLOSSARY.md
+index 34a449e..20f92f9 100644
+--- a/GLOSSARY.md
++++ b/GLOSSARY.md
+@@ -38,6 +38,8 @@
+   uploads (ADR 0002). One upload-only account per camera.
+ - **Mark** (_merking_): the farmer's «Lam født nå» or «Måtte hjelpe» on a
+   moment, used as the answer key for detection.
++- **Farm code** (_gårdskode_): the one code that opens the farm's apps, typed
++  once per phone. A new code logs every phone out.
+ - **Action** (_handling_): one named change to a lambing, such as starting it
+   or logging a step. Every caller uses the same actions (ADR 0005).
+ - **Actor** (_utført av_): who ran an action: the farm (a phone with its
+diff --git a/docs/agents/verify/README.md b/docs/agents/verify/README.md
+index c78d894..b6ef43c 100644
+--- a/docs/agents/verify/README.md
++++ b/docs/agents/verify/README.md
+@@ -6,6 +6,7 @@ phone viewport with Playwright, and what counts as evidence.
+ - `pocs/fjosopptakeren`, the farmer's page «Fjøset». Drive it on a phone viewport
+   with Playwright, with a receiver behind it: [features/newest-picture.md](features/newest-picture.md).
+   Its page «Natta», the last day: [features/natta.md](features/natta.md).
++  It opens with the farm's code: [features/farm-code.md](features/farm-code.md).
+ - `pocs/fjosopptakeren`, the receiver, has no screen. Drive it over FTP and HTTP:
+   [features/receiver.md](features/receiver.md). The sections below are its own.
+   Putting it online has its own: [features/receiver-online.md](features/receiver-online.md).
+diff --git a/docs/agents/verify/features/farm-code.md b/docs/agents/verify/features/farm-code.md
+new file mode 100644
+index 0000000..7873516
+--- /dev/null
++++ b/docs/agents/verify/features/farm-code.md
+@@ -0,0 +1,29 @@
++# Fjøset: the farm's code
++
++`pocs/fjosopptakeren/src/`: `start.ts`, `door.server.ts` and `CodePage.server.tsx`.
++
++## Sub-features
++
++- Without the code every page address shows the code page at that same address. A picture, a data call and anything
++  that does not ask for HTML get an empty 401. Open are the icon and the built files.
++- The right code opens the address asked for and lets the phone in for 400 days.
++- «Feil kode. Prøv igjen.», and «Får ikke kontakt. Prøv igjen.» when `FARM_CODE` is missing or wrong.
++- «Åpne» stands still through it all.
++
++## How to get to it
++
++Launch as [newest-picture.md](newest-picture.md) says, and open it in a fresh browser context. The code is
++`lam-eksempel`.
++
++## Driving it with Playwright
++
++- `getByLabel('Gårdskode')`, `getByRole('button')` and the message, `getByRole('status')`.
++- Skip the page: `context.request.post(url, { form: { code } })` lets the context's pages in.
++- The secrets: search every answer, every address and `$QA_DIR/app-log` for the code and `$KEY`.
++- `e2e/code.spec.ts` does all of this.
++- Evidence: each message at 390 and 1440 px, and the answers without a login.
++
++## Gotchas
++
++- The cookie is `Secure`. Chromium sends it to `127.0.0.1`, but Playwright's `page.request` does not: use `fetch` in the
++  page to ask as a phone that is let in.
+diff --git a/docs/agents/verify/features/newest-picture.md b/docs/agents/verify/features/newest-picture.md
+index cc3d62a..28b0767 100644
+--- a/docs/agents/verify/features/newest-picture.md
++++ b/docs/agents/verify/features/newest-picture.md
+@@ -29,11 +29,12 @@ Launch the receiver as [the guide](../README.md) says, then in the same shell, f
+ ```bash
+ export APP_PORT=14110
+ pnpm --dir pocs/fjosopptakeren install --frozen-lockfile && pnpm --dir pocs/fjosopptakeren build
+-RECEIVER_URL="http://127.0.0.1:$PORT" RECEIVER_KEY="$KEY" HOST=127.0.0.1 PORT=$APP_PORT \
++RECEIVER_URL="http://127.0.0.1:$PORT" RECEIVER_KEY="$KEY" FARM_CODE=lam-eksempel HOST=127.0.0.1 PORT=$APP_PORT \
+   node pocs/fjosopptakeren/.output/server/index.mjs > "$QA_DIR/app-log" 2>&1 & APP=$!
+ ```
+ 
+-It is ready when `http://127.0.0.1:14110/` answers 200. Stop it with `kill $APP`, before the guide's cleanup.
++It is ready when `curl` of `http://127.0.0.1:14110/` answers 401. The page asks for the code first, `lam-eksempel`:
++[farm-code.md](farm-code.md). Stop it with `kill $APP`, before the guide's cleanup.
+ It shows the camera `cam-1`; `CAMERA=cam-2` in front shows another.
+ 
+ ## Driving it with Playwright
+@@ -80,5 +81,5 @@ EOF
+ - The first HTML always says «Henter siste bilde»: the page asks the receiver itself, after it is drawn.
+ - The age counts from the receiver's clock (its `Date` header, whole seconds), so it can be a second or two off.
+ - `RECEIVER_URL` or `RECEIVER_KEY` missing or wrong looks the same as no answer. The app's output says which.
+-- There is no access code yet: whoever reaches the app sees the picture. Keep it on `127.0.0.1`.
++- The phone keeps no picture (`no-store`): only the open page holds the one it shows.
+ - `pnpm test` picks free ports, and uses curl for the upload.
+diff --git a/pocs/fjosopptakeren/README.md b/pocs/fjosopptakeren/README.md
+index b9a179e..9e6ac2d 100644
+--- a/pocs/fjosopptakeren/README.md
++++ b/pocs/fjosopptakeren/README.md
+@@ -22,8 +22,13 @@ pnpm install --frozen-lockfile
+ RECEIVER_URL=http://127.0.0.1:8080 RECEIVER_KEY="$KEY" pnpm dev   # http://127.0.0.1:4110
+ ```
+ 
+-`CAMERA` picks the camera, `cam-1` when it is not set. The key stays on the server. **Do not put the page online
+-yet:** until the farm's access code is built, whoever has the address sees the pictures.
++`CAMERA` picks the camera, `cam-1` when it is not set. The made-up code is `lam-eksempel`. The key stays on the server.
++
++### Who gets in
++
++A phone gets in with the farm's code, typed once. `src/start.ts` puts one check, `src/door.server.ts`, in front of every
++address, so an address added later is shut too. Open to all are only the files in `public/` and the built scripts and
++styles. **Do not put the page online yet:** nothing limits how many codes a stranger may try.
+ 
+ `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
+ uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
+diff --git a/pocs/fjosopptakeren/e2e/barn.ts b/pocs/fjosopptakeren/e2e/barn.ts
+index f5cefee..7a2db1c 100644
+--- a/pocs/fjosopptakeren/e2e/barn.ts
++++ b/pocs/fjosopptakeren/e2e/barn.ts
+@@ -10,6 +10,7 @@ import { AxeBuilder } from '@axe-core/playwright'
+ import { expect, test as base, type Page } from '@playwright/test'
+ 
+ export const KEY = 'made-up-key'
++export const CODE = 'lam-eksempel'
+ 
+ type Barn = {
+   url: string
+@@ -30,17 +31,19 @@ type Barn = {
+   wake: () => void
+ }
+ 
+-/** Runs the real receiver and the built app. */
+-export const test = base.extend<{ barn: Barn; clock: string }>({
++/** Runs the real receiver and the built app. The phone has given the farm's code, unless `letIn` is false. */
++export const test = base.extend<{ barn: Barn; clock: string; letIn: boolean; farmCode: string }>({
+   /** What the receiver's store always takes the time to be, such as 2027-04-07T04:41:20+00:00. Empty: the right time. */
+   clock: ['', { option: true }],
+-  barn: async ({ request, clock }, use) => {
++  letIn: [true, { option: true }],
++  farmCode: [` ${CODE}\n`, { option: true }],
++  barn: async ({ request, context, clock, letIn, farmCode }, use) => {
+     const stopClock = clock && `import datetime, receiver.store; receiver.store.datetime = type("Stopped", (), {"now": lambda zone: datetime.datetime.fromisoformat("${clock}")})`
+     const [app, http, ftp] = await freePorts(3)
+     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
+     const settings = join(folder, 'settings.toml')
+     writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
+-    const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, HOST: '127.0.0.1', PORT: String(app) }
++    const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, FARM_CODE: farmCode, HOST: '127.0.0.1', PORT: String(app) }
+     // Its own process group, since uv starts the receiver as a child.
+     const receiver = spawn('uv', ['run', '--frozen', 'python', '-c', `${stopClock}\nfrom receiver.__main__ import main; main()`, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
+     const server = spawn(process.execPath, ['.output/server/index.mjs'], { env })
+@@ -48,10 +51,11 @@ export const test = base.extend<{ barn: Barn; clock: string }>({
+     for (const out of [server.stdout, server.stderr]) out.on('data', (text) => (log += text))
+     const url = `http://127.0.0.1:${app}/`
+     try {
+-      for (const [address, status] of [[env.RECEIVER_URL, 401], [url, 200]] as const) {
++      for (const [address, status] of [[env.RECEIVER_URL, 401], [url, 401]] as const) {
+         await expect.poll(() => request.get(address).then((answer) => answer.status(), () => 0), { message: address, timeout: 20_000 }).toBe(status)
+       }
+       expect([receiver.exitCode, server.exitCode], 'both are ours, not another run’s').toEqual([null, null])
++      if (letIn) await context.request.post(url, { form: { code: CODE } })
+       await use({
+         url,
+         log: () => log,
+diff --git a/pocs/fjosopptakeren/e2e/code.spec.ts b/pocs/fjosopptakeren/e2e/code.spec.ts
+new file mode 100644
+index 0000000..4bfb0a9
+--- /dev/null
++++ b/pocs/fjosopptakeren/e2e/code.spec.ts
+@@ -0,0 +1,112 @@
++import { expect, type Page } from '@playwright/test'
++import { CODE, expectGoodPage, KEY, test } from './barn'
++
++test.use({ letIn: false, timezoneId: 'Pacific/Auckland' })
++
++const field = (page: Page) => page.getByLabel('Gårdskode')
++const button = (page: Page) => page.getByRole('button')
++const message = (page: Page) => page.getByRole('status')
++const HINT = 'Du skriver den bare én gang her.'
++const NO_ANSWER = 'Får ikke kontakt. Prøv igjen.'
++
++async function give(page: Page, code: string) {
++  await field(page).fill(code)
++  await button(page).tap()
++}
++
++test('without the code every address shows only the code page, and a picture or a data call gives nothing', async ({ page, barn, browser, playwright }) => {
++  // The addresses of a picture and a data call, as a phone that is let in sees them.
++  const other = await browser.newContext()
++  await other.request.post(barn.url, { form: { code: CODE } })
++  const inside = await other.newPage()
++  await barn.upload(inside, '#345')
++  const asked = ['/bilde/', '/_serverFn/'].map((part) => inside.waitForResponse((answer) => answer.url().includes(part)))
++  await inside.goto(barn.url)
++  const answers = await Promise.all(asked)
++  expect(answers.map((answer) => answer.status())).toEqual([200, 200])
++  expect(answers[0].headers()['cache-control'], 'the phone keeps no picture').toBe('private, no-store')
++
++  for (const cookie of [undefined, 'fjosopptakeren=made-up']) {
++    const stranger = await playwright.request.newContext()
++    for (const answer of answers) {
++      for (const accept of ['*/*', 'text/html']) {
++        const got = await stranger.fetch(answer.url(), { headers: { ...answer.request().headers(), accept, ...(cookie && { cookie }) } })
++        expect([got.status(), await got.text()], answer.url()).toEqual([401, ''])
++      }
++    }
++    for (const method of ['HEAD', 'PUT', 'DELETE', 'OPTIONS']) expect((await stranger.fetch(barn.url, { method, headers: { cookie:<redacted>'' } })).status(), method).toBe(401)
++    for (const file of ['icon.svg']) expect((await stranger.get(barn.url + file)).status(), file).toBe(200)
++    await stranger.dispose()
++  }
++
++  for (const path of ['', 'finnes-ikke?a=1', 'bilde']) {
++    await page.goto(barn.url + path)
++    await expect(field(page)).toBeVisible()
++    expect(page.url()).toBe(barn.url + path)
++    expect(await page.locator('body').innerText()).toMatch(/^Fjøset\s+Gårdskode\s+Du skriver den bare én gang her\.\s+Åpne$/)
++  }
++  await expect(page).toHaveTitle('Fjøset')
++})
++
++test('the right code opens the page asked for, once per phone for over 90 days, and is found nowhere', async ({ page, barn, browser, context }) => {
++  const sent: Promise<string>[] = []
++  const addresses: string[] = []
++  page.on('request', (request) => addresses.push(request.url()))
++  page.on('response', (answer) => sent.push(Promise.all([answer.text().catch(() => ''), answer.allHeaders()]).then((all) => JSON.stringify(all))))
++  await page.goto(`${barn.url}finnes-ikke?a=1`)
++  await expectGoodPage(page)
++
++  await field(page).fill(` ${CODE} `)
++  await field(page).press('Enter')
++  await expect(page.getByRole('heading', { name: 'Siden finnes ikke' })).toBeVisible()
++  expect(page.url()).toBe(`${barn.url}finnes-ikke?a=1`)
++
++  const [cookie] = await context.cookies()
++  expect(cookie).toMatchObject({ httpOnly: true, secure: true, sameSite: 'Lax', path: '/' })
++  expect(cookie.expires * 1000 - Date.now()).toBeGreaterThan(90 * 86_400_000)
++  const later = await browser.newContext({ storageState: await context.storageState() }) // the phone's browser was closed meanwhile
++  const again = await later.newPage()
++  await again.goto(barn.url)
++  await expect(again.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
++  await later.close()
++
++  const all = [...(await Promise.all(sent)), ...addresses, barn.log(), cookie.value].join()
++  expect(all).toContain('Gårdskode')
++  for (const secret of [KEY, CODE]) expect(all.includes(secret), 'a secret got out').toBe(false)
++})
++
++test('a wrong code says so and lets nobody in', async ({ page, barn }) => {
++  await page.goto(barn.url)
++  const top = async () => (await button(page).boundingBox())!.y
++  const before = await top()
++  await give(page, 'feil-kode')
++  await expect(message(page)).toHaveText('Feil kode. Prøv igjen.')
++  await expect(field(page)).toHaveAttribute('aria-invalid', 'true')
++  await expect(field(page)).toHaveCSS('border-width', '2px')
++  expect(await top()).toBe(before)
++  await expectGoodPage(page)
++  expect(await page.context().cookies()).toEqual([])
++})
++
++test.describe('with a wrong setting', () => {
++  test.use({ farmCode: 'for-kort' })
++  test('the door stays shut, and only the log says why', async ({ page, barn }) => {
++    await page.goto(barn.url)
++    await give(page, 'for-kort')
++    await expect(message(page)).toHaveText(NO_ANSWER)
++    expect(await page.context().cookies()).toEqual([])
++    expect(barn.log()).toContain('FARM_CODE must be set')
++    expect(barn.log()).not.toContain('for-kort')
++  })
++})
++
++test('«Åpne» is where the sketch has it, also on a phone on its side', async ({ page, barn }) => {
++  await page.goto(barn.url)
++  for (const [width, height, y] of [[390, 844, 328.6], [1440, 900, 417.6], [844, 390, 280.6], [667, 375, 280.6]]) {
++    await page.setViewportSize({ width, height })
++    const box = (await button(page).boundingBox())!
++    expect(box.y, `${width} × ${height}`).toBeCloseTo(y, 0)
++    expect(box).toMatchObject({ height: 56, width: Math.min(width, 390) - 32 })
++    await expect(button(page)).toBeInViewport({ ratio: 1 })
++  }
++})
+diff --git a/pocs/fjosopptakeren/e2e/newest.spec.ts b/pocs/fjosopptakeren/e2e/newest.spec.ts
+index 6070dd4..6f051bc 100644
+--- a/pocs/fjosopptakeren/e2e/newest.spec.ts
++++ b/pocs/fjosopptakeren/e2e/newest.spec.ts
+@@ -1,5 +1,5 @@
+ import { expect, type Page } from '@playwright/test'
+-import { expectGoodPage, KEY, shownBytes, test } from './barn'
++import { CODE, expectGoodPage, KEY, shownBytes, test } from './barn'
+ 
+ test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to anything
+ 
+@@ -42,12 +42,12 @@ test('a picture the camera sends by FTP is on the phone when the page is opened,
+   await expectGoodPage(page)
+   expect(await page.locator('.lv-facts').evaluate((facts) => facts.getBoundingClientRect().top), 'the facts have not moved').toBe(factsTop)
+ 
+-  expect((await page.request.get(`${barn.url}bilde/unknown`)).status()).toBe(502)
++  expect(await page.evaluate(async () => (await fetch('/bilde/unknown')).status)).toBe(502)
+   await expect.poll(barn.log).toContain('The receiver answered 404')
+   expect(barn.log()).not.toContain(KEY)
+   const all = (await Promise.all(answers)).join()
+   expect(all.includes('Venter på det første bildet'), 'the scripts were read too').toBe(true)
+-  expect(all.includes(KEY), 'the key was sent to the browser').toBe(false)
++  for (const secret of [KEY, CODE]) expect(all.includes(secret), 'a secret was sent to the browser').toBe(false)
+ })
+ 
+ test('for the first 5 seconds without the picture the page says that it is fetching, never a time over an empty box', async ({ page, barn }) => {
+@@ -547,11 +547,11 @@ test('a slow answer does not make the picture older', async ({ page, barn }) =>
+   expect(Math.abs(shown - (Date.now() - at) / 1000)).toBeLessThan(2)
+ })
+ 
+-test('a phone whose clock is an hour wrong shows the same age', async ({ page, barn, browser }) => {
++test('a phone whose clock is an hour wrong shows the same age', async ({ page, barn, browser, context: letIn }) => {
+   await barn.upload(page, '#345')
+   barn.age(4 * 60 + 20)
+   for (const wrong of [0, 3_600_000, -3_600_000]) {
+-    const context = await browser.newContext()
++    const context = await browser.newContext({ storageState: await letIn.storageState() })
+     await context.addInitScript((ms) => {
+       const right = Date.now
+       Date.now = () => right() + ms
+diff --git a/pocs/fjosopptakeren/package.json b/pocs/fjosopptakeren/package.json
+index b760cec..3490357 100644
+--- a/pocs/fjosopptakeren/package.json
++++ b/pocs/fjosopptakeren/package.json
+@@ -5,7 +5,7 @@
+   "packageManager": "pnpm@10.28.0",
+   "engines": { "node": ">=22.13" },
+   "scripts": {
+-    "dev": "vite dev --host 127.0.0.1 --strictPort --port ${PORT:-4110}",
++    "dev": "FARM_CODE=${FARM_CODE:-lam-eksempel} vite dev --host 127.0.0.1 --strictPort --port ${PORT:-4110}",
+     "build": "vite build",
+     "test": "cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t . && cd .. && playwright test",
+     "check": "vite build && tsc && pnpm test"
+diff --git a/pocs/fjosopptakeren/public/icon.svg b/pocs/fjosopptakeren/public/icon.svg
+new file mode 100644
+index 0000000..7408570
+--- /dev/null
++++ b/pocs/fjosopptakeren/public/icon.svg
+@@ -0,0 +1,9 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
++  <!-- The app icon for Fjøset. Square on purpose: the phone rounds the corners. The barn is the one from the page's own empty frame, filled so it holds at 60 px. -->
++  <rect width="64" height="64" fill="#2b332c"/>
++  <clipPath id="b"><rect x="0" y="0" width="64" height="47.5"/></clipPath>
++  <g clip-path="url(#b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.667">
++    <path d="M15.500 45.667V26.417L32 16.333l16.500 10.084v19.250z" fill="#eef1ec" stroke="#eef1ec"/>
++    <path d="M24.667 49V33.500h14.666V49M24.667 33.500L39.333 47.500M39.333 33.500L24.667 47.500" fill="none" stroke="#2b332c" stroke-width="3"/>
++  </g>
++</svg>
+diff --git a/pocs/fjosopptakeren/src/CodePage.server.tsx b/pocs/fjosopptakeren/src/CodePage.server.tsx
+new file mode 100644
+index 0000000..6a19264
+--- /dev/null
++++ b/pocs/fjosopptakeren/src/CodePage.server.tsx
+@@ -0,0 +1,45 @@
++import type { ReactNode } from 'react'
++import { renderToStaticMarkup } from 'react-dom/server'
++import { head } from './head'
++import { dashedRing, icon } from './icon'
++
++export type Says = { state: 'new' | 'wrong' | 'silent' }
++
++const exclamation = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v5.5M12 16.3v.2" /></>)
++
++function message(says: Says): ReactNode {
++  switch (says.state) {
++    case 'new': return <span className="lv-muted">Du skriver den bare én gang her.</span>
++    case 'wrong': return <>{exclamation}<span>Feil kode. Prøv igjen.</span></>
++    case 'silent': return <>{dashedRing}<span>Får ikke kontakt. Prøv igjen.</span></>
++  }
++}
++
++/**
++ * The whole page as text with no script: nothing of the app runs before the phone is let in.
++ */
++export const codePage = (says: Says) =>
++  '<!doctype html>' +
++  renderToStaticMarkup(
++    <html lang="nb">
++      <head>
++        {head.meta.map((tag, i) => ('title' in tag ? <title key={i}>{tag.title}</title> : <meta key={i} {...tag} />))}
++        {head.links.map((link) => <link key={link.href} {...link} />)}
++      </head>
++      <body>
++        <main className="code">
++          <img src="/icon.svg" width="56" height="56" alt="" />
++          <h1>Fjøset</h1>
++          <form method="post" noValidate>
++            <label htmlFor="code">Gårdskode</label>
++            <input
++              className="lv-field" id="code" name="code" type="text" required maxLength={200} autoCapitalize="none" autoCorrect="off" autoComplete="off"
++              spellCheck={false} enterKeyHint="go" aria-invalid={says.state === 'wrong'} aria-describedby="message"
++            />
++            <p className="message" id="message" role="status">{message(says)}</p>
++            <button className="lv-btn lv-main">Åpne</button>
++          </form>
++        </main>
++      </body>
++    </html>,
++  )
+diff --git a/pocs/fjosopptakeren/src/door.server.ts b/pocs/fjosopptakeren/src/door.server.ts
+new file mode 100644
+index 0000000..9580dca
+--- /dev/null
++++ b/pocs/fjosopptakeren/src/door.server.ts
+@@ -0,0 +1,65 @@
++import { createHash, scryptSync, timingSafeEqual } from 'node:crypto'
++import { getCookie, setCookie } from '@tanstack/react-start/server'
++import { codePage, type Says } from './CodePage.server'
++
++const COOKIE = '<redacted>'
++
++function farmCode() {
++  const code = (process.env.FARM_CODE ?? '').trim()
++  if (code.length < 10 || code.length > 200) throw new Error('FARM_CODE must be set, with 10 to 200 characters')
++  return code
++}
++
++let made: { code: string; login: string } | undefined
++/** What a phone let in keeps. Made from the code, so a new code logs every phone out, and slowly, so the code can't be guessed from it. */
++function loginFor(code: string) {
++  if (made?.code !== code) made = { code, login: scryptSync(code, COOKIE, 32).toString('hex') }
++  return made.login
++}
++
++const digest = (text: string) => createHash('sha256').update(text).digest()
++const same = (a: string, b: string) => timingSafeEqual(digest(a), digest(b))
++
++/** Why this phone is not let in, or null when it is. */
++function shutFor(login: string | undefined): Says | null {
++  if (!login) return { state: 'new' }
++  try {
++    return same(login, loginFor(farmCode())) ? null : { state: 'new' }
++  } catch (error) {
++    console.error(error)
++    return { state: 'silent' }
++  }
++}
++
++function tryCode(typed: string): Says | 'in' {
++  try {
++    const code = farmCode()
++    if (!same(typed, code)) return { state: 'wrong' }
++    // 400 days is the longest a browser keeps a cookie.
++    setCookie(COOKIE, loginFor(code), { httpOnly: true, secure: import.meta.env.PROD, sameSite: 'lax', path: '/', maxAge: 400 * 86_400 })
++    return 'in'
++  } catch (error) {
++    console.error(error)
++    return { state: 'silent' }
++  }
++}
++
++const page = (html: string) => new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } })
++
++/** What to answer instead of the app, or nothing for a phone with the farm's login. A page gives the code page, and all else an empty answer. */
++export async function door(request: Request, pathname: string, isData: boolean) {
++  const shut = shutFor(getCookie(COOKIE))
++  const form = request.headers.get('content-type')?.startsWith('application/x-www-form-urlencoded')
++  if (request.method === 'POST' && form && !isData) {
++    const typed = new URLSearchParams(await request.text()).get('code')?.trim()
++    const said = typed ? tryCode(typed) : null // an empty field is no try
++    // To the same address, now asked for with a GET.
++    if (said === 'in') return new Response(null, { status: 303, headers: { location: pathname + new URL(request.url).search } })
++    return page(codePage(said ?? shut ?? { state: 'new' }))
++  }
++  if (!shut) return
++  if (isData || pathname.startsWith('/bilde/') || !request.headers.get('accept')?.includes('text/html')) {
++    return new Response(null, { status: shut.state === 'silent' ? 503 : 401, headers: { 'cache-control': 'no-store' } })
++  }
++  return page(codePage(shut))
++}
+diff --git a/pocs/fjosopptakeren/src/head.ts b/pocs/fjosopptakeren/src/head.ts
+new file mode 100644
+index 0000000..4e54142
+--- /dev/null
++++ b/pocs/fjosopptakeren/src/head.ts
+@@ -0,0 +1,15 @@
++import css from './styles.css?url'
++
++/** The head of every page, the code page too. */
++export const head = {
++  meta: [
++    { charSet: 'utf-8' },
++    { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
++    { name: 'theme-color', content: '#111412' },
++    { title: 'Fjøset' },
++  ],
++  links: [
++    { rel: 'stylesheet', href: css },
++    { rel: 'icon', href: '/icon.svg', type: 'image/svg+xml' },
++  ],
++}
+diff --git a/pocs/fjosopptakeren/src/icon.tsx b/pocs/fjosopptakeren/src/icon.tsx
+new file mode 100644
+index 0000000..f43c8f3
+--- /dev/null
++++ b/pocs/fjosopptakeren/src/icon.tsx
+@@ -0,0 +1,7 @@
++import type { ReactNode } from 'react'
++
++export const icon = (size: number, strokeWidth: number, shape: ReactNode) => (
++  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shape}</svg>
++)
++/** No answer. */
++export const dashedRing = icon(20, 2, <circle cx="12" cy="12" r="8.5" strokeDasharray="3.4 3.3" />)
+diff --git a/pocs/fjosopptakeren/src/routes/__root.tsx b/pocs/fjosopptakeren/src/routes/__root.tsx
+index a0324b8..046a811 100644
+--- a/pocs/fjosopptakeren/src/routes/__root.tsx
++++ b/pocs/fjosopptakeren/src/routes/__root.tsx
+@@ -1,16 +1,8 @@
+ import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
+-import css from '../styles.css?url'
++import { head } from '../head'
+ 
+ export const Route = createRootRoute({
+-  head: () => ({
+-    meta: [
+-      { charSet: 'utf-8' },
+-      { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+-      { name: 'theme-color', content: '#111412' },
+-      { title: 'Fjøsopptakeren' },
+-    ],
+-    links: [{ rel: 'stylesheet', href: css }, { rel: 'icon', href: 'data:,' }],
+-  }),
++  head: () => head,
+   component: () => (
+     <html lang="nb">
+       <head><HeadContent /></head>
+diff --git a/pocs/fjosopptakeren/src/routes/bilde.$id.ts b/pocs/fjosopptakeren/src/routes/bilde.$id.ts
+index 9018c14..69f3d6a 100644
+--- a/pocs/fjosopptakeren/src/routes/bilde.$id.ts
++++ b/pocs/fjosopptakeren/src/routes/bilde.$id.ts
+@@ -8,8 +8,8 @@ export const Route = createFileRoute('/bilde/$id')({
+       GET: async ({ params }) => {
+         try {
+           const bytes = await askReceiver(`pictures/${encodeURIComponent(params.id)}`, (answer) => answer.arrayBuffer())
+-          // An id always means the same picture, so the phone never fetches it twice.
+-          return new Response(bytes, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=31536000, immutable' } })
++          // Pictures are personal data: none is left on the phone once its login is gone. The open page holds the one it shows.
++          return new Response(bytes, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, no-store' } })
+         } catch {
+           return new Response(null, { status: 502 })
+         }
+diff --git a/pocs/fjosopptakeren/src/routes/index.tsx b/pocs/fjosopptakeren/src/routes/index.tsx
+index b1dc7dc..d4e9b8a 100644
+--- a/pocs/fjosopptakeren/src/routes/index.tsx
++++ b/pocs/fjosopptakeren/src/routes/index.tsx
+@@ -1,5 +1,6 @@
+ import { createFileRoute, Link } from '@tanstack/react-router'
+ import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
++import { dashedRing, icon } from '../icon'
+ import { clockTime, clockTimeWithSeconds, duration, MINUTE } from '../times'
+ import { useNewest } from '../useNewest'
+ 
+@@ -91,10 +92,6 @@ function Retry({ ask, onGone }: { ask: () => Promise<void>; onGone: () => void }
+   return <button className="lv-btn" ref={button} type="button" aria-disabled={busy} onClick={retry}>{busy ? 'Prøver' : 'Prøv igjen'}</button>
+ }
+ 
+-const icon = (size: number, strokeWidth: number, shape: ReactNode) => (
+-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shape}</svg>
+-)
+ const ringWithDot = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" /></>)
+ const ringWithSlash = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><path d="M6 18L18 6" /></>)
+-const dashedRing = icon(20, 2, <circle cx="12" cy="12" r="8.5" strokeDasharray="3.4 3.3" />)
+ const barnIcon = icon(56, 1.3, <><path d="M3 20V9.5L12 4l9 5.5V20" /><path d="M8 20v-7h8v7" /><path d="M8 13l8 7M16 13l-8 7" /></>)
+diff --git a/pocs/fjosopptakeren/src/start.ts b/pocs/fjosopptakeren/src/start.ts
+new file mode 100644
+index 0000000..40cc5b7
+--- /dev/null
++++ b/pocs/fjosopptakeren/src/start.ts
+@@ -0,0 +1,9 @@
++import { createCsrfMiddleware, createMiddleware, createStart } from '@tanstack/react-start'
++import { door } from './door.server'
++
++/** In front of every address, so one that is added later is shut too. Only the files in `public/` and the built ones are outside. */
++const farmOnly = createMiddleware().server(async ({ next, request, pathname, handlerType }) => (await door(request, pathname, handlerType === 'serverFn')) ?? next())
++
++export const startInstance = createStart(() => ({
++  requestMiddleware: [farmOnly, createCsrfMiddleware({ filter: ({ handlerType }) => handlerType === 'serverFn' })],
++}))
+diff --git a/pocs/fjosopptakeren/src/styles.css b/pocs/fjosopptakeren/src/styles.css
+index 5755f24..986311d 100644
+--- a/pocs/fjosopptakeren/src/styles.css
++++ b/pocs/fjosopptakeren/src/styles.css
+@@ -1,10 +1,10 @@
+ /* Copied from docs/design/tokens.css and components.css: only what this POC uses. Changed on purpose, so do not copy
+    them again: .lv-top and .lv-h2 may wrap, for text at 200 %, .lv-big between the hours and the minutes, .lv-shot has no black behind it and does not slide
+    under the header, so the whole picture shows, .lv-tag sits 12 px down for the same reason, and .lv-btn is always full width and 56 px high
+-   and has a busy look, and .lv-bare takes both back and stands with its icon over the margin. */
++   and has a busy look, also when it is .lv-main, and .lv-bare takes both back and stands with its icon over the margin. */
+ :root {
+   color-scheme: dark;
+-  --bg: #111412; --raised: #1a1f1b; --control: #2b332c; --pressed: #3a443b; --edge: #737d74; --muted: #aab3aa; --text: #eef1ec; --past: #ffb43d;
++  --bg: #111412; --raised: #1a1f1b; --control: #2b332c; --pressed: #3a443b; --edge: #737d74; --muted: #aab3aa; --text: #eef1ec; --past: #ffb43d; --fill: #dbe3d9; --on-fill: #111412;
+   --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+ }
+ *, *::before, *::after { box-sizing: border-box; }
+@@ -34,7 +34,11 @@
+ .lv-bare { width: auto; min-height: 48px; margin-left: -8px; padding: 0 14px 0 4px; background: none; box-shadow: none; }
+ @media (hover: hover) and (pointer: fine) { .lv-btn:hover { background: #333c34; } }
+ .lv-btn:active { background: var(--pressed); transform: scale(.98); }
+-.lv-btn[aria-disabled=true] { background: var(--pressed); transform: none; }
++.lv-main { padding: 0 18px; background: var(--fill) linear-gradient(#e4ebe2,#d6dfd4); box-shadow: inset 0 1px 0 #f4f8f3, 0 1px 2px rgba(0,0,0,.5), 0 8px 20px -8px rgba(0,0,0,.8); color: var(--on-fill); font-size: 17px; }
++@media (hover: hover) and (pointer: fine) { .lv-main:hover { background: #eef4ec; } }
++.lv-main:active { background: #b9c4b7; box-shadow: none; }
++.lv-btn[aria-disabled=true] { background: var(--pressed); box-shadow: none; color: var(--text); transform: none; }
++.lv-field { display: block; width: 100%; min-width: 0; height: 56px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 12px; background: var(--bg); color: var(--text); font: inherit; }
+ @media (prefers-reduced-motion: reduce) { .lv-btn { transition: none; } .lv-btn:active { transform: none; } }
+ .lv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+ .lv-cell { display: flex; flex-direction: column; gap: 5px; font-size: 14px; }
+@@ -61,3 +65,16 @@ h1:focus { outline: none; } /* the focus only rests here when «Prøv igjen» go
+ .hour { margin-top: 22px; }
+ .day > .lv-h2 + .hour { margin-top: 10px; }
+ .hour .lv-grid { margin-top: 8px; }
++
++/* The code page */
++.code { max-width: 390px; padding: calc(64px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
++.code img { display: block; border-radius: 13px; }
++.code h1 { margin: 16px 0 24px; font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
++.code label { display: block; margin-bottom: 8px; font-weight: 600; }
++.code [aria-invalid=true] { padding: 0 13px; border: 2px solid var(--text); }
++.message { display: flex; align-items: flex-start; gap: 8px; min-height: 23px; margin: 8px 0 17px; font-size: 15px; line-height: 20px; } /* as high as the longest message in each width, so the button stays put */
++.message svg { flex: none; }
++@media (max-width: 359px) { .message { min-height: 40px; } }
++@media (max-width: 250px) { .message { min-height: 60px; } } /* 390 px with the text at 200 % */
++@media (min-width: 600px) and (min-height: 600px) { .code { padding-top: calc(153px + env(safe-area-inset-top)); } }
++@media (orientation: landscape) and (max-height: 500px) { .code { padding-top: calc(16px + env(safe-area-inset-top)); } } /* a phone on its side: «Åpne» stays on the screen */
