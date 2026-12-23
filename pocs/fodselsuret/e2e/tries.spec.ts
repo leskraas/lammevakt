@@ -27,6 +27,13 @@ test('ten wrong codes shut the door for everyone but the phones already in', asy
     return tops
   }
   const before = await places()
+  let sent = 0
+  stranger.on('request', (request) => request.method() === 'POST' && sent++)
+  await field.fill('   ')
+  await button.click()
+  await expect(field).toBeFocused()
+  await stranger.waitForTimeout(200)
+  expect(sent, 'only spaces is no try').toBe(0)
   await field.fill('feil-kode-00')
   await button.click()
   await expect(says).toHaveText('Feil kode. Prøv igjen.')
