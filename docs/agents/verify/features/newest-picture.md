@@ -19,7 +19,8 @@
 - On a slow link a download goes on while the page asks, one at a time, for as long as something keeps coming. Until
   the new picture can be drawn the old one stays, with its own time and age. If that one is 10 minutes old or more the
   page says «Henter siste bilde» over it, since the receiver has a newer one.
-- «Se natta», 407 px from the top at 390 px with and without an answer, opens [Natta](natta.md).
+- «Se natta», 407 px from the top at 390 px, opens [Natta](natta.md). It stands still with and without an answer. Under
+  390 px the facts keep room for three lines, which a picture over 20 hours old takes when there is no answer.
 - «Tall for 7 dager», 8 px from the bottom of the screen, opens [the numbers](numbers.md). On a screen too short for it
   and «Prøv igjen», under about 640 px, it comes last on the page. It stands still with and without an answer on both, also when the fact
   takes three lines (a picture over 20 hours old on a small phone).

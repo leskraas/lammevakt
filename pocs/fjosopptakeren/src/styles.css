@@ -59,6 +59,7 @@ main { max-width: 600px; margin: 0 auto; padding-top: env(safe-area-inset-top); 
 .no-picture { position: absolute; inset: 0 16px; display: grid; place-items: center; border: 1px dashed var(--edge); border-radius: 18px; color: var(--muted); }
 .say { min-height: 299.2px; padding: 16px; } /* three lines of facts and «Prøv igjen» (16 + 50.4 + 6 + 60.75 + 22 + 56 + 16 + 56 + 16), so «Tall for 7 dager» stands still on a short screen too */
 .say .lv-facts { min-height: 41px; align-content: flex-start; } /* two lines, so «Se natta» stands still with and without an answer */
+@media (max-width: 389px) { .say .lv-facts { min-height: 60.75px; } } /* three lines: a picture over 20 hours old and no answer */
 .number-row { min-height: 50.4px; display: flex; align-items: flex-end; } /* as high as the number (48 × 1.05), also with words or nothing, so nothing below moves */
 .say .lv-btn { margin-top: 22px; }
 .say .lv-btn + .lv-btn { margin-top: 16px; }
