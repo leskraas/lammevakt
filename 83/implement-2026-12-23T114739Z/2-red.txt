@@ -1,0 +1,32 @@
+Code broken:
+--- a/pocs/fodselsuret/src/Lambings.tsx
++++ b/pocs/fodselsuret/src/Lambings.tsx
+-      if (tap.kind === 'start' || !isGone(tap) || (tap.refused && seen.get(tap.id)?.finishedAt)) continue
++      if (tap.kind === 'start' || tap.kind === 'finish' || !isGone(tap) || (tap.refused && seen.get(tap.id)?.finishedAt)) continue
+Running 1 test using 1 worker
+(node:3277) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/refused.spec.ts:259:1 › a step that waited for contact says why it was refused, when the other phone ended the lambing meanwhile (13.6s)
+  1) e2e/refused.spec.ts:259:1 › a step that waited for contact says why it was refused, when the other phone ended the lambing meanwhile › a waiting «Ferdig» gets the first time, and no message 
+    Error: expect(locator).toHaveText(expected) failed
+    Locator:  getByRole('listitem').filter({ hasText: /^C/ })
+    Expected: "C ferdig 12:32"
+    Received: "C ferdig"
+    Timeout:  5000ms
+    Call log:
+      - Expect "toHaveText" getByRole('listitem').filter({ hasText: /^C/ }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^C/ })
+        14 × locator resolved to <li tabindex="-1" id="lambing-3" class="finished">…</li>
+           - unexpected value "C ferdig"
+      279 |
+      280 |   await test.step('a waiting «Ferdig» gets the first time, and no message', async () => {
+    > 281 |     await expect(row(page, 'C')).toHaveText(`C ferdig ${endedC.time}`)
+          |                                  ^
+      282 |     await expect(row(page, 'B')).toHaveText(new RegExp(`^B ferdig ${endedB.time}«Vannblære» \\d\\d:\\d\\d er ikke lagret\\. Fødselen er ferdig ${endedB.time}\\.Forkast$`))
+      283 |   })
+      284 |
+        at /tmp/claude-0/s/096513072333/scratchpad/run/wt/83-implement/pocs/fodselsuret/e2e/refused.spec.ts:281:34
+        at /tmp/claude-0/s/096513072333/scratchpad/run/wt/83-implement/pocs/fodselsuret/e2e/refused.spec.ts:280:3
+    Error Context: test-results/refused-a-step-that-waited-459df-ended-the-lambing-meanwhile/error-context.md
+  1 failed
+    e2e/refused.spec.ts:259:1 › a step that waited for contact says why it was refused, when the other phone ended the lambing meanwhile 

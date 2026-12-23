@@ -1,0 +1,29 @@
+Code broken:
+--- a/pocs/fodselsuret/src/unsaved.ts
++++ b/pocs/fodselsuret/src/unsaved.ts
+-  return !lambing?.steps.some(({ kind }) => kind === tap.kind)
++  return !!lambing && !lambing.steps.some(({ kind }) => kind === tap.kind)
+Running 1 test using 1 worker
+(node:3091) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/refused.spec.ts:259:1 › a step that waited for contact says why it was refused, when the other phone ended the lambing meanwhile (13.7s)
+  1) e2e/refused.spec.ts:259:1 › a step that waited for contact says why it was refused, when the other phone ended the lambing meanwhile 
+    Error: expect(locator).toHaveText(expected) failed
+    Locator: getByRole('listitem').filter({ hasText: /^Søye 2388/ })
+    Expected: "Søye 2388 ferdig 12:32«Vannblære» 12:29 er ikke lagret. Fødselen er ferdig 12:32.Forkast"
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toHaveText" getByRole('listitem').filter({ hasText: /^Søye 2388/ }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^Søye 2388/ })
+      274 |   const ewe = row(page, 'Søye 2388')
+      275 |   const message = `Søye 2388 ferdig ${ended.time}«Vannblære» ${waterBag.time} er ikke lagret. Fødselen er ferdig ${ended.time}.Forkast`
+    > 276 |   await expect(ewe).toHaveText(message)
+          |                     ^
+      277 |   await expect(ewe, 'the lambing with the focus is now its line').toBeFocused()
+      278 |   await onlyDiscard(page, 'Søye 2388')
+      279 |
+        at /tmp/claude-0/s/096513072333/scratchpad/run/wt/83-implement/pocs/fodselsuret/e2e/refused.spec.ts:276:21
+    Error Context: test-results/refused-a-step-that-waited-459df-ended-the-lambing-meanwhile/error-context.md
+  1 failed
+    e2e/refused.spec.ts:259:1 › a step that waited for contact says why it was refused, when the other phone ended the lambing meanwhile 

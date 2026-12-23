@@ -1,0 +1,31 @@
+Code broken:
+--- a/pocs/fodselsuret/src/Lambings.tsx
++++ b/pocs/fodselsuret/src/Lambings.tsx
+-      if (!tap.refused && !isDiscarded) answer.refused ? keep([{ ...tap, refused: answer.refused.last }]) : drop([tap])
++      if (!tap.refused && !isDiscarded) answer.refused ? keep([{ ...tap, refused: answer.refused.last }]) : keep([{ ...tap, refused: { kind: 'finished', at: 0 } }])
+Running 1 test using 1 worker
+(node:3467) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/refused.spec.ts:297:1 › a waiting step that was saved before the lambing ended gets no message (10.5s)
+  1) e2e/refused.spec.ts:297:1 › a waiting step that was saved before the lambing ended gets no message 
+    Error: expect(locator).toHaveText(expected) failed
+    Locator:  getByRole('listitem').filter({ hasText: /^A/ })
+    Expected: "A ferdig 12:34"
+    Received: "A ferdig 12:34«Vannblære» 12:34 er ikke lagret. Fødselen er ferdig 12:34.Forkast"
+    Timeout:  5000ms
+    Call log:
+      - Expect "toHaveText" getByRole('listitem').filter({ hasText: /^A/ }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^A/ })
+        14 × locator resolved to <li tabindex="-1" id="lambing-1" class="finished">…</li>
+           - unexpected value "A ferdig 12:34«Vannblære» 12:34 er ikke lagret. Fødselen er ferdig 12:34.Forkast"
+      310 |   await page.unroute(calls, loseAnswers)
+      311 |   await showAgain(page)
+    > 312 |   await expect(row(page, 'A')).toHaveText(`A ferdig ${ended.time}`)
+          |                                ^
+      313 |   await expect(row(page, 'A'), 'its button is gone, and the line has the focus').toBeFocused()
+      314 | })
+      315 |
+        at /tmp/claude-0/s/096513072333/scratchpad/run/wt/83-implement/pocs/fodselsuret/e2e/refused.spec.ts:312:32
+    Error Context: test-results/refused-a-waiting-step-tha-f8336-mbing-ended-gets-no-message/error-context.md
+  1 failed
+    e2e/refused.spec.ts:297:1 › a waiting step that was saved before the lambing ended gets no message 

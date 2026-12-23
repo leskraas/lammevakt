@@ -1,0 +1,29 @@
+Code broken:
+--- a/pocs/fodselsuret/src/Lambings.tsx
++++ b/pocs/fodselsuret/src/Lambings.tsx
+-    for (const tap of unsavedTaps()) if (tap.kind !== 'start' && isGone(tap)) addLine(tap.id)
++    for (const tap of unsavedTaps()) if (tap.refused && tap.kind !== 'start' && isGone(tap)) addLine(tap.id)
+Running 1 test using 1 worker
+(node:3660) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/refused.spec.ts:316:1 › an unsaved step stays when contact is lost between the list and the reason, also through the code screen (11.3s)
+  1) e2e/refused.spec.ts:316:1 › an unsaved step stays when contact is lost between the list and the reason, also through the code screen 
+    Error: expect(locator).toHaveText(expected) failed
+    Locator: getByRole('listitem').filter({ hasText: /^A/ })
+    Expected: "A ferdig«Vannblære» 12:32 er ikke lagret. Fødselen er ferdig.Forkast"
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toHaveText" getByRole('listitem').filter({ hasText: /^A/ }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^A/ })
+      327 |
+      328 |   await showAgain(page)
+    > 329 |   await expect(row(page, 'A')).toHaveText(unanswered)
+          |                                ^
+      330 |   await expect(row(page, 'B')).toHaveText('B ferdig')
+      331 |   await showAgain(page)
+      332 |   await expect(row(page, 'A'), 'and at the next list too').toHaveText(unanswered)
+        at /tmp/claude-0/s/096513072333/scratchpad/run/wt/83-implement/pocs/fodselsuret/e2e/refused.spec.ts:329:32
+    Error Context: test-results/refused-an-unsaved-step-st-d90b6-lso-through-the-code-screen/error-context.md
+  1 failed
+    e2e/refused.spec.ts:316:1 › an unsaved step stays when contact is lost between the list and the reason, also through the code screen 
