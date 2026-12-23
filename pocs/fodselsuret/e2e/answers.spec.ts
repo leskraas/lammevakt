@@ -124,13 +124,16 @@ test('«Ferdig» shows when it can be used, and survives a lost answer', async (
     await expect(field(page), 'nobody asked for the focus to move').toBeFocused()
   })
 
-  await test.step('when every answer is lost, the focus stays on the page', async () => {
+  await test.step('when every answer is lost, its line has no time, and gets it when the page is shown with contact', async () => {
     await page.route(calls, (route) => (route.request().method() === 'POST' ? loseAnswer(route) : route.continue()))
     await page.waitForTimeout(700)
     await done('E').focus()
     await done('E').tap()
     await expect(names(page)).toHaveCount(0)
-    await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+    await expect(page.getByRole('listitem').filter({ hasText: /^E ferdig$/ })).toBeFocused()
+    await page.unroute(calls)
+    await shownAgain(page)
+    await expect(line('E')).toBeFocused()
   })
 })
 

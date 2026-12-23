@@ -1,7 +1,8 @@
 import { type Browser, expect, type Page, type Request, type Route } from '@playwright/test'
-import { openFarm, test } from './serve'
+import { CODE, openFarm, test } from './serve'
 
-// What the farmer sees when the other phone was first and the server refuses the tap.
+// What the farmer sees when the other phone was first and the server refuses the tap, at once or
+// when it has waited for contact.
 
 const calls = '**/_serverFn/**'
 const MINUTE = 60_000
@@ -253,4 +254,95 @@ test('a «ferdig» line that comes after the list pauses the taps, so none lands
   await settle(page)
   expect(posts, 'only the question about A').toHaveLength(1)
   await expect(names(page)).toHaveText(['B'])
+})
+
+test('a step that waited for contact says why it was refused, when the other phone ended the lambing meanwhile', async ({ page, browser, serve }) => {
+  const other = await twoPhones(page, browser, (await serve(4137, { SEED: 'Søye 2388:50,B:40,C:30' })).url, ['Søye 2388', 'B', 'C'])
+  await page.route(calls, gone)
+  const waterBag = await tap(page, 'Vannblære, Søye 2388', 4)
+  await tap(page, 'Vannblære, B', 3)
+  await tap(page, 'Ferdig, B', 2)
+  await tap(page, 'Ferdig, C', 2)
+  await expect(page.locator('.lv-unsaved')).toHaveCount(3)
+  const ended = await tap(other, 'Ferdig, Søye 2388', 1)
+  const endedB = await tap(other, 'Ferdig, B', 1)
+  const endedC = await tap(other, 'Ferdig, C', 1)
+  await button(page, 'Vannblære, Søye 2388').focus()
+  await page.unroute(calls, gone)
+  await showAgain(page)
+
+  const ewe = row(page, 'Søye 2388')
+  const message = `Søye 2388 ferdig ${ended.time}«Vannblære» ${waterBag.time} er ikke lagret. Fødselen er ferdig ${ended.time}.Forkast`
+  await expect(ewe).toHaveText(message)
+  await expect(ewe, 'the lambing with the focus is now its line').toBeFocused()
+  await onlyDiscard(page, 'Søye 2388')
+
+  await test.step('a waiting «Ferdig» gets the first time, and no message', async () => {
+    await expect(row(page, 'C')).toHaveText(`C ferdig ${endedC.time}`)
+    await expect(row(page, 'B')).toHaveText(new RegExp(`^B ferdig ${endedB.time}«Vannblære» \\d\\d:\\d\\d er ikke lagret\\. Fødselen er ferdig ${endedB.time}\\.Forkast$`))
+  })
+
+  await test.step('it stays until «Forkast», and nothing on the server has changed', async () => {
+    await showAgain(page)
+    await expect(ewe).toHaveText(message)
+    await button(page, 'Forkast, Søye 2388').tap()
+    await expect(ewe).toHaveText(`Søye 2388 ferdig ${ended.time}`)
+    await expect(ewe).toBeFocused()
+    await showAgain(other)
+    await expect(names(other)).toHaveCount(0)
+    await expect(row(other, 'Søye 2388')).toHaveText(`Søye 2388 ferdig ${ended.time}`)
+  })
+})
+
+test('a waiting step that was saved before the lambing ended gets no message', async ({ page, browser, serve }) => {
+  const other = await twoPhones(page, browser, (await serve(4138, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
+  const loseAnswers = async (route: Route) => {
+    if (route.request().method() === 'POST') await route.fetch()
+    await route.abort()
+  }
+  await page.route(calls, loseAnswers)
+  await tap(page, 'Vannblære, A')
+  await expect(row(page, 'A')).toContainText('er ikke lagret. Klokka går fortsatt fra')
+  await showAgain(other)
+  await expect(row(other, 'A')).toContainText('0 min siden vannblære')
+  const ended = await tap(other, 'Ferdig, A')
+  await button(page, 'Forkast, A').focus()
+  await page.unroute(calls, loseAnswers)
+  await showAgain(page)
+  await expect(row(page, 'A')).toHaveText(`A ferdig ${ended.time}`)
+  await expect(row(page, 'A'), 'its button is gone, and the line has the focus').toBeFocused()
+})
+
+test('an unsaved step stays when contact is lost between the list and the reason, also through the code screen', async ({ page, browser, serve }) => {
+  const other = await twoPhones(page, browser, (await serve(4139, { SEED: 'A:50,B:40,C:30' })).url, ['A', 'B', 'C'])
+  await page.route(calls, gone)
+  const waterBag = await tap(page, 'Vannblære, A', 2)
+  await tap(page, 'Ferdig, B', 2)
+  const ended = await tap(other, 'Ferdig, A', 1)
+  const endedB = await tap(other, 'Ferdig, B', 1)
+  await page.unroute(calls, gone)
+  const onlyList = (route: Route) => (route.request().method() === 'POST' ? route.abort() : route.continue())
+  await page.route(calls, onlyList)
+  const unanswered = `A ferdig«Vannblære» ${waterBag.time} er ikke lagret. Fødselen er ferdig.Forkast`
+
+  await showAgain(page)
+  await expect(row(page, 'A')).toHaveText(unanswered)
+  await expect(row(page, 'B')).toHaveText('B ferdig')
+  await showAgain(page)
+  await expect(row(page, 'A'), 'and at the next list too').toHaveText(unanswered)
+  await expect(names(page)).toHaveText(['C'])
+
+  await page.unroute(calls, onlyList)
+  await test.step('the code screen comes in between', async () => {
+    const cookies = await page.context().cookies()
+    await page.context().clearCookies()
+    await showAgain(page)
+    await expect(page.getByLabel('Gårdskode')).toBeVisible()
+    await page.context().addCookies(cookies)
+    await page.getByLabel('Gårdskode').fill(CODE)
+    await button(page, 'Åpne').tap()
+  })
+  await expect(row(page, 'A')).toHaveText(`A ferdig ${ended.time}«Vannblære» ${waterBag.time} er ikke lagret. Fødselen er ferdig ${ended.time}.Forkast`)
+  await expect(row(page, 'B')).toHaveText(`B ferdig ${endedB.time}`)
+  await onlyDiscard(page, 'A')
 })
