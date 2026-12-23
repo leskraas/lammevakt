@@ -15,7 +15,7 @@ export const Route = createFileRoute('/natta/$ten')({
   beforeLoad: ({ params }) => {
     if (!isTen(params.ten)) throw notFound()
   },
-  head: ({ params }) => ({ meta: isTen(params.ten) ? [{ title: `Bilder fra ${timeOf(Date.parse(params.ten))}, Fjøsopptakeren` }] : [] }),
+  head: ({ params }) => ({ meta: [{ title: `${isTen(params.ten) ? `Bilder fra ${timeOf(Date.parse(params.ten))}` : 'Siden finnes ikke'}, Fjøsopptakeren` }] }),
   remountDeps: ({ params }) => params,
   component: TenMinutes,
 })
@@ -70,7 +70,7 @@ function TenMinutes() {
         <h1 className="lv-big" ref={title} tabIndex={-1}>{picture ? timeWithSecondsOf(picture.receivedAt) : '\u00a0'}</h1>
         <p className="lv-facts lv-muted">
           <span role="status">{at < 0 ? '\u00a0' : `Bilde ${at + 1} av ${pictures.length}`}</span>
-          <span>{now && `${timeOf(start)}–${timeOf(Math.min(start + TEN, now))}`}</span>
+          <span>{now && `${timeOf(start)}–${timeOf(now > start ? Math.min(start + TEN, now) : start + TEN)}`}</span>
         </p>
         <div className="steps">
           <button className="lv-btn" type="button" {...step(-1)}>{chevronLeft}Forrige</button>

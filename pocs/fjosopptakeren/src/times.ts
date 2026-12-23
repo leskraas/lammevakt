@@ -29,7 +29,7 @@ export const timeWithSecondsOf = (at: number) => seconds.format(at)
 export const tenOf = (at: number) => `${new Date(Math.floor(at / TEN) * TEN).toISOString().slice(0, 16)}Z`
 export function isTen(text: string) {
   const at = Date.parse(text)
-  return !Number.isNaN(at) && tenOf(at) === text
+  return !Number.isNaN(at) && tenOf(at) === text && text >= '0001' // the receiver has no year 0
 }
 
 /** Norwegian time, whatever the phone is set to, with the date when it is more than 20 hours ago. */

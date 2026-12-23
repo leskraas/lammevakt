@@ -97,6 +97,13 @@ test('a picture on its way leaves its box empty, never the last one under a new 
 test.describe('the night the clocks go back', () => {
   test.use({ clock: '2027-10-31T05:00:00+00:00' })
 
+  test('ten minutes that have not started are whole, and the ones that run end now', async ({ page, barn }) => {
+    for (const [address, range] of [['2027-10-31T05:10Z', '06:10–06:20'], ['2027-10-31T05:00Z', '06:00–06:10'], ['2027-10-31T04:50Z', '05:50–06:00']]) {
+      await page.goto(`${barn.url}natta/${address}`)
+      await expect(page.getByText(range, { exact: true })).toBeVisible()
+    }
+  })
+
   test('each 02:20 has its own address, a reload opens the same one, and another address is no page', async ({ page, barn }) => {
     await page.goto(barn.url)
     barn.fill(await barn.draw(page, '#345'), ['2027-10-31T00:21:11Z', '2027-10-31T01:21:22Z'].map(Date.parse))
@@ -111,9 +118,10 @@ test.describe('the night the clocks go back', () => {
         await expect(page.getByText('02:20–02:30', { exact: true })).toBeVisible()
       }
     }
-    for (const wrong of ['2027-10-31T00:25Z', '2027-02-30T00:20Z', '2027-10-31T00:20', '2027-10-31', '02:20', 'x']) {
+    for (const wrong of ['2027-10-31T00:25Z', '2027-02-30T00:20Z', '2027-10-31T00:20', '2027-10-31', '0000-01-01T00:00Z', '02:20', 'x']) {
       expect((await page.goto(`${barn.url}natta/${wrong}`))!.status(), wrong).toBe(404)
       await expect(time(page)).toHaveText('Siden finnes ikke')
+      await expect(page).toHaveTitle('Siden finnes ikke, Fjøsopptakeren')
     }
   })
 })
@@ -160,8 +168,13 @@ test('«Natta» and the phone’s own back lead to the same place and the same p
     await expect(count(page)).toHaveText('Bilde 1 av 10')
     await goBack()
     await expect(cell(page, '02:20')).toBeFocused()
-    await expect(cell(page, '02:20')).toBeInViewport()
+    expect(await page.evaluate(() => scrollY)).toBe(place)
   }
+  await page.goto('about:blank')
+  await page.goto(`${barn.url}natta/2027-04-07T00:20Z`)
+  await page.getByRole('link', { name: 'Natta', exact: true }).tap()
+  await expect(cell(page, '02:20')).toBeFocused()
+  await expect(cell(page, '02:20')).toBeInViewport()
 })
 
 test('the walk from Natta and back works with the keyboard alone, at every width', async ({ page, barn }) => {
@@ -170,11 +183,6 @@ test('the walk from Natta and back works with the keyboard alone, at every width
   await page.goto(`${barn.url}natta`)
   await expect(cell(page, '06:40')).toBeVisible()
   await expectGoodPage(page)
-  await page.goto('about:blank')
-  await page.goto(`${barn.url}natta/2027-04-07T00:20Z`)
-  await page.getByRole('link', { name: 'Natta', exact: true }).tap()
-  await expect(cell(page, '02:20')).toBeFocused()
-  await expect(cell(page, '02:20')).toBeInViewport()
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
   await expect(cell(page, '06:40')).toBeFocused()

@@ -6,7 +6,7 @@
 
 - A tap on a picture in [Natta](natta.md) opens its ten minutes on that picture. Another way in opens the first one.
 - The picture whole in a 16:9 box, its time to the second as the heading, «Bilde 17 av 40» and «02:20–02:30». The
-  newest ten minutes end at the time of asking: «06:40–06:41».
+  newest ten minutes end at the time of asking: «06:40–06:41». Ones that have not started are shown whole.
 - «Forrige» and «Neste» step through every picture in the order received, also two with the same time. At the first
   and the last one they stop and have no surface.
 - The address is in UTC, so the 02:20 that comes twice in October has two. A reload opens the same ten minutes.
