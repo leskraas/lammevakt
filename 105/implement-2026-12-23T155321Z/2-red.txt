@@ -1,0 +1,190 @@
+## Broken: the line keeps the first day's gaps
+-            <DayLine now={seen.now} gaps={seen.gaps} first={seen.before ? undefined : seen.pictures.at(-1)!.receivedAt} label={`Siste døgn: ${count!.toLowerCase()}`} />
++            <DayLine now={seen.now} gaps={(window.old ??= seen.gaps)} first={seen.before ? undefined : seen.pictures.at(-1)!.receivedAt} label={`Siste døgn: ${count!.toLowerCase()}`} />
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/natta.spec.ts:358:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays (6.7s)
+
+
+  1) e2e/natta.spec.ts:358:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 17
+    + Received  +  2
+
+    @@ -8,25 +8,10 @@
+          "lv-seen",
+          96.4,
+          96.7,
+        ],
+        Array [
+    -     "lv-hole",
+    +     "lv-blind",
+          96.4,
+    -     98.5,
+    -   ],
+    -   Array [
+    -     "lv-seen",
+    -     98.5,
+    -     98.8,
+    -   ],
+    -   Array [
+    -     "lv-hole",
+    -     98.5,
+    -     99.9,
+    -   ],
+    -   Array [
+    -     "lv-seen",
+    -     99.9,
+    -     100.2,
+    +     100,
+        ],
+      ]
+
+      378 |     await expect(says).toHaveText('Siste døgn til 07:12 2 hull over 10 min')
+      379 |     await expect(page.getByRole('img', { name: 'Siste døgn: 2 hull over 10 min', exact: true })).toBeVisible()
+    > 380 |     expect(await line(page)).toEqual([['lv-hole', 0, 96.4], ['lv-seen', 96.4, 96.7], ['lv-hole', 96.4, 98.5], ['lv-seen', 98.5, 98.8], ['lv-hole', 98.5, 99.9], ['lv-seen', 99.9, 100.2]])
+          |                              ^
+      381 |     await expect(rows(page)).toHaveText(['07:11', '20 min uten bilder 06:50–07:11', '06:50', '30 min uten bilder 06:20–06:50', '06:20'])
+      382 |   }
+      383 |   await newDay()
+        at newDay (/tmp/claude-0/s/170268896685/scratchpad/tmp.NtcfmRrjAf/wt/105-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:380:30)
+        at /tmp/claude-0/s/170268896685/scratchpad/tmp.NtcfmRrjAf/wt/105-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:383:3
+
+    Error Context: test-results/natta-taken-up-again-the-p-8cb84-an-answer-the-old-one-stays/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:358:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays 
+
+## Broken: the gap rows keep the first day's gaps
+-            {groupBy(inOrder(seen), dateOf).map((ofDate) => (
++            {groupBy(inOrder({ ...seen, gaps: (window.old ??= seen.gaps) }), dateOf).map((ofDate) => (
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/natta.spec.ts:358:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays (11.7s)
+
+
+  1) e2e/natta.spec.ts:358:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.day li')
+    Timeout: 5000ms
+    - Expected  - 2
+    + Received  + 1
+
+      Array [
+    +   "51 min uten bilder 06:20–nå",
+        "07:11",
+    -   "20 min uten bilder 06:50–07:11",
+        "06:50",
+    -   "30 min uten bilder 06:20–06:50",
+        "06:20",
+      ]
+
+    Call log:
+      - Expect "toHaveText" locator('.day li') with timeout 5000ms
+      - waiting for locator('.day li')
+        14 × locator resolved to 4 elements
+
+
+      379 |     await expect(page.getByRole('img', { name: 'Siste døgn: 2 hull over 10 min', exact: true })).toBeVisible()
+      380 |     expect(await line(page)).toEqual([['lv-hole', 0, 96.4], ['lv-seen', 96.4, 96.7], ['lv-hole', 96.4, 98.5], ['lv-seen', 98.5, 98.8], ['lv-hole', 98.5, 99.9], ['lv-seen', 99.9, 100.2]])
+    > 381 |     await expect(rows(page)).toHaveText(['07:11', '20 min uten bilder 06:50–07:11', '06:50', '30 min uten bilder 06:20–06:50', '06:20'])
+          |                              ^
+      382 |   }
+      383 |   await newDay()
+      384 |   await expect(page.locator('.lv-missing'), 'the picture that failed is tried again').toHaveCount(0)
+        at newDay (/tmp/claude-0/s/170268896685/scratchpad/tmp.NtcfmRrjAf/wt/105-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:381:30)
+        at /tmp/claude-0/s/170268896685/scratchpad/tmp.NtcfmRrjAf/wt/105-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:383:3
+
+    Error Context: test-results/natta-taken-up-again-the-p-8cb84-an-answer-the-old-one-stays/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:358:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays 
+
+## Broken: the count keeps the first day's gaps
+-  const count = seen && `${seen.gaps.length || 'Ingen'} hull over 10 min`
++  const count = seen && `${(window.old ??= seen.gaps).length || 'Ingen'} hull over 10 min`
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/natta.spec.ts:358:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays (11.6s)
+
+
+  1) e2e/natta.spec.ts:358:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Siste døgn til 07:12 2 hull over 10 min"
+    Received: "Siste døgn til 07:12 1 hull over 10 min"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        - locator resolved to <div role="status">…</div>
+        - unexpected value "Siste døgn til 06:41 1 hull over 10 min"
+        13 × locator resolved to <div role="status">…</div>
+           - unexpected value "Siste døgn til 07:12 1 hull over 10 min"
+
+
+      376 |   await takeUp(page)
+      377 |   const newDay = async () => {
+    > 378 |     await expect(says).toHaveText('Siste døgn til 07:12 2 hull over 10 min')
+          |                        ^
+      379 |     await expect(page.getByRole('img', { name: 'Siste døgn: 2 hull over 10 min', exact: true })).toBeVisible()
+      380 |     expect(await line(page)).toEqual([['lv-hole', 0, 96.4], ['lv-seen', 96.4, 96.7], ['lv-hole', 96.4, 98.5], ['lv-seen', 98.5, 98.8], ['lv-hole', 98.5, 99.9], ['lv-seen', 99.9, 100.2]])
+      381 |     await expect(rows(page)).toHaveText(['07:11', '20 min uten bilder 06:50–07:11', '06:50', '30 min uten bilder 06:20–06:50', '06:20'])
+        at newDay (/tmp/claude-0/s/170268896685/scratchpad/tmp.NtcfmRrjAf/wt/105-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:378:24)
+        at /tmp/claude-0/s/170268896685/scratchpad/tmp.NtcfmRrjAf/wt/105-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:383:9
+
+    Error Context: test-results/natta-taken-up-again-the-p-8cb84-an-answer-the-old-one-stays/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:358:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays 
+
+## Broken: without an answer the old day goes away
+-      if (question.current === mine) setSilent(true)
++      if (question.current === mine) { setSilent(true); setSeen(undefined) }
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/natta.spec.ts:358:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays (18.7s)
+
+
+  1) e2e/natta.spec.ts:358:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Siste døgn til 07:12 2 hull over 10 min"
+    Received: "Får ikke kontakt med Lammevakt"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <div role="status">…</div>
+           - unexpected value "Får ikke kontakt med Lammevakt"
+
+
+      376 |   await takeUp(page)
+      377 |   const newDay = async () => {
+    > 378 |     await expect(says).toHaveText('Siste døgn til 07:12 2 hull over 10 min')
+          |                        ^
+      379 |     await expect(page.getByRole('img', { name: 'Siste døgn: 2 hull over 10 min', exact: true })).toBeVisible()
+      380 |     expect(await line(page)).toEqual([['lv-hole', 0, 96.4], ['lv-seen', 96.4, 96.7], ['lv-hole', 96.4, 98.5], ['lv-seen', 98.5, 98.8], ['lv-hole', 98.5, 99.9], ['lv-seen', 99.9, 100.2]])
+      381 |     await expect(rows(page)).toHaveText(['07:11', '20 min uten bilder 06:50–07:11', '06:50', '30 min uten bilder 06:20–06:50', '06:20'])
+        at newDay (/tmp/claude-0/s/170268896685/scratchpad/tmp.NtcfmRrjAf/wt/105-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:378:24)
+        at /tmp/claude-0/s/170268896685/scratchpad/tmp.NtcfmRrjAf/wt/105-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:393:9
+
+    Error Context: test-results/natta-taken-up-again-the-p-8cb84-an-answer-the-old-one-stays/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:358:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays 
+

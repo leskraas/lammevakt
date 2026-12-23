@@ -1,0 +1,108 @@
+## Broken: every small picture is fetched at once
+-  const [near, setNear] = useState(false)
++  const [near, setNear] = useState(true)
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/natta.spec.ts:256:1 › between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place (5.5s)
+
+
+  1) e2e/natta.spec.ts:256:1 › between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 5
+    Received: 72
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      267 |   await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41 71 hull over 10 min')
+      268 |   const near = await page.locator('.lv-cell').evaluateAll((all) => all.filter((cell) => cell.getBoundingClientRect().top < 844 + 300).length)
+    > 269 |   await expect.poll(() => fetched.length).toBe(near)
+          |                                           ^
+      270 |   const boxes = () => page.locator('.day li, .lv-thumb').evaluateAll((all) => all.map((part) => JSON.stringify(part.getBoundingClientRect())))
+      271 |   const before = await boxes()
+      272 |   letThrough()
+        at /tmp/claude-0/s/170268896685/scratchpad/tmp.NtcfmRrjAf/wt/105-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:269:43
+
+    Error Context: test-results/natta-between-gap-rows-sma-72880-s-a-dashed-box-in-its-place/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:256:1 › between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place 
+
+## Broken: a failed picture is not noticed
+-        <img className="lv-thumb lv-whole" src={pictureUrl(id)} alt={`Bilde fra fjøset, ${timeOf(receivedAt)}`} onError={fail} />
++        <img className="lv-thumb lv-whole" src={pictureUrl(id)} alt={`Bilde fra fjøset, ${timeOf(receivedAt)}`} />
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/natta.spec.ts:256:1 › between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place (5.7s)
+
+
+  1) e2e/natta.spec.ts:256:1 › between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('listitem').filter({ has: locator('.lv-missing') })
+    Timeout: 5000ms
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "06:21",
+    - ]
+    + Array []
+
+    Call log:
+      - Expect "toHaveText" getByRole('listitem').filter({ has: locator('.lv-missing') }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ has: locator('.lv-missing') })
+        14 × locator resolved to 0 elements
+
+
+      271 |   const before = await boxes()
+      272 |   letThrough()
+    > 273 |   await expect(page.getByRole('listitem').filter({ has: page.locator('.lv-missing') })).toHaveText(['06:21'])
+          |                                                                                         ^
+      274 |   await page.waitForLoadState('networkidle')
+      275 |   expect(fetched).toHaveLength(near)
+      276 |   expect(await boxes()).toEqual(before)
+        at /tmp/claude-0/s/170268896685/scratchpad/tmp.NtcfmRrjAf/wt/105-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:273:89
+
+    Error Context: test-results/natta-between-gap-rows-sma-72880-s-a-dashed-box-in-its-place/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:256:1 › between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place 
+
+## Broken: a new day draws the hours afresh
+-                {groupBy(ofDate, hourNumber).map((ofHour) => <Hour key={hourNumber(ofHour[0].at)} rows={ofHour} now={seen.now} />)}
++                {groupBy(ofDate, hourNumber).map((ofHour) => <Hour key={ofHour[0].at + seen.now} rows={ofHour} now={seen.now} />)}
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/natta.spec.ts:256:1 › between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place (4.3s)
+
+
+  1) e2e/natta.spec.ts:256:1 › between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place 
+
+    Error: the new day keeps the pictures that are there
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      287 |   await takeUp(page)
+      288 |   await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:42 71 hull over 10 min')
+    > 289 |   expect(await last.evaluate((img) => img.isConnected), 'the new day keeps the pictures that are there').toBe(true)
+          |                                                                                                          ^
+      290 |   await expectGoodPage(page)
+      291 | })
+      292 |
+        at /tmp/claude-0/s/170268896685/scratchpad/tmp.NtcfmRrjAf/wt/105-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:289:106
+
+    Error Context: test-results/natta-between-gap-rows-sma-72880-s-a-dashed-box-in-its-place/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:256:1 › between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place 
+

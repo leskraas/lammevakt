@@ -1,0 +1,3 @@
+MEASURE 144 pictures 5 bytes [ 34237 ] {"width":390,"height":844}
+MEASURE full pictures 23 bytes [ 19250 ] {"width":390,"height":844}
+  2 passed (4.2s)
