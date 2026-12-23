@@ -1,5 +1,4 @@
 import argparse
-import csv
 import json
 import math
 import sys
@@ -32,7 +31,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         rows = [row for row in read_answers(args.answers, args.folder) if row["part"] == args.part]
-    except (OSError, ValueError, csv.Error) as error:
+    except (OSError, ValueError) as error:
         sys.exit(f"nothing asked: {error}")
 
     ask = MODELS[args.model](rows)

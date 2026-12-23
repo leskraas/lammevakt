@@ -95,6 +95,8 @@ class PictureTest(unittest.TestCase):
         self.assertIn("| person | 1 of 1 (100.0 %) |", report)
         report = self.run_answers(SMALL, {"d.jpg": "yes"}, "--questions-a-minute", 2, "--hours-a-night", 10)
         self.assertIn("- Per night, at 1200 questions a night: about 600\n", report)
+        rows = [[row[0], kind, *row[2:]] for row, kind in zip(many(0, 3), ("calm ewe", "calm ewe ", "calm\newe"), strict=True)]
+        self.assertIn("| calm ewe | 3 of 3 (100.0 %) |", self.run_command(rows, "always-yes"))
 
     def test_4_no_false_alarm_still_says_how_many_it_could_be(self):
         report = self.run_command(many(30, 300), "always-right")
@@ -144,6 +146,7 @@ class PictureTest(unittest.TestCase):
                 (changed("kind", ""), {}, ["b.jpg", "kind"]),
                 (changed("picture", "a.jpg"), {}, ["a.jpg", "two rows"]),
                 ([[*SMALL[0], "more"]], {}, ["a.jpg", "more values than columns"]),
+                ([SMALL[0][:5]], {}, ["a.jpg", "fewer values than columns"]),
                 ([SMALL[0][:7]], {"columns": COLUMNS[:7]}, ["pawing"]),
             ):
                 with self.subTest(names), self.assertRaises(SystemExit) as stopped:
@@ -167,6 +170,14 @@ class PictureTest(unittest.TestCase):
         with redirect_stderr(io.StringIO()) as error, self.assertRaises(SystemExit):
             main([str(self.folder), "answers.csv", "always-yes"])
         self.assertIn("--part", error.getvalue())
+
+    def test_11_names_an_answer_file_it_cannot_read(self):
+        path = self.folder / "answers.csv"
+        for row, why in (("a.jpg,søye,,,judge,no,,\n", "is not UTF-8"), ('a.jpg,"calm ewe,,,judge,no,,\n', "line 2")):
+            path.write_bytes((",".join(COLUMNS) + "\n" + row).encode("latin-1"))
+            with self.subTest(why), self.assertRaises(SystemExit) as stopped:
+                main([str(self.folder), str(path), "always-yes", "--part", "judge"])
+            self.assertIn(f"{path} {why}", str(stopped.exception))
 
 
 if __name__ == "__main__":
