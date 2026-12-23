@@ -5,8 +5,9 @@
 ## Sub-features
 
 - Without the code every page address shows the code page at that same address. A picture, a data call and anything
-  that does not ask for HTML get an empty 401. Open are the icon and the built files.
-- The right code opens the address asked for and lets the phone in for 400 days.
+  that does not ask for HTML get an empty 401, a try of the code there too. Open are the icon and the built files.
+- The right code opens the address asked for and lets the phone in for 400 days. A phone let in meanwhile, in another tab, gets
+  the address whatever it types.
 - «Feil kode. Prøv igjen.», and «Får ikke kontakt. Prøv igjen.», before anything is typed too, when `FARM_CODE` is missing
   or not 10 to 200 characters. Then only the app's output says why.
 - «Åpne» stands still through it all.

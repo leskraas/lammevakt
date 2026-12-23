@@ -27,7 +27,7 @@ RECEIVER_URL=http://127.0.0.1:8080 RECEIVER_KEY="$KEY" pnpm dev   # http://127.0
 
 A phone gets in with the farm's code, typed once. `src/start.ts` puts one check, `src/door.server.ts`, in front of every
 address, so an address added later is shut too. Open to all are only the files in `public/` and the built scripts and
-styles. **Do not put the page online yet:** nothing limits how many codes a stranger may try.
+styles. An address the framework can't read, such as `/%E0%A4%A`, gets its short error before the check. **Do not put the page online yet:** nothing limits how many codes a stranger may try.
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
 uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:

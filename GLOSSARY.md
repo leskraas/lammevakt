@@ -39,7 +39,7 @@
 - **Mark** (_merking_): the farmer's «Lam født nå» or «Måtte hjelpe» on a
   moment, used as the answer key for detection.
 - **Farm code** (_gårdskode_): the one code that opens the farm's apps, typed
-  once per phone. A new code logs every phone out.
+  once in each browser or home-screen app. A new code logs every phone out.
 - **Action** (_handling_): one named change to a lambing, such as starting it
   or logging a step. Every caller uses the same actions (ADR 0005).
 - **Actor** (_utført av_): who ran an action: the farm (a phone with its
