@@ -5,24 +5,28 @@ import type { Day, Gap, Night, Numbers } from '../numbers'
 import { icon, Num, Retry } from '../parts'
 import { date, duration, HOUR, hourAndMinute, LIMIT, MINUTE } from '../times'
 
-export const Route = createFileRoute('/tall')({ component: Page })
+export const Route = createFileRoute('/tall')({ component: Page, head: () => ({ meta: [{ title: 'Tall for 7 dager' }] }) })
 
 function Page() {
   const [said, setSaid] = useState<Numbers | 'asking' | 'silent' | null>('asking') // null: no picture ever
   const title = useRef<HTMLHeadingElement>(null)
-  const newest = useRef(0)
+  const question = useRef<AbortController>(null) // the last one asked
 
   async function ask() {
-    const mine = ++newest.current // the app gives the receiver 5 of these 10 seconds
-    const answer = await week({ signal: AbortSignal.timeout(10_000) }).catch(() => 'silent' as const)
-    if (mine === newest.current) setSaid(answer) // old numbers never stand as new
+    question.current?.abort() // so they never pile up on a slow line
+    const mine = (question.current = new AbortController())
+    const limit = setTimeout(() => mine.abort(), 10_000) // the app gives the receiver 5 of them
+    const answer = await week({ signal: mine.signal }).catch(() => 'silent' as const)
+    clearTimeout(limit)
+    if (mine === question.current) setSaid(answer) // old numbers never stand as new
   }
   useEffect(() => {
     const wake = () => void (document.hidden || ask())
     ask()
     document.addEventListener('visibilitychange', wake)
     return () => {
-      newest.current++
+      question.current?.abort()
+      question.current = null
       document.removeEventListener('visibilitychange', wake)
     }
   }, [])
@@ -36,8 +40,9 @@ function Page() {
       </header>
       <div className="tall">
         <h1 className="lv-h1" ref={title} tabIndex={-1}>Tall for 7 dager</h1>
-        {said === 'asking' && <Headline role="status">Henter tallene</Headline>}
-        {said === 'silent' && <><Headline role="status">Får ikke kontakt med Lammevakt</Headline><Retry ask={ask} onGone={() => title.current?.focus()} /></>}
+        {/* One element for both, so a screen reader hears the words change. */}
+        {(said === 'asking' || said === 'silent') && <Headline role="status">{said === 'asking' ? 'Henter tallene' : 'Får ikke kontakt med Lammevakt'}</Headline>}
+        {said === 'silent' && <Retry ask={ask} onGone={() => title.current?.focus()} />}
         {said === null && <><Headline>Venter på det første bildet</Headline><p className="lv-facts">Kameraet har ikke sendt noe ennå.</p></>}
         {n && <Week {...n} />}
       </div>

@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Page, type Route } from '@playwright/test'
 import { expectGoodPage, test } from './barn'
 
 test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to anything
@@ -107,4 +107,23 @@ test('a tap on the link when the phone has lost its line still opens the page, w
   await page.context().setOffline(true)
   await page.getByRole('link', { name: 'Tall for 7 dager' }).tap()
   await expect(page.getByRole('status')).toHaveText('Får ikke kontakt med Lammevakt')
+})
+
+test('one question at a time, in one status, on a page with its own name', async ({ page, barn }) => {
+  const asked: Route[] = [] // and none is answered
+  const givenUp: string[] = []
+  page.on('requestfailed', (question) => givenUp.push(question.url()))
+  await page.route('**/_serverFn/**', (route) => void asked.push(route))
+  await page.goto(`${barn.url}tall`)
+  await expect(page).toHaveTitle('Tall for 7 dager')
+  await expect.poll(() => asked.length).toBe(1)
+  for (const times of [2, 3]) {
+    await page.evaluate(() => void document.dispatchEvent(new Event('visibilitychange')))
+    await expect.poll(() => asked.length).toBe(times)
+  }
+  await expect.poll(() => givenUp.filter((url) => url.includes('/_serverFn/')).length, 'only the last question still waits').toBe(2)
+  const status = await page.getByRole('status').elementHandle()
+  await asked[2].abort()
+  await expect(page.getByRole('button', { name: 'Prøv igjen' })).toBeVisible()
+  expect(await status!.textContent(), 'the same element, so a screen reader hears it').toBe('Får ikke kontakt med Lammevakt')
 })
