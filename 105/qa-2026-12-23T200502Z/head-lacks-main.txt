@@ -1,0 +1,30 @@
+$ git rev-parse origin/main origin/agent/90-natta-gaps
+b80c6fb1b31012a29d6725cc03c205af2380113e
+fd1ce19f3f2fb9d938802edf0bf9f888ed19b3f0
+$ git merge-base --is-ancestor origin/main origin/agent/90-natta-gaps
+exit 1
+$ git log --oneline origin/agent/90-natta-gaps..origin/main
+b80c6fb Fjøsopptakeren: «Se natta» stands still on a small phone too (#108) (#115)
+7fecb9a Fødselsuret: the login cookie is made with scrypt, so the farm's code can't be guessed fast from it (#103) (#113)
+a07c7d8 Receiver tests: wait for the FTP port, which opens last (#104) (#112)
+9969816 Fjøsopptakeren: ten wrong codes are refused for 10 minutes, and a try is answered on the page (#99) (#111)
+$ git merge-tree --write-tree --name-only origin/agent/90-natta-gaps origin/main
+9de19b380bfc8f9f5a04b3a0a748edac6a43eff6
+pocs/fjosopptakeren/receiver/receiver/store.py
+pocs/fjosopptakeren/receiver/tests/test_receiver.py
+pocs/fjosopptakeren/src/api.ts
+
+Auto-merging docs/agents/verify/features/receiver.md
+Auto-merging docs/design/README.md
+Auto-merging pocs/fjosopptakeren/README.md
+Auto-merging pocs/fjosopptakeren/e2e/barn.ts
+Auto-merging pocs/fjosopptakeren/receiver/receiver/store.py
+CONFLICT (content): Merge conflict in pocs/fjosopptakeren/receiver/receiver/store.py
+Auto-merging pocs/fjosopptakeren/receiver/receiver/web.py
+Auto-merging pocs/fjosopptakeren/receiver/tests/test_receiver.py
+CONFLICT (content): Merge conflict in pocs/fjosopptakeren/receiver/tests/test_receiver.py
+Auto-merging pocs/fjosopptakeren/src/api.ts
+CONFLICT (content): Merge conflict in pocs/fjosopptakeren/src/api.ts
+Auto-merging pocs/fjosopptakeren/src/styles.css
+Auto-merging pocs/fjosopptakeren/src/times.ts
+exit 1
