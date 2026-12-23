@@ -96,10 +96,10 @@ uv run --frozen python -m picture_test.compare runs/<run> runs/<another run> ...
 
 It prints one table with a row per run and the numbers from each run's own report: lambs
 found, false alarms per night, posture, pawing, cost per season and the outcome. Below it, each run's
-folder and settings. A run with another answer file or part, or with other pictures under the
-same names, is refused. A run that was cut off is marked "not complete" and is not judged.
+folder and settings. A run with another answer file or part is refused, and so is one with other
+pictures under the same names, among the runs with `--in-a-row` or among those without. A run that was cut off is marked "not complete" and is not judged.
 
-For two of the runs that differ only in wording it also counts how often the lamb answer
+For two of the runs that differ only in wording (questions a night may differ) it also counts how often the lamb answer
 flipped: in all, with a lamb and without, with the names of the pictures. A change to or from
 "cannot tell" is counted apart, and so are pictures only one of the runs was asked about. The name of a
 run's folder says `turned` and `in-a-row`.

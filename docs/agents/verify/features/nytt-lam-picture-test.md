@@ -84,9 +84,11 @@ score always-right --part judge --wording turned; R2=$(last always-right-judge)
 side "$R1" "$R2"          # flipped on 0 of 330
 score always-right --part judge --in-a-row; R3=$(last always-right-judge)
 cat "$R3/report.md"       # "Pawing, with one picture and with several", on the same 2 clips
-side "$Y1" "$R1" "$R3"    # three rows, pictures per question 1, 1 and 3, no flips; the numbers are in each report.md
+side "$Y1" "$R1" "$R3"    # three rows, pictures per question 1, 1 and 3, "No flips counted"; the numbers are in each report.md
 side "$Y1"                # exit 2: give two or more runs
-score always-right --part tune; side "$Y1" "$R1" "$(last always-right-tune)"   # exit 1: names the run, another part, no table
+score always-right --part tune; T1=$(last always-right-tune)
+side "$Y1" "$R1" "$T1"    # exit 1: names the run, another part, no table
+side "$T1" "$T1"          # false alarms "none seen, but it could still be up to about 124 (0 of 10)", as in its report.md
 printf x >> "$QA_DIR/pictures/1.jpg"; score always-right --part judge --wording turned
 side "$R1" "$(last always-right-judge)"   # exit 1: another set of pictures
 ```
