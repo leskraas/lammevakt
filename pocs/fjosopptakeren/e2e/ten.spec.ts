@@ -29,7 +29,7 @@ test('a tap on a picture in Natta opens its ten minutes on that picture, and «F
   })
   await cell(page, '02:20').tap()
   await expect(page).toHaveURL(`${barn.url}natta/2027-04-07T00:20Z`)
-  await expect(page).toHaveTitle('Bilder fra 02:20, Fjøsopptakeren')
+  await expect(page).toHaveTitle('Bilder fra 02:20, Fjøset')
   await expect(time(page)).toHaveText('02:20:01')
   await expect(page.getByText('02:20–02:30', { exact: true })).toBeVisible()
   await expect(count(page)).toHaveText(/^\s*$/) // nothing is claimed before the list is here
@@ -121,7 +121,7 @@ test.describe('the night the clocks go back', () => {
     for (const wrong of ['2027-10-31T00:25Z', '2027-02-30T00:20Z', '2027-10-31T00:20', '2027-10-31', '0000-01-01T00:00Z', '02:20', 'x']) {
       expect((await page.goto(`${barn.url}natta/${wrong}`))!.status(), wrong).toBe(404)
       await expect(time(page)).toHaveText('Siden finnes ikke')
-      await expect(page).toHaveTitle('Siden finnes ikke, Fjøsopptakeren')
+      await expect(page).toHaveTitle('Siden finnes ikke, Fjøset')
     }
   })
 })
@@ -175,6 +175,40 @@ test('«Natta» and the phone’s own back lead to the same place and the same p
   await page.getByRole('link', { name: 'Natta', exact: true }).tap()
   await expect(cell(page, '02:20')).toBeFocused()
   await expect(cell(page, '02:20')).toBeInViewport()
+})
+
+test('the phone taken up on ten minutes asks for the day then, so going back asks for nothing and the farmer is not moved again', async ({ page, barn }) => {
+  const picture = await barn.draw(page, '#345')
+  barn.fill(picture, [NOW - 20_000])
+  let asked = 0
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.startsWith('/_serverFn/')) asked++
+  })
+  const takeUp = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await page.goto(`${barn.url}natta/2027-04-07T04:40Z`)
+  await expect(count(page)).toHaveText('Bilde 1 av 1')
+  await takeUp()
+  await page.waitForLoadState('networkidle')
+  expect(asked, 'no day is wanted before Natta is shown').toBe(1)
+
+  await page.getByRole('link', { name: 'Natta', exact: true }).tap()
+  await cell(page, '06:41').tap()
+  await expect(count(page)).toHaveText('Bilde 1 av 1')
+  barn.setClock('2027-04-07T05:12:00+00:00')
+  barn.fill(picture, [Date.parse('2027-04-07T05:11:00Z')])
+  const before = asked
+  await takeUp()
+  await expect.poll(() => asked).toBe(before + 1)
+  await page.waitForLoadState('networkidle')
+  await page.goBack()
+  await expect(page.locator('.sub')).toHaveText('Siste døgn til 07:12')
+  await expect(cell(page, '06:41')).toBeFocused()
+
+  await cell(page, '07:11').focus()
+  await takeUp()
+  await expect.poll(() => asked).toBe(before + 2)
+  await page.waitForLoadState('networkidle')
+  await expect(cell(page, '07:11'), 'a newer day does not take the focus back').toBeFocused()
 })
 
 test('the walk from Natta and back works with the keyboard alone, at every width', async ({ page, barn }) => {

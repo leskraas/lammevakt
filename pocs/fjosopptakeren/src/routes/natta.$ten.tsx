@@ -15,7 +15,7 @@ export const Route = createFileRoute('/natta/$ten')({
   beforeLoad: ({ params }) => {
     if (!isTen(params.ten)) throw notFound()
   },
-  head: ({ params }) => ({ meta: [{ title: `${isTen(params.ten) ? `Bilder fra ${timeOf(Date.parse(params.ten))}` : 'Siden finnes ikke'}, Fjøsopptakeren` }] }),
+  head: ({ params }) => ({ meta: [{ title: `${isTen(params.ten) ? `Bilder fra ${timeOf(Date.parse(params.ten))}` : 'Siden finnes ikke'}, Fjøset` }] }),
   remountDeps: ({ params }) => params,
   component: TenMinutes,
 })

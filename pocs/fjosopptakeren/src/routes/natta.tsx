@@ -1,11 +1,13 @@
 import { createFileRoute, Link, Outlet, useLocation, useParams } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { day, pictureUrl, type Picture } from '../api'
+import { pictureUrl, type Picture } from '../api'
 import { chevronLeft } from '../icon'
+import { Retry } from '../Retry'
 import { dateOf, HOUR, hourOf, tenOf, timeOf } from '../times'
+import { useNight } from '../useNight'
 
 export const Route = createFileRoute('/natta')({
-  head: () => ({ meta: [{ title: 'Natta, Fjøsopptakeren' }] }),
+  head: () => ({ meta: [{ title: 'Natta, Fjøset' }] }),
   component: Night,
 })
 
@@ -14,17 +16,15 @@ function Night() {
   const { ten } = useParams({ strict: false })
   const { tapped } = useLocation().state
   const opened = useRef<{ ten: string; scrollY?: number }>(undefined)
-  const [seen, setSeen] = useState<Awaited<ReturnType<typeof day>>>()
-
-  useEffect(() => {
-    if (!ten && !seen) day().then(setSeen, () => {}) // without an answer the page goes on saying that it fetches (#18 has the rest)
-  }, [ten])
+  const { seen, silent, ask } = useNight(!ten)
+  const title = useRef<HTMLHeadingElement>(null)
 
   useLayoutEffect(() => {
     if (ten) opened.current = { ten, scrollY: tapped?.scrollY }
     else if (seen && opened.current) {
       if (opened.current.scrollY !== undefined) scrollTo(0, opened.current.scrollY) // after a reload the router tried before the list was here
       document.getElementById(opened.current.ten)?.focus() // the browser scrolls to it when it is off the screen
+      opened.current = undefined // once: a newer day must not move the farmer back
     }
   }, [ten, seen])
 
@@ -41,10 +41,10 @@ function Night() {
         </Link>
       </header>
       <div className="night">
-        <h1 className="lv-h1">Natta</h1>
+        <h1 className="lv-h1" ref={title} tabIndex={-1}>Natta</h1>
         <div role="status">
           {!seen ? (
-            <h2 className="lv-h2">Henter natta</h2>
+            <h2 className="lv-h2">{silent ? 'Får ikke kontakt med Lammevakt' : 'Henter natta'}</h2>
           ) : nothingYet ? (
             <>
               <h2 className="lv-h2">Venter på det første bildet</h2>
@@ -54,12 +54,15 @@ function Night() {
             <p className="sub">Siste døgn til {timeOf(seen.now)}</p>
           )}
         </div>
+        {!seen && silent && <Retry ask={ask} onGone={() => title.current?.focus()} />}
         {seen && !nothingYet && (
           <>
             {groupBy(seen.pictures, dateOf).map((ofDate) => (
-              <section className="day" key={ofDate[0].id}>
+              <section className="day" key={dateOf(ofDate[0].receivedAt)}>
                 <h2 className="lv-h2">{dateOf(ofDate[0].receivedAt)}</h2>
-                {groupBy(ofDate, (at) => Math.floor(at / HOUR)).map((ofHour) => <Hour key={ofHour[0].id} pictures={ofHour} now={seen.now} />)}
+                {groupBy(ofDate, hourNumber).map((ofHour) => (
+                  <Hour key={hourNumber(ofHour[0].receivedAt)} pictures={ofHour} dayTo={seen.now} />
+                ))}
               </section>
             ))}
             <p className="end">
@@ -72,24 +75,54 @@ function Night() {
   )
 }
 
-const Hour = ({ pictures, now }: { pictures: Picture[]; now: number }) => (
+const Hour = ({ pictures, dayTo }: { pictures: Picture[]; dayTo: number }) => (
   <section className="hour">
     <h3 className="lv-h3">{hourOf(pictures[0].receivedAt)}</h3>
     <ol className="lv-grid">
-      {pictures.map((picture) => {
-        const [ten, time] = [tenOf(picture.receivedAt), timeOf(picture.receivedAt)]
-        return (
-          <li key={ten}>
-            <Link className="lv-cell" id={ten} to="/natta/$ten" params={{ ten }} state={() => ({ tapped: { picture, now, scrollY } })} aria-label={`Bilder fra ${time}`}>
-              <img className="lv-thumb lv-whole" loading="lazy" src={pictureUrl(picture.id)} alt={`Bilde fra fjøset, ${time}`} />
-              {time}
-            </Link>
-          </li>
-        )
-      })}
+      {pictures.map((picture) => <SmallPicture key={picture.id} picture={picture} dayTo={dayTo} />)}
     </ol>
   </section>
 )
+
+/** Fetched when it is less than 300 px from the screen. `loading="lazy"` fetches more than half of the day at once. */
+function SmallPicture({ picture, dayTo }: { picture: Picture; dayTo: number }) {
+  const { id, receivedAt } = picture
+  const [ten, time] = [tenOf(receivedAt), timeOf(receivedAt)]
+  const cell = useRef<HTMLLIElement>(null)
+  const [near, setNear] = useState(false)
+  const [failedIn, setFailedIn] = useState<number>() // the day it failed in: the next one tries it again
+  const failed = failedIn === dayTo
+
+  useEffect(() => {
+    if (near || failed) return
+    const observer = new IntersectionObserver((changes) => {
+      if (!changes.some((change) => change.isIntersecting)) return
+      setNear(true)
+    }, { rootMargin: '300px 0px' })
+    observer.observe(cell.current!)
+    return () => observer.disconnect()
+  }, [near, failed])
+
+  function fail() {
+    setFailedIn(dayTo)
+    setNear(false) // the next day tries it only when it is near the screen then
+  }
+
+  return (
+    <li ref={cell}>
+      <Link className="lv-cell" id={ten} to="/natta/$ten" params={{ ten }} state={() => ({ tapped: { picture, now: dayTo, scrollY } })} aria-label={`Bilder fra ${time}`}>
+        {near && !failed ? (
+          <img className="lv-thumb lv-whole" src={pictureUrl(id)} alt={`Bilde fra fjøset, ${time}`} onError={fail} />
+        ) : (
+          <span className={failed ? 'lv-thumb lv-whole lv-missing' : 'lv-thumb lv-whole'} />
+        )}
+        {time}
+      </Link>
+    </li>
+  )
+}
+
+const hourNumber = (at: number) => Math.floor(at / HOUR)
 
 function dayStart(now: number) {
   const start = now - 24 * HOUR

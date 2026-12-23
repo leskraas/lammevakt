@@ -3,6 +3,8 @@ export const HOUR = 60 * MINUTE
 export const TEN = 10 * MINUTE
 /** Without a picture this long, the page can't see the barn. */
 export const LIMIT = 10 * MINUTE
+/** How long a question may take to be answered, and a download under way may stand still, before it counts as no answer. */
+export const PATIENCE = 5_000
 
 /** Whole units, rounded down: 8 s → [[8, 'sek']], 4 min → [[4, 'min']], 52 h 8 min → [[52, 't'], [8, 'min']]. */
 export function duration(ms: number): [number, string][] {

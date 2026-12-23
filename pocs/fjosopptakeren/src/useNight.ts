@@ -1,0 +1,51 @@
+import { useEffect, useRef, useState } from 'react'
+import { day } from './api'
+import { PATIENCE } from './times'
+
+/**
+ * The last day, asked for when it is first on the screen (`shown`) and each time after that the phone is taken up
+ * again, also while one of its ten minutes is open, so that going back asks for nothing. Never while the farmer
+ * looks. `silent`: the last question got no answer. A day that came stays until a newer one takes its place.
+ */
+export function useNight(shown: boolean) {
+  const [seen, setSeen] = useState<Awaited<ReturnType<typeof day>>>()
+  const [silent, setSilent] = useState(false)
+  const question = useRef<AbortController>(undefined)
+
+  /** Asks now, and gives up the question on its way: it may have fallen asleep with the phone. */
+  async function ask() {
+    question.current?.abort()
+    const mine = (question.current = new AbortController())
+    const limit = setTimeout(() => mine.abort(), PATIENCE)
+    try {
+      const said = await day({ signal: mine.signal })
+      if (question.current !== mine) return
+      setSeen(said)
+      setSilent(false)
+    } catch {
+      if (question.current === mine) setSilent(true)
+    } finally {
+      clearTimeout(limit)
+    }
+  }
+
+  useEffect(() => {
+    function wake() {
+      if (document.hidden || !question.current) return // ten minutes opened by their address: no day is wanted yet
+      setSilent(false) // what it said before the phone slept is no longer known
+      ask()
+    }
+    document.addEventListener('visibilitychange', wake)
+    return () => {
+      document.removeEventListener('visibilitychange', wake)
+      question.current?.abort()
+      question.current = undefined
+    }
+  }, [])
+
+  useEffect(() => {
+    if (shown && !question.current) ask()
+  }, [shown])
+
+  return { seen, silent, ask }
+}

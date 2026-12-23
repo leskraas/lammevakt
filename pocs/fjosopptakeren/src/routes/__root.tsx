@@ -1,16 +1,8 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
-import css from '../styles.css?url'
+import { head } from '../head'
 
 export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-      { name: 'theme-color', content: '#111412' },
-      { title: 'Fjøsopptakeren' },
-    ],
-    links: [{ rel: 'stylesheet', href: css }, { rel: 'icon', href: 'data:,' }],
-  }),
+  head: () => head,
   component: () => (
     <html lang="nb">
       <head><HeadContent /></head>
