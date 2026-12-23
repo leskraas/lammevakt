@@ -1,0 +1,179 @@
+### Broken: a question without an answer is shown after 15 seconds
+### src/useNewest.ts: ('now - failingSince >= PATIENCE',) -> ('now - failingSince >= 15_000',)
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back (6.2s)
+
+
+  1) e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Får ikke kontakt med Lammevakt')
+    Expected: visible
+    Timeout: 5500ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Får ikke kontakt med Lammevakt') with timeout 5500ms
+      - waiting for getByText('Får ikke kontakt med Lammevakt')
+
+
+      260 |   await page.goto(barn.url)
+      261 |   await expect(page.getByRole('heading', { name: 'Henter siste bilde' })).toBeVisible()
+    > 262 |   await expect(noAnswer(page)).toBeVisible({ timeout: 5_500 })
+          |                                ^
+      263 |   await expect(page.getByRole('status')).toHaveText('Vet ikke')
+      264 |   await expect(age(page)).toHaveText(/^\d sek uten svar$/)
+      265 |   await expect(page.locator('.no-picture')).toBeVisible()
+
+    Error Context: test-results/newest-when-the-receiver-d-68819-mber-and-finds-its-way-back/error-context.md
+
+  1 failed
+    e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back 
+
+
+### Broken: amber also without an answer
+### src/routes/index.tsx: ('const blind = recent && picture',) -> ('const blind = picture',)
+
+Running 1 test using 1 worker
+
+
+  ✘  1 e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back (50.9s)
+
+
+  1) e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back 
+
+    Error: expect(locator).not.toHaveCSS(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: not "rgb(255, 180, 61)"
+    Received: "rgb(255, 180, 61)"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "not toHaveCSS" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <p role="status" class="lv-chip lv-over">…</p>
+           - unexpected value "rgb(255, 180, 61)"
+
+
+      296 |   barn.silence()
+      297 |   await expect(noAnswer(page)).toBeVisible(inTime)
+    > 298 |   await expect(page.getByRole('status')).not.toHaveCSS('color', amber)
+          |                                              ^
+      299 |   await expect(age(page)).not.toHaveCSS('color', amber)
+      300 | })
+      301 |
+
+    Error Context: test-results/newest-when-the-receiver-d-68819-mber-and-finds-its-way-back/error-context.md
+
+  1 failed
+    e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back 
+
+
+### Broken: a stalled download is given up after 60 seconds
+### src/useNewest.ts: ('heard + PATIENCE - Date.now()',) -> ('heard + 60_000 - Date.now()',)
+
+Running 1 test using 1 worker
+
+
+  ✘  1 e2e/newest.spec.ts:352:1 › a download that stalls for 5 seconds is no answer either, with and without an earlier picture, and is started again (6.3s)
+
+
+  1) e2e/newest.spec.ts:352:1 › a download that stalls for 5 seconds is no answer either, with and without an earlier picture, and is started again 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Får ikke kontakt med Lammevakt')
+    Expected: visible
+    Timeout: 5500ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Får ikke kontakt med Lammevakt') with timeout 5500ms
+      - waiting for getByText('Får ikke kontakt med Lammevakt')
+
+
+      357 |   await page.goto(barn.url)
+      358 |   await expect(page.getByRole('heading', { name: 'Henter siste bilde' })).toBeVisible()
+    > 359 |   await expect(noAnswer(page)).toBeVisible({ timeout: 5_500 })
+          |                                ^
+      360 |   await expect(page.locator('.no-picture')).toBeVisible()
+      361 |   await expectGoodPage(page)
+      362 |   await page.unroute('**/bilde/**')
+
+    Error Context: test-results/newest-a-download-that-sta-c4d04-icture-and-is-started-again/error-context.md
+
+  1 failed
+    e2e/newest.spec.ts:352:1 › a download that stalls for 5 seconds is no answer either, with and without an earlier picture, and is started again 
+
+
+### Broken: a failure shows at once
+### src/useNewest.ts: ('now - failingSince >= PATIENCE',) -> ('now - failingSince >= 0',)
+
+Running 1 test using 1 worker
+
+
+  ✘  1 e2e/newest.spec.ts:302:1 › a question that fails at once leaves the page as it is for 5 seconds, and «Prøv igjen» asks at once (5.8s)
+
+
+  1) e2e/newest.spec.ts:302:1 › a question that fails at once leaves the page as it is for 5 seconds, and «Prøv igjen» asks at once 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "5 sek uten svar"
+    Received: "0 sek uten svar"
+
+      315 |     return said()
+      316 |   })
+    > 317 |   expect(await first).toBe('5 sek uten svar')
+          |                       ^
+      318 |   expect(Date.now() - failed, 'counted from the first question without an answer').toBeGreaterThan(4_900)
+      319 |   expect(Date.now() - failed).toBeLessThan(6_000)
+      320 |   expect((await seen()).map((screen) => screen.split(' | ')[0])).toEqual(['Kameraet sender', 'Vet ikke'])
+
+    Error Context: test-results/newest-a-question-that-fai-4c3be-d-«Prøv-igjen»-asks-at-once/error-context.md
+
+  1 failed
+    e2e/newest.spec.ts:302:1 › a question that fails at once leaves the page as it is for 5 seconds, and «Prøv igjen» asks at once 
+
+
+### Broken: a slow download is given up although it moves
+### src/useNewest.ts: ('          wait()\n        }',) -> ('        }',)
+
+Running 1 test using 1 worker
+
+
+  ✘  1 e2e/newest.spec.ts:155:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (20.9s)
+
+
+  1) e2e/newest.spec.ts:155:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('img')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('img') with timeout 15000ms
+      - waiting for getByRole('img')
+
+
+      170 |   // The receiver has a picture, so the page may not say that none has come.
+      171 |   await expect(page.getByRole('heading', { name: 'Henter siste bilde' })).toBeVisible(inTime)
+    > 172 |   await expect(page.getByRole('img')).toBeVisible(inTime)
+          |                                       ^
+      173 |
+      174 |   await page.evaluate(() => {
+      175 |     const rows = ((window as any).rows_ = new Set<string>())
+
+    Error Context: test-results/newest-a-picture-that-take-4732d-oes-on-saying-what-it-knows/error-context.md
+
+  1 failed
+    e2e/newest.spec.ts:155:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows 
+
+

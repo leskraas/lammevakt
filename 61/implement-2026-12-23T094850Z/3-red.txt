@@ -1,0 +1,106 @@
+### Broken: an answer does not end the silence
+### src/useNewest.ts: ('failingSince = null',) -> ('failingSince = failingSince',)
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back (21.5s)
+
+
+  1) e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Venter på det første bildet' })
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Venter på det første bildet' }) with timeout 15000ms
+      - waiting for getByRole('heading', { name: 'Venter på det første bildet' })
+
+
+      269 |   await retry.focus()
+      270 |   barn.wake()
+    > 271 |   await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible(inTime)
+          |                                                                                    ^
+      272 |   await expect(retry).toHaveCount(0)
+      273 |   await expect(page.getByRole('heading', { name: 'Fjøset' }), 'the focus is not lost with the button').toBeFocused()
+      274 |
+
+    Error Context: test-results/newest-when-the-receiver-d-68819-mber-and-finds-its-way-back/error-context.md
+
+  1 failed
+    e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back 
+
+
+### Broken: «Prøv igjen» does not ask
+### src/useNewest.ts: ('askNow.current = () => asking ?? ask()',) -> ('askNow.current = async () => {}',)
+
+Running 1 test using 1 worker
+
+
+  ✘  1 e2e/newest.spec.ts:302:1 › a question that fails at once leaves the page as it is for 5 seconds, and «Prøv igjen» asks at once (17.1s)
+
+
+  1) e2e/newest.spec.ts:302:1 › a question that fails at once leaves the page as it is for 5 seconds, and «Prøv igjen» asks at once 
+
+    TimeoutError: page.waitForRequest: Timeout 1000ms exceeded while waiting for event "request"
+    =========================== logs ===========================
+    waiting for request "**/_serverFn/**"
+    ============================================================
+
+      337 |     return { looks, ms: (await until('Prøv igjen')) - from }
+      338 |   })
+    > 339 |   const asked = page.waitForRequest('**/_serverFn/**', { timeout: 1_000 })
+          |                      ^
+      340 |   await retry.tap()
+      341 |   await asked
+      342 |   await expect(retry).toHaveText('Prøv igjen')
+
+    Error Context: test-results/newest-a-question-that-fai-4c3be-d-«Prøv-igjen»-asks-at-once/error-context.md
+
+  1 failed
+    e2e/newest.spec.ts:302:1 › a question that fails at once leaves the page as it is for 5 seconds, and «Prøv igjen» asks at once 
+
+
+### Broken: the focus goes away with the button (M11)
+### src/routes/index.tsx: ('onGone={() => title.current?.focus()}',) -> ('onGone={() => {}}',)
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back (11.5s)
+
+
+  1) e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back 
+
+    Error: the focus is not lost with the button
+
+    expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('heading', { name: 'Fjøset' })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - the focus is not lost with the button getByRole('heading', { name: 'Fjøset' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Fjøset' })
+        14 × locator resolved to <h1 class="lv-h1" tabindex="-1">Fjøset</h1>
+           - unexpected value "inactive"
+
+
+      271 |   await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible(inTime)
+      272 |   await expect(retry).toHaveCount(0)
+    > 273 |   await expect(page.getByRole('heading', { name: 'Fjøset' }), 'the focus is not lost with the button').toBeFocused()
+          |                                                                                                        ^
+      274 |
+      275 |   await barn.upload(page, '#345')
+      276 |   await expect(page.getByRole('status')).toHaveText('Kameraet sender', inTime)
+
+    Error Context: test-results/newest-when-the-receiver-d-68819-mber-and-finds-its-way-back/error-context.md
+
+  1 failed
+    e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back 
+
+

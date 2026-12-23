@@ -1,0 +1,74 @@
+### Broken: the sleep counts as silence
+### src/useNewest.ts: ('        failingSince = null\n        stopDownload()',) -> ('        stopDownload()',)
+
+Running 1 test using 1 worker
+
+
+  ✘  1 e2e/newest.spec.ts:376:1 › taken up after two hours the page fetches, over a dimmed picture, and does not say what it knew or count the sleep (15.8s)
+
+
+  1) e2e/newest.spec.ts:376:1 › taken up after two hours the page fetches, over a dimmed picture, and does not say what it knew or count the sleep 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Henter siste bilde' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Henter siste bilde' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Henter siste bilde' })
+
+
+      404 |   await sleep(2 * 60 * 60 * 1000)
+      405 |   const fetching = page.getByRole('heading', { name: 'Henter siste bilde' })
+    > 406 |   await expect(fetching).toBeVisible()
+          |                          ^
+      407 |   const seen = await watch(page)
+      408 |   await expect(page.getByRole('img', { name: 'Gammelt bilde fra fjøset' })).toHaveCSS('filter', 'brightness(0.38)')
+      409 |   await expect(page.getByText(/^Gammelt bilde, /)).toBeVisible()
+
+    Error Context: test-results/newest-taken-up-after-two--fc3e8--it-knew-or-count-the-sleep/error-context.md
+
+  1 failed
+    e2e/newest.spec.ts:376:1 › taken up after two hours the page fetches, over a dimmed picture, and does not say what it knew or count the sleep 
+
+
+### Broken: the answer brings back what the old picture said, before the new one is drawn
+### src/useNewest.ts: ('const known = upToDate() || (picture !== null && age < LIMIT)', 'if (upToDate() || isRecent(answered)) answered = now') -> ('const known = true', 'answered = now')
+
+Running 1 test using 1 worker
+
+
+  ✘  1 e2e/newest.spec.ts:376:1 › taken up after two hours the page fetches, over a dimmed picture, and does not say what it knew or count the sleep (21.4s)
+
+
+  1) e2e/newest.spec.ts:376:1 › taken up after two hours the page fetches, over a dimmed picture, and does not say what it knew or count the sleep 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Henter siste bilde' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Henter siste bilde' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Henter siste bilde' })
+
+
+      419 |   await answered
+      420 |   await page.waitForTimeout(500)
+    > 421 |   await expect(fetching).toBeVisible()
+          |                          ^
+      422 |   expect((await seen()).map((screen) => screen.split(' | ').slice(0, 2).join())).toEqual([',Henter siste bilde', 'Vet ikke,N sek uten svar'])
+      423 |   answer()
+      424 |   await expect(page.getByRole('status')).toHaveText('Kameraet sender', inTime)
+
+    Error Context: test-results/newest-taken-up-after-two--fc3e8--it-knew-or-count-the-sleep/error-context.md
+
+  1 failed
+    e2e/newest.spec.ts:376:1 › taken up after two hours the page fetches, over a dimmed picture, and does not say what it knew or count the sleep 
+
+

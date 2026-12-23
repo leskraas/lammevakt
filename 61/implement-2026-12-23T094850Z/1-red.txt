@@ -1,0 +1,153 @@
+### Broken: the page never says that it cannot see the barn
+### src/times.ts: ('LIMIT = 10 * MINUTE',) -> ('LIMIT = 9999 * MINUTE',)
+
+Running 1 test using 1 worker
+
+
+  ✘  1 e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when (15.9s)
+
+
+  1) e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('.lv-num')
+    Expected: "10 min uten bilder"
+    Received: "10 min siden siste bilde"
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveText" locator('.lv-num') with timeout 15000ms
+      - waiting for locator('.lv-num')
+        24 × locator resolved to <p class="lv-num">…</p>
+           - unexpected value "9 min siden siste bilde"
+        10 × locator resolved to <p class="lv-num">…</p>
+           - unexpected value "10 min siden siste bilde"
+
+
+      219 |   const seen = await watch(page)
+      220 |
+    > 221 |   await expect(age(page)).toHaveText('10 min uten bilder', inTime)
+          |                           ^
+      222 |   await page.waitForTimeout(500)
+      223 |   expect(await seen()).toEqual([
+      224 |     'Venter | N min siden siste bilde | Kom NGrense N min |  | - | - | none',
+
+    Error Context: test-results/newest-at-10-minutes-witho-eb60b-see-the-barn-and-since-when/error-context.md
+
+  1 failed
+    e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when 
+
+
+### Broken: the picture is dimmed a second after the words turn
+### src/routes/index.tsx: ('(recent ? LIMIT : MINUTE)',) -> ('(recent ? LIMIT + 1000 : MINUTE)',)
+
+Running 1 test using 1 worker
+
+
+  ✘  1 e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when (11.8s)
+
+
+  1) e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "Venter | N min siden siste bilde | Kom NGrense N min |  | - | - | none",
+    +   "Ser ikke fjøset | N min uten bilder | Ingen bilder siden NGrense N min |  | amber | amber | none",
+        "Ser ikke fjøset | N min uten bilder | Ingen bilder siden NGrense N min | Gammelt bilde, N | amber | amber | brightness(0.38)",
+      ]
+
+      221 |   await expect(age(page)).toHaveText('10 min uten bilder', inTime)
+      222 |   await page.waitForTimeout(500)
+    > 223 |   expect(await seen()).toEqual([
+          |                        ^
+      224 |     'Venter | N min siden siste bilde | Kom NGrense N min |  | - | - | none',
+      225 |     'Ser ikke fjøset | N min uten bilder | Ingen bilder siden NGrense N min | Gammelt bilde, N | amber | amber | brightness(0.38)',
+      226 |   ])
+
+    Error Context: test-results/newest-at-10-minutes-witho-eb60b-see-the-barn-and-since-when/error-context.md
+
+  1 failed
+    e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when 
+
+
+### Broken: no date on an old time
+### src/times.ts: ('age > 20 * HOUR',) -> ('age > 20000 * HOUR',)
+
+Running 1 test using 1 worker
+
+
+  ✘  1 e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when (31.1s)
+
+
+  1) e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Ingen bilder siden 18. april 23:04', { exact: true })
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Ingen bilder siden 18. april 23:04', { exact: true }) with timeout 15000ms
+      - waiting for getByText('Ingen bilder siden 18. april 23:04', { exact: true })
+
+
+      236 |   await expect(page.locator('.lv-tag')).toHaveText(/^Gammelt bilde, \d\d:\d\d$/)
+      237 |   barn.age((Date.now() - Date.parse('2026-04-18T21:04:30Z')) / 1000) // summer time in Norway: two hours ahead
+    > 238 |   await expect(page.getByText('Ingen bilder siden 18.\u00a0april 23:04', { exact: true })).toBeVisible(inTime)
+          |                                                                                            ^
+      239 |   await expect(page.locator('.lv-tag')).toHaveText('Gammelt bilde, 18.\u00a0april 23:04')
+      240 |   await expectGoodPage(page)
+      241 |
+
+    Error Context: test-results/newest-at-10-minutes-witho-eb60b-see-the-barn-and-since-when/error-context.md
+
+  1 failed
+    e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when 
+
+
+### Broken: amber stays although the receiver has a newer picture while the new one is on its way
+### src/useNewest.ts: ('const known = upToDate() || (picture !== null && age < LIMIT)',) -> ('const known = true',)
+
+Running 1 test using 1 worker
+
+
+  ✘  1 e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when (36.3s)
+
+
+  1) e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when 
+
+    Error: no amber once the receiver has a newer picture
+
+    expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Henter siste bilde' })
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - no amber once the receiver has a newer picture getByRole('heading', { name: 'Henter siste bilde' }) with timeout 15000ms
+      - waiting for getByRole('heading', { name: 'Henter siste bilde' })
+
+
+      247 |   })
+      248 |   await barn.upload(page, '#543')
+    > 249 |   await expect(page.getByRole('heading', { name: 'Henter siste bilde' }), 'no amber once the receiver has a newer picture').toBeVisible(inTime)
+          |                                                                                                                             ^
+      250 |   await expect(page.getByRole('status')).toBeEmpty()
+      251 |   letThrough()
+      252 |   await expect(page.getByRole('status')).toHaveText('Kameraet sender', inTime)
+
+    Error Context: test-results/newest-at-10-minutes-witho-eb60b-see-the-barn-and-since-when/error-context.md
+
+  1 failed
+    e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when 
+
+

@@ -1,0 +1,123 @@
+### Broken: the facts can not wrap at 320 px
+### src/styles.css: ('.lv-facts { display: flex; flex-wrap: wrap;',) -> ('.lv-facts { display: flex; white-space: nowrap;',)
+
+Running 1 test using 1 worker
+
+
+  ✘  1 e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when (11.8s)
+
+
+  1) e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when 
+
+    Error: no sideways scrolling at 195 px
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 195
+    Received:    310
+
+
+      105 |   for (const width of [195, 320, 390]) {
+      106 |     await page.setViewportSize({ width, height: 844 })
+    > 107 |     expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scrolling at ${width} px`).toBeLessThanOrEqual(width)
+          |                                                                                                                     ^
+      108 |   }
+      109 |   const { violations } = await new AxeBuilder({ page }).analyze()
+      110 |   expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([])
+
+    Error Context: test-results/newest-at-10-minutes-witho-eb60b-see-the-barn-and-since-when/error-context.md
+
+  1 failed
+    e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when 
+
+
+### Broken: the muted text too dark, no answer
+### src/styles.css: ('--muted: #aab3aa',) -> ('--muted: #505850',)
+
+Running 1 test using 1 worker
+
+
+  ✘  1 e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back (31.2s)
+
+
+  1) e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 58
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+    +     "help": "Elements must meet minimum color contrast ratio thresholds",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": Object {
+    +               "bgColor": "#111412",
+    +               "contrastRatio": 2.51,
+    +               "expectedContrastRatio": "4.5:1",
+    +               "fgColor": "#505850",
+    +               "fontSize": "11.3pt (15px)",
+    +               "fontWeight": "normal",
+    +               "messageKey": null,
+    +             },
+    +             "id": "color-contrast",
+    +             "impact": "serious",
+    +             "message": "Element has insufficient color contrast of 2.51 (foreground color: #505850, background color: #111412, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<body>",
+    +                 "target": Array [
+    +                   "body",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 2.51 (foreground color: #505850, background color: #111412, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "html": "<span class=\"lv-muted\">Bilde 10:43:19, 1&nbsp;min gammelt</span>",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           ".lv-muted",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.color",
+    +       "wcag2aa",
+    +       "wcag143",
+    +       "TTv5",
+    +       "TT13.c",
+    +       "EN-301-549",
+    +       "EN-9.1.4.3",
+    +       "ACT",
+    +       "RGAAv4",
+    +       "RGAA-3.2.1",
+    +     ],
+    +   },
+    + ]
+
+
+      108 |   }
+      109 |   const { violations } = await new AxeBuilder({ page }).analyze()
+    > 110 |   expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([])
+          |                                                                                            ^
+      111 | }
+      112 |
+
+    Error Context: test-results/newest-when-the-receiver-d-68819-mber-and-finds-its-way-back/error-context.md
+
+  1 failed
+    e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back 
+
+
