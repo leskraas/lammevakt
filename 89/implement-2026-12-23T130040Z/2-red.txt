@@ -1,0 +1,43 @@
+Broken: src/routes/natta.tsx: 'onError={() => setFailedIn(dayTo)}' -> ''
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/natta.spec.ts:110:1 › a small picture that can’t be fetched becomes a dashed box with its time, and nothing around it moves (5.5s)
+
+
+  1) e2e/natta.spec.ts:110:1 › a small picture that can’t be fetched becomes a dashed box with its time, and nothing around it moves 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('listitem').filter({ has: locator('.lv-missing') })
+    Timeout: 5000ms
+    - Expected  - 5
+    + Received  + 1
+
+    - Array [
+    -   "06:30",
+    -   "06:20",
+    -   "06:10",
+    - ]
+    + Array []
+
+    Call log:
+      - Expect "toHaveText" getByRole('listitem').filter({ has: locator('.lv-missing') }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ has: locator('.lv-missing') })
+        14 × locator resolved to 0 elements
+
+
+      126 |   fail()
+      127 |   const dashed = page.getByRole('listitem').filter({ has: page.locator('.lv-missing') })
+    > 128 |   await expect(dashed).toHaveText(['06:30', '06:20', '06:10'])
+          |                        ^
+      129 |   await expect(page.getByRole('img')).toHaveJSProperty('naturalHeight', 960)
+      130 |   await expect(page.locator('.lv-missing').first()).toHaveCSS('border', '1px dashed rgb(115, 125, 116)')
+      131 |   expect(await boxes()).toEqual(before)
+        at wt/89-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:128:24
+
+    Error Context: test-results/natta-a-small-picture-that-1f4ef-and-nothing-around-it-moves/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:110:1 › a small picture that can’t be fetched becomes a dashed box with its time, and nothing around it moves 

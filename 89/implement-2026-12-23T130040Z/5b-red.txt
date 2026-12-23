@@ -1,0 +1,130 @@
+Broken: src/styles.css: 'color: var(--muted); font-size: 15px; }
+.day' -> 'color: #333; font-size: 15px; }
+.day'
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/natta.spec.ts:161:1 › taken up again, the phone asks once and shows the new day. Without an answer the old one stays (7.0s)
+
+
+  1) e2e/natta.spec.ts:161:1 › taken up again, the phone asks once and shows the new day. Without an answer the old one stays 
+
+    Error: axe at 195 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 93
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+    +     "help": "Elements must meet minimum color contrast ratio thresholds",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": Object {
+    +               "bgColor": "#111412",
+    +               "contrastRatio": 1.46,
+    +               "expectedContrastRatio": "4.5:1",
+    +               "fgColor": "#333333",
+    +               "fontSize": "11.3pt (15px)",
+    +               "fontWeight": "normal",
+    +               "messageKey": null,
+    +             },
+    +             "id": "color-contrast",
+    +             "impact": "serious",
+    +             "message": "Element has insufficient color contrast of 1.46 (foreground color: #333333, background color: #111412, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<body>",
+    +                 "target": Array [
+    +                   "body",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 1.46 (foreground color: #333333, background color: #111412, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "html": "<p class=\"sub\">Siste døgn til 07:12</p>",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           ".sub",
+    +         ],
+    +       },
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": Object {
+    +               "bgColor": "#111412",
+    +               "contrastRatio": 1.46,
+    +               "expectedContrastRatio": "4.5:1",
+    +               "fgColor": "#333333",
+    +               "fontSize": "11.3pt (15px)",
+    +               "fontWeight": "normal",
+    +               "messageKey": null,
+    +             },
+    +             "id": "color-contrast",
+    +             "impact": "serious",
+    +             "message": "Element has insufficient color contrast of 1.46 (foreground color: #333333, background color: #111412, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<body>",
+    +                 "target": Array [
+    +                   "body",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 1.46 (foreground color: #333333, background color: #111412, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "html": "<p class=\"end\">Første bilde kom 06:41</p>",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           ".end",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.color",
+    +       "wcag2aa",
+    +       "wcag143",
+    +       "TTv5",
+    +       "TT13.c",
+    +       "EN-301-549",
+    +       "EN-9.1.4.3",
+    +       "ACT",
+    +       "RGAAv4",
+    +       "RGAA-3.2.1",
+    +     ],
+    +   },
+    + ]
+
+       at barn.ts:140
+
+      138 |     expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scrolling at ${width} px`).toBeLessThanOrEqual(width)
+      139 |     const { violations } = await new AxeBuilder({ page }).analyze()
+    > 140 |     expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical'), `axe at ${width} px`).toEqual([])
+          |                                                                                                                    ^
+      141 |   }
+      142 | }
+      143 |
+        at expectGoodPage (wt/89-implement/pocs/fjosopptakeren/e2e/barn.ts:140:116)
+        at wt/89-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:188:3
+
+    Error Context: test-results/natta-taken-up-again-the-p-75f13-an-answer-the-old-one-stays/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:161:1 › taken up again, the phone asks once and shows the new day. Without an answer the old one stays 

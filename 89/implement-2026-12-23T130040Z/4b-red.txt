@@ -1,0 +1,35 @@
+Broken: src/useNight.ts: 'setSilent(true)' -> '(setSilent(true), setSeen(undefined))'
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/natta.spec.ts:161:1 › taken up again, the phone asks once and shows the new day. Without an answer the old one stays (18.3s)
+
+
+  1) e2e/natta.spec.ts:161:1 › taken up again, the phone asks once and shows the new day. Without an answer the old one stays 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.sub')
+    Expected: "Siste døgn til 07:12"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" locator('.sub') with timeout 5000ms
+      - waiting for locator('.sub')
+
+
+      193 |   await takeUp()
+      194 |   await page.waitForTimeout(6_000)
+    > 195 |   await expect(sub).toHaveText('Siste døgn til 07:12')
+          |                     ^
+      196 |   await expect(times).toHaveCount(2)
+      197 |   await expect(page.getByRole('button')).toHaveCount(0)
+      198 |   await expectGoodPage(page)
+        at wt/89-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:195:21
+
+    Error Context: test-results/natta-taken-up-again-the-p-75f13-an-answer-the-old-one-stays/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:161:1 › taken up again, the phone asks once and shows the new day. Without an answer the old one stays 

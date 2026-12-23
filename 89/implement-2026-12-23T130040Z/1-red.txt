@@ -1,0 +1,30 @@
+Broken: src/routes/natta.tsx: '300px 0px' -> '3000px 0px'
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/natta.spec.ts:69:1 › a day of 17,280 pictures is asked for once, in under 20 kB, only the small pictures near the screen are fetched, and nothing moves when they come (1.5s)
+
+
+  1) e2e/natta.spec.ts:69:1 › a day of 17,280 pictures is asked for once, in under 20 kB, only the small pictures near the screen are fetched, and nothing moves when they come 
+
+    Error: on opening
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 30
+    Received:    83
+
+      93 |   expect(await sizes[0]).toBeLessThan(20_000)
+      94 |
+    > 95 |   expect(fetched.length, 'on opening').toBeLessThanOrEqual(30)
+         |                                        ^
+      96 |   for (let left = true; left; ) {
+      97 |     const [wanted, onScreen] = await cells.evaluateAll((all) => [844 + 290, 844].map((edge) => all.filter((cell) => cell.getBoundingClientRect().top < edge).length))
+      98 |     await expect.poll(() => fetched.length, 'what stands less than 300 px below the screen is on its way').toBeGreaterThanOrEqual(wanted)
+        at wt/89-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:95:40
+
+    Error Context: test-results/natta-a-day-of-17-280-pict-c58a8-othing-moves-when-they-come/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:69:1 › a day of 17,280 pictures is asked for once, in under 20 kB, only the small pictures near the screen are fetched, and nothing moves when they come 

@@ -1,0 +1,38 @@
+Broken: src/useNight.ts: '    document.addEventListener('visibilitychange', wake)
+' -> ''
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/natta.spec.ts:161:1 › taken up again, the phone asks once and shows the new day. Without an answer the old one stays (11.4s)
+
+
+  1) e2e/natta.spec.ts:161:1 › taken up again, the phone asks once and shows the new day. Without an answer the old one stays 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('.sub')
+    Expected: "Siste døgn til 07:12"
+    Received: "Siste døgn til 06:41"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" locator('.sub') with timeout 5000ms
+      - waiting for locator('.sub')
+        14 × locator resolved to <p class="sub">Siste døgn til 06:41</p>
+           - unexpected value "Siste døgn til 06:41"
+
+
+      182 |
+      183 |   await takeUp()
+    > 184 |   await expect(sub).toHaveText('Siste døgn til 07:12')
+          |                     ^
+      185 |   await expect(times).toHaveText(['07:11', '06:41'])
+      186 |   await expect(page.locator('.lv-missing'), 'the picture that failed is tried again').toHaveCount(0)
+      187 |   await expect(page.getByRole('img')).toHaveCount(2)
+        at wt/89-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:184:21
+
+    Error Context: test-results/natta-taken-up-again-the-p-75f13-an-answer-the-old-one-stays/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:161:1 › taken up again, the phone asks once and shows the new day. Without an answer the old one stays 

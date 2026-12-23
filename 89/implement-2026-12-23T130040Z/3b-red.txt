@@ -1,0 +1,39 @@
+Broken: src/routes/natta.tsx: 'title.current?.focus()' -> '{}'
+
+
+Running 2 tests using 2 workers
+
+  ✘  1 e2e/natta.spec.ts:135:1 › without an answer in 5 seconds the page says so, never in amber, and «Prøv igjen» asks again and moves the focus to «Natta» (12.5s)
+  ✓  2 e2e/natta.spec.ts:161:1 › taken up again, the phone asks once and shows the new day. Without an answer the old one stays (14.2s)
+
+
+  1) e2e/natta.spec.ts:135:1 › without an answer in 5 seconds the page says so, never in amber, and «Prøv igjen» asks again and moves the focus to «Natta» 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('heading', { name: 'Natta', level: 1 })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Natta', level: 1 }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Natta', level: 1 })
+        14 × locator resolved to <h1 class="lv-h1" tabindex="-1">Natta</h1>
+           - unexpected value "inactive"
+
+
+      155 |   await held[1].continue()
+      156 |   await expect(page.getByText('Siste døgn til 06:41', { exact: true })).toBeVisible()
+    > 157 |   await expect(page.getByRole('heading', { name: 'Natta', level: 1 })).toBeFocused()
+          |                                                                        ^
+      158 |   await expect(retry).toHaveCount(0)
+      159 | })
+      160 |
+        at wt/89-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:157:72
+
+    Error Context: test-results/natta-without-an-answer-in-3aaa1--moves-the-focus-to-«Natta»/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:135:1 › without an answer in 5 seconds the page says so, never in amber, and «Prøv igjen» asks again and moves the focus to «Natta» 
+  1 passed (14.9s)

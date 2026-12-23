@@ -1,0 +1,39 @@
+Broken: src/useNight.ts: 'setTimeout(() => mine.abort(), PATIENCE)' -> 'undefined'
+
+
+Running 2 tests using 2 workers
+
+  ✘  1 e2e/natta.spec.ts:135:1 › without an answer in 5 seconds the page says so, never in amber, and «Prøv igjen» asks again and moves the focus to «Natta» (6.2s)
+  ✓  2 e2e/natta.spec.ts:161:1 › taken up again, the phone asks once and shows the new day. Without an answer the old one stays (14.0s)
+
+
+  1) e2e/natta.spec.ts:135:1 › without an answer in 5 seconds the page says so, never in amber, and «Prøv igjen» asks again and moves the focus to «Natta» 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status').getByRole('heading')
+    Expected: "Får ikke kontakt med Lammevakt"
+    Received: "Henter natta"
+    Timeout:  5800ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status').getByRole('heading') with timeout 5800ms
+      - waiting for getByRole('status').getByRole('heading')
+        15 × locator resolved to <h2 class="lv-h2">Henter natta</h2>
+           - unexpected value "Henter natta"
+
+
+      140 |   const says = page.getByRole('status').getByRole('heading')
+      141 |   await expect(says).toHaveText('Henter natta')
+    > 142 |   await expect(says).toHaveText('Får ikke kontakt med Lammevakt', { timeout: 5_800 })
+          |                      ^
+      143 |   const retry = page.getByRole('button')
+      144 |   await expect(retry).toHaveText('Prøv igjen')
+      145 |   expect(await retry.boundingBox()).toMatchObject({ x: 16, width: 390 - 2 * 16, height: 56 })
+        at wt/89-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:142:22
+
+    Error Context: test-results/natta-without-an-answer-in-3aaa1--moves-the-focus-to-«Natta»/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:135:1 › without an answer in 5 seconds the page says so, never in amber, and «Prøv igjen» asks again and moves the focus to «Natta» 
+  1 passed (14.8s)
