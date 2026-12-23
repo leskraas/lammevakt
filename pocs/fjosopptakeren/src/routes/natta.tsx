@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { day, pictureUrl, type Picture } from '../api'
-import { clockTime, dateOf, HOUR, hourOf, timeOf } from '../times'
+import { icon } from '../icon'
+import { dateOf, HOUR, hourOf, timeOf } from '../times'
 
 export const Route = createFileRoute('/natta')({
   head: () => ({ meta: [{ title: 'Natta, Fjøsopptakeren' }] }),
@@ -21,7 +22,7 @@ function Night() {
     <main>
       <header className="lv-top">
         <Link className="lv-btn lv-bare" to="/">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          {icon(20, 2, <path d="M15 5l-7 7 7 7" />)}
           Fjøset
         </Link>
       </header>
@@ -48,7 +49,7 @@ function Night() {
               </section>
             ))}
             <p className="end">
-              {seen.before ? `Døgnet starter ${clockTime(seen.now - 24 * HOUR, 24 * HOUR)}` : `Første bilde kom ${timeOf(seen.pictures.at(-1)!.receivedAt)}`}
+              {seen.before ? `Døgnet starter ${dayStart(seen.now)}` : `Første bilde kom ${timeOf(seen.pictures.at(-1)!.receivedAt)}`}
             </p>
           </>
         )}
@@ -70,6 +71,11 @@ const Hour = ({ pictures }: { pictures: Picture[] }) => (
     </ol>
   </section>
 )
+
+function dayStart(now: number) {
+  const start = now - 24 * HOUR
+  return `${dateOf(start)} ${timeOf(start)}`
+}
 
 /** In the order each group first turns up. Not by neighbours: the times can disagree with the order by a moment, and a group must not come twice. */
 function groupBy(pictures: Picture[], groupOf: (at: number) => string | number) {
