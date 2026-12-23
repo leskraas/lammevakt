@@ -13,15 +13,20 @@ type Seen = {
   picture: Shown | null
   /** The picture's age by the receiver's clock. */
   age: number
-  /** The receiver answered a moment ago, and what it said is what the page shows, so the page may say what it knows. */
-  recent: boolean
-  /** How long the receiver has not answered, once that is longer than our patience. */
-  silentFor: number | null
+  /** What the page may say. Only `waiting`, `seeing` and `blind` rest on a recent answer from the receiver. */
+  state:
+    | 'fetching' // nothing is known yet, or no longer
+    | 'silent' // no answer for longer than our patience
+    | 'waiting' // the camera has not sent anything
+    | 'seeing'
+    | 'blind' // no picture for 10 minutes
+  /** How long the receiver has not answered. */
+  silentFor: number
 }
 
 /** Asks for the newest picture for as long as the page is open. `ask` asks at once, or joins the question on its way. */
 export function useNewest() {
-  const [seen, setSeen] = useState<Seen>({ picture: null, age: 0, recent: false, silentFor: null })
+  const [seen, setSeen] = useState<Seen>({ picture: null, age: 0, state: 'fetching', silentFor: 0 })
   const askNow = useRef(async () => {})
 
   useEffect(() => {
@@ -45,10 +50,14 @@ export function useNewest() {
       const now = Date.now()
       const age = picture ? now + ahead - picture.receivedAt : 0
       // Asleep nobody asks, and then nothing is known about the receiver.
-      const silentFor = failingSince !== null && isRecent(asked) && now - failingSince >= PATIENCE ? now - failingSince : null
-      // While a newer picture is on its way, the one shown can't say that the barn is out of sight.
-      const known = upToDate() || (picture !== null && age < LIMIT)
-      setSeen({ picture, age, recent: silentFor === null && isRecent(answered) && known, silentFor })
+      const silentFor = failingSince !== null && isRecent(asked) ? now - failingSince : 0
+      setSeen({ picture, age, state: silentFor >= PATIENCE ? 'silent' : isRecent(answered) ? known(age) : 'fetching', silentFor })
+    }
+
+    function known(age: number) {
+      if (picture && age < LIMIT) return 'seeing'
+      if (!upToDate()) return 'fetching' // a newer picture is on its way, so the old one can't say that the barn is out of sight
+      return picture ? 'blind' : 'waiting'
     }
 
     function fail(since: number) {
@@ -78,14 +87,14 @@ export function useNewest() {
       return mine
     }
 
-    async function answer(asked: number, mine: AbortController) {
+    async function answer(since: number, mine: AbortController) {
       try {
         const said = await newest({ signal: mine.signal })
-        if (question !== mine || !isRecent(asked)) return
+        if (question !== mine || !isRecent(since)) return
         question = undefined
         const now = Date.now()
         // The receiver said `now`, in whole seconds, at some moment between the two. What fits already stays, so the age does not jump.
-        ahead = Math.min(Math.max(ahead, said.now - now), said.now + 1_000 - asked)
+        ahead = Math.min(Math.max(ahead, said.now - now), said.now + 1_000 - since)
         found = said.picture
         if (!found) show(null)
         else if (picture && upToDate()) picture = { ...found, src: picture.src }
@@ -95,7 +104,7 @@ export function useNewest() {
       } catch {
         if (question !== mine) return
         question = undefined
-        fail(asked)
+        fail(since)
         return look()
       }
       look()

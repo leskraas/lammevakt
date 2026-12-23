@@ -1,27 +1,27 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { clockTime, clockTimeWithSeconds, duration, LIMIT, MINUTE } from '../times'
+import { clockTime, clockTimeWithSeconds, duration, MINUTE } from '../times'
 import { useNewest } from '../useNewest'
 
 export const Route = createFileRoute('/')({ component: Barn })
 
 function Barn() {
-  const { picture, age, recent, silentFor, ask } = useNewest()
+  const { picture, age, state, silentFor, ask } = useNewest()
   const title = useRef<HTMLHeadingElement>(null)
-  const blind = recent && picture !== null && age >= LIMIT
-  const old = picture !== null && age >= (recent ? LIMIT : MINUTE)
+  const blind = state === 'blind'
+  const old = blind || (picture !== null && state !== 'seeing' && age >= MINUTE)
   const at = picture && clockTime(picture.receivedAt, age)
   const atSecond = picture && clockTimeWithSeconds(picture.receivedAt, age)
 
   let chip: ReactNode, row: ReactNode, fact: ReactNode, side: ReactNode
-  if (silentFor !== null) {
+  if (state === 'silent') {
     chip = <>{dashedRing}Vet ikke</>
     row = <Num ms={silentFor} words="uten svar" />
     fact = 'Får ikke kontakt med Lammevakt'
     side = picture && `Bilde ${atSecond}, ${duration(age).flat().join('\u00a0')} gammelt`
-  } else if (!recent) {
+  } else if (state === 'fetching') {
     row = <h2 className="lv-h2">Henter siste bilde</h2>
-  } else if (!picture) {
+  } else if (state === 'waiting') {
     chip = <>{dashedRing}Venter</>
     row = <h2 className="lv-h2">Venter på det første bildet</h2>
     fact = 'Kameraet har ikke sendt noe ennå.'
@@ -54,7 +54,7 @@ function Barn() {
       <div className="say">
         <div className="number-row">{row}</div>
         <p className="lv-facts"><span>{fact}</span><span className="lv-muted">{side}</span></p>
-        {silentFor !== null && <Retry ask={ask} onGone={() => title.current?.focus()} />}
+        {state === 'silent' && <Retry ask={ask} onGone={() => title.current?.focus()} />}
       </div>
     </main>
   )
