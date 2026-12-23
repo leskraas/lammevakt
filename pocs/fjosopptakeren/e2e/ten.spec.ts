@@ -248,6 +248,27 @@ test('a small picture still on its way when ten minutes are opened is not downlo
   expect(downloads, 'none came twice').toHaveLength(12)
 })
 
+test('leaving Natta lets go of its pictures, small and large, so they do not stay in the phone', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  barn.fill(await barn.draw(page, '#345'), [NOW - 3_640_000, NOW - 3_620_000, NOW - 20_000]) // two in the ten minutes from 05:40, and Fjøset has the newest
+  const downloads = await downloadsOf(page)
+  const walk = async () => {
+    await cell(page, '05:40').tap()
+    await next(page).tap()
+    await expect(count(page)).toHaveText('Bilde 2 av 2')
+    await expect.poll(() => new Set(downloads).size, 'two small and one large').toBe(3)
+  }
+  await page.goto(`${barn.url}natta`)
+  await walk()
+  await page.goBack()
+  await page.getByRole('link', { name: 'Fjøset' }).tap()
+  await expect(page.getByRole('img')).toBeVisible()
+  await forget(page)
+  downloads.length = 0
+  await page.getByRole('link', { name: 'Se natta' }).tap()
+  await walk()
+})
+
 test('the phone taken up on ten minutes asks for the day then, so going back asks for nothing and the farmer is not moved again', async ({ page, barn }) => {
   const picture = await barn.draw(page, '#345')
   barn.fill(picture, [NOW - 20_000])
