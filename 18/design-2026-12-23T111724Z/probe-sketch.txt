@@ -1,0 +1,25 @@
+s=fullt&http pictures in the day 17280 cells 145 on the screen 14 fetched on opening 24
+  after a jump to 3000 px 60
+s=fullt&http&native pictures in the day 17280 cells 145 on the screen 14 fetched on opening 84
+  after a jump to 3000 px 146
+opened 00:18:12 Bilde 1 av 8 00:10–00:20 | prev: Til 23:41 | next: Neste
+prev over the gap 23:41:06 Bilde 6 av 6 23:40–23:50 Til 00:18
+next again 00:18:12
+7 taps 00:19:46 Bilde 8 av 8 Til 00:20 alt Bilde fra fjøset, 00:19:46 (tegnet eksempel)
+Home, right arrow 00:18:16 00:18:16, bilde 2 av 8
+back: scroll 1654 -> 1654 focus Bilder fra 00:18
+5 s interval: stepped through 120 pictures 02:20:01 02:29:56
+slow: 02:24:46 tag Henter 02:24:46 dimmed true
+  then tag hidden true
+s=demo smallest target 48 x 92 words on the first screen 31 axe clean
+s=verst smallest target 48 x 92 words on the first screen 46 axe clean
+s=ingen smallest target 48 x 92 words on the first screen 34 axe clean
+s=forste smallest target 48 x 92 words on the first screen 13 axe clean
+s=utensvar smallest target 48 x 92 words on the first screen 9 axe clean
+s=henter smallest target 48 x 92 words on the first screen 4 axe clean
+s=bildefeil smallest target 48 x 92 words on the first screen 31 axe clean
+s=demo&v=ti smallest target 48 x 86 words on the first screen 9 axe clean
+s=verst&v=ti&t=03:00:00 smallest target 48 x 86 words on the first screen 11 axe clean
+s=utensvar&v=fjoset smallest target 56 x 358 words on the first screen 21 axe clean
+s=demo&v=fjoset smallest target 56 x 358 words on the first screen 15 axe clean
+«Se natta» top 406.765625 406.765625

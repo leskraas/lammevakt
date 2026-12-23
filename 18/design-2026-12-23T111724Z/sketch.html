@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111412">
+<title>Fjøsopptakeren</title>
+<!-- A SKETCH for lammevakt#18, thrown away after the design. The receiver and every picture are made up in this file.
+     ?s=<state>&v=<screen>&t=<HH:MM:SS>. Screens: fjoset natta ti. States: demo (a picture every 15 s, 2 gaps) tett (every 5 s) fullt (every 5 s without a gap: 17 280) pagar (a gap going on)
+     ingen (nothing for 52 h) forste (no picture ever) nytt (camera new today) henter (no answer yet) utensvar (no answer) treg (pictures take 3 s)
+     bildefeil (no picture can be fetched) verst (a quiet night, 4:3, many gaps, one across the start of the day). &http takes the pictures from /bilde/<id>. -->
+<style>
+/* Copied from pocs/fjosopptakeren/src/styles.css and docs/design/: only what these screens use. */
+:root {
+  color-scheme: dark;
+  --bg: #111412; --raised: #1a1f1b; --control: #2b332c; --pressed: #3a443b; --track: #39413a; --edge: #737d74; --muted: #aab3aa; --run: #c3ccc2; --fill: #dbe3d9; --text: #eef1ec; --past: #ffb43d;
+  --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+.lv-top { min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding: 0 16px; }
+.lv-h1 { font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
+.lv-h2 { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.lv-h3 { font-size: 17px; font-weight: 600; line-height: 1.35; }
+.lv-chip { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.lv-shot { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; }
+.lv-img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.lv-old { filter: brightness(.38); }
+.lv-tag { position: absolute; left: 16px; top: 12px; padding: 6px 11px; border-radius: 8px; background: var(--bg); font-size: 15px; font-weight: 600; }
+.lv-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; font-size: 19px; line-height: 1.05; letter-spacing: -.01em; }
+.lv-big { font-size: 48px; font-weight: 600; line-height: 1.05; letter-spacing: -.035em; }
+.lv-unit { font-size: 22px; font-weight: 600; letter-spacing: -.015em; }
+.lv-over { color: var(--past); }
+.lv-facts, .lv-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; font-size: 15px; }
+.lv-facts { margin-top: 6px; }
+.lv-muted { color: var(--muted); }
+.lv-btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 56px; padding: 0 14px; border: 0; border-radius: 12px;
+  background: var(--control); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); color: var(--text); font: 600 16px/1.2 var(--font-system); letter-spacing: -.005em; text-decoration: none; cursor: pointer; font-variant-numeric: tabular-nums;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease-out, transform 120ms cubic-bezier(.23,1,.32,1);
+}
+.lv-bare { width: auto; min-height: 48px; margin-left: -8px; padding: 0 14px 0 4px; background: none; box-shadow: none; }
+@media (hover:hover) and (pointer:fine) { .lv-btn:hover { background: #333c34; } .lv-cell:hover .thumb { filter: brightness(1.15); } }
+.lv-btn:active { background: var(--pressed); transform: scale(.98); }
+.lv-btn[aria-disabled=true] { background: none; box-shadow: none; color: var(--muted); transform: none; cursor: default; }
+.lv-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px 8px; }
+.lv-cell { display: flex; flex-direction: column; gap: 5px; min-width: 0; color: var(--text); text-decoration: none; font-size: 14px; border-radius: 8px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 120ms cubic-bezier(.23,1,.32,1); }
+.lv-cell:active { transform: scale(.98); }
+.lv-gap { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 56px; padding: 6px 14px; border: 1px dashed var(--edge); border-radius: 12px; font-size: 16px; }
+.lv-gap b { font-weight: 600; }
+.lv-seen { position: absolute; top: 0; height: 10px; background: var(--run); border-radius: 2px; }
+.lv-hole { position: absolute; top: 4px; height: 0; border-top: 2px dashed var(--edge); }
+.lv-blind { position: absolute; top: 0; height: 10px; border: 2px solid var(--past); border-radius: 2px; }
+.lv-ends { position: relative; height: 20px; margin-top: 5px; font-size: 13px; color: var(--muted); }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+@media (prefers-reduced-motion:reduce) { .lv-btn, .lv-cell { transition: none; } .lv-btn:active, .lv-cell:active { transform: none; } }
+
+/* These screens */
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.35 var(--font-system); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+h1, h2, h3, p, ol { margin: 0; padding: 0; list-style: none; }
+main { max-width: 600px; margin: 0 auto; padding: env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom)); }
+[hidden] { display: none !important; }
+h1:focus { outline: none; }
+.say { padding: 16px 16px 0; }
+.number-row { min-height: 50.4px; display: flex; align-items: flex-end; }
+.facts-room { min-height: 47px; } /* two lines of facts, so «Se natta» stays put when the page gets no answer */
+.say > .lv-btn { margin-top: 16px; }
+.no-picture { position: absolute; inset: 0 16px; display: grid; place-items: center; border: 1px dashed var(--edge); border-radius: 18px; color: var(--muted); }
+
+.night { padding: 0 16px; }
+.night .lv-cap { margin-top: 2px; }
+.day { position: relative; height: 10px; margin-top: 14px; }
+.lv-ends span { position: absolute; transform: translateX(-50%); }
+.night h2 { margin-top: 28px; }
+.night h2.lv-h2:first-child { margin-top: 20px; }
+.hour { margin-top: 22px; }
+h2 + .hour { margin-top: 10px; }
+.hour .lv-cap { margin: 0 0 8px; align-items: baseline; }
+/* The first farm's camera sends 3:2. Any other shape gets bars instead of a crop: a ewe at the edge must be in the small picture too. */
+.thumb { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: contain; border-radius: 8px; background: var(--raised); }
+.thumb.missing { border: 1px dashed var(--edge); background: none; }
+.lv-gap.now { border-color: var(--past); }
+.end { margin-top: 28px; font-size: 15px; color: var(--muted); }
+
+.ten .lv-big { font-size: min(48px, 20vw); } /* fits a phone with everything at 200 % */
+.steps { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 4px; }
+input[type=range] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 48px; margin: 12px 0 0; background: none; cursor: pointer; touch-action: pan-y; }
+input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(to right, var(--run) var(--at), var(--track) var(--at)); }
+input[type=range]::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(to right, var(--run) var(--at), var(--track) var(--at)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -9px; border: 0; border-radius: 50%; background: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.6); }
+input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.6); }
+input[type=range]:disabled { visibility: hidden; }
+@media (orientation:landscape) and (max-height:500px) { /* on its side: the picture as large as it can be, with the time and the buttons beside it */
+  main.ten { max-width: none; display: grid; grid-template-columns: minmax(0,1fr) 264px; grid-template-rows: auto 1fr; padding-bottom: 0; }
+  .ten .lv-top { grid-column: 2; grid-row: 1; }
+  .ten .lv-shot { grid-column: 1; grid-row: 1 / 3; height: 100dvh; aspect-ratio: auto; }
+  .ten .say { grid-column: 2; grid-row: 2; padding-top: 0; }
+}
+</style>
+</head>
+<body>
+<main id="fjoset" hidden>
+  <header class="lv-top"><h1 class="lv-h1" tabindex="-1">Fjøset</h1><p class="lv-chip" id="chip"></p></header>
+  <div class="lv-shot" id="barnShot"></div>
+  <div class="say">
+    <div class="number-row" id="row"></div>
+    <div class="facts-room"><p class="lv-facts"><span id="fact"></span><span class="lv-muted" id="side"></span></p></div>
+    <a class="lv-btn" href="#" data-go="natta">Se natta</a>
+    <button class="lv-btn" id="retryBarn" type="button" hidden>Prøv igjen</button>
+  </div>
+</main>
+
+<main id="natta" hidden>
+  <header class="lv-top"><a class="lv-btn lv-bare" href="#" data-go="fjoset" id="toBarn"></a></header>
+  <div class="night">
+    <h1 class="lv-h1" tabindex="-1">Natta</h1>
+    <div id="nightBody"></div>
+  </div>
+</main>
+
+<main id="ti" class="ten" hidden>
+  <header class="lv-top"><a class="lv-btn lv-bare" href="#" data-go="natta" id="toNight"></a></header>
+  <div class="lv-shot"><div class="no-picture" id="noShot"></div><img class="lv-img" id="shot" alt="" hidden><span class="lv-tag" id="shotTag" hidden></span></div>
+  <div class="say">
+    <h1 class="lv-big" id="time" tabindex="-1"></h1>
+    <p class="lv-facts lv-muted"><span id="count"></span><span id="range"></span></p>
+    <input type="range" id="slider" min="1" step="1" aria-label="Bilde">
+    <div class="steps"><button class="lv-btn" id="prev" type="button"></button><button class="lv-btn" id="next" type="button"></button></div>
+  </div>
+</main>
+
+<script>
+/* ---------- the made-up receiver ---------- */
+const params = new URLSearchParams(window.name.startsWith('s=') ? window.name : location.search)
+const S = 1000, MIN = 60 * S, T = 60 * MIN, TEN = 10 * MIN, DAY = 24 * T, LIMIT = 10 * MIN
+const NOW = Date.UTC(2027, 3, 7, 4, 41, 20) // 06:41:20 on 7 April in Norway
+const FROM = NOW - DAY
+const clock = (h, m, s = 0, day = 7) => Date.UTC(2027, 3, day, h - 2, m, s) // a Norwegian time in April
+/** Pictures every `every`, apart from the gaps [last picture before, first after]. */
+const steady = (every, gaps, from = FROM - 5 * MIN, to = NOW - 4 * S) => {
+  const all = []
+  for (let t = to; t >= from; t -= every) all.push(t)
+  all.push(...gaps.flat())
+  return [...new Set(all)].filter((t) => t >= from && t <= to && !gaps.some(([a, b]) => t > a && t < b)).sort((a, b) => a - b)
+}
+const twoGaps = [[clock(14, 2, 40, 6), clock(14, 16, 55, 6)], [clock(23, 41, 6, 6), clock(0, 18, 12)]]
+function quietNight() { // the camera sends only when something moves
+  let seed = 41
+  const r = (a, b) => (seed = (seed * 16807) % 2147483647, a + (seed / 2147483647) * (b - a))
+  const all = [clock(22, 10, 3, 5)] // the last one before a gap that is older than the day
+  for (let t = clock(9, 55, 9, 6); t < NOW - 12 * MIN;) {
+    const burst = r(1, 14) | 0
+    for (let i = 0; i < burst; i++) all.push(t + i * 15 * S)
+    t += burst * 15 * S + (r(0, 1) < .8 ? r(11, 58) : r(1, 8)) * MIN
+    if (t > clock(11, 20, 0, 6) && t < clock(16, 0, 0, 6)) t = clock(16, 31, 5, 6)
+  }
+  return all
+}
+const states = {
+  demo: { times: () => steady(15 * S, twoGaps) },
+  fullt: { times: () => steady(5 * S, []) },
+  tett: { times: () => steady(5 * S, twoGaps) },
+  pagar: { times: () => steady(15 * S, twoGaps, undefined, clock(6, 3, 10)) },
+  ingen: { times: () => [clock(2, 33, 12, 5)] },
+  forste: { times: () => [] },
+  nytt: { times: () => steady(15 * S, [], clock(4, 12, 9)) },
+  henter: { times: () => steady(15 * S, twoGaps), answer: Infinity },
+  utensvar: { times: () => steady(15 * S, twoGaps), silent: true },
+  treg: { times: () => steady(15 * S, twoGaps), slow: 3 * S },
+  bildefeil: { times: () => steady(15 * S, twoGaps), broken: true },
+  verst: { times: quietNight, ratio: '4:3' },
+}
+const world = states[params.get('s')] ?? states.demo
+const times = world.times()
+
+/* A drawn barn, never a real one. The animals move a little with each picture, and a lamb is born at 02:24. */
+function drawn(at) {
+  let seed = (at / 1000 | 0) % 99991 * 13 + 7
+  const r = (a, b) => (seed = (seed * 16807) % 2147483647, a + (seed / 2147483647) * (b - a))
+  for (let i = 0; i < 5; i++) r(0, 1)
+  const W = world.ratio === '4:3' ? 960 : 1080, H = 720, k = W / 1280
+  const h = +oslo({ hour: '2-digit' }).format(at), light = h >= 7 && h < 20
+  const [a, b, c] = light ? ['#8a8274', '#6a6358', '#37332d'] : ['#6b706c', '#4a4e4b', '#202321']
+  const ewe = (x, y, s, flip, lying) => `<g transform="translate(${(x + r(-40, 40)) * k} ${y + r(-8, 8)}) scale(${flip ? -s : s} ${s})">
+    <ellipse cx="0" cy="${lying ? 40 : 66}" rx="92" ry="14" fill="#1d1f1e" opacity=".55"/>
+    ${lying ? '' : '<path d="M-48 20v44M-26 26v42M30 26v42M50 20v44" stroke="#5c605d" stroke-width="11" stroke-linecap="round"/>'}
+    <path d="M-84 2c-6-34 26-52 54-46 14-14 46-14 58-2 30-6 58 14 54 44 2 30-30 42-56 38-18 10-44 10-58 0-28 4-50-8-52-34z" fill="#b9bdb9"/>
+    <g transform="translate(88 ${lying ? 2 : -20}) rotate(${r(-6, 18)})"><path d="M-14-20c18-10 40 0 48 20 4 12-10 18-22 14-18-2-32-14-26-34z" fill="#6d726e"/><path d="M-8-18c-16-2-22 10-20 16 10 2 20-4 22-10z" fill="#5c605d"/><circle cx="14" cy="-4" r="3.6" fill="#f3f5f3"/></g></g>`
+  const lamb = (x, y) => `<g transform="translate(${(x + r(-26, 26)) * k} ${y + r(-6, 6)})"><path d="M-16 8v22M14 8v22" stroke="#8b908c" stroke-width="6" stroke-linecap="round"/><ellipse rx="30" ry="17" fill="#dcdfdc"/><ellipse cx="32" cy="-14" rx="14" ry="10" fill="#c9cdc9"/></g>`
+  let straw = ''
+  for (let i = 0; i < 90; i++) { const x = r(0, W), y = r(300, H); straw += `M${x | 0} ${y | 0}l${r(-24, 24) | 0} ${r(-7, 7) | 0}` }
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+    <defs><radialGradient id="g" cx=".5" cy=".55" r=".75"><stop offset="0" stop-color="${a}"/><stop offset=".6" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#g)"/><path d="M0 0h${W}v236H0z" fill="#2c302d" opacity=".6"/>
+    <path d="${straw}" stroke="#878c88" stroke-width="3" opacity=".55"/>
+    <path d="M0 150h${W}M0 196h${W}M0 242h${W}" stroke="#7f8580" stroke-width="9"/><path d="${[60, 340, 640, 940, 1220].map((x) => `M${x * k} 110v170`).join('')}" stroke="#8d938e" stroke-width="15"/>
+    ${ewe(260, 330, .8, r(0, 1) < .3)}${ewe(1010, 345, .85, r(0, 1) < .8)}${ewe(620, 470, 1.15, false, true)}${at >= clock(2, 24, 5) ? lamb(800, 560) : ''}
+    <text x="${W - 26}" y="${H - 26}" text-anchor="end" font-family="system-ui,sans-serif" font-size="32" font-weight="600" fill="#fff" stroke="#111412" stroke-width="6" paint-order="stroke">Tegnet eksempel, ikke et ekte fjøs</text></svg>`)
+}
+const urlOf = (at) => (params.has('http') ? `/bilde/${at}` : world.broken ? 'data:,' : drawn(at))
+const later = (ms) => new Promise((done) => setTimeout(done, ms))
+
+/** The day: the first picture in each ten minutes that has any, and each gap over 10 minutes. */
+async function askNight() {
+  if (world.silent) { await later(300); throw 0 }
+  await later(world.answer ?? 120)
+  if (world.answer === Infinity) await new Promise(() => {})
+  const inDay = times.filter((t) => t > FROM)
+  const firsts = [], gaps = []
+  let before = times.findLast((t) => t <= FROM) ?? null
+  for (const t of [...inDay, null]) {
+    if (before !== null && (t ?? NOW) - before > LIMIT) gaps.push({ from: before, to: t })
+    if (t !== null && (!firsts.length || slotOf(t) !== slotOf(firsts.at(-1)))) firsts.push(t)
+    before = t
+  }
+  return { firsts, gaps, none: !times.length }
+}
+/** Every picture in one ten minutes. */
+async function askTen(slot) { await later(80); return times.filter((t) => t > FROM && slotOf(t) === slot) }
+
+/* ---------- words and times ---------- */
+const slotOf = (t) => Math.floor(t / TEN) * TEN
+function oslo(o) { return new Intl.DateTimeFormat('nb-NO', { timeZone: 'Europe/Oslo', hourCycle: 'h23', ...o }) }
+const fmt = { hm: oslo({ hour: '2-digit', minute: '2-digit' }), hms: oslo({ hour: '2-digit', minute: '2-digit', second: '2-digit' }), h: oslo({ hour: '2-digit' }), date: oslo({ day: 'numeric', month: 'long' }) }
+const hm = (t) => fmt.hm.format(t), hms = (t) => fmt.hms.format(t), date = (t) => fmt.date.format(t).replace(' ', '\u00a0')
+const length = (ms) => { const m = Math.floor(ms / MIN), h = Math.floor(m / 60); return [h && `${h}\u00a0t`, (m % 60 || !h) && `${m % 60}\u00a0min`].filter(Boolean).join(' ') }
+const icon = (d) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">${d}</svg>`
+const LEFT = icon('<path d="M15 5l-7 7 7 7"/>'), RIGHT = icon('<path d="M9 5l7 7-7 7"/>')
+const ring = { sends: icon('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>'), blind: icon('<circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/>'), unknown: icon('<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.4 3.3"/>') }
+const BARN = '<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V9.5L12 4l9 5.5V20"/><path d="M8 20v-7h8v7"/><path d="M8 13l8 7M16 13l-8 7"/></svg>'
+const $ = (id) => document.getElementById(id)
+
+/* ---------- moving between the screens ---------- */
+let scrolled = 0 // where the night was left
+function go(name) {
+  if (!$('natta').hidden) scrolled = scrollY
+  for (const id of ['fjoset', 'natta', 'ti']) $(id).hidden = id !== name
+  scrollTo(0, name === 'natta' ? scrolled : 0)
+  if (name === 'natta' && !night) openNight()
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a')
+  if (!a) return
+  e.preventDefault()
+  if (a.dataset.go) { if (a.dataset.go === 'natta' && a.closest('#fjoset')) { night = null; scrolled = 0 } const back = !$('ti').hidden && document.querySelector(`[data-at="${ten[0]}"]`); go(a.dataset.go); (back || document.querySelector(`#${a.dataset.go} h1`)).focus({ preventScroll: true }) }
+  else if (a.dataset.at) { go('ti'); openTen(+a.dataset.at); $('time').focus({ preventScroll: true }) }
+})
+
+/* ---------- Fjøset: only what is new is the link to the night ---------- */
+function drawBarn() {
+  const last = times.at(-1), age = NOW - last, blind = age >= LIMIT, silent = world.silent
+  const number = (n, unit, words) => `<p class="lv-num${blind && !silent ? ' lv-over' : ''}"><span class="lv-big">${n}<span class="lv-unit"> ${unit}</span></span> <span>${words}</span></p>`
+  $('chip').innerHTML = silent ? ring.unknown + 'Vet ikke' : !last ? ring.unknown + 'Venter' : blind ? ring.blind + 'Ser ikke fjøset' : ring.sends + 'Kameraet sender'
+  $('chip').classList.toggle('lv-over', !!last && blind && !silent)
+  $('barnShot').innerHTML = last ? `<img class="lv-img${blind ? ' lv-old' : ''}" src="${urlOf(last)}" alt="Siste bilde fra fjøset, ${hm(last)}">${blind ? `<span class="lv-tag">Gammelt bilde, ${hm(last)}</span>` : ''}` : `<div class="no-picture">${BARN}</div>`
+  $('row').innerHTML = silent ? number(12, 'sek', 'uten svar') : !last ? '<h2 class="lv-h2">Venter på det første bildet</h2>' : blind ? number(Math.floor(age / MIN), 'min', 'uten bilder') : number(Math.floor(age / S), 'sek', 'siden siste bilde')
+  $('fact').textContent = silent ? 'Får ikke kontakt med Lammevakt' : !last ? 'Kameraet har ikke sendt noe ennå.' : blind ? `Ingen bilder siden ${hm(last)}` : `Kom ${hms(last)}`
+  $('side').textContent = silent ? `Bilde ${hms(last)}, 16 sek gammelt` : last ? 'Grense 10 min' : ''
+  $('retryBarn').hidden = !silent
+}
+
+/* ---------- Natta ---------- */
+let night = null
+async function openNight() {
+  const body = $('nightBody')
+  body.innerHTML = '<h2 class="lv-h2">Henter natta</h2>'
+  try { night = await askNight() } catch {
+    body.innerHTML = '<h2 class="lv-h2">Får ikke kontakt med Lammevakt</h2><button class="lv-btn" type="button" style="margin-top:20px">Prøv igjen</button>'
+    body.querySelector('button').onclick = openNight
+    return
+  }
+  if (night.none) { body.innerHTML = '<h2 class="lv-h2">Venter på det første bildet</h2><p class="lv-facts">Kameraet har ikke sendt noe ennå.</p>'; return }
+  drawNight(body)
+}
+function drawNight(body) {
+  const { firsts, gaps } = night
+  const holes = `${gaps.length || 'Ingen'} hull over 10 min`
+  const at = (t) => Math.max(0, Math.min(100, ((t - FROM) / DAY) * 100))
+  const piece = (kind, a, b) => (b > a ? `<span class="${kind}" style="left:${a}%;width:${b - a}%"></span>` : '')
+  let strip = '', done = firsts.length && !gaps.some((g) => g.from <= FROM) ? at(firsts[0]) : 0
+  if (done > .7) strip += piece('lv-hole', 0, done) // before the camera's first picture: we don't know
+  for (const g of gaps) { strip += piece('lv-seen', done, at(g.from)) + piece(g.to ? 'lv-hole' : 'lv-blind', at(g.from), at(g.to ?? NOW)); done = at(g.to ?? NOW) }
+  strip += piece('lv-seen', done, 100)
+  let marks = ''
+  for (let t = Math.ceil(FROM / (6 * T)) * 6 * T - 2 * T; t <= NOW; t += 6 * T) if (at(t) > 4) marks += `<span style="left:${Math.min(at(t), 97.5)}%">${fmt.h.format(t)}</span>`
+
+  // Newest first: each gap stands between the pictures it lies between.
+  const items = [...firsts.map((t) => ({ t, at: t })), ...gaps.map((g) => ({ t: g.to ?? NOW, gap: g }))].sort((a, b) => b.t - a.t || (a.gap ? 1 : -1))
+  const hours = []
+  for (const item of items) {
+    const hour = Math.floor(item.t / T)
+    if (hours.at(-1)?.hour !== hour) hours.push({ hour, items: [] })
+    hours.at(-1).items.push(item)
+  }
+  let list = '', day = ''
+  for (const { hour, items } of hours) {
+    const t = hour * T, n = items.filter((i) => i.gap).length
+    if (date(t) !== day) list += `<h2 class="lv-h2">${day = date(t)}</h2>`
+    list += `<section class="hour"><div class="lv-cap"><h3 class="lv-h3">${fmt.h.format(t)}</h3><span class="lv-muted">${n ? `${n} hull` : ''}</span></div><div class="lv-grid">${items.map(cell).join('')}</div></section>`
+  }
+  body.innerHTML = `<div class="lv-cap"><span class="lv-muted">Siste døgn til ${hm(NOW)}</span><span>${holes}</span></div>
+    <div class="day" role="img" aria-label="Siste døgn: ${holes.toLowerCase()}. De står i lista under.">${strip}</div><div class="lv-ends" aria-hidden="true">${marks}</div>
+    <div>${list}</div>
+    <p class="end">${gaps.some((g) => g.from <= FROM) || firsts[0] - FROM < LIMIT ? `Døgnet starter ${date(FROM)} ${hm(FROM)}` : `Første bilde kom ${hm(firsts[0])}`}</p>`
+  body.querySelectorAll('.thumb').forEach((img) => (params.has('native') ? (img.loading = 'lazy', img.src = urlOf(+img.dataset.of)) : near.observe(img)))
+}
+function cell({ at, gap }) {
+  if (!gap) return `<a class="lv-cell" href="#" data-at="${at}" aria-label="Bilder fra ${hm(at)}"><img class="thumb" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-of="${at}"><span>${hm(at)}</span></a>`
+  const from = (gap.from <= FROM ? date(gap.from) + ' ' : '') + hm(gap.from)
+  return `<div class="lv-gap${gap.to ? '' : ' now'}"><span${gap.to ? '' : ' class="lv-over"'}><b>${length((gap.to ?? NOW) - gap.from)}</b> uten bilder</span><span class="lv-muted">${from}–${gap.to ? hm(gap.to) : 'nå'}</span></div>`
+}
+/* Fetches a small picture when it is less than 300 px from the screen, and only then. */
+const near = new IntersectionObserver((seen) => {
+  for (const { isIntersecting, target } of seen) if (isIntersecting) {
+    near.unobserve(target)
+    target.onerror = () => { target.outerHTML = '<span class="thumb missing"></span>' }
+    later(world.slow ?? 0).then(() => (target.src = urlOf(+target.dataset.of)))
+  }
+}, { rootMargin: '300px 0px' })
+
+/* ---------- ten minutes, picture by picture ---------- */
+let ten = [], known = false, shown = null, wanted = null, resting
+const ready = new Map() // the pictures that can be drawn at once
+const fetched = (at) => {
+  if (!ready.has(at)) ready.set(at, (async () => {
+    await later(world.slow ?? 0)
+    const image = new Image(); image.src = urlOf(at); await image.decode()
+    return image.src
+  })())
+  return ready.get(at)
+}
+async function openTen(at) {
+  ten = [at]; wanted = null; shown = null; $('shot').hidden = true; $('noShot').hidden = false; $('shotTag').hidden = true; $('slider').disabled = true; $('count').textContent = ''
+  known = false
+  step(at)
+  ten = await askTen(slotOf(at))
+  known = true
+  $('slider').max = ten.length
+  $('slider').disabled = ten.length < 2
+  step(wanted)
+}
+/** The time, the count and the slider follow the finger. The picture follows as soon as it can be drawn, and until then the old one is dimmed. */
+function step(at, dragging) {
+  wanted = at
+  const i = ten.indexOf(at), n = ten.length, slot = slotOf(at), slider = $('slider')
+  $('time').textContent = hms(at)
+  $('count').textContent = known ? `Bilde ${i + 1} av ${n}` : '\u00a0' // until the list is here, nothing is claimed about it
+  $('range').textContent = `${hm(slot)}–${hm(Math.min(slot + TEN, NOW))}`
+  slider.value = i + 1
+  slider.style.setProperty('--at', n > 1 ? `calc(14px + (100% - 28px) * ${i / (n - 1)})` : '0%')
+  slider.setAttribute('aria-valuetext', `${hms(at)}, bilde ${i + 1} av ${n}`)
+  // At the ends the buttons go on to the pictures before and after these ten minutes, and say where that is.
+  const all = times.filter((t) => t > FROM)
+  edge($('prev'), i > 0 ? ten[i - 1] : all[all.indexOf(at) - 1], i > 0, 'Forrige')
+  edge($('next'), i < n - 1 ? ten[i + 1] : all[all.indexOf(at) + 1], i < n - 1, 'Neste')
+  clearTimeout(resting)
+  resting = setTimeout(draw, dragging ? 120 : 0)
+}
+function edge(button, to, inside, word) {
+  const text = inside || !to || !known ? word : `Til ${hm(to)}`
+  button.innerHTML = word === 'Forrige' ? LEFT + text : text + RIGHT
+  button.setAttribute('aria-disabled', !to)
+  button.onclick = () => { if (to && known) inside ? step(to) : openTenAt(to) }
+}
+async function openTenAt(to) { ten = await askTen(slotOf(to)); $('slider').max = ten.length; $('slider').disabled = ten.length < 2; step(to) }
+async function draw() {
+  const at = wanted, tag = $('shotTag')
+  if (at !== shown) {
+    const waiting = setTimeout(() => { $('shot').classList.add('lv-old'); tag.textContent = `Henter ${hms(at)}`; tag.hidden = false }, 60)
+    try {
+      const src = await fetched(at)
+      clearTimeout(waiting)
+      if (at !== wanted) return
+      $('shot').src = src; $('shot').hidden = false; $('noShot').hidden = true; $('shot').alt = `Bilde fra fjøset, ${hms(at)} (tegnet eksempel)`
+      $('shot').classList.remove('lv-old'); tag.hidden = true; shown = at
+    } catch {
+      clearTimeout(waiting); ready.delete(at)
+      if (at === wanted) { $('shot').classList.add('lv-old'); tag.textContent = `Får ikke hentet ${hms(at)}`; tag.hidden = false }
+      return
+    }
+  }
+  const i = ten.indexOf(at)
+  for (const near of [ten[i + 1], ten[i + 2], ten[i - 1]]) if (near) fetched(near).catch(() => ready.delete(near))
+}
+$('slider').oninput = (e) => step(ten[e.target.value - 1], true)
+
+/* ---------- start ---------- */
+$('toBarn').innerHTML = LEFT + 'Fjøset'; $('toNight').innerHTML = LEFT + 'Natta'; $('noShot').innerHTML = BARN
+drawBarn()
+const view = params.get('v') ?? 'natta'
+go(view === 'ti' ? 'natta' : view)
+if (view === 'ti') {
+  const [h, m, s] = (params.get('t') ?? '02:24:05').split(':').map(Number)
+  const near = clock(h, m, s, h * 60 + m > 6 * 60 + 41 ? 6 : 7), at = times.findLast((t) => t <= near) ?? times[0]
+  go('ti'); openTen(at)
+}
+</script>
+</body>
+</html>
