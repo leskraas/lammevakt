@@ -12,6 +12,11 @@ const row = (page: Page, name: string) => page.getByRole('listitem').filter({ ha
 const osloTime = (at: number) => new Date(at).toLocaleTimeString('nb-NO', { timeZone: 'Europe/Oslo', hour: '2-digit', minute: '2-digit' })
 const settle = (page: Page) => page.waitForTimeout(700) // taps wait 600 ms after the list changes
 const gone = (route: Route) => route.abort()
+/** The server gets the change, but nobody gets an answer. */
+const lose = async (route: Route) => {
+  if (route.request().method() === 'POST') await route.fetch()
+  await route.abort()
+}
 
 async function showAgain(page: Page) {
   const answered = page.waitForResponse(calls)
@@ -296,18 +301,14 @@ test('a step that waited for contact says why it was refused, when the other pho
 
 test('a waiting step that was saved before the lambing ended gets no message', async ({ page, browser, serve }) => {
   const other = await twoPhones(page, browser, (await serve(4145, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
-  const loseAnswers = async (route: Route) => {
-    if (route.request().method() === 'POST') await route.fetch()
-    await route.abort()
-  }
-  await page.route(calls, loseAnswers)
+  await page.route(calls, lose)
   await tap(page, 'Vannblære, A')
   await expect(row(page, 'A')).toContainText('er ikke lagret. Klokka går fortsatt fra')
   await showAgain(other)
   await expect(row(other, 'A')).toContainText('0 min siden vannblære')
   const ended = await tap(other, 'Ferdig, A')
   await button(page, 'Forkast, A').focus()
-  await page.unroute(calls, loseAnswers)
+  await page.unroute(calls, lose)
   await showAgain(page)
   await expect(row(page, 'A')).toHaveText(`A ferdig ${ended.time}`)
   await expect(row(page, 'A'), 'its button is gone, and the line has the focus').toBeFocused()
@@ -363,13 +364,9 @@ test('a list that comes while another step fails gets the reason too', async ({ 
 
 test('a «Lam født» that waited for contact says why it was refused, but not one that had been saved', async ({ page, browser, serve }) => {
   const other = await twoPhones(page, browser, (await serve(4148, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
-  const loseAnswers = async (route: Route) => {
-    if (route.request().method() === 'POST') await route.fetch()
-    await route.abort()
-  }
-  await page.route(calls, loseAnswers)
+  await page.route(calls, lose)
   await tap(page, 'Lam født, A', 3)
-  await page.unroute(calls, loseAnswers)
+  await page.unroute(calls, lose)
   await page.route(calls, gone)
   const lamb = await tap(page, 'Lam født, B', 2)
   await settle(page)
