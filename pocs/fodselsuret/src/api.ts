@@ -1,15 +1,11 @@
 import { createMiddleware, createServerFn } from '@tanstack/react-start'
 import { setResponseStatus } from '@tanstack/react-start/server'
-import { type Input, Refused, runAction } from './actions.server'
-import { finishedAt, ongoing } from './db.server'
+import { type Actor, type Input, Refused, runAction } from './actions.server'
+import { ongoing } from './db.server'
 import { signedIn, signIn } from './farm.server'
 
 /** How long the page waits for an answer. */
 export const inTime = () => ({ signal: AbortSignal.timeout(12_000) })
-
-const REFUSED = 'Refused'
-/** Whether the server answered, and said no. */
-export const wasRefused = (error: unknown) => error instanceof Error && error.message === REFUSED
 
 /** An error's text stays in the server's log: whatever is thrown here ends up in the page source or the answer. */
 const keepErrors = createMiddleware({ type: 'function' }).server(async ({ next }) => {
@@ -17,7 +13,7 @@ const keepErrors = createMiddleware({ type: 'function' }).server(async ({ next }
     return await next()
   } catch (error) {
     console.error(error)
-    throw new Error(error instanceof Refused ? REFUSED : 'No answer')
+    throw new Error('No answer')
   }
 })
 
@@ -29,6 +25,22 @@ const farmOnly = createMiddleware({ type: 'function' })
     setResponseStatus(401)
     throw new Error('Not signed in')
   })
+
+/**
+ * Runs an action. A refusal is an answer too: its reason goes to the page as data, its text to the log.
+ * `finishedAt` is there when the lambing is finished, by this action or before it.
+ */
+async function change<Name extends Parameters<typeof runAction>[0]>(name: Name, actor: Actor, input: Input<Name>) {
+  const { refused, last } = await runAction(name, actor, input).then(
+    (last) => ({ refused: undefined, last }),
+    (error) => {
+      if (!(error instanceof Refused)) throw error
+      console.error(error)
+      return { refused: { last: error.last }, last: error.last }
+    },
+  )
+  return { refused, finishedAt: last?.kind === 'finished' ? last.at : undefined, list: await ongoing() }
+}
 
 /** The ongoing lambings, or null when this phone has not given the farm's code. */
 export const list = createServerFn()
@@ -47,24 +59,14 @@ export const open = createServerFn({ method: 'POST' })
 export const start = createServerFn({ method: 'POST' })
   .middleware([farmOnly])
   .validator((input: Input<'start'>) => input)
-  .handler(async ({ data, context }) => {
-    await runAction('start', context.actor, data)
-    return ongoing()
-  })
+  .handler(({ data, context }) => change('start', context.actor, data))
 
 export const waterBag = createServerFn({ method: 'POST' })
   .middleware([farmOnly])
   .validator((input: Input<'water_bag'>) => input)
-  .handler(async ({ data, context }) => {
-    await runAction('water_bag', context.actor, data)
-    return ongoing()
-  })
+  .handler(({ data, context }) => change('water_bag', context.actor, data))
 
 export const finish = createServerFn({ method: 'POST' })
   .middleware([farmOnly])
   .validator((input: Input<'finish'>) => input)
-  .handler(async ({ data, context }) => {
-    await runAction('finish', context.actor, data)
-    const [at, list] = await Promise.all([finishedAt(data.id), ongoing()])
-    return { at, list }
-  })
+  .handler(({ data, context }) => change('finish', context.actor, data))
