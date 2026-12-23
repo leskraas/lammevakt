@@ -7,8 +7,11 @@ export type Gap = { from: number; to: number; goingOn: boolean }
 /** `startedAt` is when the first picture ever came, on the day and in the night it did. */
 export type Day = {
   start: number
+  isToday: boolean
   startedAt: number | null
   beforeFirst: boolean
+  /** Today, before its first picture: the time since the last one. */
+  silence: Gap | null
   /** Null on a day without pictures. */
   measured: {
     perHour: number | null // null with less than an hour measured
@@ -25,7 +28,7 @@ export type Night = {
   gap: Gap // only what lies between 22 and 06
   wholeNight: boolean
 }
-export type Numbers = { now: number; lastAt: number; days: Day[]; nights: Night[]; worst: Night | null }
+export type Numbers = { now: number; days: Day[]; nights: Night[]; worst: Night | null }
 
 const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric' })
 function inNorway(at: number) {
@@ -51,8 +54,9 @@ export function numbers(pictures: Stored[], first: number, now: number): Numbers
   const days = sevenDays.map((back): Day => {
     const [start, end] = [hourOf(back, 0), hourOf(back - 1, 0)]
     const mine = pictures.filter(({ at }) => at >= start && at < end)
-    const day = { start, startedAt: first > start && first < end ? first : null, beforeFirst: first >= end, measured: null }
-    if (!mine.length) return day
+    const isToday = back === 0
+    const day = { start, isToday, startedAt: first > start && first < end ? first : null, beforeFirst: first >= end, silence: null, measured: null }
+    if (!mine.length) return { ...day, silence: isToday ? gaps[gaps.length - 1] : null }
     const bytes = mine.reduce((sum, picture) => sum + picture.bytes!, 0)
     const hours = (Math.min(end, now) - Math.max(start, first)) / HOUR
     return {
@@ -79,5 +83,5 @@ export function numbers(pictures: Stored[], first: number, now: number): Numbers
     return [{ morning: hourOf(back, 0), is, startedAt: first > start ? first : null, goingOn: now < end, gap, wholeNight: gap.from === start && gap.to === end }]
   })
   const worst = nights.reduce<Night | null>((a, b) => (a && length(a.gap) >= length(b.gap) ? a : b), null)
-  return { now, lastAt: pictures[pictures.length - 1].at, days, nights, worst }
+  return { now, days, nights, worst }
 }

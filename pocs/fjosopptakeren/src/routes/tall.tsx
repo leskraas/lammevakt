@@ -52,7 +52,7 @@ function Page() {
 
 const Headline = (row: { role?: 'status'; children: string }) => <div className="number-row" role={row.role}><h2 className="lv-h2">{row.children}</h2></div>
 
-const Week = ({ now, lastAt, days, nights, worst }: Numbers) => (
+const Week = ({ days, nights, worst }: Numbers) => (
   <>
     {worst ? (
       <>
@@ -74,7 +74,7 @@ const Week = ({ now, lastAt, days, nights, worst }: Numbers) => (
         <div className="line"><span>Dag</span><span>Største hull</span></div>
         <div className="four"><span>Bilder<br />i{S}timen</span><span>Snitt<br />mellom</span><span>Snitt<br />størrelse</span><span>Data</span></div>
       </li>
-      {days.map((day, i) => <DayRow key={day.start} day={day} silent={i === 0 ? { from: lastAt, to: now, goingOn: true } : null} />)}
+      {days.map((day) => <DayRow key={day.start} {...day} />)}
     </ul>
 
     {worst && (
@@ -94,12 +94,12 @@ const Week = ({ now, lastAt, days, nights, worst }: Numbers) => (
   </>
 )
 
-/** `silent` is the time since the last picture, given for today only. */
-function DayRow({ day, silent }: { day: Day; silent: Gap | null }) {
-  const row = { name: silent ? 'I dag' : date(day.start), labels: [silent && 'ikke ferdig', started(day)] }
+function DayRow(day: Day) {
+  const { isToday, silence } = day
+  const row = { name: isToday ? 'I dag' : date(day.start), labels: [isToday && 'ikke ferdig', started(day)] }
   if (!day.measured) {
-    if (!silent) return <Row {...row} tone="lv-muted">{day.beforeFirst ? 'Før første bilde' : 'Ingen bilder'}</Row>
-    return <Row {...row} tone={tone(silent) ?? 'lv-muted'}>Ingen bilder <span className="nowrap">siden {date(silent.from)} {hourAndMinute(silent.from)}</span></Row>
+    if (!silence) return <Row {...row} tone="lv-muted">{day.beforeFirst ? 'Før første bilde' : 'Ingen bilder'}</Row>
+    return <Row {...row} tone={tone(silence) ?? 'lv-muted'}>Ingen bilder <span className="nowrap">siden {date(silence.from)} {hourAndMinute(silence.from)}</span></Row>
   }
   const { perHour, between, size, bytes, gap } = day.measured
   const four = [
