@@ -1,0 +1,54 @@
+
+Running 2 tests using 2 workers
+
+  ✘  2 e2e/actions.spec.ts:221:1 › after a lamb no «Vannblære» is saved, whatever its time, and no step from before the lamb (1.9s)
+  ✘  1 e2e/lamb.spec.ts:211:1 › the focus is not dropped when a lamb turns out to be saved and an older step is refused (9.2s)
+
+
+  1) e2e/actions.spec.ts:221:1 › after a lamb no «Vannblære» is saved, whatever its time, and no step from before the lamb 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    Expected: {"at": 1798026994917, "kind": "lamb"}
+    Received: undefined
+
+      232 |     const error = await runAction(name, 'farm', tap(minutes)).catch((error) => error)
+      233 |     expect(error, `${name} at ${minutes} min`).toBeInstanceOf(Refused)
+    > 234 |     expect(error.last).toEqual({ kind: 'lamb', at: at + 5 * minute })
+          |                        ^
+      235 |   }
+      236 |   expect(await steps(id)).toEqual(before)
+      237 |
+        at pocs/fodselsuret/e2e/actions.spec.ts:234:24
+
+    Error Context: test-results/actions-after-a-lamb-no-«V-a1fdb-o-step-from-before-the-lamb/error-context.md
+
+  2) e2e/lamb.spec.ts:211:1 › the focus is not dropped when a lamb turns out to be saved and an older step is refused 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('listitem').filter({ has: getByRole('heading', { name: 'B', exact: true }) })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" getByRole('listitem').filter({ has: getByRole('heading', { name: 'B', exact: true }) }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ has: getByRole('heading', { name: 'B', exact: true }) })
+        14 × locator resolved to <li tabindex="-1" id="lambing-1" class="lv-lamb">…</li>
+           - unexpected value "inactive"
+
+
+      234 |   await expect(lamb(page, 'B')).toContainText('2 lam')
+      235 |   await expect(frame(page), 'the refused one stays').toHaveCount(1)
+    > 236 |   await expect(lambing(page, 'B')).toBeFocused()
+          |                                    ^
+      237 | })
+      238 |
+        at pocs/fodselsuret/e2e/lamb.spec.ts:236:36
+
+    Error Context: test-results/lamb-the-focus-is-not-drop-8d769-nd-an-older-step-is-refused/error-context.md
+
+  2 failed
+    e2e/actions.spec.ts:221:1 › after a lamb no «Vannblære» is saved, whatever its time, and no step from before the lamb 
+    e2e/lamb.spec.ts:211:1 › the focus is not dropped when a lamb turns out to be saved and an older step is refused 
