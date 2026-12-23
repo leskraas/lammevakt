@@ -119,6 +119,9 @@ test('a small picture that can’t be fetched becomes a dashed box with its time
   await expect(page.locator('.lv-missing').first()).toHaveCSS('border', '1px dashed rgb(115, 125, 116)')
   expect(await boxes()).toEqual(before)
   await expectGoodPage(page)
+
+  await page.getByRole('link', { name: 'Bilder fra 06:10', exact: true }).locator('.lv-missing').tap()
+  await expect(page, 'a dashed box still opens its ten minutes').toHaveURL(`${barn.url}natta/2027-04-07T04:10Z`)
 })
 
 test('without an answer in 5 seconds the page says so, never in amber, and «Prøv igjen» asks again and moves the focus to «Natta»', async ({ page, barn }) => {
