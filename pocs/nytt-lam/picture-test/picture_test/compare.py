@@ -1,41 +1,42 @@
-"""Counts how often the lamb answer flipped between two saved runs that differ
-only in wording. Asks nothing: it reads what the runs saved."""
+"""Puts saved runs side by side in one table, and counts how often the lamb answer
+flipped between two that differ only in wording. Asks nothing: it reads what the runs saved."""
 
 import argparse
 import json
 import sys
+from itertools import combinations
 from pathlib import Path
 
 from .answers import CANNOT_TELL, NO_ANSWER
-from .report import count, noun, scored, table
+from .report import count, not_complete, noun, scored, summary, table
 
-# If anything else differs, a flip would say nothing about the wording. The last two are only in runs that asked Claude.
-MUST_MATCH = {
-    "part": "part", "answers_version": "answer file", "model": "model", "in_a_row": "--in-a-row setting",
-    "pictures_version": "set of pictures",
-    "effort": "effort", "question_version": "version of the words",
-}
+# With another part or answer file the numbers would be about other pictures.
+MUST_MATCH = {"part": "part", "answers_version": "answer file"}
+# If any of these differs, a flip would say nothing about the wording. The last two are only in runs that asked Claude.
+SAME_FOR_FLIPS = ("model", "in_a_row", "effort", "question_version")
 
 
 def read_run(folder):
-    run = json.loads((folder / "answers.json").read_text(encoding="utf-8"))
-    if missing := {"answers_version", "pictures_version", "wording", "in_a_row"} - run.keys():
+    try:
+        run = json.loads((folder / "answers.json").read_text(encoding="utf-8"))
+    except ValueError as error:
+        raise ValueError(f"the answers in {folder} can't be read: {error}") from None
+    if missing := {*MUST_MATCH, "pictures_version", "wording", "in_a_row"} - run.keys():
         raise ValueError(f"{folder} was saved before runs could be compared, it has no {', '.join(sorted(missing))}")
     return run
 
 
-def refuse_unlike(first, second):
-    for key, name in MUST_MATCH.items():
-        if first.get(key) != second.get(key):
-            raise ValueError(f"the runs have another {name}: {first.get(key)} and {second.get(key)}")
-    if first["wording"] == second["wording"]:
-        raise ValueError(f"both runs have the wording {first['wording']}")
+def refuse_unlike(folders, runs):
+    def refuse_another(key, name, folder, run, other_folder, other):
+        if run[key] != other[key]:
+            raise ValueError(f"{folder} can't be compared with {other_folder}, it has another {name}: {run[key]} and {other[key]}")
 
-
-def not_complete(run):
-    """Why, or None. A run that was cut off had no time to save that it stopped."""
-    asked, in_all = len(run["pictures"]), run["questions_in_all"]
-    return run["stopped"] or (f"not complete, {asked} of {in_all} questions asked" if asked < in_all else None)
+    firsts = {}  # with one picture and in a row: other questions, which need not show the same pictures
+    for folder, run in zip(folders, runs):
+        for key, name in MUST_MATCH.items():
+            refuse_another(key, name, folder, run, folders[0], runs[0])
+        firsts.setdefault(run["in_a_row"], (folder, run))
+        refuse_another("pictures_version", "set of pictures", folder, run, *firsts[run["in_a_row"]])
 
 
 def flips(first, second):
@@ -62,18 +63,28 @@ def flips(first, second):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="picture_test.compare", description="Count the flips between two saved runs that differ only in wording. Asks nothing.")
-    parser.add_argument("runs", type=Path, nargs=2, metavar="run", help="the folder of a run, under runs/")
+    parser = argparse.ArgumentParser(prog="picture_test.compare", description="Put saved runs side by side in one table. Asks nothing and costs nothing.")
+    parser.add_argument("runs", type=Path, nargs="+", metavar="run", help="the folder of a run, under runs/; two or more")
     folders = parser.parse_args(argv).runs
+    if len(folders) < 2:
+        parser.error("give two or more runs")
     try:
         runs = [read_run(folder) for folder in folders]
-        refuse_unlike(*runs)
+        refuse_unlike(folders, runs)
     except (OSError, ValueError) as error:
         sys.exit(f"nothing compared: {error}")
-    lines = [f"# {runs[0]['model']} on the part `{runs[0]['part']}`, with the lamb question turned round", ""]
-    for folder, run in zip(folders, runs):
-        lines += [f"- {run['wording']}: {folder}" + (f", {why}" if (why := not_complete(run)) else "")]
-    print("\n".join([*lines, "", *flips(*runs)]))
+    rows = [{"Run": str(number), **summary(run)} for number, run in enumerate(runs, 1)]
+    lines = [f"# Runs on the part `{runs[0]['part']}`, side by side", "", *table(tuple(rows[0]), [tuple(row.values()) for row in rows]), ""]
+    for number, (folder, run) in enumerate(zip(folders, runs), 1):
+        settings = [f"{run['questions_a_night']:g} questions a night", f"{run['questions_a_season']:g} a season"]
+        if "effort" in run:
+            settings += [f"effort `{run['effort']}`", f"question version `{run['question_version']}`"]
+        lines += [f"- Run {number}: {', '.join([str(folder), *settings, *filter(None, [not_complete(run)])])}"]
+    flipped = []
+    for (one, first), (other, second) in combinations(enumerate(runs, 1), 2):
+        if first["wording"] != second["wording"] and all(first.get(key) == second.get(key) for key in SAME_FOR_FLIPS):
+            flipped += ["", f"## Run {one} and {other}: how often the lamb answer flipped with the wording", "", *flips(first, second)]
+    print("\n".join([*lines, *(flipped or ["", "No flips counted: no two of these runs differ only in wording."])]))
 
 
 if __name__ == "__main__":

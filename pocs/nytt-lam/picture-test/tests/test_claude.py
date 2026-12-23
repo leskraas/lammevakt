@@ -305,6 +305,10 @@ class ClaudeTest(unittest.TestCase):
         self.assertIn("- The run: $0.0030, of a limit of $10", self.report)
         self.assertIn("- Per season, one camera, 60480 questions: $120.96", self.report)  # only the questions with several
 
+        first = self.run_folder
+        self.run_command(HAIKU, "--real", "--in-a-row", "--wording", "turned")
+        self.assertIn("| $120.96 |", "\n".join(self.compared(first, self.run_folder)))
+
     def compared(self, *runs):
         with contextlib.redirect_stdout(io.StringIO()) as out:
             compare.main([str(run) for run in runs])
@@ -314,28 +318,48 @@ class ClaudeTest(unittest.TestCase):
         self.run_command(HAIKU, "--real")
         whole = self.run_folder
         said = {"given": NO, "cost": 0.1}
-        with patch.object(claude.Claude, "ask", side_effect=[said, KeyboardInterrupt]), self.assertRaises(KeyboardInterrupt):
+        with patch.object(claude.Claude, "ask", side_effect=[said, said, KeyboardInterrupt]), self.assertRaises(KeyboardInterrupt):
             self.run_command(HAIKU, "--real", "--wording", "turned")
         (cut_off,) = set(self.folder.glob("runs/*")) - {whole}
         lines = self.compared(whole, cut_off)
-        for line in (f"- plain: {whole}", f"- turned: {cut_off}, not complete, 1 of 3 questions asked", "Asked about in only one of the runs: 2.", "| In all | 0 of 1 (0.0 %) | 0 of 1 (0.0 %) |"):
+        self.assertTrue(lines[4].endswith("| failed |"), lines[4])
+        self.assertTrue(lines[5].endswith("| $6048.00 | not judged |"), lines[5])
+        self.assertTrue(lines[8].startswith(f"- Run 2: {cut_off}, ") and lines[8].endswith(", not complete, 2 of 3 questions asked"), lines[8])
+        for line in ("Asked about in only one of the runs: 1.", "| In all | 0 of 2 (0.0 %) | 0 of 2 (0.0 %) |"):
             self.assertIn(line, lines)
 
-    def test_18_refuses_runs_that_differ_in_more_than_the_wording(self):
+    def test_18_counts_no_flips_when_more_than_the_wording_differs(self):
         self.pictures(["no"] * 3, clips="111")
         self.run_command(HAIKU, "--real")
         first = self.run_folder
-        def refused(why, *options):
+        def compared(*options):
             self.run_command(HAIKU, "--real", "--wording", "turned", *options)
-            with self.subTest(why), self.assertRaises(SystemExit) as stopped:
-                self.compared(first, self.run_folder)
-            self.assertIn(f"nothing compared: the runs have another {why}: ", str(stopped.exception))
-        refused("--in-a-row setting", "--in-a-row")
-        refused("effort", "--effort", "high")
+            return "\n".join(self.compared(first, self.run_folder))
+        self.assertIn("flipped with the wording", compared())
+        self.assertNotIn("flipped with the wording", compared("--in-a-row"))
+        high = compared("--effort", "high")
+        self.assertNotIn("flipped with the wording", high)
+        self.assertIn("No flips counted: no two of these runs differ only in wording.", high)
+        self.assertIn(", effort `high`, question version `", high)
         with patch("picture_test.__main__.VERSION", "00000000"):
-            refused("version of the words")
+            self.assertNotIn("flipped with the wording", compared())
         self.pictures(["no"] * 3, clips="111", size=(140, 140))  # other pictures under the same names
-        refused("set of pictures")
+        with self.assertRaises(SystemExit) as stopped:
+            compared()
+        self.assertIn(f"nothing compared: {self.run_folder} can't be compared with {first}, it has another set of pictures: ", str(stopped.exception))
+
+    def test_21_the_table_has_the_numbers_of_a_report_with_unusable_answers(self):
+        self.pictures(["yes", "no", "no"])
+        self.fake.answers = [message(YES), message("", "refusal"), message({**YES, "pawing": "yes"})]
+        self.run_command(HAIKU, "--real")
+        first = self.run_folder
+        for line in ("- Claimed where there was none: 1 of 2 (50.0 %)", "- Right in all: 2 of 3 (66.7 %)"):
+            self.assertIn(line, self.report.splitlines())
+        self.fake.answers = [message("", "refusal")]
+        self.run_command(SONNET, "--real")
+        first_row, second_row = self.compared(first, self.run_folder)[4:6]
+        self.assertIn("| 1 of 1 (100.0 %) | about 480 (1 of 1) | 2 of 3 (66.7 %) | none | 1 of 2 (50.0 %) |", first_row)
+        self.assertIn("| 0 of 1 (0.0 %) | no answer about a picture without a lamb | 0 of 3 (0.0 %) | none | none |", second_row)
 
     def test_19_pictures_in_a_row_with_the_question_turned(self):
         self.pictures(["yes", "no"], clips="11")

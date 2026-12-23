@@ -75,7 +75,7 @@ def main(argv=None):
     parser.add_argument("--effort", choices=EFFORTS, default="low", help="how much Claude thinks (low)")
     parser.add_argument("--runs", type=Path, default=RUNS, help="where the run gets its folder")
     args = parser.parse_args(argv)
-    # All of it is saved with the answers, for the report and to compare runs.
+    # All of it is saved with the answers, for the report and to put runs side by side.
     run = {
         "model": args.model, "part": args.part, "wording": args.wording, "in_a_row": args.in_a_row,
         "questions_a_night": args.questions_a_minute * 60 * args.hours_a_night,
