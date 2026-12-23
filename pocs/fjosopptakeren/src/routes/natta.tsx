@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Outlet, useLocation, useParams } from '@tanstack/react-router'
+import { createFileRoute, Link, Outlet, useLocation, useParams, useRouter } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { pictureUrl, type Picture } from '../api'
 import { chevronLeft } from '../icon'
@@ -15,16 +15,25 @@ export const Route = createFileRoute('/natta')({
 function Night() {
   const { ten } = useParams({ strict: false })
   const { tapped } = useLocation().state
-  const opened = useRef<{ ten: string; scrollY?: number }>(undefined)
+  const router = useRouter()
+  const opened = useRef<{ ten: string; top?: number }>(undefined)
   const { seen, silent, ask } = useNight(!ten)
   const title = useRef<HTMLHeadingElement>(null)
 
   useLayoutEffect(() => {
-    if (ten) opened.current = { ten, scrollY: tapped?.scrollY }
+    if (ten) opened.current = { ten, top: tapped?.top }
     else if (seen && opened.current) {
-      if (opened.current.scrollY !== undefined) scrollTo(0, opened.current.scrollY) // after a reload the router tried before the list was here
-      document.getElementById(opened.current.ten)?.focus() // the browser scrolls to it when it is off the screen
+      const { ten, top } = opened.current
       opened.current = undefined // once: a newer day must not move the farmer back
+      const picture = document.getElementById(ten)
+      const target = picture ?? title.current! // it can have left the day
+      const place = () => {
+        if (picture && top !== undefined) scrollBy(0, picture.getBoundingClientRect().top - top) // where it stood when it was tapped, also in a newer day
+        else target.scrollIntoView({ block: 'center' })
+      }
+      target.focus({ preventScroll: true })
+      place()
+      return router.subscribe('onRendered', place) // after the router, which scrolls to the old number: another place in a newer day
     }
   }, [ten, seen])
 
@@ -90,7 +99,7 @@ function SmallPicture({ picture, dayTo }: { picture: Picture; dayTo: number }) {
   const [ten, time] = [tenOf(receivedAt), timeOf(receivedAt)]
   const cell = useRef<HTMLLIElement>(null)
   const [near, setNear] = useState(false)
-  const [failedIn, setFailedIn] = useState<number>() // the day it failed in: the next one tries it again
+  const [failedIn, setFailedIn] = useState<number>() // the day it failed in: the next one tries it again, and so does the way back from ten minutes
   const failed = failedIn === dayTo
 
   useEffect(() => {
@@ -110,7 +119,7 @@ function SmallPicture({ picture, dayTo }: { picture: Picture; dayTo: number }) {
 
   return (
     <li ref={cell}>
-      <Link className="lv-cell" id={ten} to="/natta/$ten" params={{ ten }} state={() => ({ tapped: { picture, now: dayTo, scrollY } })} aria-label={`Bilder fra ${time}`}>
+      <Link className="lv-cell" id={ten} to="/natta/$ten" params={{ ten }} state={() => ({ tapped: { picture, now: dayTo, top: cell.current?.getBoundingClientRect().top } })} aria-label={`Bilder fra ${time}`}>
         {near && !failed ? (
           <img className="lv-thumb lv-whole" src={pictureUrl(id)} alt={`Bilde fra fjøset, ${time}`} onError={fail} />
         ) : (

@@ -7,7 +7,7 @@ import { isTen, TEN, timeOf, timeWithSecondsOf } from '../times'
 /** What Natta knows when a picture is tapped. It stays with the place in the history, also through a reload. */
 declare module '@tanstack/react-router' {
   interface HistoryState {
-    tapped?: { picture: Picture; now: number; scrollY: number }
+    tapped?: { picture: Picture; now: number; top?: number }
   }
 }
 

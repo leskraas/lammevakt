@@ -215,6 +215,41 @@ test('the phone taken up on ten minutes asks for the day then, so going back ask
   await expect(cell(page, '07:11'), 'a newer day does not take the focus back').toBeFocused()
 })
 
+test('back in a newer day the opened picture stands where it stood, with the focus. Has it left the day, the focus is on «Natta»', async ({ page, barn }) => {
+  const picture = await barn.draw(page, '#345')
+  barn.fill(picture, Array.from({ length: 144 }, (_, i) => NOW - (144 - i) * 600_000))
+  await page.goto(`${barn.url}natta`)
+  const opened = cell(page, '02:21')
+  const top = () => opened.evaluate((link) => Math.round(link.getBoundingClientRect().top))
+  let now = NOW
+  const threeHours = async () => {
+    barn.fill(picture, Array.from({ length: 18 }, (_, i) => now + i * 600_000))
+    now += 3 * 3_600_000
+    barn.setClock(new Date(now).toISOString().replace('Z', '+00:00'))
+    await dayComes(page)
+  }
+  for (const [block, goBack] of [['center', () => page.goBack()], ['end', () => page.getByRole('link', { name: 'Natta', exact: true }).tap()]] as const) {
+    await opened.evaluate((link, block) => link.scrollIntoView({ block }), block)
+    const before = await top()
+    await opened.tap()
+    await expect(count(page)).toHaveText('Bilde 1 av 1')
+    await threeHours()
+    await goBack()
+    await expect(opened).toBeFocused()
+    await page.waitForTimeout(300) // the router has done its own scrolling too
+    expect(Math.abs(await top() - before), `${block}, to the pixel`).toBeLessThanOrEqual(1)
+  }
+
+  await page.getByRole('listitem').last().getByRole('link').tap()
+  await expect(count(page)).toHaveText('Bilde 1 av 1')
+  await threeHours()
+  await page.goBack()
+  const heading = page.getByRole('heading', { name: 'Natta', level: 1 })
+  await expect(heading).toBeFocused()
+  await page.waitForTimeout(300)
+  await expect(heading).toBeInViewport()
+})
+
 test('the walk from Natta and back works with the keyboard alone, at every width', async ({ page, barn }) => {
   await page.goto(barn.url)
   barn.fill(await barn.draw(page, '#345'), [NOW - 30_000, NOW - 20_000, NOW - 10_000])
