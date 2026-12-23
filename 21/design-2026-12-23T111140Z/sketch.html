@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111412">
+<title>Fjøsopptakeren</title>
+<!-- A SKETCH for lammevakt#21, thrown away after the design. Every picture is made up in this file: the scenarios below
+     give arrival times and sizes, and numbers() works every number on the screen out from them, by the rules in the design.
+     ?s=<state>: uke pagar tomdag forste kveld kontroll sommertid verst venter henter utensvar fjoset fjoset-utensvar -->
+<style>
+/* Copied from docs/design/tokens.css and components.css, with the changes pocs/fjosopptakeren/src/styles.css made. */
+:root {
+  color-scheme: dark;
+  --bg: #111412; --raised: #1a1f1b; --control: #2b332c; --pressed: #3a443b; --line: #2f3630; --edge: #737d74; --muted: #aab3aa; --text: #eef1ec; --past: #ffb43d;
+  --shadow-surface: inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.4), 0 10px 28px -12px rgba(0,0,0,.7);
+  --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+.lv-top { min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding: 0 16px; }
+.lv-h1 { font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
+.lv-h2 { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.lv-h3 { font-size: 17px; font-weight: 600; line-height: 1.35; }
+.lv-chip { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.lv-shot { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; }
+.lv-img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.lv-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; font-size: 19px; line-height: 1.05; letter-spacing: -.01em; }
+.lv-big { font-size: 48px; font-weight: 600; letter-spacing: -.035em; }
+.lv-big span { white-space: nowrap; }
+.lv-unit { font-size: 22px; font-weight: 600; letter-spacing: -.015em; }
+.lv-over { color: var(--past); }
+.lv-facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin-top: 6px; font-size: 15px; }
+.lv-muted { color: var(--muted); }
+.lv-small { font-size: 15px; }
+.lv-list { background: var(--raised); border-radius: 18px; padding: 0 14px; box-shadow: var(--shadow-surface); }
+.lv-btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 56px; padding: 0 14px; border: 0; border-radius: 12px;
+  background: var(--control); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); color: var(--text); font: 600 16px/1.2 var(--font-system); letter-spacing: -.005em; text-decoration: none; cursor: pointer;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease-out, transform 120ms cubic-bezier(.23,1,.32,1);
+}
+.lv-bare { background: none; box-shadow: none; }
+@media (hover:hover) and (pointer:fine) { .lv-btn:hover { background: #333c34; } }
+.lv-btn:active, .lv-btn[aria-disabled=true] { background: var(--pressed); transform: scale(.98); }
+.lv-btn[aria-disabled=true] { transform: none; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+@media (prefers-reduced-motion:reduce) { .lv-btn { transition: none; } .lv-btn:active { transform: none; } }
+
+/* The app, as it is */
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.35 var(--font-system); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+h1, h2, p { margin: 0; }
+h1:focus { outline: none; }
+main { max-width: 600px; margin: 0 auto; padding-top: env(safe-area-inset-top); }
+.say { padding: 16px 16px 0; }
+.number-row { min-height: 50.4px; display: flex; align-items: flex-end; }
+.say .retry { margin-top: 20px; }
+
+/* New: the way in and out */
+.fjoset { min-height: 100dvh; display: flex; flex-direction: column; }
+.to-numbers { margin: auto 0 0; padding: 0 16px; justify-content: space-between; width: 100%; margin-bottom: calc(8px + env(safe-area-inset-bottom)); }
+.back { width: auto; min-height: 48px; padding: 0 14px 0 4px; margin-left: -8px; }
+
+/* New: this page */
+.tall { padding: 0 16px calc(28px + env(safe-area-inset-bottom)); }
+.tall .number-row { margin-top: 12px; }
+.tall h2.lv-h3 { margin-top: 28px; }
+.note { margin-top: 2px; }
+.lv-list { margin: 10px 0 0; list-style: none; container-type: inline-size; font-size: 16px; }
+.heads, .row { padding: 11px 0; }
+.heads { padding-bottom: 8px; font-size: 14px; line-height: 1.25; color: var(--muted); }
+.row { border-top: 1px solid var(--line); }
+.line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; }
+.line > :last-child { margin-left: auto; text-align: right; } /* a long gap goes to its own line, still on the right */
+.heads .four { margin-top: 6px; align-items: end; }
+.row h3 { flex: none; margin: 0; font: inherit; font-weight: 600; }
+.row small { font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 8px; }
+.row b { font-weight: 600; white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+.four { display: grid; grid-template-columns: 52fr 66fr 72fr 82fr; margin: 4px 0 0; }
+.four > * { text-align: right; }
+.four > :first-child { text-align: left; }
+.four dd { margin: 0; white-space: nowrap; }
+.four dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@container (max-width: 305px) { .four { grid-template-columns: 40fr 64fr 69fr 83fr; } .four dd, .line p { font-size: 15px; } } /* a 320 px phone */
+/* Text at 200 % on a phone: one number per line, each with its heading. */
+@container (max-width: 240px) {
+  .heads .four { display: none; }
+  .row .line > :last-child { margin-left: 0; text-align: left; }
+  .row .nowrap { white-space: normal; }
+  .row .four { grid-template-columns: 1fr; }
+  .row h3 { flex: initial; }
+  .row .four > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  .four dt { position: static; width: auto; height: auto; clip-path: none; font-size: 14px; color: var(--muted); }
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SEK = 1000, MIN = 60 * SEK, T = 60 * MIN, LIMIT = 10 * MIN
+
+/* ---------- Norwegian time ---------- */
+const clockParts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
+const offset = (at) => { const p = Object.fromEntries(clockParts.formatToParts(at).map((x) => [x.type, +x.value])); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(at / SEK) * SEK }
+/** The moment the clock in Norway shows this. Days and hours may run over, so (2027, 4, 0, 22) is 31 March 22:00. */
+function oslo(y, m, d, h = 0, min = 0, s = 0) { const wall = Date.UTC(y, m - 1, d, h, min, s); return wall - offset(wall - offset(wall - T)) }
+const dayOf = (at) => { const p = Object.fromEntries(clockParts.formatToParts(at).map((x) => [x.type, +x.value])); return [p.year, p.month, p.day, p.hour] }
+
+/* ---------- the numbers: the rules this sketch proposes ---------- */
+function numbers(pictures, now) {
+  if (!pictures.length) return null
+  const first = pictures[0].at
+  const holes = pictures.map((p, i) => ({ from: p.at, to: pictures[i + 1]?.at ?? now, going: i === pictures.length - 1 }))
+  const biggest = (list) => list.reduce((a, b) => (b.to - b.from >= a.to - a.from ? b : a))
+  const [y, m, d, h] = dayOf(now)
+
+  const days = [0, 1, 2, 3, 4, 5, 6].map((back) => {
+    const start = oslo(y, m, d - back), end = Math.min(oslo(y, m, d - back + 1), now)
+    const day = { start, today: back === 0, since: first > start && first < end ? first : null }
+    if (first >= end && !(first === now && back === 0)) return { ...day, before: true }
+    const mine = pictures.filter((p) => p.at >= start && (p.at < end || (back === 0 && p.at <= end)))
+    if (!mine.length) return { ...day, none: true }
+    const bytes = mine.reduce((sum, p) => sum + p.size, 0)
+    const measured = end - Math.max(start, first)
+    return { ...day, count: mine.length,
+      perHour: measured >= T ? mine.length / (measured / T) : null,           // too little time to say a rate per hour
+      between: mine.length > 1 ? (mine.at(-1).at - mine[0].at) / (mine.length - 1) : null, // one picture has no interval
+      size: bytes / mine.length, bytes,
+      hole: biggest(holes.filter((g) => g.from < end + 1 && g.to >= start)) } // whole, on every day it touches
+  })
+
+  const newest = h >= 22 ? 1 : 0
+  const nights = [0, 1, 2, 3, 4, 5, 6].map((back) => {
+    const morning = d + newest - back
+    const start = oslo(y, m, morning - 1, 22), finish = oslo(y, m, morning, 6), end = Math.min(finish, now)
+    const night = { morning: oslo(y, m, morning), tomorrow: newest - back === 1, today: newest === back, going: now < finish }
+    if (first >= end) return { ...night, before: true }
+    // Only the time between 22 and 06 counts.
+    const parts = holes.filter((g) => g.from < end && g.to > start).map((g) => ({ from: Math.max(g.from, start), to: Math.min(g.to, end), going: g.going && now < finish }))
+    const hole = biggest(parts)
+    return { ...night, hole, all: hole.from === start && hole.to === finish }
+  })
+  const measured = nights.filter((n) => n.hole)
+  const worst = measured.length ? measured.reduce((a, b) => (b.hole.to - b.hole.from > a.hole.to - a.hole.from ? b : a)) : null
+  return { days, nights, worst, now }
+}
+
+/* ---------- the words ---------- */
+const S = '\u00a0'
+const inOslo = (o) => new Intl.DateTimeFormat('nb-NO', { timeZone: 'Europe/Oslo', hourCycle: 'h23', ...o })
+const hm = inOslo({ hour: '2-digit', minute: '2-digit' }), dm = inOslo({ day: 'numeric', month: 'long' })
+const date = (at) => dm.format(at).replace(' ', S)
+const whole = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 0 }), small = new Intl.NumberFormat('nb-NO', { maximumSignificantDigits: 2 }), one = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const plain = (n) => (n >= 9.95 ? whole : small).format(n) // whole from 10 and up, two digits below, never a 0 that is not one
+const length = (ms) => { // whole units, rounded down, as the app does today
+  if (ms < MIN) return [[Math.floor(ms / SEK), 'sek']]
+  const hours = Math.floor(ms / T), min = Math.floor(ms / MIN) % 60
+  return hours ? [[hours, 't'], ...(min ? [[min, 'min']] : [])] : [[min, 'min']]
+}
+const said = (ms) => length(ms).flat().join(S)
+const between = (ms) => ms < 59.95 * SEK ? one.format(ms / SEK) + S + 'sek' : ms < 59.95 * MIN ? one.format(ms / MIN) + S + 'min' : one.format(ms / T) + S + 't'
+const over = (hole) => hole.going && hole.to - hole.from >= LIMIT // amber: a gap going on now, past the limit
+const icon = (path) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`
+
+const holeText = (g, date = '') => `<b>${said(g.to - g.from)}</b> <span class="nowrap">fra ${date}${hm.format(g.from)}${g.going ? ',' : ''}</span>${g.going ? ' pågår' : ''}`
+const row = (name, labels, right, tone = '', more = '') => `<li class="row"><div class="line"><h3>${name}${labels.filter(Boolean).map((l) => ` <small>${l}</small>`).join('')}</h3><p class="${tone}">${right}</p></div>${more}</li>`
+function dayRow(x) {
+  const name = x.today ? 'I dag' : date(x.start), labels = [x.today && 'ikke ferdig', x.since && `startet ${hm.format(x.since)}`]
+  if (!x.count) return row(name, labels, x.before ? 'Ingen bilder ennå' : 'Ingen bilder', 'lv-muted')
+  const four = [['Bilder i timen', x.perHour === null ? '<span class="lv-muted">under 1 t</span>' : plain(x.perHour)], ['Snitt mellom', x.between === null ? '<span class="lv-muted">ett bilde</span>' : between(x.between)],
+    ['Snitt størrelse', plain(x.size / 1000) + S + 'kB'], ['Data', plain(x.bytes / 1e6) + S + 'MB']]
+  return row(name, labels, holeText(x.hole, x.hole.from < x.start ? date(x.hole.from) + ' ' : ''), over(x.hole) ? 'lv-over' : '',
+    `<dl class="four">${four.map(([is, n]) => `<div><dt>${is}</dt><dd>${n}</dd></div>`).join('')}</dl>`)
+}
+const nightName = (x) => x.tomorrow ? 'i morgen' : x.today ? 'i dag' : date(x.morning)
+function nightRow(x) {
+  const name = nightName(x).replace('i ', 'I ')
+  return row(name, [x.going && 'ikke ferdig'], x.all ? `<b>${said(x.hole.to - x.hole.from)}</b> hele natta` : holeText(x.hole), over(x.hole) ? 'lv-over' : '')
+}
+
+function numbersPage(state, n) {
+  const top = `<header class="lv-top"><a class="lv-btn lv-bare back" href="#fjoset">${icon('<path d="M15 5l-7 7 7 7"/>')}Fjøset</a>${n ? `<span class="lv-muted lv-small">Regnet ut ${hm.format(n.now)}</span>` : ''}</header>`
+  let body
+  if (state === 'henter') body = `<div class="number-row" role="status"><h2 class="lv-h2">Henter tallene</h2></div>`
+  else if (state === 'utensvar') body = `<div class="number-row" role="status"><h2 class="lv-h2">Får ikke kontakt med Lammevakt</h2></div><button class="lv-btn retry" style="margin-top:20px" type="button">Prøv igjen</button>`
+  else if (!n) body = `<div class="number-row"><h2 class="lv-h2">Venter på det første bildet</h2></div><p class="lv-facts">Kameraet har ikke sendt noe ennå.</p>`
+  else {
+    const w = n.worst
+    const headline = w ? `<div class="number-row"><p class="lv-num${over(w.hole) ? ' lv-over' : ''}"><span class="lv-big">${length(w.hole.to - w.hole.from).map(([v, u]) => `<span>${v}<span class="lv-unit"> ${u}</span></span>`).join(' ')}</span> <span>største hull om natta</span></p></div>
+      <p class="lv-facts"><span>Natt til ${nightName(w)}, ${w.all ? 'hele natta' : 'fra ' + hm.format(w.hole.from)}${w.hole.going ? ', pågår' : ''}</span><span class="lv-muted">Grense 10 min</span></p>`
+      : `<div class="number-row"><h2 class="lv-h2">Ingen natt er målt ennå</h2></div>`
+    body = `${headline}
+      <h2 class="lv-h3">Dag for dag</h2><p class="lv-muted lv-small note">Data er bare bildene, ikke alt kameraet bruker.</p>
+      <ul class="lv-list"><li class="heads" aria-hidden="true"><div class="line"><span>Dag</span><span>Største hull</span></div><div class="four"><span>Bilder<br>i&nbsp;timen</span><span>Snitt<br>mellom</span><span>Snitt<br>størrelse</span><span>Data</span></div></li>${n.days.map(dayRow).join('')}</ul>
+${w ? `<h2 class="lv-h3">Natt for natt</h2><p class="lv-muted lv-small note">Bare tida mellom 22 og 06 teller.</p>
+      <ul class="lv-list"><li class="heads" aria-hidden="true"><div class="line"><span>Natt til</span><span>Største hull</span></div></li>${n.nights.filter((x) => x.hole).map(nightRow).join('')}</ul>` : ''}`
+  }
+  return `<main>${top}<div class="tall"><h1 class="lv-h1" tabindex="-1">Tall for 7 dager</h1>${body}</div></main>`
+}
+
+function barnPage(silent) {
+  const ring = (inner) => icon(inner)
+  return `<main class="fjoset"><header class="lv-top"><h1 class="lv-h1" tabindex="-1">Fjøset</h1><p class="lv-chip" role="status">${silent ? ring('<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.4 3.3"/>') + 'Vet ikke' : ring('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>') + 'Kameraet sender'}</p></header>
+    <div class="lv-shot"><img class="lv-img" alt="Siste bilde fra fjøset, 08:14 (tegnet eksempel)" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgMTgwIj4KICA8IS0tIEEgZHJhd24gc3RhbmQtaW4gZm9yIGEgY2FtZXJhIHBpY3R1cmUuIFBpY3R1cmVzIGZyb20gYSBiYXJuIG5ldmVyIGdvIGluIHRoZSByZXBvLiAtLT4KICA8cmVjdCB3aWR0aD0iMzIwIiBoZWlnaHQ9IjE4MCIgZmlsbD0iIzNiNDAzYyIvPjxwYXRoIGQ9Ik0wIDcwaDMyMHYxMTBIMHoiIGZpbGw9IiM0YzUyNGQiLz4KICA8cGF0aCBkPSJNMCA0NmgzMjBNMCA2MGgzMjBNMzAgMzZ2MzZNMTMwIDM2djM2TTIzMCAzNnYzNiIgc3Ryb2tlPSIjN2Q4NTdlIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8ZyBmaWxsPSIjYWFiMGE5Ij48ZWxsaXBzZSBjeD0iNzgiIGN5PSI4OCIgcng9IjI0IiByeT0iMTQiLz48ZWxsaXBzZSBjeD0iMjUwIiBjeT0iODYiIHJ4PSIyMiIgcnk9IjE1Ii8+PGVsbGlwc2UgY3g9IjEyOCIgY3k9IjEyNiIgcng9IjM0IiByeT0iMjIiLz48ZWxsaXBzZSBjeD0iMTk2IiBjeT0iMTQ2IiByeD0iMTYiIHJ5PSI5Ii8+PC9nPgo8L3N2Zz4K"></div>
+    <div class="say"><div class="number-row"><p class="lv-num"><span class="lv-big"><span>${silent ? 9 : 4}<span class="lv-unit"> sek</span></span></span> <span>${silent ? 'uten svar' : 'siden siste bilde'}</span></p></div>
+    <p class="lv-facts"><span>${silent ? 'Får ikke kontakt med Lammevakt' : 'Kom 08:14:08'}</span><span class="lv-muted">${silent ? 'Bilde 08:14:08, 14' + S + 'sek gammelt' : 'Grense 10 min'}</span></p>
+    ${silent ? '<button class="lv-btn retry" type="button">Prøv igjen</button>' : ''}</div>
+    <a class="lv-btn lv-bare to-numbers" href="#tall">Tall for 7 dager${icon('<path d="M9 5l7 7-7 7"/>')}</a></main>`
+}
+
+/* ---------- the made-up pictures ---------- */
+let seed = 7
+const random = (a, b) => (seed = (seed * 16807) % 2147483647, a + (seed / 2147483647) * (b - a))
+/** A picture about every `step` seconds, except in the holes given as [first missing moment, length in minutes and seconds]. */
+function stream(from, to, step, size, holes = []) {
+  const all = []; let next = 0
+  for (let at = from; at <= to; at += Math.round(step * random(.97, 1.05) * SEK)) {
+    while (next < holes.length && at >= holes[next][0]) { at = Math.max(at, holes[next][0] + holes[next][1]); next++ }
+    if (at <= to) all.push({ at, size: Math.round(size * random(.86, 1.14)) })
+  }
+  return all
+}
+const A = (d, h, min = 0, s = 0) => oslo(2027, 4, d, h, min, s)
+const week = [[A(0, 21, 50), 26 * MIN], [A(1, 13, 20), 14 * MIN], [A(2, 18, 31), 6 * MIN], [A(3, 4, 12), 52 * MIN + 20 * SEK], [A(4, 2, 6), 11 * MIN], [A(4, 13, 20), 14 * MIN], [A(5, 23, 41), 37 * MIN]]
+const scenarios = {
+  uke: () => { const now = A(7, 8, 14); return [stream(A(-9, 12), now, 15, 350e3, week), now] },
+  pagar: () => { const now = A(7, 3, 12), stop = A(7, 2, 34); return [stream(A(-9, 12), stop, 15, 350e3, week.map((g) => g[1] > 30 * MIN ? [g[0], g[1] - 25 * MIN] : g)), now] },
+  tomdag: () => { const now = A(7, 8, 14); return [stream(A(-9, 12), now, 15, 350e3, [[A(1, 13, 20), 14 * MIN], [A(3, 17, 5), 40 * T + 7 * MIN], [A(6, 1, 47), 12 * MIN]]), now] },
+  forste: () => { const now = A(7, 16, 5); return [stream(A(7, 14, 20), now, 15, 350e3, [[A(7, 15, 2), 4 * MIN]]), now] },
+  kveld: () => { const now = A(7, 23, 10); return [stream(A(4, 14, 20), now, 15, 350e3, [[A(5, 23, 41), 37 * MIN], [A(7, 22, 20), 12 * MIN]]), now] },
+  // The known set, small enough to work out by hand (see the canvas).
+  kontroll: () => [[[5, 12, 0, 300], [5, 18, 0, 100], [5, 23, 30, 200], [6, 0, 30, 100], [6, 1, 30, 300], [6, 21, 30, 200], [7, 5, 0, 400]].map(([d, h, min, kb]) => ({ at: A(d, h, min), size: kb * 1000 })), A(7, 13, 0)],
+  sommertid: () => { const now = oslo(2027, 3, 29, 9); return [stream(oslo(2027, 3, 20, 12), now, 15, 350e3, [[oslo(2027, 3, 27, 21), 11 * T]]), now] },
+  verst: () => { const F = (d, h, min = 0) => oslo(2027, 2, d, h, min), now = F(28, 23, 58)
+    return [[...stream(F(18, 12), F(23, 23, 4), 5, 1.48e6), { at: F(26, 3, 12), size: 1.48e6 }, { at: F(27, 1, 0), size: 41e3 }, { at: F(27, 22, 30), size: 41e3 }, ...stream(F(28, 11, 48), F(28, 13, 48), 5, 1.48e6)], now] },
+  venter: () => [[], A(7, 8, 14)],
+}
+
+/* ---------- the page ---------- */
+const app = document.getElementById('app')
+const params = new URLSearchParams(window.name.startsWith('s=') ? window.name : location.search)
+let state = params.get('s') ?? 'uke'
+const made = (scenarios[state] ?? scenarios.uke)()
+const data = numbers(...made)
+window.sketch = { data, lastPictures: made[0] }
+let waiting = state === 'henter' || state === 'utensvar' ? state : 'ok'
+function draw(where) {
+  app.innerHTML = where === 'fjoset' ? barnPage(state === 'fjoset-utensvar') : numbersPage(waiting, waiting === 'ok' ? data : null)
+  app.querySelectorAll('a').forEach((a) => a.onclick = (e) => { e.preventDefault(); draw(a.getAttribute('href').slice(1)); scrollTo(0, 0); app.querySelector('h1').focus({ preventScroll: true }) })
+  const retry = app.querySelector('.tall .retry')
+  if (retry) retry.onclick = () => { if (retry.ariaDisabled) return; retry.ariaDisabled = 'true'; retry.textContent = 'Prøver'; setTimeout(() => { waiting = 'ok'; draw('tall'); app.querySelector('h1').focus() }, 900) }
+}
+draw(state.startsWith('fjoset') ? 'fjoset' : 'tall')
+</script>
+</body>
+</html>
