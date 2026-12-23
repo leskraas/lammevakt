@@ -1,5 +1,5 @@
 import { expect, type Page, type Route } from '@playwright/test'
-import { expectGoodPage, test } from './barn'
+import { expectGoodPage, takeUp, test } from './barn'
 
 test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to anything
 
@@ -70,7 +70,6 @@ test('a silent camera: days without pictures say so, gaps stand whole over midni
 
 test('before there are numbers the page says why, and it asks again when it is taken up', async ({ page, barn }) => {
   test.setTimeout(60_000)
-  const wake = () => page.evaluate(() => void document.dispatchEvent(new Event('visibilitychange')))
   let letThrough = () => {}
   const held = new Promise<void>((resolve) => (letThrough = resolve))
   await page.route('**/_serverFn/**', (route) => held.then(() => route.continue()))
@@ -82,7 +81,7 @@ test('before there are numbers the page says why, and it asks again when it is t
 
   barn.uploadAt('2027-04-07T02:00+02:00', 100)
   barn.setClock('2027-04-07T02:30+02:00')
-  await wake()
+  await takeUp(page)
   await expect(page.locator('.lv-num')).toHaveText('30 min største hull om natta')
   await expect(page.locator('.lv-num')).toHaveCSS('color', amber)
   await expect(page.locator('.lv-facts')).toContainText('Natt til i dag (startet 02:00), fra 02:00, pågår')
@@ -90,7 +89,7 @@ test('before there are numbers the page says why, and it asks again when it is t
   expect(await rows(page, 1)).toEqual(['I dag ikke ferdig startet 02:00 | 30 min fra 02:00, pågår'])
 
   barn.silence()
-  await wake()
+  await takeUp(page)
   await expect(page.getByRole('status')).toHaveText('Får ikke kontakt med Lammevakt', { timeout: 12_000 })
   await expect(page.locator('.lv-num, .lv-list'), 'old numbers never stand as new').toHaveCount(0)
   await expectGoodPage(page)
@@ -109,7 +108,7 @@ test('a tap on the link when the phone has lost its line still opens the page, w
   await expect(page.getByRole('status')).toHaveText('Får ikke kontakt med Lammevakt')
 })
 
-test('one question at a time, in one status, on a page with its own name', async ({ page, barn }) => {
+test('one question when it is opened, taken up and for each tap, one at a time, in one status, on a page with its own name', async ({ page, barn }) => {
   const asked: Route[] = [] // and none is answered
   const givenUp: string[] = []
   page.on('requestfailed', (question) => givenUp.push(question.url()))
@@ -118,14 +117,26 @@ test('one question at a time, in one status, on a page with its own name', async
   await expect(page).toHaveTitle('Tall for 7 dager')
   await expect.poll(() => asked.length).toBe(1)
   for (const times of [2, 3]) {
-    await page.evaluate(() => void document.dispatchEvent(new Event('visibilitychange')))
+    await takeUp(page)
     await expect.poll(() => asked.length).toBe(times)
   }
   await expect.poll(() => givenUp.filter((url) => url.includes('/_serverFn/')).length, 'only the last question still waits').toBe(2)
+  expect(asked, 'none when it is put away').toHaveLength(3)
   const status = await page.getByRole('status').elementHandle()
   await asked[2].abort()
   await expect(page.getByRole('button', { name: 'Prøv igjen' })).toBeVisible()
   expect(await status!.textContent(), 'the same element, so a screen reader hears it').toBe('Får ikke kontakt med Lammevakt')
+
+  await takeUp(page)
+  const retry = page.getByRole('button')
+  await expect.poll(() => asked.length).toBe(4)
+  await asked[3].abort()
+  await retry.tap()
+  await expect(retry).toHaveText('Prøver')
+  await expect.poll(() => asked.length).toBe(5)
+  await asked[4].abort()
+  await expect(retry).toHaveText('Prøv igjen')
+  expect(asked, 'one for the tap').toHaveLength(5)
 })
 
 test('the clocks go forward: that night is 7 hours and that day 23', async ({ page, barn }) => {

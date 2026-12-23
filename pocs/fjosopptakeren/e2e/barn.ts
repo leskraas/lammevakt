@@ -150,6 +150,15 @@ export async function shownBytes(page: Page) {
   return Buffer.from(base64, 'base64')
 }
 
+/** The phone sleeps, long enough for a question asked by mistake to be sent, and is taken up again. */
+export const takeUp = (page: Page) => page.evaluate(async () => {
+  for (const hidden of [true, false]) {
+    Object.defineProperty(document, 'hidden', { value: hidden, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    if (hidden) await new Promise((slept) => setTimeout(slept, 200))
+  }
+})
+
 /** Holds on every state of the page. 195 px is a 390 px phone with everything at 200 %. */
 export async function expectGoodPage(page: Page) {
   for (const width of [1440, 195, 320, 390]) {
