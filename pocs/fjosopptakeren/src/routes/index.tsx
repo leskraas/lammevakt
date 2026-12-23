@@ -3,7 +3,7 @@ import { useRef, type ReactNode } from 'react'
 import { dashedRing, icon } from '../icon'
 import { Num } from '../parts'
 import { Retry } from '../Retry'
-import { clockTime, clockTimeWithSeconds, DATED, duration, HOUR, MINUTE } from '../times'
+import { ageAfterTime, clockTime, clockTimeWithSeconds, duration, MINUTE } from '../times'
 import { useNewest } from '../useNewest'
 
 export const Route = createFileRoute('/')({ component: Barn })
@@ -21,8 +21,7 @@ function Barn() {
     chip = <>{dashedRing}Vet ikke</>
     row = <Num ms={silentFor} words="uten svar" />
     fact = 'Får ikke kontakt med Lammevakt'
-    const said = age > DATED ? age - (age % HOUR) : age // whole hours beside a date, so the line fits a 390 px phone
-    side = picture && `Bilde ${atSecond}, ${duration(said).flat().join('\u00a0')} gammelt`
+    side = picture && `Bilde ${atSecond}, ${duration(ageAfterTime(age)).flat().join('\u00a0')} gammelt`
   } else if (state === 'fetching') {
     row = <h2 className="lv-h2">Henter siste bilde</h2>
   } else if (state === 'waiting') {
