@@ -1,0 +1,53 @@
+Probe: the test waits until a given second of the minute, then taps «Ferdig». "base" is the line on origin/main (b80c6fb), "head" the line in the PR.
+The page clock stays 60 s ahead after the reload; the page corrects for that by the time the server gave it, and not for the 700 ms added later.
+commit 55b14849f564d2674f7ca4de875fcda4c7d96c9a
+== base (tap at 59.4 s)
+page clock ahead by ms: 60606 second of minute: 59.409
+    Error: its line takes the focus
+    expect(locator).toBeFocused() failed
+    Locator: getByRole('listitem').filter({ hasText: /^Søye 2417 ferdig \d\d:\d\d$/ })
+    Expected: focused
+    Error: element(s) not found
+      63 |     console.log('page clock ahead by ms:', (await page.evaluate(() => Date.now())) - Date.now(), 'second of minute:', (Date.now() % 60000) / 1000)
+  1 failed
+== head (tap at 59.4 s)
+page clock ahead by ms: 59999 second of minute: 59.448
+  1 passed (54.7s)
+== base (tap at 59.4 s)
+page clock ahead by ms: 60624 second of minute: 59.451
+    Error: its line takes the focus
+    expect(locator).toBeFocused() failed
+    Locator: getByRole('listitem').filter({ hasText: /^Søye 2417 ferdig \d\d:\d\d$/ })
+    Expected: focused
+    Error: element(s) not found
+      63 |     console.log('page clock ahead by ms:', (await page.evaluate(() => Date.now())) - Date.now(), 'second of minute:', (Date.now() % 60000) / 1000)
+  1 failed
+== head (tap at 59.4 s)
+page clock ahead by ms: 59999 second of minute: 59.445
+  1 passed (54.6s)
+== base (tap at 59.9 s)
+page clock ahead by ms: 60648 second of minute: 59.944
+    Error: its line takes the focus
+    expect(locator).toBeFocused() failed
+    Locator: getByRole('listitem').filter({ hasText: /^Søye 2417 ferdig \d\d:\d\d$/ })
+    Expected: focused
+    Error: element(s) not found
+      63 |     console.log('page clock ahead by ms:', (await page.evaluate(() => Date.now())) - Date.now(), 'second of minute:', (Date.now() % 60000) / 1000)
+  1 failed
+== head (tap at 59.9 s)
+page clock ahead by ms: 59999 second of minute: 59.923
+  1 passed (54.6s)
+== base (tap at 20 s)
+page clock ahead by ms: 60633 second of minute: 20.011
+  1 passed (19.3s)
+== head (tap at 20 s)
+page clock ahead by ms: 59999 second of minute: 20.05
+  1 passed (59.5s)
+== base, with the server's log (tap at 59.4 s)
+page clock ahead by ms: 60612 second of minute: 59.417
+server log: Refused [Error]: finish was refused for lambing 1
+    Error: its line takes the focus
+    expect(locator).toBeFocused() failed
+    Error: element(s) not found
+      65 |     await page.waitForTimeout(1500); console.log('server log:', log().split('\n').filter((l) => l.includes('refused')).join(' | '))
+  1 failed
