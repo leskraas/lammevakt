@@ -1,0 +1,1 @@
+receiver /day at one picture a second for 24 h (86,400 rows): ms [228,124,150,157,226], receiver answer 8778 bytes

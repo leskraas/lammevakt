@@ -1,0 +1,37 @@
+(node:12099) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 10 tests using 1 worker
+
+(node:12115) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 e2e/natta.spec.ts:164:1 › the most gaps a day can have are asked for once, in under 35 kB (501ms)
+(node:12218) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 e2e/natta.spec.ts:164:1 › the most gaps a day can have are asked for once, in under 35 kB (494ms)
+(node:12318) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   3 e2e/natta.spec.ts:164:1 › the most gaps a day can have are asked for once, in under 35 kB (477ms)
+(node:12416) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   4 e2e/natta.spec.ts:164:1 › the most gaps a day can have are asked for once, in under 35 kB (506ms)
+(node:12514) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   5 e2e/natta.spec.ts:164:1 › the most gaps a day can have are asked for once, in under 35 kB (731ms)
+(node:12614) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   6 e2e/natta.spec.ts:164:1 › the most gaps a day can have are asked for once, in under 35 kB (477ms)
+(node:12712) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   7 e2e/natta.spec.ts:164:1 › the most gaps a day can have are asked for once, in under 35 kB (477ms)
+(node:12809) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   8 e2e/natta.spec.ts:164:1 › the most gaps a day can have are asked for once, in under 35 kB (469ms)
+(node:12909) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   9 e2e/natta.spec.ts:164:1 › the most gaps a day can have are asked for once, in under 35 kB (756ms)
+(node:13009) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  10 e2e/natta.spec.ts:164:1 › the most gaps a day can have are asked for once, in under 35 kB (510ms)
+
+  10 passed (11.3s)

@@ -1,0 +1,1871 @@
+{
+ "demo": {
+  "pictures": 5579,
+  "mobile": {
+   "status": "Siste døgn til 06:41\n2 hull over 10 min",
+   "label": "Siste døgn: 2 hull over 10 min",
+   "lineRole": "img",
+   "rows": [
+    "37 min uten bilder | 23:41–00:18",
+    "14 min uten bilder | 14:02–14:16"
+   ],
+   "hourCaps": [
+    "06",
+    "05",
+    "04",
+    "03",
+    "02",
+    "01",
+    "00 1 hull",
+    "23",
+    "22",
+    "21",
+    "20",
+    "19",
+    "18",
+    "17",
+    "16",
+    "15",
+    "14 1 hull",
+    "13",
+    "12",
+    "11",
+    "10",
+    "09",
+    "08",
+    "07",
+    "06"
+   ],
+   "firstRows": [
+    "06:40",
+    "06:30",
+    "06:20"
+   ],
+   "dates": [
+    "7. april",
+    "6. april"
+   ],
+   "end": "Døgnet starter 6. april 06:41",
+   "pieces": [
+    [
+     "lv-seen",
+     0,
+     30.65,
+     109.7
+    ],
+    [
+     "lv-hole",
+     30.65,
+     31.63,
+     3.5
+    ],
+    [
+     "lv-seen",
+     31.63,
+     70.81,
+     140.3
+    ],
+    [
+     "lv-hole",
+     70.81,
+     73.39,
+     9.2
+    ],
+    [
+     "lv-seen",
+     73.39,
+     100,
+     95.3
+    ]
+   ],
+   "hours": [
+    [
+     "06",
+     97.13,
+     355.3,
+     372.1
+    ],
+    [
+     "00",
+     72.13,
+     265.8,
+     282.6
+    ],
+    [
+     "18",
+     47.13,
+     176.3,
+     193.1
+    ],
+    [
+     "12",
+     22.13,
+     86.8,
+     103.6
+    ]
+   ],
+   "css": {
+    "cap": {
+     "h": 20.3,
+     "top": 81.5,
+     "fontSize": "15px",
+     "color": "rgb(170, 179, 170)"
+    },
+    "count": {
+     "h": 20.3,
+     "top": 81.5,
+     "color": "rgb(238, 241, 236)",
+     "fontSize": "15px"
+    },
+    "line": {
+     "h": 10,
+     "top": 115.8,
+     "marginTop": "14px"
+    },
+    "ends": {
+     "h": 20,
+     "top": 130.8,
+     "fontSize": "13px",
+     "color": "rgb(170, 179, 170)",
+     "marginTop": "5px"
+    },
+    "gap": {
+     "h": 56,
+     "top": 2048.5,
+     "borderTopStyle": "dashed",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(115, 125, 116)",
+     "borderRadius": "12px",
+     "fontSize": "16px",
+     "minHeight": "56px"
+    },
+    "gapnow": null,
+    "gapnowTime": null,
+    "hole": {
+     "h": 2,
+     "top": 119.8,
+     "backgroundImage": "repeating-linear-gradient(90deg, rgb(115, 125, 116) 0px, rgb(115, 125, 116) 3px, rgba(0, 0, 0, 0) 3px, rgba(0, 0, 0, 0) 6px)"
+    },
+    "seen": {
+     "h": 10,
+     "top": 115.8,
+     "backgroundColor": "rgb(195, 204, 194)"
+    },
+    "blind": null,
+    "hull": {
+     "h": 20.3,
+     "top": 1794.8,
+     "color": "rgb(170, 179, 170)"
+    }
+   },
+   "amber": [],
+   "buttonsInNight": 0,
+   "scroll": [
+    390,
+    390
+   ],
+   "height": 7050,
+   "calls": [
+    19195
+   ],
+   "errors": [],
+   "downloads": {
+    "count": 143,
+    "unique": 143
+   }
+  },
+  "desktop": {
+   "status": "Siste døgn til 06:41\n2 hull over 10 min",
+   "label": "Siste døgn: 2 hull over 10 min",
+   "lineRole": "img",
+   "rows": [
+    "37 min uten bilder | 23:41–00:18",
+    "14 min uten bilder | 14:02–14:16"
+   ],
+   "hourCaps": [
+    "06",
+    "05",
+    "04",
+    "03",
+    "02",
+    "01",
+    "00 1 hull",
+    "23",
+    "22",
+    "21",
+    "20",
+    "19",
+    "18",
+    "17",
+    "16",
+    "15",
+    "14 1 hull",
+    "13",
+    "12",
+    "11",
+    "10",
+    "09",
+    "08",
+    "07",
+    "06"
+   ],
+   "firstRows": [
+    "06:40",
+    "06:30",
+    "06:20"
+   ],
+   "dates": [
+    "7. april",
+    "6. april"
+   ],
+   "end": "Døgnet starter 6. april 06:41",
+   "pieces": [
+    [
+     "lv-seen",
+     0,
+     30.65,
+     174.1
+    ],
+    [
+     "lv-hole",
+     30.65,
+     31.64,
+     5.6
+    ],
+    [
+     "lv-seen",
+     31.64,
+     70.81,
+     222.5
+    ],
+    [
+     "lv-hole",
+     70.82,
+     73.39,
+     14.6
+    ],
+    [
+     "lv-seen",
+     73.39,
+     100,
+     151.1
+    ]
+   ],
+   "hours": [
+    [
+     "06",
+     97.13,
+     979.3,
+     996.1
+    ],
+    [
+     "00",
+     72.13,
+     837.3,
+     854.1
+    ],
+    [
+     "18",
+     47.13,
+     695.3,
+     712.1
+    ],
+    [
+     "12",
+     22.13,
+     553.3,
+     570.1
+    ]
+   ],
+   "css": {
+    "cap": {
+     "h": 20.3,
+     "top": 81.5,
+     "fontSize": "15px",
+     "color": "rgb(170, 179, 170)"
+    },
+    "count": {
+     "h": 20.3,
+     "top": 81.5,
+     "color": "rgb(238, 241, 236)",
+     "fontSize": "15px"
+    },
+    "line": {
+     "h": 10,
+     "top": 115.8,
+     "marginTop": "14px"
+    },
+    "ends": {
+     "h": 20,
+     "top": 130.8,
+     "fontSize": "13px",
+     "color": "rgb(170, 179, 170)",
+     "marginTop": "5px"
+    },
+    "gap": {
+     "h": 56,
+     "top": 2701.7,
+     "borderTopStyle": "dashed",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(115, 125, 116)",
+     "borderRadius": "12px",
+     "fontSize": "16px",
+     "minHeight": "56px"
+    },
+    "gapnow": null,
+    "gapnowTime": null,
+    "hole": {
+     "h": 2,
+     "top": 119.8,
+     "backgroundImage": "repeating-linear-gradient(90deg, rgb(115, 125, 116) 0px, rgb(115, 125, 116) 3px, rgba(0, 0, 0, 0) 3px, rgba(0, 0, 0, 0) 6px)"
+    },
+    "seen": {
+     "h": 10,
+     "top": 115.8,
+     "backgroundColor": "rgb(195, 204, 194)"
+    },
+    "blind": null,
+    "hull": {
+     "h": 20.3,
+     "top": 2355.6,
+     "color": "rgb(170, 179, 170)"
+    }
+   },
+   "amber": [],
+   "buttonsInNight": 0,
+   "scroll": [
+    1440,
+    1440
+   ],
+   "height": 9383,
+   "calls": [
+    19195
+   ],
+   "errors": [],
+   "downloads": {
+    "count": 143,
+    "unique": 143
+   }
+  }
+ },
+ "pagar": {
+  "pictures": 5425,
+  "mobile": {
+   "status": "Siste døgn til 06:41\n3 hull over 10 min",
+   "label": "Siste døgn: 3 hull over 10 min",
+   "lineRole": "img",
+   "rows": [
+    "38 min uten bilder | 06:03–nå",
+    "37 min uten bilder | 23:41–00:18",
+    "14 min uten bilder | 14:02–14:16"
+   ],
+   "hourCaps": [
+    "06 1 hull",
+    "05",
+    "04",
+    "03",
+    "02",
+    "01",
+    "00 1 hull",
+    "23",
+    "22",
+    "21",
+    "20",
+    "19",
+    "18",
+    "17",
+    "16",
+    "15",
+    "14 1 hull",
+    "13",
+    "12",
+    "11",
+    "10",
+    "09",
+    "08",
+    "07",
+    "06"
+   ],
+   "firstRows": [
+    "38 min uten bilder 06:03–nå",
+    "06:00",
+    "05:50"
+   ],
+   "dates": [
+    "7. april",
+    "6. april"
+   ],
+   "end": "Døgnet starter 6. april 06:41",
+   "pieces": [
+    [
+     "lv-seen",
+     0,
+     30.65,
+     109.7
+    ],
+    [
+     "lv-hole",
+     30.65,
+     31.63,
+     3.5
+    ],
+    [
+     "lv-seen",
+     31.63,
+     70.81,
+     140.3
+    ],
+    [
+     "lv-hole",
+     70.81,
+     73.39,
+     9.2
+    ],
+    [
+     "lv-seen",
+     73.39,
+     97.34,
+     85.8
+    ],
+    [
+     "lv-blind",
+     97.35,
+     100,
+     9.5
+    ]
+   ],
+   "hours": [
+    [
+     "06",
+     97.13,
+     355.3,
+     372.1
+    ],
+    [
+     "00",
+     72.13,
+     265.8,
+     282.6
+    ],
+    [
+     "18",
+     47.13,
+     176.3,
+     193.1
+    ],
+    [
+     "12",
+     22.13,
+     86.8,
+     103.6
+    ]
+   ],
+   "css": {
+    "cap": {
+     "h": 20.3,
+     "top": 81.5,
+     "fontSize": "15px",
+     "color": "rgb(170, 179, 170)"
+    },
+    "count": {
+     "h": 20.3,
+     "top": 81.5,
+     "color": "rgb(238, 241, 236)",
+     "fontSize": "15px"
+    },
+    "line": {
+     "h": 10,
+     "top": 115.8,
+     "marginTop": "14px"
+    },
+    "ends": {
+     "h": 20,
+     "top": 130.8,
+     "fontSize": "13px",
+     "color": "rgb(170, 179, 170)",
+     "marginTop": "5px"
+    },
+    "gap": {
+     "h": 56,
+     "top": 2004.6,
+     "borderTopStyle": "dashed",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(115, 125, 116)",
+     "borderRadius": "12px",
+     "fontSize": "16px",
+     "minHeight": "56px"
+    },
+    "gapnow": {
+     "h": 56,
+     "top": 236.4,
+     "borderTopStyle": "dashed",
+     "borderTopColor": "rgb(255, 180, 61)",
+     "color": "rgb(255, 180, 61)"
+    },
+    "gapnowTime": {
+     "h": 21.6,
+     "top": 253.6,
+     "color": "rgb(170, 179, 170)"
+    },
+    "hole": {
+     "h": 2,
+     "top": 119.8,
+     "backgroundImage": "repeating-linear-gradient(90deg, rgb(115, 125, 116) 0px, rgb(115, 125, 116) 3px, rgba(0, 0, 0, 0) 3px, rgba(0, 0, 0, 0) 6px)"
+    },
+    "seen": {
+     "h": 10,
+     "top": 115.8,
+     "backgroundColor": "rgb(195, 204, 194)"
+    },
+    "blind": {
+     "h": 10,
+     "top": 115.8,
+     "borderTopWidth": "2px",
+     "borderTopColor": "rgb(255, 180, 61)",
+     "backgroundColor": "rgb(17, 20, 18)"
+    },
+    "hull": {
+     "h": 20.3,
+     "top": 206.4,
+     "color": "rgb(170, 179, 170)"
+    }
+   },
+   "amber": [
+    "lv-blind",
+    "lv-gap lv-gapnow",
+    "SPAN",
+    "B"
+   ],
+   "buttonsInNight": 0,
+   "scroll": [
+    390,
+    390
+   ],
+   "height": 7006,
+   "calls": [
+    18760
+   ],
+   "errors": [],
+   "downloads": {
+    "count": 139,
+    "unique": 139
+   }
+  }
+ },
+ "ingen": {
+  "pictures": 1,
+  "mobile": {
+   "status": "Siste døgn til 06:41\n1 hull over 10 min",
+   "label": "Siste døgn: 1 hull over 10 min",
+   "lineRole": "img",
+   "rows": [
+    "52 t 8 min uten bilder | 5. april 02:33–nå"
+   ],
+   "hourCaps": [
+    "06 1 hull"
+   ],
+   "firstRows": [
+    "52 t 8 min uten bilder 5. april 02:33–nå"
+   ],
+   "dates": [
+    "7. april"
+   ],
+   "end": "Døgnet starter 6. april 06:41",
+   "pieces": [
+    [
+     "lv-blind",
+     0,
+     100,
+     358
+    ]
+   ],
+   "hours": [
+    [
+     "06",
+     97.13,
+     355.3,
+     372.1
+    ],
+    [
+     "00",
+     72.13,
+     265.8,
+     282.6
+    ],
+    [
+     "18",
+     47.13,
+     176.3,
+     193.1
+    ],
+    [
+     "12",
+     22.13,
+     86.8,
+     103.6
+    ]
+   ],
+   "css": {
+    "cap": {
+     "h": 20.3,
+     "top": 81.5,
+     "fontSize": "15px",
+     "color": "rgb(170, 179, 170)"
+    },
+    "count": {
+     "h": 20.3,
+     "top": 81.5,
+     "color": "rgb(238, 241, 236)",
+     "fontSize": "15px"
+    },
+    "line": {
+     "h": 10,
+     "top": 115.8,
+     "marginTop": "14px"
+    },
+    "ends": {
+     "h": 20,
+     "top": 130.8,
+     "fontSize": "13px",
+     "color": "rgb(170, 179, 170)",
+     "marginTop": "5px"
+    },
+    "gap": null,
+    "gapnow": {
+     "h": 56,
+     "top": 236.4,
+     "borderTopStyle": "dashed",
+     "borderTopColor": "rgb(255, 180, 61)",
+     "color": "rgb(255, 180, 61)"
+    },
+    "gapnowTime": {
+     "h": 21.6,
+     "top": 253.6,
+     "color": "rgb(170, 179, 170)"
+    },
+    "hole": null,
+    "seen": null,
+    "blind": {
+     "h": 10,
+     "top": 115.8,
+     "borderTopWidth": "2px",
+     "borderTopColor": "rgb(255, 180, 61)",
+     "backgroundColor": "rgb(17, 20, 18)"
+    },
+    "hull": {
+     "h": 20.3,
+     "top": 206.4,
+     "color": "rgb(170, 179, 170)"
+    }
+   },
+   "amber": [
+    "lv-blind",
+    "lv-gap lv-gapnow",
+    "SPAN",
+    "B"
+   ],
+   "buttonsInNight": 0,
+   "scroll": [
+    390,
+    390
+   ],
+   "height": 844,
+   "calls": [
+    303
+   ],
+   "errors": [],
+   "downloads": {
+    "count": 0,
+    "unique": 0
+   }
+  }
+ },
+ "nytt": {
+  "pictures": 597,
+  "mobile": {
+   "status": "Siste døgn til 06:41\nIngen hull over 10 min",
+   "label": "Siste døgn: ingen hull over 10 min",
+   "lineRole": "img",
+   "rows": [],
+   "hourCaps": [
+    "06",
+    "05",
+    "04"
+   ],
+   "firstRows": [
+    "06:40",
+    "06:30",
+    "06:20"
+   ],
+   "dates": [
+    "7. april"
+   ],
+   "end": "Første bilde kom 04:12",
+   "pieces": [
+    [
+     "lv-hole",
+     0,
+     89.65,
+     320.9
+    ],
+    [
+     "lv-seen",
+     89.65,
+     100,
+     37
+    ]
+   ],
+   "hours": [
+    [
+     "06",
+     97.13,
+     355.3,
+     372.1
+    ],
+    [
+     "00",
+     72.13,
+     265.8,
+     282.6
+    ],
+    [
+     "18",
+     47.13,
+     176.3,
+     193.1
+    ],
+    [
+     "12",
+     22.13,
+     86.8,
+     103.6
+    ]
+   ],
+   "css": {
+    "cap": {
+     "h": 20.3,
+     "top": 81.5,
+     "fontSize": "15px",
+     "color": "rgb(170, 179, 170)"
+    },
+    "count": {
+     "h": 20.3,
+     "top": 81.5,
+     "color": "rgb(238, 241, 236)",
+     "fontSize": "15px"
+    },
+    "line": {
+     "h": 10,
+     "top": 115.8,
+     "marginTop": "14px"
+    },
+    "ends": {
+     "h": 20,
+     "top": 130.8,
+     "fontSize": "13px",
+     "color": "rgb(170, 179, 170)",
+     "marginTop": "5px"
+    },
+    "gap": null,
+    "gapnow": null,
+    "gapnowTime": null,
+    "hole": {
+     "h": 2,
+     "top": 119.8,
+     "backgroundImage": "repeating-linear-gradient(90deg, rgb(115, 125, 116) 0px, rgb(115, 125, 116) 3px, rgba(0, 0, 0, 0) 3px, rgba(0, 0, 0, 0) 6px)"
+    },
+    "seen": {
+     "h": 10,
+     "top": 115.8,
+     "backgroundColor": "rgb(195, 204, 194)"
+    },
+    "blind": null,
+    "hull": null
+   },
+   "amber": [],
+   "buttonsInNight": 0,
+   "scroll": [
+    390,
+    390
+   ],
+   "height": 1050,
+   "calls": [
+    2302
+   ],
+   "errors": [],
+   "downloads": {
+    "count": 16,
+    "unique": 16
+   }
+  }
+ },
+ "verst": {
+  "320": {
+   "status": "Siste døgn til 06:41\n28 hull over 10 min",
+   "label": "Siste døgn: 28 hull over 10 min",
+   "lineRole": "img",
+   "rows": [
+    "12 min uten bilder | 06:28–nå",
+    "19 min uten bilder | 06:06–06:26",
+    "13 min uten bilder | 05:52–06:06",
+    "43 min uten bilder | 05:06–05:50",
+    "29 min uten bilder | 04:36–05:06",
+    "21 min uten bilder | 04:02–04:24",
+    "55 min uten bilder | 03:06–04:02",
+    "13 min uten bilder | 02:52–03:06",
+    "45 min uten bilder | 02:07–02:52",
+    "46 min uten bilder | 01:19–02:06",
+    "51 min uten bilder | 00:28–01:19",
+    "23 min uten bilder | 00:02–00:25",
+    "19 min uten bilder | 23:43–00:02",
+    "33 min uten bilder | 23:08–23:42",
+    "23 min uten bilder | 22:32–22:56",
+    "24 min uten bilder | 21:46–22:11",
+    "40 min uten bilder | 21:02–21:43",
+    "32 min uten bilder | 20:27–20:59",
+    "46 min uten bilder | 19:37–20:24",
+    "46 min uten bilder | 18:49–19:36",
+    "47 min uten bilder | 17:59–18:47",
+    "18 min uten bilder | 17:39–17:57",
+    "16 min uten bilder | 17:21–17:38",
+    "26 min uten bilder | 16:53–17:19",
+    "20 min uten bilder | 16:31–16:51",
+    "5 t 16 min uten bilder | 11:14–16:31",
+    "57 min uten bilder | 09:55–10:52",
+    "11 t 45 min uten bilder | 5. april 22:10–09:55"
+   ],
+   "hourCaps": [
+    "06 3 hull",
+    "05 2 hull",
+    "04 2 hull",
+    "03 1 hull",
+    "02 2 hull",
+    "01 1 hull",
+    "00 2 hull",
+    "23 1 hull",
+    "22 2 hull",
+    "21 1 hull",
+    "20 2 hull",
+    "19 1 hull",
+    "18 1 hull",
+    "17 3 hull",
+    "16 2 hull",
+    "11",
+    "10 1 hull",
+    "09 1 hull"
+   ],
+   "firstRows": [
+    "12 min uten bilder 06:28–nå",
+    "06:26",
+    "19 min uten bilder 06:06–06:26"
+   ],
+   "dates": [
+    "7. april",
+    "6. april"
+   ],
+   "end": "Døgnet starter 6. april 06:41",
+   "pieces": [
+    [
+     "lv-hole",
+     0,
+     13.45,
+     38.8
+    ],
+    [
+     "lv-seen",
+     13.45,
+     13.8,
+     1
+    ],
+    [
+     "lv-hole",
+     13.45,
+     17.43,
+     11.5
+    ],
+    [
+     "lv-seen",
+     17.44,
+     18.95,
+     4.4
+    ],
+    [
+     "lv-hole",
+     18.95,
+     40.95,
+     63.4
+    ],
+    [
+     "lv-seen",
+     40.95,
+     41.3,
+     1
+    ],
+    [
+     "lv-hole",
+     40.95,
+     42.36,
+     4
+    ],
+    [
+     "lv-seen",
+     42.36,
+     42.71,
+     1
+    ],
+    [
+     "lv-hole",
+     42.52,
+     44.33,
+     5.2
+    ],
+    [
+     "lv-seen",
+     44.33,
+     44.67,
+     1
+    ],
+    [
+     "lv-hole",
+     44.48,
+     45.64,
+     3.3
+    ],
+    [
+     "lv-seen",
+     45.65,
+     46,
+     1
+    ],
+    [
+     "lv-hole",
+     45.68,
+     46.94,
+     3.6
+    ],
+    [
+     "lv-seen",
+     46.95,
+     47.29,
+     1
+    ],
+    [
+     "lv-hole",
+     47.1,
+     50.4,
+     9.5
+    ],
+    [
+     "lv-seen",
+     50.4,
+     50.74,
+     1
+    ],
+    [
+     "lv-hole",
+     50.57,
+     53.79,
+     9.3
+    ],
+    [
+     "lv-seen",
+     53.8,
+     54.14,
+     1
+    ],
+    [
+     "lv-hole",
+     53.87,
+     57.13,
+     9.4
+    ],
+    [
+     "lv-seen",
+     57.13,
+     57.48,
+     1
+    ],
+    [
+     "lv-hole",
+     57.34,
+     59.61,
+     6.5
+    ],
+    [
+     "lv-seen",
+     59.61,
+     59.96,
+     1
+    ],
+    [
+     "lv-hole",
+     59.82,
+     62.66,
+     8.2
+    ],
+    [
+     "lv-seen",
+     62.67,
+     63.02,
+     1
+    ],
+    [
+     "lv-hole",
+     62.87,
+     64.58,
+     4.9
+    ],
+    [
+     "lv-seen",
+     64.58,
+     66.03,
+     4.2
+    ],
+    [
+     "lv-hole",
+     66.04,
+     67.7,
+     4.8
+    ],
+    [
+     "lv-seen",
+     67.7,
+     68.58,
+     2.5
+    ],
+    [
+     "lv-hole",
+     68.58,
+     70.93,
+     6.8
+    ],
+    [
+     "lv-seen",
+     70.94,
+     71.28,
+     1
+    ],
+    [
+     "lv-hole",
+     70.95,
+     72.28,
+     3.8
+    ],
+    [
+     "lv-seen",
+     72.28,
+     72.63,
+     1
+    ],
+    [
+     "lv-hole",
+     72.3,
+     73.91,
+     4.6
+    ],
+    [
+     "lv-seen",
+     73.91,
+     74.26,
+     1
+    ],
+    [
+     "lv-hole",
+     74.1,
+     77.68,
+     10.3
+    ],
+    [
+     "lv-seen",
+     77.68,
+     78.03,
+     1
+    ],
+    [
+     "lv-hole",
+     77.68,
+     80.91,
+     9.3
+    ],
+    [
+     "lv-seen",
+     80.91,
+     81.26,
+     1
+    ],
+    [
+     "lv-hole",
+     80.98,
+     84.1,
+     9
+    ],
+    [
+     "lv-seen",
+     84.11,
+     84.46,
+     1
+    ],
+    [
+     "lv-hole",
+     84.11,
+     85.06,
+     2.8
+    ],
+    [
+     "lv-seen",
+     85.06,
+     85.41,
+     1
+    ],
+    [
+     "lv-hole",
+     85.1,
+     88.95,
+     11.1
+    ],
+    [
+     "lv-seen",
+     88.95,
+     89.3,
+     1
+    ],
+    [
+     "lv-hole",
+     88.97,
+     90.49,
+     4.4
+    ],
+    [
+     "lv-seen",
+     90.49,
+     91.36,
+     2.5
+    ],
+    [
+     "lv-hole",
+     91.36,
+     93.42,
+     5.9
+    ],
+    [
+     "lv-seen",
+     93.42,
+     93.77,
+     1
+    ],
+    [
+     "lv-hole",
+     93.42,
+     96.44,
+     8.7
+    ],
+    [
+     "lv-seen",
+     96.44,
+     96.79,
+     1
+    ],
+    [
+     "lv-hole",
+     96.63,
+     97.55,
+     2.6
+    ],
+    [
+     "lv-seen",
+     97.55,
+     97.89,
+     1
+    ],
+    [
+     "lv-hole",
+     97.55,
+     98.93,
+     4
+    ],
+    [
+     "lv-seen",
+     98.93,
+     99.28,
+     1
+    ],
+    [
+     "lv-blind",
+     97.92,
+     100,
+     6
+    ]
+   ],
+   "hours": [
+    [
+     "06",
+     97.12,
+     287.3,
+     304.1
+    ],
+    [
+     "00",
+     72.12,
+     215.3,
+     232.1
+    ],
+    [
+     "18",
+     47.12,
+     143.3,
+     160.1
+    ],
+    [
+     "12",
+     22.12,
+     71.3,
+     88.1
+    ]
+   ],
+   "css": {
+    "cap": {
+     "h": 40.5,
+     "top": 81.5,
+     "fontSize": "15px",
+     "color": "rgb(170, 179, 170)"
+    },
+    "count": {
+     "h": 20.3,
+     "top": 101.8,
+     "color": "rgb(238, 241, 236)",
+     "fontSize": "15px"
+    },
+    "line": {
+     "h": 10,
+     "top": 136,
+     "marginTop": "14px"
+    },
+    "ends": {
+     "h": 20,
+     "top": 151,
+     "fontSize": "13px",
+     "color": "rgb(170, 179, 170)",
+     "marginTop": "5px"
+    },
+    "gap": {
+     "h": 56,
+     "top": 421,
+     "borderTopStyle": "dashed",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(115, 125, 116)",
+     "borderRadius": "12px",
+     "fontSize": "16px",
+     "minHeight": "56px"
+    },
+    "gapnow": {
+     "h": 56,
+     "top": 256.6,
+     "borderTopStyle": "dashed",
+     "borderTopColor": "rgb(255, 180, 61)",
+     "color": "rgb(255, 180, 61)"
+    },
+    "gapnowTime": {
+     "h": 21.6,
+     "top": 273.8,
+     "color": "rgb(170, 179, 170)"
+    },
+    "hole": {
+     "h": 2,
+     "top": 140,
+     "backgroundImage": "repeating-linear-gradient(90deg, rgb(115, 125, 116) 0px, rgb(115, 125, 116) 3px, rgba(0, 0, 0, 0) 3px, rgba(0, 0, 0, 0) 6px)"
+    },
+    "seen": {
+     "h": 10,
+     "top": 136,
+     "backgroundColor": "rgb(195, 204, 194)"
+    },
+    "blind": {
+     "h": 10,
+     "top": 136,
+     "borderTopWidth": "2px",
+     "borderTopColor": "rgb(255, 180, 61)",
+     "backgroundColor": "rgb(17, 20, 18)"
+    },
+    "hull": {
+     "h": 20.3,
+     "top": 226.7,
+     "color": "rgb(170, 179, 170)"
+    }
+   },
+   "amber": [
+    "lv-blind",
+    "lv-gap lv-gapnow",
+    "SPAN",
+    "B"
+   ],
+   "buttonsInNight": 0,
+   "scroll": [
+    320,
+    320
+   ],
+   "height": 5850,
+   "calls": [
+    7690
+   ],
+   "errors": [],
+   "downloads": {
+    "count": 35,
+    "unique": 35
+   }
+  },
+  "pictures": 253,
+  "mobile": {
+   "status": "Siste døgn til 06:41\n28 hull over 10 min",
+   "label": "Siste døgn: 28 hull over 10 min",
+   "lineRole": "img",
+   "rows": [
+    "12 min uten bilder | 06:28–nå",
+    "19 min uten bilder | 06:06–06:26",
+    "13 min uten bilder | 05:52–06:06",
+    "43 min uten bilder | 05:06–05:50",
+    "29 min uten bilder | 04:36–05:06",
+    "21 min uten bilder | 04:02–04:24",
+    "55 min uten bilder | 03:06–04:02",
+    "13 min uten bilder | 02:52–03:06",
+    "45 min uten bilder | 02:07–02:52",
+    "46 min uten bilder | 01:19–02:06",
+    "51 min uten bilder | 00:28–01:19",
+    "23 min uten bilder | 00:02–00:25",
+    "19 min uten bilder | 23:43–00:02",
+    "33 min uten bilder | 23:08–23:42",
+    "23 min uten bilder | 22:32–22:56",
+    "24 min uten bilder | 21:46–22:11",
+    "40 min uten bilder | 21:02–21:43",
+    "32 min uten bilder | 20:27–20:59",
+    "46 min uten bilder | 19:37–20:24",
+    "46 min uten bilder | 18:49–19:36",
+    "47 min uten bilder | 17:59–18:47",
+    "18 min uten bilder | 17:39–17:57",
+    "16 min uten bilder | 17:21–17:38",
+    "26 min uten bilder | 16:53–17:19",
+    "20 min uten bilder | 16:31–16:51",
+    "5 t 16 min uten bilder | 11:14–16:31",
+    "57 min uten bilder | 09:55–10:52",
+    "11 t 45 min uten bilder | 5. april 22:10–09:55"
+   ],
+   "hourCaps": [
+    "06 3 hull",
+    "05 2 hull",
+    "04 2 hull",
+    "03 1 hull",
+    "02 2 hull",
+    "01 1 hull",
+    "00 2 hull",
+    "23 1 hull",
+    "22 2 hull",
+    "21 1 hull",
+    "20 2 hull",
+    "19 1 hull",
+    "18 1 hull",
+    "17 3 hull",
+    "16 2 hull",
+    "11",
+    "10 1 hull",
+    "09 1 hull"
+   ],
+   "firstRows": [
+    "12 min uten bilder 06:28–nå",
+    "06:26",
+    "19 min uten bilder 06:06–06:26"
+   ],
+   "dates": [
+    "7. april",
+    "6. april"
+   ],
+   "end": "Døgnet starter 6. april 06:41",
+   "pieces": [
+    [
+     "lv-hole",
+     0,
+     13.46,
+     48.2
+    ],
+    [
+     "lv-seen",
+     13.46,
+     13.74,
+     1
+    ],
+    [
+     "lv-hole",
+     13.46,
+     17.43,
+     14.2
+    ],
+    [
+     "lv-seen",
+     17.44,
+     18.95,
+     5.4
+    ],
+    [
+     "lv-hole",
+     18.95,
+     40.95,
+     78.8
+    ],
+    [
+     "lv-seen",
+     40.95,
+     41.23,
+     1
+    ],
+    [
+     "lv-hole",
+     40.95,
+     42.36,
+     5
+    ],
+    [
+     "lv-seen",
+     42.36,
+     42.64,
+     1
+    ],
+    [
+     "lv-hole",
+     42.51,
+     44.33,
+     6.5
+    ],
+    [
+     "lv-seen",
+     44.33,
+     44.61,
+     1
+    ],
+    [
+     "lv-hole",
+     44.48,
+     45.64,
+     4.2
+    ],
+    [
+     "lv-seen",
+     45.65,
+     45.93,
+     1
+    ],
+    [
+     "lv-hole",
+     45.68,
+     46.94,
+     4.5
+    ],
+    [
+     "lv-seen",
+     46.94,
+     47.22,
+     1
+    ],
+    [
+     "lv-hole",
+     47.1,
+     50.4,
+     11.8
+    ],
+    [
+     "lv-seen",
+     50.4,
+     50.68,
+     1
+    ],
+    [
+     "lv-hole",
+     50.57,
+     53.79,
+     11.5
+    ],
+    [
+     "lv-seen",
+     53.8,
+     54.08,
+     1
+    ],
+    [
+     "lv-hole",
+     53.87,
+     57.13,
+     11.7
+    ],
+    [
+     "lv-seen",
+     57.13,
+     57.41,
+     1
+    ],
+    [
+     "lv-hole",
+     57.34,
+     59.61,
+     8.1
+    ],
+    [
+     "lv-seen",
+     59.62,
+     59.89,
+     1
+    ],
+    [
+     "lv-hole",
+     59.82,
+     62.67,
+     10.2
+    ],
+    [
+     "lv-seen",
+     62.67,
+     62.95,
+     1
+    ],
+    [
+     "lv-hole",
+     62.88,
+     64.58,
+     6.1
+    ],
+    [
+     "lv-seen",
+     64.59,
+     66.04,
+     5.2
+    ],
+    [
+     "lv-hole",
+     66.04,
+     67.7,
+     6
+    ],
+    [
+     "lv-seen",
+     67.7,
+     68.58,
+     3.1
+    ],
+    [
+     "lv-hole",
+     68.58,
+     70.94,
+     8.4
+    ],
+    [
+     "lv-seen",
+     70.94,
+     71.22,
+     1
+    ],
+    [
+     "lv-hole",
+     70.95,
+     72.28,
+     4.8
+    ],
+    [
+     "lv-seen",
+     72.29,
+     72.56,
+     1
+    ],
+    [
+     "lv-hole",
+     72.3,
+     73.91,
+     5.8
+    ],
+    [
+     "lv-seen",
+     73.91,
+     74.19,
+     1
+    ],
+    [
+     "lv-hole",
+     74.1,
+     77.68,
+     12.8
+    ],
+    [
+     "lv-seen",
+     77.68,
+     77.96,
+     1
+    ],
+    [
+     "lv-hole",
+     77.68,
+     80.91,
+     11.5
+    ],
+    [
+     "lv-seen",
+     80.91,
+     81.19,
+     1
+    ],
+    [
+     "lv-hole",
+     80.98,
+     84.11,
+     11.2
+    ],
+    [
+     "lv-seen",
+     84.11,
+     84.39,
+     1
+    ],
+    [
+     "lv-hole",
+     84.11,
+     85.06,
+     3.4
+    ],
+    [
+     "lv-seen",
+     85.06,
+     85.34,
+     1
+    ],
+    [
+     "lv-hole",
+     85.1,
+     88.95,
+     13.8
+    ],
+    [
+     "lv-seen",
+     88.95,
+     89.23,
+     1
+    ],
+    [
+     "lv-hole",
+     88.97,
+     90.49,
+     5.4
+    ],
+    [
+     "lv-seen",
+     90.49,
+     91.36,
+     3.1
+    ],
+    [
+     "lv-hole",
+     91.36,
+     93.42,
+     7.4
+    ],
+    [
+     "lv-seen",
+     93.42,
+     93.7,
+     1
+    ],
+    [
+     "lv-hole",
+     93.42,
+     96.44,
+     10.8
+    ],
+    [
+     "lv-seen",
+     96.44,
+     96.72,
+     1
+    ],
+    [
+     "lv-hole",
+     96.63,
+     97.55,
+     3.3
+    ],
+    [
+     "lv-seen",
+     97.55,
+     97.83,
+     1
+    ],
+    [
+     "lv-hole",
+     97.55,
+     98.94,
+     5
+    ],
+    [
+     "lv-seen",
+     98.94,
+     99.21,
+     1
+    ],
+    [
+     "lv-blind",
+     98.32,
+     100,
+     6
+    ]
+   ],
+   "hours": [
+    [
+     "06",
+     97.13,
+     355.3,
+     372.1
+    ],
+    [
+     "00",
+     72.13,
+     265.8,
+     282.6
+    ],
+    [
+     "18",
+     47.13,
+     176.3,
+     193.1
+    ],
+    [
+     "12",
+     22.13,
+     86.8,
+     103.6
+    ]
+   ],
+   "css": {
+    "cap": {
+     "h": 20.3,
+     "top": 81.5,
+     "fontSize": "15px",
+     "color": "rgb(170, 179, 170)"
+    },
+    "count": {
+     "h": 20.3,
+     "top": 81.5,
+     "color": "rgb(238, 241, 236)",
+     "fontSize": "15px"
+    },
+    "line": {
+     "h": 10,
+     "top": 115.8,
+     "marginTop": "14px"
+    },
+    "ends": {
+     "h": 20,
+     "top": 130.8,
+     "fontSize": "13px",
+     "color": "rgb(170, 179, 170)",
+     "marginTop": "5px"
+    },
+    "gap": {
+     "h": 56,
+     "top": 416.3,
+     "borderTopStyle": "dashed",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(115, 125, 116)",
+     "borderRadius": "12px",
+     "fontSize": "16px",
+     "minHeight": "56px"
+    },
+    "gapnow": {
+     "h": 56,
+     "top": 236.4,
+     "borderTopStyle": "dashed",
+     "borderTopColor": "rgb(255, 180, 61)",
+     "color": "rgb(255, 180, 61)"
+    },
+    "gapnowTime": {
+     "h": 21.6,
+     "top": 253.6,
+     "color": "rgb(170, 179, 170)"
+    },
+    "hole": {
+     "h": 2,
+     "top": 119.8,
+     "backgroundImage": "repeating-linear-gradient(90deg, rgb(115, 125, 116) 0px, rgb(115, 125, 116) 3px, rgba(0, 0, 0, 0) 3px, rgba(0, 0, 0, 0) 6px)"
+    },
+    "seen": {
+     "h": 10,
+     "top": 115.8,
+     "backgroundColor": "rgb(195, 204, 194)"
+    },
+    "blind": {
+     "h": 10,
+     "top": 115.8,
+     "borderTopWidth": "2px",
+     "borderTopColor": "rgb(255, 180, 61)",
+     "backgroundColor": "rgb(17, 20, 18)"
+    },
+    "hull": {
+     "h": 20.3,
+     "top": 206.4,
+     "color": "rgb(170, 179, 170)"
+    }
+   },
+   "amber": [
+    "lv-blind",
+    "lv-gap lv-gapnow",
+    "SPAN",
+    "B"
+   ],
+   "buttonsInNight": 0,
+   "scroll": [
+    390,
+    390
+   ],
+   "height": 6295,
+   "calls": [
+    7690
+   ],
+   "errors": [],
+   "downloads": {
+    "count": 35,
+    "unique": 35
+   }
+  }
+ },
+ "forste": {
+  "pictures": 0,
+  "mobile": {
+   "status": "Venter på det første bildet\n\nKameraet har ikke sendt noe ennå.",
+   "rows": [],
+   "hourCaps": [],
+   "firstRows": [],
+   "dates": [],
+   "pieces": null,
+   "hours": [],
+   "css": {
+    "cap": null,
+    "count": null,
+    "line": null,
+    "ends": null,
+    "gap": null,
+    "gapnow": null,
+    "gapnowTime": null,
+    "hole": null,
+    "seen": null,
+    "blind": null,
+    "hull": null
+   },
+   "amber": [],
+   "buttonsInNight": 0,
+   "scroll": [
+    390,
+    390
+   ],
+   "height": 844,
+   "calls": [
+    213
+   ],
+   "errors": [],
+   "downloads": {
+    "count": 0,
+    "unique": 0
+   }
+  }
+ }
+}

@@ -1,0 +1,21 @@
+(node:13121) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 10 tests using 2 workers
+
+(node:13137) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13143) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 e2e/natta.spec.ts:9:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time (1.9s)
+  ✓   2 e2e/natta.spec.ts:39:1 › the page says that it fetches, that the camera has sent nothing, and when the first picture of a new camera came (2.3s)
+  ✓   3 e2e/natta.spec.ts:78:1 › a stretch of more than 10 minutes without pictures is a row between its pictures, counted, and at its place on the line (1.1s)
+  ✓   5 e2e/natta.spec.ts:119:1 › after 52 hours without a picture that one gap is the whole day (1.8s)
+  ✓   6 e2e/natta.spec.ts:130:1 › a gap that has just begun is an open frame that ends where the line does (1.2s)
+  ✓   4 e2e/natta.spec.ts:102:1 › a gap going on now stands on top in amber, and one from before the day keeps its length and has its date (4.0s)
+  ✓   8 e2e/natta.spec.ts:164:1 › the most gaps a day can have are asked for once, in under 35 kB (730ms)
+  ✓   7 e2e/natta.spec.ts:143:1 › 28 gaps, the longest texts and pictures alone between two gaps fit on every width (2.7s)
+  ✓   9 e2e/natta.spec.ts:175:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (1.7s)
+  ✓  10 e2e/natta.spec.ts:201:1 › a small picture that fails keeps its box, also with everything at 200 % (496ms)
+
+  10 passed (9.9s)

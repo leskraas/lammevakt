@@ -1,0 +1,24 @@
+REAL CLOCK. rows filled 2102 now 2026-12-23T15:12:33.120Z gap 300-263 min ago, last picture 38 min ago
+before upload {"status":"Siste døgn til 16:12 | 2 hull over 10 min","rows":["38 min uten bilder 15:34–nå","37 min uten bilder 11:12–11:49"],"hours":["16 1 hull","11 1 hull"]}
+GET /day gaps [{"from":"2026-12-23T14:34:33.120Z","to":null},{"from":"2026-12-23T10:12:33.120Z","to":"2026-12-23T10:49:33.120Z"}]
+after FTP upload, last 2 rows in pictures [{"number":2103,"camera":"cam-1","received_at":"2026-12-23T15:12:34.296Z"},{"number":2102,"camera":"cam-1","received_at":"2026-12-23T14:34:33.120Z"}]
+open page before reload (does not renew) {"status":"Siste døgn til 16:12 | 2 hull over 10 min","rows":["38 min uten bilder 15:34–nå","37 min uten bilder 11:12–11:49"],"hours":["16 1 hull","11 1 hull"]}
+after reload {"status":"Siste døgn til 16:12 | 2 hull over 10 min","rows":["38 min uten bilder 15:34–16:12","37 min uten bilder 11:12–11:49"],"hours":["16 1 hull","11 1 hull"]}
+GET /day gaps [{"from":"2026-12-23T14:34:33.120Z","to":"2026-12-23T15:12:34.296Z"},{"from":"2026-12-23T10:12:33.120Z","to":"2026-12-23T10:49:33.120Z"}]
+receiver log problems []
+aria snapshot head - heading "Natta" [level=1] // - status: //   - paragraph: Siste døgn til 16:12 2 hull over 10 min // - 'img "Siste døgn: 2 hull over 10 min"' // - heading "23. desember" [level=2] // - heading "16" [level=3] // - text: 1 hull // - list:
+animations running 0
+keyboard Tab order ["A Fjøset","BODY FjøsetNattaSiste døg","A Fjøset","BODY FjøsetNattaSiste døg"]
+LIMIT 10 min 0 s between, and exactly 10 min to now {"status":"Siste døgn til 06:41 | Ingen hull over 10 min","rows":[],"hours":[]}
+LIMIT 10 min 0.001 s between, and 10 min 0.001 s to now {"status":"Siste døgn til 06:41 | 2 hull over 10 min","rows":["10 min uten bilder 06:31–nå","10 min uten bilder 06:21–06:31"],"hours":["06 2 hull"]}
+PLACES drawn [["lv-seen",0,22.13],["lv-hole",22.13,34.63],["lv-seen",34.63,80.46],["lv-hole",80.46,82.54],["lv-seen",82.55,100]]
+PLACES expected gaps [[22.13,34.63],[80.46,82.55]]
+{"status":"Siste døgn til 06:41 | 2 hull over 10 min","rows":["30 min uten bilder 02:00–02:30","3 t uten bilder 12:00–15:00"],"hours":["02 1 hull","15 1 hull"]}
+aria of the line - 'img "Siste døgn: 28 hull over 10 min"'
+STATE 28 gaps {"195":{"scrollWidth":195,"overflowing":0,"axeSerious":[],"axeAll":[]},"320":{"scrollWidth":320,"overflowing":0,"axeSerious":[],"axeAll":[]},"390":{"scrollWidth":390,"overflowing":0,"axeSerious":[],"axeAll":[]},"sizes":[6642],"downloads":27,"unique":27,"label":"Siste døgn: 28 hull over 10 min"}
+STATE 52 h {"195":{"scrollWidth":195,"overflowing":0,"axeSerious":[],"axeAll":[]},"320":{"scrollWidth":320,"overflowing":0,"axeSerious":[],"axeAll":[]},"390":{"scrollWidth":390,"overflowing":0,"axeSerious":[],"axeAll":[]},"sizes":[303],"downloads":0,"unique":0,"label":"Siste døgn: 1 hull over 10 min"}
+STATE 2 gaps {"195":{"scrollWidth":195,"overflowing":0,"axeSerious":[],"axeAll":[]},"320":{"scrollWidth":320,"overflowing":0,"axeSerious":[],"axeAll":[]},"390":{"scrollWidth":390,"overflowing":0,"axeSerious":[],"axeAll":[]},"sizes":[16951],"downloads":126,"unique":126,"label":"Siste døgn: 2 hull over 10 min"}
+STATE 144 gaps {"195":{"scrollWidth":195,"overflowing":0,"axeSerious":[],"axeAll":[]},"320":{"scrollWidth":320,"overflowing":0,"axeSerious":[],"axeAll":[]},"390":{"scrollWidth":390,"overflowing":0,"axeSerious":[],"axeAll":[]},"sizes":[34237],"downloads":144,"unique":144,"label":"Siste døgn: 144 hull over 10 min"}
+STATE nothing yet {"195":{"scrollWidth":195,"overflowing":0,"axeSerious":[],"axeAll":[]},"320":{"scrollWidth":320,"overflowing":0,"axeSerious":[],"axeAll":[]},"390":{"scrollWidth":390,"overflowing":0,"axeSerious":[],"axeAll":[]},"sizes":[213],"downloads":0,"unique":0,"label":null}
+HOURS at 05:58 {"line":[16,304],"labels":[["00",224,240.8],["18",152,168.8],["12",80,96.8],["06",8,24.8]],"sw":320}
+HOURS at 06:00:20 {"line":[16,304],"labels":[["06",295.5,312.4],["00",223.5,240.4],["18",151.5,168.4],["12",79.5,96.4]],"sw":320}
