@@ -207,7 +207,7 @@ test('without an answer the door stays shut within 7 seconds, and what was typed
   await page.unroute('**/*')
 
   await button(page).tap()
-  await expect(page.getByRole('heading', { name: 'Natta' })).toBeFocused()
+  await expect(page.getByRole('heading', { name: 'Natta', level: 1 })).toBeFocused()
 })
 
 test('the form works without the script too, and never puts the code in an address', async ({ browser, barn }) => {
