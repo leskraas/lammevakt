@@ -108,7 +108,6 @@ test('a day of 17,280 pictures is asked for once, in under 20 kB, only the small
 })
 
 test('a small picture that can’t be fetched becomes a dashed box with its time, and nothing around it moves', async ({ page, barn }) => {
-  await page.goto(barn.url)
   barn.fill(await barn.draw(page, '#345'), ['2027-04-07T04:10:00Z', '2027-04-07T04:20:00Z', '2027-04-07T04:30:00Z', '2027-04-07T04:40:00Z'].map(Date.parse))
   let fail = () => {}
   const held = new Promise<void>((resolve) => (fail = resolve))
