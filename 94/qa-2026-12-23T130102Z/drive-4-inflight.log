@@ -1,0 +1,11 @@
+=== tap whose POST hangs, page shown again while it is on its way; contact stays lost after that one list
+t=4s {"h1":"1 fødsel i gang","rows":["B | startet 13:18 | Ferdig | 1 t 20 min | igjen til 2 timer | Pressveer i 40 min | Grense 2–3 timer | Vannblære | Lam født"],"focus":"H1","contact":null}
+t=16s {"h1":"1 fødsel i gang","rows":["B | startet 13:18 | Ferdig | 1 t 20 min | igjen til 2 timer | Pressveer i 40 min | Grense 2–3 timer | Vannblære | Lam født"],"focus":"H1","contact":null}
+t=30s {"h1":"1 fødsel i gang","rows":["B | startet 13:18 | Ferdig | 1 t 20 min | igjen til 2 timer | Pressveer i 40 min | Grense 2–3 timer | Vannblære | Lam født"],"focus":"H1","contact":"Ingen kontakt siden 13:58"}
+t=45s {"h1":"1 fødsel i gang","rows":["B | startet 13:18 | Ferdig | 1 t 20 min | igjen til 2 timer | Pressveer i 40 min | Grense 2–3 timer | Vannblære | Lam født"],"focus":"H1","contact":"Ingen kontakt siden 13:58"}
+contact back, shown again {"h1":"1 fødsel i gang","rows":["Søye 2388 ferdig 13:58 | «Vannblære» 13:58 er ikke lagret. Fødselen er ferdig 13:58. | Forkast","B | startet 13:18 | Ferdig | 1 t 20 min | igjen til 2 timer | Pressveer i 40 min | Grense 2–3 timer | Vannblære | Lam født"],"focus":"LI lambing-1","contact":null}
+=== tap whose POST hangs, page shown again while it is on its way; list keeps getting through
+t=4s {"h1":"1 fødsel i gang","rows":["B | startet 13:19 | Ferdig | 1 t 20 min | igjen til 2 timer | Pressveer i 40 min | Grense 2–3 timer | Vannblære | Lam født"],"focus":"H1","contact":null}
+t=16s {"h1":"1 fødsel i gang","rows":["B | startet 13:19 | Ferdig | 1 t 20 min | igjen til 2 timer | Pressveer i 40 min | Grense 2–3 timer | Vannblære | Lam født"],"focus":"H1","contact":null}
+t=30s {"h1":"1 fødsel i gang","rows":["Søye 2388 ferdig | «Vannblære» 13:59 er ikke lagret. Fødselen er ferdig. | Forkast","B | startet 13:19 | Ferdig | 1 t 20 min | igjen til 2 timer | Pressveer i 40 min | Grense 2–3 timer | Vannblære | Lam født"],"focus":"LI lambing-1","contact":null}
+t=45s {"h1":"1 fødsel i gang","rows":["Søye 2388 ferdig | «Vannblære» 13:59 er ikke lagret. Fødselen er ferdig. | Forkast","B | startet 13:19 | Ferdig | 1 t 20 min | igjen til 2 timer | Pressveer i 40 min | Grense 2–3 timer | Vannblære | Lam født"],"focus":"LI lambing-1","contact":"Ingen kontakt siden 13:59"}

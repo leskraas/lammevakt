@@ -1,0 +1,29 @@
+const L = require('./drive.cjs')
+const { btn, tap, show, dump, log, sleep, calls } = L
+;(async () => {
+  const browser = await L.chromium.launch()
+  for (const [label, loseListLater] of [['contact stays lost after that one list', true], ['list keeps getting through', false]]) {
+    log(`=== tap whose POST hangs, page shown again while it is on its way; ${label}`)
+    const w = await L.world(browser, 'Søye 2388:50,B:40')
+    const { page, other } = w
+    let listLost = false
+    await page.route(calls, async (r) => {
+      if (r.request().method() === 'POST') { await sleep(40000); return r.abort().catch(() => {}) }
+      return listLost ? r.abort() : r.continue()
+    })
+    await show(other); await tap(other, 'Ferdig, Søye 2388')
+    // this phone has not seen that yet
+    await sleep(700); const t0 = Date.now(); await btn(page, 'Vannblære, Søye 2388').tap(); await sleep(1500)
+    await show(page, 1500)
+    if (loseListLater) listLost = true
+    const at = async (s, file) => { await sleep(Math.max(0, t0 + s * 1000 - Date.now())); await dump(`t=${s}s`, page); if (file) await L.shot(page, file) }
+    await at(4, loseListLater ? '4-gap-before-timeout-mobile.png' : null)
+    await at(16, loseListLater ? '4-gap-second-try-mobile.png' : null)
+    await at(30, loseListLater ? '4-gap-after-both-tries-mobile.png' : null)
+    await at(45)
+    if (loseListLater) { listLost = false; await page.unrouteAll({ behavior: 'ignoreErrors' }); await show(page); await dump('contact back, shown again', page) }
+    w.stop()
+  }
+  await browser.close()
+  process.exit(0)
+})()
