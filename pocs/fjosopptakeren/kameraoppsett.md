@@ -21,8 +21,8 @@ passord vises.
   før du går videre [oss]. Se [Hvor mye data](#hvor-mye-data) nederst.
 - Åpne PC-programmet **FoscamVMS**. Har du det ikke, hent det på `foscam.com/vms` og
   legg til kameraet med **Add Device** [manual].
-- Spør programmet om å lage en konto (**Create Account**), gjelder den bare på PC-en. Du
-  kan lage en, eller trykke **Cancel** [manual].
+- Programmet kan spørre om du vil lage en konto (**Create Account**). Den gjelder bare
+  på PC-en. Du kan lage en, eller trykke **Cancel** [manual].
 - Når du legger til kameraet, spør programmet om brukernavn og passord. Det er kameraets
   eget, ikke det du fikk av oss [manual]. Skriv det bare der, ikke send det til oss.
 - Finn kameraet i **Device List** til venstre. Trykk på det lille ikonet med tre streker
@@ -33,7 +33,8 @@ passord vises.
 ## 1. Posisjon: hele bingen i bildet
 
 SD4 kan snu seg og zoome. Snur noen det, er bingen ute av bildet, og vi ser ikke søyene.
-Kameraet kan fortsatt sende bilder til oss, av det det ser i stedet, også folk. Gjør derfor dette først: området i steg 3 tegnes i det bildet du velger her.
+Kameraet kan fortsatt sende bilder til oss av det det ser i stedet, også av folk. Gjør
+derfor dette først: området i steg 3 tegnes i det bildet du velger her.
 
 1. Åpne kameraet i FoscamVMS. Snu det med pilene [manual].
 2. Zoom med **+** og **−** ved **Focus**, som er den optiske zoomen på SD4 [manual].
@@ -91,9 +92,10 @@ bruker du opptak ved bevegelse, si fra til oss før du går videre [oss].
 
 1. Åpne kameraet med **Live**, trykk **More Function** og så **Motion Detection**
    [manual].
-2. Bryteren øverst skal være på. Er den av, slå den på. Er **Device-side Human Detection** valgt, trykk på
-   **Motion detection** under, så haken flytter seg dit [manual]. I teksten i manualen
-   heter valget bare **Human Detection**.
+2. Bryteren øverst skal være på. Er den av, slå den på [manual].
+3. Er **Device-side Human Detection** valgt, trykk på **Motion detection** under, så
+   haken flytter seg dit [manual]. I teksten i manualen heter valget bare **Human
+   Detection**.
 
 **På PC-en: Device Settings → Detector → Motion Detection** [manual]
 
@@ -120,9 +122,10 @@ bruker du opptak ved bevegelse, si fra til oss før du går videre [oss].
 Kameraet kan også reagere på lyd, og kan da sende egne bilder og video [manual]. Er det
 på, kan breking eller folk som prater i fjøset være nok.
 
-1. Sett **Detection switch** til **Off** og trykk **Save** [oss].
-2. Bruker du lydvarsling fra før, la den heller stå på, men slå av **Record** og
-   **Take snapshot** her også, trykk **Save**, og si fra til oss [oss].
+- **Bruker du ikke lydvarsling**: sett **Detection switch** til **Off** og trykk
+  **Save** [oss].
+- **Bruker du lydvarsling fra før**: la den stå på, men slå av **Record** og
+  **Take snapshot** her også. Trykk **Save**, og si fra til oss [oss].
 
 Se i appen igjen at haken fortsatt står på **Motion detection** [oss].
 
