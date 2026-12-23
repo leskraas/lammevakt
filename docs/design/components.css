@@ -386,6 +386,11 @@
   object-fit: contain;
   background: var(--raised);
 }
+.lv-missing { /* with lv-thumb and lv-whole: a small picture that can't be fetched */
+  box-sizing: border-box;
+  border: 1px dashed var(--edge);
+  background: none;
+}
 .lv-gap {
   grid-column: 1 / -1;
   box-sizing: border-box;

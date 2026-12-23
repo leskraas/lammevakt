@@ -1,22 +1,20 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
-import { day, pictureUrl, type Gap, type Picture } from '../api'
+import { useEffect, useRef, useState } from 'react'
+import { pictureUrl, type Gap, type Picture } from '../api'
 import { DayLine } from '../dayLine'
 import { icon } from '../icon'
+import { Retry } from '../Retry'
 import { dateAndTimeOf, dateOf, duration, HOUR, hourOf, timeOf } from '../times'
+import { useNight } from '../useNight'
 
 export const Route = createFileRoute('/natta')({
-  head: () => ({ meta: [{ title: 'Natta, Fjøsopptakeren' }] }),
+  head: () => ({ meta: [{ title: 'Natta, Fjøset' }] }),
   component: Night,
 })
 
 function Night() {
-  const [seen, setSeen] = useState<Awaited<ReturnType<typeof day>>>()
-
-  useEffect(() => {
-    day().then(setSeen, () => {}) // without an answer the page goes on saying that it fetches (#18 has the rest)
-  }, [])
-
+  const { seen, silent, ask } = useNight()
+  const title = useRef<HTMLHeadingElement>(null)
   const nothingYet = seen && !seen.before && !seen.pictures.length
   const count = seen && `${seen.gaps.length || 'Ingen'} hull over 10 min`
 
@@ -29,10 +27,10 @@ function Night() {
         </Link>
       </header>
       <div className="night">
-        <h1 className="lv-h1">Natta</h1>
+        <h1 className="lv-h1" ref={title} tabIndex={-1}>Natta</h1>
         <div role="status">
           {!seen ? (
-            <h2 className="lv-h2">Henter natta</h2>
+            <h2 className="lv-h2">{silent ? 'Får ikke kontakt med Lammevakt' : 'Henter natta'}</h2>
           ) : nothingYet ? (
             <>
               <h2 className="lv-h2">Venter på det første bildet</h2>
@@ -42,13 +40,14 @@ function Night() {
             <p className="lv-cap"><span>Siste døgn til {timeOf(seen.now)}</span> <span className="count">{count}</span></p>
           )}
         </div>
+        {!seen && silent && <Retry ask={ask} onGone={() => title.current?.focus()} />}
         {seen && !nothingYet && (
           <>
             <DayLine now={seen.now} gaps={seen.gaps} first={seen.before ? undefined : seen.pictures.at(-1)!.receivedAt} label={`Siste døgn: ${count!.toLowerCase()}`} />
             {groupBy(inOrder(seen), dateOf).map((ofDate) => (
-              <section className="day" key={ofDate[0].at}>
+              <section className="day" key={dateOf(ofDate[0].at)}>
                 <h2 className="lv-h2">{dateOf(ofDate[0].at)}</h2>
-                {groupBy(ofDate, (at) => Math.floor(at / HOUR)).map((ofHour) => <Hour key={ofHour[0].at} rows={ofHour} now={seen.now} />)}
+                {groupBy(ofDate, hourNumber).map((ofHour) => <Hour key={hourNumber(ofHour[0].at)} rows={ofHour} now={seen.now} />)}
               </section>
             ))}
             <p className="end">
@@ -78,18 +77,45 @@ function Hour({ rows, now }: { rows: Row[]; now: number }) {
         {gaps > 0 && <span> {gaps} hull</span>}
       </div>
       <ol className="lv-grid">
-        {rows.map((row) => ('gap' in row ? <GapRow key={row.gap.from} gap={row.gap} now={now} /> : <Cell key={row.picture.id} picture={row.picture} />))}
+        {rows.map((row) => ('gap' in row ? <GapRow key={row.gap.from} gap={row.gap} now={now} /> : <SmallPicture key={row.picture.id} picture={row.picture} dayTo={now} />))}
       </ol>
     </section>
   )
 }
 
-const Cell = ({ picture: { id, receivedAt } }: { picture: Picture }) => (
-  <li className="lv-cell">
-    <img className="lv-thumb lv-whole" loading="lazy" src={pictureUrl(id)} alt={`Bilde fra fjøset, ${timeOf(receivedAt)}`} />
-    {timeOf(receivedAt)}
-  </li>
-)
+/** Fetched when it is less than 300 px from the screen. `loading="lazy"` fetches more than half of the day at once. */
+function SmallPicture({ picture: { id, receivedAt }, dayTo }: { picture: Picture; dayTo: number }) {
+  const cell = useRef<HTMLLIElement>(null)
+  const [near, setNear] = useState(false)
+  const [failedIn, setFailedIn] = useState<number>() // the day it failed in: the next one tries it again
+  const failed = failedIn === dayTo
+
+  useEffect(() => {
+    if (near || failed) return
+    const observer = new IntersectionObserver((changes) => {
+      if (!changes.some((change) => change.isIntersecting)) return
+      setNear(true)
+    }, { rootMargin: '300px 0px' })
+    observer.observe(cell.current!)
+    return () => observer.disconnect()
+  }, [near, failed])
+
+  function fail() {
+    setFailedIn(dayTo)
+    setNear(false) // the next day tries it only when it is near the screen then
+  }
+
+  return (
+    <li className="lv-cell" ref={cell}>
+      {near && !failed ? (
+        <img className="lv-thumb lv-whole" src={pictureUrl(id)} alt={`Bilde fra fjøset, ${timeOf(receivedAt)}`} onError={fail} />
+      ) : (
+        <span className={failed ? 'lv-thumb lv-whole lv-missing' : 'lv-thumb lv-whole'} />
+      )}
+      {timeOf(receivedAt)}
+    </li>
+  )
+}
 
 function GapRow({ gap: { from, to }, now }: { gap: Gap; now: number }) {
   const began = from < now - 24 * HOUR ? dateAndTimeOf(from) : timeOf(from)
@@ -100,6 +126,8 @@ function GapRow({ gap: { from, to }, now }: { gap: Gap; now: number }) {
     </li>
   )
 }
+
+const hourNumber = (at: number) => Math.floor(at / HOUR)
 
 /** In the order each group first turns up. */
 function groupBy(rows: Row[], groupOf: (at: number) => string | number) {

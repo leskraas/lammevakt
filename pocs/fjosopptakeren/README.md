@@ -15,6 +15,7 @@ without a picture it says that it can't see the barn, and after 5 seconds withou
 
 «Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first,
 with each gap of more than 10 minutes where it was, and a line over the whole day.
+It fetches only the pictures near the screen, and asks when it is opened and when the phone is taken up again.
 
 With the receiver running (below), and its key in `$KEY`:
 
@@ -23,8 +24,14 @@ pnpm install --frozen-lockfile
 RECEIVER_URL=http://127.0.0.1:8080 RECEIVER_KEY="$KEY" pnpm dev   # http://127.0.0.1:4110
 ```
 
-`CAMERA` picks the camera, `cam-1` when it is not set. The key stays on the server. **Do not put the page online
-yet:** until the farm's access code is built, whoever has the address sees the pictures.
+`CAMERA` picks the camera, `cam-1` when it is not set. The key stays on the server.
+`FARM_CODE` is the farm's code, 10 to 200 characters; `pnpm dev` uses the made-up `lam-eksempel` when it is not set.
+
+### Who gets in
+
+A phone gets in with the farm's code, typed once. `src/start.ts` puts one check, `src/door.server.ts`, in front of every
+address, so an address added later is shut too. Open to all are only the files in `public/` and the built scripts and
+styles. An address the framework can't read, such as `/%E0%A4%A`, gets its short error before the check. **Do not put the page online yet:** nothing limits how many codes a stranger may try.
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
 uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
