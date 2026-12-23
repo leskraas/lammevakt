@@ -98,6 +98,15 @@ bilder. Derfor må du bytte før du går til steg 4.
    Uten område og tidsplan skjer det ingenting [manual].
 9. Trykk **Save** [manual].
 
+**På PC-en: Device Settings → Detector → Sound Detection** [manual]
+
+Kameraet kan også reagere på lyd, og kan da sende egne bilder og video [manual]. Er det
+på, kan breking eller folk som prater i fjøset være nok.
+
+1. Sett **Detection switch** til **Off** og trykk **Save** [oss].
+2. Bruker du lydvarsling fra før, la den heller stå på, men slå av **Record** og
+   **Take snapshot** her også, trykk **Save**, og si fra til oss [oss].
+
 Se i appen igjen at haken fortsatt står på **Motion detection** [oss].
 
 ## 4. Snapshot: et bilde hvert 15. sekund

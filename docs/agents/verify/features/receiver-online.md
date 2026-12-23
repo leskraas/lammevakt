@@ -28,7 +28,8 @@ snapshot, a check, and the data estimate. It marks each step `[manual]` (from
 Foscam's manual for a group of models that names SD4) or `[oss]` (our advice),
 says none is tried on a real SD4, and never asks for the camera's own password.
 Human detection goes off, in the phone app, before the snapshot step. It asks
-for no memory card and no video: **Record** stays off.
+for no memory card and no video: **Record** stays off. Sound detection goes off
+too, or at least its **Record** and **Take snapshot**.
 
 ## Gotchas
 
