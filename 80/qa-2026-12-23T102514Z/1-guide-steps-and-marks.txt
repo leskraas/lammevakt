@@ -1,0 +1,72 @@
+$ grep -nE '^#|\[manual\]|\[oss\]|prøvd' pocs/fjosopptakeren/kameraoppsett.md
+1:# Kameraoppsett: få Foscam SD4 til å sende bilder
+10:**Ingen av stegene er prøvd på et ekte SD4 ennå.** De som er merket **[manual]**, er
+12:**[oss]**, er vårt eget råd. Navnene kan være litt annerledes hos deg. Finner du ikke
+16:## Før du begynner
+21:  før du går videre [oss]. Se [Hvor mye data](#hvor-mye-data) nederst.
+23:  legg til kameraet med **Add Device** [manual].
+25:  på PC-en. Du kan lage en, eller trykke **Cancel** [manual].
+27:  eget, ikke det du fikk av oss [manual]. Skriv det bare der, ikke send det til oss.
+29:  under navnet, og så **Setup**. Da kommer **Device Settings** [manual]. Når det står
+31:- Ta bilde av det som står der fra før, så du kan stille det tilbake [oss].
+33:## 1. Posisjon: hele bingen i bildet
+39:1. Åpne kameraet i FoscamVMS. Snu det med pilene [manual].
+40:2. Zoom med **+** og **−** ved **Focus**, som er den optiske zoomen på SD4 [manual].
+41:   Skjer det ingenting, bruk **Zoom** [oss]. Hele bingen skal synes, med litt gulv
+42:   rundt [oss].
+43:3. Ved **Preset**: trykk **+**, skriv navnet `binge` og trykk **OK** [manual]. Navnet
+44:   kan ikke ha spesialtegn [manual].
+46:   **Preset**. Hele bingen skal komme tilbake [oss]. Manualen sier ikke om zoomen
+49:   **Go to preset position**, velg `binge` og trykk **Save** [manual]. Da går kameraet
+51:6. Ikke start **Cruise** [oss]. Da snur kameraet seg hele tiden. Går det allerede,
+52:   trykk ■ ved **Cruise** [manual].
+54:Si dette til alle som bruker kameraet [oss]: Har du snudd det, sett det tilbake med en
+57:- **På PC-en**, i FoscamVMS: velg `binge` ved **Preset** og trykk ▶ [manual].
+59:  **Reboot Camera** i innstillingene til kameraet [manual]. Da skal det gå tilbake til
+60:  `binge` av seg selv, hvis steg 5 over er gjort [oss].
+62:## 2. FTP: hvor bildene skal
+64:**Device Settings → Network → FTP** [manual]
+74:Feltene er fra manualen, verdiene er våre [oss]. Står **Mode** på **Port**, bytt til
+77:Trykk **Save**, så **Test** [manual]. Feiler testen, se steg 5.
+80:et navn. Godtar ikke kameraet navnet, stopp her og si fra til oss [oss].
+82:## 3. Bevegelse: slå av menneskesøk, slå på bevegelse
+85:fabrikken ser det etter mennesker [manual]. Da kan det hende at sauene ikke gir noen
+89:bruker du opptak ved bevegelse, si fra til oss før du går videre [oss].
+94:   [manual].
+95:2. Bryteren øverst skal være på. Er den av, slå den på [manual].
+97:   haken flytter seg dit [manual]. I teksten i manualen heter valget bare **Human
+100:**På PC-en: Device Settings → Detector → Motion Detection** [manual]
+102:1. Sett **Detection switch** til **On** [manual].
+103:2. Trykk **Set detection area** og tegn området [manual]. Dekk hele bingen der søyene
+104:   ligger, og hold porten og gangen utenfor [oss].
+105:3. Sett **Sensitivity** til **High** [oss]. Da er sjansen større for bilder også når
+107:4. Sett **Trigger interval** til **5s**, det laveste [oss]. Manualen sier ikke om et
+109:5. Sett **Snap interval** til **5s**, det høyeste [oss]. Sender kameraet egne bilder
+112:   **Take snapshot** [oss]. Lyden kan skremme dyra, bildene styres i steg 4, og
+115:   dem fra før [oss]. Ellers kan kameraet varsle deg mange ganger hver natt.
+116:8. Under **Schedule**: trykk **All**, øverst til venstre, så alt blir rødt [manual].
+117:   Uten område og tidsplan skjer det ingenting [manual].
+118:9. Trykk **Save** [manual].
+120:**På PC-en: Device Settings → Detector → Sound Detection** [manual]
+122:Kameraet kan også reagere på lyd, og kan da sende egne bilder og video [manual]. Er det
+126:  **Save** [oss].
+128:  **Take snapshot** her også. Trykk **Save**, og si fra til oss [oss].
+130:Se i appen igjen at haken fortsatt står på **Motion detection** [oss].
+132:## 4. Snapshot: et bilde hvert 15. sekund
+134:**Device Settings → Video → Snapshot** [manual]
+136:1. Sett **Manual snap quality** til **Medium** [oss]. **High** kan gi større bilder og
+138:2. **Pictures save to**: **FTP** [manual].
+139:3. Slå på **Enable timing to capture** [manual].
+140:4. **Capture interval**: `15` [oss]. Kameraet tar tall fra 5 og oppover [manual].
+141:5. Under **Schedule**: trykk **All**, så alt blir rødt [manual].
+142:6. Trykk **Save** [manual].
+144:Manualen sier at kameraet tar bilder når noe rører seg i området, også her [manual].
+147:Si fra til familie og avløsere at kameraet tar bilder [oss].
+149:## 5. Se at det virker
+151:1. Start kameraet på nytt: **Device Settings → System → Reboot** [manual]. Se at hele
+152:   bingen er i bildet når det er i gang igjen [oss].
+153:2. Gå gjennom bingen, så noe rører seg, og send oss en melding [oss]. Vi ser etter
+156:| Dette skjer | Prøv dette [oss] |
+164:## Hvor mye data
+166:**Dette er et anslag, ikke noe vi har målt** [oss]. Et bilde fra SD4 kan være opptil
+167:2304 x 1536 punkter [manual]. Vi regner med at det er rundt 350 kB med kvaliteten

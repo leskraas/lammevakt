@@ -1,0 +1,31 @@
+$ sed -n '/^## 1\./,/^## 2\./p' pocs/fjosopptakeren/kameraoppsett.md
+## 1. Posisjon: hele bingen i bildet
+
+SD4 kan snu seg og zoome. Snur noen det, er bingen ute av bildet, og vi ser ikke søyene.
+Kameraet kan fortsatt sende bilder til oss av det det ser i stedet, også av folk. Gjør
+derfor dette først: området i steg 3 tegnes i det bildet du velger her.
+
+1. Åpne kameraet i FoscamVMS. Snu det med pilene [manual].
+2. Zoom med **+** og **−** ved **Focus**, som er den optiske zoomen på SD4 [manual].
+   Skjer det ingenting, bruk **Zoom** [oss]. Hele bingen skal synes, med litt gulv
+   rundt [oss].
+3. Ved **Preset**: trykk **+**, skriv navnet `binge` og trykk **OK** [manual]. Navnet
+   kan ikke ha spesialtegn [manual].
+4. Prøv den: snu og zoom kameraet bort, velg `binge` i lista og trykk ▶ ved
+   **Preset**. Hele bingen skal komme tilbake [oss]. Manualen sier ikke om zoomen
+   lagres. Kommer den ikke tilbake, si fra til oss.
+5. **Device Settings → PTZ → PTZ parameters**: under **Start-up option**, velg
+   **Go to preset position**, velg `binge` og trykk **Save** [manual]. Da går kameraet
+   tilbake dit når det starter på nytt, for eksempel etter strømbrudd.
+6. Ikke start **Cruise** [oss]. Da snur kameraet seg hele tiden. Går det allerede,
+   trykk ■ ved **Cruise** [manual].
+
+Si dette til alle som bruker kameraet [oss]: Har du snudd det, sett det tilbake med en
+gang. Det kan sende bilder til oss imens.
+
+- **På PC-en**, i FoscamVMS: velg `binge` ved **Preset** og trykk ▶ [manual].
+- **På telefonen**: manualen viser ingen knapp for det. Start kameraet på nytt med
+  **Reboot Camera** i innstillingene til kameraet [manual]. Da skal det gå tilbake til
+  `binge` av seg selv, hvis steg 5 over er gjort [oss].
+
+## 2. FTP: hvor bildene skal

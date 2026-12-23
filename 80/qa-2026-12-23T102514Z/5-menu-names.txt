@@ -1,0 +1,87 @@
+Every bold term of the guide against the text layer of the long manual (V1.2).
+Bold Norwegian sentences and our own words are expected to be 'NOT IN TEXT'.
+Checked by eye on the manual's screenshots, the menu names not in the text layer:
+  'Go to preset position'        PDF page 65 (PTZ parameters)
+  'Device-side Human Detection'  PDF page 9 (app, Motion Detection)
+  'Medium'                       PDF pages 54-55 (Snapshot; the text says 'Middle')
+  'Record' as an Action box      PDF pages 58 and 61 (the text says 'Recording')
+  '−' beside Focus               PDF page 35
+
+bold term | guide lines | pages of the long manual (text layer) whose text has it
+Foscam SD4 | [3] | Foscam SD4: NOT IN TEXT
+Vi spør aldri om passordet til kameraet eller til Foscam-kontoen din. | [6] | Vi spør aldri om passordet til kameraet eller til Foscam-kontoen din.: NOT IN TEXT
+Ingen av stegene er prøvd på et ekte SD4 ennå. | [10] | Ingen av stegene er prøvd på et ekte SD4 ennå.: NOT IN TEXT
+[manual] | [10] | [manual]: NOT IN TEXT
+[oss] | [12] | [oss]: NOT IN TEXT
+servernavn | [18] | servernavn: NOT IN TEXT
+brukernavn | [18] | brukernavn: NOT IN TEXT
+passord | [18] | passord: NOT IN TEXT
+2 GB i døgnet | [20] | 2 GB i døgnet: NOT IN TEXT
+FoscamVMS | [22] | FoscamVMS: [22, 23]
+Add Device | [23] | Add Device: [2, 4, 6, 23, 24, 32]
+Create Account | [24] | Create Account: [23]
+Cancel | [25] | Cancel: [10, 37]
+Device List | [28] | Device List: [4, 5, 29, 32]
+Setup | [29] | Setup: [3, 4, 6, 22, 33, 74]
+Device Settings | [29, 30] | Device Settings: [12, 33, 35, 37]
++ | [40, 43] | +: [17]
+− | [40] | −: NOT IN TEXT
+Focus | [40] | Focus: [8, 35, 36]
+Zoom | [41] | Zoom: [7, 8, 35, 36, 64]
+Preset | [43, 46, 57] | Preset: [7, 8, 35, 37, 64, 67]
+OK | [43] | OK: [37]
+Device Settings → PTZ → PTZ parameters | [48] | Device Settings: [12, 33, 35, 37]; PTZ: [35, 64]; PTZ parameters: [64]
+Start-up option | [48] | Start-up option: [64]
+Go to preset position | [49] | Go to preset position: NOT IN TEXT
+Save | [49, 77, 118, 126, 128, 142] | Save: [5, 10, 17, 37, 40, 41]
+Cruise | [51, 52] | Cruise: [34, 35, 36, 64, 65, 66]
+På PC-en | [57] | På PC-en: NOT IN TEXT
+På telefonen | [58] | På telefonen: NOT IN TEXT
+Reboot Camera | [59] | Reboot Camera: [21]
+Device Settings → Network → FTP | [64] | Device Settings: [12, 33, 35, 37]; Network: [3, 7, 18, 20, 22, 25]; FTP: [48, 55, 58, 59, 62]
+Mode | [74] | Mode: [4, 5, 7, 8, 9, 11]
+Port | [74, 75] | Port: [2, 3, 4, 8, 9, 10]
+PASV | [75] | PASV: [48]
+Test | [77, 158] | Test: [3, 4, 20, 46, 48, 49]
+eller | [84] | eller: [46, 76, 77, 78, 80]
+I Foscam-appen på telefonen: | [91] | I Foscam-appen på telefonen:: NOT IN TEXT
+Live | [93] | Live: [2, 4, 5, 6, 7, 9]
+More Function | [93] | More Function: [7, 9, 13]
+Motion Detection | [93] | Motion Detection: [9, 10, 58, 61]
+Device-side Human Detection | [96, 159] | Device-side Human Detection: NOT IN TEXT
+Motion detection | [96, 130, 159] | Motion detection: [9, 10, 58, 61]
+Human Detection | [97] | Human Detection: [9]
+På PC-en: Device Settings → Detector → Motion Detection | [100] | På PC-en: Device Settings: NOT IN TEXT; Detector: [58]; Motion Detection: [9, 10, 58, 61]
+Detection switch | [102, 125, 159] | Detection switch: [58, 61]
+On | [102] | On: [2, 3, 4, 5, 6, 7]
+Set detection area | [103] | Set detection area: [58]
+Sensitivity | [105] | Sensitivity: [9, 11, 58, 61]
+High | [105, 136] | High: [3, 4, 8, 9, 11, 36]
+Trigger interval | [107] | Trigger interval: [58, 61]
+5s | [107, 109] | 5s: [9, 58, 61]
+Snap interval | [109] | Snap interval: [58, 61]
+Action | [111] | Action: [59]
+Camera sound | [111] | Camera sound: [59, 61]
+PC sound | [111] | PC sound: [59, 61]
+Record | [111, 113, 127] | Record: [3, 7, 10, 14, 15, 20]
+Take snapshot | [112, 128] | Take snapshot: [59, 62]
+Send email | [114] | Send email: [49, 58]
+Push message to the Phone | [114] | Push message to the Phone: [59, 62]
+Schedule | [116, 141] | Schedule: [7, 9, 10, 11, 14, 55]
+All | [116, 141] | All: [2, 3, 4, 7, 9, 10]
+På PC-en: Device Settings → Detector → Sound Detection | [120] | På PC-en: Device Settings: NOT IN TEXT; Detector: [58]; Sound Detection: [9, 11, 60]
+Bruker du ikke lydvarsling | [125] | Bruker du ikke lydvarsling: NOT IN TEXT
+Off | [125] | Off: [3, 9, 10, 18, 19, 22]
+Bruker du lydvarsling fra før | [127] | Bruker du lydvarsling fra før: NOT IN TEXT
+Device Settings → Video → Snapshot | [134] | Device Settings: [12, 33, 35, 37]; Video: [3, 4, 5, 6, 7, 8]; Snapshot: [7, 33, 50, 54, 59, 62]
+Manual snap quality | [136] | Manual snap quality: [55]
+Medium | [136, 168] | Medium: NOT IN TEXT
+Pictures save to | [138] | Pictures save to: [55]
+FTP | [138] | FTP: [48, 55, 58, 59, 62]
+Enable timing to capture | [139] | Enable timing to capture: [55]
+Capture interval | [140] | Capture interval: [55]
+Device Settings → System → Reboot | [151] | Device Settings: [12, 33, 35, 37]; System: [3, 38, 41, 47, 52, 71]; Reboot: [3, 21, 64, 71, 73]
+Dette er et anslag, ikke noe vi har målt | [166] | Dette er et anslag, ikke noe vi har målt: NOT IN TEXT
+15. sekund | [176] | 15. sekund: NOT IN TEXT
+2 GB | [176] | 2 GB: NOT IN TEXT
+60 GB | [176] | 60 GB: NOT IN TEXT

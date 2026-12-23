@@ -1,0 +1,40 @@
+$ pnpm --dir pocs/fjosopptakeren test   (after pnpm install --frozen-lockfile and pnpm build), head a2f282d28fb8ddfb95ab0d0efded0c755b8101ef
+
+> fjosopptakeren@ test /tmp/claude-0/s/769340673453/scratchpad/f77/wt/80-qa/pocs/fjosopptakeren
+> cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t . && cd .. && playwright test
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+......................
+----------------------------------------------------------------------
+Ran 22 tests in 13.253s
+
+OK
+
+Running 13 tests using 2 workers
+
+
+  ✓   2 e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came (1.6s)
+
+  ✓   3 e2e/newest.spec.ts:54:1 › a picture that is slow or never comes leaves the page saying that it is fetching, never a time over an empty box (1.2s)
+
+  ✓   1 e2e/receiver.spec.ts:9:1 › whatever goes wrong with the receiver, the caller hears only "No answer" and the log says why, without the key (5.0s)
+  ✓   4 e2e/newest.spec.ts:84:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends (25.7s)
+
+  ✓   5 e2e/newest.spec.ts:119:1 › after 12 seconds without an answer the page no longer says what it knew, whatever the phone’s clock does (16.0s)
+
+  ✓   6 e2e/newest.spec.ts:150:1 › a new picture takes the old one’s place by itself, together with its time and age (7.5s)
+
+  ✓   7 e2e/newest.spec.ts:184:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (31.6s)
+
+  ✓   8 e2e/newest.spec.ts:223:1 › a download that stalls is given up after a minute, and the picture is fetched again (6.5s)
+
+  ✓   9 e2e/newest.spec.ts:239:1 › a slow answer does not make the picture older (4.9s)
+
+  ✓  10 e2e/newest.spec.ts:253:1 › a phone whose clock is an hour wrong shows the same age (1.0s)
+
+  ✓  11 e2e/newest.spec.ts:269:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again (22.9s)
+
+  ✓  12 e2e/newest.spec.ts:302:1 › on a phone on its side the picture, the age and the facts are all on the screen (724ms)
+  ✓  13 e2e/newest.spec.ts:315:1 › a wrong address answers in Norwegian (614ms)
+
+  13 passed (2.0m)

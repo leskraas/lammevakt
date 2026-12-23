@@ -1,0 +1,19 @@
+$ grep -nE 'menneske|Human Detection|Motion detection|^## ' pocs/fjosopptakeren/kameraoppsett.md
+16:## Før du begynner
+33:## 1. Posisjon: hele bingen i bildet
+62:## 2. FTP: hvor bildene skal
+82:## 3. Bevegelse: slå av menneskesøk, slå på bevegelse
+84:Kameraet kan se etter mennesker **eller** etter bevegelse, ikke begge deler. Fra
+85:fabrikken ser det etter mennesker [manual]. Da kan det hende at sauene ikke gir noen
+88:Etter byttet varsler ikke kameraet om mennesker lenger. Bruker du det som alarm, eller
+96:3. Er **Device-side Human Detection** valgt, trykk på **Motion detection** under, så
+130:Se i appen igjen at haken fortsatt står på **Motion detection** [oss].
+132:## 4. Snapshot: et bilde hvert 15. sekund
+149:## 5. Se at det virker
+159:| Testen går bra, men vi ser ingen bilder | Sjekk i appen at **Motion detection** er valgt, ikke **Device-side Human Detection**. Sjekk så at **Detection switch** er på, og at området dekker bingen. |
+164:## Hvor mye data
+
+Long manual (V1.2), app 'More Function':
+286:Note: Motion Detection and Human Detection (The doorbell is face Detection) cannot be turned on at
+287-the same time.The default is human detection (The doorbell is face Detection).
+PDF page 9 screenshot: options 'Device-side Human Detection' (ticked) and 'Motion detection'.
