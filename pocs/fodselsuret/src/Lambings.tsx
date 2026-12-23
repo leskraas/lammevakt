@@ -365,7 +365,7 @@ function Unsaved({ taps, name, now, why, waits, busy, onRetry, onDiscard }: Unsa
   const message = useId() // one lambing can have two frames, whose buttons have the same names
   return (
     <div className="lv-unsaved">
-      <p id={message} role="alert">{taps.map(({ key, kind, at }, i) => <Fragment key={key}>{i > 0 && ' og '}<span className="whole">«{TAP_NAMES[kind]}»</span> {startTime(at, now)}</Fragment>)} er ikke lagret. {why}</p>
+      <p id={message} role="alert">{taps.map(({ key, kind, at }, i) => <Fragment key={key}>{i > 0 && ' og '}<span className="whole">«{TAP_NAMES[kind]}» {startTime(at, now)}</span></Fragment>)} er ikke lagret. {why}</p>
       <div>
         {onRetry && <button type="button" className="lv-btn again" aria-label={`Prøv igjen, ${name}`} aria-describedby={message} aria-disabled={waits} aria-busy={busy} onClick={onRetry}>Prøv igjen</button>}
         <button type="button" className="lv-btn lv-bare" aria-label={`Forkast, ${name}`} aria-describedby={message} aria-disabled={waits} onClick={onDiscard}>Forkast</button>

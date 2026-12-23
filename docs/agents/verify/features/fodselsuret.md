@@ -1,14 +1,16 @@
 # Fødselsuret
 
-`pocs/fodselsuret/`: open the app with the farm's code, start a lambing, see its clock, log «Vannblære», end it, and see
-what was not saved.
+`pocs/fodselsuret/`: open the app with the farm's code, start a lambing, see its clock, log «Vannblære» and «Lam født»,
+end it, and see what was not saved.
 
 ## Sub-features
 
 - The code screen: «Gårdskode», once per phone.
 - The list of ongoing lambings, nearest limit first, or «Ingen fødsler i gang».
 - «Fødsel i gang» with an optional name, and «Ferdig».
-- «Vannblære»: the 30-minute clock takes the straining clock's place. It can be logged once, or skipped.
+- «Vannblære»: the 30-minute clock takes the straining clock's place. It can be logged once, or skipped,
+  and not after a lamb: then it stays in its place, greyed out.
+- «Lam født», once for each lamb: the 1-hour clock starts again at each. The button has the number of lambs and the last one's time.
 - «er ikke lagret» with «Prøv igjen» and «Forkast»: in the lambing for a step, as its own card without a clock for a start.
 - A step the server refuses, since the other phone ended the lambing or logged a newer step, has the reason and only «Forkast».
 - «Ingen kontakt siden 03:12» above the start field, from the first request that fails until one is answered.
@@ -21,6 +23,7 @@ what was not saved.
 It is ready when `/` answers 200. Needs no account or key: the database is in memory, starts empty and is gone
 when the server stops. `SEED="Søye 2417:130,Binge 3:82"` in front starts lambings that many minutes ago.
 A third number is a water bag that many minutes ago: `SEED="Søye 2388:80:24"` shows «6 min igjen til 30 min».
+The numbers after that are lambs, and the water bag may be empty: `SEED="Søye 2388:152:77:48,Binge 3:82::60:10"`.
 
 «Ingen kontakt.»: start it with `FARM_CODE=for-kort`, which is under 10 characters. `/` answers 500, and
 `FARM_CODE must be set` stands in the server's output and nowhere else. With `DATABASE_URL=` pointing at nothing, such as `postgres://a:b@127.0.0.1:1/c`, the code screen
@@ -37,14 +40,17 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   the next start.
 - Button «Vannblære, <name>». Once logged it has a check and its time, its name ends with the time
   («Vannblære, Søye 2388, 02:48»), and it is `aria-disabled` but keeps the focus. The lambing moves to its new place
-  and has the class `new` for 1.6 s.
+  and has the class `new` for 1.6 s. After a lamb without a water bag it is `aria-disabled` too, without a time.
+- Button «Lam født, <name>», and after a lamb «Lam født, 1 lam 02:24, <name>». The class `new` as above.
 - To stop the server, abort `**/_serverFn/**` with `page.route`: the database in memory is gone when the real one stops.
   Buttons «Prøv igjen, <name>» and «Forkast, <name>». The message says ««Vannblære» 03:12 er ikke lagret. Klokka går
-  fortsatt fra 01:02.», and a second step joins it with «og». A new tap on a step that failed is «Prøv igjen».
+  fortsatt fra 01:02.», and a second step joins it with «og». A new tap on a step that failed is «Prøv igjen»,
+  but on «Lam født» it is one more lamb.
   A tap is asked for twice, and then the list. The message comes when the first try gets no answer: at once for an aborted
   request, after 12 s for a server that hangs, whose other buttons wait for up to 36 s.
 - To get a refusal, use two phones: end the lambing on one, then tap «Vannblære» on the other without a reload. The lambing
   becomes its line «<name> ferdig 03:15» with the message under it: ««Vannblære» 03:16 er ikke lagret. Fødselen er ferdig 03:15.»
+  Or log «Lam født» on one, then tap «Vannblære» on the other: «Siste steg er «Lam født» 03:12.»
   Or tap «Ferdig» on a phone without contact, log «Vannblære» on the other in a later minute, then tap «Prøv igjen» with contact:
   ««Ferdig» 03:11 er ikke lagret. Siste steg er «Vannblære» 03:12.» If the lambing is ended after that, the message stays under
   its line with «Fødselen er ferdig». When only the list gets through (abort the POSTs), the line and the reason
@@ -53,11 +59,11 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - A second phone, or a phone without the code, is a new browser context.
 - The list's own request is the GET to `/_serverFn/` right after the right code, and each time the page is shown
   again. Replay the list's request with its headers but no cookie, or a made-up one: the answer is the same as
-  for nobody, and differs from the farm's. A start, a «Vannblære» and a «Ferdig» are POSTs; without the code they answer 401.
-- A start, a «Vannblære» and a «Ferdig» carry the time of the tap, in ms, and the first two a key the phone made:
-  replaying a start with the farm's cookie gives the same lambing, not a new one.
-  The server refuses a time in the future, a «Vannblære» or a «Ferdig» before the last step, both by the whole minute, a second
-  «Vannblære» with another key, and a «Vannblære» on a finished lambing. It still answers 200, with the list and `refused` in the
+  for nobody, and differs from the farm's. A start, a step and a «Ferdig» are POSTs; without the code they answer 401.
+- A start, a «Vannblære», a «Lam født» and a «Ferdig» carry the time of the tap, in ms, and all but «Ferdig» count by a key the phone made:
+  replaying a start with the farm's cookie gives the same lambing, not a new one, and a «Lam født» the same lamb. The list has each step's key.
+  The server refuses a time in the future, a step or a «Ferdig» before the last step, both by the whole minute, a second
+  «Vannblære» with another key, a «Vannblære» after a lamb, and any step on a finished lambing. It still answers 200, with the list and `refused` in the
   body. `last` in it is the lambing's last step and its time. It is missing for a time in the future on an ongoing lambing.
   `water_bag was refused` stands in the server's output, and never in the answer or on the page.
   The page then shows «er ikke lagret», without «Ingen kontakt», and with «Prøv igjen» only when there is no `last`.
@@ -79,4 +85,4 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Every address but `/` leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4136.
+- `pnpm check` uses the ports 4112 to 4140.
