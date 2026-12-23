@@ -1,0 +1,68 @@
+=== door open where pathname.endsWith('ead8fafd0c1c00382aedaa2385f60c756080cd14970746e1c0b10075ff4ef299')
+ pocs/fjosopptakeren/src/start.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+build 0
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✘  1 e2e/code.spec.ts:25:1 › without the code every address shows only the code page, and a picture or a data call gives nothing (613ms)
+
+
+  1) e2e/code.spec.ts:25:1 › without the code every address shows only the code page, and a picture or a data call gives nothing 
+
+    Error: http://127.0.0.1:38303/_serverFn/ead8fafd0c1c00382aedaa2385f60c756080cd14970746e1c0b10075ff4ef299
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   401,
+    -   "",
+    +   200,
+    +   "{\"t\":10,\"i\":0,\"p\":{\"k\":[\"result\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"now\",\"days\",\"nights\",\"worst\"],\"v\":[{\"t\":0,\"s\":1798039205848},{\"t\":9,\"i\":2,\"a\":[{\"t\":10,\"i\":3,\"p\":{\"k\":[\"start\",\"isToday\",\"startedAt\",\"beforeFirst\",\"silence\",\"measured\"],\"v\":[{\"t\":0,\"s\":1797980400000},{\"t\":2,\"s\":2},{\"t\":0,\"s\":1798039205617},{\"t\":2,\"s\":3},{\"t\":2,\"s\":0},{\"t\":10,\"i\":4,\"p\":{\"k\":[\"perHour\",\"between\",\"size\",\"bytes\",\"gap\"],\"v\":[{\"t\":2,\"s\":0},{\"t\":2,\"s\":0},{\"t\":0,\"s\":24078},{\"t\":0,\"s\":24078},{\"t\":10,\"i\":5,\"p\":{\"k\":[\"from\",\"to\",\"goingOn\"],\"v\":[{\"t\":0,\"s\":1798039205617},{\"t\":0,\"s\":1798039205848},{\"t\":2,\"s\":2}]},\"o\":0}]},\"o\":0}]},\"o\":0},{\"t\":10,\"i\":6,\"p\":{\"k\":[\"start\",\"isToday\",\"startedAt\",\"beforeFirst\",\"silence\",\"measured\"],\"v\":[{\"t\":0,\"s\":1797894000000},{\"t\":2,\"s\":3},{\"t\":2,\"s\":0},{\"t\":2,\"s\":2},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0}]},\"o\":0},{\"t\":10,\"i\":7,\"p\":{\"k\":[\"start\",\"isToday\",\"startedAt\",\"beforeFirst\",\"silence\",\"measured\"],\"v\":[{\"t\":0,\"s\":1797807600000},{\"t\":2,\"s\":3},{\"t\":2,\"s\":0},{\"t\":2,\"s\":2},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0}]},\"o\":0},{\"t\":10,\"i\":8,\"p\":{\"k\":[\"start\",\"isToday\",\"startedAt\",\"beforeFirst\",\"silence\",\"measured\"],\"v\":[{\"t\":0,\"s\":1797721200000},{\"t\":2,\"s\":3},{\"t\":2,\"s\":0},{\"t\":2,\"s\":2},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0}]},\"o\":0},{\"t\":10,\"i\":9,\"p\":{\"k\":[\"start\",\"isToday\",\"startedAt\",\"beforeFirst\",\"silence\",\"measured\"],\"v\":[{\"t\":0,\"s\":1797634800000},{\"t\":2,\"s\":3},{\"t\":2,\"s\":0},{\"t\":2,\"s\":2},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0}]},\"o\":0},{\"t\":10,\"i\":10,\"p\":{\"k\":[\"start\",\"isToday\",\"startedAt\",\"beforeFirst\",\"silence\",\"measured\"],\"v\":[{\"t\":0,\"s\":1797548400000},{\"t\":2,\"s\":3},{\"t\":2,\"s\":0},{\"t\":2,\"s\":2},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0}]},\"o\":0},{\"t\":10,\"i\":11,\"p\":{\"k\":[\"start\",\"isToday\",\"startedAt\",\"beforeFirst\",\"silence\",\"measured\"],\"v\":[{\"t\":0,\"s\":1797462000000},{\"t\":2,\"s\":3},{\"t\":2,\"s\":0},{\"t\":2,\"s\":2},{\"t\":2,\"s\":0},{\"t\":2,\"s\":0}]},\"o\":0}],\"o\":0},{\"t\":9,\"i\":12,\"a\":[],\"o\":0},{\"t\":2,\"s\":0}]},\"o\":0}]},\"o\":0}",
+      ]
+
+      45 |       for (const accept of ['*/*', 'text/html']) {
+      46 |         const got = await stranger.fetch(answer.url(), { headers: { ...answer.request().headers(), accept, ...(cookie && { cookie }) } })
+    > 47 |         expect([got.status(), await got.text()], answer.url()).toEqual([401, ''])
+         |                                                                ^
+      48 |       }
+=== door open where pathname === '/tall'
+ pocs/fjosopptakeren/src/start.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+build 0
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✘  1 e2e/code.spec.ts:25:1 › without the code every address shows only the code page, and a picture or a data call gives nothing (5.8s)
+
+
+  1) e2e/code.spec.ts:25:1 › without the code every address shows only the code page, and a picture or a data call gives nothing 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByLabel('Gårdskode')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByLabel('Gårdskode') with timeout 5000ms
+      - waiting for getByLabel('Gårdskode')
+
+
+      57 |   for (const path of ['', 'natta', 'tall', 'finnes-ikke?a=1', 'bilde']) {
+      58 |     await page.goto(barn.url + path)
+    > 59 |     await expect(field(page)).toBeVisible()
+         |                               ^
+      60 |     expect(page.url()).toBe(barn.url + path)
+      61 |     expect(await page.locator('body').innerText()).toMatch(/^Fjøset\s+Gårdskode\s+Du skriver den bare én gang her\.\s+Åpne$/)
+      62 |   }
