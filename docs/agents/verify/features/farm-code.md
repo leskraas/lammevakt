@@ -16,6 +16,7 @@
 - «Får ikke kontakt. Prøv igjen.» within 7 seconds, when the receiver or the app does not answer, and before anything is typed
   too when `FARM_CODE` is missing or not 10 to 200 characters. Then only the app's output says why.
 - Without the script the form still works, but the field is empty after a try.
+- A login made from the code alone, without the receiver's key, opens nothing. A new code or a new key logs every phone out.
 - «Åpne» stands still through it all.
 
 ## How to get to it

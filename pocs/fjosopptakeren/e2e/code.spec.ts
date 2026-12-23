@@ -1,3 +1,4 @@
+import { scryptSync } from 'node:crypto'
 import { expect, type Page } from '@playwright/test'
 import { CODE, expectGoodPage, KEY, shownBytes, test } from './barn'
 
@@ -8,6 +9,8 @@ const button = (page: Page) => page.getByRole('button')
 const message = (page: Page) => page.getByRole('status')
 const HINT = 'Du skriver den bare én gang her.'
 const NO_ANSWER = 'Får ikke kontakt. Prøv igjen.'
+/** The login a stranger can make from a guessed code. If it opened the door, guesses would go past the count. */
+const guessedLogin = (salt = 'fjosopptakeren') => `fjosopptakeren=${scryptSync(CODE, salt, 32).toString('hex')}`
 
 async function give(page: Page, code: string) {
   await field(page).fill(code)
@@ -34,7 +37,7 @@ test('without the code every address shows only the code page, and a picture or 
   expect(answers.map((answer) => answer.status())).toEqual([200, 200])
   expect(answers[0].headers()['cache-control'], 'the phone keeps no picture').toBe('private, no-store')
 
-  for (const cookie of [undefined, 'fjosopptakeren=made-up']) {
+  for (const cookie of [undefined, 'fjosopptakeren=made-up', guessedLogin()]) {
     const stranger = await playwright.request.newContext()
     for (const answer of answers) {
       for (const accept of ['*/*', 'text/html']) {
@@ -236,6 +239,19 @@ test('the opened page leaves the focus where the farmer has moved it meanwhile',
   wake()
   await expect.poll(() => page.evaluate(() => sessionStorage.getItem('opened'))).toBeNull()
   await expect(night).toBeFocused()
+})
+
+test.describe('without the receiver’s key', () => {
+  test.use({ appKey: '' })
+  test('the door stays shut, also for a login made without it, and only the log says why', async ({ page, barn, request }) => {
+    for (const cookie of ['', 'fjosopptakeren=', ...['fjosopptakeren', 'fjosopptakeren ', 'fjosopptakeren null'].map(guessedLogin)]) {
+      expect((await request.get(barn.url, { headers: { cookie } })).status(), cookie).toBe(401)
+    }
+    await page.goto(barn.url)
+    await give(page, CODE)
+    await expect(message(page)).toHaveText(NO_ANSWER)
+    expect(barn.log()).toContain('RECEIVER_KEY must be set')
+  })
 })
 
 for (const farmCode of ['', 'for-kort', 'for-lang'.repeat(26)]) {

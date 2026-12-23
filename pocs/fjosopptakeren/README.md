@@ -34,7 +34,8 @@ styles. An address the framework can't read, such as `/%E0%A4%A`, gets its short
 
 The app compares the code, and the receiver counts: the tenth wrong code within 10 minutes makes it refuse every try, the
 right code too, for 10 minutes. It is one count for the whole farm, and a restart of the receiver forgets it. A phone already
-let in notices nothing. **An older receiver can't count, so with one this app lets nobody new in:** update the receiver first
+let in notices nothing. What such a phone keeps is made from the code and the receiver's key, so a stranger can't try codes
+past the count, and a new code or a new key logs every phone out. **An older receiver can't count, so with one this app lets nobody new in:** update the receiver first
 ([receiver/deploy/README.md](receiver/deploy/README.md), step 2). **Do not put the page online yet:** the steps for it are not written.
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
