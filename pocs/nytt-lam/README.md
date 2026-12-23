@@ -105,7 +105,9 @@ only one of the runs was asked about. The name of a run's folder says `turned` a
 1. On `--part tune`: run each model with both wordings and with `--in-a-row`,
    compare the reports, and change the words in `picture_test/question.py`. Repeat until it stops getting better.
 2. Choose the model, wording and pictures per question, and leave the words alone from here.
-3. Run that once on `--part judge`. That is the verdict. Tuning after having seen it makes the
+3. Run that once on `--part judge`. That is the verdict. With `--in-a-row` it needs as
+   much as with one picture, 300 clips without a lamb and 30 with one; with fewer,
+   judge with one picture and use the clips for pawing only. Tuning after having seen it makes the
    next verdict worth less.
 
 ### The answer file
