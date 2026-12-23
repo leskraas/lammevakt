@@ -171,7 +171,8 @@ class ReceiverTest(unittest.TestCase):
 
     def test_4_without_the_key_every_address_gives_the_same_401(self):
         self.start()
-        paths = ("/", "/cameras/cam-1/newest", "/cameras/cam-9/newest", "/cameras/cam-1/pictures/a")
+        paths = ("/", "/cameras/cam-1/newest", "/cameras/cam-9/newest", "/cameras/cam-1/day",
+                 "/cameras/cam-1/pictures/a")
         wrong = (None, "", "Bearer", "Bearer wrong", KEY)
         answers = {self.ask(path, sent, method)
                    for path in paths for sent in wrong for method in ("GET", "POST")}
@@ -454,6 +455,27 @@ class ReceiverTest(unittest.TestCase):
                     time.sleep(0.2)
                     new.set_pasv(False)
                     self.upload(new, "a.jpg", PICTURE)
+
+    def test_23_the_day_is_the_first_picture_of_each_ten_minutes_and_whether_any_came_before(self):
+        self.start(
+            "import datetime, receiver.store; receiver.store.datetime = type('Stopped', (),"
+            " {'now': lambda zone: datetime.datetime(2027, 4, 7, 4, 41, 20, tzinfo=zone)})"
+        )
+
+        def day(camera="cam-1"):
+            return json.loads(self.ask(f"/cameras/{camera}/day")[2])
+
+        now = "2027-04-07T04:41:20.000Z"
+        self.assertEqual(day(), {"camera": "cam-1", "now": now, "before": False, "pictures": []})
+        times = ("2027-04-06T04:41:20.000Z", "2027-04-06T04:49:59.999Z", "2027-04-06T04:50:00.000Z",
+                 "2027-04-07T04:40:01.000Z", "2027-04-07T04:40:00.000Z")  # the last two change places
+        with closing(sqlite3.connect(self.folder / "data/pictures.db")) as db, db:
+            add = "INSERT INTO pictures (camera, id, received_at, camera_file_name) VALUES (?, ?, ?, '')"
+            db.executemany(add, [("cam-1", f"id-{i}", at) for i, at in enumerate(times)])
+            db.execute(add, ("cam-2", "old", "2027-04-06T04:41:19.999Z"))
+        expected = [{"id": f"id-{i}", "receivedAt": times[i]} for i in (3, 2, 0)]
+        self.assertEqual((day()["before"], day()["pictures"]), (False, expected))
+        self.assertEqual((day("cam-2")["before"], day("cam-2")["pictures"]), (True, []))
 
 
 if __name__ == "__main__":

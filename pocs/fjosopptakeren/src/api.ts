@@ -16,4 +16,12 @@ export const newest = createServerFn().handler((): Promise<{ picture: Picture | 
   }),
 )
 
+/** The first picture in each ten minutes of the 24 hours up to `now`, by the receiver's clock, newest first. `before`: a picture came earlier than that. */
+export const day = createServerFn().handler((): Promise<{ now: number; before: boolean; pictures: Picture[] }> =>
+  askReceiver('day', async (answer) => {
+    const { now, before, pictures } = await answer.json()
+    return { now: Date.parse(now), before, pictures: pictures.map((told: { id: string; receivedAt: string }) => ({ ...told, receivedAt: Date.parse(told.receivedAt) })) }
+  }),
+)
+
 export const pictureUrl = (id: string) => `/bilde/${id}`

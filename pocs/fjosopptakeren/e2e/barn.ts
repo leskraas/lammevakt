@@ -1,4 +1,5 @@
 import { execFileSync, spawn } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type AddressInfo } from 'node:net'
@@ -16,8 +17,12 @@ type Barn = {
   log: () => string
   /** When the receiver says the newest picture came. */
   receivedAt: () => Promise<Date>
+  /** A generated JPEG, 1280 px wide. */
+  draw: (page: Page, colour: string, height?: number) => Promise<Buffer>
   /** Uploads a generated 4:3 picture as the camera does, and gives its bytes. */
   upload: (page: Page, colour: string) => Promise<Buffer>
+  /** Stores the same picture as received at each of these times, in this order, without the camera's 60 a minute. */
+  fill: (picture: Buffer, times: number[]) => void
   /** Makes the newest picture this many seconds old. */
   age: (seconds: number) => void
   /** Stops and wakes the receiver's process. Stopped, it takes the call and says nothing. */
@@ -26,15 +31,18 @@ type Barn = {
 }
 
 /** Runs the real receiver and the built app. */
-export const test = base.extend<{ barn: Barn }>({
-  barn: async ({ request }, use) => {
+export const test = base.extend<{ barn: Barn; clock: string }>({
+  /** What the receiver's store always takes the time to be, such as 2027-04-07T04:41:20+00:00. Empty: the right time. */
+  clock: ['', { option: true }],
+  barn: async ({ request, clock }, use) => {
+    const stopClock = clock && `import datetime, receiver.store; receiver.store.datetime = type("Stopped", (), {"now": lambda zone: datetime.datetime.fromisoformat("${clock}")})`
     const [app, http, ftp] = await freePorts(3)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
     writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
     const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, HOST: '127.0.0.1', PORT: String(app) }
     // Its own process group, since uv starts the receiver as a child.
-    const receiver = spawn('uv', ['run', '--frozen', 'python', '-m', 'receiver', settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
+    const receiver = spawn('uv', ['run', '--frozen', 'python', '-c', `${stopClock}\nfrom receiver.__main__ import main; main()`, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
     const server = spawn(process.execPath, ['.output/server/index.mjs'], { env })
     let log = ''
     for (const out of [server.stdout, server.stderr]) out.on('data', (text) => (log += text))
@@ -51,20 +59,35 @@ export const test = base.extend<{ barn: Barn }>({
           const answer = await request.get(`${env.RECEIVER_URL}/cameras/cam-1/newest`, { headers: { authorization: `Bearer ${KEY}` } })
           return new Date((await answer.json()).picture.receivedAt)
         },
-        async upload(page, colour) {
-          const drawn = await page.evaluate((fill) => {
-            const canvas = Object.assign(document.createElement('canvas'), { width: 1280, height: 960 })
+        async draw(page, colour, height = 960) {
+          const drawn = await page.evaluate(([fill, height]) => {
+            const canvas = Object.assign(document.createElement('canvas'), { width: 1280, height })
             const pen = canvas.getContext('2d')!
             pen.fillStyle = fill
-            pen.fillRect(0, 0, 1280, 960)
+            pen.fillRect(0, 0, 1280, height)
             pen.fillStyle = '#fff'
             pen.font = '48px sans-serif'
-            pen.fillText('Generert testbilde, ikke et ekte fjøs', 40, 920)
+            pen.fillText('Generert testbilde, ikke et ekte fjøs', 40, height - 40)
             return canvas.toDataURL('image/jpeg').split(',')[1]
-          }, colour)
-          const picture = Buffer.from(drawn, 'base64')
+          }, [colour, height] as const)
+          return Buffer.from(drawn, 'base64')
+        },
+        async upload(page, colour) {
+          const picture = await this.draw(page, colour)
           execFileSync('curl', ['-sS', '-T', '-', '--user', 'cam-1:made-up', `ftp://127.0.0.1:${ftp}/snap.jpg`], { input: picture })
           return picture
+        },
+        fill(picture, times) {
+          const db = new DatabaseSync(join(folder, 'data/pictures.db'))
+          const add = db.prepare("INSERT INTO pictures (camera, id, received_at, camera_file_name) VALUES ('cam-1', ?, ?, '')")
+          db.exec('BEGIN')
+          for (const at of times) {
+            const id = randomBytes(16).toString('hex')
+            writeFileSync(join(folder, `data/pictures/cam-1/${id}.jpg`), picture)
+            add.run(id, new Date(at).toISOString())
+          }
+          db.exec('COMMIT')
+          db.close()
         },
         age(seconds) {
           const db = new DatabaseSync(join(folder, 'data/pictures.db'))

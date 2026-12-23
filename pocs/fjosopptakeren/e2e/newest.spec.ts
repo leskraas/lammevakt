@@ -310,6 +310,8 @@ test('a question that fails at once leaves the page as it is for 5 seconds, and 
   await barn.upload(page, '#345')
   await page.goto(barn.url)
   await expect(age(page)).toBeVisible()
+  const nightTop = (await page.getByRole('link', { name: 'Se natta' }).boundingBox())!.y
+  expect(nightTop).toBeCloseTo(407, 0)
   let failed = 0
   await page.route('**/_serverFn/**', async (route) => {
     failed ||= Date.now()
@@ -328,9 +330,10 @@ test('a question that fails at once leaves the page as it is for 5 seconds, and 
 
   const retry = page.getByRole('button')
   await expect(retry).toHaveText('Prøv igjen')
-  const [button, facts] = [(await retry.boundingBox())!, (await page.locator('.lv-facts').boundingBox())!]
+  const [button, night] = [(await retry.boundingBox())!, (await page.getByRole('link', { name: 'Se natta' }).boundingBox())!]
   expect(button).toMatchObject({ x: 16, width: 390 - 2 * 16, height: 56 })
-  expect(button.y - facts.y - facts.height).toBeCloseTo(20)
+  expect(night.y, 'where it stands with an answer too').toBe(nightTop)
+  expect(button.y - night.y - night.height).toBeCloseTo(16)
   await page.waitForRequest('**/_serverFn/**') // so the next one the page sends by itself is 5 seconds away
   await page.waitForTimeout(300)
   const busyFor = retry.evaluate(async (button) => {

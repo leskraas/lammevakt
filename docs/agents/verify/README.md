@@ -5,6 +5,7 @@ phone viewport with Playwright, and what counts as evidence.
 
 - `pocs/fjosopptakeren`, the farmer's page «Fjøset». Drive it on a phone viewport
   with Playwright, with a receiver behind it: [features/newest-picture.md](features/newest-picture.md).
+  Its page «Natta», the last day: [features/natta.md](features/natta.md).
 - `pocs/fjosopptakeren`, the receiver, has no screen. Drive it over FTP and HTTP:
   [features/receiver.md](features/receiver.md). The sections below are its own.
   Putting it online has its own: [features/receiver-online.md](features/receiver-online.md).
@@ -51,11 +52,12 @@ sample images to a local receiver.
 
 ## Budgets
 
-For «Fjøset», set from what it does on 2026-12-23. `pnpm --dir pocs/fjosopptakeren test` measures all three.
+For «Fjøset» and «Natta», set from what they do on 2026-12-23. `pnpm --dir pocs/fjosopptakeren test` measures them all.
 
 | What | Limit |
 | --- | --- |
-| Questions to `/_serverFn/` while the page is open | 1 every 5 seconds, 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» unless one is on its way |
+| Questions to `/_serverFn/` while Fjøset is open | 1 every 5 seconds, 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» unless one is on its way |
+| Questions to `/_serverFn/` when Natta is opened, and the size of the answer | 1, under 20 kB |
 | Downloads of one picture (`/bilde/<id>`) | 1 |
 | axe findings, `serious` or `critical`, in any state | 0 |
 
