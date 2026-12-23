@@ -386,10 +386,10 @@ function WaterBag({ lambing, waits, busy, onTap }: StepProps) {
   const isOver = !!logged || lambing.steps.some((step) => step.kind === 'lamb')
   return (
     <button
-      className={isOver ? 'lv-btn lv-tall lv-stack lv-logged' : 'lv-btn lv-tall lv-stack'} aria-label={`Vannblære, ${named(lambing)}${time ? `, ${time}` : ''}`}
+      className={isOver ? 'lv-btn lv-tall lv-stack lv-logged' : 'lv-btn lv-tall lv-stack'} aria-label={`${TAP_NAMES.water_bag}${time ? ` ${time}` : ''}, ${named(lambing)}`}
       aria-disabled={waits || isOver} aria-busy={busy} onClick={isOver ? undefined : onTap}
     >
-      {TAP_NAMES.water_bag}{time && <span className="lv-sub"><Icon d={CHECK} size={16} />{time}</span>}
+      {TAP_NAMES.water_bag} {time && <span className="lv-sub"><Icon d={CHECK} size={16} />{time}</span>}
     </button>
   )
 }
@@ -403,7 +403,7 @@ function Lamb({ lambing, waits, busy, onTap }: StepProps) {
       className="lv-btn lv-tall lv-stack" aria-label={`Lam født, ${last ? `${lambs.length} lam ${clockTime(last.at)}, ` : ''}${named(lambing)}`}
       aria-disabled={waits} aria-busy={busy} onClick={onTap}
     >
-      {TAP_NAMES.lamb}{last && <span className="lv-sub">{lambs.length} lam, {clockTime(last.at)}</span>}
+      {TAP_NAMES.lamb} {last && <span className="lv-sub">{lambs.length} lam, {clockTime(last.at)}</span>}
     </button>
   )
 }

@@ -36,7 +36,7 @@ test('one tap on «Lam født» per lamb starts the 1-hour clock again, on both p
   await expect(lambing(page, 'Past')).toContainText('10 min over 1 time')
   await expect(lambing(page, 'Past').locator('.lv-num')).toHaveCSS('color', 'rgb(255, 180, 61)')
   await expect(lambing(page, 'Søye 2388')).toContainText('12 min igjen til 1 time48 min siden siste lam')
-  await expect(lamb(page, 'Søye 2388')).toHaveText(/^Lam født1 lam, \d\d:\d\d$/)
+  await expect(lamb(page, 'Søye 2388')).toHaveText(/^Lam født 1 lam, \d\d:\d\d$/)
   const waterBag = button(page, 'Vannblære, Søye 2417')
 
   await test.step('without a water bag first, and again for the twin', async () => {
@@ -46,7 +46,7 @@ test('one tap on «Lam født» per lamb starts the 1-hour clock again, on both p
     for (const count of [1, 2]) {
       await settle(page)
       await lamb(page, 'Søye 2417').tap()
-      await expect(lamb(page, 'Søye 2417')).toHaveText(new RegExp(`^Lam født${count} lam, \\d\\d:\\d\\d$`))
+      await expect(lamb(page, 'Søye 2417')).toHaveText(new RegExp(`^Lam født ${count} lam, \\d\\d:\\d\\d$`))
       await expect(lamb(page, 'Søye 2417')).toHaveAccessibleName(new RegExp(`^Lam født, ${count} lam \\d\\d:\\d\\d, Søye 2417$`))
       await expect(lambing(page, 'Søye 2417')).toContainText('1 t igjen til 1 time0 min siden siste lam Grense 1 time')
     }
@@ -81,7 +81,7 @@ test('one tap on «Lam født» per lamb starts the 1-hour clock again, on both p
     await page.reload()
     for (const phone of [page, other]) {
       await expect(lambing(phone, 'Søye 2417')).toContainText('1 t igjen til 1 time')
-      await expect(lamb(phone, 'Søye 2417')).toHaveText(/^Lam født2 lam, \d\d:\d\d$/)
+      await expect(lamb(phone, 'Søye 2417')).toHaveText(/^Lam født 2 lam, \d\d:\d\d$/)
     }
   })
 
