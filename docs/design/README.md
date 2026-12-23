@@ -151,7 +151,8 @@ Fjøset a lambing is one row: name, number and a thin limit line.
 
 **Day block** (`lv-heads`, `lv-day`, `lv-line`, `lv-four`). One day in a list: its name and the largest gap on one
 line, four numbers below. The headings stand once, and stay on top while the list scrolls. A gap that doesn't fit takes
-its own line, on the right. At 200 % text each number has its own line and heading. Amber only for a gap going on.
+its own line, on the right. At 200 % text each number has its own line and heading. Amber only for a gap going on now,
+from 10 minutes.
 
 **Way-in link** (`lv-btn lv-bare`). A quiet door to another page, at the bottom of the screen: text on the left, an
 arrow on the right, the full width, 56 high.
