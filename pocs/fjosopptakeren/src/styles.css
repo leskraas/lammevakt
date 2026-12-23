@@ -29,4 +29,4 @@ main { max-width: 600px; margin: 0 auto; padding-top: env(safe-area-inset-top); 
 .no-picture { position: absolute; inset: 0 16px; display: grid; place-items: center; border: 1px dashed var(--edge); border-radius: 18px; color: var(--muted); }
 .say { padding: 16px 16px 0; }
 .number-row { min-height: 50.4px; display: flex; align-items: flex-end; } /* as high as the number (48 × 1.05), also with words or nothing, so nothing below moves */
-@media (orientation: landscape) and (max-height: 500px) { .lv-shot { height: calc(100dvh - 160px); aspect-ratio: auto; } } /* the age stays on the screen when the phone is on its side */
+@media (orientation: landscape) and (max-height: 500px) { .lv-shot { height: max(100dvh - 160px, 140px); aspect-ratio: auto; } } /* the age stays on the screen when the phone is on its side; at 200 % the page scrolls instead, so there is still a picture */

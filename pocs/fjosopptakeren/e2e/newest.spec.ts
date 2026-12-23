@@ -306,6 +306,10 @@ test('on a phone on its side the picture, the age and the facts are all on the s
   for (const part of [page.getByRole('status'), page.getByRole('img'), age(page), page.getByText(/^Kom /), page.getByText('Grense 10 min')]) {
     await expect(part).toBeInViewport({ ratio: 1 })
   }
+
+  await page.setViewportSize({ width: 422, height: 195 }) // the same phone with everything at 200 %
+  expect((await page.locator('.lv-shot').boundingBox())!.height, 'the picture is still a picture').toBeGreaterThanOrEqual(140)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(422)
 })
 
 test('a wrong address answers in Norwegian', async ({ page, barn }) => {
