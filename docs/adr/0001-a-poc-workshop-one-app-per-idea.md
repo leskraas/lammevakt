@@ -35,3 +35,7 @@ by building small apps that each borrow a known pattern and are judged by use.
   barn, and both must be at the farm before lambing starts around 1 April
   2027. Every other POC still waits for a verdict; `nytt-lam` (#3) also needs
   pictures from `fjosopptakeren`.
+- 2026-12-23: an offline picture test in `pocs/nytt-lam/picture-test/` (#48)
+  runs before `nytt-lam` (#3) may start, at the owner's request: it asks
+  whether a model sees lambs at all, on pictures we can already get. #3 itself,
+  with its camera and alerts, still waits.

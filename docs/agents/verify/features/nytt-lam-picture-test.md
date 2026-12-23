@@ -1,0 +1,45 @@
+# The picture test scores a model's answers
+
+## Sub-features
+
+- Right answers per class for posture, pawing and lamb, and "cannot tell".
+- False alarms in all, per kind of picture and per night.
+- Passed, failed or not judged. Every wrong picture by name.
+- A wrong answer file stops it before the first question.
+
+## How to get to it
+
+A command, no screen, network or key. Needs `uv`. Make pictures and an answer
+file; the stand-ins never open a picture, so any bytes will do:
+
+```bash
+export QA_DIR=$(mktemp -d); mkdir "$QA_DIR/pictures"
+echo "picture,kind,clip,order,part,lamb,posture,pawing" > "$QA_DIR/answers.csv"
+for i in $(seq 330); do
+  printf '\xff\xd8\xff\xd9' > "$QA_DIR/pictures/$i.jpg"
+  [ "$i" -le 30 ] && row="ewe with lamb,1,$i,judge,yes,lying,no" || row="calm ewe,2,$i,judge,no,upright,no"
+  echo "$i.jpg,$row" >> "$QA_DIR/answers.csv"
+done
+score() { (cd pocs/nytt-lam/picture-test && uv run --frozen python -m picture_test "$QA_DIR/pictures" "${ANSWERS:-$QA_DIR/answers.csv}" "$@" --runs "$QA_DIR/runs"); }
+```
+
+## Driving it
+
+```bash
+score always-yes --part judge     # failed: 300 of 300 false alarms, about 480 a night
+score always-no --part judge      # failed: 0 of 30 lambs
+score always-right --part judge   # passed: "up to about 5" false alarms a night
+score always-right --part tune    # not judged: no row is in that part
+sed 's/^7.jpg,\(.*\),yes,/7.jpg,\1,maybe,/' "$QA_DIR/answers.csv" > "$QA_DIR/wrong.csv"
+ANSWERS="$QA_DIR/wrong.csv" score always-yes --part judge   # exit 1, names 7.jpg, lamb and 'maybe'
+rm "$QA_DIR/pictures/9.jpg"; score always-yes --part judge  # exit 1, names 9.jpg
+```
+
+Each run prints its verdict and the path of its `report.md`; the two that stop
+add no folder under `$QA_DIR/runs`. Evidence: the output and the reports.
+Clean up with `rm -r "$QA_DIR"`.
+
+## Gotchas
+
+- `cannot tell` can't be seen with a stand-in unless the right answer is empty,
+  and that is not counted. `test_2` in `picture-test/tests/` covers it.

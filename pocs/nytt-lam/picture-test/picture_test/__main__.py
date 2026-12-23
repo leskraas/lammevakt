@@ -1,0 +1,52 @@
+import argparse
+import csv
+import json
+import math
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+
+from .answers import PARTS, read_answers
+from .models import MODELS
+from .report import report, verdict
+
+RUNS = Path(__file__).parent.parent / "runs"
+
+
+def positive(text):
+    value = float(text)
+    if not 0 < value < math.inf:
+        raise ValueError
+    return value
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="picture_test", description="Score a model's answers about a folder of pictures.")
+    parser.add_argument("folder", type=Path, help="the folder of pictures")
+    parser.add_argument("answers", type=Path, help="the answer file, a CSV")
+    parser.add_argument("model", choices=MODELS)
+    parser.add_argument("--part", choices=PARTS, required=True, help="only judge gives a verdict")
+    parser.add_argument("--questions-a-minute", type=positive, default=1)
+    parser.add_argument("--hours-a-night", type=positive, default=8)
+    parser.add_argument("--runs", type=Path, default=RUNS, help="where the run gets its folder")
+    args = parser.parse_args(argv)
+    try:
+        rows = [row for row in read_answers(args.answers, args.folder) if row["part"] == args.part]
+    except (OSError, ValueError, csv.Error) as error:
+        sys.exit(f"nothing asked: {error}")
+
+    ask = MODELS[args.model](rows)
+    rows = [{**row, "given": ask(args.folder / row["picture"])} for row in rows]
+
+    a_night = args.questions_a_minute * 60 * args.hours_a_night
+    started = datetime.now(UTC).strftime("%Y%m%d-%H%M%S-%f")
+    run = args.runs / f"{started}-{args.model}-{args.part}"
+    run.mkdir(parents=True)
+    saved = {"model": args.model, "part": args.part, "questions_a_night": a_night, "pictures": rows}
+    (run / "answers.json").write_text(json.dumps(saved, indent=1, ensure_ascii=False), encoding="utf-8")
+    (run / "report.md").write_text(report(args.model, args.part, rows, a_night), encoding="utf-8")
+    print(f"{verdict(args.part, rows, a_night)[0]}: {run / 'report.md'}")
+
+
+if __name__ == "__main__":
+    main()

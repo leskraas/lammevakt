@@ -8,6 +8,8 @@ phone viewport with Playwright, and what counts as evidence.
   Putting it online has its own: [features/receiver-online.md](features/receiver-online.md).
 - `pocs/fodselsuret` is the first page. Drive it on a phone viewport with
   Playwright: [features/fodselsuret.md](features/fodselsuret.md).
+- `pocs/nytt-lam` has only an offline command so far:
+  [features/nytt-lam-picture-test.md](features/nytt-lam-picture-test.md).
 
 ## Launch
 
