@@ -21,6 +21,8 @@ type Action<Input> = {
   check: (input: Input) => Input
   /** The lambing to lock, for an action on one that is there. */
   locks?: (input: Input) => number
+  /** What must hold for the last step of that lambing. Where it doesn't, the action can never be saved. */
+  rule?: string
   /**
    * The change, as the last parts of a `with`. Rules about the lambing stand here, because our code can't run
    * between the lock and the change. `change` gives the lambing's id, or no row when there is nothing to do.
@@ -48,8 +50,10 @@ const LAST = '(select kind, at from step where lambing_id = $2::int order by id 
 /** Two times compared by the minute. */
 const notAfter = (one: string, other: string) => `date_trunc('minute', ${one}::timestamptz) <= date_trunc('minute', ${other}::timestamptz)`
 
-/** A step on the way to the end, with a key from the phone: sent twice, it is one step. `rule` is about the last step. */
-const birthStep = (kind: Step['kind'], rule: string) =>
+const ONGOING = `last.kind <> 'finished'`
+
+/** A step after the start and before the end, with a key from the phone: sent twice, it is one step. */
+const lambingStep = (kind: Exclude<Step['kind'], 'started'>, rule: string) =>
   action<{ id: number; key: string; at: number }>({
     actors: ['farm'],
     check: ({ id, key, at }) => {
@@ -59,6 +63,7 @@ const birthStep = (kind: Step['kind'], rule: string) =>
       return { id, key, at }
     },
     locks: ({ id }) => id,
+    rule,
     // Not before the step before it, by the minute.
     change: `change as (insert into step (lambing_id, kind, key, at)
       select $2::int, '${kind}', $3::uuid, $4::timestamptz
@@ -87,9 +92,9 @@ const actions = {
     saved: ({ key }) => ['select id from lambing where key = $1', [key]],
   }),
   // Only right after the start: no second one, and none once there is a lamb, whatever its time.
-  water_bag: birthStep('water_bag', `last.kind = 'started'`),
+  water_bag: lambingStep('water_bag', `last.kind = 'started'`),
   // One for each lamb.
-  lamb: birthStep('lamb', `last.kind <> 'finished'`),
+  lamb: lambingStep('lamb', ONGOING),
   finish: action<{ id: number; at: number }>({
     actors: ['farm'],
     check: ({ id, at }) => {
@@ -98,11 +103,12 @@ const actions = {
       return { id, at }
     },
     locks: ({ id }) => id,
+    rule: ONGOING,
     // Not before the step before it, by the minute: the other phone's newer step may have started a clock.
     // The first one saved counts, when both phones finish it.
     change: `change as (insert into step (lambing_id, kind, at)
       select $2::int, 'finished', $3::timestamptz
-      from ${LAST} where last.kind <> 'finished' and ${notAfter('last.at', '$3')} and ${notAfter('$3', '$1')}
+      from ${LAST} where ${ONGOING} and ${notAfter('last.at', '$3')} and ${notAfter('$3', '$1')}
       on conflict do nothing returning lambing_id)`,
     values: ({ id, at }) => [id, new Date(at).toISOString()],
     saved: ({ id }) => [`select id from step where lambing_id = $1 and kind = 'finished'`, [id]],
@@ -114,7 +120,7 @@ export type Input<Name extends keyof Actions> = Parameters<Actions[Name]['check'
 
 /** The only way to change a lambing. The change and its log row are one statement, so neither is saved without the other. Gives the lambing's last step, but none for a start. */
 export async function runAction<Name extends keyof Actions>(name: Name, actor: Actor, input: Input<Name>): Promise<LastStep | undefined> {
-  const { actors, check, locks, change, values, saved } = actions[name] as unknown as Action<Input<Name>>
+  const { actors, check, locks, rule, change, values, saved } = actions[name] as unknown as Action<Input<Name>>
   if (!actors.includes(actor)) throw new Error(`${actor} may not run ${name}`)
   const checked = check(input)
   const params = [new Date().toISOString(), ...values(checked)]
@@ -126,9 +132,9 @@ export async function runAction<Name extends keyof Actions>(name: Name, actor: A
   ]
   // The lock is a statement of its own: only the next one sees what another phone saved while this one waited.
   const lock: Statement[] = locks ? [['select from lambing where id = $1 for update', [locks(checked)]]] : []
-  // Not for a time in the future on an ongoing lambing: that one can be saved later. The parameters are in `change`'s order.
+  // Not for a time in the future where the rule holds: that one can be saved later. The parameters are in `change`'s order.
   const last: Statement[] = locks
-    ? [[`select kind, extract(epoch from at)::float8 * 1000 as at from ${LAST} where kind = 'finished' or ${notAfter('$3', '$1')}`, [params[0], locks(checked), new Date(checked.at).toISOString()]]]
+    ? [[`select kind, extract(epoch from at)::float8 * 1000 as at from ${LAST} where not (${rule}) or ${notAfter('$3', '$1')}`, [params[0], locks(checked), new Date(checked.at).toISOString()]]]
     : []
   const [found, [lastStep] = []] = (await (await database()).transaction([...lock, save, saved(checked), ...last])).slice(lock.length + 1)
   if (!found.length) throw new Refused(`${name} was refused${locks ? ` for lambing ${locks(checked)}` : ''}`, lastStep as LastStep | undefined)

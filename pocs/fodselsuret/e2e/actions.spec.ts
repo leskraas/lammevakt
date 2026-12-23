@@ -228,7 +228,7 @@ test('after a lamb no «Vannblære» is saved, whatever its time, and no step fr
   await runAction('lamb', 'farm', tap(5))
   const before = await steps(id)
   const rows = (await log()).length
-  for (const [name, minutes] of [['water_bag', 4], ['water_bag', 5], ['water_bag', 6], ['lamb', 4], ['finish', 4]] as const) {
+  for (const [name, minutes] of [['water_bag', 4], ['water_bag', 5], ['water_bag', 6], ['water_bag', 12], ['lamb', 4], ['finish', 4]] as const) {
     const error = await runAction(name, 'farm', tap(minutes)).catch((error) => error)
     expect(error, `${name} at ${minutes} min`).toBeInstanceOf(Refused)
     expect(error.last).toEqual({ kind: 'lamb', at: at + 5 * minute })

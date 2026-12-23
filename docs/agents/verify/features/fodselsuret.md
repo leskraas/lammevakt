@@ -64,7 +64,8 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   replaying a start with the farm's cookie gives the same lambing, not a new one, and a «Lam født» the same lamb. The list has each step's key.
   The server refuses a time in the future, a step or a «Ferdig» before the last step, both by the whole minute, a second
   «Vannblære» with another key, a «Vannblære» after a lamb, and any step on a finished lambing. It still answers 200, with the list and `refused` in the
-  body. `last` in it is the lambing's last step and its time. It is missing for a time in the future on an ongoing lambing.
+  body. `last` in it is the lambing's last step and its time. It is missing for a time in the future on an ongoing lambing,
+  but not for a «Vannblære» after a lamb.
   `water_bag was refused` stands in the server's output, and never in the answer or on the page.
   The page then shows «er ikke lagret», without «Ingen kontakt», and with «Prøv igjen» only when there is no `last`.
   Not for the second «Vannblære»: that one is shown as logged, without a message.
