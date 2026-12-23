@@ -35,9 +35,9 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - `getByLabel('Søye eller binge')`, button «Fødsel i gang». Each ongoing lambing is a `listitem` with its name as
   an `h2` and a button «Ferdig, <name>». After «Ferdig» its line reads «<name> ferdig 03:12» until a reload or
   the next start.
-- Button «Vannblære, <name>». Once logged it has a check and its time, its name ends with the time
-  («Vannblære, Søye 2388, 02:48»), and it is `aria-disabled` but keeps the focus. The lambing moves to its new place
-  and has the class `new` for 1.6 s.
+- Button «Vannblære, <name>». Once logged it has a check and its time, its name has the time right after
+  the word («Vannblære 02:48, Søye 2388»), and it is `aria-disabled` but keeps the focus. The lambing moves to its
+  new place and has the class `new` for 1.6 s.
 - To stop the server, abort `**/_serverFn/**` with `page.route`: the database in memory is gone when the real one stops.
   Buttons «Prøv igjen, <name>» and «Forkast, <name>». The message says ««Vannblære» 03:12 er ikke lagret. Klokka går
   fortsatt fra 01:02.», and a second step joins it with «og». A new tap on a step that failed is «Prøv igjen».
@@ -66,6 +66,7 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   `pnpm --dir pocs/fodselsuret exec playwright test e2e/actions.spec.ts` runs the actions and reads it, without a
   browser or a build: one row per change, none for a repeat or a refused actor, and no change without its row.
 - `e2e/clock.spec.ts`, run the same way, tests which clock runs and when its limit is reached.
+- `pocs/fodselsuret/e2e/water-bag.spec.ts` runs axe on the list with a logged «Vannblære»: no `serious` or `critical` finding.
 - `pocs/fodselsuret/e2e/` does all of this.
 - Evidence: screenshots at 390 and 1440 px, and the answers to the replayed requests.
 

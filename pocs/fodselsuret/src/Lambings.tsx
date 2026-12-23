@@ -378,10 +378,10 @@ function WaterBag({ lambing, waits, busy, onTap }: { lambing: Lambing; waits: bo
   const time = logged && clockTime(logged.at)
   return (
     <button
-      className={logged ? 'lv-btn lv-tall lv-stack lv-logged' : 'lv-btn lv-tall lv-stack'} aria-label={`Vannblære, ${named(lambing)}${time ? `, ${time}` : ''}`}
+      className={logged ? 'lv-btn lv-tall lv-stack lv-logged' : 'lv-btn lv-tall lv-stack'} aria-label={`${TAP_NAMES.water_bag}${time ? ` ${time}` : ''}, ${named(lambing)}`}
       aria-disabled={waits || !!logged} aria-busy={busy} onClick={logged ? undefined : onTap}
     >
-      {TAP_NAMES.water_bag}{time && <span className="lv-sub"><Icon d={CHECK} size={16} />{time}</span>}
+      {TAP_NAMES.water_bag} {time && <span className="lv-sub"><Icon d={CHECK} size={16} />{time}</span>}
     </button>
   )
 }
