@@ -5,7 +5,7 @@ import { icon } from '../icon'
 import { dateOf, HOUR, hourOf, timeOf } from '../times'
 
 export const Route = createFileRoute('/natta')({
-  head: () => ({ meta: [{ title: 'Natta, Fjøsopptakeren' }] }),
+  head: () => ({ meta: [{ title: 'Natta, Fjøset' }] }),
   component: Night,
 })
 
