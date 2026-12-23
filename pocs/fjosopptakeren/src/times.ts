@@ -28,6 +28,7 @@ export const dateOf = (at: number) => date.format(at).replace(' ', '\u00a0')
 export const hourOf = (at: number) => hour.format(at)
 export const timeOf = (at: number) => minutes.format(at)
 export const timeWithSecondsOf = (at: number) => seconds.format(at)
+export const dateAndTimeOf = (at: number) => `${dateOf(at)} ${timeOf(at)}`
 
 /** The address of the ten minutes a time is in: «2027-04-07T00:20Z». In UTC, since 02:20 comes twice when the clocks go back. */
 export const tenOf = (at: number) => `${new Date(Math.floor(at / TEN) * TEN).toISOString().slice(0, 16)}Z`

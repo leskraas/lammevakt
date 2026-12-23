@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { expect, test as base, type Page } from '@playwright/test'
+import { expect, test as base, type Page, type Route } from '@playwright/test'
 
 export const CODE = 'lam-eksempel'
 
@@ -27,6 +27,12 @@ export const test = base.extend<{ serve: (port: number, settings?: Settings) => 
     await Promise.all(stops.map((stop) => stop()))
   },
 })
+
+/** The server gets the change, but the phone never gets an answer. */
+export const loseAnswer = async (route: Route) => {
+  if (route.request().method() === 'POST') await route.fetch()
+  await route.abort()
+}
 
 export async function openFarm(page: Page, url: string) {
   await page.goto(url)

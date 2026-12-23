@@ -14,10 +14,11 @@ last step logged.
 
 A start or step that isn't saved says so in the list, and «Prøv igjen» sends it with the time of the first tap. These taps
 live in `src/unsaved.ts`, outside the list, until the page is reloaded. After a second try at once, nothing is sent again
-by itself.
+by itself while the lambing goes on.
 
 A step the server refuses for good comes back with the lambing's last step as the reason, and the page puts it into words.
-It stays until «Forkast».
+It stays until «Forkast». When a lambing with an unsaved step is gone from the list, the page sends the step once more by
+itself: a finished lambing takes no more steps, so only the answer is new, with the time and the reason.
 
 Every change goes through `runAction` in `src/actions.server.ts` and leaves a row in the table `action_log`: the
 action, who acted, the lambing and the time (ADR 0005). No screen shows the log.
@@ -28,4 +29,9 @@ action, who acted, the lambing and the time (ADR 0005). No screen shows the log.
 `docs/agents/verify/features/fodselsuret.md`.
 
 In production it needs `FARM_CODE`, at least 10 characters, and `DATABASE_URL`, a Neon Postgres database, where
-it makes its own tables. Without them the app says «Ingen kontakt.» and the server's log says why. A new `FARM_CODE` signs every phone out.
+it makes its own tables. Without them the app says «Ingen kontakt.» and the server's log says why. A new `FARM_CODE` or a new `DATABASE_URL` signs every phone out.
+
+The tenth wrong code within 10 minutes makes every try refused for 10 minutes, the right code too: one count for the whole
+farm, in the database (`src/tries.server.ts`). A phone already let in notices nothing. What such a phone keeps is made from
+the code and the database's address, so a stranger can't try codes as logins, past the count.
+To let everyone try again at once: `update code_tries set wrong = '{}', refused_until = null`.

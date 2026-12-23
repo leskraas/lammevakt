@@ -1,6 +1,6 @@
 import { scryptSync } from 'node:crypto'
 import { expect, type Page } from '@playwright/test'
-import { CODE, expectGoodPage, KEY, shownBytes, test } from './barn'
+import { CODE, expectGoodPage, KEY, shownBytes, takeUp, test } from './barn'
 
 test.use({ letIn: false, timezoneId: 'Pacific/Auckland' })
 
@@ -8,6 +8,7 @@ const field = (page: Page) => page.getByLabel('Gårdskode')
 const button = (page: Page) => page.getByRole('button')
 const message = (page: Page) => page.getByRole('status')
 const HINT = 'Du skriver den bare én gang her.'
+const CHANGED = 'Koden er byttet. Skriv den nye.'
 const NO_ANSWER = 'Får ikke kontakt. Prøv igjen.'
 /** The login a stranger can make from a guessed code. If it opened the door, guesses would go past the count. */
 const guessedLogin = (salt = 'fjosopptakeren') => `fjosopptakeren=${scryptSync(CODE, salt, 32).toString('hex')}`
@@ -53,7 +54,7 @@ test('without the code every address shows only the code page, and a picture or 
       expect([tried.status(), await tried.text(), tried.headers()['set-cookie']], `a try at ${answer.url()}`).toEqual([401, '', undefined])
     }
     for (const method of ['HEAD', 'PUT', 'DELETE', 'OPTIONS']) expect((await stranger.fetch(barn.url, { method, headers: { cookie: '' } })).status(), method).toBe(401)
-    expect((await stranger.get(`${barn.url}icon.svg`)).status()).toBe(200)
+    for (const file of ['icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest']) expect((await stranger.get(barn.url + file)).status(), file).toBe(200)
     await stranger.dispose()
   }
 
@@ -179,6 +180,126 @@ test.describe('at 03:12:20', () => {
   })
 })
 
+test('a new code takes the picture away from an open page, which says why, and only the new code opens it', async ({ page, barn, context }) => {
+  await context.request.post(barn.url, { form: { code: CODE } })
+  await page.goto(barn.url)
+  await barn.upload(page, '#345')
+  await expect(page.getByRole('img', { name: 'Siste bilde fra fjøset' })).toBeVisible({ timeout: 10_000 })
+  const night = await context.newPage()
+  await night.goto(`${barn.url}natta`)
+  await expect(night.getByRole('img', { name: 'Bilde fra fjøset' })).toBeVisible()
+  await night.evaluate(() => {
+    const seen = window as unknown as { said: string }
+    seen.said = ''
+    new MutationObserver(() => (seen.said += document.body.innerText)).observe(document.body, { subtree: true, childList: true, characterData: true })
+    addEventListener('pagehide', () => sessionStorage.setItem('said', `left ${seen.said}`))
+  })
+
+  await barn.changeCode('ny-kode-2027')
+  await expect(message(page)).toHaveText(CHANGED, { timeout: 6_000 })
+  await expect(page.getByRole('img')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeFocused()
+  await expect(message(page).locator('svg')).toHaveCount(0)
+  await expect(message(page).locator('span')).toHaveCSS('color', 'rgb(238, 241, 236)')
+  await expectButtonInPlace(page)
+  await expectGoodPage(page)
+
+  // «Natta» asks nothing while he looks, so it gives way when the phone is taken up again.
+  await expect(night.getByRole('img', { name: 'Bilde fra fjøset' })).toBeVisible()
+  await takeUp(night)
+  await expect(message(night)).toHaveText(CHANGED)
+  expect(night.url()).toBe(`${barn.url}natta`)
+  const said = await night.evaluate(() => sessionStorage.getItem('said'))
+  expect(said).toContain('left')
+  expect(said, 'a refusal is an answer').not.toContain('Får ikke kontakt')
+
+  await give(page, CODE)
+  await expect(message(page)).toHaveText('Feil kode. Prøv igjen.')
+  await give(page, 'ny-kode-2027')
+  await expect(page.getByRole('img', { name: 'Siste bilde fra fjøset' })).toBeVisible()
+})
+
+test('while the code page is slow to come, a refused page shows nothing, and it asks for it again when that came to nothing', async ({ page, barn, context }) => {
+  test.setTimeout(90_000)
+  await context.request.post(barn.url, { form: { code: CODE } })
+  await page.goto(barn.url)
+  await barn.upload(page, '#345')
+  const picture = page.getByRole('img', { name: 'Siste bilde fra fjøset' })
+  await expect(picture).toBeVisible({ timeout: 10_000 })
+  const loads: (() => Promise<void>)[] = []
+  await page.route(barn.url, (route) => { loads.push(() => (loads.length > 1 ? route.continue() : route.abort('aborted'))) }) // held, as on a weak line
+
+  // The page tells by itself how much of it can be seen, since the browser answers no questions about it while a load is held.
+  let seen = -1
+  page.on('console', (said) => { if (said.text().startsWith('seen ')) seen = Number(said.text().slice(5)) })
+  await page.evaluate(() => { setInterval(() => console.log(`seen ${[...document.querySelectorAll('main *')].filter((part) => part.checkVisibility()).length}`), 100) })
+  await expect.poll(() => seen).toBeGreaterThan(0)
+
+  await barn.changeCode('ny-kode-2027')
+  await expect.poll(() => seen, { timeout: 6_000 }).toBe(0)
+  await page.waitForTimeout(8_000) // the page has asked again meanwhile, and would say that it gets no answer
+  expect([seen, loads.length], 'nothing to see, and one load at a time').toEqual([0, 1])
+
+  await loads[0]() // stopped, so the old page is still there
+  await expect.poll(() => loads.length, { timeout: 40_000 }).toBe(2)
+  expect(seen).toBe(0)
+  await loads[1]()
+  await expect(message(page)).toHaveText(CHANGED)
+})
+
+test('a phone that opens the app with a login from the old code is told that the code is changed', async ({ page, barn, context, browser }) => {
+  await context.request.post(barn.url, { form: { code: CODE } })
+  await barn.changeCode('ny-kode-2027')
+  for (const path of ['', 'natta', 'tall']) {
+    await page.goto(barn.url + path)
+    await expect(message(page)).toHaveText(CHANGED)
+  }
+  const stranger = await (await browser.newContext()).newPage()
+  await stranger.goto(barn.url)
+  await expect(message(stranger)).toHaveText(HINT)
+
+  await barn.changeCode('for-kort') // a setting that is wrong is no new code
+  await page.reload()
+  await expect(message(page)).toHaveText(NO_ANSWER)
+})
+
+test('the code page and the page behind it have the name, the icon and the way to open for the home screen', async ({ page, barn, context }) => {
+  const expectApp = async () => {
+    await expect(page).toHaveTitle('Fjøset')
+    for (const [name, content] of [['apple-mobile-web-app-title', 'Fjøset'], ['apple-mobile-web-app-capable', 'yes'], ['apple-mobile-web-app-status-bar-style', 'black-translucent']]) {
+      await expect(page.locator(`meta[name=${name}]`)).toHaveAttribute('content', content)
+    }
+    const { icon, manifest, sizes } = await page.evaluate(async () => {
+      const href = (rel: string) => document.querySelector<HTMLLinkElement>(`link[rel=${rel}]`)!.href
+      const manifest = await (await fetch(href('manifest'))).json()
+      const sizes = await Promise.all([href('apple-touch-icon'), ...manifest.icons.map((icon: { src: string }) => icon.src)].map(async (src) => {
+        const [image, drawing] = [src, '/icon.svg'].map((src) => Object.assign(new Image(), { src }))
+        await Promise.all([image.decode(), drawing.decode()])
+        const size = image.naturalWidth
+        const [mine, right] = [image, drawing].map((picture) => {
+          const pen = new OffscreenCanvas(size, size).getContext('2d')!
+          pen.drawImage(picture, 0, 0, size, size)
+          return pen.getImageData(0, 0, size, size).data
+        })
+        return `${size}x${image.naturalHeight}${mine.some((value, i) => Math.abs(value - right[i]) > 60) ? ', not as icon.svg' : ''}`
+      }))
+      return { icon: href('icon'), manifest, sizes }
+    })
+    expect(icon).toBe(`${barn.url}icon.svg`)
+    expect(manifest).toMatchObject({ name: 'Fjøset', short_name: 'Fjøset', start_url: '/', display: 'standalone', background_color: '#111412', theme_color: '#111412' })
+    expect(sizes).toEqual(['180x180', '192x192', '512x512'])
+    expect(manifest.icons.map((icon: { sizes: string }) => icon.sizes)).toEqual(sizes.slice(1))
+    for (const { purpose } of manifest.icons) expect(purpose, 'Android rounds it too').toBe('any maskable')
+  }
+  await page.goto(barn.url)
+  await expect(field(page)).toBeVisible()
+  await expectApp()
+  await context.request.post(barn.url, { form: { code: CODE } })
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
+  await expectApp()
+})
+
 test('without an answer the door stays shut within 7 seconds, and what was typed is still there', async ({ page, barn }) => {
   const expectNoAnswer = async () => {
     await expect(message(page)).toHaveText(HINT) // while it is checked
@@ -207,7 +328,7 @@ test('without an answer the door stays shut within 7 seconds, and what was typed
   await page.unroute('**/*')
 
   await button(page).tap()
-  await expect(page.getByRole('heading', { name: 'Natta' })).toBeFocused()
+  await expect(page.getByRole('heading', { name: 'Natta', level: 1 })).toBeFocused()
 })
 
 test('the form works without the script too, and never puts the code in an address', async ({ browser, barn }) => {
@@ -253,9 +374,13 @@ test.describe('without the receiver’s key', () => {
       expect((await request.get(barn.url, { headers: { cookie } })).status(), cookie).toBe(401)
     }
     await page.goto(barn.url)
-    await give(page, CODE)
     await expect(message(page)).toHaveText(NO_ANSWER)
     expect(barn.log()).toContain('RECEIVER_KEY must be set')
+    await give(page, CODE)
+    await expect(button(page)).toHaveText('Prøver')
+    await expect(button(page)).toHaveText('Åpne')
+    await expect(message(page)).toHaveText(NO_ANSWER)
+    expect(await page.context().cookies()).toEqual([])
   })
 })
 

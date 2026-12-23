@@ -4,9 +4,12 @@ import { askCamera, toTime } from './receiver.server'
 import { isTen } from './times'
 
 export type Picture = { id: string; receivedAt: number }
+/** The last picture before more than 10 minutes without any, and the first after, or null while it goes on. */
+export type Gap = { from: number; to: number | null }
 
 type Told = { id: string; receivedAt: string }
 
+const toGap = ({ from, to }: { from: string; to: string | null }): Gap => ({ from: toTime(from), to: to === null ? null : toTime(to) })
 const toPicture = ({ id, receivedAt }: Told): Picture => ({ id, receivedAt: toTime(receivedAt) })
 
 /** The camera's newest picture, or null before the first, and what the receiver's own clock says now. */
@@ -17,11 +20,11 @@ export const newest = createServerFn().handler((): Promise<{ picture: Picture | 
   }),
 )
 
-/** The first picture in each ten minutes of the 24 hours up to `now`, by the receiver's clock, newest first. `before`: a picture came earlier than that. */
-export const day = createServerFn().handler((): Promise<{ now: number; before: boolean; pictures: Picture[] }> =>
+/** The first picture in each ten minutes of the 24 hours up to `now`, by the receiver's clock, newest first. `before`: a picture came earlier than that. `gaps`: newest first, and the oldest can have begun earlier. */
+export const day = createServerFn().handler((): Promise<{ now: number; before: boolean; pictures: Picture[]; gaps: Gap[] }> =>
   askCamera('day', async (answer) => {
-    const { now, before, pictures } = await answer.json()
-    return { now: toTime(now), before, pictures: pictures.map(toPicture) }
+    const { now, before, pictures, gaps } = await answer.json()
+    return { now: toTime(now), before, pictures: pictures.map(toPicture), gaps: gaps.map(toGap) }
   }),
 )
 

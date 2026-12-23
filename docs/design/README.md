@@ -131,6 +131,11 @@ A gap is never rounded in our favour, and stays on the line after pictures
 return. A stroke says that pictures arrived, not that the barn was calm. The
 caption gives the same in numbers; the SVG has a label.
 
+**24-hour line** (`lv-dayline` with `lv-seen`, `lv-hole`, `lv-blind`, then `lv-ends`). The last 24 hours, oldest on
+the left, above Natta. Filled: pictures came. Dashed: a gap over 10 minutes, or the time before the camera's first
+picture. Open amber frame: a gap going on now. The hours 00, 06, 12 and 18 stand under their places. One label with
+the number of gaps for a screen reader. It can't be tapped.
+
 **Sight status** (`lv-chip`). Three shapes that differ without colour: a ring
 with a dot, «Kameraet sender»; a ring with a slash in amber, «Ser ikke
 fjøset»; a dashed ring, «Vet ikke», when the app itself gets no answer.
@@ -140,12 +145,12 @@ Edge to edge, 16:9, fading into the ground. Never crop it: the ewe may be at
 the edge. A picture past the limit is dimmed and tagged «Gammelt bilde, 02:34».
 Before the first picture, show a dashed frame, never an example picture.
 
-**Night grid** (`lv-grid`, `lv-cell`, `lv-thumb lv-whole`, `lv-missing`, `lv-gap`). One picture per ten minutes,
+**Night grid** (`lv-grid`, `lv-cell`, `lv-thumb lv-whole`, `lv-missing`, `lv-gap`, `lv-gapnow`). One picture per ten minutes,
 newest first, three across, grouped by hour with what happened on the right:
 «1 lam», «1 hull». The small picture is whole in a 3:2 box: another shape gets
 bars, since the ewe may be at the edge. One that can't be fetched is a dashed box of the same size (`lv-missing`),
 with its time. A gap over 10 minutes is a dashed cell with its length,
-start and end.
+start and end. One going on now stands on top with an amber frame and «06:03–nå» (`lv-gap lv-gapnow`).
 
 **Lambing** (`lv-lamb`, `lv-steps`). Always name, number, facts, line, steps.
 Sorted by the limit that comes first; passing time alone never reorders the

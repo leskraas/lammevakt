@@ -5,15 +5,18 @@ end it, and see what was not saved.
 
 ## Sub-features
 
-- The code screen: «Gårdskode», once per phone. The cookie is made from the code with scrypt; a phone with a cookie from before
-  #103, a plain HMAC, gets the code screen again.
+- The code screen: «Gårdskode», once per phone. The cookie is made from the code and `DATABASE_URL` with scrypt; a phone with a
+  cookie from before #118, made from the code alone, gets the code screen again.
+- «For mange forsøk. Prøv igjen etter 03:23.» from the tenth wrong code within 10 minutes, one count for the whole farm, in the
+  database. Until then the right code is refused too. A phone already let in goes on as before. «Åpne» stands still.
 - The list of ongoing lambings, nearest limit first, or «Ingen fødsler i gang».
 - «Fødsel i gang» with an optional name, and «Ferdig».
 - «Vannblære»: the 30-minute clock takes the straining clock's place. It can be logged once, or skipped,
   and not after a lamb: then it stays in its place, greyed out.
 - «Lam født», once for each lamb: the 1-hour clock starts again at each. The button has the number of lambs and the last one's time.
 - «er ikke lagret» with «Prøv igjen» and «Forkast»: in the lambing for a step, as its own card without a clock for a start.
-- A step the server refuses, since the other phone ended the lambing or logged a newer step, has the reason and only «Forkast».
+- A step the server refuses, since the other phone ended the lambing or logged a newer step, has the reason and only «Forkast»,
+  also when it was tapped without contact and the page asks again by itself.
 - «Ingen kontakt siden 03:12» above the start field, from the first request that fails until one is answered.
 - «Ingen kontakt.» with «Prøv igjen», when the server can't answer as the page opens.
 
@@ -27,8 +30,9 @@ A third number is a water bag that many minutes ago: `SEED="Søye 2388:80:24"` s
 The numbers after that are lambs, and the water bag may be empty: `SEED="Søye 2388:152:77:48,Binge 3:82::60:10"`.
 
 «Ingen kontakt.»: start it with `FARM_CODE=for-kort`, which is under 10 characters. `/` answers 500, and
-`FARM_CODE must be set` stands in the server's output and nowhere else. With `DATABASE_URL=` pointing at nothing, such as `postgres://a:b@127.0.0.1:1/c`, the code screen
-shows, and the right code leads to «Ingen kontakt.».
+`FARM_CODE must be set` stands in the server's output and nowhere else. The same with a malformed `DATABASE_URL`, or none in the production build (`DATABASE_URL must be set`).
+With `DATABASE_URL=` pointing at nothing, such as `postgres://a:b@127.0.0.1:1/c`, the code screen
+shows, and any code leads to «Ingen kontakt.»: without the count nobody new gets in.
 
 To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 `FARM_CODE=lam-eksempel DATABASE_URL=memory HOST=127.0.0.1 PORT=4120 node pocs/fodselsuret/.output/server/index.mjs`.
@@ -36,6 +40,9 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 ## Driving it with Playwright
 
 - `getByLabel('Gårdskode')`, button «Åpne»; the count is the `h1`.
+- The refusal: 10 wrong codes on the page, or replay its POST to `/_serverFn/` with another code in the body. It answers 200, with
+  `wrong` or `refused` in the body, and only the right code gives a `set-cookie`. `farm codes refused` stands in the server's
+  output. Start the server again to forget the count. The wait itself, without waiting: `e2e/tries.spec.ts`.
 - `getByLabel('Søye eller binge')`, button «Fødsel i gang». Each ongoing lambing is a `listitem` with its name as
   an `h2` and a button «Ferdig, <name>». After «Ferdig» its line reads «<name> ferdig 03:12» until a reload or
   the next start.
@@ -54,8 +61,16 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   Or log «Lam født» on one, then tap «Vannblære» on the other: «Siste steg er «Lam født» 03:12.»
   Or tap «Ferdig» on a phone without contact, log «Vannblære» on the other in a later minute, then tap «Prøv igjen» with contact:
   ««Ferdig» 03:11 er ikke lagret. Siste steg er «Vannblære» 03:12.» If the lambing is ended after that, the message stays under
-  its line with «Fødselen er ferdig». When only the list gets through (abort the POSTs), the line and the reason
-  have no time until a later POST is answered. «Ferdig» on a lambing that is already finished is no refusal: its line has the first time.
+  its line with «Fødselen er ferdig». «Ferdig» on a lambing that is already finished is no refusal: its line has the first time.
+- To get the reason for a step that waited: tap «Vannblære» without contact, end the lambing on the other phone, then show the
+  page again with contact. Without a tap it becomes the same line and message. A waiting «Ferdig», or a step that was saved
+  when only its answer was lost, leaves the line without a message. Each waiting step is one POST each time
+  the page is shown, until its answer comes.
+- When only the list gets through (abort the POSTs), the line and the reason have no time until the page is shown again, or
+  another step is sent, and a POST is answered. A waiting «Ferdig» is then the line without a time, and without a message.
+  The same shows when the POST gets no answer yet (hold it in `page.route`) and the page is shown again: the tap's own tries go on,
+  and the page doesn't ask about it again until they are over. If the answer says that the step was saved, but not when the
+  lambing ended, the page asks once more for the time.
 - To lose only the answer, `route.fetch()` and then `route.abort()`.
 - A second phone, or a phone without the code, is a new browser context.
 - The list's own request is the GET to `/_serverFn/` right after the right code, and each time the page is shown
@@ -82,10 +97,12 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 
 - Use a phone context (`isMobile`, `hasTouch`, 390 × 844) before calling `tap()`.
 - Every button in the list ignores taps for 600 ms after the list changes or a message comes: wait before tapping.
-- A page clock that runs ahead (`page.clock.fastForward`) makes a start, too, a time in the future: reload first.
+- A page clock that runs ahead (`page.clock.fastForward`) makes every tap, a start too, a time in the future: reload
+  first. Even 700 ms is refused when it crosses into the next minute: wait with `page.waitForTimeout` instead.
 - The other phone's changes show after a reload or when the page is shown again, not live.
 - `SEED="A:119"` or `SEED="A:60:29"` passes the limit within a minute.
+- The count is the farm's, not the phone's: a test that uses it up shuts out every new context.
 - Every address but `/` leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4143.
+- `pnpm check` uses the ports 4112 to 4152.
