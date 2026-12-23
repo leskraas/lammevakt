@@ -3,11 +3,12 @@
 Each POC has its own file in `features/`: how QA launches it, drives it on a
 phone viewport with Playwright, and what counts as evidence.
 
+- `pocs/fjosopptakeren`, the farmer's page «Fjøset». Drive it on a phone viewport
+  with Playwright, with a receiver behind it: [features/newest-picture.md](features/newest-picture.md).
 - `pocs/fjosopptakeren`, the receiver, has no screen. Drive it over FTP and HTTP:
   [features/receiver.md](features/receiver.md). The sections below are its own.
   Putting it online has its own: [features/receiver-online.md](features/receiver-online.md).
-- `pocs/fodselsuret` is the first page. Drive it on a phone viewport with
-  Playwright: [features/fodselsuret.md](features/fodselsuret.md).
+- `pocs/fodselsuret`: drive it on a phone viewport with Playwright: [features/fodselsuret.md](features/fodselsuret.md).
 
 ## Launch
 
@@ -28,7 +29,7 @@ passive_ports = [21000, 21099]
 cam-1 = "qa-password"
 cam-2 = "qa-password"
 EOF
-(cd pocs/fjosopptakeren/receiver && exec uv run --frozen python -m receiver "$QA_DIR/settings.toml") 2> "$QA_DIR/log" &
+(cd pocs/fjosopptakeren/receiver && exec uv run --frozen python -m receiver "$QA_DIR/settings.toml") 2> "$QA_DIR/log" & RECEIVER=$!
 until grep -q "receiver ready" "$QA_DIR/log"; do sleep 0.2; done
 ```
 
@@ -52,4 +53,4 @@ None yet.
 
 ## Cleanup
 
-`kill $!` in the shell that launched it, then `rm -r "$QA_DIR"`.
+`kill $RECEIVER` in the shell that launched it, then `rm -r "$QA_DIR"`.
