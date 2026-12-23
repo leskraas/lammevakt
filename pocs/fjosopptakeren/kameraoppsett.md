@@ -81,11 +81,14 @@ Kameraet kan se etter mennesker **eller** etter bevegelse, ikke begge deler. Fra
 fabrikken ser det etter mennesker [manual]. Da kan det hende at sauene ikke gir noen
 bilder. Derfor må du bytte før du går til steg 4.
 
+Etter byttet varsler ikke kameraet om mennesker lenger. Bruker du det som alarm, eller
+bruker du opptak ved bevegelse, si fra til oss før du går videre [oss].
+
 **I Foscam-appen på telefonen:**
 
 1. Åpne kameraet med **Live**, trykk **More Function** og så **Motion Detection**
    [manual].
-2. La bryteren øverst være på. Er **Device-side Human Detection** valgt, trykk på
+2. Bryteren øverst skal være på. Er den av, slå den på. Er **Device-side Human Detection** valgt, trykk på
    **Motion detection** under, så haken flytter seg dit [manual]. I teksten i manualen
    heter valget bare **Human Detection**.
 
