@@ -31,11 +31,12 @@ Launch the receiver as [the guide](../README.md) says, then in the same shell, f
 ```bash
 export APP_PORT=14110
 pnpm --dir pocs/fjosopptakeren install --frozen-lockfile && pnpm --dir pocs/fjosopptakeren build
-RECEIVER_URL="http://127.0.0.1:$PORT" RECEIVER_KEY="$KEY" HOST=127.0.0.1 PORT=$APP_PORT \
+RECEIVER_URL="http://127.0.0.1:$PORT" RECEIVER_KEY="$KEY" FARM_CODE=lam-eksempel HOST=127.0.0.1 PORT=$APP_PORT \
   node pocs/fjosopptakeren/.output/server/index.mjs > "$QA_DIR/app-log" 2>&1 & APP=$!
 ```
 
-It is ready when `http://127.0.0.1:14110/` answers 200. Stop it with `kill $APP`, before the guide's cleanup.
+It is ready when `curl` of `http://127.0.0.1:14110/` answers 401. The page asks for the code first, `lam-eksempel`:
+[farm-code.md](farm-code.md). Stop it with `kill $APP`, before the guide's cleanup.
 It shows the camera `cam-1`; `CAMERA=cam-2` in front shows another.
 
 ## Driving it with Playwright
@@ -82,5 +83,5 @@ EOF
 - The first HTML always says «Henter siste bilde»: the page asks the receiver itself, after it is drawn.
 - The age counts from the receiver's clock (its `Date` header, whole seconds), so it can be a second or two off.
 - `RECEIVER_URL` or `RECEIVER_KEY` missing or wrong looks the same as no answer. The app's output says which.
-- There is no access code yet: whoever reaches the app sees the picture. Keep it on `127.0.0.1`.
+- The phone keeps no picture (`no-store`): only the open page holds the one it shows.
 - `pnpm test` picks free ports, and uses curl for the upload.
