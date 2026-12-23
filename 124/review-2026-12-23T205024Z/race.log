@@ -1,0 +1,6 @@
+Throwaway PostgreSQL 16, read committed. Each burst: one right code at a random place among wrong ones, all sent at once, with the statements countTry sends.
+before = b3e5b00, after = this review's fix. A limit of ten predicts about 10 (burst 100) and 5 (burst 200) of 100.
+before: burst 100 x 100: right code let in 100 of 100; wrong answered 900, refused 9000 in all
+before: burst 200 x 100: right code let in 99 of 100; wrong answered 900, refused 19001 in all
+after: burst 100 x 100: right code let in 12 of 100; wrong answered 900, refused 9088 in all
+after: burst 200 x 100: right code let in 4 of 100; wrong answered 900, refused 19096 in all
