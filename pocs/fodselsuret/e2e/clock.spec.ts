@@ -23,3 +23,13 @@ test('the water bag clock counts to 30 minutes, then past it, and its limit line
   expect(reading(steps, at('02:45'))).toMatchObject({ toLimit: 15, past: true, pastShare: 1 })
   expect(reading(steps, at('02:15') + 86_400_000)).toMatchObject({ pastShare: 1, fact: '24 t 15 min siden vannblære' })
 })
+
+test('the clock between lambs counts to 1 hour from the last lamb, then past it, and its limit line is full at 1 h 30 min', () => {
+  const lamb = (time: string): Step => ({ kind: 'lamb', at: at(time) })
+  expect(runningClock([started('00:40'), waterBag('01:55'), lamb('02:24')])).toMatchObject({ kind: 'lamb', since: at('02:24'), limitAt: at('03:24') })
+  const steps = [started('00:40'), lamb('01:30'), lamb('02:24')]
+  expect(reading(steps, at('02:24'))).toMatchObject({ toLimit: 60, past: false, limitName: '1 time', limitText: 'Grense 1 time', fact: '0 min siden siste lam' })
+  expect(reading(steps, at('03:12'))).toMatchObject({ toLimit: 12, past: false, toLimitShare: 0.8, fact: '48 min siden siste lam' })
+  expect(reading(steps, at('03:24'))).toMatchObject({ toLimit: 0, past: true, pastShare: 0 })
+  expect(reading(steps, at('03:54'))).toMatchObject({ toLimit: 30, past: true, pastShare: 1 })
+})

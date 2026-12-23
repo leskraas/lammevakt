@@ -19,6 +19,7 @@
 - On a slow link a download goes on while the page asks, one at a time, for as long as something keeps coming. Until
   the new picture can be drawn the old one stays, with its own time and age. If that one is 10 minutes old or more the
   page says «Henter siste bilde» over it, since the receiver has a newer one.
+- «Se natta», 407 px from the top at 390 px with and without an answer, opens [Natta](natta.md).
 - «Venter på det første bildet» before the camera has sent anything.
 
 ## How to get to it
@@ -40,7 +41,7 @@ It shows the camera `cam-1`; `CAMERA=cam-2` in front shows another.
 
 - The picture is `getByRole('img', { name: /bilde fra fjøset/ })`, «Siste» or «Gammelt» in front, the sentence under it an `h2`. With a
   picture the age stands there instead, `.lv-num`. The header's state is `getByRole('status')`, and the only button
-  «Prøv igjen», «Prøver» while it asks. The picture's `src` is a `blob:` address: read its bytes with `fetch` in the page.
+  «Prøv igjen», «Prøver» while it asks: «Se natta» is a link. The picture's `src` is a `blob:` address: read its bytes with `fetch` in the page.
 - The page asks with a GET to `/_serverFn/` when it is opened, every 5 seconds, and at once on `visibilitychange`.
   Hold those requests, or the ones to `/bilde/`, with `page.route` to see «Henter siste bilde» for 5 seconds and then
   «Får ikke kontakt med Lammevakt». `page.route`

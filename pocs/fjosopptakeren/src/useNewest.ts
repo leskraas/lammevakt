@@ -179,6 +179,7 @@ export function useNewest() {
       question?.abort()
       question = undefined
       stopDownload()
+      show(null) // else its bytes stay on the phone until the page is loaded again
       clearTimeout(next)
       clearInterval(clock)
       document.removeEventListener('visibilitychange', wake)

@@ -110,13 +110,14 @@ test('one tap on «Vannblære» puts the 30-minute clock in the place of the str
   })
 })
 
-test('the logged «Vannblære» says its time and its lambing, and axe finds nothing serious in the list', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4139, { SEED: 'Søye 2388:50:5,B:40' })).url)
-  await expect(names(page)).toHaveText(['Søye 2388', 'B'])
+test('a logged «Vannblære» and «Lam født» say their time and their lambing, and axe finds nothing serious in the list', async ({ page, serve }) => {
+  await openFarm(page, (await serve(4143, { SEED: 'Søye 2388:50:5,B:40,C:30::10' })).url)
+  await expect(names(page)).toHaveText(['Søye 2388', 'C', 'B'])
   const { violations } = await new AxeBuilder({ page }).analyze()
   expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([])
   await expect(lambing(page, 'Søye 2388').locator('.lv-logged')).toHaveAccessibleName(/^Vannblære \d\d:\d\d, Søye 2388$/)
   await expect(waterBag(page, 'B')).toHaveAccessibleName('Vannblære, B')
+  await expect(lambing(page, 'C').getByRole('button', { name: /^Lam født/ })).toHaveAccessibleName(/^Lam født, 1 lam \d\d:\d\d, C$/)
 })
 
 test('a «Vannblære» that is not saved leaves the clock running, and one whose answer is lost is one step', async ({ page, serve }) => {

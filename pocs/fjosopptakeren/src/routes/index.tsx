@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { dashedRing, icon } from '../icon'
 import { clockTime, clockTimeWithSeconds, duration, MINUTE } from '../times'
@@ -55,6 +55,7 @@ function Barn() {
       <div className="say">
         <div className="number-row">{row}</div>
         <p className="lv-facts"><span>{fact}</span><span className="lv-muted">{side}</span></p>
+        <Link className="lv-btn" to="/natta">Se natta</Link>
         {state === 'silent' && <Retry ask={ask} onGone={() => title.current?.focus()} />}
       </div>
     </main>
