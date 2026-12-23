@@ -1,0 +1,78 @@
+== C2 seeded
+Søye 2388 | Søye 2388 startet 06:56 Ferdig 6 min igjen til 30 min 24 min siden vannblære Grense 30 min Vannblære 07:52 | colour rgb(238, 241, 236)
+Gml | Gml startet 06:46 Ferdig 10 min over 30 min 40 min siden vannblære Grense 30 min Vannblære 07:36 | colour rgb(255, 180, 61)
+Grense | Grense startet 07:06 Ferdig 0 min over 30 min 30 min siden vannblære Grense 30 min Vannblære 07:46 | colour rgb(255, 180, 61)
+Nesten | Nesten startet 07:06 Ferdig 1 min igjen til 30 min 29 min siden vannblære Grense 30 min Vannblære 07:47 | colour rgb(238, 241, 236)
+straining Søye 2417 startet 06:36 Ferdig 20 min igjen til 2 timer Pressveer i 1 t 40 min Grense 2–3 timer Vannblære
+order [ 'Gml', 'Grense', 'Nesten', 'Søye 2388', 'Søye 2417' ]
+== C1 a lambing started in the app
+before Binge 9 startet 08:16 Ferdig 2 t igjen til 2 timer Pressveer i 0 min Grense 2–3 timer Vannblære [ 'Gml', 'Grense', 'Nesten', 'Søye 2388', 'Søye 2417', 'Binge 9' ]
+ms from tap to new clock 100
+after Binge 9 startet 08:16 Ferdig 30 min igjen til 30 min 0 min siden vannblære Grense 30 min Vannblære 08:16 [ 'Gml', 'Grense', 'Nesten', 'Søye 2388', 'Søye 2417', 'Binge 9' ]
+requests for the tap [ 'POST' ]
+tap time sent - tap 55 ms
+C4 button place in card before/after [ 173, 32, 326, 56 ] [ 173, 32, 326, 56 ] focused true
+button Vannblære 08:16 Vannblære, Binge 9, 08:16 aria-disabled true svg 1
+reload Binge 9 startet 08:16 Ferdig 30 min igjen til 30 min 0 min siden vannblære Grense 30 min Vannblære 08:16
+second phone Binge 9 startet 08:16 Ferdig 30 min igjen til 30 min 0 min siden vannblære Grense 30 min Vannblære 08:16
+== C4 cannot be logged again
+requests after tap, Enter, Space 0
+second water bag, new key, farm cookie [
+  200,
+  '{"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}'
+]
+== C4 Ferdig without Vannblære
+Søye 2417 ferdig 08:16 [ 'Gml', 'Grense', 'Nesten', 'Søye 2388', 'Binge 9' ]
+== C5 without the code
+lambing id 8
+no cookie [
+  401,
+  '{"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}'
+]
+made-up cookie [
+  401,
+  '{"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}'
+]
+unchanged: Mål startet 08:17 Ferdig 2 t igjen til 2 timer Pressveer i 0 min Grense 2–3 timer Vannblære
+future time (+2 min), farm cookie [
+  200,
+  '{"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}'
+]
+before the start (-2 min) [
+  200,
+  '{"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"No answer"}},"c":"$TSR/Error"}]},"o":0}'
+]
+unchanged: Mål startet 08:17 Ferdig 2 t igjen til 2 timer Pressveer i 0 min Grense 2–3 timer Vannblære
+control: same request with cookie 200
+now: Mål startet 08:17 Ferdig 30 min igjen til 30 min 0 min siden vannblære Grense 30 min Vannblære 08:17
+server log refusals: [
+  'Error: water_bag was refused for lambing 6',
+  'Error: Not signed in',
+  'Error: Not signed in',
+  'Error: water_bag was refused for lambing 8',
+  'Error: water_bag was refused for lambing 8'
+]
+console errors: see note in the QA comment (hydration notice from a screenshot taken while the page loaded; none without it)
+== C3 time passing does not move
+order before [
+  'Gml',
+  'Grense',
+  'Nesten',
+  'Søye 2388',
+  'Binge 9',
+  'Uten kode',
+  'Mål'
+] after 3 h [
+  'Gml',
+  'Grense',
+  'Nesten',
+  'Søye 2388',
+  'Binge 9',
+  'Uten kode',
+  'Mål'
+] requests []
+Mål startet 08:17 Ferdig 2 t 30 min over 30 min 3 t siden vannblære Grense 30 min Vannblære 08:17
+== C2/C3 the minute turns live
+[ 'Vann', 'Press' ] Vann startet 07:17 Ferdig 1 min igjen til 30 min 29 min siden vannblære Grense 30 min Vannblære 07:47 rgb(238, 241, 236)
+45 s later [ 'Vann', 'Press' ] Vann startet 07:17 Ferdig 0 min over 30 min 30 min siden vannblære Grense 30 min Vannblære 07:47 rgb(255, 180, 61)
+Press startet 06:17 Ferdig 0 min over 2 timer Pressveer i 2 t Grense 2–3 timer Vannblære

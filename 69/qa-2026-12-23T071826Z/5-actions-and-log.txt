@@ -1,0 +1,26 @@
+$ pnpm exec playwright test e2e/actions.spec.ts e2e/clock.spec.ts
+
+Running 10 tests using 1 worker
+
+  ✓   1 e2e/actions.spec.ts:25:1 › a start and a «Ferdig» each leave one log row: action, actor, lambing and time (1.9s)
+  ✓   2 e2e/actions.spec.ts:42:1 › the same start or «Ferdig» sent twice is one change and one log row (11ms)
+  ✓   3 e2e/actions.spec.ts:52:1 › when the log row cannot be written, the lambing is as it was (99ms)
+  ✓   4 e2e/actions.spec.ts:67:1 › an actor the action does not allow is refused: nothing changes and nothing is logged (21ms)
+  ✓   5 e2e/actions.spec.ts:76:1 › input an action does not take is refused: nothing changes and nothing is logged (9ms)
+  ✓   6 e2e/actions.spec.ts:88:1 › a «Vannblære» is one step with the time of the tap, and one log row, however often it is sent (16ms)
+  ✓   7 e2e/actions.spec.ts:105:1 › a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged (21ms)
+  ✓   8 e2e/actions.spec.ts:136:1 › a finished lambing takes no «Vannblære» (9ms)
+  ✓   9 e2e/clock.spec.ts:10:1 › the last step logged decides the clock, when it runs from and when its limit is reached (3ms)
+  ✓  10 e2e/clock.spec.ts:18:1 › the water bag clock counts to 30 minutes, then past it, and its limit line is full at 45 (3ms)
+
+  10 passed (2.8s)
+
+$ a QA probe on runAction (not in the repo), run alone
+
+Running 1 test using 1 worker
+
+camera: camera may not run water_bag | log [{"action":"start","actor":"farm","lambing_id":1,"at":"2026-12-23T07:16:48.056Z"}] | steps [ 'started' ]
+farm, same tap twice | log [{"action":"start","actor":"farm","lambing_id":1,"at":"2026-12-23T07:16:48.056Z"},{"action":"water_bag","actor":"farm","lambing_id":1,"at":"2026-12-23T07:16:49.873Z"}] | steps [ 'started', 'water_bag' ]
+  ✓  1 e2e/zz-qa-probe.spec.ts:7:1 › qa probe (1.8s)
+
+  1 passed (2.4s)
