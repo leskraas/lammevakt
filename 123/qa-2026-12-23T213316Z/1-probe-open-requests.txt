@@ -1,0 +1,86 @@
+## origin/main (without the new wait), server answers the 3rd POST 0 ms late
+Running 1 test using 1 worker
+[1/1] e2e/probe-main.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+e2e/probe-main.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+  773 ms POST 1 sent
+  785 ms POST 1 answer lost
+  789 ms POST 2 sent
+  800 ms POST 2 answer lost
+  813 ms POST 3 sent
+  822 ms POST 3 answer lost
+  861 ms list is empty (where main ends its waiting): posts 3 open 0
+  865 ms test body ends: posts 3 open 0
+  1 passed (7.3s)
+exit 0
+## origin/main (without the new wait), server answers the 3rd POST 300 ms late
+Running 1 test using 1 worker
+[1/1] e2e/probe-main.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+e2e/probe-main.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+  765 ms POST 1 sent
+  775 ms POST 1 answer lost
+  780 ms POST 2 sent
+  789 ms POST 2 answer lost
+  802 ms POST 3 sent
+  805 ms list is empty (where main ends its waiting): posts 3 open 1
+  812 ms test body ends: posts 3 open 1
+  829 ms POST 3 FAILED Error: route.fetch: read ECONNRESET
+  1) e2e/probe-main.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer ──
+    Error: route.fetch: read ECONNRESET
+    Call log:
+      - → POST http://127.0.0.1:4152/_serverFn/095e6802ef940f073f86ae8c6efc2dcd843f2ee38d24197bf018c2d28d4768a9
+        - user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36
+        - accept: application/x-tss-framed, application/x-ndjson, application/json
+        - accept-encoding: gzip,deflate,br
+        - accept-language: en-US
+        - cookie: <redacted>
+        - origin: http://127.0.0.1:4152
+        - referer: http://127.0.0.1:4152/
+        - content-type: application/json
+        - sec-ch-ua: "HeadlessChrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"
+        - sec-ch-ua-mobile: ?0
+        - sec-ch-ua-platform: "Linux"
+        - x-tsr-serverfn: true
+        - content-length: 155
+      135 |       try {
+      136 |         if (n === 3 && delay) { process.kill(pid, 'SIGSTOP'); setTimeout(() => { try { process.kill(pid, 'SIGCONT') } catch {} }, delay) } // the server answers late
+    > 137 |         if (n) await route.fetch()
+          |                            ^
+      138 |         await route.abort(); console.log(at(), what, 'answer lost')
+      139 |       } catch (e) { console.log(at(), what, 'FAILED', String(e).split('\n')[0]); throw e } finally { open-- }
+      140 |     }
+        at loseSlowly (/tmp/claude-0/s/154119040740/scratchpad/f/qa-scratch-123/head/pocs/fodselsuret/e2e/probe-main.spec.ts:137:28)
+        at /tmp/claude-0/s/154119040740/scratchpad/f/qa-scratch-123/head/pocs/fodselsuret/e2e/probe-main.spec.ts:141:79
+    Error Context: test-results/probe-main-«Ferdig»-shows--d008d--and-survives-a-lost-answer/error-context.md
+  1 failed
+    e2e/probe-main.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer ───
+exit 1
+## PR head, server answers the 3rd POST 0 ms late
+Running 1 test using 1 worker
+[1/1] e2e/probe.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+e2e/probe.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+  771 ms POST 1 sent
+  786 ms POST 1 answer lost
+  792 ms POST 2 sent
+  806 ms POST 2 answer lost
+  821 ms POST 3 sent
+  834 ms POST 3 answer lost
+  858 ms list is empty (where main ends its waiting): posts 3 open 0
+  866 ms new wait passed: posts 3 open 0
+  869 ms test body ends: posts 3 open 0
+  1 passed (7.3s)
+exit 0
+## PR head, server answers the 3rd POST 300 ms late
+Running 1 test using 1 worker
+[1/1] e2e/probe.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+e2e/probe.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+  754 ms POST 1 sent
+  762 ms POST 1 answer lost
+  769 ms POST 2 sent
+  778 ms POST 2 answer lost
+  791 ms POST 3 sent
+  836 ms list is empty (where main ends its waiting): posts 3 open 1
+ 1099 ms POST 3 answer lost
+ 1123 ms new wait passed: posts 3 open 0
+ 1126 ms test body ends: posts 3 open 0
+  1 passed (7.4s)
+exit 0

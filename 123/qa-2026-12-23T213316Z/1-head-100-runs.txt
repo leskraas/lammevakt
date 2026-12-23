@@ -1,0 +1,7 @@
+# PR head 1bcf68f58ad419fe230404d5abe01aa9bd134787: playwright test e2e/answers.spec.ts:71 --repeat-each=100 --workers=1 --reporter=dot
+
+Running 100 tests using 1 worker
+················································································
+····················
+  100 passed (11.9m)
+exit 0

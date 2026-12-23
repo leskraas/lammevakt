@@ -1,0 +1,4 @@
+POSTs sent, every answer lost: 3
+h1: Ingen fødsler i gang | h1 focused: true
+«Fødsel i gang» aria-disabled: false
+page errors: 0
