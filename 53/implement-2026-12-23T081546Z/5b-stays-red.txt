@@ -1,0 +1,41 @@
+Broken on purpose in src/Lambings.tsx:
+- setNoContactSince(undefined)
++ 
+
+playwright test unsaved.spec.ts:162 -> exit 1
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/unsaved.spec.ts:162:1 › «Ingen kontakt» stands from the first request that fails until one is answered, and moves no button (8.0s)
+
+
+  1) e2e/unsaved.spec.ts:162:1 › «Ingen kontakt» stands from the first request that fails until one is answered, and moves no button 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByText('Ingen kontakt siden')
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByText('Ingen kontakt siden') with timeout 5000ms
+      - waiting for getByText('Ingen kontakt siden')
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      182 |   await startServer()
+      183 |   await showAgain()
+    > 184 |   await expect(noContact(page)).toHaveCount(0)
+          |                                 ^
+      185 |   expect(await boxes()).toEqual(before)
+      186 | })
+      187 |
+        at /tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/53-implement/pocs/fodselsuret/e2e/unsaved.spec.ts:184:33
+
+    Error Context: test-results/unsaved-«Ingen-kontakt»-st-cee33-nswered-and-moves-no-button/error-context.md
+
+  1 failed
+    e2e/unsaved.spec.ts:162:1 › «Ingen kontakt» stands from the first request that fails until one is answered, and moves no button 

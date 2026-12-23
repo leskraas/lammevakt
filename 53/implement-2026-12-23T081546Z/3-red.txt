@@ -1,0 +1,34 @@
+Broken on purpose in src/Lambings.tsx:
+- startTransition(() => save(row, taps))
++ startTransition(() => save(row, taps.map((tap) => ({ ...tap, at: serverTime() }))))
+
+playwright test unsaved.spec.ts:72 -> exit 1
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/unsaved.spec.ts:72:1 › «Prøv igjen» saves the change with the time of the first tap, and «Forkast» changes nothing (4.6s)
+
+
+  1) e2e/unsaved.spec.ts:72:1 › «Prøv igjen» saves the change with the time of the first tap, and «Forkast» changes nothing 
+
+    Error: the time of the first tap is what the server has
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "1798013251441"
+    Received string:    "{\"t\":10,\"i\":0,\"p\":{\"k\":[\"result\"],\"v\":[{\"t\":10,\"i\":1,\"p\":{\"k\":[\"now\",\"lambings\"],\"v\":[{\"t\":0,\"s\":1798013252400},{\"t\":9,\"i\":2,\"a\":[{\"t\":10,\"i\":3,\"p\":{\"k\":[\"id\",\"key\",\"name\",\"steps\"],\"v\":[{\"t\":0,\"s\":1},{\"t\":1,\"s\":\"37960365-6e7f-4be8-b3de-a3330290ddc5\"},{\"t\":1,\"s\":\"A\"},{\"t\":9,\"i\":4,\"a\":[{\"t\":10,\"i\":5,\"p\":{\"k\":[\"kind\",\"at\"],\"v\":[{\"t\":1,\"s\":\"started\"},{\"t\":0,\"s\":1798010250476}]},\"o\":0},{\"t\":10,\"i\":6,\"p\":{\"k\":[\"kind\",\"at\"],\"v\":[{\"t\":1,\"s\":\"water_bag\"},{\"t\":0,\"s\":1798013252373}]},\"o\":0}],\"o\":0}]},\"o\":0},{\"t\":10,\"i\":7,\"p\":{\"k\":[\"id\",\"key\",\"name\",\"steps\"],\"v\":[{\"t\":0,\"s\":2},{\"t\":1,\"s\":\"135103d8-b732-42dc-91b5-1732b6002c97\"},{\"t\":1,\"s\":\"B\"},{\"t\":9,\"i\":8,\"a\":[{\"t\":10,\"i\":9,\"p\":{\"k\":[\"kind\",\"at\"],\"v\":[{\"t\":1,\"s\":\"started\"},{\"t\":0,\"s\":1798010850481}]},\"o\":0}],\"o\":0}]},\"o\":0}],\"o\":0}]},\"o\":0}]},\"o\":0}"
+
+      88 |   let answer = answers()
+      89 |   await button(page, 'Prøv igjen, A').tap()
+    > 90 |   expect(await answer, 'the time of the first tap is what the server has').toContain(`${waterBag}`)
+         |                                                                            ^
+      91 |   await expect(lambing(page, 'A')).toContainText('siden vannblære')
+      92 |   await expect(lambing(page, 'A')).toBeFocused()
+      93 |   await expect(lambing(page, 'A')).not.toContainText('ikke lagret')
+        at /tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/53-implement/pocs/fodselsuret/e2e/unsaved.spec.ts:90:76
+
+    Error Context: test-results/unsaved-«Prøv-igjen»-saves-0eef4-d-«Forkast»-changes-nothing/error-context.md
+
+  1 failed
+    e2e/unsaved.spec.ts:72:1 › «Prøv igjen» saves the change with the time of the first tap, and «Forkast» changes nothing 

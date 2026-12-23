@@ -1,0 +1,41 @@
+Broken on purpose in src/Lambings.tsx:
+- startTransition(() => save(row, taps))
++ startTransition(() => save(row, taps.map((tap) => ({ ...tap, key: <redacted>() }))))
+
+playwright test answers.spec.ts:18 -> exit 1
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/answers.spec.ts:18:1 › a start whose answer is lost is one lambing, not two (3.8s)
+
+
+  1) e2e/answers.spec.ts:18:1 › a start whose answer is lost is one lambing, not two › nothing gets through: «Prøv igjen» finds the lambing that was stored 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('listitem')
+    Expected substring: "2 t igjen"
+    Error: strict mode violation: getByRole('listitem') resolved to 2 elements:
+        1) <li tabindex="-1" id="lambing-1" class="lv-lamb">…</li> aka locator('#lambing-1')
+        2) <li tabindex="-1" id="lambing-3" class="lv-lamb new">…</li> aka locator('#lambing-3')
+
+    Call log:
+      - Expect "toContainText" getByRole('listitem') with timeout 5000ms
+      - waiting for getByRole('listitem')
+
+
+      29 |     await page.waitForTimeout(700)
+      30 |     await page.getByRole('button', { name: 'Prøv igjen, Binge 3' }).tap()
+    > 31 |     await expect(page.getByRole('listitem')).toContainText('2 t igjen')
+         |                                              ^
+      32 |     await expect(names(page)).toHaveText(['Binge 3'])
+      33 |   })
+      34 |
+        at /tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/53-implement/pocs/fodselsuret/e2e/answers.spec.ts:31:46
+        at /tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/53-implement/pocs/fodselsuret/e2e/answers.spec.ts:22:3
+
+    Error Context: test-results/answers-a-start-whose-answer-is-lost-is-one-lambing-not-two/error-context.md
+
+  1 failed
+    e2e/answers.spec.ts:18:1 › a start whose answer is lost is one lambing, not two ────────────────

@@ -1,0 +1,51 @@
+Broken on purpose in src/Lambings.tsx:
+- <form className="dock" action={onStart}>
+        <div role="status">
++ <style>{noContactSince === undefined ? ":root{--dock:92px!important}" : ""}</style>
+      <form className="dock" action={onStart}>
+        <div role="status">
+
+playwright test unsaved.spec.ts:164 -> exit 1
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/unsaved.spec.ts:164:1 › «Ingen kontakt» stands from the first request that fails until one is answered, and moves no button (2.4s)
+
+
+  1) e2e/unsaved.spec.ts:164:1 › «Ingen kontakt» stands from the first request that fails until one is answered, and moves no button 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 6
+    + Received  + 6
+
+      Array [
+    -   -46,
+    -   118.640625,
+    -   210.640625,
+    -   375.28125,
+    -   467.28125,
+    -   631.921875,
+    +   -10,
+    +   154.640625,
+    +   246.640625,
+    +   411.28125,
+    +   503.28125,
+    +   667.921875,
+        776,
+      ]
+
+      187 |   await showAgain()
+      188 |   await expect(noContact(page)).toHaveCount(0)
+    > 189 |   expect(await boxes()).toEqual(atTheBottom)
+          |                         ^
+      190 | })
+      191 |
+      192 | test('a step the server refuses gets the same message, and is no lost contact', async ({ page, serve }) => {
+        at /tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/53-implement/pocs/fodselsuret/e2e/unsaved.spec.ts:189:25
+
+    Error Context: test-results/unsaved-«Ingen-kontakt»-st-cee33-nswered-and-moves-no-button/error-context.md
+
+  1 failed
+    e2e/unsaved.spec.ts:164:1 › «Ingen kontakt» stands from the first request that fails until one is answered, and moves no button 

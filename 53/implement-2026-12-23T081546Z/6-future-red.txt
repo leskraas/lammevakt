@@ -1,0 +1,32 @@
+Broken on purpose in src/actions.server.ts:
+- where date_trunc('minute', $4::timestamptz) <= date_trunc('minute', $1::timestamptz)
++ where true
+
+playwright test actions.spec.ts:145 -> exit 1
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/actions.spec.ts:145:1 › a start and a «Ferdig» are saved with the time of the tap, which is never in the future (1.7s)
+
+
+  1) e2e/actions.spec.ts:145:1 › a start and a «Ferdig» are saved with the time of the tap, which is never in the future 
+
+    Error: expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: undefined
+
+      152 |   const logged = (await log()).length
+      153 |
+    > 154 |   await expect(runAction('start', 'farm', { key: randomUUID(), name: 'Søye 13', at: Date.now() + minute })).rejects.toThrow('start was refused')
+          |                                                                                                                     ^
+      155 |   await expect(runAction('finish', 'farm', { id: lambing.id, at: Date.now() + minute })).rejects.toThrow(`finish was refused for lambing ${lambing.id}`)
+      156 |   await expect(runAction('finish', 'farm', { id: lambing.id, at: at - minute }), 'before the start').rejects.toThrow('finish was refused')
+      157 |   expect(await names()).toContain('Søye 12')
+        at /tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/53-implement/pocs/fodselsuret/e2e/actions.spec.ts:154:117
+
+    Error Context: test-results/actions-a-start-and-a-«Fer-acd35-hich-is-never-in-the-future/error-context.md
+
+  1 failed
+    e2e/actions.spec.ts:145:1 › a start and a «Ferdig» are saved with the time of the tap, which is never in the future 

@@ -1,0 +1,40 @@
+Broken on purpose in src/Lambings.tsx:
+- {steps.length > 0 && frame(
++ {false && frame(
+
+playwright test unsaved.spec.ts:31 -> exit 1
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/unsaved.spec.ts:31:1 › a step that is not saved says so and the old clock runs on, until «Prøv igjen» saves it with its first time (8.7s)
+
+
+  1) e2e/unsaved.spec.ts:31:1 › a step that is not saved says so and the old clock runs on, until «Prøv igjen» saves it with its first time › the message has the time of the tap and the time the clock runs from 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('listitem').filter({ has: getByRole('heading', { name: 'A', exact: true }) }).locator('.lv-unsaved')
+    Expected substring: "«Vannblære» 09:06 er ikke lagret. Klokka går fortsatt fra 08:16."
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('listitem').filter({ has: getByRole('heading', { name: 'A', exact: true }) }).locator('.lv-unsaved') with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ has: getByRole('heading', { name: 'A', exact: true }) }).locator('.lv-unsaved')
+
+
+      42 |   await test.step('the message has the time of the tap and the time the clock runs from', async () => {
+      43 |     await button(page, 'Vannblære, A').tap()
+    > 44 |     await expect(frame).toContainText(`«Vannblære» ${osloTime(sent[0])} er ikke lagret. Klokka går fortsatt fra ${osloTime(sent[0] - 50 * 60_000)}.`)
+         |                         ^
+      45 |     await expect(a).toContainText('Pressveer i 50 min')
+      46 |     await expect(a).not.toContainText('siden vannblære')
+      47 |     await expect(page.locator('.new')).toHaveCount(0)
+        at /tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/53-implement/pocs/fodselsuret/e2e/unsaved.spec.ts:44:25
+        at /tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/53-implement/pocs/fodselsuret/e2e/unsaved.spec.ts:42:3
+
+    Error Context: test-results/unsaved-a-step-that-is-not-4b12e-aves-it-with-its-first-time/error-context.md
+
+  1 failed
+    e2e/unsaved.spec.ts:31:1 › a step that is not saved says so and the old clock runs on, until «Prøv igjen» saves it with its first time 

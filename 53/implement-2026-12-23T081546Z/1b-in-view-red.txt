@@ -1,0 +1,34 @@
+Broken on purpose in src/Lambings.tsx:
+- row.scrollIntoView({ block
++ if (changed.by !== 'unsaved') row.scrollIntoView({ block
+
+playwright test unsaved.spec.ts:72 -> exit 1
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/unsaved.spec.ts:72:1 › «Prøv igjen» saves the change with the time of the first tap, and «Forkast» changes nothing (5.7s)
+
+
+  1) e2e/unsaved.spec.ts:72:1 › «Prøv igjen» saves the change with the time of the first tap, and «Forkast» changes nothing 
+
+    Error: a message below the start bar comes into view
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 728
+    Received:    859.109375
+
+      107 |   await expect(lambing(page, 'C')).toContainText('er ikke lagret')
+      108 |   const message = (await lambing(page, 'C').locator('.lv-unsaved').boundingBox())!
+    > 109 |   expect(message.y + message.height, 'a message below the start bar comes into view').toBeLessThanOrEqual(barTop - 36) // less the contact line
+          |                                                                                       ^
+      110 |   await startAgain()
+      111 |   await settle(page)
+      112 |   await button(page, 'Forkast, C').tap()
+        at /tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/53-implement/pocs/fodselsuret/e2e/unsaved.spec.ts:109:87
+
+    Error Context: test-results/unsaved-«Prøv-igjen»-saves-0eef4-d-«Forkast»-changes-nothing/error-context.md
+
+  1 failed
+    e2e/unsaved.spec.ts:72:1 › «Prøv igjen» saves the change with the time of the first tap, and «Forkast» changes nothing 

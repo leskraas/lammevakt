@@ -1,0 +1,33 @@
+Broken on purpose in src/Lambings.tsx:
+- if (wasRefused(error)) answered()
+      else if
++ if
+
+playwright test unsaved.spec.ts:188 -> exit 1
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/unsaved.spec.ts:188:1 › a step the server refuses gets the same message, and is no lost contact (3.3s)
+
+
+  1) e2e/unsaved.spec.ts:188:1 › a step the server refuses gets the same message, and is no lost contact 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      203 |   await button(page, 'Vannblære, A').tap()
+      204 |   await expect(lambing(page, 'A')).toContainText('er ikke lagret. Klokka går fortsatt fra')
+    > 205 |   expect(sawNoContact).toBe(false)
+          |                        ^
+      206 |   expect(posts, 'a refusal is not asked again').toBe(1)
+      207 | })
+      208 |
+        at /tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/53-implement/pocs/fodselsuret/e2e/unsaved.spec.ts:205:24
+
+    Error Context: test-results/unsaved-a-step-the-server--5c870-sage-and-is-no-lost-contact/error-context.md
+
+  1 failed
+    e2e/unsaved.spec.ts:188:1 › a step the server refuses gets the same message, and is no lost contact 

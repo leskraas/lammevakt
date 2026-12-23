@@ -1,0 +1,40 @@
+Broken on purpose in src/Lambings.tsx:
+- keep(taps.slice(i))
++ if (tap.kind !== 'start') keep(taps.slice(i))
+
+playwright test unsaved.spec.ts:118 -> exit 1
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/unsaved.spec.ts:118:1 › a start that is not saved is a card without a clock, in view, and another can be started (8.0s)
+
+
+  1) e2e/unsaved.spec.ts:118:1 › a start that is not saved is a card without a clock, in view, and another can be started › it stands where its limit would put it 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('listitem').filter({ has: getByRole('heading', { name: 'Søye 2501', exact: true }) })
+    Expected pattern: /^Søye 2501«Fødsel i gang» \d\d:\d\d er ikke lagret\. Ingen klokke går\.Prøv igjenForkast$/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('listitem').filter({ has: getByRole('heading', { name: 'Søye 2501', exact: true }) }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ has: getByRole('heading', { name: 'Søye 2501', exact: true }) })
+
+
+      126 |     await field.fill('Søye 2501')
+      127 |     await button(page, 'Fødsel i gang').tap()
+    > 128 |     await expect(card).toHaveText(/^Søye 2501«Fødsel i gang» \d\d:\d\d er ikke lagret\. Ingen klokke går\.Prøv igjenForkast$/)
+          |                        ^
+      129 |     await expect(names(page)).toHaveText(['D', 'A', 'B', 'C', 'Søye 2501'])
+      130 |     await expect(page.getByRole('heading', { level: 1 })).toHaveText('4 fødsler i gang')
+      131 |     const box = (await card.boundingBox())!
+        at /tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/53-implement/pocs/fodselsuret/e2e/unsaved.spec.ts:128:24
+        at /tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/53-implement/pocs/fodselsuret/e2e/unsaved.spec.ts:125:3
+
+    Error Context: test-results/unsaved-a-start-that-is-no-ba58c--and-another-can-be-started/error-context.md
+
+  1 failed
+    e2e/unsaved.spec.ts:118:1 › a start that is not saved is a card without a clock, in view, and another can be started 

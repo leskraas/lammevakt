@@ -1,0 +1,35 @@
+Broken on purpose in src/Lambings.tsx:
+- waiting.some((tap) => tap.kind === kind) ? waiting : stepsOf(id, [...waiting,
++ false ? waiting : stepsOf(id, [...waiting.filter((tap) => tap.kind !== kind),
+
+playwright test unsaved.spec.ts:31 -> exit 1
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/unsaved.spec.ts:31:1 › a step that is not saved says so and the old clock runs on, until «Prøv igjen» saves it with its first time (5.4s)
+
+
+  1) e2e/unsaved.spec.ts:31:1 › a step that is not saved says so and the old clock runs on, until «Prøv igjen» saves it with its first time › tapping a failed step again tries again, with the first time 
+
+    Error: one time for each step, however often it was sent
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 3
+
+      65 |     await expect(page.getByRole('listitem').filter({ hasText: /^A ferdig \d\d:\d\d$/ }), 'the focus is on its line').toBeFocused()
+      66 |     await expect(names(page)).toHaveText(['B'])
+    > 67 |     expect(new Set(sent).size, 'one time for each step, however often it was sent').toBe(2)
+         |                                                                                     ^
+      68 |     expect(sent.at(-1)).toBeGreaterThan(sent.at(-2)!)
+      69 |   })
+      70 | })
+        at /tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/53-implement/pocs/fodselsuret/e2e/unsaved.spec.ts:67:85
+        at /tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/53-implement/pocs/fodselsuret/e2e/unsaved.spec.ts:61:3
+
+    Error Context: test-results/unsaved-a-step-that-is-not-4b12e-aves-it-with-its-first-time/error-context.md
+
+  1 failed
+    e2e/unsaved.spec.ts:31:1 › a step that is not saved says so and the old clock runs on, until «Prøv igjen» saves it with its first time 

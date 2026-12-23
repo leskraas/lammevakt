@@ -1,0 +1,41 @@
+Broken on purpose in src/Lambings.tsx:
+- drop(taps)
++ 
+
+playwright test unsaved.spec.ts:72 -> exit 1
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/unsaved.spec.ts:72:1 › «Prøv igjen» saves the change with the time of the first tap, and «Forkast» changes nothing (11.9s)
+
+
+  1) e2e/unsaved.spec.ts:72:1 › «Prøv igjen» saves the change with the time of the first tap, and «Forkast» changes nothing 
+
+    Error: expect(locator).not.toContainText(expected) failed
+
+    Locator: getByRole('listitem').filter({ has: getByRole('heading', { name: 'B', exact: true }) })
+    Expected substring: not "er ikke lagret"
+    Received string: "B startet 08:27Ferdig1 t 20 min igjen til 2 timerPressveer i 40 min Grense 2–3 timerVannblære«Vannblære» 09:07 er ikke lagret. Klokka går fortsatt fra 08:27.Prøv igjenForkast"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "not toContainText" getByRole('listitem').filter({ has: getByRole('heading', { name: 'B', exact: true }) }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ has: getByRole('heading', { name: 'B', exact: true }) })
+        14 × locator resolved to <li tabindex="-1" id="lambing-2" class="lv-lamb">…</li>
+           - unexpected value "B startet 08:27Ferdig1 t 20 min igjen til 2 timerPressveer i 40 min Grense 2–3 timerVannblære«Vannblære» 09:07 er ikke lagret. Klokka går fortsatt fra 08:27.Prøv igjenForkast"
+
+
+      109 |   await settle(page)
+      110 |   await button(page, 'Forkast, B').tap()
+    > 111 |   await expect(lambing(page, 'B')).not.toContainText('er ikke lagret')
+          |                                        ^
+      112 |   await expect(lambing(page, 'B')).toBeFocused()
+      113 |   await page.reload()
+      114 |   await expect(lambing(page, 'B')).toContainText('Pressveer i 40 min')
+        at /tmp/claude-0/s/430741116914/scratchpad/run.YFuz/wt/53-implement/pocs/fodselsuret/e2e/unsaved.spec.ts:111:40
+
+    Error Context: test-results/unsaved-«Prøv-igjen»-saves-0eef4-d-«Forkast»-changes-nothing/error-context.md
+
+  1 failed
+    e2e/unsaved.spec.ts:72:1 › «Prøv igjen» saves the change with the time of the first tap, and «Forkast» changes nothing 
