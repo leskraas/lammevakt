@@ -1,0 +1,16 @@
+picture 130 s old 
+  hour-slow: clock off by -60 min, "Venter" "2 min siden siste bilde" "Kom 09:43:49" 
+  right: clock off by 0 min, "Venter" "2 min siden siste bilde" "Kom 09:43:49" 
+  hour-fast: clock off by 60 min, "Venter" "2 min siden siste bilde" "Kom 09:43:49"
+picture made 30 s old, 6 s later 
+  hour-slow: clock off by -60 min, "Kameraet sender" "35 sek siden siste bilde" "Kom 09:45:30" 
+  right: clock off by 0 min, "Kameraet sender" "36 sek siden siste bilde" "Kom 09:45:30" 
+  hour-fast: clock off by 60 min, "Kameraet sender" "37 sek siden siste bilde" "Kom 09:45:30"
+31 s later (past one minute) 
+  hour-slow: clock off by -60 min, "Venter" "1 min siden siste bilde" "Kom 09:45:30" 
+  right: clock off by 0 min, "Venter" "1 min siden siste bilde" "Kom 09:45:30" 
+  hour-fast: clock off by 60 min, "Venter" "1 min siden siste bilde" "Kom 09:45:30"
+clocks changed while open (right -> 1 h slow, fast -> right), 6 s later 
+  hour-slow: clock off by -60 min, "Venter" "1 min siden siste bilde" "Kom 09:45:30" 
+  right: clock off by -60 min, "Venter" "1 min siden siste bilde" "Kom 09:45:30" 
+  hour-fast: clock off by 0 min, "Venter" "1 min siden siste bilde" "Kom 09:45:30"

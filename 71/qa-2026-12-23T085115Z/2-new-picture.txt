@@ -1,0 +1,11 @@
+30.2 upload 2: replaced after 4.201s {"chip":"Kameraet sender","row":"4 sek siden siste bilde","facts":["Kom 09:44:57","Grense 10 min"],"img":"/bilde/02698a939474cc9a3bf38c54cb1309da","scrollW":390,"rects":{"img":[0,52,390,219],"row":[16,287,358,50],"facts":[16,344,358,20]}}
+35.2 upload 3: replaced after 3.666s {"chip":"Kameraet sender","row":"3 sek siden siste bilde","facts":["Kom 09:45:02","Grense 10 min"],"img":"/bilde/6666adb9ac32413014bb32bb69e5f6ae","scrollW":390,"rects":{"img":[0,52,390,219],"row":[16,287,358,50],"facts":[16,344,358,20]}}
+40.2 upload 4: replaced after 2.364s {"chip":"Kameraet sender","row":"2 sek siden siste bilde","facts":["Kom 09:45:09","Grense 10 min"],"img":"/bilde/701aeca1157c1a8fbc519f54c13e1da8","scrollW":390,"rects":{"img":[0,52,390,219],"row":[16,287,358,50],"facts":[16,344,358,20]}}
+45.2 upload 5: replaced after 1.061s {"chip":"Kameraet sender","row":"1 sek siden siste bilde","facts":["Kom 09:45:15","Grense 10 min"],"img":"/bilde/4e1764820f3f6d02688f64ff8ba8831c","scrollW":390,"rects":{"img":[0,52,390,219],"row":[16,287,358,50],"facts":[16,344,358,20]}}
+every distinct frame [drawn src, facts, row, chip]: 
+  ["/bilde/705611355fc9055dc62d0b63385bbdb0","Kom 09:40:47Grense 10 min","4 min siden siste bilde","Venter"] 
+  ["/bilde/02698a939474cc9a3bf38c54cb1309da","Kom 09:44:57Grense 10 min","N sek siden siste bilde","Kameraet sender"] 
+  ["/bilde/6666adb9ac32413014bb32bb69e5f6ae","Kom 09:45:02Grense 10 min","N sek siden siste bilde","Kameraet sender"] 
+  ["/bilde/701aeca1157c1a8fbc519f54c13e1da8","Kom 09:45:09Grense 10 min","N sek siden siste bilde","Kameraet sender"] 
+  ["/bilde/4e1764820f3f6d02688f64ff8ba8831c","Kom 09:45:15Grense 10 min","N sek siden siste bilde","Kameraet sender"]
+slow link (800 ms, 30 kB/s): replaced after 6.726s; 10 painted frames, green value at three points inside the picture box per frame (page background is 20): ["80,130,80"]

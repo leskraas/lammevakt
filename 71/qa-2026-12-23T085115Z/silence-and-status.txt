@@ -1,0 +1,4 @@
+role=status mutations over 12 s of a ticking age: []
+questions fail: "Henter siste bilde" after 8.34 s {"chip":"","row":"Henter siste bilde","facts":["",""],"img":"/bilde/9442b56ffb7395d9627fe9d6e3f3cf5e","scrollW":390,"rects":{"img":[0,52,390,219],"row":[16,287,358,50],"facts":[16,344,358,0]}} axe []
+answers again {"chip":"Kameraet sender","row":"23 sek siden siste bilde","facts":["Kom 09:47:59","Grense 10 min"],"img":"/bilde/9442b56ffb7395d9627fe9d6e3f3cf5e","scrollW":390,"rects":{"img":[0,52,390,219],"row":[16,287,358,50],"facts":[16,344,358,20]}}
+receiver process stopped: "Henter siste bilde" after 8.85s {"chip":"","row":"Henter siste bilde","facts":["",""],"img":"/bilde/722804b3898e79a05e19f06751bc382b","scrollW":390,"rects":{"img":[0,52,390,219],"row":[16,287,358,50],"facts":[16,344,358,0]}}

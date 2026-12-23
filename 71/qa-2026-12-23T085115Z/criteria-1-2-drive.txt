@@ -1,0 +1,11 @@
+0.5 before first picture {"chip":"Venter","row":"Venter på det første bildet","facts":["Kameraet har ikke sendt noe ennå.",""],"img":null,"scrollW":390,"rects":{"img":null,"row":[16,287,358,50],"facts":[16,344,358,20]}} axe []
+5.3 first picture on the open page after 4.325s {"chip":"Kameraet sender","row":"4 sek siden siste bilde","facts":["Kom 09:44:32","Grense 10 min"],"img":"/bilde/705611355fc9055dc62d0b63385bbdb0","scrollW":390,"rects":{"img":[0,52,390,219],"row":[16,287,358,50],"facts":[16,344,358,20]}}
+9.2 8 sek {"chip":"Kameraet sender","row":"8 sek siden siste bilde","facts":["Kom 09:44:32","Grense 10 min"],"img":"/bilde/705611355fc9055dc62d0b63385bbdb0","scrollW":390,"rects":{"img":[0,52,390,219],"row":[16,287,358,50],"facts":[16,344,358,20]}} axe []
+10.5 counting 9 sek siden siste bilde
+11.5 counting 10 sek siden siste bilde
+12.5 counting 11 sek siden siste bilde
+13.5 counting 12 sek siden siste bilde
+15.1 made 52 s old {"chip":"Kameraet sender","row":"54 sek siden siste bilde","facts":["Kom 09:43:52","Grense 10 min"],"img":"/bilde/705611355fc9055dc62d0b63385bbdb0","scrollW":390,"rects":{"img":[0,52,390,219],"row":[16,287,358,50],"facts":[16,344,358,20]}}
+20.6 frames across 1 min ["Kameraet sender | 54 sek siden siste bilde","Kameraet sender | 55 sek siden siste bilde","Kameraet sender | 56 sek siden siste bilde","Kameraet sender | 57 sek siden siste bilde","Kameraet sender | 58 sek siden siste bilde","Kameraet sender | 59 sek siden siste bilde","Venter | 1 min siden siste bilde"]
+25.4 4 min {"chip":"Venter","row":"4 min siden siste bilde","facts":["Kom 09:40:47","Grense 10 min"],"img":"/bilde/705611355fc9055dc62d0b63385bbdb0","scrollW":390,"rects":{"img":[0,52,390,219],"row":[16,287,358,50],"facts":[16,344,358,20]}} axe []
+console errors []

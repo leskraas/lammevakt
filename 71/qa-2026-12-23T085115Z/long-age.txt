@@ -1,0 +1,9 @@
+390 {"chip":"Venter","row":"3 t siden siste bilde","facts":["Kom 06:45:11","Grense 10 min"],"img":"/bilde/4e1764820f3f6d02688f64ff8ba8831c","scrollW":390,"rects":{"img":[0,52,390,219],"row":[16,287,358,50],"facts":[16,344,358,20]}}
+320 {"chip":"Venter","row":"3 t siden siste bilde","facts":["Kom 06:45:11","Grense 10 min"],"img":"/bilde/4e1764820f3f6d02688f64ff8ba8831c","scrollW":320,"rects":{"img":[0,52,320,180],"row":[16,248,288,50],"facts":[16,304,288,20]}}
+195 {"chip":"Venter","row":"3 t siden siste bilde","facts":["Kom 06:45:11","Grense 10 min"],"img":"/bilde/4e1764820f3f6d02688f64ff8ba8831c","scrollW":195,"rects":{"img":[0,52,195,110],"row":[16,178,163,70],"facts":[16,254,163,41]}}
+390 {"chip":"Venter","row":"52 t 8 min siden siste bilde","facts":["Kom 05:37:17","Grense 10 min"],"img":"/bilde/4e1764820f3f6d02688f64ff8ba8831c","scrollW":390,"rects":{"img":[0,52,390,219],"row":[16,287,358,50],"facts":[16,344,358,20]}}
+320 {"chip":"Venter","row":"52 t 8 min siden siste bilde","facts":["Kom 05:37:17","Grense 10 min"],"img":"/bilde/4e1764820f3f6d02688f64ff8ba8831c","scrollW":320,"rects":{"img":[0,52,320,180],"row":[16,248,288,70],"facts":[16,324,288,20]}}
+195 {"chip":"Venter","row":"52 t 8 min siden siste bilde","facts":["Kom 05:37:17","Grense 10 min"],"img":"/bilde/4e1764820f3f6d02688f64ff8ba8831c","scrollW":195,"rects":{"img":[0,52,195,110],"row":[16,178,163,70],"facts":[16,254,163,41]}}
+sketch 320 henter {"row":"Henter siste bilde","rowH":50,"factsY":304}
+sketch 320 ny {"row":"4 sek siden siste bilde","rowH":50.390625,"factsY":304.390625}
+sketch 320 verst {"row":"52 t 8 min uten bilder","rowH":50.390625,"factsY":304.390625}
