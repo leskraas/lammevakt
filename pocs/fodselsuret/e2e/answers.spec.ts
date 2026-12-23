@@ -131,7 +131,7 @@ test('«Ferdig» shows when it can be used, and survives a lost answer', async (
     await done('E').tap()
     await expect(names(page)).toHaveCount(0)
     await expect(page.getByRole('listitem').filter({ hasText: /^E ferdig$/ })).toBeFocused()
-    await page.unroute(calls)
+    await page.unrouteAll({ behavior: 'wait' }) // the page is asking when E ended
     await shownAgain(page)
     await expect(line('E')).toBeFocused()
   })
