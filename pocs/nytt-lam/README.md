@@ -49,4 +49,55 @@ The answer file is a CSV, separated by commas, with one row per picture:
 A wrong value, or a picture that is not in the folder, stops the command before
 the first question, in either part.
 
+### The open pictures
+
+One command fetches a test set of open pictures into `pictures/`, with its
+answer file:
+
+```bash
+uv run --frozen python -m picture_test.fetch     # 491 pictures, about 220 MB
+uv run --frozen python -m picture_test pictures pictures/answers.csv always-yes --part judge
+```
+
+Run it again and it fetches only what is missing. A download that fails is
+tried again, five tries in all; then the command names the picture and stops.
+
+| Kind | tune: no lamb | lamb | unclear | judge: no lamb | lamb | unclear |
+| --- | --- | --- | --- | --- | --- | --- |
+| calm ewe | 9 | 0 | 2 | 17 | 0 | 6 |
+| ewe with lamb | 0 | 15 | 0 | 0 | 53 | 0 |
+| ewe pawing | 11 | 0 | 1 | 43 | 0 | 0 |
+| ewe walking | 0 | 0 | 4 | 2 | 0 | 13 |
+| ewe lying down or getting up | 2 | 0 | 14 | 54 | 0 | 1 |
+| blurred | 6 | 0 | 0 | 27 | 0 | 0 |
+| dark | 6 | 0 | 0 | 27 | 0 | 0 |
+| person | 7 | 0 | 0 | 26 | 0 | 0 |
+| dog | 6 | 0 | 0 | 24 | 0 | 0 |
+| cat | 5 | 0 | 0 | 19 | 0 | 0 |
+| sack | 2 | 0 | 0 | 9 | 0 | 0 |
+| hay or straw | 7 | 0 | 0 | 27 | 0 | 0 |
+| sheep far away | 4 | 0 | 0 | 14 | 0 | 1 |
+| no sheep | 5 | 0 | 0 | 21 | 0 | 1 |
+| **All** | 70 | 15 | 21 | 310 | 53 | 22 |
+
+- **Not tested**, because no open picture of it was found: an empty pen. Also
+  missing: night pictures, straw bedding under the sheep, a birth. The sacks
+  are few and none lies in a pen. People, dogs and cats are not in a barn with sheep.
+- **Sources**: [LambingSheep](https://huggingface.co/datasets/CondorG/LambingSheep)
+  (Apache-2.0), one shed in daylight; its `test` part is `judge`, and some whole
+  clips of `train` are `tune`. The rest is [Open Images V7](https://storage.googleapis.com/openimages/web/index.html)
+  (CC BY 2.0), picked by eye. The blurred and dark pictures are copies of
+  LambingSheep pictures without a lamb.
+- **Pictures in a row are much alike**: the 47 LambingSheep pictures with a lamb
+  in `judge` come from 32 clips, so they count for less than 47 separate ones.
+- **How the lambs were marked**: a Claude model looked at every picture twice, the second
+  time mirrored, in another order and under a number instead of its name. Both looks were made in
+  the same session, so the second is not fully independent. Pictures with sheep were looked
+  at in full size (the largest scaled to about 2,000 pixels), most others in smaller copies.
+  Where the looks disagreed, or neither could say, the picture is unclear and not counted.
+- **Look at the wrong pictures a report names**: a Claude model marked what Claude models are tested on.
+- **To correct one**, change its sign in `picture_test/marks.txt` (nothing: no
+  lamb, `+`: a lamb, `?`: unclear) and run the fetch command again. It prints the
+  table above anew.
+
 Check it, from the repo root: `scripts/check-pocs.sh nytt-lam`.
