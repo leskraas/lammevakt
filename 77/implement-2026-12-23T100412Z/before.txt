@@ -1,0 +1,12 @@
+criterion 1: is not for the SD4
+criterion 1: does not say that nothing is tried
+criterion 2: human detection is not off before the snapshot step
+criterion 3: position step lacks 'Hele bingen skal synes'
+criterion 3: position step lacks 'trykk **+**'
+criterion 3: position step lacks '**Go to preset position**'
+criterion 3: position step lacks 'Ikke start **Cruise**'
+criterion 4: 15 seconds is not the recommendation
+criterion 4: does not say estimate
+criterion 5: 'Settings → Network → FTP' is not a path in the manual's menu
+criterion 5: 'Settings → Alarm → Motion Detection' is not a path in the manual's menu
+criterion 5: 'Settings → Video → Snapshot' is not a path in the manual's menu

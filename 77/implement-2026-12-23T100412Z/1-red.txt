@@ -1,0 +1,3 @@
+criterion 1: does not say that nothing is tried
+criterion 1: unmarked step: '6. Ikke start **Cruise**. Da snur kameraet seg hel'
+exit 1

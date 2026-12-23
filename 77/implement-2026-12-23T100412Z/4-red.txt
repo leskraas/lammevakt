@@ -1,0 +1,3 @@
+criterion 4: 15 s: 2.0 GB a day, the table says 3
+criterion 4: 15 seconds is not the recommendation
+exit 1

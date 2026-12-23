@@ -1,0 +1,3 @@
+criterion 1: unmarked step: '2. La bryteren øverst være på. Er **Device-side Hu'
+criterion 2: human detection is not off before the snapshot step
+exit 1

@@ -1,0 +1,2 @@
+criterion 5: 'Device Settings → Alarm → Motion Detection' is not a path in the manual's menu
+exit 1
