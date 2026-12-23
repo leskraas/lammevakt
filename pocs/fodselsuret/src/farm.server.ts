@@ -1,5 +1,6 @@
 import { createHash, scryptSync, timingSafeEqual } from 'node:crypto'
 import { getCookie, setCookie } from '@tanstack/react-start/server'
+import { databaseAddress } from './db.server'
 import { countTry, type Said } from './tries.server'
 
 const COOKIE = 'fodselsuret'
@@ -14,10 +15,10 @@ let made: { code: string; address: string; login: string } | undefined
 /**
  * What a phone let in keeps. Made from the code, so a new code signs every phone out, from the database's address, which has
  * its password, so a stranger can't turn a guessed code into a login and try that instead, past the count, and slowly, so
- * neither can be guessed fast from it.
+ * neither can be guessed fast from it. Without an address it throws.
  */
 function loginFor(code: string) {
-  const address = (process.env.DATABASE_URL ?? '').trim()
+  const address = databaseAddress()
   if (made?.code !== code || made.address !== address) made = { code, address, login: scryptSync(code, `${COOKIE} ${address}`, 32).toString('hex') }
   return made.login
 }

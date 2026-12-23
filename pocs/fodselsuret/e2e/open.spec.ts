@@ -127,8 +127,18 @@ test('when the database fails, the page says so and only the log says why', asyn
 
 test('a database address pasted with something around it never reaches the log', async ({ page, serve }) => {
   const { url, log } = await serve(4120, { DATABASE_URL: "psql 'postgresql://someone:made-up@db.example/farm'" })
-  await openFarm(page, url)
+  await page.goto(url)
   await expect(page.getByText('Ingen kontakt.')).toBeVisible()
   expect(log()).toContain('DATABASE_URL must be set')
   expect(log()).not.toContain('made-up')
+})
+
+test('without a database address, no login says whether a code is right', async ({ request, serve }) => {
+  const { url, log } = await serve(4145, { DATABASE_URL: '' })
+  for (const code of ['feil-kode-01', CODE]) {
+    const answer = await request.get(url, { headers: { cookie: `fodselsuret=${scryptSync(code, 'fodselsuret ', 32).toString('hex')}` } })
+    expect(answer.status(), code).toBe(500)
+    expect(await answer.text()).toContain('Ingen kontakt.')
+  }
+  expect(log()).toContain('DATABASE_URL must be set')
 })

@@ -51,11 +51,16 @@ export const database = () =>
     throw error
   }))
 
-async function connect(): Promise<Database> {
+export function databaseAddress() {
   const url = (process.env.DATABASE_URL ?? '').trim()
-  if (url === 'memory') return inMemory()
   // The driver's own error quotes the whole address, with its password.
-  if (!/^postgres(ql)?:\/\//.test(url) || !URL.canParse(url)) throw new Error('DATABASE_URL must be set to a postgres:// address')
+  if (url !== 'memory' && (!/^postgres(ql)?:\/\//.test(url) || !URL.canParse(url))) throw new Error('DATABASE_URL must be set to a postgres:// address')
+  return url
+}
+
+async function connect(): Promise<Database> {
+  const url = databaseAddress()
+  if (url === 'memory') return inMemory()
   const sql = neon(url)
   const inTime = () => ({ fetchOptions: { signal: AbortSignal.timeout(8000) } })
   const query: Query = (text, params) => sql.query(text, params, inTime())

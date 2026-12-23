@@ -29,7 +29,8 @@ A third number is a water bag that many minutes ago: `SEED="Søye 2388:80:24"` s
 The numbers after that are lambs, and the water bag may be empty: `SEED="Søye 2388:152:77:48,Binge 3:82::60:10"`.
 
 «Ingen kontakt.»: start it with `FARM_CODE=for-kort`, which is under 10 characters. `/` answers 500, and
-`FARM_CODE must be set` stands in the server's output and nowhere else. With `DATABASE_URL=` pointing at nothing, such as `postgres://a:b@127.0.0.1:1/c`, the code screen
+`FARM_CODE must be set` stands in the server's output and nowhere else. The same with a malformed `DATABASE_URL`, or none in the production build (`DATABASE_URL must be set`).
+With `DATABASE_URL=` pointing at nothing, such as `postgres://a:b@127.0.0.1:1/c`, the code screen
 shows, and any code leads to «Ingen kontakt.»: without the count nobody new gets in.
 
 To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
@@ -94,4 +95,4 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Every address but `/` leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4144.
+- `pnpm check` uses the ports 4112 to 4145.
