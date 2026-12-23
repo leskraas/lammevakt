@@ -22,7 +22,10 @@ type Barn = {
   draw: (page: Page, colour: string, height?: number) => Promise<Buffer>
   /** Uploads a generated 4:3 picture as the camera does, and gives its bytes. */
   upload: (page: Page, colour: string) => Promise<Buffer>
-  /** Stores the same picture as received at each of these times, in this order, without the camera's 60 a minute. */
+  /**
+   * Stores the same picture as received at each of these times, in this order, without the camera's 60 a minute.
+   * Oldest first, as a camera sends them: the receiver's read of the day stops at the first one before it.
+   */
   fill: (picture: Buffer, times: number[]) => void
   /** Moves a stopped clock (`clock` below) to this time. */
   setClock: (time: string) => void
