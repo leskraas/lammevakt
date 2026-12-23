@@ -1,0 +1,31 @@
+Broken on purpose: a corrected sign does not reach the copy
+--- a/pocs/nytt-lam/picture-test/picture_test/fetch.py
++++ b/pocs/nytt-lam/picture-test/picture_test/fetch.py
+-        row["lamb"] = original["lamb"]
++        row["lamb"] = "no"
+
+F
+======================================================================
+FAIL: test_3_one_changed_sign_corrects_a_picture_and_its_copy (tests.test_fetch.FetchTest.test_3_one_changed_sign_corrects_a_picture_and_its_copy)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/tests/test_fetch.py", line 123, in test_3_one_changed_sign_corrects_a_picture_and_its_copy
+    self.assertEqual([self.rows[name]["lamb"] for name in ("0_204_000.jpg", "0_204_000-blurred.jpg")], ["yes", "yes"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['yes', 'no'] != ['yes', 'yes']
+
+First differing element 1:
+'no'
+'yes'
+
+- ['yes', 'no']
+?          ^^
+
++ ['yes', 'yes']
+?          ^^^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.531s
+
+FAILED (failures=1)

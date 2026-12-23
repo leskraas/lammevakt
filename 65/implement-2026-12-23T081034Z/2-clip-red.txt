@@ -1,0 +1,29 @@
+Broken on purpose: a clip may be in both parts
+--- a/pocs/nytt-lam/picture-test/picture_test/fetch.py
++++ b/pocs/nytt-lam/picture-test/picture_test/fetch.py
+-        if row["clip"] and parts.setdefault(row["clip"], row["part"]) != row["part"]:
++        if False and parts.setdefault(row["clip"], row["part"]) != row["part"]:
+
+FE
+======================================================================
+ERROR: test_6_a_wrong_list_stops_before_the_first_download (tests.test_fetch.FetchTest.test_6_a_wrong_list_stops_before_the_first_download)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/tests/test_fetch.py", line 158, in test_6_a_wrong_list_stops_before_the_first_download
+    self.assertIn(why, str(stopped.exception))
+                           ^^^^^^^^^^^^^^^^^
+AttributeError: '_AssertRaisesContext' object has no attribute 'exception'
+
+======================================================================
+FAIL: test_6_a_wrong_list_stops_before_the_first_download (tests.test_fetch.FetchTest.test_6_a_wrong_list_stops_before_the_first_download) [clip '0_204' is in both parts]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/tests/test_fetch.py", line 155, in test_6_a_wrong_list_stops_before_the_first_download
+    with self.subTest(why), self.assertRaises(SystemExit) as stopped:
+                            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: SystemExit not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.539s
+
+FAILED (failures=1, errors=1)

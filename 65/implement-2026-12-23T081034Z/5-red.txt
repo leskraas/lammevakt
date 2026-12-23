@@ -1,0 +1,102 @@
+Broken on purpose: nothing is tried again, and half a picture passes
+--- a/pocs/nytt-lam/picture-test/picture_test/fetch.py
++++ b/pocs/nytt-lam/picture-test/picture_test/fetch.py
+-    for wait in (*WAITS, None):
++    for wait in (None,):
+-                image.load()  # reads all of it, so a picture cut short fails here
++                pass
+
+EEEEEF
+======================================================================
+ERROR: test_4_a_bad_download_is_tried_again (tests.test_fetch.FetchTest.test_4_a_bad_download_is_tried_again) [text]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/tests/test_fetch.py", line 131, in test_4_a_bad_download_is_tried_again
+    self.run_command()
+    ~~~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/tests/test_fetch.py", line 84, in run_command
+    fetch.main([str(self.folder), "--marks", str(self.marks)])
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/picture_test/fetch.py", line 164, in main
+    sys.exit("\n".join(["stopped, no answer file written. Run it again to fetch the rest. Could not fetch:", *wrong]))
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SystemExit: stopped, no answer file written. Run it again to fetch the rest. Could not fetch:
+0_204_000.jpg: cannot identify image file <_io.BytesIO object at 0x7fc9fb982de0>
+
+======================================================================
+ERROR: test_4_a_bad_download_is_tried_again (tests.test_fetch.FetchTest.test_4_a_bad_download_is_tried_again) [busy]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/tests/test_fetch.py", line 131, in test_4_a_bad_download_is_tried_again
+    self.run_command()
+    ~~~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/tests/test_fetch.py", line 84, in run_command
+    fetch.main([str(self.folder), "--marks", str(self.marks)])
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/picture_test/fetch.py", line 164, in main
+    sys.exit("\n".join(["stopped, no answer file written. Run it again to fetch the rest. Could not fetch:", *wrong]))
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SystemExit: stopped, no answer file written. Run it again to fetch the rest. Could not fetch:
+0_204_000.jpg: HTTP Error 429: Too Many Requests
+
+======================================================================
+ERROR: test_4_a_bad_download_is_tried_again (tests.test_fetch.FetchTest.test_4_a_bad_download_is_tried_again) [short]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/tests/test_fetch.py", line 131, in test_4_a_bad_download_is_tried_again
+    self.run_command()
+    ~~~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/tests/test_fetch.py", line 84, in run_command
+    fetch.main([str(self.folder), "--marks", str(self.marks)])
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/picture_test/fetch.py", line 164, in main
+    sys.exit("\n".join(["stopped, no answer file written. Run it again to fetch the rest. Could not fetch:", *wrong]))
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SystemExit: stopped, no answer file written. Run it again to fetch the rest. Could not fetch:
+0_204_000.jpg: IncompleteRead(1168 bytes read, 1168 more expected)
+
+======================================================================
+ERROR: test_4_a_bad_download_is_tried_again (tests.test_fetch.FetchTest.test_4_a_bad_download_is_tried_again) [cut]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/tests/test_fetch.py", line 131, in test_4_a_bad_download_is_tried_again
+    self.run_command()
+    ~~~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/tests/test_fetch.py", line 84, in run_command
+    fetch.main([str(self.folder), "--marks", str(self.marks)])
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/picture_test/fetch.py", line 164, in main
+    sys.exit("\n".join(["stopped, no answer file written. Run it again to fetch the rest. Could not fetch:", *wrong]))
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SystemExit: stopped, no answer file written. Run it again to fetch the rest. Could not fetch:
+0_204_000-blurred.jpg: image file is truncated (113 bytes not processed)
+
+======================================================================
+ERROR: test_4_a_bad_download_is_tried_again (tests.test_fetch.FetchTest.test_4_a_bad_download_is_tried_again) [silent]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/tests/test_fetch.py", line 131, in test_4_a_bad_download_is_tried_again
+    self.run_command()
+    ~~~~~~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/tests/test_fetch.py", line 84, in run_command
+    fetch.main([str(self.folder), "--marks", str(self.marks)])
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/picture_test/fetch.py", line 164, in main
+    sys.exit("\n".join(["stopped, no answer file written. Run it again to fetch the rest. Could not fetch:", *wrong]))
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SystemExit: stopped, no answer file written. Run it again to fetch the rest. Could not fetch:
+0_204_000.jpg: timed out
+
+======================================================================
+FAIL: test_5_a_download_that_keeps_failing_is_named_and_not_saved (tests.test_fetch.FetchTest.test_5_a_download_that_keeps_failing_is_named_and_not_saved) [cut]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/tests/test_fetch.py", line 142, in test_5_a_download_that_keeps_failing_is_named_and_not_saved
+    self.assertIn("0_204_000.jpg", str(stopped.exception))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '0_204_000.jpg' not found in 'stopped, no answer file written. Run it again to fetch the rest. Could not fetch:\n0_204_000-blurred.jpg: image file is truncated (118 bytes not processed)'
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.127s
+
+FAILED (failures=1, errors=5)

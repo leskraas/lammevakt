@@ -1,0 +1,31 @@
+Broken on purpose: a run fetches everything again
+--- a/pocs/nytt-lam/picture-test/picture_test/fetch.py
++++ b/pocs/nytt-lam/picture-test/picture_test/fetch.py
+-        if wrong or path.exists():
++        if wrong:
+
+F
+======================================================================
+FAIL: test_2_run_again_fetches_only_what_is_missing (tests.test_fetch.FetchTest.test_2_run_again_fetches_only_what_is_missing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/tests/test_fetch.py", line 114, in test_2_run_again_fetches_only_what_is_missing
+    self.assertEqual(self.server.asked, [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['/test/0_204_000.jpg', '/test/2_205_011.j[82 chars]jpg'] != []
+
+First list contains 5 additional elements.
+First extra element 0:
+'/test/0_204_000.jpg'
+
++ []
+- ['/test/0_204_000.jpg',
+-  '/test/2_205_011.jpg',
+-  '/test/2_205_012.jpg',
+-  '/train/4_001_003.jpg',
+-  '/validation/0123456789abcdef.jpg']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.548s
+
+FAILED (failures=1)

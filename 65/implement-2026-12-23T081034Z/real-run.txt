@@ -1,0 +1,24 @@
+| Kind | tune: no lamb | lamb | unclear | judge: no lamb | lamb | unclear |
+| --- | --- | --- | --- | --- | --- | --- |
+| calm ewe | 9 | 0 | 2 | 17 | 0 | 6 |
+| ewe with lamb | 0 | 15 | 0 | 0 | 53 | 0 |
+| ewe pawing | 11 | 0 | 1 | 43 | 0 | 0 |
+| ewe walking | 0 | 0 | 4 | 2 | 0 | 13 |
+| ewe lying down or getting up | 2 | 0 | 14 | 54 | 0 | 1 |
+| blurred | 6 | 0 | 0 | 27 | 0 | 0 |
+| dark | 6 | 0 | 0 | 27 | 0 | 0 |
+| person | 7 | 0 | 0 | 26 | 0 | 0 |
+| dog | 6 | 0 | 0 | 24 | 0 | 0 |
+| cat | 5 | 0 | 0 | 19 | 0 | 0 |
+| sack | 2 | 0 | 0 | 9 | 0 | 0 |
+| hay or straw | 7 | 0 | 0 | 27 | 0 | 0 |
+| sheep far away | 4 | 0 | 0 | 14 | 0 | 1 |
+| no sheep | 5 | 0 | 0 | 21 | 0 | 1 |
+| **All** | 70 | 15 | 21 | 310 | 53 | 22 |
+
+491 pictures: <dir>/set2/answers.csv
+--- again, one picture removed
+491 pictures: <dir>/set2/answers.csv
+failed: <dir>/set2-runs/20261223-080951-893786-always-yes-judge/report.md
+failed: <dir>/set2-runs/20261223-080951-968628-always-no-judge/report.md
+passed: <dir>/set2-runs/20261223-080952-041142-always-right-judge/report.md

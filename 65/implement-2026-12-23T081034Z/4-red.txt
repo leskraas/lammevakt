@@ -1,0 +1,28 @@
+Broken on purpose: an unclear picture counts as no lamb
+--- a/pocs/nytt-lam/picture-test/picture_test/fetch.py
++++ b/pocs/nytt-lam/picture-test/picture_test/fetch.py
+-LAMB = {"": "no", "+": "yes", "?": ""}
++LAMB = {"": "no", "+": "yes", "?": "no"}
+
+F
+======================================================================
+FAIL: test_1_writes_the_folder_and_answer_file_the_test_reads (tests.test_fetch.FetchTest.test_1_writes_the_folder_and_answer_file_the_test_reads)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/tests/test_fetch.py", line 95, in test_1_writes_the_folder_and_answer_file_the_test_reads
+    self.assertEqual({name: tuple(row[column] for column in columns) for name, row in self.rows.items()}, {
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "0_204_000.jpg": ("calm ewe", "0_204", "000", "judge", "no", "upright", "no"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        "4_001_003-dark.jpg": ("dark", "4_001", "", "tune", "no", "", ""),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    })
+    ^^
+AssertionError: {'0_2[214 chars]e', 'no', 'upright', 'yes'), '0_204_000-blurre[292 chars] '')} != {'0_2[214 chars]e', '', 'upright', 'yes'), '0_204_000-blurred.[290 chars] '')}
+Diff is 1044 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.537s
+
+FAILED (failures=1)

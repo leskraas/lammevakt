@@ -1,0 +1,20 @@
+Broken on purpose: no sacks in the part judge
+--- a/pocs/nytt-lam/picture-test/picture_test/marks.txt
++++ b/pocs/nytt-lam/picture-test/picture_test/marks.txt
+-[judge: sack]
++[judge: dog]
+
+F
+======================================================================
+FAIL: test_7_the_real_list_holds_what_a_verdict_needs (tests.test_fetch.FetchTest.test_7_the_real_list_holds_what_a_verdict_needs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/713836509568/scratchpad/s/wt/65-implement/pocs/nytt-lam/picture-test/tests/test_fetch.py", line 169, in test_7_the_real_list_holds_what_a_verdict_needs
+    self.assertLessEqual({("judge", kind), ("tune", kind)}, kinds)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {('judge', 'sack'), ('tune', 'sack')} not less than or equal to {('judge', 'blurred'), ('tune', 'dog'), ('judge', 'hay or straw'), ('judge', 'ewe walking'), ('tune', 'blurred'), ('judge', 'sheep far away'), ('judge', 'ewe pawing'), ('tune', 'hay or straw'), ('tune', 'sheep far away'), ('judge', 'person'), ('tune', 'ewe pawing'), ('judge', 'calm ewe'), ('tune', 'person'), ('judge', 'ewe lying down or getting up'), ('judge', 'cat'), ('tune', 'calm ewe'), ('tune', 'ewe lying down or getting up'), ('judge', 'dark'), ('tune', 'cat'), ('tune', 'dark'), ('judge', 'no sheep'), ('tune', 'sack'), ('tune', 'no sheep'), ('judge', 'dog')}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.512s
+
+FAILED (failures=1)
