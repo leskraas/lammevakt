@@ -5,7 +5,7 @@ test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to
 
 test('a picture the camera sends by FTP is on the phone when the page is opened, with the time it came', async ({ page, barn }) => {
   const answers: Promise<string>[] = []
-  page.on('response', (answer) => answers.push(Promise.all([answer.text(), answer.allHeaders()]).then((sent) => JSON.stringify(sent), () => ''))) // '' for one a reload cut off
+  page.on('response', (answer) => answers.push(Promise.all([answer.text().catch(() => ''), answer.allHeaders()]).then((sent) => JSON.stringify(sent)))) // '' for a body a reload cut off, or a redirect's
   let letThrough = () => {}
   const held = new Promise<void>((resolve) => (letThrough = resolve))
   await page.route('**/_serverFn/**', async (route) => {
