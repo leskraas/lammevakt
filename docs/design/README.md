@@ -46,9 +46,9 @@ Screens are in Norwegian bokmål, with the terms in `GLOSSARY.md`.
 - A button says what the farmer would say, in at most three words.
 - Full sentences only where a misunderstanding is dangerous: «Ingen klokke går.»
 - Clock: 03:12. Duration: «45 min», «2 t», «2 t 10 min», whole minutes rounded
-  down. Beside a time with its date, whole hours: «52 t gammelt». Seconds only
-  for the age of the last picture, under one minute, and for the time of a
-  picture. Date: «6. april».
+  down. The age of a picture after its time and date, whole hours:
+  «Bilde 6. april 20:08:58, 52 t gammelt». Seconds only for the age of the last
+  picture, under one minute, and for the time of a picture. Date: «6. april».
 - At most 90 words on a screen.
 - «Tall for 7 dager» leaves three of these rules, because it is read to judge the POC: seconds for a gap under one
   minute, decimals, and about 175 words.
