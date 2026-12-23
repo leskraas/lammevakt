@@ -189,3 +189,14 @@ test('the walk from Natta and back works with the keyboard alone, at every width
   await page.keyboard.press('Enter')
   await expect(cell(page, '06:40')).toBeFocused()
 })
+
+test('a press on a picture in Natta answers with its tone, also with reduced motion', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  barn.fill(await barn.draw(page, '#345'), [NOW - 20_000])
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(`${barn.url}natta`)
+  await cell(page, '06:41').hover()
+  await page.mouse.down()
+  await expect(cell(page, '06:41')).toHaveCSS('background-color', 'rgb(58, 68, 59)')
+  await expect(cell(page, '06:41')).toHaveCSS('transform', 'none')
+})
