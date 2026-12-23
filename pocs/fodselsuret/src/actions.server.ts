@@ -95,5 +95,5 @@ export async function runAction<Name extends keyof Actions>(name: Name, actor: A
   // The lock is a statement of its own: only the next one sees what another phone saved while this one waited.
   const lock: Statement[] = locks ? [['select from lambing where id = $1 for update', [locks(checked)]]] : []
   const answers = await (await database()).transaction([...lock, save, ...(saved ? [saved(checked)] : [])])
-  if (saved && !answers.at(-1)?.length) throw new Error(`${name} was refused`)
+  if (saved && !answers.at(-1)?.length) throw new Error(`${name} was refused for lambing ${locks?.(checked)}`)
 }

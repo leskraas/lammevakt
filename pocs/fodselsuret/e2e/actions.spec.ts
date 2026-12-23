@@ -96,7 +96,7 @@ test('a «Vannblære» is one step with the time of the tap, and one log row, ho
   expect(rows).toEqual([{ action: 'water_bag', actor: 'farm', lambing_id: id, at: expect.any(Date) }])
   expect(rows[0].at.getTime()).toBeGreaterThanOrEqual(from)
 
-  await expect(runAction('water_bag', 'farm', { ...tap, key: randomUUID() }), 'another tap').rejects.toThrow('water_bag was refused')
+  await expect(runAction('water_bag', 'farm', { ...tap, key: randomUUID() }), 'another tap').rejects.toThrow(`water_bag was refused for lambing ${id}`)
   await runAction('finish', 'farm', id)
   await runAction('water_bag', 'farm', tap) // the answer was lost, and the other phone was quicker with «Ferdig»
   expect(await logged()).toHaveLength(2)
