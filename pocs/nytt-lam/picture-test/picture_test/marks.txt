@@ -3,7 +3,7 @@
 # name+   a lamb, anywhere in the picture and of any age
 # name?   unclear: the two looks disagree, or neither could say. Not counted for lambs.
 # To correct a picture, change its sign and run the fetch command again.
-# A blurred or dark copy is listed by its original, and follows the original's sign.
+# A blurred or dark copy is listed by its original, without a sign: it follows the original's.
 
 [judge: LambingSheep]
 0_190_008 0_191_010 0_192_009? 0_193_011 0_194_002 0_195_017+ 0_196_004+ 0_197_021 0_198_026 0_199_008+
@@ -73,19 +73,20 @@ validation/7ea6555ddc0ac8ab validation/895814fed84a5016 validation/a2a8bbf70a3c4
 validation/a9e7c2b54bf7f25f validation/d8e656efc0e0a81c
 
 [judge: sheep far away]
-test/1877d295a2a99a43 test/1d72539d0364e219 test/27300379cfe9809a test/63b4de1130a1ce25 test/711f4f1b1ec55951
-test/99f1241e848406ef test/99facfe46f242dd7 test/aa4f488c6d0ee3a3 test/cc861f57545fa289? test/d88de28bfa10da3f
-test/f1e5875520627dfe test/f462a8897c96f952? test/f4fd263742e8f5fd validation/221952a2b452cecc
-validation/dc979cc4b88ae026
+test/1877d295a2a99a43 test/1d72539d0364e219 test/27300379cfe9809a test/63b4de1130a1ce25
+test/99facfe46f242dd7 test/cc861f57545fa289? test/d88de28bfa10da3f
+test/f462a8897c96f952? test/f4fd263742e8f5fd validation/221952a2b452cecc
 
 [judge: no sheep]
 test/05aa7c11baf1b33a test/178df841a2e226af test/18d810db85567286 test/1c6277704f808229 test/30dfb9e6b1999232
 test/43199d95788967f5 test/4b4efc3d97d6d878 test/536d4d78e621d652 test/5db8ceff66ce240e test/61b38cf56f354df5
-test/7326dad470ac6696? test/7a7ec4085bcb9fd8 test/7f832d6628fe77ae test/b30b99a378844fe1 test/be764fe53336f4fe
+test/7a7ec4085bcb9fd8 test/7f832d6628fe77ae test/b30b99a378844fe1 test/be764fe53336f4fe
 test/cc8a33ed56886439 test/d4957c6f71ebb19f test/db0d99e1d96c5f40 test/db67d6f81452bdb5 test/f16a7ab298c6fd9e
 validation/29e6f784388bb2e9 validation/c1ac7bc9ec634013
 
-[judge: ewe with lamb]
+[judge: other sheep]
+test/711f4f1b1ec55951 test/7326dad470ac6696? test/99f1241e848406ef test/aa4f488c6d0ee3a3
+test/f1e5875520627dfe validation/dc979cc4b88ae026
 test/01ad3ff1d94eb557+ test/5d7b05501e1b3a62+ test/a787fb52240450d4+ validation/04be7b092fc84c8d+
 validation/09ca65e2cb286877+ validation/128bbc3d96aced53+
 
@@ -128,5 +129,5 @@ test/04f7503bc5b28f83 test/c7c9081044eb18a8 validation/6d1ab541bdec779a validati
 test/a2744efa4d6f1b2b test/b72dcb211ff50a62 test/ceaf494efef3dfef validation/a6d53cc2cfa9b2d2
 validation/f17a869e39e24721
 
-[tune: ewe with lamb]
+[tune: other sheep]
 test/88efcdae0cbf9206+ test/923ee9a235708aec+ validation/560895c0379efcd1+ validation/f9da0eb568530201+

@@ -74,7 +74,7 @@ class FetchTest(unittest.TestCase):
         self.addCleanup(self.server.shutdown)
         self.addCleanup(self.server.closing.set)
         address = f"http://127.0.0.1:{self.server.server_port}"
-        for name, value in {"LAMBING_SHEEP": address, "OPEN_IMAGES": address, "TIMEOUT": 0.5, "WAITS": (0, 0)}.items():
+        for name, value in {"LAMBING_SHEEP_URL": address, "OPEN_IMAGES_URL": address, "TIMEOUT": 0.5, "WAITS": (0, 0)}.items():
             patcher = patch.object(fetch, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -94,7 +94,7 @@ class FetchTest(unittest.TestCase):
         columns = ("kind", "clip", "order", "part", "lamb", "posture", "pawing")
         self.assertEqual({name: tuple(row[column] for column in columns) for name, row in self.rows.items()}, {
             "0_204_000.jpg": ("calm ewe", "0_204", "000", "judge", "no", "upright", "no"),
-            "2_205_011.jpg": ("ewe with lamb", "2_205", "011", "judge", "yes", "upright", "yes"),
+            "2_205_011.jpg": ("lamb", "2_205", "011", "judge", "yes", "upright", "yes"),
             "2_205_012.jpg": ("ewe pawing", "2_205", "012", "judge", "", "upright", "yes"),
             "0_204_000-blurred.jpg": ("blurred", "0_204", "", "judge", "no", "", ""),
             f"{FAR}.jpg": ("sheep far away", "", "", "judge", "no", "", ""),
@@ -121,8 +121,16 @@ class FetchTest(unittest.TestCase):
         self.marks.write_text(LIST.replace("0_204_000 ", "0_204_000+ "))
         self.run_command()
         self.assertEqual([self.rows[name]["lamb"] for name in ("0_204_000.jpg", "0_204_000-blurred.jpg")], ["yes", "yes"])
+        self.assertEqual(self.rows["0_204_000.jpg"]["kind"], "lamb")
 
-    def test_4_a_bad_download_is_tried_again(self):
+    def test_4_the_kind_follows_the_sign_for_open_images_too(self):
+        for sign, kind, lamb in (("", "sheep far away", "no"), ("+", "lamb", "yes"), ("?", "sheep far away", "")):
+            with self.subTest(sign):
+                self.marks.write_text(LIST.replace(FAR, FAR + sign))
+                self.run_command()
+                self.assertEqual((self.rows[f"{FAR}.jpg"]["kind"], self.rows[f"{FAR}.jpg"]["lamb"]), (kind, lamb))
+
+    def test_5_a_bad_download_is_tried_again(self):
         for fault in ("text", "busy", "short", "cut", "silent"):
             with self.subTest(fault):
                 shutil.rmtree(self.folder, ignore_errors=True)
@@ -132,25 +140,34 @@ class FetchTest(unittest.TestCase):
                 self.assertEqual(self.server.asked.count("/test/0_204_000.jpg"), 2)
                 self.assertEqual((self.folder / "0_204_000.jpg").read_bytes(), self.server.picture)
 
-    def test_5_a_download_that_keeps_failing_is_named_and_not_saved(self):
+    def test_6_a_download_that_keeps_failing_is_named_and_not_saved(self):
         for fault in ("text", "busy", "short", "cut", "silent"):
             with self.subTest(fault):
                 shutil.rmtree(self.folder, ignore_errors=True)
                 self.server.faults = {"0_204_000.jpg": [fault] * 3}
                 with self.assertRaises(SystemExit) as stopped:
                     self.run_command()
-                self.assertIn("0_204_000.jpg", str(stopped.exception))
+                self.assertRegex(str(stopped.exception), r"0_204_000\.jpg: \w")
+                if fault == "text":
+                    self.assertIn("0_204_000.jpg: the source answered with something that is no JPEG", str(stopped.exception))
                 self.assertEqual([path.name for path in self.folder.iterdir() if "0_204_000" in path.name], [])
                 self.assertFalse((self.folder / "answers.csv").exists())
 
-    def test_6_a_wrong_list_stops_before_the_first_download(self):
+    def test_7_an_error_without_a_message_is_named_by_its_type(self):
+        with patch.object(fetch, "download", side_effect=TimeoutError()), self.assertRaises(SystemExit) as stopped:
+            self.run_command()
+        self.assertIn(".jpg: TimeoutError", str(stopped.exception))
+
+    def test_8_a_wrong_list_stops_before_the_first_download(self):
         for text, why in (
-            (LIST + "3_001\n", "'3_001' is no picture name"),
+            (LIST + "3_001\n", "'3_001' does not fit under [tune: dark]"),
             (LIST + "[judge: LambingSheep]\n0_204_000\n", "'0_204_000' is listed twice"),
             (LIST + "[tune: LambingSheep]\n0_204_001\n", "clip '0_204' is in both parts"),
             (LIST + "[tune: blurred]\n0_204_000\n", "'0_204_000' is listed twice"),
             (LIST + "[tune: blurred]\n2_205_011\n", "no original in the part 'tune'"),
             (LIST + "[test: dog]\n", "is not [part: kind]"),
+            (LIST.replace("0_204_000\n[", "0_204_000+\n["), "'0_204_000+' is a copy: change the sign of its original"),
+            (LIST + "[judge: Blurred]\n0_204_000\n", "'0_204_000' does not fit under [judge: Blurred]"),
         ):
             with self.subTest(why), self.assertRaises(SystemExit) as stopped:
                 self.marks.write_text(text)
@@ -158,7 +175,7 @@ class FetchTest(unittest.TestCase):
             self.assertIn(why, str(stopped.exception))
         self.assertEqual(self.server.asked, [])
 
-    def test_7_the_real_list_holds_what_a_verdict_needs(self):
+    def test_9_the_real_list_holds_what_a_verdict_needs(self):
         rows = fetch.read_marks(fetch.MARKS)
         lambs = Counter((row["part"], row["lamb"]) for row in rows)
         self.assertGreaterEqual(lambs["judge", "no"], 300)

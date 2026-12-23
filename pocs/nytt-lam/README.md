@@ -65,7 +65,7 @@ tried again, five tries in all; then the command names the picture and stops.
 | Kind | tune: no lamb | lamb | unclear | judge: no lamb | lamb | unclear |
 | --- | --- | --- | --- | --- | --- | --- |
 | calm ewe | 9 | 0 | 2 | 17 | 0 | 6 |
-| ewe with lamb | 0 | 15 | 0 | 0 | 53 | 0 |
+| lamb | 0 | 15 | 0 | 0 | 53 | 0 |
 | ewe pawing | 11 | 0 | 1 | 43 | 0 | 0 |
 | ewe walking | 0 | 0 | 4 | 2 | 0 | 13 |
 | ewe lying down or getting up | 2 | 0 | 14 | 54 | 0 | 1 |
@@ -76,8 +76,9 @@ tried again, five tries in all; then the command names the picture and stops.
 | cat | 5 | 0 | 0 | 19 | 0 | 0 |
 | sack | 2 | 0 | 0 | 9 | 0 | 0 |
 | hay or straw | 7 | 0 | 0 | 27 | 0 | 0 |
-| sheep far away | 4 | 0 | 0 | 13 | 0 | 2 |
-| no sheep | 5 | 0 | 0 | 21 | 0 | 1 |
+| sheep far away | 4 | 0 | 0 | 8 | 0 | 2 |
+| no sheep | 5 | 0 | 0 | 21 | 0 | 0 |
+| other sheep | 0 | 0 | 0 | 5 | 0 | 1 |
 | **All** | 70 | 15 | 21 | 309 | 53 | 23 |
 
 - **Not tested**, because no open picture of it was found: an empty pen. Also
@@ -102,6 +103,6 @@ tried again, five tries in all; then the command names the picture and stops.
   and one wrong mark can decide: a single false alarm in `judge` is about 1.6 a night, and fails.
 - **To correct one**, change its sign in `picture_test/marks.txt` (nothing: no
   lamb, `+`: a lamb, `?`: unclear) and run the fetch command again. It prints the
-  table above anew.
+  table above anew. For a blurred or dark copy, change the sign of its original.
 
 Check it, from the repo root: `scripts/check-pocs.sh nytt-lam`.

@@ -44,8 +44,10 @@ them in `$QA_DIR`, and never put one in the evidence:
 fetch() { (cd pocs/nytt-lam/picture-test && uv run --frozen python -m picture_test.fetch "$QA_DIR/open" "$@"); }
 fetch                                     # prints the table in the README, then "491 pictures"
 rm "$QA_DIR/open/0_204_000.jpg"; fetch    # fast: only that one is fetched
+sed '0,/0_204_000 /s//0_204_000+ /' pocs/nytt-lam/picture-test/picture_test/marks.txt > "$QA_DIR/marks.txt"
+fetch --marks "$QA_DIR/marks.txt"; grep ^0_204_000 "$QA_DIR/open/answers.csv"   # lamb is now yes, for its copy too
 sed 's/0_204_000 /0_204_000+ /' pocs/nytt-lam/picture-test/picture_test/marks.txt > "$QA_DIR/marks.txt"
-fetch --marks "$QA_DIR/marks.txt"; grep ^0_204_000 "$QA_DIR/open/answers.csv"   # lamb is now yes
+fetch --marks "$QA_DIR/marks.txt"         # exit 1: a sign on the copy too, change its original's
 ```
 
 Bad downloads can't be provoked at the real sources: `tests/test_fetch.py` has a
