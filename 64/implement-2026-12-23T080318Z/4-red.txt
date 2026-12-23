@@ -1,0 +1,34 @@
+== broken: claude.py
+-    return {"given": dict.fromkeys(QUESTIONS, NO_ANSWER), "no_answer": why}
++    return {"given": dict.fromkeys(QUESTIONS, "no"), "no_answer": why}
+F
+======================================================================
+FAIL: test_5_no_usable_answer_has_its_own_line_and_is_never_no_lamb (tests.test_claude.ClaudeTest.test_5_no_usable_answer_has_its_own_line_and_is_never_no_lamb)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/295704842825/scratchpad/run.ya5D/wt/64-implement/pocs/nytt-lam/picture-test/tests/test_claude.py", line 169, in test_5_no_usable_answer_has_its_own_line_and_is_never_no_lamb
+    self.assertIn(line, self.report.splitlines())
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '- In all: 0 of 1 (0.0 %)' not found in ['# claude-haiku-5-5 on the part `judge`: failed', '', '0 of 1 (0.0 %) pictures with a lamb found, at least 90 % needed; 0 of 7 without one a false alarm, about 0 a night, at most 1 allowed.', '', '- Pictures used: 8', '- Clips used: 0 (pictures from no clip: 8)', '- No usable answer: 7 of 8 (87.5 %)', '  - cut off: 1', '  - error 400: 1', '  - no reply in time: 1', '  - refused: 1', '  - wrong form: 3', '', '## Cost', '', '- Question: vers
+
+----------------------------------------------------------------------
+Ran 1 test in 0.913s
+
+FAILED (failures=1)
+== broken: claude.py
+-            raise CannotGoOn(f"Claude refused the key (error {error.status_code}). {KEY_HELP}") from None
++            return _no_answer("refused key")
+F
+======================================================================
+FAIL: test_6_a_missing_or_refused_key_stops_at_once (tests.test_claude.ClaudeTest.test_6_a_missing_or_refused_key_stops_at_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/295704842825/scratchpad/run.ya5D/wt/64-implement/pocs/nytt-lam/picture-test/tests/test_claude.py", line 183, in test_6_a_missing_or_refused_key_stops_at_once
+    self.assertEqual(len(self.fake.asked), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 3 != 2
+
+----------------------------------------------------------------------
+Ran 1 test in 0.604s
+
+FAILED (failures=1)

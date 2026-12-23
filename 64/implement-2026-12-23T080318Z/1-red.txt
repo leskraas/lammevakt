@@ -1,0 +1,26 @@
+== broken: __main__.py
+-            if not args.real:
++            if False:
+FF
+======================================================================
+FAIL: test_1_a_dry_run_says_the_price_and_asks_nothing_without_a_key (tests.test_claude.ClaudeTest.test_1_a_dry_run_says_the_price_and_asks_nothing_without_a_key) [claude-haiku-5-5]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/295704842825/scratchpad/run.ya5D/wt/64-implement/pocs/nytt-lam/picture-test/tests/test_claude.py", line 114, in test_1_a_dry_run_says_the_price_and_asks_nothing_without_a_key
+    self.assertIsNone(stopped)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^
+AssertionError: 'nothing asked: ANTHROPIC_API_KEY is not set. Create a key with a spending limit at https://platform.claude.com/settings/keys and set ANTHROPIC_API_KEY in this shell.' is not None
+
+======================================================================
+FAIL: test_1_a_dry_run_says_the_price_and_asks_nothing_without_a_key (tests.test_claude.ClaudeTest.test_1_a_dry_run_says_the_price_and_asks_nothing_without_a_key) [claude-sonnet-5-6]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/295704842825/scratchpad/run.ya5D/wt/64-implement/pocs/nytt-lam/picture-test/tests/test_claude.py", line 114, in test_1_a_dry_run_says_the_price_and_asks_nothing_without_a_key
+    self.assertIsNone(stopped)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^
+AssertionError: 'nothing asked: ANTHROPIC_API_KEY is not set. Create a key with a spending limit at https://platform.claude.com/settings/keys and set ANTHROPIC_API_KEY in this shell.' is not None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.503s
+
+FAILED (failures=2)

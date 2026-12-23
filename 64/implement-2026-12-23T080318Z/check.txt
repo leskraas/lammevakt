@@ -1,0 +1,250 @@
+== pocs/fjosopptakeren
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +126
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+   ╭──────────────────────────────────────────╮
+   │                                          │
+   │   Update available! 10.28.0 → 12.30.1.   │
+   │   Changelog: https://pnpm.io/v/12.30.1   │
+   │     To update, run: pnpm add -g pnpm     │
+   │                                          │
+   ╰──────────────────────────────────────────╯
+
+Progress: resolved 126, reused 0, downloaded 116, added 89
+Progress: resolved 126, reused 0, downloaded 126, added 126, done
+
+dependencies:
++ @tanstack/react-router 1.171.0
++ @tanstack/react-start 1.170.1
++ react 19.3.1
++ react-dom 19.3.1
+
+devDependencies:
++ @axe-core/playwright 4.14.1
++ @playwright/test 1.63.0
++ @types/node 22.20.8
++ @types/react 19.3.4
++ @types/react-dom 19.3.0
++ @vitejs/plugin-react 6.3.1
++ nitro 3.0.261211-rc
++ typescript 7.0.2
++ vite 8.4.4
+
+Done in 1.8s using pnpm v10.28.0
+
+> fjosopptakeren@ check /tmp/claude-0/s/295704842825/scratchpad/run.ya5D/wt/64-implement/pocs/fjosopptakeren
+> vite build && tsc && pnpm test
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 162 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/public/assets/styles-KKVbAzWv.css    1.36 kB │ gzip:   0.72 kB
+.output/public/assets/routes-Cyg4QpsU.js     5.42 kB │ gzip:   2.46 kB
+.output/public/assets/index-NH7kZ0Mj.js    347.53 kB │ gzip: 112.05 kB
+
+✓ built in 386ms
+vite v8.4.4 building ssr environment for production...
+transforming...
+✓ 131 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/nitro-service.json                               0.02 kB │ gzip:  0.04 kB
+node_modules/.nitro/vite/services/ssr/assets/styles-KKVbAzWv.css                       1.36 kB │ gzip:  0.72 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-BPz3IOq1.js         0.26 kB │ gzip:  0.17 kB
+node_modules/.nitro/vite/services/ssr/assets/start-BV2Yfwre.js                         0.26 kB │ gzip:  0.19 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-DsP9sKrE.js    0.61 kB │ gzip:  0.34 kB
+node_modules/.nitro/vite/services/ssr/assets/api-fvu4S6jn.js                           0.99 kB │ gzip:  0.54 kB
+node_modules/.nitro/vite/services/ssr/assets/receiver.server-BaZiQzPf.js               1.05 kB │ gzip:  0.59 kB
+node_modules/.nitro/vite/services/ssr/assets/router-rejHiEWQ.js                        2.54 kB │ gzip:  1.18 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-CqMq46KB.js                        3.26 kB │ gzip:  1.43 kB
+node_modules/.nitro/vite/services/ssr/index.js                                       300.67 kB │ gzip: 74.09 kB
+
+✓ built in 203ms
+
+[nitro] o Building [Nitro] (preset: node-server, compatibility: 2026-12-23)
+[nitro] √ Generated public .output/public
+vite v8.4.4 building nitro environment for production...
+transforming...
+✓ 203 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/server/_ssr/start-BV2Yfwre.mjs                    0.12 kB │ gzip:   0.11 kB
+.output/server/_ssr/empty-plugin-adapters-BPz3IOq1.mjs    0.21 kB │ gzip:   0.15 kB
+.output/server/_tanstack-start-manifest_v-DsP9sKrE.mjs    0.67 kB │ gzip:   0.38 kB
+.output/server/_ssr/api-fvu4S6jn.mjs                      0.90 kB │ gzip:   0.50 kB
+.output/server/_chunks/ssr-renderer.mjs                   1.07 kB │ gzip:   0.54 kB
+.output/server/_ssr/receiver.server-BaZiQzPf.mjs          1.10 kB │ gzip:   0.62 kB
+.output/server/_runtime.mjs                               1.28 kB │ gzip:   0.60 kB
+.output/server/_ssr/router-rejHiEWQ.mjs                   2.74 kB │ gzip:   1.19 kB
+.output/server/_ssr/routes-CqMq46KB.mjs                   3.57 kB │ gzip:   1.45 kB
+.output/server/_libs/tanstack__history.mjs               11.58 kB │ gzip:   3.45 kB
+.output/server/index.mjs                                 23.47 kB │ gzip:   7.65 kB
+.output/server/_libs/@tanstack/react-router+[2...].mjs   37.82 kB │ gzip:   9.52 kB
+.output/server/_libs/h3+rou3+srvx.mjs                    89.13 kB │ gzip:  23.42 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs   160.55 kB │ gzip:  40.35 kB
+.output/server/_ssr/ssr.mjs                             293.19 kB │ gzip:  72.92 kB
+.output/server/_libs/@tanstack/react-router+[3...].mjs  514.42 kB │ gzip: 102.72 kB
+
+✓ built in 229ms
+[nitro] i Generated .output/nitro.json
+
+[nitro] √ You can preview this build using npx vite preview
+
+> fjosopptakeren@ test /tmp/claude-0/s/295704842825/scratchpad/run.ya5D/wt/64-implement/pocs/fjosopptakeren
+> cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t . && cd .. && playwright test
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+   Building pyftpdlib==2.2.0
+      Built pyftpdlib==2.2.0
+Installed 3 packages in 2ms
+......................
+----------------------------------------------------------------------
+Ran 22 tests in 13.560s
+
+OK
+
+Running 4 tests using 2 workers
+
+
+  ✓  2 e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came (2.3s)
+
+  ✓  3 e2e/newest.spec.ts:53:1 › a picture that is slow or never comes leaves the page saying that it is fetching, never a time over an empty box (1.2s)
+  ✓  4 e2e/newest.spec.ts:78:1 › a wrong address answers in Norwegian (991ms)
+  ✓  1 e2e/receiver.spec.ts:9:1 › whatever goes wrong with the receiver, the caller hears only "No answer" and the log says why, without the key (5.1s)
+
+  4 passed (5.8s)
+== pocs/fodselsuret
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +126
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 126, reused 123, downloaded 3, added 126, done
+
+dependencies:
++ @neondatabase/serverless 1.2.2
++ @tanstack/react-router 1.171.0
++ @tanstack/react-start 1.170.1
++ react 19.3.1
++ react-dom 19.3.1
+
+devDependencies:
++ @electric-sql/pglite 0.6.3
++ @playwright/test 1.63.0
++ @types/node 22.20.8
++ @types/react 19.3.4
++ @types/react-dom 19.3.0
++ @vitejs/plugin-react 6.3.1
++ nitro 3.0.261211-rc
++ typescript 7.0.2
++ vite 8.4.4
+
+Done in 1.1s using pnpm v10.28.0
+
+> fodselsuret@ check /tmp/claude-0/s/295704842825/scratchpad/run.ya5D/wt/64-implement/pocs/fodselsuret
+> vite build && tsc && playwright test
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 167 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/public/assets/styles-DMD8yVtt.css    5.33 kB │ gzip:   1.97 kB
+.output/public/assets/routes-CmM-_Irh.js     8.17 kB │ gzip:   3.38 kB
+.output/public/assets/index-CTG6qxy_.js    352.93 kB │ gzip: 114.20 kB
+
+✓ built in 361ms
+vite v8.4.4 building ssr environment for production...
+transforming...
+✓ 137 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/nitro-service.json                               0.02 kB │ gzip:  0.04 kB
+node_modules/.nitro/vite/services/ssr/assets/styles-DMD8yVtt.css                       5.33 kB │ gzip:  1.97 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-BPz3IOq1.js         0.26 kB │ gzip:  0.17 kB
+node_modules/.nitro/vite/services/ssr/assets/start-BV2Yfwre.js                         0.26 kB │ gzip:  0.19 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-DkCWtSt6.js    0.60 kB │ gzip:  0.33 kB
+node_modules/.nitro/vite/services/ssr/assets/farm.server-BdA-rvJ7.js                   0.88 kB │ gzip:  0.51 kB
+node_modules/.nitro/vite/services/ssr/assets/router-DUBijuVP.js                        5.78 kB │ gzip:  2.59 kB
+node_modules/.nitro/vite/services/ssr/assets/api-CHtH40a0.js                          10.51 kB │ gzip:  3.75 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-4lLsKNhX.js                       14.58 kB │ gzip:  4.83 kB
+node_modules/.nitro/vite/services/ssr/index.js                                       308.98 kB │ gzip: 76.28 kB
+
+✓ built in 190ms
+
+[nitro] o Building [Nitro] (preset: node-server, compatibility: 2026-12-23)
+[nitro] √ Generated public .output/public
+vite v8.4.4 building nitro environment for production...
+transforming...
+✓ 204 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/server/_ssr/start-BV2Yfwre.mjs                    0.12 kB │ gzip:   0.11 kB
+.output/server/_ssr/empty-plugin-adapters-BPz3IOq1.mjs    0.21 kB │ gzip:   0.15 kB
+.output/server/_tanstack-start-manifest_v-DkCWtSt6.mjs    0.65 kB │ gzip:   0.37 kB
+.output/server/_ssr/farm.server-BdA-rvJ7.mjs              0.93 kB │ gzip:   0.54 kB
+.output/server/_chunks/ssr-renderer.mjs                   1.07 kB │ gzip:   0.54 kB
+.output/server/_runtime.mjs                               1.28 kB │ gzip:   0.60 kB
+.output/server/_ssr/router-DUBijuVP.mjs                   5.80 kB │ gzip:   2.51 kB
+.output/server/_ssr/api-CHtH40a0.mjs                     10.37 kB │ gzip:   3.71 kB
+.output/server/_libs/tanstack__history.mjs               11.58 kB │ gzip:   3.45 kB
+.output/server/_ssr/routes-4lLsKNhX.mjs                  15.93 kB │ gzip:   4.90 kB
+.output/server/index.mjs                                 23.47 kB │ gzip:   7.64 kB
+.output/server/_libs/@tanstack/react-router+[2...].mjs   38.77 kB │ gzip:   9.75 kB
+.output/server/_libs/h3+rou3+srvx.mjs                    89.13 kB │ gzip:  23.42 kB
+.output/server/_libs/neondatabase__serverless.mjs       185.46 kB │ gzip:  52.44 kB
+.output/server/_ssr/ssr.mjs                             301.41 kB │ gzip:  75.11 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs   674.68 kB │ gzip: 142.20 kB
+
+✓ built in 249ms
+[nitro] i Generated .output/nitro.json
+
+[nitro] √ You can preview this build using npx vite preview
+
+Running 24 tests using 2 workers
+
+  ✓   2 e2e/actions.spec.ts:25:1 › a start and a «Ferdig» each leave one log row: action, actor, lambing and time (2.5s)
+  ✓   3 e2e/actions.spec.ts:42:1 › the same start or «Ferdig» sent twice is one change and one log row (27ms)
+  ✓   4 e2e/actions.spec.ts:52:1 › when the log row cannot be written, the lambing is as it was (107ms)
+  ✓   5 e2e/actions.spec.ts:67:1 › an actor the action does not allow is refused: nothing changes and nothing is logged (34ms)
+  ✓   6 e2e/actions.spec.ts:76:1 › input an action does not take is refused: nothing changes and nothing is logged (11ms)
+  ✓   7 e2e/actions.spec.ts:88:1 › a «Vannblære» is one step with the time of the tap, and one log row, however often it is sent (17ms)
+  ✓   8 e2e/actions.spec.ts:105:1 › a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged (28ms)
+  ✓   9 e2e/actions.spec.ts:136:1 › a finished lambing takes no «Vannblære» (11ms)
+  ✓  10 e2e/clock.spec.ts:10:1 › the last step logged decides the clock, when it runs from and when its limit is reached (3ms)
+  ✓  11 e2e/clock.spec.ts:18:1 › the water bag clock counts to 30 minutes, then past it, and its limit line is full at 45 (3ms)
+  ✓   1 e2e/answers.spec.ts:18:1 › a start whose answer is lost is one lambing, not two (5.3s)
+  ✓  12 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (4.4s)
+  ✓  14 e2e/light-button.spec.ts:12:3 › the light button of the design system never lets the dark page through, and shows that it is pressed (624ms)
+  ✓  15 e2e/light-button.spec.ts:12:3 › the light button of this app never lets the dark page through, and shows that it is pressed (574ms)
+  ✓  13 e2e/answers.spec.ts:48:1 › «Ferdig» shows when it can be used, and survives a lost answer (5.3s)
+  ✓  16 e2e/open.spec.ts:4:1 › the farm's code opens the app once per phone, and nothing else does (3.5s)
+  ✓  18 e2e/open.spec.ts:76:1 › when the server fails, the page says so and only the log says why (877ms)
+  ✓  19 e2e/open.spec.ts:107:1 › when the database fails, the page says so and only the log says why (556ms)
+  ✓  17 e2e/answers.spec.ts:90:1 › a slow answer never turns the clock back (3.1s)
+  ✓  20 e2e/open.spec.ts:120:1 › a database address pasted with something around it never reaches the log (509ms)
+  ✓  21 e2e/answers.spec.ts:112:1 › the start bar never covers what has the focus (3.7s)
+  ✓  22 e2e/water-bag.spec.ts:10:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock (6.0s)
+  ✓  23 e2e/water-bag.spec.ts:112:1 › a «Vannblære» that is not saved leaves the clock running, and one whose answer is lost is one step (3.7s)
+  ✓  24 e2e/water-bag.spec.ts:131:1 › a lambing that moves out of view after a tap is brought back, also when another phone was first or no answer came (5.8s)
+
+  24 passed (30.5s)
+== pocs/nytt-lam
+Already up to date
+
+Done in 301ms using pnpm v10.28.0
+
+> nytt-lam@ check /tmp/claude-0/s/295704842825/scratchpad/run.ya5D/wt/64-implement/pocs/nytt-lam
+> cd picture-test && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t .
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 10.775s
+
+OK

@@ -1,0 +1,52 @@
++ export QA_DIR=/tmp/tmp.DASdrblXj0
++ QA_DIR=/tmp/tmp.DASdrblXj0
++ mkdir /tmp/tmp.DASdrblXj0/pictures
++ score always-yes --part judge
+failed: <runs>/20261223-080004-533915-always-yes-judge/report.md
++ score always-no --part judge
+failed: <runs>/20261223-080006-130334-always-no-judge/report.md
++ score always-right --part judge
+passed: <runs>/20261223-080007-690887-always-right-judge/report.md
++ score always-right --part tune
+not judged: <runs>/20261223-080009-316249-always-right-tune/report.md
++ sed 's/^7.jpg,\(.*\),yes,/7.jpg,\1,maybe,/' /tmp/tmp.DASdrblXj0/answers.csv
++ ANSWERS=/tmp/tmp.DASdrblXj0/wrong.csv
++ score always-yes --part judge
+nothing asked: /tmp/tmp.DASdrblXj0/wrong.csv line 8, picture '7.jpg': lamb can't be 'maybe', only yes, no or empty
++ rm /tmp/tmp.DASdrblXj0/pictures/9.jpg
++ score always-yes --part judge
+nothing asked: /tmp/tmp.DASdrblXj0/answers.csv line 10, picture '9.jpg': not in the folder /tmp/tmp.DASdrblXj0/pictures
+import sys; from pathlib import Path; from PIL import Image
+for p in Path(sys.argv[1]).glob('\''*.jpg'\''): Image.new('\''RGB'\'', (1000, 1000)).save(p)
+Image.new('\''RGB'\'', (1000, 1000)).save(sys.argv[1] + '\''/9.jpg'\'')' /tmp/tmp.DASdrblXj0/pictures
++ unset ANTHROPIC_API_KEY
++ score claude-haiku-5-5 --part judge
+dry run, nothing asked: 330 questions to claude-haiku-5-5, about 583440 tokens in and 198000 out (assumed: 600 per answer), about $0.1573. Add --real to ask and pay.
++ score claude-sonnet-5-6 --part judge
+dry run, nothing asked: 330 questions to claude-sonnet-5-6, about 583440 tokens in and 198000 out (assumed: 600 per answer), about $3.1469. Add --real to ask and pay.
++ score claude-opus-5-6 --part judge
+usage: picture_test [-h] --part {tune,judge}
+                    [--questions-a-minute QUESTIONS_A_MINUTE]
+                    [--hours-a-night HOURS_A_NIGHT]
+                    [--weeks-a-season WEEKS_A_SEASON] [--real] [--limit LIMIT]
+                    [--effort {low,medium,high,xhigh,max}] [--runs RUNS]
+                    folder answers model
+picture_test: error: argument model: 'claude-opus-5-6' is no stand-in and has no price in claude.py, choose from always-yes, always-no, always-right, claude-haiku-5-5, claude-sonnet-5-6
++ score claude-haiku-5-5 --part judge --real
+nothing asked: ANTHROPIC_API_KEY is not set. Create a key with a spending limit at https://platform.claude.com/settings/keys and set ANTHROPIC_API_KEY in this shell.
++ score claude-sonnet-5-6 --part judge --real --limit 0.01
+nothing asked: 330 questions to claude-sonnet-5-6, about 583440 tokens in and 198000 out (assumed: 600 per answer), about $3.1469, is over the limit of $0.01
+test_1_a_dry_run_says_the_price_and_asks_nothing_without_a_key (tests.test_claude.ClaudeTest.test_1_a_dry_run_says_the_price_and_asks_nothing_without_a_key) ... ok
+test_2_a_real_run_asks_once_per_picture_and_reports_the_cost (tests.test_claude.ClaudeTest.test_2_a_real_run_asks_once_per_picture_and_reports_the_cost) ... ok
+test_3_does_not_start_over_the_limit (tests.test_claude.ClaudeTest.test_3_does_not_start_over_the_limit) ... ok
+test_4_stops_when_the_limit_is_reached_and_gives_no_verdict (tests.test_claude.ClaudeTest.test_4_stops_when_the_limit_is_reached_and_gives_no_verdict) ... ok
+test_5_no_usable_answer_has_its_own_line_and_is_never_no_lamb (tests.test_claude.ClaudeTest.test_5_no_usable_answer_has_its_own_line_and_is_never_no_lamb) ... ok
+test_6_a_missing_or_refused_key_stops_at_once (tests.test_claude.ClaudeTest.test_6_a_missing_or_refused_key_stops_at_once) ... ok
+test_7_the_key_is_sent_and_found_nowhere_else (tests.test_claude.ClaudeTest.test_7_the_key_is_sent_and_found_nowhere_else) ... ok
+test_8_a_model_without_a_price_is_refused (tests.test_claude.ClaudeTest.test_8_a_model_without_a_price_is_refused) ... ok
+test_9_each_answer_is_saved_before_the_next_question (tests.test_claude.ClaudeTest.test_9_each_answer_is_saved_before_the_next_question) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 10.047s
+
+OK

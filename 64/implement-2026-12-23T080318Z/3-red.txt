@@ -1,0 +1,34 @@
+== broken: __main__.py
+-            if estimate > args.limit:
++            if False:
+F
+======================================================================
+FAIL: test_3_does_not_start_over_the_limit (tests.test_claude.ClaudeTest.test_3_does_not_start_over_the_limit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/295704842825/scratchpad/run.ya5D/wt/64-implement/pocs/nytt-lam/picture-test/tests/test_claude.py", line 142, in test_3_does_not_start_over_the_limit
+    self.assertIn("nothing asked", stopped)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'nothing asked' not found in 'not judged, not complete, 1 of 3 pictures asked about: the limit of $0.001 was reached\n/tmp/tmpu6b5cpta/runs/20261223-080058-142672-claude-sonnet-5-6-judge/report.md'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.552s
+
+FAILED (failures=1)
+== broken: __main__.py
+-        if spent >= limit:
++        if False:
+F
+======================================================================
+FAIL: test_4_stops_when_the_limit_is_reached_and_gives_no_verdict (tests.test_claude.ClaudeTest.test_4_stops_when_the_limit_is_reached_and_gives_no_verdict)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/295704842825/scratchpad/run.ya5D/wt/64-implement/pocs/nytt-lam/picture-test/tests/test_claude.py", line 151, in test_4_stops_when_the_limit_is_reached_and_gives_no_verdict
+    self.assertEqual(len(self.fake.asked), 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 3 != 2
+
+----------------------------------------------------------------------
+Ran 1 test in 0.722s
+
+FAILED (failures=1)

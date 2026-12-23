@@ -1,0 +1,17 @@
+== broken: claude.py
+-    return (tokens_in * dollars_in + tokens_out * dollars_out) / 1_000_000
++    return (tokens_in * dollars_in + 0) / 1_000_000
+F
+======================================================================
+FAIL: test_2_a_real_run_asks_once_per_picture_and_reports_the_cost (tests.test_claude.ClaudeTest.test_2_a_real_run_asks_once_per_picture_and_reports_the_cost)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/295704842825/scratchpad/run.ya5D/wt/64-implement/pocs/nytt-lam/picture-test/tests/test_claude.py", line 136, in test_2_a_real_run_asks_once_per_picture_and_reports_the_cost
+    self.assertIn(line, self.report.splitlines())
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '- The run: $0.0150, of a limit of $10' not found in ['# claude-sonnet-5-6 on the part `judge`: passed', '', '1 of 1 (100.0 %) pictures with a lamb found, at least 90 % needed; 0 of 2 without one a false alarm, about 0 a night, at most 1 allowed.', '', '- Pictures used: 3', '- Clips used: 0 (pictures from no clip: 3)', '- No usable answer: 0 of 3 (0.0 %)', '', '## Cost', '', '- Question: version `c982b18e`, effort `medium`', '- Tokens: 3000 in, 900 out', '- The run: $0.0060, of a
+
+----------------------------------------------------------------------
+Ran 1 test in 0.567s
+
+FAILED (failures=1)
