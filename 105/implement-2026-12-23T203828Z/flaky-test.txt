@@ -1,0 +1,8 @@
+Test: e2e/natta.spec.ts, «the most gaps a day can have are asked for once, in under 35 kB», 60 times
+merge 849763f, 4 workers:   27 failed   33 passed (32.9s) 
+merge 849763f, 2 workers (the default here):   17 failed   43 passed (46.8s) 
+177d176
+<   await page.goto(barn.url)
+merge, without that line, 4 workers:   60 passed (33.7s) 
+merge, without that line, 2 workers:   60 passed (47.5s) 
+before the merge, fd1ce19, 4 workers:   13 failed   47 passed (35.5s) 

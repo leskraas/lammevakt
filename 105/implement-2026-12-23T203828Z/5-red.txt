@@ -1,0 +1,86 @@
+### Owner 1: every small picture is fetched at once (natta.tsx)
+Broken: src/routes/natta.tsx: 'useState(false)' -> 'useState(true)'
+Exit 1
+
+
+Running 1 test using 1 worker
+F
+
+  1) e2e/natta.spec.ts:251:1 › between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 5
+    Received: 72
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      263 |   await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41 71 hull over 10 min')
+      264 |   const near = await page.locator('.lv-cell').evaluateAll((all) => all.filter((cell) => cell.getBoundingClientRect().top < 844 + 300).length)
+    > 265 |   await expect.poll(() => fetched.length).toBe(near)
+          |                                           ^
+      266 |   const boxes = () => page.locator('.day li, .lv-thumb').evaluateAll((all) => all.map((part) => JSON.stringify(part.getBoundingClientRect())))
+      267 |   const before = await boxes()
+      268 |   letThrough()
+        at /tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/e2e/natta.spec.ts:265:43
+
+    Error Context: test-results/natta-between-gap-rows-sma-72880-s-a-dashed-box-in-its-place/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:251:1 › between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place 
+(node:9963) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9979) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9979) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+
+
+### Owner 1: a failed picture gets no dashed box (natta.tsx)
+Broken: src/routes/natta.tsx: "failed ? 'lv-thumb lv-whole lv-missing' : 'lv-thumb lv-whole'" -> "'lv-thumb lv-whole'"
+Exit 1
+
+
+Running 1 test using 1 worker
+F
+
+  1) e2e/natta.spec.ts:251:1 › between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('listitem').filter({ has: locator('.lv-missing') })
+    Timeout: 5000ms
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "06:21",
+    - ]
+    + Array []
+
+    Call log:
+      - Expect "toHaveText" getByRole('listitem').filter({ has: locator('.lv-missing') }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ has: locator('.lv-missing') })
+        14 × locator resolved to 0 elements
+
+
+      267 |   const before = await boxes()
+      268 |   letThrough()
+    > 269 |   await expect(page.getByRole('listitem').filter({ has: page.locator('.lv-missing') })).toHaveText(['06:21'])
+          |                                                                                         ^
+      270 |   await page.waitForLoadState('networkidle')
+      271 |   expect(fetched).toHaveLength(near)
+      272 |   expect(await boxes()).toEqual(before)
+        at /tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/e2e/natta.spec.ts:269:89
+
+    Error Context: test-results/natta-between-gap-rows-sma-72880-s-a-dashed-box-in-its-place/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:251:1 › between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place 
+(node:10139) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10155) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10155) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+
+

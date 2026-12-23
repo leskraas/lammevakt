@@ -1,0 +1,81 @@
+### Owner 3: the day has every picture, not one for each ten minutes (store.py)
+Broken: receiver/receiver/store.py: 'firsts[at[:15]]' -> 'firsts[at]'
+Exit 1
+
+
+Running 1 test using 1 worker
+F
+
+  1) e2e/natta.spec.ts:187:1 › a day of 17,280 pictures is asked for once, in under 20 kB, only the small pictures near the screen are fetched, and nothing moves when they come 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('listitem')
+    Expected: 145
+    Received: 17280
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('listitem') with timeout 5000ms
+      - waiting for getByRole('listitem')
+        4 × locator resolved to 0 elements
+          - unexpected value "0"
+        7 × locator resolved to 17280 elements
+          - unexpected value "17280"
+
+
+      197 |   await page.goto(`${barn.url}natta`)
+      198 |   const cells = page.getByRole('listitem')
+    > 199 |   await expect(cells).toHaveCount(145) // the day starts inside a ten minutes
+          |                       ^
+      200 |   const places = () => cells.evaluateAll((all) => all.map((cell) => cell.getBoundingClientRect().top))
+      201 |   const before = await places()
+      202 |   letThrough()
+        at /tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/e2e/natta.spec.ts:199:23
+
+    Error Context: test-results/natta-a-day-of-17-280-pict-c58a8-othing-moves-when-they-come/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:187:1 › a day of 17,280 pictures is asked for once, in under 20 kB, only the small pictures near the screen are fetched, and nothing moves when they come 
+(node:10720) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10736) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+
+
+### Owner 3: each gap is sent with its times twice (api.ts)
+Broken: src/api.ts: '=> ({ from: toTime(from),' -> '=> ({ ...{ began: from, ended: to }, from: toTime(from),'
+Exit 1
+
+
+Running 1 test using 1 worker
+F
+
+  1) e2e/natta.spec.ts:176:1 › the most gaps a day can have are asked for once, in under 35 kB ─────
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 35000
+    Received:   47773
+
+      182 |   await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41 144 hull over 10 min')
+      183 |   expect(sizes).toHaveLength(1)
+    > 184 |   expect(await sizes[0]).toBeLessThan(35_000)
+          |                          ^
+      185 | })
+      186 |
+      187 | test('a day of 17,280 pictures is asked for once, in under 20 kB, only the small pictures near the screen are fetched, and nothing moves when they come', async ({ page, barn }) => {
+        at /tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/e2e/natta.spec.ts:184:26
+
+    Error Context: test-results/natta-the-most-gaps-a-day--e4bd2-ked-for-once-in-under-35-kB/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:176:1 › the most gaps a day can have are asked for once, in under 35 kB ──────
+(node:10893) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10909) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10909) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+
+

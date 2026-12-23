@@ -1,0 +1,79 @@
+### A gap going on is left out (store.py)
+Broken: receiver/receiver/store.py: 'gaps.append((times[-1], None))' -> 'pass'
+Exit 1
+
+
+Running 2 tests using 2 workers
+FF
+
+  1) e2e/natta.spec.ts:114:1 › a gap going on now stands on top in amber, and one from before the day keeps its length and has its date 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Siste døgn til 06:41 2 hull over 10 min"
+    Received: "Siste døgn til 06:41 1 hull over 10 min"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <div role="status">…</div>
+           - unexpected value "Siste døgn til 06:41 1 hull over 10 min"
+
+
+      116 |   barn.fill(await barn.draw(page, '#345'), [at('5 22:10:03'), ...every(15, '6 09:55:09', '7 06:03:10')])
+      117 |   await page.goto(`${barn.url}natta`)
+    > 118 |   await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41 2 hull over 10 min')
+          |                                          ^
+      119 |   await expect(rows(page).first()).toHaveText('38 min uten bilder 06:03–nå')
+      120 |   await expect(rows(page).last()).toHaveText('11 t 45 min uten bilder 5. april 22:10–09:55')
+      121 |   const amber = 'rgb(255, 180, 61)'
+        at /tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/e2e/natta.spec.ts:118:42
+
+    Error Context: test-results/natta-a-gap-going-on-now-s-9bc29-its-length-and-has-its-date/error-context.md
+
+  2) e2e/natta.spec.ts:131:1 › after 52 hours without a picture that one gap is the whole day ──────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.day li')
+    Timeout: 5000ms
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "52 t 8 min uten bilder 5. april 02:33–nå",
+    - ]
+    + Array []
+
+    Call log:
+      - Expect "toHaveText" locator('.day li') with timeout 5000ms
+      - waiting for locator('.day li')
+        14 × locator resolved to 0 elements
+
+
+      133 |   barn.fill(await barn.draw(page, '#345'), [at('5 02:33:12')])
+      134 |   await page.goto(`${barn.url}natta`)
+    > 135 |   await expect(rows(page)).toHaveText(['52 t 8 min uten bilder 5. april 02:33–nå'])
+          |                            ^
+      136 |   await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41 1 hull over 10 min')
+      137 |   await expect(page.locator('.hour .lv-cap')).toHaveText('06 1 hull')
+      138 |   expect(await line(page)).toEqual([['lv-blind', 0, 100]])
+        at /tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/e2e/natta.spec.ts:135:28
+
+    Error Context: test-results/natta-after-52-hours-witho-c013c-at-one-gap-is-the-whole-day/error-context.md
+
+  2 failed
+    e2e/natta.spec.ts:114:1 › a gap going on now stands on top in amber, and one from before the day keeps its length and has its date 
+    e2e/natta.spec.ts:131:1 › after 52 hours without a picture that one gap is the whole day ───────
+(node:9091) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9107) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9108) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9107) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:9108) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+
+

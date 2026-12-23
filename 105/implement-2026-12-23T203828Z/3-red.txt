@@ -1,0 +1,44 @@
+### The count and the line get no gaps (natta.tsx)
+Broken: src/routes/natta.tsx: "seen.gaps.length || 'Ingen'" -> "'Ingen'"; src/routes/natta.tsx: 'gaps={seen.gaps}' -> 'gaps={[]}'
+Exit 1
+
+
+Running 1 test using 1 worker
+F
+
+  1) e2e/natta.spec.ts:90:1 › a stretch of more than 10 minutes without pictures is a row between its pictures, counted, and at its place on the line 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Siste døgn til 06:41 2 hull over 10 min"
+    Received: "Siste døgn til 06:41 Ingen hull over 10 min"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <div role="status">…</div>
+           - unexpected value "Siste døgn til 06:41 Ingen hull over 10 min"
+
+
+       95 |   ])
+       96 |   await page.goto(`${barn.url}natta`)
+    >  97 |   await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41 2 hull over 10 min')
+          |                                          ^
+       98 |   const gaps = rows(page).filter({ hasText: 'uten bilder' })
+       99 |   await expect(gaps).toHaveText(['37 min uten bilder 23:41–00:18', '14 min uten bilder 14:02–14:16'])
+      100 |   await expect(page.locator('.hour').filter({ hasText: 'hull' }).locator('.lv-cap')).toHaveText(['00 1 hull', '14 1 hull'])
+        at /tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/e2e/natta.spec.ts:97:42
+
+    Error Context: test-results/natta-a-stretch-of-more-th-fdd05-nd-at-its-place-on-the-line/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:90:1 › a stretch of more than 10 minutes without pictures is a row between its pictures, counted, and at its place on the line 
+(node:9394) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9410) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9410) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+
+

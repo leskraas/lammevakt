@@ -1,0 +1,82 @@
+### The line has no label (dayLine.tsx)
+Broken: src/dayLine.tsx: ' aria-label={label}' -> ''
+Exit 1
+
+
+Running 1 test using 1 worker
+F
+
+  1) e2e/natta.spec.ts:155:1 › 28 gaps, the longest texts and pictures alone between two gaps fit on every width 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('img', { name: 'Siste døgn: 28 hull over 10 min', exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('img', { name: 'Siste døgn: 28 hull over 10 min', exact: true }) with timeout 5000ms
+      - waiting for getByRole('img', { name: 'Siste døgn: 28 hull over 10 min', exact: true })
+
+
+      158 |   barn.fill(await barn.draw(page, '#345'), [at('5 22:10:03'), ...Array.from({ length: 27 }, (_, i) => at('6 09:55:09') + i * 47 * 60_000)])
+      159 |   await page.goto(`${barn.url}natta`)
+    > 160 |   await expect(page.getByRole('img', { name: 'Siste døgn: 28 hull over 10 min', exact: true })).toBeVisible()
+          |                                                                                                 ^
+      161 |   await expect(rows(page).filter({ hasText: 'uten bilder' })).toHaveCount(28)
+      162 |   const alone = await page.locator('.lv-seen').evaluateAll((all) => all.map((piece) => piece.getBoundingClientRect().width))
+      163 |   expect(alone, 'a picture alone keeps two gaps apart').toEqual(Array(27).fill(1))
+        at /tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/e2e/natta.spec.ts:160:97
+
+    Error Context: test-results/natta-28-gaps-the-longest--83552-two-gaps-fit-on-every-width/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:155:1 › 28 gaps, the longest texts and pictures alone between two gaps fit on every width 
+(node:9595) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9611) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9611) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+
+
+### A gap row is wider than the screen (styles.css)
+Broken: src/styles.css: '.lv-gap {' -> '.lv-gap { min-width: 420px;'
+Exit 1
+
+
+Running 1 test using 1 worker
+F
+
+  1) e2e/natta.spec.ts:155:1 › 28 gaps, the longest texts and pictures alone between two gaps fit on every width 
+
+    Error: no sideways scrolling at 195 px
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 195
+    Received:    436
+
+       at barn.ts:177
+
+      175 |   for (const width of [1440, 195, 320, 390]) {
+      176 |     await page.setViewportSize({ width, height: 844 })
+    > 177 |     expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scrolling at ${width} px`).toBeLessThanOrEqual(width)
+          |                                                                                                                     ^
+      178 |     const { violations } = await new AxeBuilder({ page }).analyze()
+      179 |     expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical'), `axe at ${width} px`).toEqual([])
+      180 |   }
+        at expectGoodPage (/tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/e2e/barn.ts:177:117)
+        at /tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/e2e/natta.spec.ts:164:3
+
+    Error Context: test-results/natta-28-gaps-the-longest--83552-two-gaps-fit-on-every-width/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:155:1 › 28 gaps, the longest texts and pictures alone between two gaps fit on every width 
+(node:9774) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9790) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9790) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+
+

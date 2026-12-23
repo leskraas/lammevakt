@@ -1,0 +1,231 @@
+### The app drops the receiver's gaps (api.ts)
+Broken: src/api.ts: 'gaps: gaps.map(toGap)' -> 'gaps: gaps.map(toGap).slice(0, 0)'
+Exit 1
+
+
+Running 3 tests using 2 workers
+FFF
+
+  1) e2e/natta.spec.ts:90:1 › a stretch of more than 10 minutes without pictures is a row between its pictures, counted, and at its place on the line 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Siste døgn til 06:41 2 hull over 10 min"
+    Received: "Siste døgn til 06:41 Ingen hull over 10 min"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        - locator resolved to <div role="status">…</div>
+        - unexpected value "Henter natta"
+        13 × locator resolved to <div role="status">…</div>
+           - unexpected value "Siste døgn til 06:41 Ingen hull over 10 min"
+
+
+       95 |   ])
+       96 |   await page.goto(`${barn.url}natta`)
+    >  97 |   await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41 2 hull over 10 min')
+          |                                          ^
+       98 |   const gaps = rows(page).filter({ hasText: 'uten bilder' })
+       99 |   await expect(gaps).toHaveText(['37 min uten bilder 23:41–00:18', '14 min uten bilder 14:02–14:16'])
+      100 |   await expect(page.locator('.hour').filter({ hasText: 'hull' }).locator('.lv-cap')).toHaveText(['00 1 hull', '14 1 hull'])
+        at /tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/e2e/natta.spec.ts:97:42
+
+    Error Context: test-results/natta-a-stretch-of-more-th-fdd05-nd-at-its-place-on-the-line/error-context.md
+
+  2) e2e/natta.spec.ts:114:1 › a gap going on now stands on top in amber, and one from before the day keeps its length and has its date 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Siste døgn til 06:41 2 hull over 10 min"
+    Received: "Siste døgn til 06:41 Ingen hull over 10 min"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <div role="status">…</div>
+           - unexpected value "Siste døgn til 06:41 Ingen hull over 10 min"
+
+
+      116 |   barn.fill(await barn.draw(page, '#345'), [at('5 22:10:03'), ...every(15, '6 09:55:09', '7 06:03:10')])
+      117 |   await page.goto(`${barn.url}natta`)
+    > 118 |   await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41 2 hull over 10 min')
+          |                                          ^
+      119 |   await expect(rows(page).first()).toHaveText('38 min uten bilder 06:03–nå')
+      120 |   await expect(rows(page).last()).toHaveText('11 t 45 min uten bilder 5. april 22:10–09:55')
+      121 |   const amber = 'rgb(255, 180, 61)'
+        at /tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/e2e/natta.spec.ts:118:42
+
+    Error Context: test-results/natta-a-gap-going-on-now-s-9bc29-its-length-and-has-its-date/error-context.md
+
+  3) e2e/natta.spec.ts:131:1 › after 52 hours without a picture that one gap is the whole day ──────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.day li')
+    Timeout: 5000ms
+    - Expected  - 3
+    + Received  + 1
+
+    - Array [
+    -   "52 t 8 min uten bilder 5. april 02:33–nå",
+    - ]
+    + Array []
+
+    Call log:
+      - Expect "toHaveText" locator('.day li') with timeout 5000ms
+      - waiting for locator('.day li')
+        14 × locator resolved to 0 elements
+
+
+      133 |   barn.fill(await barn.draw(page, '#345'), [at('5 02:33:12')])
+      134 |   await page.goto(`${barn.url}natta`)
+    > 135 |   await expect(rows(page)).toHaveText(['52 t 8 min uten bilder 5. april 02:33–nå'])
+          |                            ^
+      136 |   await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41 1 hull over 10 min')
+      137 |   await expect(page.locator('.hour .lv-cap')).toHaveText('06 1 hull')
+      138 |   expect(await line(page)).toEqual([['lv-blind', 0, 100]])
+        at /tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/e2e/natta.spec.ts:135:28
+
+    Error Context: test-results/natta-after-52-hours-witho-c013c-at-one-gap-is-the-whole-day/error-context.md
+
+  3 failed
+    e2e/natta.spec.ts:90:1 › a stretch of more than 10 minutes without pictures is a row between its pictures, counted, and at its place on the line 
+    e2e/natta.spec.ts:114:1 › a gap going on now stands on top in amber, and one from before the day keeps its length and has its date 
+    e2e/natta.spec.ts:131:1 › after 52 hours without a picture that one gap is the whole day ───────
+(node:8560) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8577) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8576) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:8577) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:8821) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8821) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+
+
+### The receiver finds no gap (store.py)
+Broken: receiver/receiver/store.py: 'gaps[::-1])' -> '[])'
+Exit 1
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+F
+======================================================================
+FAIL: test_28_the_day_gives_each_gap_over_ten_minutes_counted_from_every_picture (tests.test_receiver.ReceiverTest.test_28_the_day_gives_each_gap_over_ten_minutes_counted_from_every_picture)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 586, in test_28_the_day_gives_each_gap_over_ten_minutes_counted_from_every_picture
+    self.assertEqual(gaps, {
+    ~~~~~~~~~~~~~~~~^^^^^^^^
+        "cam-1": [("04-07T04:31:19.999Z", None),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        "cam-2": [("04-05T00:33:12.000Z", None)],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    })
+    ^^
+AssertionError: {'cam-1': [], 'cam-2': []} != {'cam-1': [('04-07T04:31:19.999Z', None), ('04-06T08[171 chars]ne)]}
+- {'cam-1': [], 'cam-2': []}
++ {'cam-1': [('04-07T04:31:19.999Z', None),
++            ('04-06T08:39:00.000Z', '04-07T04:31:19.999Z'),
++            ('04-06T08:09:00.000Z', '04-06T08:19:00.001Z'),
++            ('04-05T20:10:00.000Z', '04-06T07:55:00.000Z')],
++  'cam-2': [('04-05T00:33:12.000Z', None)]}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.120s
+
+FAILED (failures=1)
+
+
+### The receiver's day under the name before #111 (store.py)
+Broken: receiver/receiver/store.py: 'return Day(as_text(now)' -> 'return Day(_text(now)'
+Exit 1
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+EE
+======================================================================
+ERROR: test_23_the_day_is_the_first_picture_of_each_ten_minutes_and_whether_any_came_before (tests.test_receiver.ReceiverTest.test_23_the_day_is_the_first_picture_of_each_ten_minutes_and_whether_any_came_before)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 471, in test_23_the_day_is_the_first_picture_of_each_ten_minutes_and_whether_any_came_before
+    self.assertEqual(day(), {"camera": "cam-1", "now": now, "before": False, "pictures": [], "gaps": []})
+                     ~~~^^
+  File "/tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 468, in day
+    return json.loads(self.ask(f"/cameras/{camera}/day")[2])
+                      ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 95, in ask
+    answer = urllib.request.urlopen(request, timeout=10)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 189, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 489, in open
+    response = self._open(req, data)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 1360, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 1335, in do_open
+    r = h.getresponse()
+  File "/usr/local/lib/python3.13/http/client.py", line 1478, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 343, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 312, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+                             " response")
+http.client.RemoteDisconnected: Remote end closed connection without response
+
+======================================================================
+ERROR: test_28_the_day_gives_each_gap_over_ten_minutes_counted_from_every_picture (tests.test_receiver.ReceiverTest.test_28_the_day_gives_each_gap_over_ten_minutes_counted_from_every_picture)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 585, in test_28_the_day_gives_each_gap_over_ten_minutes_counted_from_every_picture
+    for gap in json.loads(self.ask(f"/cameras/{camera}/day")[2])["gaps"]] for camera in cameras}
+                          ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 95, in ask
+    answer = urllib.request.urlopen(request, timeout=10)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 189, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 489, in open
+    response = self._open(req, data)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 1360, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 1335, in do_open
+    r = h.getresponse()
+  File "/usr/local/lib/python3.13/http/client.py", line 1478, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 343, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 312, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+                             " response")
+http.client.RemoteDisconnected: Remote end closed connection without response
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.229s
+
+FAILED (errors=2)
+
+

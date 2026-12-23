@@ -1,0 +1,90 @@
+### Owner 2: a new day does not replace the old (useNight.ts)
+Broken: src/useNight.ts: 'setSeen(said)' -> 'setSeen((old) => old ?? said)'
+Exit 1
+
+
+Running 1 test using 1 worker
+F
+
+  1) e2e/natta.spec.ts:356:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Siste døgn til 07:12 2 hull over 10 min"
+    Received: "Siste døgn til 06:41 1 hull over 10 min"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <div role="status">…</div>
+           - unexpected value "Siste døgn til 06:41 1 hull over 10 min"
+
+
+      374 |   await takeUp(page)
+      375 |   const newDay = async () => {
+    > 376 |     await expect(says).toHaveText('Siste døgn til 07:12 2 hull over 10 min')
+          |                        ^
+      377 |     await expect(page.getByRole('img', { name: 'Siste døgn: 2 hull over 10 min', exact: true })).toBeVisible()
+      378 |     expect(await line(page)).toEqual([['lv-hole', 0, 96.4], ['lv-seen', 96.4, 96.7], ['lv-hole', 96.4, 98.5], ['lv-seen', 98.5, 98.8], ['lv-hole', 98.5, 99.9], ['lv-seen', 99.9, 100.2]])
+      379 |     await expect(rows(page)).toHaveText(['07:11', '20 min uten bilder 06:50–07:11', '06:50', '30 min uten bilder 06:20–06:50', '06:20'])
+        at newDay (/tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/e2e/natta.spec.ts:376:24)
+        at /tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/e2e/natta.spec.ts:381:9
+
+    Error Context: test-results/natta-taken-up-again-the-p-8cb84-an-answer-the-old-one-stays/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:356:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays 
+(node:10319) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10335) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10335) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+
+
+### Owner 2: without an answer the old day goes (useNight.ts)
+Broken: src/useNight.ts: 'if (question.current === mine) setSilent(true)' -> 'if (question.current === mine) { setSilent(true); setSeen(undefined) }'
+Exit 1
+
+
+Running 1 test using 1 worker
+F
+
+  1) e2e/natta.spec.ts:356:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Siste døgn til 07:12 2 hull over 10 min"
+    Received: "Får ikke kontakt med Lammevakt"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <div role="status">…</div>
+           - unexpected value "Får ikke kontakt med Lammevakt"
+
+
+      374 |   await takeUp(page)
+      375 |   const newDay = async () => {
+    > 376 |     await expect(says).toHaveText('Siste døgn til 07:12 2 hull over 10 min')
+          |                        ^
+      377 |     await expect(page.getByRole('img', { name: 'Siste døgn: 2 hull over 10 min', exact: true })).toBeVisible()
+      378 |     expect(await line(page)).toEqual([['lv-hole', 0, 96.4], ['lv-seen', 96.4, 96.7], ['lv-hole', 96.4, 98.5], ['lv-seen', 98.5, 98.8], ['lv-hole', 98.5, 99.9], ['lv-seen', 99.9, 100.2]])
+      379 |     await expect(rows(page)).toHaveText(['07:11', '20 min uten bilder 06:50–07:11', '06:50', '30 min uten bilder 06:20–06:50', '06:20'])
+        at newDay (/tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/e2e/natta.spec.ts:376:24)
+        at /tmp/claude-0/s/533847566646/scratchpad/red105/pocs/fjosopptakeren/e2e/natta.spec.ts:391:9
+
+    Error Context: test-results/natta-taken-up-again-the-p-8cb84-an-answer-the-old-one-stays/error-context.md
+
+  1 failed
+    e2e/natta.spec.ts:356:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays 
+(node:10491) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10507) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10507) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+
+

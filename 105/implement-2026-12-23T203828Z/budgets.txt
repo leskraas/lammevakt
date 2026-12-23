@@ -1,0 +1,2 @@
+BUDGET no gaps, 17,280 pictures (limit 20000): 1 question, 19250 bytes; 23 small pictures on opening (limit 30)
+BUDGET 144 gaps (limit 35000): 1 question, 34237 bytes; 5 small pictures on opening (limit 30)
