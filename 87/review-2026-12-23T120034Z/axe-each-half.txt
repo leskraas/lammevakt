@@ -1,0 +1,10 @@
+@axe-core/playwright 4.14.1, SEED «Søye 2388:50:5,B:40,Søye 2388 med den blå klaven i bingen innerst:150:45»
+Same result at 320, 390 and 1440 px, on the list and with a «Vannblære» that was not saved.
+
+PR head (new name, space)          serious/critical: none
+new name, no space in the button   label-content-name-mismatch (serious) on both logged buttons
+component from before the PR       label-content-name-mismatch (serious) on both logged buttons
+old name, space in the button      label-content-name-mismatch (serious) on both logged buttons
+
+All four: region (moderate, a best-practice rule) on the start bar's field.
+Button boxes: identical in all four, at each width.
