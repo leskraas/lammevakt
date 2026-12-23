@@ -1,0 +1,200 @@
+BROKEN CODE:
+--- a/pocs/fjosopptakeren/src/dayLine.tsx
++++ b/pocs/fjosopptakeren/src/dayLine.tsx
+-  for (const { from, to } of gaps.toReversed()) {
++  for (const { from, to } of [] as Gap[]) {
+--- a/pocs/fjosopptakeren/src/routes/natta.tsx
++++ b/pocs/fjosopptakeren/src/routes/natta.tsx
+-        {gaps > 0 && <span> {gaps} hull</span>}
++        
+
+
+Running 8 tests using 2 workers
+
+  ✓  1 e2e/natta.spec.ts:9:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time (2.1s)
+  ✘  2 e2e/natta.spec.ts:39:1 › the page says that it fetches, that the camera has sent nothing, and when the first picture of a new camera came (3.0s)
+  ✘  3 e2e/natta.spec.ts:78:1 › a stretch of more than 10 minutes without pictures is a row between its pictures, counted, and at its place on the line (6.0s)
+  ✘  4 e2e/natta.spec.ts:102:1 › a gap going on now stands on top in amber, and one from before the day keeps its length and has its date (5.7s)
+  ✘  6 e2e/natta.spec.ts:130:1 › 28 gaps, the longest texts and pictures alone between two gaps fit on every width (874ms)
+  ✓  7 e2e/natta.spec.ts:142:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.1s)
+  ✘  5 e2e/natta.spec.ts:119:1 › after 52 hours without a picture that one gap is the whole day (5.5s)
+  ✓  8 e2e/natta.spec.ts:171:1 › a small picture that fails keeps its box, also with everything at 200 % (809ms)
+
+
+  1) e2e/natta.spec.ts:39:1 › the page says that it fetches, that the camera has sent nothing, and when the first picture of a new camera came 
+
+    Error: dashed until the first picture
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 0
+
+    @@ -5,13 +5,8 @@
+          89.7,
+        ],
+        Array [
+          "lv-seen",
+          89.7,
+    -     90.2,
+    -   ],
+    -   Array [
+    -     "lv-blind",
+    -     90.2,
+          100,
+        ],
+      ]
+
+      56 |   await expect(page.getByText('Første bilde kom 04:12', { exact: true })).toBeVisible()
+      57 |   await expect(page.getByText('Døgnet starter')).toHaveCount(0)
+    > 58 |   expect(await line(page), 'dashed until the first picture').toEqual([['lv-hole', 0, 89.7], ['lv-seen', 89.7, 90.2], ['lv-blind', 90.2, 100]])
+         |                                                              ^
+      59 | })
+      60 |
+      61 | /** Every `step` seconds from one Norwegian time to another, such as '6 23:41:06' in April. */
+        at /tmp/claude-0/s/764674338050/scratchpad/wt/90-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:58:62
+
+    Error Context: test-results/natta-the-page-says-that-i-d44f1-icture-of-a-new-camera-came/error-context.md
+
+  2) e2e/natta.spec.ts:78:1 › a stretch of more than 10 minutes without pictures is a row between its pictures, counted, and at its place on the line 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.hour').filter({ hasText: 'hull' }).locator('.lv-cap')
+    Timeout: 5000ms
+    - Expected  - 4
+    + Received  + 1
+
+    - Array [
+    -   "00 1 hull",
+    -   "14 1 hull",
+    - ]
+    + Array []
+
+    Call log:
+      - Expect "toHaveText" locator('.hour').filter({ hasText: 'hull' }).locator('.lv-cap') with timeout 5000ms
+      - waiting for locator('.hour').filter({ hasText: 'hull' }).locator('.lv-cap')
+        14 × locator resolved to 0 elements
+
+
+      86 |   const gaps = rows(page).filter({ hasText: 'uten bilder' })
+      87 |   await expect(gaps).toHaveText(['37 min uten bilder 23:41–00:18', '14 min uten bilder 14:02–14:16'])
+    > 88 |   await expect(page.locator('.hour').filter({ hasText: 'hull' }).locator('.lv-cap')).toHaveText(['00 1 hull', '14 1 hull'])
+         |                                                                                      ^
+      89 |   const texts = await rows(page).allTextContents()
+      90 |   const row = texts.findIndex((text) => text.startsWith('37'))
+      91 |   expect([texts[row - 1], texts[row + 1]]).toEqual(['00:18', '23:40'])
+        at /tmp/claude-0/s/764674338050/scratchpad/wt/90-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:88:86
+
+    Error Context: test-results/natta-a-stretch-of-more-th-fdd05-nd-at-its-place-on-the-line/error-context.md
+
+  3) e2e/natta.spec.ts:102:1 › a gap going on now stands on top in amber, and one from before the day keeps its length and has its date 
+
+    Error: expect(locator).toHaveCSS(expected) failed
+
+    Locator: locator('.lv-blind')
+    Expected: "rgb(255, 180, 61)"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveCSS" locator('.lv-blind') with timeout 5000ms
+      - waiting for locator('.lv-blind')
+
+
+      112 |   }
+      113 |   await expect(rows(page).first().getByText('uten bilder')).toHaveCSS('color', amber)
+    > 114 |   await expect(page.locator('.lv-blind')).toHaveCSS('border-color', amber)
+          |                                           ^
+      115 |   expect(await line(page)).toEqual([['lv-hole', 0, 13.5], ['lv-seen', 13.5, 97.3], ['lv-blind', 97.3, 100]])
+      116 |   await expectGoodPage(page)
+      117 | })
+        at /tmp/claude-0/s/764674338050/scratchpad/wt/90-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:114:43
+
+    Error Context: test-results/natta-a-gap-going-on-now-s-9bc29-its-length-and-has-its-date/error-context.md
+
+  4) e2e/natta.spec.ts:119:1 › after 52 hours without a picture that one gap is the whole day ──────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('.hour .lv-cap')
+    Expected: "06 1 hull"
+    Received: "06"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" locator('.hour .lv-cap') with timeout 5000ms
+      - waiting for locator('.hour .lv-cap')
+        14 × locator resolved to <div class="lv-cap">…</div>
+           - unexpected value "06"
+
+
+      123 |   await expect(rows(page)).toHaveText(['52 t 8 min uten bilder 5. april 02:33–nå'])
+      124 |   await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41 1 hull over 10 min')
+    > 125 |   await expect(page.locator('.hour .lv-cap')).toHaveText('06 1 hull')
+          |                                               ^
+      126 |   expect(await line(page)).toEqual([['lv-blind', 0, 100]])
+      127 |   await expectGoodPage(page)
+      128 | })
+        at /tmp/claude-0/s/764674338050/scratchpad/wt/90-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:125:47
+
+    Error Context: test-results/natta-after-52-hours-witho-c013c-at-one-gap-is-the-whole-day/error-context.md
+
+  5) e2e/natta.spec.ts:130:1 › 28 gaps, the longest texts and pictures alone between two gaps fit on every width 
+
+    Error: a picture alone keeps two gaps apart
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 27
+    + Received  +  1
+
+      Array [
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    -   1,
+    +   358,
+      ]
+
+      136 |   await expect(rows(page).filter({ hasText: 'uten bilder' })).toHaveCount(28)
+      137 |   const alone = await page.locator('.lv-seen').evaluateAll((all) => all.map((piece) => piece.getBoundingClientRect().width))
+    > 138 |   expect(alone, 'a picture alone keeps two gaps apart').toEqual(Array(27).fill(1))
+          |                                                         ^
+      139 |   await expectGoodPage(page)
+      140 | })
+      141 |
+        at /tmp/claude-0/s/764674338050/scratchpad/wt/90-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:138:57
+
+    Error Context: test-results/natta-28-gaps-the-longest--83552-two-gaps-fit-on-every-width/error-context.md
+
+  5 failed
+    e2e/natta.spec.ts:39:1 › the page says that it fetches, that the camera has sent nothing, and when the first picture of a new camera came 
+    e2e/natta.spec.ts:78:1 › a stretch of more than 10 minutes without pictures is a row between its pictures, counted, and at its place on the line 
+    e2e/natta.spec.ts:102:1 › a gap going on now stands on top in amber, and one from before the day keeps its length and has its date 
+    e2e/natta.spec.ts:119:1 › after 52 hours without a picture that one gap is the whole day ───────
+    e2e/natta.spec.ts:130:1 › 28 gaps, the longest texts and pictures alone between two gaps fit on every width 
+  3 passed (15.2s)
