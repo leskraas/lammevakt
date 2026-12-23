@@ -2,7 +2,7 @@ export const MINUTE = 60_000
 export const HOUR = 60 * MINUTE
 export const TEN = 10 * MINUTE
 /** Without a picture this long, the page can't see the barn. */
-export const LIMIT = TEN
+export const LIMIT = 10 * MINUTE
 
 /** Whole units, rounded down: 8 s → [[8, 'sek']], 4 min → [[4, 'min']], 52 h 8 min → [[52, 't'], [8, 'min']]. */
 export function duration(ms: number): [number, string][] {
