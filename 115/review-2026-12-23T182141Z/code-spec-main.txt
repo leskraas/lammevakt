@@ -1,0 +1,370 @@
+7fecb9a9f5e776e8eb95a76625a621fe68fb379d
+(node:10129) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 2 workers
+
+(node:10147) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10145) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   2 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (19.7s)
+  ✘   1 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (20.9s)
+(node:10457) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10464) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   3 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (20.6s)
+  ✘   4 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (20.6s)
+(node:10784) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10776) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   5 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (22.1s)
+  ✘   6 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (22.0s)
+(node:11085) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11092) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   8 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (20.6s)
+  ✘   7 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (21.5s)
+(node:11403) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11396) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   9 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (20.1s)
+  ✘  10 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (20.7s)
+(node:11704) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11697) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  11 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (21.0s)
+  ✘  12 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (21.8s)
+
+
+  1) e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByRole('heading', { name: 'Natta' })
+    Expected: focused
+    Error: strict mode violation: getByRole('heading', { name: 'Natta' }) resolved to 2 elements:
+        1) <h1 class="lv-h1" tabindex="-1">Natta</h1> aka getByRole('heading', { name: 'Natta', exact: true })
+        2) <h2 class="lv-h2">Henter natta</h2> aka getByRole('heading', { name: 'Henter natta' })
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Natta' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Natta' })
+
+
+      208 |
+      209 |   await button(page).tap()
+    > 210 |   await expect(page.getByRole('heading', { name: 'Natta' })).toBeFocused()
+          |                                                              ^
+      211 | })
+      212 |
+      213 | test('the form works without the script too, and never puts the code in an address', async ({ browser, barn }) => {
+        at /tmp/claude-0/s/872352717918/scratchpad/f/main-115r2/pocs/fjosopptakeren/e2e/code.spec.ts:210:62
+
+    Error Context: test-results/code-without-an-answer-the-e2cf4-at-was-typed-is-still-there/error-context.md
+
+  2) e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByRole('heading', { name: 'Natta' })
+    Expected: focused
+    Error: strict mode violation: getByRole('heading', { name: 'Natta' }) resolved to 2 elements:
+        1) <h1 class="lv-h1" tabindex="-1">Natta</h1> aka getByRole('heading', { name: 'Natta', exact: true })
+        2) <h2 class="lv-h2">Henter natta</h2> aka getByRole('heading', { name: 'Henter natta' })
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Natta' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Natta' })
+
+
+      208 |
+      209 |   await button(page).tap()
+    > 210 |   await expect(page.getByRole('heading', { name: 'Natta' })).toBeFocused()
+          |                                                              ^
+      211 | })
+      212 |
+      213 | test('the form works without the script too, and never puts the code in an address', async ({ browser, barn }) => {
+        at /tmp/claude-0/s/872352717918/scratchpad/f/main-115r2/pocs/fjosopptakeren/e2e/code.spec.ts:210:62
+
+    Error Context: test-results/code-without-an-answer-the-e2cf4-at-was-typed-is-still-there-repeat1/error-context.md
+
+  3) e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByRole('heading', { name: 'Natta' })
+    Expected: focused
+    Error: strict mode violation: getByRole('heading', { name: 'Natta' }) resolved to 2 elements:
+        1) <h1 class="lv-h1" tabindex="-1">Natta</h1> aka getByRole('heading', { name: 'Natta', exact: true })
+        2) <h2 class="lv-h2">Henter natta</h2> aka getByRole('heading', { name: 'Henter natta' })
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Natta' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Natta' })
+
+
+      208 |
+      209 |   await button(page).tap()
+    > 210 |   await expect(page.getByRole('heading', { name: 'Natta' })).toBeFocused()
+          |                                                              ^
+      211 | })
+      212 |
+      213 | test('the form works without the script too, and never puts the code in an address', async ({ browser, barn }) => {
+        at /tmp/claude-0/s/872352717918/scratchpad/f/main-115r2/pocs/fjosopptakeren/e2e/code.spec.ts:210:62
+
+    Error Context: test-results/code-without-an-answer-the-e2cf4-at-was-typed-is-still-there-repeat2/error-context.md
+
+  4) e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByRole('heading', { name: 'Natta' })
+    Expected: focused
+    Error: strict mode violation: getByRole('heading', { name: 'Natta' }) resolved to 2 elements:
+        1) <h1 class="lv-h1" tabindex="-1">Natta</h1> aka getByRole('heading', { name: 'Natta', exact: true })
+        2) <h2 class="lv-h2">Henter natta</h2> aka getByRole('heading', { name: 'Henter natta' })
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Natta' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Natta' })
+
+
+      208 |
+      209 |   await button(page).tap()
+    > 210 |   await expect(page.getByRole('heading', { name: 'Natta' })).toBeFocused()
+          |                                                              ^
+      211 | })
+      212 |
+      213 | test('the form works without the script too, and never puts the code in an address', async ({ browser, barn }) => {
+        at /tmp/claude-0/s/872352717918/scratchpad/f/main-115r2/pocs/fjosopptakeren/e2e/code.spec.ts:210:62
+
+    Error Context: test-results/code-without-an-answer-the-e2cf4-at-was-typed-is-still-there-repeat3/error-context.md
+
+  5) e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByRole('heading', { name: 'Natta' })
+    Expected: focused
+    Error: strict mode violation: getByRole('heading', { name: 'Natta' }) resolved to 2 elements:
+        1) <h1 class="lv-h1" tabindex="-1">Natta</h1> aka getByRole('heading', { name: 'Natta', exact: true })
+        2) <h2 class="lv-h2">Henter natta</h2> aka getByRole('heading', { name: 'Henter natta' })
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Natta' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Natta' })
+
+
+      208 |
+      209 |   await button(page).tap()
+    > 210 |   await expect(page.getByRole('heading', { name: 'Natta' })).toBeFocused()
+          |                                                              ^
+      211 | })
+      212 |
+      213 | test('the form works without the script too, and never puts the code in an address', async ({ browser, barn }) => {
+        at /tmp/claude-0/s/872352717918/scratchpad/f/main-115r2/pocs/fjosopptakeren/e2e/code.spec.ts:210:62
+
+    Error Context: test-results/code-without-an-answer-the-e2cf4-at-was-typed-is-still-there-repeat4/error-context.md
+
+  6) e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByRole('heading', { name: 'Natta' })
+    Expected: focused
+    Error: strict mode violation: getByRole('heading', { name: 'Natta' }) resolved to 2 elements:
+        1) <h1 class="lv-h1" tabindex="-1">Natta</h1> aka getByRole('heading', { name: 'Natta', exact: true })
+        2) <h2 class="lv-h2">Henter natta</h2> aka getByRole('heading', { name: 'Henter natta' })
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Natta' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Natta' })
+
+
+      208 |
+      209 |   await button(page).tap()
+    > 210 |   await expect(page.getByRole('heading', { name: 'Natta' })).toBeFocused()
+          |                                                              ^
+      211 | })
+      212 |
+      213 | test('the form works without the script too, and never puts the code in an address', async ({ browser, barn }) => {
+        at /tmp/claude-0/s/872352717918/scratchpad/f/main-115r2/pocs/fjosopptakeren/e2e/code.spec.ts:210:62
+
+    Error Context: test-results/code-without-an-answer-the-e2cf4-at-was-typed-is-still-there-repeat5/error-context.md
+
+  7) e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByRole('heading', { name: 'Natta' })
+    Expected: focused
+    Error: strict mode violation: getByRole('heading', { name: 'Natta' }) resolved to 2 elements:
+        1) <h1 class="lv-h1" tabindex="-1">Natta</h1> aka getByRole('heading', { name: 'Natta', exact: true })
+        2) <h2 class="lv-h2">Henter natta</h2> aka getByRole('heading', { name: 'Henter natta' })
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Natta' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Natta' })
+
+
+      208 |
+      209 |   await button(page).tap()
+    > 210 |   await expect(page.getByRole('heading', { name: 'Natta' })).toBeFocused()
+          |                                                              ^
+      211 | })
+      212 |
+      213 | test('the form works without the script too, and never puts the code in an address', async ({ browser, barn }) => {
+        at /tmp/claude-0/s/872352717918/scratchpad/f/main-115r2/pocs/fjosopptakeren/e2e/code.spec.ts:210:62
+
+    Error Context: test-results/code-without-an-answer-the-e2cf4-at-was-typed-is-still-there-repeat6/error-context.md
+
+  8) e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByRole('heading', { name: 'Natta' })
+    Expected: focused
+    Error: strict mode violation: getByRole('heading', { name: 'Natta' }) resolved to 2 elements:
+        1) <h1 class="lv-h1" tabindex="-1">Natta</h1> aka getByRole('heading', { name: 'Natta', exact: true })
+        2) <h2 class="lv-h2">Henter natta</h2> aka getByRole('heading', { name: 'Henter natta' })
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Natta' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Natta' })
+
+
+      208 |
+      209 |   await button(page).tap()
+    > 210 |   await expect(page.getByRole('heading', { name: 'Natta' })).toBeFocused()
+          |                                                              ^
+      211 | })
+      212 |
+      213 | test('the form works without the script too, and never puts the code in an address', async ({ browser, barn }) => {
+        at /tmp/claude-0/s/872352717918/scratchpad/f/main-115r2/pocs/fjosopptakeren/e2e/code.spec.ts:210:62
+
+    Error Context: test-results/code-without-an-answer-the-e2cf4-at-was-typed-is-still-there-repeat7/error-context.md
+
+  9) e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByRole('heading', { name: 'Natta' })
+    Expected: focused
+    Error: strict mode violation: getByRole('heading', { name: 'Natta' }) resolved to 2 elements:
+        1) <h1 class="lv-h1" tabindex="-1">Natta</h1> aka getByRole('heading', { name: 'Natta', exact: true })
+        2) <h2 class="lv-h2">Henter natta</h2> aka getByRole('heading', { name: 'Henter natta' })
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Natta' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Natta' })
+
+
+      208 |
+      209 |   await button(page).tap()
+    > 210 |   await expect(page.getByRole('heading', { name: 'Natta' })).toBeFocused()
+          |                                                              ^
+      211 | })
+      212 |
+      213 | test('the form works without the script too, and never puts the code in an address', async ({ browser, barn }) => {
+        at /tmp/claude-0/s/872352717918/scratchpad/f/main-115r2/pocs/fjosopptakeren/e2e/code.spec.ts:210:62
+
+    Error Context: test-results/code-without-an-answer-the-e2cf4-at-was-typed-is-still-there-repeat8/error-context.md
+
+  10) e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByRole('heading', { name: 'Natta' })
+    Expected: focused
+    Error: strict mode violation: getByRole('heading', { name: 'Natta' }) resolved to 2 elements:
+        1) <h1 class="lv-h1" tabindex="-1">Natta</h1> aka getByRole('heading', { name: 'Natta', exact: true })
+        2) <h2 class="lv-h2">Henter natta</h2> aka getByRole('heading', { name: 'Henter natta' })
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Natta' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Natta' })
+
+
+      208 |
+      209 |   await button(page).tap()
+    > 210 |   await expect(page.getByRole('heading', { name: 'Natta' })).toBeFocused()
+          |                                                              ^
+      211 | })
+      212 |
+      213 | test('the form works without the script too, and never puts the code in an address', async ({ browser, barn }) => {
+        at /tmp/claude-0/s/872352717918/scratchpad/f/main-115r2/pocs/fjosopptakeren/e2e/code.spec.ts:210:62
+
+    Error Context: test-results/code-without-an-answer-the-e2cf4-at-was-typed-is-still-there-repeat9/error-context.md
+
+  11) e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByRole('heading', { name: 'Natta' })
+    Expected: focused
+    Error: strict mode violation: getByRole('heading', { name: 'Natta' }) resolved to 2 elements:
+        1) <h1 class="lv-h1" tabindex="-1">Natta</h1> aka getByRole('heading', { name: 'Natta', exact: true })
+        2) <h2 class="lv-h2">Henter natta</h2> aka getByRole('heading', { name: 'Henter natta' })
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Natta' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Natta' })
+
+
+      208 |
+      209 |   await button(page).tap()
+    > 210 |   await expect(page.getByRole('heading', { name: 'Natta' })).toBeFocused()
+          |                                                              ^
+      211 | })
+      212 |
+      213 | test('the form works without the script too, and never puts the code in an address', async ({ browser, barn }) => {
+        at /tmp/claude-0/s/872352717918/scratchpad/f/main-115r2/pocs/fjosopptakeren/e2e/code.spec.ts:210:62
+
+    Error Context: test-results/code-without-an-answer-the-e2cf4-at-was-typed-is-still-there-repeat10/error-context.md
+
+  12) e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByRole('heading', { name: 'Natta' })
+    Expected: focused
+    Error: strict mode violation: getByRole('heading', { name: 'Natta' }) resolved to 2 elements:
+        1) <h1 class="lv-h1" tabindex="-1">Natta</h1> aka getByRole('heading', { name: 'Natta', exact: true })
+        2) <h2 class="lv-h2">Henter natta</h2> aka getByRole('heading', { name: 'Henter natta' })
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Natta' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Natta' })
+
+
+      208 |
+      209 |   await button(page).tap()
+    > 210 |   await expect(page.getByRole('heading', { name: 'Natta' })).toBeFocused()
+          |                                                              ^
+      211 | })
+      212 |
+      213 | test('the form works without the script too, and never puts the code in an address', async ({ browser, barn }) => {
+        at /tmp/claude-0/s/872352717918/scratchpad/f/main-115r2/pocs/fjosopptakeren/e2e/code.spec.ts:210:62
+
+    Error Context: test-results/code-without-an-answer-the-e2cf4-at-was-typed-is-still-there-repeat11/error-context.md
+
+  12 failed
+    e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+    e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+    e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+    e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+    e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+    e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+    e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+    e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+    e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+    e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+    e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+    e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+exit 1
