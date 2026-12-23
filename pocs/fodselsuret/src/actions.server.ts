@@ -6,7 +6,7 @@ import { NAME_LENGTH } from './name'
 export type Actor = 'farm' | 'camera'
 
 /** The last step of a lambing. For a refused one it is the reason. */
-export type LastStep = { kind: Step['kind'] | 'finished'; at: number }
+export type LastStep = { id: number; kind: Step['kind'] | 'finished'; at: number }
 
 /** A rule said no, so sending the same again at once changes nothing. `last` is there when it never will. */
 export class Refused extends Error {
@@ -21,7 +21,7 @@ type Action<Input> = {
   check: (input: Input) => Input
   /** The lambing to lock, for an action on one that is there. */
   locks?: (input: Input) => number
-  /** What must hold for the last step of that lambing. Where it doesn't, the action can never be saved. */
+  /** What must hold for the last step of that lambing. Where it doesn't, the action can never be saved. Without one, a refusal is always for good. */
   rule?: string
   /**
    * The change, as the last parts of a `with`. Rules about the lambing stand here, because our code can't run
@@ -46,7 +46,7 @@ function checkTime(at: number) {
   if (!Number.isFinite(at)) throw new Error('Expected a time')
 }
 
-const LAST = '(select kind, at from step where lambing_id = $2::int order by id desc limit 1) last'
+const LAST = '(select id, kind, at from step where lambing_id = $2::int order by id desc limit 1) last'
 /** Two times compared by the minute. */
 const notAfter = (one: string, other: string) => `date_trunc('minute', ${one}::timestamptz) <= date_trunc('minute', ${other}::timestamptz)`
 
@@ -68,9 +68,10 @@ const lambingStep = (kind: Exclude<Step['kind'], 'started'>, rule: string) =>
     change: `change as (insert into step (lambing_id, kind, key, at)
       select $2::int, '${kind}', $3::uuid, $4::timestamptz
       from ${LAST} where ${rule} and ${notAfter('last.at', '$4')} and ${notAfter('$4', '$1')}
+        and not exists (select from undone_step where key = $3::uuid)
       on conflict do nothing returning lambing_id)`,
     values: ({ id, key, at }) => [id, key, new Date(at).toISOString()],
-    saved: ({ id, key }) => ['select id from step where key = $1 and lambing_id = $2', [key, id]],
+    saved: ({ id, key }) => ['select id from step where key = $1 and lambing_id = $2 union all select id from undone_step where key = $1 and lambing_id = $2', [key, id]],
   })
 
 /** Everything that can change a lambing (ADR 0005). `at` is the time of the tap, and never in the future, by the minute. */
@@ -83,7 +84,7 @@ const actions = {
       if (typeof name !== 'string' || name.trim().length > NAME_LENGTH) throw new Error(`Expected a name of at most ${NAME_LENGTH} characters`)
       return { key, name: name.trim(), at }
     },
-    // Safe to repeat: the same key is the same lambing.
+    // Safe to repeat: the same key is the same lambing, also when its start is undone.
     change: `started as (insert into lambing (key, name) select $2::uuid, $3
         where ${notAfter('$4', '$1')}
         on conflict (key) do nothing returning id),
@@ -113,6 +114,20 @@ const actions = {
     values: ({ id, at }) => [id, new Date(at).toISOString()],
     saved: ({ id }) => [`select id from step where lambing_id = $1 and kind = 'finished'`, [id]],
   }),
+  /** Takes back one step, named by its id, and only while it is the last. Sent twice, it is one undo. */
+  undo: action<{ id: number; step: number }>({
+    actors: ['farm'],
+    check: ({ id, step }) => {
+      checkId(id)
+      if (!Number.isInteger(step)) throw new Error('Expected a step id')
+      return { id, step }
+    },
+    locks: ({ id }) => id,
+    change: `change as (delete from step where id = $3::int and id = (select id from ${LAST}) returning *),
+      moved as (insert into undone_step (id, lambing_id, kind, at, key) select id, lambing_id, kind, at, key from change)`,
+    values: ({ id, step }) => [id, step],
+    saved: ({ id, step }) => ['select id from undone_step where id = $1 and lambing_id = $2', [step, id]],
+  }),
 }
 
 type Actions = typeof actions
@@ -120,7 +135,7 @@ export type Input<Name extends keyof Actions> = Parameters<Actions[Name]['check'
 
 /** The only way to change a lambing. The change and its log row are one statement, so neither is saved without the other. Gives the lambing's last step, but none for a start. */
 export async function runAction<Name extends keyof Actions>(name: Name, actor: Actor, input: Input<Name>): Promise<LastStep | undefined> {
-  const { actors, check, locks, rule, change, values, saved } = actions[name] as unknown as Action<Input<Name>>
+  const { actors, check, locks, rule = 'true', change, values, saved } = actions[name] as unknown as Action<Input<Name>>
   if (!actors.includes(actor)) throw new Error(`${actor} may not run ${name}`)
   const checked = check(input)
   const params = [new Date().toISOString(), ...values(checked)]
@@ -134,7 +149,7 @@ export async function runAction<Name extends keyof Actions>(name: Name, actor: A
   const lock: Statement[] = locks ? [['select from lambing where id = $1 for update', [locks(checked)]]] : []
   // Not for a time in the future where the rule holds: that one can be saved later. The parameters are in `change`'s order.
   const last: Statement[] = locks
-    ? [[`select kind, extract(epoch from at)::float8 * 1000 as at from ${LAST} where not (${rule}) or ${notAfter('$3', '$1')}`, [params[0], locks(checked), new Date(checked.at).toISOString()]]]
+    ? [[`select id, kind, extract(epoch from at)::float8 * 1000 as at from ${LAST} where not (${rule}) or ${notAfter('$3', '$1')}`, [params[0], locks(checked), 'at' in checked ? new Date(checked.at).toISOString() : params[0]]]]
     : []
   const [found, [lastStep] = []] = (await (await database()).transaction([...lock, save, saved(checked), ...last])).slice(lock.length + 1)
   if (!found.length) throw new Refused(`${name} was refused${locks ? ` for lambing ${locks(checked)}` : ''}`, lastStep as LastStep | undefined)

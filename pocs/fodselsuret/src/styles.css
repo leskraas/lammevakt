@@ -4,6 +4,7 @@
   --bg: #111412; --raised: #1a1f1b; --control: #2b332c; --pressed: #3a443b; --track: #39413a; --edge: #737d74; --muted: #aab3aa;
   --run: #c3ccc2; --text: #eef1ec; --fill: #dbe3d9; --on-fill: #111412; --past: #ffb43d;
   --shadow-surface: inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.4), 0 10px 28px -12px rgba(0,0,0,.7);
+  --shadow-lifted: inset 0 1px 0 rgba(255,255,255,.08), 0 12px 28px -8px rgba(0,0,0,.8);
   --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -42,6 +43,8 @@
 .lv-stack { flex-direction: column; gap: 1px; padding: 4px 10px; }
 .lv-sub { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 400; color: var(--muted); white-space: nowrap; }
 .lv-unsaved { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px dashed var(--edge); border-radius: 12px; font-size: 16px; }
+.lv-undo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 4px 4px 4px 16px; border-radius: 14px; background: var(--pressed); box-shadow: var(--shadow-lifted); }
+.lv-undo-failed { border: 1px dashed var(--edge); }
 .lv-steps { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 16px; }
 @media (hover:hover) and (pointer:fine) { .lv-btn:hover { background: #333c34; } .lv-main:hover { background: #eef4ec; } }
 .lv-btn:active { background: var(--pressed); transform: scale(.98); }
@@ -50,19 +53,21 @@
 .lv-stack[aria-disabled=true], .again[aria-disabled=true] { background: var(--control); color: var(--muted); }
 .lv-bare[aria-disabled=true], .lv-logged[aria-disabled=true] { background: none; color: var(--muted); }
 .lv-btn[aria-busy=true] { background: var(--pressed); box-shadow: none; color: var(--text); }
+.lv-undo .lv-btn:active, .lv-undo .lv-btn[aria-busy=true] { background: var(--control); } /* the bar has the tone of a pressed button */
 :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 @media (prefers-reduced-motion:reduce) { .lv-btn { transition: none; } .lv-btn:active { transform: none; } .new, .new .lv-stack { animation-timing-function: step-end; } }
 
 /* This app */
-:root { --dock: 128px; } /* the start bar with its contact line, also without it: the list must not move when the line comes or goes */
-html { scroll-padding-bottom: calc(var(--dock) + env(safe-area-inset-bottom)); } /* so the start bar never covers what has the focus */
+/* `--bottom`: the start bar with its contact line, also without it, and the undo bars that are there (`--bars`, from the page). */
+:root { --bottom: max(128px, var(--bars, 0px) - env(safe-area-inset-bottom) + 12px); }
+html { scroll-padding-bottom: calc(var(--bottom) + env(safe-area-inset-bottom)); } /* so they never cover what has the focus */
 body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.35 var(--font-system); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
 h1, h2, p, ul { margin: 0; padding: 0; list-style: none; }
 h1, h2 { font-weight: 600; }
 h1:focus { outline: none; }
 h2 { font-size: 19px; line-height: 1.3; letter-spacing: -.01em; }
 h2, .finished { overflow-wrap: anywhere; }
-main { max-width: 600px; margin: 0 auto; padding: 0 16px calc(var(--dock) + env(safe-area-inset-bottom)); }
+main { max-width: 600px; margin: 0 auto; padding: 0 16px calc(max(184px, var(--bottom)) + env(safe-area-inset-bottom)); } /* room for one undo bar, also without it: the list must not move when it comes or goes */
 main > .lv-muted { margin-top: 15px; }
 .head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .head > div { display: flex; flex-wrap: wrap; align-items: baseline; align-content: start; gap: 0 10px; min-width: 0; min-height: 48px; padding-top: 11px; }
@@ -80,7 +85,13 @@ main > .lv-muted { margin-top: 15px; }
 @keyframes new { 0%, 80% { background: var(--control); } }
 .new .lv-stack:not(.lv-logged) { animation: new-step 1.6s; } /* or the button would vanish into the tone */
 @keyframes new-step { 0%, 80% { background: var(--pressed); } }
-.dock { position: fixed; inset: auto 0 0; background: var(--bg); padding-bottom: env(safe-area-inset-bottom); }
+.bottom { position: fixed; inset: auto 0 0; pointer-events: none; } /* the list can be tapped beside the undo bar */
+.bottom > .dock, .lv-undo { pointer-events: auto; }
+.bars { display: grid; gap: 8px; max-width: 600px; margin: 0 auto; padding: 0 16px; }
+.lv-undo p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lv-undo svg { flex: none; margin-right: -4px; }
+.lv-undo .lv-btn { flex: none; }
+.dock { background: var(--bg); padding-bottom: env(safe-area-inset-bottom); }
 .contact { display: flex; align-items: center; gap: 8px; max-width: 600px; min-height: 36px; margin: 0 auto; padding: 12px 16px 0; } /* with a date it may take two lines */
 @media (max-width:350px) { .dock .lv-field { padding: 0 8px; font-size: 16px; } .dock .lv-main { padding: 0 12px; } }
 .code { max-width: 390px; padding-top: 153px; }

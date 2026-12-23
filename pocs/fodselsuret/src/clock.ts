@@ -1,4 +1,4 @@
-/** A step that was logged on a lambing, in the order they were logged. `key` is the phone's, on a water bag and a lamb: a start and a `SEED` step have none. */
+/** A step that was logged on a lambing, in the order they were logged. `key` is the phone's, on a water bag and a lamb: a start and a `SEED` step have none. `id` is the server's. */
 export type Step = { kind: keyof typeof CLOCKS; at: number; key?: string }
 
 /** The Nortura limits, in minutes, by the step they are counted from. The limit line is full at `full`. */

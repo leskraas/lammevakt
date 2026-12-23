@@ -1,7 +1,7 @@
 # Fødselsuret
 
 `pocs/fodselsuret/`: open the app with the farm's code, start a lambing, see its clock, log «Vannblære» and «Lam født»,
-end it, and see what was not saved.
+end it, take back the last step, and see what was not saved.
 
 ## Sub-features
 
@@ -17,6 +17,10 @@ end it, and see what was not saved.
 - «er ikke lagret» with «Prøv igjen» and «Forkast»: in the lambing for a step, as its own card without a clock for a start.
 - A step the server refuses, since the other phone ended the lambing or logged a newer step, has the reason and only «Forkast»,
   also when it was tapped without contact and the page asks again by itself.
+- The bar with «Angre» after each start, step and «Ferdig»: «Søye 2417: Vannblære 03:12». It goes at the next tap on a step or a
+  start, or a reload, never by itself.
+- «er ikke angret» in the bar, dashed: with «Prøv igjen» without an answer, or with the reason and only «Forkast» when the
+  other phone has logged a newer step.
 - «Ingen kontakt siden 03:12» above the start field, from the first request that fails until one is answered.
 - «Ingen kontakt.» with «Prøv igjen», when the server can't answer as the page opens.
 
@@ -71,11 +75,18 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   The same shows when the POST gets no answer yet (hold it in `page.route`) and the page is shown again: the tap's own tries go on,
   and the page doesn't ask about it again until they are over. If the answer says that the step was saved, but not when the
   lambing ended, the page asks once more for the time.
+- Button «Angre, <name>» in the bar (`.lv-undo`), and after a failed undo «Prøv igjen, <name>» or «Forkast, <name>» there. The
+  lambing has the clock from before, the class `new` and the focus. An undone start leaves the list, and the `h1` has the focus.
+  Two lambs saved with one «Prøv igjen» share the bar: «A: Lam født 03:12 og 03:14». «Angre» takes the last one, and the bar
+  stays with the first. A refused bar stays at the next step too, above that step's own bar, until «Forkast» or a reload.
+  For a refusal: «Vannblære» on one phone, «Lam født» on the other, then «Angre» on the first.
+- An undo is a POST with the lambing's id and the step's own id, which the list has. Replayed, it takes back nothing more.
+  Replaying the start or step that was undone doesn't bring it back, but a «Ferdig» has no key: replaying it ends the lambing again.
 - To lose only the answer, `route.fetch()` and then `route.abort()`.
 - A second phone, or a phone without the code, is a new browser context.
 - The list's own request is the GET to `/_serverFn/` right after the right code, and each time the page is shown
   again. Replay the list's request with its headers but no cookie, or a made-up one: the answer is the same as
-  for nobody, and differs from the farm's. A start, a step and a «Ferdig» are POSTs; without the code they answer 401.
+  for nobody, and differs from the farm's. A start, a step, a «Ferdig» and an undo are POSTs; without the code they answer 401.
 - A start, a «Vannblære», a «Lam født» and a «Ferdig» carry the time of the tap, in ms, and all but «Ferdig» count by a key the phone made:
   replaying a start with the farm's cookie gives the same lambing, not a new one, and a «Lam født» the same lamb. The list has each step's key.
   The server refuses a time in the future, a step or a «Ferdig» before the last step, both by the whole minute, a second
@@ -96,7 +107,7 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 ## Gotchas
 
 - Use a phone context (`isMobile`, `hasTouch`, 390 × 844) before calling `tap()`.
-- Every button in the list ignores taps for 600 ms after the list changes or a message comes: wait before tapping.
+- Every button in the list and the undo bar ignores taps for 600 ms after the list changes or a message comes: wait before tapping.
 - A page clock that runs ahead (`page.clock.fastForward`) makes every tap, a start too, a time in the future: reload
   first. Even 700 ms is refused when it crosses into the next minute: wait with `page.waitForTimeout` instead.
 - The other phone's changes show after a reload or when the page is shown again, not live.
@@ -105,4 +116,4 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Every address but `/` leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4152.
+- `pnpm check` uses the ports 4112 to 4158.

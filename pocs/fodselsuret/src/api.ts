@@ -28,7 +28,7 @@ const farmOnly = createMiddleware({ type: 'function' })
 
 /**
  * Runs an action. A refusal is an answer too: its reason goes to the page as data, its text to the log.
- * `finishedAt` is there when the lambing is finished, by this action or before it.
+ * `last` is the lambing's last step, but none for a start. `finishedAt` is there when the lambing is finished, by this action or before it.
  */
 async function change<Name extends Parameters<typeof runAction>[0]>(name: Name, actor: Actor, input: Input<Name>) {
   const { refused, last } = await runAction(name, actor, input).then(
@@ -39,7 +39,7 @@ async function change<Name extends Parameters<typeof runAction>[0]>(name: Name, 
       return { refused: { last: error.last }, last: error.last }
     },
   )
-  return { refused, finishedAt: last?.kind === 'finished' ? last.at : undefined, list: await ongoing() }
+  return { refused, last, finishedAt: last?.kind === 'finished' ? last.at : undefined, list: await ongoing() }
 }
 
 /** The ongoing lambings, or null when this phone has not given the farm's code. */
@@ -75,3 +75,8 @@ export const finish = createServerFn({ method: 'POST' })
   .middleware([farmOnly])
   .validator((input: Input<'finish'>) => input)
   .handler(({ data, context }) => change('finish', context.actor, data))
+
+export const undo = createServerFn({ method: 'POST' })
+  .middleware([farmOnly])
+  .validator((input: Input<'undo'>) => input)
+  .handler(({ data, context }) => change('undo', context.actor, data))

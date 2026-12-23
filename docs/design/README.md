@@ -173,7 +173,10 @@ text only, and one light button per screen. Buttons have no border; fields do.
 A logged step keeps its place, without a surface, with a check and the time.
 
 **Undo bar** (`lv-undo`). Says what was saved and when, only after the server
-answered, in a fixed place above the buttons. No «er du sikker?».
+answered, in a fixed place above the buttons. No «er du sikker?». An undo that
+did not get through, or that the server refused, makes it dashed and without
+the check (`lv-undo lv-undo-failed`): «er ikke angret.» with «Prøv igjen», or
+with the reason and only «Forkast».
 
 **Not saved** (`lv-unsaved`). A dashed frame: what was not saved, its time, and
 that no clock is running, or since when the old one runs. «Prøv igjen» keeps
