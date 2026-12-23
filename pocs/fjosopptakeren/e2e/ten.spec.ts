@@ -250,6 +250,30 @@ test('back in a newer day the opened picture stands where it stood, with the foc
   await expect(heading).toBeInViewport()
 })
 
+test('Natta opened again after a question without an answer asks again', async ({ page, barn }) => {
+  barn.fill(await barn.draw(page, '#345'), [NOW - 20_000])
+  await page.goto(`${barn.url}natta/2027-04-07T04:40Z`)
+  await expect(count(page)).toHaveText('Bilde 1 av 1')
+  const toNatta = page.getByRole('link', { name: 'Natta', exact: true })
+  await page.route('**/_serverFn/**', (route) => route.fulfill({ status: 502 }))
+  await toNatta.tap()
+  await expect(page.getByRole('status')).toHaveText('Får ikke kontakt med Lammevakt')
+  await page.goBack()
+  await expect(toNatta).toBeVisible()
+  await page.unroute('**/_serverFn/**')
+  let letThrough = () => {}
+  const held = new Promise<void>((resolve) => (letThrough = resolve))
+  await page.route('**/_serverFn/**', async (route) => {
+    await held
+    await route.continue()
+  })
+  await toNatta.tap()
+  await expect(page.getByRole('status')).toHaveText('Henter natta')
+  letThrough()
+  await expect(page.locator('.sub')).toHaveText('Siste døgn til 06:41')
+  await expect(cell(page, '06:41')).toBeFocused()
+})
+
 test('the walk from Natta and back works with the keyboard alone, at every width', async ({ page, barn }) => {
   await page.goto(barn.url)
   barn.fill(await barn.draw(page, '#345'), [NOW - 30_000, NOW - 20_000, NOW - 10_000])

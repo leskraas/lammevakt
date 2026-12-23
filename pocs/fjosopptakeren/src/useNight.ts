@@ -1,16 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { day } from './api'
 import { PATIENCE } from './times'
 
 /**
- * The last day, asked for when it is first on the screen (`shown`) and each time after that the phone is taken up
- * again, also while one of its ten minutes is open, so that going back asks for nothing. Never while the farmer
+ * The last day, asked for when Natta is on the screen (`shown`) without one, and each time after that the phone is
+ * taken up again, also while one of its ten minutes is open, so that going back asks for nothing. Never while the farmer
  * looks. `silent`: the last question got no answer. A day that came stays until a newer one takes its place.
  */
 export function useNight(shown: boolean) {
   const [seen, setSeen] = useState<Awaited<ReturnType<typeof day>>>()
   const [silent, setSilent] = useState(false)
-  const question = useRef<AbortController>(undefined)
+  const question = useRef<AbortController>(undefined) // the last one, also when it is over: until the first one no day is wanted
 
   /** Asks now, and gives up the question on its way: it may have fallen asleep with the phone. */
   async function ask() {
@@ -43,8 +43,11 @@ export function useNight(shown: boolean) {
     }
   }, [])
 
-  useEffect(() => {
-    if (shown && !question.current) ask()
+  // Before the screen is drawn, so it does not show that an earlier question got no answer.
+  useLayoutEffect(() => {
+    if (!shown || seen) return
+    setSilent(false)
+    ask()
   }, [shown])
 
   return { seen, silent, ask }
