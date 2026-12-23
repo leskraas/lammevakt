@@ -79,8 +79,14 @@ test('a picture on its way leaves its box empty, never the last one under a new 
   await page.route('**/bilde/**', () => {})
   await next(page).tap()
   await expect(time(page)).toHaveText('06:41:10')
-  await expect(page.getByRole('img')).toHaveCount(1)
-  await expect(page.getByRole('img')).toHaveJSProperty('naturalHeight', 0)
+  const box = (await page.getByRole('img').boundingBox())!
+  const onScreen = await page.screenshot({ clip: { x: box.x + box.width / 2, y: box.y + box.height / 2, width: 1, height: 1 } })
+  const colour = await page.evaluate(async (png) => {
+    const pen = document.createElement('canvas').getContext('2d')!
+    pen.drawImage(await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob()), 0, 0)
+    return [...pen.getImageData(0, 0, 1, 1).data]
+  }, onScreen.toString('base64'))
+  expect(colour, 'the page’s own black').toEqual([0x11, 0x14, 0x12, 255])
 })
 
 test.describe('the night the clocks go back', () => {
@@ -110,6 +116,7 @@ test.describe('the night the clocks go back', () => {
 test('«Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again', async ({ page, barn }) => {
   await page.goto(barn.url)
   barn.fill(await barn.draw(page, '#345'), Array.from({ length: 1_440 }, (_, i) => NOW - (1_440 - i) * 60_000))
+  await page.setViewportSize({ width: 390, height: 400 }) // so low that the ten minutes can be scrolled too
   await page.getByRole('link', { name: 'Se natta' }).tap()
   await expect(cell(page, '02:20')).toBeVisible()
   const answers: Response[] = []
