@@ -105,7 +105,7 @@ done
 The count of farm codes. It needs a receiver that has just started, since only a restart or 10 minutes forgets it:
 
 ```bash
-code() { curl -s -w '\n' -X POST -H "Authorization: Bearer $KEY" "http://127.0.0.1:$PORT/code/$1"; }
+code() { echo "$(curl -s -X POST -H "Authorization: Bearer $KEY" "http://127.0.0.1:$PORT/code/$1")"; }   # one write, so 20 at once don't mix their lines
 ask /code/right -X POST                                     # 401
 code right                                                  # {"answer": "in", "until": null}
 export -f code; seq 20 | xargs -P 20 -I{} bash -c 'code wrong' | sort | uniq -c   # 9 × "wrong", 11 × "refused" with the same "until"
