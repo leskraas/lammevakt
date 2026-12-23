@@ -1,0 +1,7 @@
+## app with a wrong RECEIVER_KEY, right code
+HTTP/1.1 200 
+Får ikke kontakt. Prøv igjen.
+Får ikke kontakt. Prøv igjen.
+## app log
+Error: The receiver answered 401 to /code/right
+code or key in log: 0

@@ -1,0 +1,29 @@
+2026-12-23T15:59:08.868Z let-in phone, picture 1 shown after 5 s
+2026-12-23T15:59:09.622Z wrong try 1 "Feil kode. Prøv igjen." invalid true focus INPUT:code buttonY 328.5
+2026-12-23T15:59:10.305Z wrong try 2 "Feil kode. Prøv igjen." invalid true focus INPUT:code buttonY 328.5
+2026-12-23T15:59:10.988Z wrong try 3 "Feil kode. Prøv igjen." invalid true focus INPUT:code buttonY 328.5
+2026-12-23T15:59:11.671Z wrong try 4 "Feil kode. Prøv igjen." invalid true focus INPUT:code buttonY 328.5
+2026-12-23T15:59:12.337Z wrong try 5 "Feil kode. Prøv igjen." invalid true focus INPUT:code buttonY 328.5
+2026-12-23T15:59:13.004Z wrong try 6 "Feil kode. Prøv igjen." invalid true focus INPUT:code buttonY 328.5
+2026-12-23T15:59:13.671Z wrong try 7 "Feil kode. Prøv igjen." invalid true focus INPUT:code buttonY 328.5
+2026-12-23T15:59:14.337Z wrong try 8 "Feil kode. Prøv igjen." invalid true focus INPUT:code buttonY 328.5
+2026-12-23T15:59:15.004Z wrong try 9 "Feil kode. Prøv igjen." invalid true focus INPUT:code buttonY 328.5
+2026-12-23T15:59:15.705Z wrong try 10 "For mange forsøk. Prøv igjen etter 17:10." invalid false focus BUTTON:Åpne buttonY 328.5
+2026-12-23T15:59:15.705Z POSTs for 10 taps 10
+2026-12-23T15:59:16.473Z right code while refused {"message":"For mange forsøk. Prøv igjen etter 17:10.","button":"Åpne","buttonY":328.5,"messageH":23,"value":"lam-eksempel","invalid":"false","border":"1px","focus":"BUTTON:Åpne","sw":390,"buttonBottom":384.5} cookies 0
+2026-12-23T15:59:16.504Z refused at 320 844 {"message":"For mange forsøk. Prøv igjen etter 17:10.","button":"Åpne","buttonY":345.5,"messageH":40,"value":"lam-eksempel","invalid":"false","border":"1px","focus":"BUTTON:Åpne","sw":320,"buttonBottom":401.5}
+2026-12-23T15:59:16.892Z axe refused 320 serious/critical 0 
+2026-12-23T15:59:16.900Z refused at 195 844 {"message":"For mange forsøk. Prøv igjen etter 17:10.","button":"Åpne","buttonY":365.5,"messageH":60,"value":"lam-eksempel","invalid":"false","border":"1px","focus":"BUTTON:Åpne","sw":195,"buttonBottom":421.5}
+2026-12-23T15:59:17.173Z axe refused 195 serious/critical 0 
+2026-12-23T15:59:17.179Z refused at 180 800 {"message":"For mange forsøk. Prøv igjen etter 17:10.","button":"Åpne","buttonY":385.5,"messageH":80,"value":"lam-eksempel","invalid":"false","border":"1px","focus":"BUTTON:Åpne","sw":180,"buttonBottom":441.5}
+2026-12-23T15:59:17.431Z axe refused 180 serious/critical 0 
+2026-12-23T15:59:17.436Z refused at 844 390 {"message":"For mange forsøk. Prøv igjen etter 17:10.","button":"Åpne","buttonY":280.5,"messageH":23,"value":"lam-eksempel","invalid":"false","border":"1px","focus":"BUTTON:Åpne","sw":844,"buttonBottom":336.5}
+2026-12-23T15:59:17.703Z axe refused 844 serious/critical 0 
+2026-12-23T15:59:17.710Z refused at 667 375 {"message":"For mange forsøk. Prøv igjen etter 17:10.","button":"Åpne","buttonY":280.5,"messageH":23,"value":"lam-eksempel","invalid":"false","border":"1px","focus":"BUTTON:Åpne","sw":667,"buttonBottom":336.5}
+2026-12-23T15:59:17.963Z axe refused 667 serious/critical 0 
+2026-12-23T15:59:18.204Z axe refused 390 serious/critical 0 
+2026-12-23T15:59:18.939Z desktop refused {"message":"For mange forsøk. Prøv igjen etter 17:10.","button":"Åpne","buttonY":417.5,"messageH":23,"value":"lam-eksempel","invalid":"false","border":"1px","focus":"BUTTON:Åpne","sw":1440,"buttonBottom":473.5}
+2026-12-23T15:59:24.068Z let-in phone, new picture during refusal shown after 5 s
+2026-12-23T15:59:24.095Z waiting for the refusal to end
+2026-12-23T16:07:24.752Z right code after ~8 min "For mange forsøk. Prøv igjen etter 17:10." before "For mange forsøk. Prøv igjen etter 17:10."
+2026-12-23T16:09:46.315Z right code after the time: opened http://127.0.0.1:14111/ focus H1:Fjøset cookies 1

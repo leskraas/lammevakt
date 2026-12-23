@@ -1,0 +1,81 @@
+➜ Listening on: http://127.0.0.1:14112/
+DOMException [TimeoutError]: The operation was aborted due to timeout
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async askReceiver (file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/receiver.server-DBzc8U_M.mjs:18:18)
+    at async door (file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/start-D1Ycqqej.mjs:190:16)
+    at async file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/start-D1Ycqqej.mjs:206:94
+DOMException [TimeoutError]: The operation was aborted due to timeout
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async askReceiver (file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/receiver.server-DBzc8U_M.mjs:18:18)
+    at async door (file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/start-D1Ycqqej.mjs:190:16)
+    at async file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/start-D1Ycqqej.mjs:206:94
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15503:13
+    at async askReceiver (file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/receiver.server-DBzc8U_M.mjs:18:18)
+    at async door (file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/start-D1Ycqqej.mjs:190:16)
+    at async file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/start-D1Ycqqej.mjs:206:94 {
+  [cause]: SocketError: other side closed
+      at Socket.<anonymous> (node:internal/deps/undici/undici:6581:28)
+      at Socket.emit (node:events:531:35)
+      at endReadableNT (node:internal/streams/readable:1698:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'UND_ERR_SOCKET',
+    socket: {
+      localAddress: '127.0.0.1',
+      localPort: 54652,
+      remoteAddress: '127.0.0.1',
+      remotePort: 18113,
+      remoteFamily: 'IPv4',
+      timeout: undefined,
+      bytesWritten: 230,
+      bytesRead: 0
+    },
+    [Symbol(undici.error.UND_ERR)]: true,
+    [Symbol(undici.error.UND_ERR_SOCKET)]: true
+  }
+}
+DOMException [TimeoutError]: The operation was aborted due to timeout
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async askReceiver (file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/receiver.server-DBzc8U_M.mjs:18:18)
+    at async door (file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/start-D1Ycqqej.mjs:190:16)
+    at async file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/start-D1Ycqqej.mjs:206:94
+DOMException [TimeoutError]: The operation was aborted due to timeout
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async askReceiver (file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/receiver.server-DBzc8U_M.mjs:18:18)
+    at async door (file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/start-D1Ycqqej.mjs:190:16)
+    at async file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/start-D1Ycqqej.mjs:206:94
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15503:13
+    at async askReceiver (file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/receiver.server-DBzc8U_M.mjs:18:18)
+    at async door (file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/start-D1Ycqqej.mjs:190:16)
+    at async file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/start-D1Ycqqej.mjs:206:94 {
+  [cause]: SocketError: other side closed
+      at Socket.<anonymous> (node:internal/deps/undici/undici:6581:28)
+      at Socket.emit (node:events:531:35)
+      at endReadableNT (node:internal/streams/readable:1698:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'UND_ERR_SOCKET',
+    socket: {
+      localAddress: '127.0.0.1',
+      localPort: 53524,
+      remoteAddress: '127.0.0.1',
+      remotePort: 18113,
+      remoteFamily: 'IPv4',
+      timeout: undefined,
+      bytesWritten: 230,
+      bytesRead: 0
+    },
+    [Symbol(undici.error.UND_ERR)]: true,
+    [Symbol(undici.error.UND_ERR_SOCKET)]: true
+  }
+}
+DOMException [TimeoutError]: The operation was aborted due to timeout
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async askReceiver (file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/receiver.server-DBzc8U_M.mjs:18:18)
+    at async door (file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/start-D1Ycqqej.mjs:190:16)
+    at async file:///tmp/claude-0/s/868508220429/scratchpad/f/wt/111-qa/pocs/fjosopptakeren/.output/server/_ssr/start-D1Ycqqej.mjs:206:94
