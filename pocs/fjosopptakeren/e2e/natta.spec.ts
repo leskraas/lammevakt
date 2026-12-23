@@ -18,6 +18,8 @@ test('«Se natta» opens the last day, newest first: the first picture of each t
   await expect(page.getByText('Siste døgn til 06:41', { exact: true })).toBeVisible()
   expect(await page.locator('.day h2, .day h3, .day li').allTextContents()).toEqual(['7.\u00a0april', '06', '06:40', '06:30', '00', '00:18', '6.\u00a0april', '23', '23:59', '06', '06:45'])
   await expect(page.getByText('Døgnet starter 6.\u00a0april 06:41', { exact: true })).toBeVisible()
+  await expect(page).toHaveTitle('Natta, Fjøsopptakeren')
+  await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41')
 
   for (const [time, height] of [['06:40', 720], ['00:18', 960]] as const) {
     const picture = page.getByRole('img', { name: `Bilde fra fjøset, ${time}`, exact: true })
@@ -42,10 +44,10 @@ test('the page says that it fetches, that the camera has sent nothing, and when 
     await route.continue()
   })
   await page.goto(`${barn.url}natta`)
-  await expect(page.getByRole('heading', { name: 'Henter natta' })).toBeVisible()
+  await expect(page.getByRole('status').getByRole('heading', { name: 'Henter natta' })).toBeVisible()
   await expectGoodPage(page)
   letThrough()
-  await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
+  await expect(page.getByRole('status').getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
   await expect(page.getByText('Kameraet har ikke sendt noe ennå.', { exact: true })).toBeVisible()
   await expectGoodPage(page)
 

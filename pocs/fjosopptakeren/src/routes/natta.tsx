@@ -3,7 +3,10 @@ import { useEffect, useState } from 'react'
 import { day, pictureUrl, type Picture } from '../api'
 import { clockTime, dateOf, HOUR, hourOf, timeOf } from '../times'
 
-export const Route = createFileRoute('/natta')({ component: Night })
+export const Route = createFileRoute('/natta')({
+  head: () => ({ meta: [{ title: 'Natta, Fjøsopptakeren' }] }),
+  component: Night,
+})
 
 function Night() {
   const [seen, setSeen] = useState<Awaited<ReturnType<typeof day>>>()
@@ -11,6 +14,8 @@ function Night() {
   useEffect(() => {
     day().then(setSeen, () => {}) // without an answer the page goes on saying that it fetches (#18 has the rest)
   }, [])
+
+  const nothingYet = seen && !seen.before && !seen.pictures.length
 
   return (
     <main>
@@ -22,16 +27,20 @@ function Night() {
       </header>
       <div className="night">
         <h1 className="lv-h1">Natta</h1>
-        {!seen ? (
-          <h2 className="lv-h2">Henter natta</h2>
-        ) : !seen.before && !seen.pictures.length ? (
-          <>
-            <h2 className="lv-h2">Venter på det første bildet</h2>
-            <p className="lv-facts">Kameraet har ikke sendt noe ennå.</p>
-          </>
-        ) : (
-          <>
+        <div role="status">
+          {!seen ? (
+            <h2 className="lv-h2">Henter natta</h2>
+          ) : nothingYet ? (
+            <>
+              <h2 className="lv-h2">Venter på det første bildet</h2>
+              <p className="lv-facts">Kameraet har ikke sendt noe ennå.</p>
+            </>
+          ) : (
             <p className="sub">Siste døgn til {timeOf(seen.now)}</p>
+          )}
+        </div>
+        {seen && !nothingYet && (
+          <>
             {groupBy(seen.pictures, dateOf).map((ofDate) => (
               <section className="day" key={ofDate[0].id}>
                 <h2 className="lv-h2">{dateOf(ofDate[0].receivedAt)}</h2>
