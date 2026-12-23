@@ -10,6 +10,7 @@ import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test as base, type Page } from '@playwright/test'
 
 export const KEY = 'made-up-key'
+export const CODE = 'lam-eksempel'
 
 type Barn = {
   url: string
@@ -32,11 +33,13 @@ type Barn = {
   wake: () => void
 }
 
-/** Runs the real receiver and the built app. */
-export const test = base.extend<{ barn: Barn; clock: string }>({
+/** Runs the real receiver and the built app. The phone has given the farm's code, unless `letIn` is false. */
+export const test = base.extend<{ barn: Barn; clock: string; letIn: boolean; farmCode: string }>({
   /** What the receiver's store always takes the time to be, such as 2027-04-07T04:41:20+00:00. Empty: the right time. */
   clock: ['', { option: true }],
-  barn: async ({ request, clock }, use) => {
+  letIn: [true, { option: true }],
+  farmCode: [` ${CODE}\n`, { option: true }],
+  barn: async ({ request, context, clock, letIn, farmCode }, use) => {
     const [app, http, ftp] = await freePorts(3)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
@@ -45,7 +48,7 @@ export const test = base.extend<{ barn: Barn; clock: string }>({
     setClock(clock)
     const stopClock = clock && `import datetime, receiver.store; receiver.store.datetime = type("Stopped", (), {"now": lambda zone: datetime.datetime.fromisoformat(open("${clockFile}").read())})`
     writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
-    const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, HOST: '127.0.0.1', PORT: String(app) }
+    const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, FARM_CODE: farmCode, HOST: '127.0.0.1', PORT: String(app) }
     // Its own process group, since uv starts the receiver as a child.
     const receiver = spawn('uv', ['run', '--frozen', 'python', '-c', `${stopClock}\nfrom receiver.__main__ import main; main()`, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
     const server = spawn(process.execPath, ['.output/server/index.mjs'], { env })
@@ -53,10 +56,11 @@ export const test = base.extend<{ barn: Barn; clock: string }>({
     for (const out of [server.stdout, server.stderr]) out.on('data', (text) => (log += text))
     const url = `http://127.0.0.1:${app}/`
     try {
-      for (const [address, status] of [[env.RECEIVER_URL, 401], [url, 200]] as const) {
+      for (const [address, status] of [[env.RECEIVER_URL, 401], [url, 401]] as const) {
         await expect.poll(() => request.get(address).then((answer) => answer.status(), () => 0), { message: address, timeout: 20_000 }).toBe(status)
       }
       expect([receiver.exitCode, server.exitCode], 'both are ours, not another run’s').toEqual([null, null])
+      if (letIn) await context.request.post(url, { form: { code: CODE } })
       await use({
         url,
         log: () => log,
