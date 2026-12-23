@@ -1,0 +1,469 @@
+failed: $QA_DIR/runs/20261223-083323-643151-always-yes-judge/report.md
+failed: $QA_DIR/runs/20261223-083325-087846-always-no-judge/report.md
+passed: $QA_DIR/runs/20261223-083326-491907-always-right-judge/report.md
+not judged: $QA_DIR/runs/20261223-083327-887055-always-right-tune/report.md
+nothing asked: $QA_DIR/wrong.csv line 8, picture '7.jpg': lamb can't be 'maybe', only yes, no or empty
+nothing asked: $QA_DIR/answers.csv line 10, picture '9.jpg': not in the folder $QA_DIR/pictures
+dry run, nothing asked: 330 questions to claude-haiku-5-5, about 597630 tokens in and 198000 out (assumed: 600 per answer), about $0.1588. Add --real to ask and pay.
+dry run, nothing asked: 330 questions to claude-sonnet-5-6, about 597630 tokens in and 198000 out (assumed: 600 per answer), about $3.1753. Add --real to ask and pay.
+usage: picture_test [-h] --part {tune,judge} [--wording {plain,turned}]
+                    [--in-a-row] [--questions-a-minute QUESTIONS_A_MINUTE]
+                    [--hours-a-night HOURS_A_NIGHT]
+                    [--weeks-a-season WEEKS_A_SEASON] [--real] [--limit LIMIT]
+                    [--effort {low,medium,high,xhigh,max}] [--runs RUNS]
+                    folder answers model
+picture_test: error: argument model: 'claude-opus-5-6' is no stand-in and has no price in claude.py, choose from always-yes, always-no, always-right, claude-haiku-5-5, claude-sonnet-5-6
+dry run, nothing asked: 4 questions to claude-haiku-5-5, about 12428 tokens in and 2400 out (assumed: 600 per answer), about $0.0024. Add --real to ask and pay.
+failed: $QA_DIR/runs/20261223-083338-904702-always-yes-judge/report.md
+failed: $QA_DIR/runs/20261223-083340-532816-always-yes-judge/report.md
+# always-yes on the part `judge`, with the lamb question turned round
+
+- plain: $QA_DIR/runs/20261223-083338-904702-always-yes-judge
+- turned: $QA_DIR/runs/20261223-083340-532816-always-yes-judge
+
+| Pictures | Lamb answer flipped | Changed to or from "cannot tell" |
+| --- | --- | --- |
+| In all | 330 of 330 (100.0 %) | 0 of 330 (0.0 %) |
+| With a lamb | 30 of 30 (100.0 %) | 0 of 30 (0.0 %) |
+| Without a lamb | 300 of 300 (100.0 %) | 0 of 300 (0.0 %) |
+
+Not counted, no usable answer in one of the runs: 0.
+
+Flipped:
+
+| Picture | Lamb | plain | turned |
+| --- | --- | --- | --- |
+| 1.jpg | yes | yes | no |
+| 2.jpg | yes | yes | no |
+| 3.jpg | yes | yes | no |
+| 4.jpg | yes | yes | no |
+| 5.jpg | yes | yes | no |
+| 6.jpg | yes | yes | no |
+| 7.jpg | yes | yes | no |
+| 8.jpg | yes | yes | no |
+| 9.jpg | yes | yes | no |
+| 10.jpg | yes | yes | no |
+| 11.jpg | yes | yes | no |
+| 12.jpg | yes | yes | no |
+| 13.jpg | yes | yes | no |
+| 14.jpg | yes | yes | no |
+| 15.jpg | yes | yes | no |
+| 16.jpg | yes | yes | no |
+| 17.jpg | yes | yes | no |
+| 18.jpg | yes | yes | no |
+| 19.jpg | yes | yes | no |
+| 20.jpg | yes | yes | no |
+| 21.jpg | yes | yes | no |
+| 22.jpg | yes | yes | no |
+| 23.jpg | yes | yes | no |
+| 24.jpg | yes | yes | no |
+| 25.jpg | yes | yes | no |
+| 26.jpg | yes | yes | no |
+| 27.jpg | yes | yes | no |
+| 28.jpg | yes | yes | no |
+| 29.jpg | yes | yes | no |
+| 30.jpg | yes | yes | no |
+| 31.jpg | no | yes | no |
+| 32.jpg | no | yes | no |
+| 33.jpg | no | yes | no |
+| 34.jpg | no | yes | no |
+| 35.jpg | no | yes | no |
+| 36.jpg | no | yes | no |
+| 37.jpg | no | yes | no |
+| 38.jpg | no | yes | no |
+| 39.jpg | no | yes | no |
+| 40.jpg | no | yes | no |
+| 41.jpg | no | yes | no |
+| 42.jpg | no | yes | no |
+| 43.jpg | no | yes | no |
+| 44.jpg | no | yes | no |
+| 45.jpg | no | yes | no |
+| 46.jpg | no | yes | no |
+| 47.jpg | no | yes | no |
+| 48.jpg | no | yes | no |
+| 49.jpg | no | yes | no |
+| 50.jpg | no | yes | no |
+| 51.jpg | no | yes | no |
+| 52.jpg | no | yes | no |
+| 53.jpg | no | yes | no |
+| 54.jpg | no | yes | no |
+| 55.jpg | no | yes | no |
+| 56.jpg | no | yes | no |
+| 57.jpg | no | yes | no |
+| 58.jpg | no | yes | no |
+| 59.jpg | no | yes | no |
+| 60.jpg | no | yes | no |
+| 61.jpg | no | yes | no |
+| 62.jpg | no | yes | no |
+| 63.jpg | no | yes | no |
+| 64.jpg | no | yes | no |
+| 65.jpg | no | yes | no |
+| 66.jpg | no | yes | no |
+| 67.jpg | no | yes | no |
+| 68.jpg | no | yes | no |
+| 69.jpg | no | yes | no |
+| 70.jpg | no | yes | no |
+| 71.jpg | no | yes | no |
+| 72.jpg | no | yes | no |
+| 73.jpg | no | yes | no |
+| 74.jpg | no | yes | no |
+| 75.jpg | no | yes | no |
+| 76.jpg | no | yes | no |
+| 77.jpg | no | yes | no |
+| 78.jpg | no | yes | no |
+| 79.jpg | no | yes | no |
+| 80.jpg | no | yes | no |
+| 81.jpg | no | yes | no |
+| 82.jpg | no | yes | no |
+| 83.jpg | no | yes | no |
+| 84.jpg | no | yes | no |
+| 85.jpg | no | yes | no |
+| 86.jpg | no | yes | no |
+| 87.jpg | no | yes | no |
+| 88.jpg | no | yes | no |
+| 89.jpg | no | yes | no |
+| 90.jpg | no | yes | no |
+| 91.jpg | no | yes | no |
+| 92.jpg | no | yes | no |
+| 93.jpg | no | yes | no |
+| 94.jpg | no | yes | no |
+| 95.jpg | no | yes | no |
+| 96.jpg | no | yes | no |
+| 97.jpg | no | yes | no |
+| 98.jpg | no | yes | no |
+| 99.jpg | no | yes | no |
+| 100.jpg | no | yes | no |
+| 101.jpg | no | yes | no |
+| 102.jpg | no | yes | no |
+| 103.jpg | no | yes | no |
+| 104.jpg | no | yes | no |
+| 105.jpg | no | yes | no |
+| 106.jpg | no | yes | no |
+| 107.jpg | no | yes | no |
+| 108.jpg | no | yes | no |
+| 109.jpg | no | yes | no |
+| 110.jpg | no | yes | no |
+| 111.jpg | no | yes | no |
+| 112.jpg | no | yes | no |
+| 113.jpg | no | yes | no |
+| 114.jpg | no | yes | no |
+| 115.jpg | no | yes | no |
+| 116.jpg | no | yes | no |
+| 117.jpg | no | yes | no |
+| 118.jpg | no | yes | no |
+| 119.jpg | no | yes | no |
+| 120.jpg | no | yes | no |
+| 121.jpg | no | yes | no |
+| 122.jpg | no | yes | no |
+| 123.jpg | no | yes | no |
+| 124.jpg | no | yes | no |
+| 125.jpg | no | yes | no |
+| 126.jpg | no | yes | no |
+| 127.jpg | no | yes | no |
+| 128.jpg | no | yes | no |
+| 129.jpg | no | yes | no |
+| 130.jpg | no | yes | no |
+| 131.jpg | no | yes | no |
+| 132.jpg | no | yes | no |
+| 133.jpg | no | yes | no |
+| 134.jpg | no | yes | no |
+| 135.jpg | no | yes | no |
+| 136.jpg | no | yes | no |
+| 137.jpg | no | yes | no |
+| 138.jpg | no | yes | no |
+| 139.jpg | no | yes | no |
+| 140.jpg | no | yes | no |
+| 141.jpg | no | yes | no |
+| 142.jpg | no | yes | no |
+| 143.jpg | no | yes | no |
+| 144.jpg | no | yes | no |
+| 145.jpg | no | yes | no |
+| 146.jpg | no | yes | no |
+| 147.jpg | no | yes | no |
+| 148.jpg | no | yes | no |
+| 149.jpg | no | yes | no |
+| 150.jpg | no | yes | no |
+| 151.jpg | no | yes | no |
+| 152.jpg | no | yes | no |
+| 153.jpg | no | yes | no |
+| 154.jpg | no | yes | no |
+| 155.jpg | no | yes | no |
+| 156.jpg | no | yes | no |
+| 157.jpg | no | yes | no |
+| 158.jpg | no | yes | no |
+| 159.jpg | no | yes | no |
+| 160.jpg | no | yes | no |
+| 161.jpg | no | yes | no |
+| 162.jpg | no | yes | no |
+| 163.jpg | no | yes | no |
+| 164.jpg | no | yes | no |
+| 165.jpg | no | yes | no |
+| 166.jpg | no | yes | no |
+| 167.jpg | no | yes | no |
+| 168.jpg | no | yes | no |
+| 169.jpg | no | yes | no |
+| 170.jpg | no | yes | no |
+| 171.jpg | no | yes | no |
+| 172.jpg | no | yes | no |
+| 173.jpg | no | yes | no |
+| 174.jpg | no | yes | no |
+| 175.jpg | no | yes | no |
+| 176.jpg | no | yes | no |
+| 177.jpg | no | yes | no |
+| 178.jpg | no | yes | no |
+| 179.jpg | no | yes | no |
+| 180.jpg | no | yes | no |
+| 181.jpg | no | yes | no |
+| 182.jpg | no | yes | no |
+| 183.jpg | no | yes | no |
+| 184.jpg | no | yes | no |
+| 185.jpg | no | yes | no |
+| 186.jpg | no | yes | no |
+| 187.jpg | no | yes | no |
+| 188.jpg | no | yes | no |
+| 189.jpg | no | yes | no |
+| 190.jpg | no | yes | no |
+| 191.jpg | no | yes | no |
+| 192.jpg | no | yes | no |
+| 193.jpg | no | yes | no |
+| 194.jpg | no | yes | no |
+| 195.jpg | no | yes | no |
+| 196.jpg | no | yes | no |
+| 197.jpg | no | yes | no |
+| 198.jpg | no | yes | no |
+| 199.jpg | no | yes | no |
+| 200.jpg | no | yes | no |
+| 201.jpg | no | yes | no |
+| 202.jpg | no | yes | no |
+| 203.jpg | no | yes | no |
+| 204.jpg | no | yes | no |
+| 205.jpg | no | yes | no |
+| 206.jpg | no | yes | no |
+| 207.jpg | no | yes | no |
+| 208.jpg | no | yes | no |
+| 209.jpg | no | yes | no |
+| 210.jpg | no | yes | no |
+| 211.jpg | no | yes | no |
+| 212.jpg | no | yes | no |
+| 213.jpg | no | yes | no |
+| 214.jpg | no | yes | no |
+| 215.jpg | no | yes | no |
+| 216.jpg | no | yes | no |
+| 217.jpg | no | yes | no |
+| 218.jpg | no | yes | no |
+| 219.jpg | no | yes | no |
+| 220.jpg | no | yes | no |
+| 221.jpg | no | yes | no |
+| 222.jpg | no | yes | no |
+| 223.jpg | no | yes | no |
+| 224.jpg | no | yes | no |
+| 225.jpg | no | yes | no |
+| 226.jpg | no | yes | no |
+| 227.jpg | no | yes | no |
+| 228.jpg | no | yes | no |
+| 229.jpg | no | yes | no |
+| 230.jpg | no | yes | no |
+| 231.jpg | no | yes | no |
+| 232.jpg | no | yes | no |
+| 233.jpg | no | yes | no |
+| 234.jpg | no | yes | no |
+| 235.jpg | no | yes | no |
+| 236.jpg | no | yes | no |
+| 237.jpg | no | yes | no |
+| 238.jpg | no | yes | no |
+| 239.jpg | no | yes | no |
+| 240.jpg | no | yes | no |
+| 241.jpg | no | yes | no |
+| 242.jpg | no | yes | no |
+| 243.jpg | no | yes | no |
+| 244.jpg | no | yes | no |
+| 245.jpg | no | yes | no |
+| 246.jpg | no | yes | no |
+| 247.jpg | no | yes | no |
+| 248.jpg | no | yes | no |
+| 249.jpg | no | yes | no |
+| 250.jpg | no | yes | no |
+| 251.jpg | no | yes | no |
+| 252.jpg | no | yes | no |
+| 253.jpg | no | yes | no |
+| 254.jpg | no | yes | no |
+| 255.jpg | no | yes | no |
+| 256.jpg | no | yes | no |
+| 257.jpg | no | yes | no |
+| 258.jpg | no | yes | no |
+| 259.jpg | no | yes | no |
+| 260.jpg | no | yes | no |
+| 261.jpg | no | yes | no |
+| 262.jpg | no | yes | no |
+| 263.jpg | no | yes | no |
+| 264.jpg | no | yes | no |
+| 265.jpg | no | yes | no |
+| 266.jpg | no | yes | no |
+| 267.jpg | no | yes | no |
+| 268.jpg | no | yes | no |
+| 269.jpg | no | yes | no |
+| 270.jpg | no | yes | no |
+| 271.jpg | no | yes | no |
+| 272.jpg | no | yes | no |
+| 273.jpg | no | yes | no |
+| 274.jpg | no | yes | no |
+| 275.jpg | no | yes | no |
+| 276.jpg | no | yes | no |
+| 277.jpg | no | yes | no |
+| 278.jpg | no | yes | no |
+| 279.jpg | no | yes | no |
+| 280.jpg | no | yes | no |
+| 281.jpg | no | yes | no |
+| 282.jpg | no | yes | no |
+| 283.jpg | no | yes | no |
+| 284.jpg | no | yes | no |
+| 285.jpg | no | yes | no |
+| 286.jpg | no | yes | no |
+| 287.jpg | no | yes | no |
+| 288.jpg | no | yes | no |
+| 289.jpg | no | yes | no |
+| 290.jpg | no | yes | no |
+| 291.jpg | no | yes | no |
+| 292.jpg | no | yes | no |
+| 293.jpg | no | yes | no |
+| 294.jpg | no | yes | no |
+| 295.jpg | no | yes | no |
+| 296.jpg | no | yes | no |
+| 297.jpg | no | yes | no |
+| 298.jpg | no | yes | no |
+| 299.jpg | no | yes | no |
+| 300.jpg | no | yes | no |
+| 301.jpg | no | yes | no |
+| 302.jpg | no | yes | no |
+| 303.jpg | no | yes | no |
+| 304.jpg | no | yes | no |
+| 305.jpg | no | yes | no |
+| 306.jpg | no | yes | no |
+| 307.jpg | no | yes | no |
+| 308.jpg | no | yes | no |
+| 309.jpg | no | yes | no |
+| 310.jpg | no | yes | no |
+| 311.jpg | no | yes | no |
+| 312.jpg | no | yes | no |
+| 313.jpg | no | yes | no |
+| 314.jpg | no | yes | no |
+| 315.jpg | no | yes | no |
+| 316.jpg | no | yes | no |
+| 317.jpg | no | yes | no |
+| 318.jpg | no | yes | no |
+| 319.jpg | no | yes | no |
+| 320.jpg | no | yes | no |
+| 321.jpg | no | yes | no |
+| 322.jpg | no | yes | no |
+| 323.jpg | no | yes | no |
+| 324.jpg | no | yes | no |
+| 325.jpg | no | yes | no |
+| 326.jpg | no | yes | no |
+| 327.jpg | no | yes | no |
+| 328.jpg | no | yes | no |
+| 329.jpg | no | yes | no |
+| 330.jpg | no | yes | no |
+passed: $QA_DIR/runs/20261223-083342-093045-always-right-judge/report.md
+passed: $QA_DIR/runs/20261223-083343-554736-always-right-judge/report.md
+# always-right on the part `judge`, with the lamb question turned round
+
+- plain: $QA_DIR/runs/20261223-083342-093045-always-right-judge
+- turned: $QA_DIR/runs/20261223-083343-554736-always-right-judge
+
+| Pictures | Lamb answer flipped | Changed to or from "cannot tell" |
+| --- | --- | --- |
+| In all | 0 of 330 (0.0 %) | 0 of 330 (0.0 %) |
+| With a lamb | 0 of 30 (0.0 %) | 0 of 30 (0.0 %) |
+| Without a lamb | 0 of 300 (0.0 %) | 0 of 300 (0.0 %) |
+
+Not counted, no usable answer in one of the runs: 0.
+passed: $QA_DIR/runs/20261223-083345-072836-always-right-judge/report.md
+# always-right on the part `judge`: passed
+
+1 of 1 (100.0 %) pictures with a lamb found, at least 90 % needed; 0 of 1 without one a false alarm, about 0 a night, at most 1 allowed.
+
+- Pictures used: 6
+- Clips used: 2 (pictures from no clip: 0)
+
+## Pawing, with one picture and with several
+
+The same 2 clips each time. Clips without a usable answer to both questions, left out: 0.
+
+| Shown | Pawing seen | Pawing claimed where there was none |
+| --- | --- | --- |
+| The clip's first picture | no pictures | 0 of 2 (0.0 %) |
+| Several in a row | no pictures | 0 of 2 (0.0 %) |
+
+A good result here does not carry over to the barn: the open pictures in a row were taken within 2 seconds, and the camera at the first farm sends one every 5-10 seconds (ADR 0003).
+
+Everything below, and the outcome above, is about the questions with several pictures.
+
+## False alarms
+
+A lamb claimed where there is none.
+
+- In all: 0 of 1 (0.0 %)
+- Per night, at 480 questions a night: none seen, but it could still be up to about 456 (95 % sure)
+
+| Kind of picture without a lamb | False alarms |
+| --- | --- |
+| calm ewe | 0 of 1 (0.0 %) |
+
+## Posture
+
+| Right answer | Answered right |
+| --- | --- |
+| upright | 1 of 1 (100.0 %) |
+| lying | 1 of 1 (100.0 %) |
+| changing | no pictures |
+
+- "cannot tell": 0 of 2 (0.0 %)
+- Not counted, nobody can say: 0
+
+## Pawing
+
+| Right answer | Answered right |
+| --- | --- |
+| yes | no pictures |
+| no | 2 of 2 (100.0 %) |
+
+- "cannot tell": 0 of 2 (0.0 %)
+- Not counted, nobody can say: 0
+
+## Lamb
+
+| Right answer | Answered right |
+| --- | --- |
+| yes | 1 of 1 (100.0 %) |
+| no | 1 of 1 (100.0 %) |
+
+- "cannot tell": 0 of 2 (0.0 %)
+- Not counted, nobody can say: 0
+
+## Wrong pictures
+
+None.
+nothing compared: the runs have another model: always-yes and always-right
+not judged: $QA_DIR/runs/20261223-083346-576077-always-right-tune/report.md
+nothing compared: the runs have another part: judge and tune
+test_10_an_api_that_is_down_stops_the_run_without_a_result (tests.test_claude.ClaudeTest.test_10_an_api_that_is_down_stops_the_run_without_a_result) ... ok
+test_11_a_used_up_spending_limit_stops_at_once (tests.test_claude.ClaudeTest.test_11_a_used_up_spending_limit_stops_at_once) ... ok
+test_12_every_try_without_a_reply_counts_against_the_limit (tests.test_claude.ClaudeTest.test_12_every_try_without_a_reply_counts_against_the_limit) ... ok
+test_13_a_reply_that_is_not_from_claude_is_no_usable_answer (tests.test_claude.ClaudeTest.test_13_a_reply_that_is_not_from_claude_is_no_usable_answer) ... ok
+test_14_a_picture_claude_would_refuse_stops_the_dry_run (tests.test_claude.ClaudeTest.test_14_a_picture_claude_would_refuse_stops_the_dry_run) ... ok
+test_15_the_turned_question_is_answered_as_asked_and_turned_back_here (tests.test_claude.ClaudeTest.test_15_the_turned_question_is_answered_as_asked_and_turned_back_here) ... ok
+test_16_pictures_in_a_row_are_numbered_and_priced (tests.test_claude.ClaudeTest.test_16_pictures_in_a_row_are_numbered_and_priced) ... ok
+test_1_a_dry_run_says_the_price_and_asks_nothing_without_a_key (tests.test_claude.ClaudeTest.test_1_a_dry_run_says_the_price_and_asks_nothing_without_a_key) ... ok
+test_2_a_real_run_asks_once_per_picture_and_reports_the_cost (tests.test_claude.ClaudeTest.test_2_a_real_run_asks_once_per_picture_and_reports_the_cost) ... ok
+test_3_does_not_start_over_the_limit (tests.test_claude.ClaudeTest.test_3_does_not_start_over_the_limit) ... ok
+test_4_stops_when_the_limit_is_reached_and_gives_no_verdict (tests.test_claude.ClaudeTest.test_4_stops_when_the_limit_is_reached_and_gives_no_verdict) ... ok
+test_5_no_usable_answer_has_its_own_line_and_is_never_no_lamb (tests.test_claude.ClaudeTest.test_5_no_usable_answer_has_its_own_line_and_is_never_no_lamb) ... ok
+test_6_a_missing_or_refused_key_stops_at_once (tests.test_claude.ClaudeTest.test_6_a_missing_or_refused_key_stops_at_once) ... ok
+test_7_the_key_is_sent_and_found_nowhere_else (tests.test_claude.ClaudeTest.test_7_the_key_is_sent_and_found_nowhere_else) ... ok
+test_8_a_model_without_a_price_is_refused (tests.test_claude.ClaudeTest.test_8_a_model_without_a_price_is_refused) ... ok
+test_9_each_answer_is_saved_before_the_next_question (tests.test_claude.ClaudeTest.test_9_each_answer_is_saved_before_the_next_question) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 14.745s
+
+OK

@@ -1,0 +1,38 @@
+Broken: picture_test/answers.py: 'shown.sort(key=lambda row: int(row["order"]))' -> 'pass'
+F
+======================================================================
+FAIL: test_18_clips_are_asked_about_with_one_picture_and_with_several (tests.test_picture_test.PictureTest.test_18_clips_are_asked_about_with_one_picture_and_with_several)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/934817919280/scratchpad/f66/wt/66-implement/pocs/nytt-lam/picture-test/tests/test_picture_test.py", line 272, in test_18_clips_are_asked_about_with_one_picture_and_with_several
+    self.assertEqual([row["picture"] for row in saved["pictures"]], ["p1.jpg", P, "q1.jpg", Q, "r1.jpg", R])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['p2.jpg', 'p2.jpg, p1.jpg', 'q4.jpg', 'q4.j[43 chars]jpg'] != ['p1.jpg', 'p1.jpg, p2.jpg', 'q1.jpg', 'q1.j[43 chars]jpg']
+
+First differing element 0:
+'p2.jpg'
+'p1.jpg'
+
+- ['p2.jpg',
+?    ^
+
++ ['p1.jpg',
+?    ^
+
+-  'p2.jpg, p1.jpg',
++  'p1.jpg, p2.jpg',
+-  'q4.jpg',
+?    ^
+
++  'q1.jpg',
+?    ^
+
+-  'q4.jpg, q3.jpg, q2.jpg',
++  'q1.jpg, q2.jpg, q3.jpg',
+   'r1.jpg',
+   'r1.jpg, r2.jpg']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.005s
+
+FAILED (failures=1)

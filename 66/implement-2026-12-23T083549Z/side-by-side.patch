@@ -1,0 +1,406 @@
+diff --git a/docs/agents/verify/features/nytt-lam-picture-test.md b/docs/agents/verify/features/nytt-lam-picture-test.md
+index 6351544..93dc0de 100644
+--- a/docs/agents/verify/features/nytt-lam-picture-test.md
++++ b/docs/agents/verify/features/nytt-lam-picture-test.md
+@@ -8,7 +8,7 @@
+ - A wrong answer file stops it before the first question.
+ - With a Claude model: a dry run with the price, unless `--real` is given.
+ - The lamb question turned round, and pictures in a row from the same clip.
+-- How often the lamb answer flipped between two saved runs.
++- Saved runs side by side, and how often the lamb answer flipped.
+ - A real run: its cost, its limit, and answers that can't be used.
+ 
+ ## How to get to it
+@@ -53,22 +53,22 @@ score claude-sonnet-5-6 --part judge   # the same, about 20 times the price
+ score claude-opus-5-6 --part judge     # exit 2, has no price
+ ```
+ 
+-The question turned round, pictures in a row, and the flips:
++The question turned round, pictures in a row, and runs side by side:
+ 
+ ```bash
+ score claude-haiku-5-5 --part judge --in-a-row --wording turned   # dry run: 4 questions, two for each of 2 clips
+-flips() { (cd pocs/nytt-lam/picture-test && uv run --frozen python -m picture_test.compare "$@"); }
++side() { (cd pocs/nytt-lam/picture-test && uv run --frozen python -m picture_test.compare "$@"); }
+ last() { ls -d "$QA_DIR"/runs/*-"$1" | tail -1; }
+ score always-yes --part judge; Y1=$(last always-yes-judge)
+ score always-yes --part judge --wording turned; Y2=$(last always-yes-judge)
+-flips "$Y1" "$Y2"         # flipped on 330 of 330, 30 of 30 with a lamb, 300 of 300 without; names them
++side "$Y1" "$Y2"          # flipped on 330 of 330, 30 of 30 with a lamb, 300 of 300 without; names them
+ score always-right --part judge; R1=$(last always-right-judge)
+ score always-right --part judge --wording turned; R2=$(last always-right-judge)
+-flips "$R1" "$R2"         # flipped on 0 of 330
++side "$R1" "$R2"          # flipped on 0 of 330
+ score always-right --part judge --in-a-row; R3=$(last always-right-judge)
+ cat "$R3/report.md"       # "Pawing, with one picture and with several", on the same 2 clips
+-flips "$Y1" "$R2"         # exit 1: another model
+-score always-right --part tune; flips "$R1" "$(last always-right-tune)"   # exit 1: another part
++side "$Y1" "$R1" "$R3"    # one table, three rows; pictures per question 1, 1 and 3
++score always-right --part tune; side "$R1" "$(last always-right-tune)"   # exit 1: another part
+ ```
+ 
+ No Claude command above adds a folder under `$QA_DIR/runs`. `--real` is driven only
+diff --git a/pocs/nytt-lam/README.md b/pocs/nytt-lam/README.md
+index 09c4570..f8e9b29 100644
+--- a/pocs/nytt-lam/README.md
++++ b/pocs/nytt-lam/README.md
+@@ -88,20 +88,21 @@ Two settings, for any model:
+   There are few such clips, so read the counts: a run can pass by luck. And a good
+   result does not carry over to the barn, where the pictures are further apart.
+ 
+-How often did the lamb answer flip? This reads two saved runs, asks nothing and costs nothing:
++Put saved runs side by side, which asks nothing and costs nothing:
+ 
+ ```bash
+-uv run --frozen python -m picture_test.compare runs/<plain run> runs/<turned run>
++uv run --frozen python -m picture_test.compare runs/<run> runs/<another run> ...
+ ```
+ 
+-It counts the flips in all, with a lamb and without, and names the pictures. A
+-change to or from "cannot tell" is counted apart. Runs that differ in more than
+-the wording, such as in the answer file or part, are refused.
++It prints one table: lambs found, false alarms per night, posture, pawing, cost per
++season and the outcome. For two runs that differ only in wording it also says how
++often the lamb answer flipped, and on which pictures. Runs with another answer
++file or part are refused.
+ 
+ **The order of the real run**, a dry run before each:
+ 
+ 1. On `--part tune`: run each model with both wordings and with `--in-a-row`,
+-   compare the reports, and change the words in `picture_test/question.py`. Repeat until it stops getting better.
++   compare, and change the words in `picture_test/question.py`. Repeat until it stops getting better.
+ 2. Choose the model, wording and pictures per question, and leave the words alone from here.
+ 3. Run that once on `--part judge`. That is the verdict. Tuning after having seen it makes the
+    next verdict worth less.
+diff --git a/pocs/nytt-lam/picture-test/picture_test/__main__.py b/pocs/nytt-lam/picture-test/picture_test/__main__.py
+index 4a30abc..5e00a6d 100644
+--- a/pocs/nytt-lam/picture-test/picture_test/__main__.py
++++ b/pocs/nytt-lam/picture-test/picture_test/__main__.py
+@@ -75,7 +75,7 @@ def main(argv=None):
+     parser.add_argument("--effort", choices=EFFORTS, default="low", help="how much Claude thinks (low)")
+     parser.add_argument("--runs", type=Path, default=RUNS, help="where the run gets its folder")
+     args = parser.parse_args(argv)
+-    # All of it is saved with the answers, for the report and to compare runs.
++    # All of it is saved with the answers, for the report and to put runs side by side.
+     run = {
+         "model": args.model, "part": args.part, "wording": args.wording, "in_a_row": args.in_a_row,
+         "questions_a_night": args.questions_a_minute * 60 * args.hours_a_night,
+diff --git a/pocs/nytt-lam/picture-test/picture_test/compare.py b/pocs/nytt-lam/picture-test/picture_test/compare.py
+index aed5943..9e9e71b 100644
+--- a/pocs/nytt-lam/picture-test/picture_test/compare.py
++++ b/pocs/nytt-lam/picture-test/picture_test/compare.py
+@@ -1,34 +1,55 @@
+-"""Counts how often the lamb answer flipped between two saved runs that differ
+-only in wording. Asks nothing: it reads what the runs saved."""
++"""Puts saved runs side by side, and counts how often the lamb answer flipped
++when only the wording differs. Asks nothing: it reads what the runs saved."""
+ 
+ import argparse
+ import json
+ import sys
++from itertools import combinations
+ from pathlib import Path
+ 
+ from .answers import CANNOT_TELL, NO_ANSWER
+-from .report import count, scored, table
++from .report import answered_without, claimed_pawing, cost_a_season, count, lamb_is, outcome_of, rate, says, scored, seen_of, table
+ 
+-# If anything else differs, a flip would say nothing about the wording. The last two are only in runs that asked Claude.
+-MUST_MATCH = {
+-    "part": "part", "answers_version": "answer file", "model": "model", "in_a_row": "--in-a-row setting",
+-    "effort": "effort", "question_version": "version of the words",
+-}
++# With another answer file or part the numbers would be about other pictures.
++MUST_MATCH = {"part": "part", "answers_version": "answer file"}
++# Two runs alike in these differ only in wording, if they differ at all.
++THE_REST = ("model", "effort", "question_version", "in_a_row")
++HEAD = (
++    "Run", "Model", "Wording", "Pictures per question", "Lambs found", "False alarms per night",
++    "Posture right", "Pawing seen", "Pawing claimed where there was none", "Cost per season", "Outcome",
++)
+ 
+ 
+ def read_run(folder):
+     run = json.loads((folder / "answers.json").read_text(encoding="utf-8"))
+-    if missing := {"answers_version", "wording", "in_a_row"} - run.keys():
++    if missing := {*MUST_MATCH, "wording", "in_a_row"} - run.keys():
+         raise ValueError(f"{folder} was saved before runs could be compared, it has no {', '.join(sorted(missing))}")
+     return run
+ 
+ 
+-def refuse_unlike(first, second):
+-    for key, name in MUST_MATCH.items():
+-        if first.get(key) != second.get(key):
+-            raise ValueError(f"the runs have another {name}: {first.get(key)} and {second.get(key)}")
+-    if first["wording"] == second["wording"]:
+-        raise ValueError(f"both runs have the wording {first['wording']}")
++def refuse_unlike(folders, runs):
++    for folder, run in zip(folders, runs):
++        for key, name in MUST_MATCH.items():
++            if run[key] != runs[0][key]:
++                raise ValueError(f"{folder} can't be compared with {folders[0]}: another {name}, {run[key]} and {runs[0][key]}")
++
++
++def side_by_side(number, run):
++    rows = scored(run)
++    without, with_posture = answered_without(rows), [row for row in rows if row["posture"]]
++    alarms, season = len(says(without, "lamb", "yes")), cost_a_season(run)
++    return (
++        str(number), run["model"], run["wording"], _pictures_per_question(rows), seen_of("lamb", "yes", rows),
++        f"{rate(alarms * run['questions_a_night'] / len(without))} ({alarms} of {len(without)})" if without else "no pictures",
++        count(sum(row["given"]["posture"] == row["posture"] for row in with_posture), len(with_posture)),
++        seen_of("pawing", "yes", rows), claimed_pawing(rows),
++        "nothing paid" if season is None else f"${season:.2f}", outcome_of(run)[0],
++    )
++
++
++def _pictures_per_question(rows):
++    sizes = sorted({len(row["pictures"]) for row in rows})
++    return "-".join(str(size) for size in dict.fromkeys([sizes[0], sizes[-1]])) if sizes else "none asked"
+ 
+ 
+ def flips(first, second):
+@@ -54,18 +75,23 @@ def flips(first, second):
+ 
+ 
+ def main(argv=None):
+-    parser = argparse.ArgumentParser(prog="picture_test.compare", description="Count the flips between two saved runs that differ only in wording. Asks nothing.")
+-    parser.add_argument("runs", type=Path, nargs=2, metavar="run", help="the folder of a run, under runs/")
++    parser = argparse.ArgumentParser(prog="picture_test.compare", description="Put saved runs side by side. Asks nothing and costs nothing.")
++    parser.add_argument("runs", type=Path, nargs="+", help="the folders of the runs, under runs/")
+     folders = parser.parse_args(argv).runs
+     try:
+         runs = [read_run(folder) for folder in folders]
+-        refuse_unlike(*runs)
++        refuse_unlike(folders, runs)
+     except (OSError, ValueError) as error:
+         sys.exit(f"nothing compared: {error}")
+-    lines = [f"# {runs[0]['model']} on the part `{runs[0]['part']}`, with the lamb question turned round", ""]
+-    for folder, run in zip(folders, runs):
+-        lines += [f"- {run['wording']}: {folder}" + (f", {run['stopped']}" if run["stopped"] else "")]
+-    print("\n".join([*lines, "", *flips(*runs)]))
++    lines = [f"# Runs on the part `{runs[0]['part']}`, side by side", "", *table(HEAD, [side_by_side(*pair) for pair in enumerate(runs, 1)]), ""]
++    for number, (folder, run) in enumerate(zip(folders, runs), 1):
++        asked = f", effort `{run['effort']}`, question version `{run['question_version']}`" if "effort" in run else ""
++        stopped = f" {run['stopped']}." if run["stopped"] else ""
++        lines += [f"- Run {number}: {folder}, {run['questions_a_night']:g} questions a night and {run['questions_a_season']:g} a season{asked}.{stopped}"]
++    for (one, first), (other, second) in combinations(enumerate(runs, 1), 2):
++        if first["wording"] != second["wording"] and all(first.get(key) == second.get(key) for key in THE_REST):
++            lines += ["", f"## Run {one} and {other}: the same but for the wording", "", *flips(first, second)]
++    print("\n".join(lines))
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/pocs/nytt-lam/picture-test/picture_test/report.py b/pocs/nytt-lam/picture-test/picture_test/report.py
+index 2357dbc..b6255e6 100644
+--- a/pocs/nytt-lam/picture-test/picture_test/report.py
++++ b/pocs/nytt-lam/picture-test/picture_test/report.py
+@@ -15,19 +15,19 @@ def scored(run):
+ def outcome_of(run):
+     """"passed", "failed" or "not judged", and why. `stopped` says why not every question was asked."""
+     rows = scored(run)
+-    lambs, without = _lamb_is(rows, "yes"), _answered_without(rows)
++    lambs, without = lamb_is(rows, "yes"), answered_without(rows)
+     if run["stopped"]:
+         return "not judged", run["stopped"]
+     if run["part"] != "judge":
+         return "not judged", f"the instructions are tuned on the part `{run['part']}`"
+     if not lambs or not without:
+-        return "not judged", f"no {'answer about a ' if lambs and _lamb_is(rows, 'no') else ''}picture {'without' if lambs else 'with'} a lamb"
+-    found, alarms = _says(lambs, "lamb", "yes"), _says(without, "lamb", "yes")
++        return "not judged", f"no {'answer about a ' if lambs and lamb_is(rows, 'no') else ''}picture {'without' if lambs else 'with'} a lamb"
++    found, alarms = says(lambs, "lamb", "yes"), says(without, "lamb", "yes")
+     a_night = round(len(alarms) * run["questions_a_night"] / len(without), 9)
+     enough = len(found) * 100 >= LAMBS_FOUND_PERCENT * len(lambs)
+     why = (
+         f"{count(len(found), len(lambs))} pictures with a lamb found, at least {LAMBS_FOUND_PERCENT} % needed; "
+-        f"{len(alarms)} of {len(without)} without one a false alarm, about {_rate(a_night)} a night, at most {FALSE_ALARMS_A_NIGHT} allowed"
++        f"{len(alarms)} of {len(without)} without one a false alarm, about {rate(a_night)} a night, at most {FALSE_ALARMS_A_NIGHT} allowed"
+     )
+     return "passed" if enough and a_night <= FALSE_ALARMS_A_NIGHT else "failed", why
+ 
+@@ -54,7 +54,7 @@ def report(run):
+         "",
+         "A lamb claimed where there is none.",
+         "",
+-        *_false_alarms(_answered_without(rows), run["questions_a_night"]),
++        *_false_alarms(answered_without(rows), run["questions_a_night"]),
+     ]
+     for question, values in QUESTIONS.items():
+         lines += ["", f"## {question.capitalize()}", "", *_score(question, values, rows)]
+@@ -80,6 +80,12 @@ def _no_answers(rows):
+     return lines + [f"  - {reason}: {reasons.count(reason)}" for reason in sorted(set(reasons))]
+ 
+ 
++def cost_a_season(run):
++    """For one camera, or None when nothing was paid."""
++    known = [row["cost"] for row in scored(run) if "cost" in row]
++    return sum(known) / len(known) * run["questions_a_season"] if known else None
++
++
+ def _cost(run):
+     rows = run["pictures"]
+     known = [row for row in rows if "cost" in row]
+@@ -91,13 +97,11 @@ def _cost(run):
+         f"- Tokens: {sum(row['tokens_in'] for row in known)} in, {sum(row['tokens_out'] for row in known)} out",
+         f"- The run: ${cost:.4f}, of a limit of ${run['limit']:g}",
+     ]
+-    # What a camera would be asked: a clip's first picture alone is only for the comparison.
+-    costs = [row["cost"] for row in scored(run) if "cost" in row]
+-    if costs:
+-        each = sum(costs) / len(costs)
++    season = cost_a_season(run)
++    if season is not None:
+         lines += [
+-            f"- Per {'question with pictures in a row' if run['in_a_row'] else 'picture'}: ${each:.6f}",
+-            f"- Per season, one camera, {run['questions_a_season']:g} questions: ${each * run['questions_a_season']:.2f}",
++            f"- Per {'question with pictures in a row' if run['in_a_row'] else 'picture'}: ${season / run['questions_a_season']:.6f}",
++            f"- Per season, one camera, {run['questions_a_season']:g} questions: ${season:.2f}",
+         ]
+     unknown = sum(row.get("may_have_cost", 0) for row in rows)
+     if unknown:
+@@ -113,7 +117,7 @@ def _one_and_several(rows):
+     pairs = [pair for pair in zip(alone, several) if all(row["given"]["pawing"] != NO_ANSWER for row in pair)]
+     table_rows = []
+     for shown, answers in (("The clip's first picture", [one for one, _ in pairs]), ("Several in a row", [more for _, more in pairs])):
+-        table_rows.append((shown, _seen_of("pawing", "yes", answers), _claimed_pawing(answers)))
++        table_rows.append((shown, seen_of("pawing", "yes", answers), claimed_pawing(answers)))
+     return [
+         "## Pawing, with one picture and with several",
+         "",
+@@ -132,9 +136,9 @@ def _one_and_several(rows):
+ def _false_alarms(without, questions_a_night):
+     if not without:
+         return ["No answer about a picture without a lamb, so nothing is known about false alarms."]
+-    alarms = _says(without, "lamb", "yes")
++    alarms = says(without, "lamb", "yes")
+     if alarms:
+-        a_night = f"about {_rate(len(alarms) * questions_a_night / len(without))}"
++        a_night = f"about {rate(len(alarms) * questions_a_night / len(without))}"
+     else:
+         # The highest rate that still gives no false alarm in this many pictures one time in 20.
+         highest = (1 - 0.05 ** (1 / len(without))) * questions_a_night
+@@ -148,49 +152,49 @@ def _false_alarms(without, questions_a_night):
+     by_kind = {}
+     for row in without:
+         by_kind.setdefault(row["kind"], []).append(row)
+-    kinds = [(kind, count(len(_says(of_kind, "lamb", "yes")), len(of_kind))) for kind, of_kind in sorted(by_kind.items())]
++    kinds = [(kind, count(len(says(of_kind, "lamb", "yes")), len(of_kind))) for kind, of_kind in sorted(by_kind.items())]
+     return lines + table(("Kind of picture without a lamb", "False alarms"), kinds)
+ 
+ 
+ def _score(question, values, rows):
+     counted = [row for row in rows if row[question]]
+-    unsure = len(_says(counted, question, CANNOT_TELL))
++    unsure = len(says(counted, question, CANNOT_TELL))
+     return [
+-        *table(("Right answer", "Answered right"), [(value, _seen_of(question, value, rows)) for value in values]),
++        *table(("Right answer", "Answered right"), [(value, seen_of(question, value, rows)) for value in values]),
+         "",
+         f'- "{CANNOT_TELL}": {count(unsure, len(counted))}',
+         f"- Not counted, nobody can say: {len(rows) - len(counted)}",
+     ]
+ 
+ 
+-def _lamb_is(rows, value):
++def lamb_is(rows, value):
+     return [row for row in rows if row["lamb"] == value]
+ 
+ 
+-def _answered_without(rows):
+-    return [row for row in _lamb_is(rows, "no") if row["given"]["lamb"] != NO_ANSWER]
++def answered_without(rows):
++    return [row for row in lamb_is(rows, "no") if row["given"]["lamb"] != NO_ANSWER]
+ 
+ 
+-def _says(rows, question, value):
++def says(rows, question, value):
+     return [row for row in rows if row["given"][question] == value]
+ 
+ 
+-def _seen_of(question, value, rows):
++def seen_of(question, value, rows):
+     """How many of the pictures where this is the right answer got it."""
+     of_class = [row for row in rows if row[question] == value]
+-    return count(len(_says(of_class, question, value)), len(of_class))
++    return count(len(says(of_class, question, value)), len(of_class))
+ 
+ 
+-def _claimed_pawing(rows):
++def claimed_pawing(rows):
+     without = [row for row in rows if row["pawing"] == "no" and row["given"]["pawing"] != NO_ANSWER]
+-    return count(len(_says(without, "pawing", "yes")), len(without))
++    return count(len(says(without, "pawing", "yes")), len(without))
+ 
+ 
+ def _share(part, whole):
+     return f"{100 * part / whole:.1f} %"
+ 
+ 
+-def _rate(a_night):
++def rate(a_night):
+     return f"{round(a_night, 3):g}"
+ 
+ 
+diff --git a/pocs/nytt-lam/picture-test/tests/test_claude.py b/pocs/nytt-lam/picture-test/tests/test_claude.py
+index 2c391f6..7727f10 100644
+--- a/pocs/nytt-lam/picture-test/tests/test_claude.py
++++ b/pocs/nytt-lam/picture-test/tests/test_claude.py
+@@ -304,6 +304,9 @@ class ClaudeTest(unittest.TestCase):
+         self.assertIn("numbered in that order", several[-1]["text"])
+         self.assertIn("- The run: $0.0030, of a limit of $10", self.report)
+         self.assertIn("- Per season, one camera, 60480 questions: $120.96", self.report)  # only the questions with several
++        with contextlib.redirect_stdout(io.StringIO()) as out:
++            compare.main([str(self.run_folder)])
++        self.assertIn("| $120.96 |", out.getvalue())
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/pocs/nytt-lam/picture-test/tests/test_picture_test.py b/pocs/nytt-lam/picture-test/tests/test_picture_test.py
+index fcce031..e53ead8 100644
+--- a/pocs/nytt-lam/picture-test/tests/test_picture_test.py
++++ b/pocs/nytt-lam/picture-test/tests/test_picture_test.py
+@@ -242,7 +242,7 @@ class PictureTest(unittest.TestCase):
+     def test_16_who_says_yes_to_anything_flips_on_every_picture(self):
+         _, compared = self.both_ways(SMALL, "always-yes")
+         for line in (
+-            "# always-yes on the part `judge`, with the lamb question turned round",
++            "## Run 1 and 2: the same but for the wording",
+             "| In all | 5 of 5 (100.0 %) | 0 of 5 (0.0 %) |", "| With a lamb | 2 of 2 (100.0 %) | 0 of 2 (0.0 %) |",
+             "| Without a lamb | 2 of 2 (100.0 %) | 0 of 2 (0.0 %) |",
+             "| a.jpg | yes | yes | no |", "| c.jpg | no | yes | no |", "| e.jpg | nobody can say | yes | no |",
+@@ -287,18 +287,30 @@ class PictureTest(unittest.TestCase):
+                 self.run_command(rows, "always-right", "--in-a-row")
+             self.assertIn(f"nothing asked: {why}", str(stopped.exception))
+ 
+-    def test_20_refuses_runs_that_cannot_be_compared(self):
++    def test_20_saved_runs_side_by_side(self):
++        runs = []
++        for model, options in (("always-yes", ()), ("always-right", ("--in-a-row",)), ("always-no", ("--wording", "turned"))):
++            self.run_command(CLIPS, model, *options)
++            runs.append(self.run_folder)
++        compared = self.compare(*runs)
++        for line in (
++            "| 1 | always-yes | plain | 1 | 1 of 1 (100.0 %) | 480 (9 of 9) | 4 of 9 (44.4 %) | 2 of 2 (100.0 %) | 6 of 6 (100.0 %) | nothing paid | failed |",
++            "| 2 | always-right | plain | 2-3 | 1 of 1 (100.0 %) | 0 (0 of 2) | 2 of 2 (100.0 %) | 1 of 1 (100.0 %) | 0 of 2 (0.0 %) | nothing paid | passed |",
++            "| 3 | always-no | turned | 1 | 1 of 1 (100.0 %) | 480 (9 of 9) | 4 of 9 (44.4 %) | 0 of 2 (0.0 %) | 0 of 6 (0.0 %) | nothing paid | failed |",
++        ):
++            self.assertIn(line, compared.splitlines())
++        self.assertNotIn("the same but for the wording", compared)
++
++    def test_21_refuses_runs_that_cannot_be_compared(self):
+         self.run_command(SMALL, "always-yes")
+         first = self.run_folder
+         self.run_command(SMALL[:4], "always-yes")
+         other_file = self.run_folder
+-        self.run_command(SMALL, "always-no", "--wording", "turned")
+-        other_model = self.run_folder
+         self.run_command(SMALL, "always-yes", part="tune")
+         old = self.folder / "old"
+         old.mkdir()
+         (old / "answers.json").write_text('{"part": "judge"}')
+-        for run, why in ((first, "both runs have the wording plain"), (other_model, "another model"), (other_file, "another answer file"), (self.run_folder, "another part: judge and tune"), (old, "saved before runs could be compared"), (self.folder, "No such file")):
++        for run, why in ((other_file, "another answer file"), (self.run_folder, "another part, tune and judge"), (old, "saved before runs could be compared"), (self.folder, "No such file")):
+             with self.subTest(why), self.assertRaises(SystemExit) as stopped:
+                 self.compare(first, run)
+             self.assertIn("nothing compared: ", str(stopped.exception))

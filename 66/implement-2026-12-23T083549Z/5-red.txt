@@ -1,0 +1,15 @@
+Broken: picture_test/claude.py: 'for picture in pictures) + QUESTION_TOKENS' -> 'for picture in pictures[:1]) + QUESTION_TOKENS'
+F
+======================================================================
+FAIL: test_16_pictures_in_a_row_are_numbered_and_priced (tests.test_claude.ClaudeTest.test_16_pictures_in_a_row_are_numbered_and_priced)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/934817919280/scratchpad/f66/wt/66-implement/pocs/nytt-lam/picture-test/tests/test_claude.py", line 294, in test_16_pictures_in_a_row_are_numbered_and_priced
+    self.assertIn(f"dry run, nothing asked: 2 questions to {SONNET}, about {tokens_in} tokens in and 1200 out", out)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'dry run, nothing asked: 2 questions to claude-sonnet-5-6, about 1430 tokens in and 1200 out' not found in 'dry run, nothing asked: 2 questions to claude-sonnet-5-6, about 1230 tokens in and 1200 out (assumed: 600 per answer), about $0.0145. Add --real to ask and pay.\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.504s
+
+FAILED (failures=1)

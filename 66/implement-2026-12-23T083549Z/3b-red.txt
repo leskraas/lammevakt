@@ -1,0 +1,26 @@
+Broken: picture_test/claude.py: 'if len(pictures) > 1:' -> 'if False:'
+F
+======================================================================
+FAIL: test_16_pictures_in_a_row_are_numbered_and_priced (tests.test_claude.ClaudeTest.test_16_pictures_in_a_row_are_numbered_and_priced)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/934817919280/scratchpad/f66/wt/66-implement/pocs/nytt-lam/picture-test/tests/test_claude.py", line 301, in test_16_pictures_in_a_row_are_numbered_and_priced
+    self.assertEqual([part.get("text") for part in several[:-1]], ["Picture 1:", None, "Picture 2:", None, "Picture 3:", None])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [None, None, None] != ['Picture 1:', None, 'Picture 2:', None, 'Picture 3:', None]
+
+First differing element 0:
+None
+'Picture 1:'
+
+Second list contains 3 additional elements.
+First extra element 3:
+None
+
+- [None, None, None]
++ ['Picture 1:', None, 'Picture 2:', None, 'Picture 3:', None]
+
+----------------------------------------------------------------------
+Ran 1 test in 0.554s
+
+FAILED (failures=1)

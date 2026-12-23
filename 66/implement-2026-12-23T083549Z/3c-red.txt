@@ -1,0 +1,15 @@
+Broken: picture_test/report.py: '_claimed_pawing(answers)))' -> '_claimed_pawing(alone)))'
+F
+======================================================================
+FAIL: test_18_clips_are_asked_about_with_one_picture_and_with_several (tests.test_picture_test.PictureTest.test_18_clips_are_asked_about_with_one_picture_and_with_several)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/934817919280/scratchpad/f66/wt/66-implement/pocs/nytt-lam/picture-test/tests/test_picture_test.py", line 279, in test_18_clips_are_asked_about_with_one_picture_and_with_several
+    self.assertIn(line, report.splitlines())
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '| Several in a row | 1 of 1 (100.0 %) | 1 of 2 (50.0 %) |' not found in ['# made-up on the part `judge`: passed', '', '1 of 1 (100.0 %) pictures with a lamb found, at least 90 % needed; 0 of 2 without one a false alarm, about 0 a night, at most 1 allowed.', '', '- Pictures used: 7', '- Clips used: 3 (pictures from no clip: 0)', '', '## Pawing, with one picture and with several', '', 'The same 3 clips each time. Clips without a usable answer to both questions, left out: 0.', '', '| Shown | Pawing seen | Pawing claimed where there was none |', '| --- | --- | --- |', "| The clip's first picture | 0 of 1 (0.0 %) | 0 of 2 (0.0 %) |", '| Several in a row | 1 of 1 (100.0 %) | 0 of 2 (0.0 %) |', '', 'A good result here does not carry over to the barn: the open pictures in a row were taken within 2 seconds, and the camera at the first farm sends one every 5-10 seconds (ADR 0003).', '', 'Everything below, and the outcome above, is about the questions with several pictures.', '', '## False alarms', '', 'A lamb claimed where there is none.', '', '- In all: 0 of 2 (0.0 %)', '- Per night, at 480 questions a night: none seen, but it could still be up to about 373 (95 % sure)', '', '| Kind of picture without a lamb | False alarms |', '| --- | --- |', '| calm ewe | 0 of 1 (0.0 %) |', '| ewe pawing | 0 of 1 (0.0 %) |', '', '## Posture', '', '| Right answer | Answered right |', '| --- | --- |', '| upright | 1 of 1 (100.0 %) |', '| lying | 0 of 1 (0.0 %) |', '| changing | no pictures |', '', '- "cannot tell": 0 of 2 (0.0 %)', '- Not counted, nobody can say: 1', '', '## Pawing', '', '| Right answer | Answered right |', '| --- | --- |', '| yes | 1 of 1 (100.0 %) |', '| no | 1 of 2 (50.0 %) |', '', '- "cannot tell": 0 of 3 (0.0 %)', '- Not counted, nobody can say: 0', '', '## Lamb', '', '| Right answer | Answered right |', '| --- | --- |', '| yes | 1 of 1 (100.0 %) |', '| no | 2 of 2 (100.0 %) |', '', '- "cannot tell": 0 of 3 (0.0 %)', '- Not counted, nobody can say: 0', '', '## Wrong pictures', '', '"cannot tell" and "no answer" are listed too.', '', '| Picture | Kind | Question | Right answer | Given |', '| --- | --- | --- | --- | --- |', '| q1.jpg, q2.jpg, q3.jpg | ewe with lamb | posture | lying | upright |', '| q1.jpg, q2.jpg, q3.jpg | ewe with lamb | pawing | no | yes |']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (failures=1)
