@@ -360,3 +360,29 @@ test('a list that comes while another step fails gets the reason too', async ({ 
   await expect(row(page, 'A')).toHaveText(`A ferdig ${ended.time}«Vannblære» ${waterBag.time} er ikke lagret. Fødselen er ferdig ${ended.time}.Forkast`)
   expect(posts, 'two tries for B, and the question about A').toBe(3)
 })
+
+test('a «Lam født» that waited for contact says why it was refused, but not one that had been saved', async ({ page, browser, serve }) => {
+  const other = await twoPhones(page, browser, (await serve(4148, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
+  const loseAnswers = async (route: Route) => {
+    if (route.request().method() === 'POST') await route.fetch()
+    await route.abort()
+  }
+  await page.route(calls, loseAnswers)
+  await tap(page, 'Lam født, A', 3)
+  await page.unroute(calls, loseAnswers)
+  await page.route(calls, gone)
+  const lamb = await tap(page, 'Lam født, B', 2)
+  await settle(page)
+  await button(page, 'Lam født, B').tap() // one more lamb
+  await expect(row(page, 'B').locator('.lv-unsaved p')).toContainText(' og «Lam født»')
+  await expect(page.locator('[aria-busy=true]')).toHaveCount(0)
+  await showAgain(other)
+  const ended = await tap(other, 'Ferdig, A')
+  const endedB = await tap(other, 'Ferdig, B')
+  await page.unroute(calls, gone)
+  await showAgain(page)
+
+  await expect(row(page, 'A')).toHaveText(`A ferdig ${ended.time}`)
+  await expect(row(page, 'B')).toHaveText(new RegExp(`^B ferdig ${endedB.time}«Lam født» ${lamb.time} og «Lam født» \\d\\d:\\d\\d er ikke lagret\\. Fødselen er ferdig ${endedB.time}\\.Forkast$`))
+  await onlyDiscard(page, 'B')
+})
