@@ -1,0 +1,13 @@
+== pocs/nytt-lam
+Already up to date
+
+Done in 258ms using pnpm v10.28.0
+
+> nytt-lam@ check /tmp/claude-0/s/792851071792/scratchpad/wt/75-implement/pocs/nytt-lam
+> cd picture-test && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t .
+
+....................................................
+----------------------------------------------------------------------
+Ran 52 tests in 26.195s
+
+OK

@@ -1,0 +1,18 @@
+@@ -78 +78 @@ def main(argv=None):
+-        if first["wording"] != second["wording"] and all(first.get(key) == second.get(key) for key in THE_REST):
++        if False and all(first.get(key) == second.get(key) for key in THE_REST):
+
+F
+======================================================================
+FAIL: test_16_who_says_yes_to_anything_flips_on_every_picture (tests.test_picture_test.PictureTest.test_16_who_says_yes_to_anything_flips_on_every_picture)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/792851071792/scratchpad/wt/75-implement/pocs/nytt-lam/picture-test/tests/test_picture_test.py", line 251, in test_16_who_says_yes_to_anything_flips_on_every_picture
+    self.assertIn(line, compared.splitlines())
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '## Run 1 and 2, which differ only in wording' not found in ['# Runs on the part `judge`, side by side', '', '| Run | Model | Wording | Pictures per question | Lambs found | False alarms per night | Posture right | Pawing seen | Pawing claimed where there was none | Cost per season | Outcome |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |', '| 1 | always-yes | plain | 1 | 2 of 2 (100.0 %) | 480 (2 of 2) | 2 of 4 (50.0 %) | 1 of 1 (100.0 %) | 2 of 2 (100.0 %) | nothing paid | failed |', '| 2 | always-yes | turned | 1 | 0 of 2 (0.0 %) | 0 (0 of 2) | 2 of 4 (50.0 %) | 1 of 1 (100.0 %) | 2 of 2 (100.0 %) | nothing paid | failed |', '', '- Run 1: /tmp/tmpifr0b84n/runs/20261223-095828-890963-always-yes-judge, 480 questions a night, 60480 a season', '- Run 2: /tmp/tmpifr0b84n/runs/20261223-095828-892496-turned-always-yes-judge, 480 questions a night, 60480 a season']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+FAILED (failures=1)

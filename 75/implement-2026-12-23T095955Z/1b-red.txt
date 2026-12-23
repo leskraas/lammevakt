@@ -1,0 +1,18 @@
+@@ -64 +64 @@ def summary(run):
+-        "Cost per season": f"${season:.2f}" if season is not None else "not known" if "price" in run else "nothing paid",
++        "Cost per season": f"${2 * season:.2f}" if season is not None else "not known" if "price" in run else "nothing paid",
+
+F
+======================================================================
+FAIL: test_16_pictures_in_a_row_are_numbered_and_priced (tests.test_claude.ClaudeTest.test_16_pictures_in_a_row_are_numbered_and_priced)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/792851071792/scratchpad/wt/75-implement/pocs/nytt-lam/picture-test/tests/test_claude.py", line 310, in test_16_pictures_in_a_row_are_numbered_and_priced
+    self.assertIn("| $120.96 |", "\n".join(self.compared(first, self.run_folder)))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '| $120.96 |' not found in '# Runs on the part `judge`, side by side\n\n| Run | Model | Wording | Pictures per question | Lambs found | False alarms per night | Posture right | Pawing seen | Pawing claimed where there was none | Cost per season | Outcome |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 1 | claude-sonnet-5-6 | plain | 3 | none | 0 (0 of 1) | 1 of 1 (100.0 %) | none | 0 of 1 (0.0 %) | $241.92 | not judged |\n| 2 | claude-haiku-5-5 | turned | 3 | none | no answer about a clip without a lamb | 0 of 1 (0.0 %) | none | none | $12.10 | not judged |\n\n- Run 1: /tmp/tmp02u89zu7/runs/20261223-095851-943874-in-a-row-claude-sonnet-5-6-judge, 480 questions a night, 60480 a season, effort `low`, question version `e9ad5bf2`\n- Run 2: /tmp/tmp02u89zu7/runs/20261223-095851-974772-turned-in-a-row-claude-haiku-5-5-judge, 480 questions a night, 60480 a season, effort `low`, question version `e9ad5bf2`'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.672s
+
+FAILED (failures=1)

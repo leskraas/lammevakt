@@ -1,0 +1,31 @@
+@@ -63 +63 @@ def summary(run):
+-        "Pawing claimed where there was none": _claimed_pawing(rows),
++        "Pawing claimed where there was none": _seen_of("pawing", "no", rows),
+
+F
+======================================================================
+FAIL: test_22_saved_runs_side_by_side_with_the_numbers_of_their_reports (tests.test_picture_test.PictureTest.test_22_saved_runs_side_by_side_with_the_numbers_of_their_reports)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/792851071792/scratchpad/wt/75-implement/pocs/nytt-lam/picture-test/tests/test_picture_test.py", line 330, in test_22_saved_runs_side_by_side_with_the_numbers_of_their_reports
+    self.assertEqual(rows, [
+    ~~~~~~~~~~~~~~~~^^^^^^^^
+        ["Run", "Model", "Wording", "Pictures per question", "Lambs found", "False alarms per night", "Posture right", "Pawing seen", "Pawing claimed where there was none", "Cost per season", "Outcome"],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        ["3", "always-no", "turned", "1", "1 of 1 (100.0 %)", "480 (9 of 9)", "4 of 9 (44.4 %)", "0 of 2 (0.0 %)", "0 of 6 (0.0 %)", "nothing paid", "failed"],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ])
+    ^^
+AssertionError: Lists differ: [['Ru[376 chars])', '0 of 6 (0.0 %)', 'nothing paid', 'failed'[310 chars]ed']] != [['Ru[376 chars])', '6 of 6 (100.0 %)', 'nothing paid', 'faile[308 chars]ed']]
+
+First differing element 2:
+['1',[86 chars] of 2 (100.0 %)', '0 of 6 (0.0 %)', 'nothing paid', 'failed']
+['1',[86 chars] of 2 (100.0 %)', '6 of 6 (100.0 %)', 'nothing paid', 'failed']
+
+Diff is 1060 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.099s
+
+FAILED (failures=1)

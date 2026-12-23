@@ -1,0 +1,18 @@
+@@ -30 +30 @@ def outcome_of(run):
+-    if why := not_complete(run):
++    if why := run["stopped"]:
+
+F
+======================================================================
+FAIL: test_17_a_run_that_was_cut_off_is_compared_as_not_complete (tests.test_claude.ClaudeTest.test_17_a_run_that_was_cut_off_is_compared_as_not_complete)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/792851071792/scratchpad/wt/75-implement/pocs/nytt-lam/picture-test/tests/test_claude.py", line 326, in test_17_a_run_that_was_cut_off_is_compared_as_not_complete
+    self.assertTrue(lines[5].endswith("| $6048.00 | not judged |"), lines[5])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : | 2 | claude-haiku-5-5 | turned | 1 | 0 of 1 (0.0 %) | 0 (0 of 1) | 2 of 2 (100.0 %) | none | 0 of 2 (0.0 %) | $6048.00 | failed |
+
+----------------------------------------------------------------------
+Ran 1 test in 0.641s
+
+FAILED (failures=1)
