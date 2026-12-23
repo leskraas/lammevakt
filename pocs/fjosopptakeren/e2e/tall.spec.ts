@@ -128,7 +128,9 @@ test('one question when it is opened, taken up and for each tap, one at a time, 
   expect(await status!.textContent(), 'the same element, so a screen reader hears it').toBe('Får ikke kontakt med Lammevakt')
 
   await takeUp(page)
+  await expect(page.getByRole('status'), 'what it said before the phone slept is no longer known').toHaveText('Henter tallene', { timeout: 1_000 })
   const retry = page.getByRole('button')
+  await expect(retry).toHaveCount(0)
   await expect.poll(() => asked.length).toBe(4)
   await asked[3].abort()
   await retry.tap()

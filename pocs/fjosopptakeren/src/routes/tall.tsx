@@ -23,7 +23,11 @@ function Page() {
     if (mine === question.current) setSaid(answer) // old numbers never stand as new
   }
   useEffect(() => {
-    const wake = () => void (document.hidden || ask())
+    function wake() {
+      if (document.hidden) return
+      setSaid((was) => (was === 'silent' ? 'asking' : was)) // that no answer came before the phone slept says nothing about now
+      ask()
+    }
     ask()
     document.addEventListener('visibilitychange', wake)
     return () => {
