@@ -254,7 +254,8 @@ test('a small picture that can’t be fetched becomes a dashed box with its time
 })
 
 test('between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place', async ({ page, barn }) => {
-  barn.fill(await barn.draw(page, '#345'), Array.from({ length: 72 }, (_, i) => NOW - (71 - i) * 20 * 60_000))
+  const picture = await barn.draw(page, '#345')
+  barn.fill(picture, Array.from({ length: 72 }, (_, i) => NOW - (71 - i) * 20 * 60_000))
   let letThrough = () => {}
   const held = new Promise<void>((resolve) => (letThrough = resolve))
   const fetched = asksFor(page, '/bilde/')
@@ -282,11 +283,13 @@ test('between gap rows, small pictures are fetched only near the screen, and one
   }, { intervals: [50], timeout: 20_000 }).toBe(72)
   expect(new Set(fetched).size, 'each picture once').toBe(72)
 
-  const last = (await page.getByRole('img', { name: 'Bilde' }).last().elementHandle())!
-  barn.setClock('2027-04-07T04:42:20+00:00')
+  const newest = (await page.getByRole('img', { name: 'Bilde fra fjøset, 06:41' }).elementHandle())!
+  barn.setClock('2027-04-07T04:52:20+00:00')
+  barn.fill(picture, [at('7 06:51:20')])
   await takeUp(page)
-  await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:42 71 hull over 10 min')
-  expect(await last.evaluate((img) => img.isConnected), 'the new day keeps the pictures that are there').toBe(true)
+  await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:52 71 hull over 10 min')
+  await expect(rows(page).first()).toHaveText('06:51')
+  expect(await newest.evaluate((img) => img.isConnected), 'a new picture in the same hour keeps the ones that are there').toBe(true)
   await expectGoodPage(page)
 })
 
