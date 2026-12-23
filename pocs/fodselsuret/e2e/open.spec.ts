@@ -61,10 +61,11 @@ test("the farm's code opens the app once per phone, and nothing else does", asyn
     }
     const farm = await ask(session)
     expect(farm.page).toContain('Ingen fødsler i gang')
-    expect(key, 'made slowly, so the code cannot be guessed fast from it').toBe(scryptSync(CODE, 'fodselsuret', 32).toString('hex'))
+    expect(key, 'made slowly, so the code cannot be guessed fast from it').toBe(scryptSync(CODE, 'fodselsuret memory', 32).toString('hex'))
     const nobody = await ask()
     const fast = createHmac('sha256', CODE).update('fodselsuret').digest('hex') // what phones got before #103
-    for (const stranger of [nobody, await ask(`${name}=${fast}`), await ask(`${name}=${'0'.repeat(key.length)}`), await ask(`${name}=1`)]) {
+    const fromCode = scryptSync(CODE, 'fodselsuret', 32).toString('hex') // before #118: a stranger could make it from a guessed code, past the count
+    for (const stranger of [nobody, await ask(`${name}=${fast}`), await ask(`${name}=${fromCode}`), await ask(`${name}=${'0'.repeat(key.length)}`), await ask(`${name}=1`)]) {
       expect(stranger.page).toContain('Gårdskode')
       expect(stranger.page).not.toContain('Ingen fødsler i gang')
       expect(stranger.list).toBe(nobody.list)
@@ -108,14 +109,18 @@ test('when the server fails, the page says so and only the log says why', async 
 })
 
 test('when the database fails, the page says so and only the log says why', async ({ page, serve }) => {
-  const { url, log } = await serve(4114, { DATABASE_URL: 'postgres://someone:made-up@127.0.0.1:1/nowhere' })
+  const address = 'postgres://someone:made-up@127.0.0.1:1/nowhere'
+  const { url, log } = await serve(4114, { DATABASE_URL: address })
   const answers: Promise<string>[] = []
   page.on('response', (answer) => answers.push(answer.text()))
 
   await openFarm(page, url)
   await expect(page.getByText('Ingen kontakt.')).toBeVisible()
   await page.reload()
-  await expect(page.getByText('Ingen kontakt.')).toBeVisible()
+  await expect(page.getByLabel('Gårdskode'), 'without the count nobody new gets in').toBeVisible()
+  await page.context().addCookies([{ name: 'fodselsuret', value: scryptSync(CODE, `fodselsuret ${address}`, 32).toString('hex'), url }])
+  await page.reload()
+  await expect(page.getByText('Ingen kontakt.'), 'a phone let in before').toBeVisible()
   expect(log()).toContain('NeonDbError')
   expect((await Promise.all(answers.map((answer) => answer.catch(() => '')))).join()).not.toMatch(/Neon|made-up|connecting/)
 })

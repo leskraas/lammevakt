@@ -35,6 +35,12 @@ const SCHEMA = `do $$ begin
     lambing_id int not null references lambing,
     at timestamptz not null -- when the action ran
   );
+  create table if not exists code_tries ( -- one row, for the whole farm
+    farm boolean primary key default true check (farm),
+    wrong timestamptz[] not null default '{}', -- the wrong codes that still count
+    refused_until timestamptz
+  );
+  insert into code_tries default values on conflict do nothing;
 end $$`
 
 let db: Promise<Database> | undefined

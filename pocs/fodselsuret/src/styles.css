@@ -90,4 +90,5 @@ main > .lv-muted { margin-top: 15px; }
 @media (max-width:383px) { #hint { min-height: 41px; } } /* here the hint takes two lines and the error one */
 .code .lv-btn { width: 100%; }
 .code [aria-invalid=true] { border: 2px solid var(--text); padding: 0 13px; }
-.wrong { display: flex; align-items: center; gap: 8px; }
+.said { display: flex; align-items: center; gap: 8px; }
+.said svg { flex: none; }

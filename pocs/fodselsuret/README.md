@@ -28,4 +28,9 @@ action, who acted, the lambing and the time (ADR 0005). No screen shows the log.
 `docs/agents/verify/features/fodselsuret.md`.
 
 In production it needs `FARM_CODE`, at least 10 characters, and `DATABASE_URL`, a Neon Postgres database, where
-it makes its own tables. Without them the app says «Ingen kontakt.» and the server's log says why. A new `FARM_CODE` signs every phone out.
+it makes its own tables. Without them the app says «Ingen kontakt.» and the server's log says why. A new `FARM_CODE` or a new `DATABASE_URL` signs every phone out.
+
+The tenth wrong code within 10 minutes makes every try refused for 10 minutes, the right code too: one count for the whole
+farm, in the database (`src/tries.server.ts`). A phone already let in notices nothing. What such a phone keeps is made from
+the code and the database's address, so a stranger can't try codes as logins, past the count.
+To let everyone try again at once: `update code_tries set wrong = '{}', refused_until = null`.
