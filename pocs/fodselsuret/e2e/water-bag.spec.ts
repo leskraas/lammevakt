@@ -33,7 +33,7 @@ test('one tap on «Vannblære» puts the 30-minute clock in the place of the str
       await held
       await route.continue()
     })
-    await page.clock.fastForward(700) // taps on the list wait 600 ms after it changes
+    await page.waitForTimeout(700) // taps on the list wait 600 ms after it changes. Not `fastForward`: the server refuses a tap from the next minute
     await button.focus()
     await button.tap()
     await expect(button).toHaveAttribute('aria-busy', 'true')
