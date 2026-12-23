@@ -4,7 +4,6 @@ QUESTIONS or CANNOT_TELL. These stand-ins never open the picture."""
 
 from .answers import CANNOT_TELL, QUESTIONS
 
-
 MODELS = {
     "always-yes": lambda picture: {"posture": "upright", "pawing": "yes", "lamb": "yes"},
     "always-no": lambda picture: {"posture": "upright", "pawing": "no", "lamb": "no"},

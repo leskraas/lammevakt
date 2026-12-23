@@ -56,6 +56,10 @@ class PictureTest(unittest.TestCase):
         with patch.dict(MODELS, {"made-up": ask}):
             return self.run_command(rows, "made-up", *options)
 
+    def scored(self, found, lambs, false_alarms, without, *options):
+        yes = [*range(found), *range(lambs, lambs + false_alarms)]
+        return self.run_answers(many(lambs, without), {f"{i}.jpg": "yes" for i in yes}, *options)
+
     def test_1_counts_each_class_and_names_the_wrong_pictures(self):
         report = self.run_command(SMALL, "always-yes")
         for line in (
@@ -99,8 +103,10 @@ class PictureTest(unittest.TestCase):
         self.assertIn("| calm ewe | 3 of 3 (100.0 %) |", self.run_command(rows, "always-yes"))
 
     def test_4_no_false_alarm_still_says_how_many_it_could_be(self):
-        report = self.run_command(many(30, 300), "always-right")
-        self.assertIn("none seen, but it could still be up to about 5 (95 % sure)", report)
+        for without, up_to in ((300, 5), (10, 124)):
+            with self.subTest(without):
+                report = self.run_command(many(30, without), "always-right")
+                self.assertIn(f"none seen, but it could still be up to about {up_to} (95 % sure)", report)
 
     def test_5_the_stand_ins(self):
         for model, outcome in (("always-yes", "failed"), ("always-no", "failed"), ("always-right", "passed")):
@@ -109,13 +115,18 @@ class PictureTest(unittest.TestCase):
                 self.assertEqual(title, f"# {model} on the part `judge`: {outcome}")
 
     def test_6_the_pass_line(self):
-        for found, false_alarms, without, outcome in (
-            (27, 0, 300, "passed"), (26, 0, 300, "failed"), (30, 1, 300, "failed"), (30, 1, 480, "passed"),
+        uneven = ("--questions-a-minute", 8.3, "--hours-a-night", 1)  # 8.3 * 60 is a little over 498 in floats
+        for found, lambs, false_alarms, without, options, outcome in (
+            (90, 100, 0, 300, (), "passed"), (89, 100, 0, 300, (), "failed"),
+            (30, 30, 1, 480, (), "passed"), (30, 30, 1, 479, (), "failed"), (30, 30, 1, 498, uneven, "passed"),
         ):
             with self.subTest(found=found, false_alarms=false_alarms, without=without):
-                yes = [*range(found), *range(30, 30 + false_alarms)]
-                report = self.run_answers(many(30, without), {f"{i}.jpg": "yes" for i in yes})
+                report = self.scored(found, lambs, false_alarms, without, *options)
                 self.assertTrue(report.splitlines()[0].endswith(f": {outcome}"), report[:300])
+
+    def test_14_a_near_miss_shows_the_counts(self):
+        self.assertIn("188 of 209 (90.0 %) pictures with a lamb found, at least 90 % needed", self.scored(188, 209, 0, 300))
+        self.assertIn("5 false alarms in 2399 pictures, about 1 a night, at most 1 allowed", self.scored(30, 30, 5, 2399))
 
     def test_7_no_verdict_on_tune_or_without_both_kinds(self):
         for rows, part, why in (
@@ -162,6 +173,7 @@ class PictureTest(unittest.TestCase):
         self.assertEqual(len(list(self.folder.glob("runs/*"))), 2)
         saved = json.loads((self.run_folder / "answers.json").read_text())
         self.assertEqual((saved["model"], saved["part"]), ("always-yes", "judge"))
+        self.assertEqual(saved["questions_a_night"], 480)
         self.assertEqual([picture["picture"] for picture in saved["pictures"]], ["a.jpg", "b.jpg", "c.jpg", "d.jpg", "e.jpg"])
         self.assertEqual(saved["pictures"][0]["given"], {"posture": "upright", "pawing": "yes", "lamb": "yes"})
         self.assertEqual(saved["pictures"][0]["clip"], "7")

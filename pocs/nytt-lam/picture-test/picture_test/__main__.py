@@ -22,8 +22,8 @@ def positive(text):
 def ask(model, picture):
     given = model(picture)
     for question, values in QUESTIONS.items():
-        if given[question] not in (*values, CANNOT_TELL):
-            sys.exit(f"stopped at picture {picture.name!r}: {given[question]!r} is no answer about {question}")
+        if given.get(question) not in (*values, CANNOT_TELL):
+            sys.exit(f"stopped at picture {picture.name!r}: {given.get(question)!r} is no answer about {question}")
     return given
 
 

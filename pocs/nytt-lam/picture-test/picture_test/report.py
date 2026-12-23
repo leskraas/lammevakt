@@ -14,11 +14,11 @@ def verdict(part, rows, questions_a_night):
     if not lambs or not without:
         return "not judged", f"no picture {'without' if lambs else 'with'} a lamb"
     found, alarms = _says_lamb(lambs), _says_lamb(without)
-    a_night = len(alarms) * questions_a_night / len(without)
+    a_night = round(len(alarms) * questions_a_night / len(without), 9)
     enough = len(found) * 100 >= LAMBS_FOUND_PERCENT * len(lambs)
     why = (
-        f"{_share(len(found), len(lambs))} of the pictures with a lamb found, at least {LAMBS_FOUND_PERCENT} % needed; "
-        f"{_rate(a_night)} false alarms a night, at most {FALSE_ALARMS_A_NIGHT} allowed"
+        f"{_count(len(found), len(lambs))} pictures with a lamb found, at least {LAMBS_FOUND_PERCENT} % needed; "
+        f"{len(alarms)} false alarms in {len(without)} pictures, about {_rate(a_night)} a night, at most {FALSE_ALARMS_A_NIGHT} allowed"
     )
     return "passed" if enough and a_night <= FALSE_ALARMS_A_NIGHT else "failed", why
 
