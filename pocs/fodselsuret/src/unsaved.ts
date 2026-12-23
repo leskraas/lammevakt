@@ -1,9 +1,8 @@
 import { useSyncExternalStore } from 'react'
-import type { Step } from './clock'
+import type { Lambing } from './db.server'
 
 /** A tap with its own key and time, so sending it again is the same change. */
 export type Tap = { key: string; at: number } & ({ kind: 'start'; name: string } | { kind: 'water_bag' | 'finish'; id: number })
-type Lambing = { id: number; key: string; steps: Step[] }
 
 export const TAP_NAMES = { start: 'Fødsel i gang', water_bag: 'Vannblære', finish: 'Ferdig' }
 
@@ -25,7 +24,7 @@ export const keep = (more: Tap[]) => set([...taps.filter(({ key }) => !more.some
 export const drop = (gone: Tap[]) => set(taps.filter(({ key }) => !gone.some((tap) => tap.key === key)))
 
 /** Whether the server's list lacks what the tap would change. A water bag another phone logged is there too. */
-export function isMissing(tap: Tap, lambings: Lambing[]) {
+export function isMissing(tap: Tap, lambings: Pick<Lambing, 'id' | 'key' | 'steps'>[]) {
   if (tap.kind === 'start') return !lambings.some(({ key }) => key === tap.key)
   const lambing = lambings.find(({ id }) => id === tap.id)
   return !!lambing && !lambing.steps.some(({ kind }) => kind === tap.kind)

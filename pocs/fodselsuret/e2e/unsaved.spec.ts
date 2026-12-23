@@ -29,10 +29,10 @@ function tapTimes(page: Page) {
 }
 
 test('a step that is not saved says so and the old clock runs on, until «Prøv igjen» saves it with its first time', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4124, { SEED: 'A:50,B:40' })).url)
+  await openFarm(page, (await serve(4124, { SEED: 'A:50,B:70' })).url)
   const a = lambing(page, 'A')
   const frame = a.locator('.lv-unsaved')
-  await expect(names(page)).toHaveText(['A', 'B'])
+  await expect(names(page)).toHaveText(['B', 'A'])
   await settle(page)
   const startServer = await stopServer(page)
   const steps = () => button(page, 'Vannblære, A').boundingBox()
@@ -65,6 +65,7 @@ test('a step that is not saved says so and the old clock runs on, until «Prøv 
     await startServer()
     await button(page, 'Vannblære, A').tap()
     await expect(page.getByRole('listitem').filter({ hasText: /^A ferdig \d\d:\d\d$/ }), 'the focus is on its line').toBeFocused()
+    await expect(page.getByRole('listitem'), 'the line stands where the water bag put the lambing').toContainText(['A ferdig', 'B'])
     await expect(names(page)).toHaveText(['B'])
     expect(new Set(sent).size, 'one time for each step, however often it was sent').toBe(2)
     expect(sent.at(-1)).toBeGreaterThan(sent.at(-2)!)
@@ -189,6 +190,55 @@ test('«Ingen kontakt» stands from the first request that fails until one is an
   await showAgain()
   await expect(noContact(page)).toHaveCount(0)
   expect(await boxes()).toEqual(atTheBottom)
+
+  await stopServer(page)
+  await page.evaluate(() => {
+    const now = Date.now
+    Date.now = () => now() + 26 * 3600_000
+  })
+  await showAgain()
+  await expect(noContact(page), 'a time from another day has its date').toHaveText(/siden \d+\. [a-z]+ \d\d:\d\d$/)
+})
+
+test('the message comes when the first try gets no answer, not when the last one gives up', async ({ page, serve }) => {
+  await openFarm(page, (await serve(4129, { SEED: 'A:50' })).url)
+  await expect(names(page)).toHaveText(['A'])
+  await settle(page)
+  let answer = () => {}
+  const held = new Promise<void>((resolve) => (answer = resolve))
+  let posts = 0
+  await page.route(calls, async (route) => {
+    if (posts++ === 0) return route.abort()
+    await held // a server that hangs
+    await route.continue()
+  })
+  await button(page, 'Vannblære, A').tap()
+  await expect(lambing(page, 'A')).toContainText('er ikke lagret. Klokka går fortsatt fra')
+  await expect(button(page, 'Vannblære, A'), 'it is still being tried').toHaveAttribute('aria-busy', 'true')
+  answer()
+  await expect(lambing(page, 'A')).toContainText('0 min siden vannblære')
+  await expect(lambing(page, 'A')).not.toContainText('er ikke lagret')
+})
+
+test('a message that is in view does not scroll the list, also when the top of its lambing is not', async ({ page, serve }) => {
+  await openFarm(page, (await serve(4130, { SEED: 'A:50,B:40,C:30,D:20,E:10' })).url)
+  await expect(names(page)).toHaveCount(5)
+  await settle(page)
+  await stopServer(page)
+  const waterBag = button(page, 'Vannblære, B')
+  await waterBag.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top - 80))
+  const top = async (name: string) => (await button(page, name).boundingBox())!.y
+  const before = await top('Vannblære, B')
+  expect((await lambing(page, 'B').boundingBox())!.y, 'its top is above the screen').toBeLessThan(0)
+  await waterBag.tap()
+  await expect(lambing(page, 'B')).toContainText('er ikke lagret')
+  expect(await top('Vannblære, B')).toBe(before)
+
+  await settle(page)
+  const again = await top('Prøv igjen, B')
+  await button(page, 'Prøv igjen, B').tap()
+  await settle(page)
+  expect(await top('Prøv igjen, B'), 'also when «Prøv igjen» fails').toBe(again)
 })
 
 test('a step the server refuses gets the same message, and is no lost contact', async ({ page, serve }) => {

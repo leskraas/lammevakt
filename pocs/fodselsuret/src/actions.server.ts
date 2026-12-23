@@ -4,7 +4,7 @@ import { NAME_LENGTH } from './name'
 /** Who acts. The server decides it from how the caller got in, never from the input. */
 export type Actor = 'farm' | 'camera'
 
-/** A rule about the lambing or the time said no, so sending the same again changes nothing. */
+/** A rule about the lambing or the time said no, so sending the same again at once changes nothing. */
 export class Refused extends Error {}
 
 type Action<Input> = {
