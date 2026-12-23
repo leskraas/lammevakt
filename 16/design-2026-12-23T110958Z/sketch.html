@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111412">
+<title>Fjøset</title>
+<!-- A SKETCH for lammevakt#16, thrown away after the design. The server, the code and the picture are made up in this file.
+     The made-up code is lam-eksempel. ?s=<state> picks the state, &band=0 hides the sketch's own controls, &wait=1 keeps the busy look.
+     States: hjem (the phone's home screen, drawn) kode feil laast utensvar byttet jobber fjoset stenger (the code is changed while the page is open)
+     verst-feil verst-laast verst-utensvar (a long code with spaces) -->
+<style>
+/* Copied from docs/design/tokens.css and components.css: only what these screens use. */
+:root {
+  color-scheme: dark;
+  --bg: #111412; --control: #2b332c; --pressed: #3a443b; --edge: #737d74; --muted: #aab3aa; --text: #eef1ec; --fill: #dbe3d9; --on-fill: #111412;
+  --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+.lv-muted { color: var(--muted); }
+.lv-field { display: block; width: 100%; min-width: 0; height: 56px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 12px; background: var(--bg); color: var(--text); font: inherit; caret-color: var(--text); }
+.lv-btn {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; padding: 0 18px; border: 0; border-radius: 12px;
+  color: var(--text); font: 600 17px/1.2 var(--font-system); letter-spacing: -.005em; cursor: pointer;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease-out, transform 120ms cubic-bezier(.23,1,.32,1);
+}
+.lv-main { background: var(--fill) linear-gradient(#e4ebe2,#d6dfd4); color: var(--on-fill); box-shadow: inset 0 1px 0 #f4f8f3, 0 1px 2px rgba(0,0,0,.5), 0 8px 20px -8px rgba(0,0,0,.8); }
+@media (hover:hover) and (pointer:fine) { .lv-main:hover { background: #eef4ec; } }
+.lv-main:active { background: #b9c4b7; box-shadow: none; transform: scale(.98); }
+.lv-btn[aria-disabled=true] { background: var(--pressed); color: var(--text); box-shadow: none; transform: none; cursor: default; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+@media (prefers-reduced-motion:reduce) { .lv-btn { transition: none; } .lv-btn:active { transform: none; } }
+
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.35 var(--font-system); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+h1, p { margin: 0; }
+::selection { background: var(--fill); color: var(--on-fill); }
+[hidden] { display: none !important; }
+
+/* The code page */
+.code { max-width: 390px; margin: 0 auto; padding: calc(64px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
+.app-icon { display: block; width: 56px; height: 56px; border-radius: 13px; }
+.code h1 { margin: 16px 0 24px; font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
+.code label { display: block; margin-bottom: 8px; font-weight: 600; }
+.code [aria-invalid=true] { border: 2px solid var(--text); padding: 0 13px; }
+.say { display: flex; align-items: flex-start; gap: 8px; min-height: 23px; margin: 8px 0 17px; font-size: 15px; line-height: 20px; } /* one line's room, so the button stays put */
+.say svg { flex: none; }
+@media (max-width: 359px) { .say { min-height: 40px; } } /* here the longest message takes two lines */
+@media (max-width: 250px) { .say { min-height: 60px; } } /* and three with the text at 200 % */
+@media (min-width: 600px) and (min-height: 600px) { .code { padding-top: 153px; } } /* a computer, not a phone on its side */
+@media (orientation: landscape) and (max-height: 500px) { .code { padding-top: calc(16px + env(safe-area-inset-top)); } } /* a phone on its side: «Åpne» stays on the screen */
+
+/* Fjøset, as #15 built it: only here to see where the code leads */
+.barn { max-width: 600px; margin: 0 auto; padding-top: env(safe-area-inset-top); }
+.barn header { min-height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+.barn h1 { font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
+h1:focus { outline: none; } /* the focus only rests here when one page takes the other’s place */
+.chip { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+.shot { position: relative; aspect-ratio: 16/9; }
+.shot svg { display: block; width: 100%; height: 100%; }
+.shot span { position: absolute; right: 12px; bottom: 10px; padding: 3px 8px; border-radius: 6px; background: var(--bg); font-size: 13px; }
+.num { display: flex; align-items: baseline; gap: 7px; padding: 16px 16px 0; font-size: 19px; line-height: 1.05; letter-spacing: -.01em; }
+.num b { font-size: 48px; font-weight: 600; letter-spacing: -.035em; } .num b i { font: inherit; font-size: 22px; letter-spacing: -.015em; }
+.facts { display: flex; justify-content: space-between; margin: 6px 16px 0; font-size: 15px; }
+
+/* The phone's home screen, drawn: not part of the app */
+.home { position: relative; min-height: 100vh; max-width: 390px; margin: 0 auto; padding: 84px 27px 0; background: radial-gradient(120% 60% at 50% 100%,#2c352e,#111412 75%); display: grid; grid-template-columns: repeat(4,60px); justify-content: space-between; align-content: start; gap: 26px 0; }
+.home button { width: 60px; padding: 0; border: 0; background: none; color: var(--text); font: 400 12px/1.3 var(--font-system); text-align: center; cursor: pointer; }
+.home img { display: block; width: 60px; height: 60px; border-radius: 14px; margin-bottom: 5px; }
+.home i { display: block; width: 60px; height: 60px; border-radius: 14px; background: rgba(255,255,255,.07); }
+
+/* The sketch's own controls: not part of the app */
+.band { position: fixed; inset: auto 0 0; display: flex; gap: 4px; overflow-x: auto; padding: 8px; background: #e9ebe8; color: #1b1f1c; font: 600 13px/1.2 system-ui, sans-serif; align-items: center; }
+.band button { flex: none; min-height: 40px; padding: 0 11px; border: 0; border-radius: 9px; background: #cfd4ce; color: inherit; font: inherit; cursor: pointer; }
+.band button[aria-pressed=true] { background: #1b1f1c; color: #fff; }
+.band span { flex: none; padding: 0 6px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<nav class="band" id="band" aria-label="Sketch controls"></nav>
+<script>
+const ICON = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjMmIzMzJjIi8+PGNsaXBQYXRoIGlkPSJiIj48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iNjQiIGhlaWdodD0iNDcuNSIvPjwvY2xpcFBhdGg+PGcgY2xpcC1wYXRoPSJ1cmwoI2IpIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMy42NjciPjxwYXRoIGQ9Ik0xNS41MDAgNDUuNjY3VjI2LjQxN0wzMiAxNi4zMzNsMTYuNTAwIDEwLjA4NHYxOS4yNTB6IiBmaWxsPSIjZWVmMWVjIiBzdHJva2U9IiNlZWYxZWMiLz48cGF0aCBkPSJNMjQuNjY3IDQ5VjMzLjUwMGgxNC42NjZWNDlNMjQuNjY3IDMzLjUwMEwzOS4zMzMgNDcuNTAwTTM5LjMzMyAzMy41MDBMMjQuNjY3IDQ3LjUwMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmIzMzJjIiBzdHJva2Utd2lkdGg9IjMiLz48L2c+PC9zdmc+Cg=='
+const params = new URLSearchParams(window.name.startsWith('s=') ? window.name : location.search)
+const stage = document.getElementById('stage')
+const icon = (shape) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shape}</svg>`
+const exclamation = icon('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.300v.2"/>')
+const clock = icon('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')
+const dashedRing = icon('<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.4 3.3"/>') // the design system's shape for «no answer»
+const ringWithDot = icon('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>')
+
+/* ---------- the made-up server ---------- */
+const MIN = 60_000, CODE = 'lam-eksempel'
+let clockNow = () => Date.now(), silent = false
+let wrongs = [], lockedUntil = 0
+const time = (at) => new Intl.DateTimeFormat('nb-NO', { timeZone: 'Europe/Oslo', hour: '2-digit', minute: '2-digit' }).format(Math.ceil(at / MIN) * MIN) // up to a whole minute, so it is never too early
+async function open(code) {
+  await new Promise((done) => setTimeout(done, 250))
+  if (silent) return { is: 'silent' }
+  const now = clockNow()
+  if (now < lockedUntil) return { is: 'locked', until: time(lockedUntil) } // also the right code, and a refused try does not make the wait longer
+  if (code.trim() === CODE) return { is: 'open' }
+  wrongs = [...wrongs.filter((at) => now - at < 10 * MIN), now]
+  if (wrongs.length < 10) return { is: 'wrong' }
+  wrongs = []
+  lockedUntil = now + 10 * MIN
+  return { is: 'locked', until: time(lockedUntil) }
+}
+
+/* ---------- the code page ---------- */
+const says = {
+  hint: () => ['lv-muted', 'Du skriver den bare én gang her.'],
+  changed: () => ['', 'Koden er byttet. Skriv den nye.'],
+  wrong: () => ['', exclamation + '<span>Feil kode. Prøv igjen.</span>'],
+  locked: ({ until }) => ['', clock + `<span>For mange forsøk. Prøv igjen etter ${until}.</span>`],
+  silent: () => ['', dashedRing + '<span>Får ikke kontakt. Prøv igjen.</span>'],
+}
+function codePage(first = 'hint', typed = '', extra = {}) {
+  stage.innerHTML = `<main class="code"><img class="app-icon" src="${ICON}" alt=""><h1 tabindex="-1">Fjøset</h1><form method="post" novalidate>
+    <label for="code">Gårdskode</label>
+    <input class="lv-field" id="code" name="code" type="text" required maxlength="200" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-describedby="say">
+    <p class="say" id="say" role="status"></p>
+    <button class="lv-btn lv-main">Åpne</button></form></main>`
+  const form = stage.querySelector('form'), field = stage.querySelector('input'), say = stage.querySelector('.say'), button = stage.querySelector('button')
+  let resting = first === 'changed' ? 'changed' : 'hint', busy = false
+  const tell = (state, more = {}) => {
+    const [tone, words] = says[state](more)
+    say.className = `say ${tone}`; say.innerHTML = words
+    field.setAttribute('aria-invalid', state === 'wrong')
+  }
+  const work = (on) => { busy = on; field.readOnly = on; button.setAttribute('aria-disabled', on); button.textContent = on ? 'Prøver' : 'Åpne' }
+  field.value = typed
+  tell(first, extra)
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    if (busy) return
+    if (!field.value.trim()) return field.focus() // nothing is sent, and it is no try
+    work(true); tell(resting)
+    const [answer] = await Promise.all([open(field.value), new Promise((done) => setTimeout(done, 600))]) // long enough to be seen, also when the same answer comes again
+    if (answer.is === 'open') return barnPage(true)
+    work(false); tell(answer.is, answer)
+    if (answer.is === 'wrong') field.focus()
+  })
+  return { work, tell }
+}
+
+/* ---------- where it leads, and where it starts ---------- */
+function barnPage(moveFocus) {
+  stage.innerHTML = `<main class="barn"><header><h1 tabindex="-1">Fjøset</h1><p class="chip" role="status">${ringWithDot}Kameraet sender</p></header>
+    <div class="shot">${BARN}<span>Tegnet, ikke et bilde</span></div>
+    <p class="num"><b>4<i> sek</i></b> siden siste bilde</p><p class="facts"><span>Kom 03:12:08</span><span class="lv-muted">Grense 10 min</span></p></main>`
+  if (moveFocus) stage.querySelector('h1').focus()
+}
+const BARN = `<svg viewBox="0 0 320 180" role="img" aria-label="Siste bilde fra fjøset, 03:12"><rect width="320" height="180" fill="#3b403c"/><path d="M0 70h320v110H0z" fill="#4c524d"/><path d="M0 46h320M0 60h320M30 36v36M130 36v36M230 36v36" stroke="#7d857e" stroke-width="3"/><g fill="#aab0a9"><ellipse cx="78" cy="88" rx="24" ry="14"/><ellipse cx="250" cy="86" rx="22" ry="15"/><ellipse cx="128" cy="126" rx="34" ry="22"/><ellipse cx="196" cy="146" rx="16" ry="9"/></g></svg>`
+function homeScreen() {
+  stage.innerHTML = `<div class="home">${'<i></i>'.repeat(6)}<button type="button"><img src="${ICON}" alt="">Fjøset</button>${'<i></i>'.repeat(5)}</div>`
+  stage.querySelector('button').addEventListener('click', () => codePage())
+}
+
+/* ---------- the states ---------- */
+const WRONG = 'dette-er-feil', LONG = 'søya på øvre nordgarden lammer alltid når det snør i april'
+const night = () => { const at = Date.UTC(2027, 3, 6, 1, 12, 8), t0 = performance.now(); clockNow = () => at + performance.now() - t0 } // 03:12:08 in Norway
+const lock = () => { night(); lockedUntil = clockNow() + 10 * MIN; return { until: time(lockedUntil) } }
+const states = {
+  hjem: ['Hjem-skjerm', homeScreen],
+  kode: ['Kode', () => codePage()],
+  feil: ['Feil kode', () => codePage('wrong', WRONG)],
+  laast: ['10 feil', () => { const until = lock(); codePage('locked', WRONG, until) }],
+  utensvar: ['Uten svar', () => { silent = true; codePage('silent', WRONG) }],
+  byttet: ['Koden byttet', () => codePage('changed')],
+  jobber: ['Prøver', () => codePage('hint', WRONG).work(true)],
+  fjoset: ['Fjøset', () => barnPage()],
+  stenger: ['Stenges ute', () => { barnPage(); setTimeout(() => { codePage('changed'); stage.querySelector('h1').focus() }, 4000) }],
+  'verst-feil': [, () => codePage('wrong', LONG)],
+  'verst-laast': [, () => { const until = lock(); codePage('locked', LONG, until) }],
+  'verst-utensvar': [, () => { silent = true; codePage('silent', LONG) }],
+}
+const band = document.getElementById('band')
+function go(name) {
+  silent = false; wrongs = []; lockedUntil = 0; clockNow = () => Date.now()
+  states[name][1]()
+  for (const b of band.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.s === name)
+}
+if (params.get('band') === '0') band.remove()
+else {
+  band.innerHTML = '<span>Skisse</span>' + Object.entries(states).filter(([, [label]]) => label).map(([s, [label]]) => `<button type="button" data-s="${s}">${label}</button>`).join('')
+  band.addEventListener('click', (event) => event.target.dataset.s && go(event.target.dataset.s))
+}
+go(params.get('s') in states ? params.get('s') : 'kode')
+</script>
+</body>
+</html>

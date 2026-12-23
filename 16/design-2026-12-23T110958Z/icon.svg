@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The app icon for Fjøset. Square on purpose: the phone rounds the corners. The barn is the one from the page's own empty frame, filled so it holds at 60 px. -->
+  <rect width="64" height="64" fill="#2b332c"/>
+  <clipPath id="b"><rect x="0" y="0" width="64" height="47.5"/></clipPath>
+  <g clip-path="url(#b)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.667">
+    <path d="M15.500 45.667V26.417L32 16.333l16.500 10.084v19.250z" fill="#eef1ec" stroke="#eef1ec"/>
+    <path d="M24.667 49V33.500h14.666V49M24.667 33.500L39.333 47.500M39.333 33.500L24.667 47.500" fill="none" stroke="#2b332c" stroke-width="3"/>
+  </g>
+</svg>
