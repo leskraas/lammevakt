@@ -116,6 +116,16 @@ test('the bar lies 12 px above the start bar, has no timeout, and goes at the ne
   await expect(bar(page), 'also when the next step is not saved').toHaveCount(0)
 })
 
+test('with the text at 200 % a step and its time still share a line, and the bar leaves room for the list', async ({ page, serve }) => {
+  await page.setViewportSize({ width: 195, height: 422 })
+  await openFarm(page, (await serve(4159)).url)
+  await page.getByLabel('Søye eller binge').fill('Søye 2417 i bingen innerst')
+  await tap(page, 'Fødsel i gang')
+  await expect(bar(page)).toBeVisible()
+  expect((await bar(page).locator('.whole').boundingBox())!.height).toBeLessThan(30)
+  expect((await bar(page).boundingBox())!.height).toBeLessThan(422 / 2)
+})
+
 test('two lambs saved together share the bar, and «Angre» takes back only the last', async ({ page, serve }) => {
   await openFarm(page, (await serve(4155, { SEED: 'A:50:20' })).url)
   await expect(names(page)).toHaveText(['A'])
