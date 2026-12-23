@@ -37,7 +37,7 @@ rm "$QA_DIR/pictures/9.jpg"; score always-yes --part judge  # exit 1, names 9.jp
 
 Each run prints its verdict and the path of its `report.md`; the two that stop
 add no folder under `$QA_DIR/runs`. Evidence: the output and the reports.
-Clean up with `rm -r "$QA_DIR"`.
+Clean up with `rm -r "${QA_DIR:?}"`.
 
 ## Gotchas
 
