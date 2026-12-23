@@ -64,6 +64,7 @@ h1:focus { outline: none; } /* the focus only rests here when «Prøv igjen» go
 .hour .lv-grid { margin-top: 8px; }
 .ten { padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
 .ten .lv-big { font-size: min(48px, 20vw); line-height: 1.05; } /* fits a phone with everything at 200 % */
+@media (max-width: 279px) { .ten .lv-facts { flex-direction: column; min-height: 40.5px; } } /* the count and the range get a line each before the count is here, so the buttons don't move */
 .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 64px; } /* room for the slider (#18): 48 px, 12 above and 4 below */
 .steps .lv-btn { flex-wrap: wrap; align-content: center; gap: 0 7px; padding: 0 4px; } /* at 200 % the arrow gets its own line */
 .steps .lv-btn[aria-disabled=true] { background: none; box-shadow: none; color: var(--muted); cursor: default; }

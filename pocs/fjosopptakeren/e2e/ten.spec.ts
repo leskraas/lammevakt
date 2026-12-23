@@ -35,10 +35,15 @@ test('a tap on a picture in Natta opens its ten minutes on that picture, and «F
   await expect(count(page)).toHaveText(/^\s*$/) // nothing is claimed before the list is here
   for (const button of [previous(page), next(page)]) await expect(button).toBeDisabled()
   const places = () => page.locator('.lv-facts, .steps').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().top))
-  const before = await places()
+  const placesAt = async (width: number) => {
+    await page.setViewportSize({ width, height: 844 })
+    return places()
+  }
+  const before = [await placesAt(195), await placesAt(390)] // 195 px is the same phone with everything at 200 %
   letThrough()
   await expect(count(page)).toHaveText('Bilde 1 av 40')
-  expect(await places(), 'nothing moves when the list comes').toEqual(before)
+  expect([await placesAt(195), await placesAt(390)], 'nothing moves when the list comes').toEqual(before)
+  await expect(page.locator('[aria-live], [role=status]'), 'a step says the time and the count').toHaveText(['02:20:01', 'Bilde 1 av 40'])
 
   const picture = page.getByRole('img')
   await expect(picture).toHaveJSProperty('naturalHeight', 960)
