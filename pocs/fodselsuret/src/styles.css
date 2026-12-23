@@ -38,7 +38,7 @@
 }
 .lv-tall { min-height: 56px; }
 .lv-bare, .lv-logged { background: none; box-shadow: none; }
-.lv-logged { color: var(--muted); }
+.lv-logged { color: var(--muted); cursor: default; }
 .lv-stack { flex-direction: column; gap: 1px; padding: 4px 10px; }
 .lv-sub { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 400; color: var(--muted); white-space: nowrap; }
 .lv-steps { display: grid; gap: 8px; margin-top: 16px; }

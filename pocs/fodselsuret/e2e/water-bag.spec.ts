@@ -63,6 +63,7 @@ test('one tap on «Vannblære» puts the 30-minute clock in the place of the str
   await test.step('it stays in its place with its time, and cannot be logged again', async () => {
     await expect(button).toHaveText(/^Vannblære\d\d:\d\d$/)
     await expect(button).toHaveAttribute('aria-disabled', 'true')
+    await expect(button, 'no hand, since it does nothing').toHaveCSS('cursor', 'default')
     const sent = saves.length
     await page.clock.fastForward(700)
     await button.tap({ force: true })
