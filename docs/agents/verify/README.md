@@ -55,7 +55,7 @@ For «Fjøset», set from what it does on 2026-12-23. `pnpm --dir pocs/fjosoppta
 
 | What | Limit |
 | --- | --- |
-| Questions to `/_serverFn/` while the page is open | 1 every 5 seconds, and 1 when it becomes visible again |
+| Questions to `/_serverFn/` while the page is open | 1 every 5 seconds, 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» unless one is on its way |
 | Downloads of one picture (`/bilde/<id>`) | 1 |
 | axe findings, `serious` or `critical`, in any state | 0 |
 

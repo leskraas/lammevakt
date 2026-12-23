@@ -50,7 +50,7 @@ test('a picture the camera sends by FTP is on the phone when the page is opened,
   expect(all.includes(KEY), 'the key was sent to the browser').toBe(false)
 })
 
-test('a picture that is slow or never comes leaves the page saying that it is fetching, never a time over an empty box', async ({ page, barn }) => {
+test('for the first 5 seconds without the picture the page says that it is fetching, never a time over an empty box', async ({ page, barn }) => {
   await barn.upload(page, '#345')
   let fail = () => {}
   const failed = new Promise<void>((resolve) => (fail = resolve))
@@ -254,7 +254,7 @@ test('at 10 minutes without a picture everything turns at once: the page can’t
 })
 
 test('when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back', async ({ page, barn }) => {
-  test.setTimeout(90_000)
+  test.setTimeout(120_000)
   const retry = page.getByRole('button')
   barn.silence()
   await page.goto(barn.url)
@@ -297,6 +297,13 @@ test('when the receiver does not answer the page says so within 5 seconds, never
   await expect(noAnswer(page)).toBeVisible(inTime)
   await expect(page.getByRole('status')).not.toHaveCSS('color', amber)
   await expect(age(page)).not.toHaveCSS('color', amber)
+
+  barn.wake()
+  barn.age((52 * 60 + 8) * 60 + 5)
+  await expect(age(page)).toHaveText('52 t 8 min uten bilder', inTime)
+  barn.silence()
+  await expect(page.getByText(/^Bilde \d+\.\s\S+ \d\d:\d\d:\d\d, 52\st\s8\smin\sgammelt$/)).toBeVisible(inTime)
+  await expectGoodPage(page) // the longest line there is
 })
 
 test('a question that fails at once leaves the page as it is for 5 seconds, and «Prøv igjen» asks at once', async ({ page, barn }) => {
@@ -596,6 +603,8 @@ test('on a phone on its side the picture, the age and the facts are all on the s
 
   barn.silence()
   for (const part of [noAnswer(page), age(page), page.getByRole('img')]) await expect(part).toBeInViewport({ ratio: 1, ...inTime })
+  const below = await page.getByRole('button').evaluate((button) => document.documentElement.scrollHeight - button.getBoundingClientRect().bottom - scrollY)
+  expect(below, 'room for the focus ring under the button').toBeGreaterThanOrEqual(16)
   barn.wake()
 
   await page.setViewportSize({ width: 422, height: 195 }) // the same phone with everything at 200 %
