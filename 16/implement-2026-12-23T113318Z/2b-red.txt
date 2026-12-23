@@ -1,0 +1,38 @@
+$ git diff
+--- a/pocs/fjosopptakeren/src/code-page.js
++++ b/pocs/fjosopptakeren/src/code-page.js
+-      return location.replace(location.href.split('#')[0])
++      return location.replace("/")
+
+Running 1 test using 1 worker
+
+
+[1/1] e2e/code.spec.ts:51:1 › the right code opens the page asked for, once per phone for over 90 days, and is found nowhere
+  1) e2e/code.spec.ts:51:1 › the right code opens the page asked for, once per phone for over 90 days, and is found nowhere 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByRole('heading', { name: 'Siden finnes ikke' })
+    Expected: focused
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Siden finnes ikke' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Siden finnes ikke' })
+
+
+      69 |   await expect(field(page)).toHaveJSProperty('readOnly', true)
+      70 |   await button(page).dispatchEvent('click') // tap() would wait for the button to be enabled
+    > 71 |   await expect(page.getByRole('heading', { name: 'Siden finnes ikke' })).toBeFocused()
+         |                                                                          ^
+      72 |   expect(page.url()).toBe(`${barn.url}finnes-ikke?a=1`)
+      73 |   expect(tries).toBe(1)
+      74 |
+        at /tmp/claude-0/s/662617257572/scratchpad/factory/wt/16-implement/pocs/fjosopptakeren/e2e/code.spec.ts:71:74
+
+    Error Context: test-results/code-the-right-code-opens--f6af5-0-days-and-is-found-nowhere/error-context.md
+
+
+  1 failed
+    e2e/code.spec.ts:51:1 › the right code opens the page asked for, once per phone for over 90 days, and is found nowhere 

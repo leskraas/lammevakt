@@ -1,0 +1,41 @@
+$ git diff
+--- a/pocs/fjosopptakeren/src/start.ts
++++ b/pocs/fjosopptakeren/src/start.ts
+-const farmOnly = createMiddleware().server(async ({ next, request, pathname, handlerType }) => (await door(request, pathname, handlerType === 'serverFn')) ?? next())
++const farmOnly = createMiddleware().server(async ({ next, request, pathname, handlerType }) => (pathname === '/finnes-ikke' ? null : await door(request, pathname, handlerType === 'serverFn')) ?? next())
+
+Running 1 test using 1 worker
+
+
+[1/1] e2e/code.spec.ts:17:1 › without the code every address shows only the code page, and a picture or a data call gives nothing
+e2e/code.spec.ts:17:1 › without the code every address shows only the code page, and a picture or a data call gives nothing
+
+
+  1) e2e/code.spec.ts:17:1 › without the code every address shows only the code page, and a picture or a data call gives nothing 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByLabel('Gårdskode')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByLabel('Gårdskode') with timeout 5000ms
+      - waiting for getByLabel('Gårdskode')
+
+
+      42 |   for (const path of ['', 'finnes-ikke?a=1', 'bilde']) {
+      43 |     await page.goto(barn.url + path)
+    > 44 |     await expect(field(page)).toBeVisible()
+         |                               ^
+      45 |     expect(page.url()).toBe(barn.url + path)
+      46 |     expect(await page.locator('body').innerText()).toMatch(/^Fjøset\s+Gårdskode\s+Du skriver den bare én gang her\.\s+Åpne$/)
+      47 |   }
+        at /tmp/claude-0/s/662617257572/scratchpad/factory/wt/16-implement/pocs/fjosopptakeren/e2e/code.spec.ts:44:31
+
+    Error Context: test-results/code-without-the-code-ever-ca902-r-a-data-call-gives-nothing/error-context.md
+
+
+  1 failed
+    e2e/code.spec.ts:17:1 › without the code every address shows only the code page, and a picture or a data call gives nothing 

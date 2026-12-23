@@ -1,0 +1,33 @@
+$ git diff
+--- a/pocs/fjosopptakeren/src/door.server.ts
++++ b/pocs/fjosopptakeren/src/door.server.ts
+-    const code = farmCode()
++    const code = farmCode(); console.log(typed)
+
+Running 1 test using 1 worker
+
+
+[1/1] e2e/code.spec.ts:51:1 › the right code opens the page asked for, once per phone for over 90 days, and is found nowhere
+  1) e2e/code.spec.ts:51:1 › the right code opens the page asked for, once per phone for over 90 days, and is found nowhere 
+
+    Error: a secret got out
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      84 |   const all = [...(await Promise.all(sent)), ...addresses, barn.log(), cookie.value].join()
+      85 |   expect(all).toContain('Gårdskode')
+    > 86 |   for (const secret of [KEY, CODE]) expect(all.includes(secret), 'a secret got out').toBe(false)
+         |                                                                                      ^
+      87 | })
+      88 |
+      89 | test('a wrong code says so, the tenth is refused until a time, and then the right one is too', async ({ page, barn, request }) => {
+        at /tmp/claude-0/s/662617257572/scratchpad/factory/wt/16-implement/pocs/fjosopptakeren/e2e/code.spec.ts:86:86
+
+    Error Context: test-results/code-the-right-code-opens--f6af5-0-days-and-is-found-nowhere/error-context.md
+
+
+  1 failed
+    e2e/code.spec.ts:51:1 › the right code opens the page asked for, once per phone for over 90 days, and is found nowhere 

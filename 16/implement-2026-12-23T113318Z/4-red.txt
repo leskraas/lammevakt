@@ -1,0 +1,39 @@
+$ git diff
+--- a/pocs/fjosopptakeren/src/door.server.ts
++++ b/pocs/fjosopptakeren/src/door.server.ts
+-  if (!shut) return
++  if (!shut || pathname.startsWith("/bilde/")) return
+
+Running 1 test using 1 worker
+
+
+[1/1] e2e/code.spec.ts:17:1  without the code every address shows only the code page, and a picture or a data call gives nothing
+e2e/code.spec.ts:17:1  without the code every address shows only the code page, and a picture or a data call gives nothing
+
+
+  1) e2e/code.spec.ts:17:1  without the code every address shows only the code page, and a picture or a data call gives nothing 
+
+    Error: http://127.0.0.1:39127/bilde/f2d258ecfa62cfae49d6963b2c930518
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  2
+    + Received  + 27
+
+      Array [
+    -   401,
+    -   "",
+    +   200,
+    +   "JFIFICC_PROFILE0mntrRGB XYZ acsp-	desc$rXYZgXYZ(bXYZ<wtptPrTRCd(gTRCd(bTRCd(cprt<mlucenUSsRGBXYZ o8XYZ bXYZ $XYZ -paraff    Y
+    + [mlucenUS Google Inc. 2016C	
+    +
+    + 			
+    + 
+    + 		        
+    + C	\"	Q		!1	\"AQ#28atbqu37BR$6XrsvC9Vc+!1A\"Q2aq#S?='n^Bk^+VjfS1kfMS3hZH+Vyhq rl}kQTQrt?foGiZ:5^%msh\\%st%{zgGfjTSTUW!\\o<Lrsm*kU4W*v/FLUeZmX3iZce'TDn9y3WsD)nm5&(\\DM=5DMSW
+    + 7Sgc~rq^jW]7Z50JE51;yFwgl=Z==w:)cQGW:N|=Uj}S:^oXeH>?w^s&vZhnf'>HZ]#J77\"uG&*(D:cV[nhb~q3{;WU-htd4gWj4ooM8>e/{u[j#2UQ=LE&cbf#DDPD{3ZfnbYg]5QOsvpLMznt_^:v2:)[y{7;v6~rfzfLMTQ3Q#)?3[GdkTWqL|)s=D$pPvQObwugnu6u2Em=!w\"u[jEvi7^ZSr3sqq?_df#\"&|5Q!mulATn*v=s]1=1?)Vs>+]1m]MzifbtG#,Q|,}G~=gA6l]7.Dw-=LOpR	W\\{K;Q<}g2~o=O8y~(WCvHM1j&)fzsn;My){&|{Uv)\"#fgKg^Kj48|=Sf}QQs;S_t+UBj7,Sg;S]{;S%M.s>Wr,55\\\\ZWl^M=V*XOtz^u4F@|{@k[s-Mj*GS8\\{Wq4;o4laDSbbgVr-hi$3.rO:gtwF~Uv6l{D~1]:cV[nhb~q=}'hZ|?mS;[NWUb[
+    + wjUM5L}uu>><sjybj%z-_?]w=5uOo7)~W
+    + ^uO?8[S-V}    OjUS-tUT3Twm$qh\\rK>k</WW~]5[#[~6wm~Y
+    + >~W}g^z==~o}Y{VkmcqlvM4S5OJ@^:|;MkEubm,osY++D91]1Mc3M~MKXbbi9k'V    ap2~=:5Mn\"sM1O{3ZfnbYg]5QOsvwzG%PK3$wV-ahwfLgeWjO&:f=GqJsSXzMQ4[c?te_\"Y|nxE/mhNbf-up~7>kUU`EUM3HYkv{r&sG[Ssl,`v-MUu#KniEa.;c}i\\{.bQkV]j&u\\UQL}'~b    W{YUUz\"fU4~C_+nn'K1rr>>&M>XWL?t1~98|Xfl    bmO]joU5U;yw>[/ZGL_Ov\"LOSL5oL:7\\8g.<u:ksj:b}Q3|w={Npm68[=|\\Zz]sU4~9Wzx[9*s(Y0m]\\|D}pLw) mgzqiz/Xi.FVfU8f))>}SLB\"1f'S`[][N@$/oegWgIR]r)M6M={i]dme$Q7\"{~]U3aZd4~v6QUu1M4S?(vo0)8^ttf1vjx|N6f\\ko;_&cfaz%i70=1(5[.EO>OO1qsbo+}J=U^3OgofKzmFY\\|jg~^R>>~?6MNv7XT[Gs78g#>k8u;i6*Ef!/T8skm5eWhY\"rjT>G~}zbrmZbi;~Q+M4K%#o%5
+    + u,]1]?Yj?]o^<<qhY)'{Z/YDkh5a[xrvbOTUUU1M|b*c7/rCMjxvWSO\"}>UJSvulGMt,oYXEWnSrfS*H/]\\w^7wZnySz:x4M>OQG}smLjq\\|'mO~<s2Z%z
+    + %Ufo[6#UOS[,?aI~|.=}71DOP	GioWf1LoM>;3t4l?sQ2/1{f\"){9z8[[A-f?MLm?;R9q,Mung=L2[c:V^g3	8uuWRsh=6kj%w-\\*&iL}Z-I? %P_
