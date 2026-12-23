@@ -1,0 +1,179 @@
+
+Running 5 tests using 1 worker
+
+[1/5] e2e/base-answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+  1) e2e/base-answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer 
+
+    Error: route.fetch: socket hang up
+    Call log:
+      - → POST http://127.0.0.1:4117/_serverFn/095e6802ef940f073f86ae8c6efc2dcd843f2ee38d24197bf018c2d28d4768a9
+        - user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36
+        - accept: application/x-tss-framed, application/x-ndjson, application/json
+        - accept-encoding: gzip,deflate,br
+        - accept-language: en-US
+        - cookie: <redacted>
+        - origin: http://127.0.0.1:4117
+        - referer: http://127.0.0.1:4117/
+        - content-type: application/json
+        - sec-ch-ua: "HeadlessChrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"
+        - sec-ch-ua-mobile: ?0
+        - sec-ch-ua-platform: "Linux"
+        - x-tsr-serverfn: true
+        - content-length: 155
+
+
+      12 | /** The server gets the save, but the phone never gets the answer. */
+      13 | const loseAnswer = async (route: Route) => {
+    > 14 |   if (route.request().method() === 'POST') await route.fetch()
+         |                                                        ^
+      15 |   await route.abort()
+      16 | }
+      17 |
+        at loseAnswer (/tmp/claude-0/s/154119040740/scratchpad/f/wt/123-review/pocs/fodselsuret/e2e/base-answers.spec.ts:14:56)
+        at /tmp/claude-0/s/154119040740/scratchpad/f/wt/123-review/pocs/fodselsuret/e2e/base-answers.spec.ts:128:79
+
+    Error Context: test-results/base-answers-«Ferdig»-show-a0881--and-survives-a-lost-answer/error-context.md
+
+
+[2/5] e2e/base-answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+  2) e2e/base-answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer 
+
+    Error: route.fetch: socket hang up
+    Call log:
+      - → POST http://127.0.0.1:4117/_serverFn/095e6802ef940f073f86ae8c6efc2dcd843f2ee38d24197bf018c2d28d4768a9
+        - user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36
+        - accept: application/x-tss-framed, application/x-ndjson, application/json
+        - accept-encoding: gzip,deflate,br
+        - accept-language: en-US
+        - cookie: <redacted>
+        - origin: http://127.0.0.1:4117
+        - referer: http://127.0.0.1:4117/
+        - content-type: application/json
+        - sec-ch-ua: "HeadlessChrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"
+        - sec-ch-ua-mobile: ?0
+        - sec-ch-ua-platform: "Linux"
+        - x-tsr-serverfn: true
+        - content-length: 155
+
+
+      12 | /** The server gets the save, but the phone never gets the answer. */
+      13 | const loseAnswer = async (route: Route) => {
+    > 14 |   if (route.request().method() === 'POST') await route.fetch()
+         |                                                        ^
+      15 |   await route.abort()
+      16 | }
+      17 |
+        at loseAnswer (/tmp/claude-0/s/154119040740/scratchpad/f/wt/123-review/pocs/fodselsuret/e2e/base-answers.spec.ts:14:56)
+        at /tmp/claude-0/s/154119040740/scratchpad/f/wt/123-review/pocs/fodselsuret/e2e/base-answers.spec.ts:128:79
+
+    Error Context: test-results/base-answers-«Ferdig»-show-a0881--and-survives-a-lost-answer-repeat1/error-context.md
+
+
+[3/5] e2e/base-answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+  3) e2e/base-answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer 
+
+    Error: route.fetch: socket hang up
+    Call log:
+      - → POST http://127.0.0.1:4117/_serverFn/095e6802ef940f073f86ae8c6efc2dcd843f2ee38d24197bf018c2d28d4768a9
+        - user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36
+        - accept: application/x-tss-framed, application/x-ndjson, application/json
+        - accept-encoding: gzip,deflate,br
+        - accept-language: en-US
+        - cookie: <redacted>
+        - origin: http://127.0.0.1:4117
+        - referer: http://127.0.0.1:4117/
+        - content-type: application/json
+        - sec-ch-ua: "HeadlessChrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"
+        - sec-ch-ua-mobile: ?0
+        - sec-ch-ua-platform: "Linux"
+        - x-tsr-serverfn: true
+        - content-length: 155
+
+
+      12 | /** The server gets the save, but the phone never gets the answer. */
+      13 | const loseAnswer = async (route: Route) => {
+    > 14 |   if (route.request().method() === 'POST') await route.fetch()
+         |                                                        ^
+      15 |   await route.abort()
+      16 | }
+      17 |
+        at loseAnswer (/tmp/claude-0/s/154119040740/scratchpad/f/wt/123-review/pocs/fodselsuret/e2e/base-answers.spec.ts:14:56)
+        at /tmp/claude-0/s/154119040740/scratchpad/f/wt/123-review/pocs/fodselsuret/e2e/base-answers.spec.ts:128:79
+
+    Error Context: test-results/base-answers-«Ferdig»-show-a0881--and-survives-a-lost-answer-repeat2/error-context.md
+
+
+[4/5] e2e/base-answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+  4) e2e/base-answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer 
+
+    Error: route.fetch: socket hang up
+    Call log:
+      - → POST http://127.0.0.1:4117/_serverFn/095e6802ef940f073f86ae8c6efc2dcd843f2ee38d24197bf018c2d28d4768a9
+        - user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36
+        - accept: application/x-tss-framed, application/x-ndjson, application/json
+        - accept-encoding: gzip,deflate,br
+        - accept-language: en-US
+        - cookie: <redacted>
+        - origin: http://127.0.0.1:4117
+        - referer: http://127.0.0.1:4117/
+        - content-type: application/json
+        - sec-ch-ua: "HeadlessChrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"
+        - sec-ch-ua-mobile: ?0
+        - sec-ch-ua-platform: "Linux"
+        - x-tsr-serverfn: true
+        - content-length: 155
+
+
+      12 | /** The server gets the save, but the phone never gets the answer. */
+      13 | const loseAnswer = async (route: Route) => {
+    > 14 |   if (route.request().method() === 'POST') await route.fetch()
+         |                                                        ^
+      15 |   await route.abort()
+      16 | }
+      17 |
+        at loseAnswer (/tmp/claude-0/s/154119040740/scratchpad/f/wt/123-review/pocs/fodselsuret/e2e/base-answers.spec.ts:14:56)
+        at /tmp/claude-0/s/154119040740/scratchpad/f/wt/123-review/pocs/fodselsuret/e2e/base-answers.spec.ts:128:79
+
+    Error Context: test-results/base-answers-«Ferdig»-show-a0881--and-survives-a-lost-answer-repeat3/error-context.md
+
+
+[5/5] e2e/base-answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+  5) e2e/base-answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer 
+
+    Error: route.fetch: socket hang up
+    Call log:
+      - → POST http://127.0.0.1:4117/_serverFn/095e6802ef940f073f86ae8c6efc2dcd843f2ee38d24197bf018c2d28d4768a9
+        - user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36
+        - accept: application/x-tss-framed, application/x-ndjson, application/json
+        - accept-encoding: gzip,deflate,br
+        - accept-language: en-US
+        - cookie: <redacted>
+        - origin: http://127.0.0.1:4117
+        - referer: http://127.0.0.1:4117/
+        - content-type: application/json
+        - sec-ch-ua: "HeadlessChrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"
+        - sec-ch-ua-mobile: ?0
+        - sec-ch-ua-platform: "Linux"
+        - x-tsr-serverfn: true
+        - content-length: 155
+
+
+      12 | /** The server gets the save, but the phone never gets the answer. */
+      13 | const loseAnswer = async (route: Route) => {
+    > 14 |   if (route.request().method() === 'POST') await route.fetch()
+         |                                                        ^
+      15 |   await route.abort()
+      16 | }
+      17 |
+        at loseAnswer (/tmp/claude-0/s/154119040740/scratchpad/f/wt/123-review/pocs/fodselsuret/e2e/base-answers.spec.ts:14:56)
+        at /tmp/claude-0/s/154119040740/scratchpad/f/wt/123-review/pocs/fodselsuret/e2e/base-answers.spec.ts:128:79
+
+    Error Context: test-results/base-answers-«Ferdig»-show-a0881--and-survives-a-lost-answer-repeat4/error-context.md
+
+
+  5 failed
+    e2e/base-answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer ─
+    e2e/base-answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer ─
+    e2e/base-answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer ─
+    e2e/base-answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer ─
+    e2e/base-answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer ─

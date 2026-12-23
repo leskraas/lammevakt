@@ -1,0 +1,9 @@
+
+Running 5 tests using 1 worker
+
+[1/5] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[2/5] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[3/5] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[4/5] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[5/5] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+  5 passed (1.1m)

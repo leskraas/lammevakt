@@ -1,0 +1,54 @@
+
+Running 50 tests using 1 worker
+
+[1/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[2/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[3/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[4/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[5/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[6/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[7/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[8/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[9/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[10/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[11/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[12/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[13/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[14/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[15/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[16/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[17/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[18/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[19/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[20/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[21/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[22/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[23/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[24/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[25/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[26/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[27/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[28/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[29/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[30/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[31/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[32/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[33/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[34/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[35/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[36/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[37/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[38/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[39/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[40/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[41/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[42/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[43/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[44/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[45/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[46/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[47/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[48/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[49/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+[50/50] e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer
+  50 passed (6.1m)
