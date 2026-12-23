@@ -1,0 +1,41 @@
+no login GET /icon.svg -> 200 image/svg+xml 708 B, same as public/: true, set-cookie: <redacted>
+no login GET /icon-180.png -> 200 image/png 2823 B, same as public/: true, set-cookie: <redacted>
+no login GET /icon-192.png -> 200 image/png 2553 B, same as public/: true, set-cookie: <redacted>
+no login GET /icon-512.png -> 200 image/png 8521 B, same as public/: true, set-cookie: <redacted>
+no login GET /manifest.webmanifest -> 200 application/manifest+json 392 B, same as public/: true, set-cookie: <redacted>
+no login GET / (html) -> 200 text/html; charset=utf-8 4021 B; code page: true; JPEG: false; names the picture id: false
+no login GET /natta (html) -> 200 text/html; charset=utf-8 4021 B; code page: true; JPEG: false; names the picture id: false
+no login GET /tall (html) -> 200 text/html; charset=utf-8 4021 B; code page: true; JPEG: false; names the picture id: false
+no login GET /finnes-ikke (html) -> 200 text/html; charset=utf-8 4021 B; code page: true; JPEG: false; names the picture id: false
+no login GET / -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+no login GET /bilde/<picture-id> -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+no login GET /bilde/<picture-id> (html) -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+no login GET /_serverFn/7fbcb4c911337fda16e85328a531d14f93474177cc73e8c5d... -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+no login GET /_serverFn/7fbcb4c911337fda16e85328a531d14f93474177cc73e8c5d... (html) -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+no login GET /manifest.webmanifest/..%2fbilde/1f530f5838d9b8a940e46b285d1... -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+no login GET /icon.svg/../bilde/<picture-id> -> 400  0 B; code page: false; JPEG: false; names the picture id: false
+no login GET //bilde/<picture-id> -> 308  0 B; code page: false; JPEG: false; names the picture id: false
+no login GET /%62ilde/<picture-id> -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+no login GET /BILDE/<picture-id> (html) -> 200 text/html; charset=utf-8 4021 B; code page: true; JPEG: false; names the picture id: false
+old login GET /icon.svg -> 200 image/svg+xml 708 B, same as public/: true, set-cookie: <redacted>
+old login GET /icon-180.png -> 200 image/png 2823 B, same as public/: true, set-cookie: <redacted>
+old login GET /icon-192.png -> 200 image/png 2553 B, same as public/: true, set-cookie: <redacted>
+old login GET /icon-512.png -> 200 image/png 8521 B, same as public/: true, set-cookie: <redacted>
+old login GET /manifest.webmanifest -> 200 application/manifest+json 392 B, same as public/: true, set-cookie: <redacted>
+old login GET / (html) -> 200 text/html; charset=utf-8 4001 B; code page: true; JPEG: false; names the picture id: false
+old login GET /natta (html) -> 200 text/html; charset=utf-8 4001 B; code page: true; JPEG: false; names the picture id: false
+old login GET /tall (html) -> 200 text/html; charset=utf-8 4001 B; code page: true; JPEG: false; names the picture id: false
+old login GET /finnes-ikke (html) -> 200 text/html; charset=utf-8 4001 B; code page: true; JPEG: false; names the picture id: false
+old login GET / -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+old login GET /bilde/<picture-id> -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+old login GET /bilde/<picture-id> (html) -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+old login GET /_serverFn/7fbcb4c911337fda16e85328a531d14f93474177cc73e8c5d... -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+old login GET /_serverFn/7fbcb4c911337fda16e85328a531d14f93474177cc73e8c5d... (html) -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+old login GET /manifest.webmanifest/..%2fbilde/1f530f5838d9b8a940e46b285d1... -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+old login GET /icon.svg/../bilde/<picture-id> -> 400  0 B; code page: false; JPEG: false; names the picture id: false
+old login GET //bilde/<picture-id> -> 308  0 B; code page: false; JPEG: false; names the picture id: false
+old login GET /%62ilde/<picture-id> -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+old login GET /BILDE/<picture-id> (html) -> 200 text/html; charset=utf-8 4001 B; code page: true; JPEG: false; names the picture id: false
+open files in the build: /assets/api-prU9741x.js /assets/index-B-vbjom7.js /assets/natta-u1aOeQ-K.js /assets/parts-SkS6hpmo.js /assets/routes-B-R4cp4f.js /assets/styles-OTR9EcbW.css /assets/tall-N6NKuDQX.js /icon-180.png /icon-192.png /icon-512.png /icon.svg /manifest.webmanifest
+any holds a code, the key or the picture id: false
+picture path used: /bilde/<id of the picture shown before the change>

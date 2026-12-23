@@ -1,0 +1,6 @@
+natta small pictures total 145 fetched on opening 24 max downloads of one 1
+natta questions on open 1 during 12 s open 0 on visibilitychange 1 answer bytes [19214,19214]
+axe natta serious/critical: []
+tall questions on open 1 during 12 s open 0 on visibilitychange 1 answer bytes [2510,2825]
+axe tall serious/critical: []
+console errors/warnings: []

@@ -1,0 +1,72 @@
+code page head {"title":"Fjøset","h1":"Fjøset","meta":["viewport=width=device-width, initial-scale=1, viewport-fit=cover","theme-color=#111412","apple-mobile-web-app-title=Fjøset","apple-mobile-web-app-capable=yes","apple-mobile-web-app-status-bar-style=black-translucent"],"links":["preload /icon.svg","icon /icon.svg","apple-touch-icon /icon-180.png","manifest /manifest.webmanifest","stylesheet /assets/styles-OTR9EcbW.css"]}
+code page manifest {"url":"http://127.0.0.1:14110/manifest.webmanifest","errors":[],"installability":[],"data":{"name":"Fjøset","short_name":"Fjøset","lang":"nb","start_url":"/","display":"standalone","background_color":"#111412","theme_color":"#111412","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}}
+stranger message: Du skriver den bare én gang her.
+axe code page new serious/critical: []
+page behind head {"title":"Fjøset","h1":"Fjøset","meta":["viewport=width=device-width, initial-scale=1, viewport-fit=cover","theme-color=#111412","apple-mobile-web-app-title=Fjøset","apple-mobile-web-app-capable=yes","apple-mobile-web-app-status-bar-style=black-translucent"],"links":["stylesheet /assets/styles-OTR9EcbW.css","modulepreload /assets/index-B-vbjom7.js","modulepreload /assets/routes-B-R4cp4f.js","modulepreload /assets/api-prU9741x.js","modulepreload /assets/parts-SkS6hpmo.js","icon /icon.svg","apple-touch-icon /icon-180.png","manifest /manifest.webmanifest","modulepreload http://127.0.0.1:14110/assets/natta-u1aOeQ-K.js","modulepreload http://127.0.0.1:14110/assets/tall-N6NKuDQX.js"]}
+page behind manifest {"url":"http://127.0.0.1:14110/manifest.webmanifest","errors":[],"installability":[],"data":{"name":"Fjøset","short_name":"Fjøset","lang":"nb","start_url":"/","display":"standalone","background_color":"#111412","theme_color":"#111412","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}}
+questions in ~20.5 s open (ms between): 5 [4998,5001,5000,5000] picture downloads: 1
+questions on visibilitychange: 1
+axe fjoset with picture serious/critical: []
+seconds from app up with new code to message: 1.314 img count: 0
+after change: url http://127.0.0.1:14110/ focused: H1 Fjøset status: Koden er byttet. Skriv den nye. icon svg in message: 0 color rgb(238, 241, 236)
+axe code changed serious/critical: []
+old code: Feil kode. Prøv igjen.
+natta before taken up: imgs 1 false
+natta taken up: Koden er byttet. Skriv den nye. http://127.0.0.1:14110/natta
+tall taken up: Koden er byttet. Skriv den nye. http://127.0.0.1:14110/tall
+client nav Natta->Fjøset after change: Koden er byttet. Skriv den nye. http://127.0.0.1:14110/ blob imgs 0
+back after giving way: http://127.0.0.1:14110/natta Fjøset | Gårdskode |  | Koden er byttet. Skriv den nye. |  | Åpne
+natta opened after change (fresh load of already open tab):
+Koden er byttet. Skriv den nye.
+new code opens; h1/status: Fjøset Kameraet sender
+console errors/warnings around the change: ["fjoset: Failed to load resource: the server responded with a status of 401 ()","natta: Failed to load resource: the server responded with a status of 401 ()","tall: Failed to load resource: the server responded with a status of 401 ()","clientnav: Failed to load resource: the server responded with a status of 401 ()"]
+old login at / Koden er byttet. Skriv den nye. imgs blob 0
+old login at /natta Koden er byttet. Skriv den nye. imgs blob 0
+old login at /tall Koden er byttet. Skriv den nye. imgs blob 0
+no login: Du skriver den bare én gang her.
+no login GET /icon.svg -> 200 image/svg+xml 708 B, same as public/: true, set-cookie: <redacted>
+no login GET /icon-180.png -> 200 image/png 2823 B, same as public/: true, set-cookie: <redacted>
+no login GET /icon-192.png -> 200 image/png 2553 B, same as public/: true, set-cookie: <redacted>
+no login GET /icon-512.png -> 200 image/png 8521 B, same as public/: true, set-cookie: <redacted>
+no login GET /manifest.webmanifest -> 200 application/manifest+json 392 B, same as public/: true, set-cookie: <redacted>
+no login GET / (html) -> 200 text/html; charset=utf-8 4021 B; code page: true; JPEG: false; names the picture id: false
+no login GET /natta (html) -> 200 text/html; charset=utf-8 4021 B; code page: true; JPEG: false; names the picture id: false
+no login GET /tall (html) -> 200 text/html; charset=utf-8 4021 B; code page: true; JPEG: false; names the picture id: false
+no login GET /finnes-ikke (html) -> 200 text/html; charset=utf-8 4021 B; code page: true; JPEG: false; names the picture id: false
+no login GET / -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+no login GET /bilde/<hex> -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+no login GET /bilde/<hex> (html) -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+no login GET /_serverFn/<hex>... -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+no login GET /_serverFn/<hex>... (html) -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+no login GET /manifest.webmanifest/..%2fbilde/1f530f5838d9b8a940e46b285d1... -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+no login GET /icon.svg/../bilde/<hex> -> 400  0 B; code page: false; JPEG: false; names the picture id: false
+no login GET //bilde/<hex> -> 308  0 B; code page: false; JPEG: false; names the picture id: false
+no login GET /%62ilde/<hex> -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+no login GET /BILDE/<hex> (html) -> 200 text/html; charset=utf-8 4021 B; code page: true; JPEG: false; names the picture id: false
+old login GET /icon.svg -> 200 image/svg+xml 708 B, same as public/: true, set-cookie: <redacted>
+old login GET /icon-180.png -> 200 image/png 2823 B, same as public/: true, set-cookie: <redacted>
+old login GET /icon-192.png -> 200 image/png 2553 B, same as public/: true, set-cookie: <redacted>
+old login GET /icon-512.png -> 200 image/png 8521 B, same as public/: true, set-cookie: <redacted>
+old login GET /manifest.webmanifest -> 200 application/manifest+json 392 B, same as public/: true, set-cookie: <redacted>
+old login GET / (html) -> 200 text/html; charset=utf-8 4001 B; code page: true; JPEG: false; names the picture id: false
+old login GET /natta (html) -> 200 text/html; charset=utf-8 4001 B; code page: true; JPEG: false; names the picture id: false
+old login GET /tall (html) -> 200 text/html; charset=utf-8 4001 B; code page: true; JPEG: false; names the picture id: false
+old login GET /finnes-ikke (html) -> 200 text/html; charset=utf-8 4001 B; code page: true; JPEG: false; names the picture id: false
+old login GET / -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+old login GET /bilde/<hex> -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+old login GET /bilde/<hex> (html) -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+old login GET /_serverFn/<hex>... -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+old login GET /_serverFn/<hex>... (html) -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+old login GET /manifest.webmanifest/..%2fbilde/1f530f5838d9b8a940e46b285d1... -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+old login GET /icon.svg/../bilde/<hex> -> 400  0 B; code page: false; JPEG: false; names the picture id: false
+old login GET //bilde/<hex> -> 308  0 B; code page: false; JPEG: false; names the picture id: false
+old login GET /%62ilde/<hex> -> 401  0 B; code page: false; JPEG: false; names the picture id: false
+old login GET /BILDE/<hex> (html) -> 200 text/html; charset=utf-8 4001 B; code page: true; JPEG: false; names the picture id: false
+open files in the build: /assets/api-prU9741x.js /assets/index-B-vbjom7.js /assets/natta-u1aOeQ-K.js /assets/parts-SkS6hpmo.js /assets/routes-B-R4cp4f.js /assets/styles-OTR9EcbW.css /assets/tall-N6NKuDQX.js /icon-180.png /icon-192.png /icon-512.png /icon.svg /manifest.webmanifest
+any holds a code, the key or the picture id: false
+picture path used: /bilde/<id of the picture shown before the change>
+app log: ➜ Listening on: http://127.0.0.1:14110/
+Stopping server gracefully (5s)... Press Ctrl+C again to force close.[2KServer closed successfully.
+➜ Listening on: http://127.0.0.1:14110/
+
+secrets in app log: []

@@ -1,0 +1,7 @@
+change right after a question: picture gone and message after 5.064 s from stopping the old app, 4.836 s from the new one answering
+keyboard only: Tab -> INPUT solid | Tab -> BUTTON solid | Enter opens the page
+change right after a question: picture gone and message after 5.085 s from stopping the old app, 4.848 s from the new one answering
+keyboard only: Tab -> INPUT solid | Tab -> BUTTON solid | Enter opens the page
+change right after a question: picture gone and message after 5.075 s from stopping the old app, 4.839 s from the new one answering
+keyboard only: Tab -> INPUT solid | Tab -> BUTTON solid | Enter opens the page
+code page with 59 px inset: icon top 123 body background rgb(17, 20, 18)
