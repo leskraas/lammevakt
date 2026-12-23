@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Page, type Route } from '@playwright/test'
 import { expectGoodPage, test } from './barn'
 
 // 06:41 in Norway, and the phone may be set to anything.
@@ -134,8 +134,8 @@ test('a small picture that can’t be fetched becomes a dashed box with its time
 
 test('without an answer in 5 seconds the page says so, never in amber, and «Prøv igjen» asks again and moves the focus to «Natta»', async ({ page, barn }) => {
   barn.fill(await barn.draw(page, '#345'), [NOW])
-  barn.silence()
-  const asked = asksFor(page, '/_serverFn/')
+  const held: Route[] = [] // on a link where nothing comes through, so it is the page that gives up
+  await page.route('**/_serverFn/**', (route) => void held.push(route))
   await page.goto(`${barn.url}natta`)
   const says = page.getByRole('status').getByRole('heading')
   await expect(says).toHaveText('Henter natta')
@@ -146,13 +146,13 @@ test('without an answer in 5 seconds the page says so, never in amber, and «Pr�
   const colours = await page.locator('main *').evaluateAll((all) => all.map((part) => getComputedStyle(part).color))
   expect(colours).not.toContain('rgb(255, 180, 61)')
   await expectGoodPage(page)
-  expect(asked, 'it does not ask by itself').toHaveLength(1)
+  expect(held, 'it does not ask by itself').toHaveLength(1)
 
   await retry.tap()
   await expect(retry).toHaveText('Prøver')
   await expectGoodPage(page)
-  expect(asked).toHaveLength(2)
-  barn.wake()
+  expect(held).toHaveLength(2)
+  await held[1].continue()
   await expect(page.getByText('Siste døgn til 06:41', { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Natta', level: 1 })).toBeFocused()
   await expect(retry).toHaveCount(0)
