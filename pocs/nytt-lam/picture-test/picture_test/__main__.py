@@ -108,7 +108,8 @@ def main(argv=None):
             }
         # Before the first question, so that no answer is lost for want of a place to save it.
         started = datetime.now(UTC).strftime("%Y%m%d-%H%M%S-%f")
-        folder = args.runs / f"{started}-{args.model}-{args.part}"
+        settings = ("turned-" if args.wording == "turned" else "") + ("in-a-row-" if args.in_a_row else "")
+        folder = args.runs / f"{started}-{settings}{args.model}-{args.part}"
         folder.mkdir(parents=True)
     except (OSError, ValueError, CannotGoOn) as error:
         sys.exit(f"nothing asked: {error}")

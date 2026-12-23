@@ -223,11 +223,11 @@ class PictureTest(unittest.TestCase):
             compare.main([str(run) for run in runs])
         return out.getvalue()
 
-    def both_ways(self, rows, model):
+    def both_ways(self, rows, model, *options):
         """The same run with each wording, and the comparison of the two."""
         runs = []
         for wording in ("plain", "turned"):
-            report = self.run_command(rows, model, "--wording", wording)
+            report = self.run_command(rows, model, "--wording", wording, *options)
             runs.append(self.run_folder)
         return report, self.compare(*runs)
 
@@ -251,6 +251,13 @@ class PictureTest(unittest.TestCase):
         _, compared = self.both_ways(SMALL, "always-right")
         self.assertIn("| In all | 0 of 5 (0.0 %) | 0 of 5 (0.0 %) |", compared)
         self.assertNotIn(".jpg", compared)
+        self.assertRegex(self.run_folder.name, "-turned-always-right-judge$")
+
+    def test_21_the_flips_of_runs_with_pictures_in_a_row_are_per_clip(self):
+        _, compared = self.both_ways(CLIPS, "always-yes", "--in-a-row")
+        for line in ("| Clips | Lamb answer flipped | Changed to or from \"cannot tell\" |", "| In all | 3 of 3 (100.0 %) | 0 of 3 (0.0 %) |", f"| {Q} | yes | yes | no |"):
+            self.assertIn(line, compared.splitlines())
+        self.assertRegex(self.run_folder.name, "-turned-in-a-row-always-yes-judge$")
 
     def test_17_a_change_to_or_from_cannot_tell_is_no_flip(self):
         self.run_answers(SMALL, {"a.jpg": "yes", "b.jpg": "yes", "c.jpg": "cannot tell"})
@@ -276,12 +283,14 @@ class PictureTest(unittest.TestCase):
             "- Pictures used: 7",
             "| The clip's first picture | 0 of 1 (0.0 %) | 0 of 2 (0.0 %) |", "| Several in a row | 1 of 1 (100.0 %) | 1 of 2 (50.0 %) |",
             f"| {Q} | ewe with lamb | posture | lying | upright |",
-            "- In all: 0 of 2 (0.0 %)",
+            "- In all: 0 of 2 (0.0 %)", "| Kind of clip without a lamb | False alarms |",
+            "Both are scored against what the clip shows, also when its first picture alone does not show it.",
         ):
             self.assertIn(line, report.splitlines())
+        self.assertNotIn("ADR 0003", report)  # it gives another number
         self.assertIn("does not carry over to the barn", report)
         self.assertIn("- Not counted, nobody can say: 1", report.split("## Posture")[1].split("##")[0])
-        self.assertIn("1 of 1 (100.0 %) pictures with a lamb found", report)
+        self.assertIn("1 of 1 (100.0 %) clips with a lamb found", report)
 
     def test_19_stops_without_clips_or_an_order_to_show_them_in(self):
         for rows, why in ((CLIPS[6:8], "no clip in this part has 2 pictures"), ([CLIPS[1], ["x.jpg", *CLIPS[1][1:]]], "clip '1' has two pictures with the same order")):

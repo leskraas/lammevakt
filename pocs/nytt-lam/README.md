@@ -84,7 +84,7 @@ Two settings, for any model:
   with its first 2 or 3 in order and numbered. The report sets pawing
   with one picture beside pawing with several; the rest of it is about the
   questions with several. A lamb or pawing in one of the pictures shown is in
-  the clip; where the pictures differ in posture, posture is not counted.
+  the clip, also when the first picture alone does not show it; where the pictures differ in posture, posture is not counted.
   There are few such clips, so read the counts: a run can pass by luck. And a good
   result does not carry over to the barn, where the pictures are further apart.
 

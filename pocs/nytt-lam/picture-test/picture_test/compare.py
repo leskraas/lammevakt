@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from .answers import CANNOT_TELL, NO_ANSWER
-from .report import count, scored, table
+from .report import count, noun, scored, table
 
 # If anything else differs, a flip would say nothing about the wording. The last two are only in runs that asked Claude.
 MUST_MATCH = {
@@ -42,14 +42,14 @@ def flips(first, second):
     groups = {"In all": ("yes", "no", ""), "With a lamb": ("yes",), "Without a lamb": ("no",)}
     of = lambda found, lambs: sum(row["lamb"] in lambs for row, *_ in found)
     lines = table(
-        ("Pictures", "Lamb answer flipped", f'Changed to or from "{CANNOT_TELL}"'),
+        (f"{noun(first).capitalize()}s", "Lamb answer flipped", f'Changed to or from "{CANNOT_TELL}"'),
         [(name, *(count(of(found, lambs), of(usable, lambs)) for found in (flipped, unsure))) for name, lambs in groups.items()],
     )
     lines += ["", f"Not counted, no usable answer in one of the runs: {len(pairs) - len(usable)}."]
     for title, found in (("Flipped", flipped), (f'Changed to or from "{CANNOT_TELL}"', unsure)):
         if found:
             named = [(row["picture"], row["lamb"] or "nobody can say", one, other) for row, one, other in found]
-            lines += ["", f"{title}:", "", *table(("Picture", "Lamb", first["wording"], second["wording"]), named)]
+            lines += ["", f"{title}:", "", *table((noun(first).capitalize(), "Lamb", first["wording"], second["wording"]), named)]
     return lines
 
 

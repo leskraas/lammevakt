@@ -12,6 +12,11 @@ def scored(run):
     return [row for row in run["pictures"] if not row.get("first_alone")]
 
 
+def noun(run):
+    """What a question is about, for the texts that count them."""
+    return "clip" if run["in_a_row"] else "picture"
+
+
 def outcome_of(run):
     """"passed", "failed" or "not judged", and why. `stopped` says why not every question was asked."""
     rows = scored(run)
@@ -21,12 +26,12 @@ def outcome_of(run):
     if run["part"] != "judge":
         return "not judged", f"the instructions are tuned on the part `{run['part']}`"
     if not lambs or not without:
-        return "not judged", f"no {'answer about a ' if lambs and _lamb_is(rows, 'no') else ''}picture {'without' if lambs else 'with'} a lamb"
+        return "not judged", f"no {'answer about a ' if lambs and _lamb_is(rows, 'no') else ''}{noun(run)} {'without' if lambs else 'with'} a lamb"
     found, alarms = _says(lambs, "lamb", "yes"), _says(without, "lamb", "yes")
     a_night = round(len(alarms) * run["questions_a_night"] / len(without), 9)
     enough = len(found) * 100 >= LAMBS_FOUND_PERCENT * len(lambs)
     why = (
-        f"{count(len(found), len(lambs))} pictures with a lamb found, at least {LAMBS_FOUND_PERCENT} % needed; "
+        f"{count(len(found), len(lambs))} {noun(run)}s with a lamb found, at least {LAMBS_FOUND_PERCENT} % needed; "
         f"{len(alarms)} of {len(without)} without one a false alarm, about {_rate(a_night)} a night, at most {FALSE_ALARMS_A_NIGHT} allowed"
     )
     return "passed" if enough and a_night <= FALSE_ALARMS_A_NIGHT else "failed", why
@@ -54,7 +59,7 @@ def report(run):
         "",
         "A lamb claimed where there is none.",
         "",
-        *_false_alarms(_answered_without(rows), run["questions_a_night"]),
+        *_false_alarms(_answered_without(rows), run["questions_a_night"], noun(run)),
     ]
     for question, values in QUESTIONS.items():
         lines += ["", f"## {question.capitalize()}", "", *_score(question, values, rows)]
@@ -67,7 +72,7 @@ def report(run):
     lines += ["", "## Wrong pictures", ""]
     if wrong:
         lines += [f'"{CANNOT_TELL}" and "{NO_ANSWER}" are listed too.', ""]
-        lines += table(("Picture", "Kind", "Question", "Right answer", "Given"), wrong)
+        lines += table((noun(run).capitalize(), "Kind", "Question", "Right answer", "Given"), wrong)
     else:
         lines += ["None."]
     return "\n".join(lines) + "\n"
@@ -121,17 +126,19 @@ def _one_and_several(rows):
         "",
         *table(("Shown", "Pawing seen", "Pawing claimed where there was none"), table_rows),
         "",
+        "Both are scored against what the clip shows, also when its first picture alone does not show it.",
+        "",
         "A good result here does not carry over to the barn: the open pictures in a row were taken within 2 seconds, "
-        "and the camera at the first farm sends one every 5-10 seconds (ADR 0003).",
+        "and the camera at the first farm sends one every 5-10 seconds.",
         "",
         "Everything below, and the outcome above, is about the questions with several pictures.",
         "",
     ]
 
 
-def _false_alarms(without, questions_a_night):
+def _false_alarms(without, questions_a_night, noun):
     if not without:
-        return ["No answer about a picture without a lamb, so nothing is known about false alarms."]
+        return [f"No answer about a {noun} without a lamb, so nothing is known about false alarms."]
     alarms = _says(without, "lamb", "yes")
     if alarms:
         a_night = f"about {_rate(len(alarms) * questions_a_night / len(without))}"
@@ -149,7 +156,7 @@ def _false_alarms(without, questions_a_night):
     for row in without:
         by_kind.setdefault(row["kind"], []).append(row)
     kinds = [(kind, count(len(_says(of_kind, "lamb", "yes")), len(of_kind))) for kind, of_kind in sorted(by_kind.items())]
-    return lines + table(("Kind of picture without a lamb", "False alarms"), kinds)
+    return lines + table((f"Kind of {noun} without a lamb", "False alarms"), kinds)
 
 
 def _score(question, values, rows):
@@ -176,13 +183,13 @@ def _says(rows, question, value):
 
 
 def _seen_of(question, value, rows):
-    """How many of the pictures where this is the right answer got it."""
+    """How many of the questions where this is the right answer got it."""
     of_class = [row for row in rows if row[question] == value]
     return count(len(_says(of_class, question, value)), len(of_class))
 
 
 def _claimed_pawing(rows):
-    without = [row for row in rows if row["pawing"] == "no" and row["given"]["pawing"] != NO_ANSWER]
+    without = [row for row in rows if row["pawing"] == "no"]
     return count(len(_says(without, "pawing", "yes")), len(without))
 
 
@@ -195,7 +202,7 @@ def _rate(a_night):
 
 
 def count(part, whole):
-    return f"{part} of {whole} ({_share(part, whole)})" if whole else "no pictures"
+    return f"{part} of {whole} ({_share(part, whole)})" if whole else "none"
 
 
 def table(head, rows):
