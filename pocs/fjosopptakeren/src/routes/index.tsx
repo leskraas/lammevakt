@@ -1,0 +1,42 @@
+import { createFileRoute } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
+import { newest, pictureAt, type Picture } from '../api'
+import { clockTime, clockTimeWithSeconds } from '../times'
+
+export const Route = createFileRoute('/')({ component: Barn })
+
+function Barn() {
+  const [picture, setPicture] = useState<Picture | null>() // undefined until the receiver has answered
+  useEffect(() => {
+    newest().then(setPicture, () => {}) // no answer: the page goes on saying that it is fetching
+  }, [])
+
+  return (
+    <main>
+      <header className="lv-top">
+        <h1 className="lv-h1">Fjøset</h1>
+      </header>
+      <div className="lv-shot">
+        {picture ? (
+          <img className="lv-img" src={pictureAt(picture.id)} alt={`Siste bilde fra fjøset, ${clockTime(picture.receivedAt)}`} />
+        ) : (
+          <div className="no-picture">{BARN}</div>
+        )}
+      </div>
+      <div className="say">
+        <div className="number-row">
+          {!picture && <h2 className="lv-h2">{picture === null ? 'Venter på det første bildet' : 'Henter siste bilde'}</h2>}
+        </div>
+        <p className="lv-facts">
+          {picture ? `Kom ${clockTimeWithSeconds(picture.receivedAt)}` : picture === null && 'Kameraet har ikke sendt noe ennå.'}
+        </p>
+      </div>
+    </main>
+  )
+}
+
+const BARN = (
+  <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 20V9.5L12 4l9 5.5V20" /><path d="M8 20v-7h8v7" /><path d="M8 13l8 7M16 13l-8 7" />
+  </svg>
+)

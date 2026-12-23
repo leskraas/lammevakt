@@ -1,0 +1,78 @@
+import { execFileSync, spawn } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { AxeBuilder } from '@axe-core/playwright'
+import { expect, test as base, type Page } from '@playwright/test'
+
+export const KEY = 'made-up-key'
+
+type Barn = {
+  url: string
+  /** What the app has written to its output. */
+  log: () => string
+  /** When the receiver says the newest picture came. */
+  receivedAt: () => Promise<Date>
+  /** Uploads a generated 4:3 picture as the camera does, and gives its bytes. */
+  upload: (page: Page, colour: string) => Promise<Buffer>
+}
+
+/** Runs the real receiver and the built app. */
+export const test = base.extend<{ barn: Barn }>({
+  barn: async ({ request }, use, { parallelIndex }) => {
+    const [app, http, ftp] = [0, 1, 2].map((n) => 4130 + parallelIndex * 3 + n)
+    const folder = mkdtempSync(join(tmpdir(), 'barn-'))
+    const settings = join(folder, 'settings.toml')
+    writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
+    const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, HOST: '127.0.0.1', PORT: String(app) }
+    // Its own process group, since uv starts the receiver as a child.
+    const receiver = spawn('uv', ['run', '--frozen', 'python', '-m', 'receiver', settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
+    const server = spawn(process.execPath, ['.output/server/index.mjs'], { env })
+    let log = ''
+    for (const out of [server.stdout, server.stderr]) out.on('data', (text) => (log += text))
+    const url = `http://127.0.0.1:${app}/`
+    try {
+      for (const [address, status] of [[env.RECEIVER_URL, 401], [url, 200]] as const) {
+        await expect.poll(() => request.get(address).then((answer) => answer.status(), () => 0), { message: address, timeout: 20_000 }).toBe(status)
+      }
+      expect([receiver.exitCode, server.exitCode], 'both are ours, not left from an earlier run').toEqual([null, null])
+      await use({
+        url,
+        log: () => log,
+        async receivedAt() {
+          const answer = await request.get(`${env.RECEIVER_URL}/cameras/cam-1/newest`, { headers: { authorization: `Bearer ${KEY}` } })
+          return new Date((await answer.json()).picture.receivedAt)
+        },
+        async upload(page, colour) {
+          const drawn = await page.evaluate((fill) => {
+            const canvas = Object.assign(document.createElement('canvas'), { width: 1280, height: 960 })
+            const pen = canvas.getContext('2d')!
+            pen.fillStyle = fill
+            pen.fillRect(0, 0, 1280, 960)
+            pen.fillStyle = '#fff'
+            pen.font = '48px sans-serif'
+            pen.fillText('Generert testbilde, ikke et ekte fjøs', 40, 920)
+            return canvas.toDataURL('image/jpeg').split(',')[1]
+          }, colour)
+          const picture = Buffer.from(drawn, 'base64')
+          execFileSync('curl', ['-sS', '-T', '-', '--user', 'cam-1:made-up', `ftp://127.0.0.1:${ftp}/snap.jpg`], { input: picture })
+          return picture
+        },
+      })
+    } finally {
+      server.kill()
+      if (receiver.exitCode === null) process.kill(-receiver.pid!, 'SIGKILL')
+      rmSync(folder, { recursive: true, force: true })
+    }
+  },
+})
+
+/** Holds on every state of the page. 195 px is a 390 px phone with everything at 200 %. */
+export async function expectGoodPage(page: Page) {
+  for (const width of [195, 320, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scrolling at ${width} px`).toBeLessThanOrEqual(width)
+  }
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([])
+}

@@ -7,6 +7,25 @@
 - **Borrows from**: Corlan's FTP pictures.
 - **Verdict**: open, 2026-12-22.
 
+## The page
+
+A TanStack Start app in `src/` (ADR 0002): one page, «Fjøset», with the camera's newest picture and when it
+came. It asks the receiver once, when it is opened: reload for a newer picture.
+
+With the receiver running (below), and its key in `$KEY`:
+
+```bash
+pnpm install --frozen-lockfile
+RECEIVER_URL=http://127.0.0.1:8080 RECEIVER_KEY="$KEY" pnpm dev   # http://127.0.0.1:4110
+```
+
+`CAMERA` picks the camera, `cam-1` when it is not set. The key stays on the server. **Do not put the page online
+yet:** until the farm's access code is built, whoever has the address sees the pictures.
+
+`pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
+uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
+`docs/agents/verify/features/newest-picture.md`.
+
 ## The receiver
 
 Our own program in `receiver/`, for a machine that is always on (ADR 0002,
