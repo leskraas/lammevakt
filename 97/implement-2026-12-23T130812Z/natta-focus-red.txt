@@ -1,0 +1,43 @@
+Broken: the title of Natta cannot take the focus
+Run: opens the last day
+Exit code: 1
+
+
+Running 1 test using 1 worker
+
+
+[1/1] e2e/natta.spec.ts:10:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time
+  1) e2e/natta.spec.ts:10:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  locator('h1')
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" locator('h1') with timeout 5000ms
+      - waiting for locator('h1')
+        14 × locator resolved to <h1 class="lv-h1">Natta</h1>
+           - unexpected value "inactive"
+
+
+      21 |   await expect(page.getByText('Døgnet starter 6.\u00a0april 06:41', { exact: true })).toBeVisible()
+      22 |   await expect(page).toHaveTitle('Natta, Fjøsopptakeren')
+    > 23 |   await expect(page.locator('h1')).toBeFocused()
+         |                                    ^
+      24 |   await expect(page.getByRole('status')).toHaveText('Siste døgn til 06:41')
+      25 |
+      26 |   for (const [time, height] of [['06:40', 720], ['00:18', 960]] as const) {
+        at /tmp/claude-0/s/591611890620/scratchpad/f/wt/97-implement/pocs/fjosopptakeren/e2e/natta.spec.ts:23:36
+
+    Error Context: test-results/natta-«Se-natta»-opens-the-c8800-es-whole-under-its-own-time/error-context.md
+
+
+  1 failed
+    e2e/natta.spec.ts:10:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time 
+(node:6052) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6068) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,0 +1,46 @@
+Broken: «Tall for 7 dager» follows the text instead of the bottom of the screen
+Run: stand still with a picture
+Exit code: 1
+
+
+Running 1 test using 1 worker
+
+
+[1/1] e2e/newest.spec.ts:618:1 › «Se natta» and «Tall for 7 dager» stand still with a picture, an old one and no answer, and «Prøv igjen» fits between
+
+
+  1) e2e/newest.spec.ts:618:1 › «Se natta» and «Tall for 7 dager» stand still with a picture, an old one and no answer, and «Prøv igjen» fits between 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "height": 56,
+        "width": 390,
+        "x": 0,
+    -   "y": 780,
+    +   "y": 478.765625,
+      }
+
+      625 |       const [night, numbers] = [(await page.getByRole('link', { name: 'Se natta' }).boundingBox())!, (await page.getByRole('link', { name: 'Tall for 7 dager' }).boundingBox())!]
+      626 |       expect(night).toMatchObject({ x: 16, width: width - 2 * 16, height: 56 })
+    > 627 |       expect(numbers).toEqual({ x: 0, y: 844 - 8 - 56, width, height: 56 })
+          |                       ^
+      628 |       found.push(night.y)
+      629 |     }
+      630 |     return found
+        at places (/tmp/claude-0/s/591611890620/scratchpad/f/wt/97-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:627:23)
+        at /tmp/claude-0/s/591611890620/scratchpad/f/wt/97-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:633:23
+
+    Error Context: test-results/newest-«Se-natta»-and-«Tal-3b915-d-«Prøv-igjen»-fits-between/error-context.md
+
+
+  1 failed
+    e2e/newest.spec.ts:618:1 › «Se natta» and «Tall for 7 dager» stand still with a picture, an old one and no answer, and «Prøv igjen» fits between 
+(node:5700) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5716) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+e2e/newest.spec.ts:618:1 › «Se natta» and «Tall for 7 dager» stand still with a picture, an old one and no answer, and «Prøv igjen» fits between

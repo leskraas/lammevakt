@@ -1,0 +1,61 @@
+Broken: a day without pictures is worked out as if it had some
+Run: a silent camera
+Exit code: 1
+
+
+Running 1 test using 1 worker
+
+
+[1/1] e2e/tall.spec.ts:42:1 › a silent camera: days without pictures say so, gaps stand whole over midnight, and from 22 the new night counts
+
+
+
+
+
+
+
+
+
+
+
+
+  1) e2e/tall.spec.ts:42:1 › a silent camera: days without pictures say so, gaps stand whole over midnight, and from 22 the new night counts 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Array [
+    -   "I dag ikke ferdig | Ingen bilder siden 6. april 16:59",
+    +   "I dag ikke ferdig | 30 t 11 min fra 6. april 16:59, pågår | 0 | ett bilde | NaN MB | 0 MB",
+        "6. april | 30 t 11 min fra 16:59, pågår | 0,083 | 16,7 t | 100 kB | 0,2 MB",
+        "5. april | 85 t 39 min fra 2. april 10:00 | 0,042 | ett bilde | 100 kB | 0,1 MB",
+    -   "4. april | Ingen bilder",
+    -   "3. april | Ingen bilder",
+    +   "4. april | 85 t 39 min fra 2. april 10:00 | 0 | ett bilde | NaN MB | 0 MB",
+    +   "3. april | 85 t 39 min fra 2. april 10:00 | 0 | ett bilde | NaN MB | 0 MB",
+        "2. april | 309 t fra 20. mars 12:00 | 0,083 | 15,0 sek | 1,5 MB | 3 MB",
+    -   "1. april | Ingen bilder",
+    +   "1. april | 309 t fra 20. mars 12:00 | 0 | ett bilde | NaN MB | 0 MB",
+      ]
+
+      50 |   await expect(page.locator('.lv-num')).toHaveText('8 t største hull om natta')
+      51 |   await expect(page.getByText('Natt til i dag, hele natta')).toBeVisible()
+    > 52 |   expect(await rows(page, 0)).toEqual([
+         |                               ^
+      53 |     'I dag ikke ferdig | Ingen bilder siden 6. april 16:59',
+      54 |     '6. april | 30 t 11 min fra 16:59, pågår | 0,083 | 16,7 t | 100 kB | 0,2 MB',
+      55 |     '5. april | 85 t 39 min fra 2. april 10:00 | 0,042 | ett bilde | 100 kB | 0,1 MB',
+        at /tmp/claude-0/s/591611890620/scratchpad/f/wt/97-implement/pocs/fjosopptakeren/e2e/tall.spec.ts:52:31
+
+    Error Context: test-results/tall-a-silent-camera-days--bd2c5-rom-22-the-new-night-counts/error-context.md
+
+
+  1 failed
+    e2e/tall.spec.ts:42:1 › a silent camera: days without pictures say so, gaps stand whole over midnight, and from 22 the new night counts 
+(node:5338) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5354) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+e2e/tall.spec.ts:42:1 › a silent camera: days without pictures say so, gaps stand whole over midnight, and from 22 the new night counts
