@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'
+import type { Step } from './clock'
 
 type Query = (sql: string, params?: unknown[]) => Promise<Record<string, any>[]>
 export type Statement = [sql: string, params: unknown[]]
-/** `transaction` saves every statement or none. Each one sees what others saved before it began. */
-type Database = { query: Query; transaction: (statements: Statement[]) => Promise<unknown> }
-export type Lambing = { id: number; key: string; name: string; startedAt: number }
+/** `transaction` saves every statement or none, and gives the rows of each. Each one sees what others saved before it began. */
+type Database = { query: Query; transaction: (statements: Statement[]) => Promise<unknown[][]> }
+export type Lambing = { id: number; key: string; name: string; steps: Step[] }
 
 // One statement behind a lock, so two servers starting at once can't collide.
 // Each step is its own row. Kinds that may repeat stay out of the index.
@@ -24,6 +25,9 @@ const SCHEMA = `do $$ begin
     at timestamptz not null
   );
   create unique index if not exists step_once on step (lambing_id, kind) where kind in ('started', 'finished');
+  alter table step add column if not exists key uuid; -- made by the phone, so a step that is sent twice is one step
+  create unique index if not exists step_key on step (key);
+  create unique index if not exists water_bag_once on step (lambing_id) where kind = 'water_bag';
   create table if not exists action_log ( -- only ever added to
     id int generated always as identity primary key,
     action text not null,
@@ -64,18 +68,22 @@ async function inMemory(): Promise<Database> {
   const local = new PGlite()
   const query: Query = async (sql, params) => (await local.query<Record<string, any>>(sql, params)).rows
   await query(SCHEMA)
-  // SEED="Søye 2417:130,Binge 3:82" gives lambings that started that many minutes ago. Nobody ran an action, so the log is empty.
-  for (const [ewe, minutes] of (process.env.SEED ?? '').split(',').filter(Boolean).map((s) => s.split(':')))
+  // SEED="Søye 2417:130,Binge 3:82:24" gives lambings that started that many minutes ago, the last one with a water bag
+  // 24 minutes ago. Nobody ran an action, so the log is empty.
+  for (const [ewe, ...minutes] of (process.env.SEED ?? '').split(',').filter(Boolean).map((s) => s.split(':')))
     await query(
       `with l as (insert into lambing (key, name) values ($1, $2) returning id)
-       insert into step (lambing_id, kind, at) select id, 'started', $3::timestamptz from l`,
-      [randomUUID(), ewe, new Date(Date.now() - Number(minutes) * 60_000).toISOString()],
+       insert into step (lambing_id, kind, at) select id, kind, at from l, unnest(array['started', 'water_bag'], $3::timestamptz[]) s (kind, at)
+       where at is not null order by at`,
+      [randomUUID(), ewe, minutes.map((ago) => new Date(Date.now() - Number(ago) * 60_000).toISOString())],
     )
   return {
     query,
     transaction: (statements) =>
       local.transaction(async (tx) => {
-        for (const [sql, params] of statements) await tx.query(sql, params)
+        const answers: unknown[][] = []
+        for (const [sql, params] of statements) answers.push((await tx.query(sql, params)).rows)
+        return answers
       }),
   }
 }
@@ -84,9 +92,9 @@ export async function ongoing() {
   const { query } = await database()
   const now = Date.now() // before the list is read, so a later answer is never taken for an older one
   const lambings = (await query(
-    `select l.id, l.key, l.name, extract(epoch from s.at)::float8 * 1000 as "startedAt"
-     from lambing l join step s on s.lambing_id = l.id and s.kind = 'started'
-     where not exists (select 1 from step f where f.lambing_id = l.id and f.kind = 'finished')`,
+    `select l.id, l.key, l.name, json_agg(json_build_object('kind', s.kind, 'at', extract(epoch from s.at)::float8 * 1000) order by s.id) as steps
+     from lambing l join step s on s.lambing_id = l.id
+     group by l.id having not bool_or(s.kind = 'finished')`,
   )) as Lambing[]
   return { now, lambings }
 }

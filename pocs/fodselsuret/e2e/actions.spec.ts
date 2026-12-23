@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
-import { runAction } from '../src/actions.server'
+import { type Input, runAction } from '../src/actions.server'
 import { database, ongoing } from '../src/db.server'
 import { NAME_LENGTH } from '../src/name'
 
@@ -10,6 +10,7 @@ process.env.DATABASE_URL = 'memory'
 process.env.SEED = ''
 
 const log = async () => (await database()).query('select action, actor, lambing_id, at from action_log order by id')
+const steps = async (id: number) => (await ongoing()).lambings.find((lambing) => lambing.id === id)?.steps
 const names = async () => (await ongoing()).lambings.map((lambing) => lambing.name)
 
 /** A new lambing, and what the log says from here on. */
@@ -82,4 +83,59 @@ test('input an action does not take is refused: nothing changes and nothing is l
   expect(await names()).not.toContain(tooLong)
   expect(await names()).not.toContain('Søye 8')
   expect(await logged()).toEqual([])
+})
+
+test('a «Vannblære» is one step with the time of the tap, and one log row, however often it is sent', async () => {
+  const { id, logged } = await begin('Søye 9')
+  const tap = { id, key: randomUUID(), at: Date.now() }
+  const from = Date.now()
+  await runAction('water_bag', 'farm', tap)
+  await runAction('water_bag', 'farm', tap)
+  expect(await steps(id)).toEqual([{ kind: 'started', at: expect.any(Number) }, { kind: 'water_bag', at: tap.at }])
+  const rows = await logged()
+  expect(rows).toEqual([{ action: 'water_bag', actor: 'farm', lambing_id: id, at: expect.any(Date) }])
+  expect(rows[0].at.getTime()).toBeGreaterThanOrEqual(from)
+
+  await expect(runAction('water_bag', 'farm', { ...tap, key: randomUUID() }), 'another tap').rejects.toThrow('water_bag was refused')
+  await runAction('finish', 'farm', id)
+  await runAction('water_bag', 'farm', tap) // the answer was lost, and the other phone was quicker with «Ferdig»
+  expect(await logged()).toHaveLength(2)
+})
+
+test('a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged', async () => {
+  const { id, logged } = await begin('Søye 10')
+  const { query } = await database()
+  await query(`update step set at = '2026-04-06T01:02:40Z' where lambing_id = $1`, [id])
+  const before = await steps(id)
+  const tap = { id, key: randomUUID(), at: Date.now() }
+  const minute = 60_000
+  const refused = async (change: Partial<Input<'water_bag'>>, why = 'water_bag was refused') =>
+    expect(runAction('water_bag', 'farm', { ...tap, ...change }), JSON.stringify(change)).rejects.toThrow(why)
+
+  await expect(runAction('water_bag', 'camera', tap)).rejects.toThrow('camera may not run water_bag')
+  await refused({ at: Date.now() + minute })
+  await refused({ at: Date.parse('2026-04-06T01:01:59Z') })
+  await refused({ id: 9999 })
+  await refused({ id: 0.5 }, 'Expected a lambing id')
+  await refused({ key: 'short' }, 'Expected a UUID')
+  await refused({ at: NaN }, 'Expected a time')
+  await query('alter table action_log add constraint broken check (false) not valid')
+  try {
+    await refused({}, 'broken')
+  } finally {
+    await query('alter table action_log drop constraint broken')
+  }
+  expect(await steps(id)).toEqual(before)
+  expect(await logged()).toEqual([])
+
+  const sameMinute = Date.parse('2026-04-06T01:02:05Z') // before the start by the second, not by the minute
+  await runAction('water_bag', 'farm', { ...tap, at: sameMinute })
+  expect((await steps(id))?.at(-1)).toEqual({ kind: 'water_bag', at: sameMinute })
+})
+
+test('a finished lambing takes no «Vannblære»', async () => {
+  const { id, logged } = await begin('Søye 11')
+  await runAction('finish', 'farm', id)
+  await expect(runAction('water_bag', 'farm', { id, key: randomUUID(), at: Date.now() })).rejects.toThrow('water_bag was refused')
+  expect(await logged()).toHaveLength(1)
 })

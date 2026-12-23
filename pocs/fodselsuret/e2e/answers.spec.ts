@@ -112,11 +112,12 @@ test('a slow answer never turns the clock back', async ({ page, serve }) => {
 test('the start bar never covers what has the focus', async ({ page, serve }) => {
   await openFarm(page, (await serve(4119, { SEED: Array.from({ length: 10 }, (_, i) => `Søye ${i}:${90 - i}`).join() })).url)
   const bar = (await page.locator('.dock').boundingBox())!
-  for (let i = 0; i < 10; i++) {
-    await page.keyboard.press('Tab')
-    const button = page.getByRole('button', { name: `Ferdig, Søye ${i}` })
-    await expect(button).toBeFocused()
-    const box = (await button.boundingBox())!
-    expect(box.y + box.height, `Søye ${i}`).toBeLessThanOrEqual(bar.y)
-  }
+  for (let i = 0; i < 10; i++)
+    for (const name of [`Ferdig, Søye ${i}`, `Vannblære, Søye ${i}`]) {
+      await page.keyboard.press('Tab')
+      const button = page.getByRole('button', { name })
+      await expect(button).toBeFocused()
+      const box = (await button.boundingBox())!
+      expect(box.y + box.height, name).toBeLessThanOrEqual(bar.y)
+    }
 })
