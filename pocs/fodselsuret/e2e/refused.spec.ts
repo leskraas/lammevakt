@@ -420,3 +420,18 @@ test('a «Ferdig» without an answer on a lambing the other phone ended', async 
     await expect(button(page, 'Fødsel i gang')).toHaveAttribute('aria-disabled', 'false')
   })
 })
+
+test('a lambing that waits for its step keeps the clock of the newest list that had it', async ({ page, browser, serve }) => {
+  const other = await twoPhones(page, browser, (await serve(4147, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
+  const tries = await holdTries(page)
+  await settle(page)
+  await button(page, 'Vannblære, A').tap()
+  await tries.next()
+  await tap(other, 'Lam født, A')
+  await showAgain(page)
+  await expect(row(page, 'A')).toContainText('igjen til 1 time')
+  await tap(other, 'Ferdig, A')
+  await showAgain(page)
+  await expect(row(page, 'A')).toContainText('igjen til 1 time')
+  await expect(row(page, 'A')).toContainText('1 lam')
+})

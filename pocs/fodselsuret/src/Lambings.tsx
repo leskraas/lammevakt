@@ -111,6 +111,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     quietUntil.current = Date.now() + QUIET
     tick()
     listed.current = next.lambings
+    onItsWay.current = next.lambings.find(({ id }) => id === onItsWay.current?.id) ?? onItsWay.current // with what the other phone logged
     showListed()
     dropSaved(next.lambings)
     keepRefused()
