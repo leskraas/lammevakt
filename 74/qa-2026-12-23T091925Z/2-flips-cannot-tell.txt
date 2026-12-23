@@ -1,0 +1,40 @@
+=== 2: flips with cannot tell ===
+$ picture_test --real
+exit 0
+passed: /tmp/claude-0/s/627298425571/scratchpad/qa74/tmpxlsvjz4m/runs/20261223-091842-789150-claude-haiku-5-5-judge/report.md
+
+$ picture_test --real --wording turned
+exit 0
+failed: /tmp/claude-0/s/627298425571/scratchpad/qa74/tmpxlsvjz4m/runs/20261223-091844-695954-turned-claude-haiku-5-5-judge/report.md
+
+$ picture_test.compare 20261223-091842-789150-claude-haiku-5-5-judge 20261223-091844-695954-turned-claude-haiku-5-5-judge
+exit 0
+# claude-haiku-5-5 on the part `judge`, with the lamb question turned round
+
+- plain: /tmp/claude-0/s/627298425571/scratchpad/qa74/tmpxlsvjz4m/runs/20261223-091842-789150-claude-haiku-5-5-judge
+- turned: /tmp/claude-0/s/627298425571/scratchpad/qa74/tmpxlsvjz4m/runs/20261223-091844-695954-turned-claude-haiku-5-5-judge
+
+| Pictures | Lamb answer flipped | Changed to or from "cannot tell" |
+| --- | --- | --- |
+| In all | 2 of 7 (28.6 %) | 2 of 7 (28.6 %) |
+| With a lamb | 1 of 3 (33.3 %) | 1 of 3 (33.3 %) |
+| Without a lamb | 1 of 4 (25.0 %) | 1 of 4 (25.0 %) |
+
+Not counted, no usable answer in one of the runs: 0.
+
+Asked about in only one of the runs: 0.
+
+Flipped:
+
+| Picture | Lamb | plain | turned |
+| --- | --- | --- | --- |
+| 1.png | yes | yes | no |
+| 4.png | no | no | yes |
+
+Changed to or from "cannot tell":
+
+| Picture | Lamb | plain | turned |
+| --- | --- | --- | --- |
+| 2.png | yes | yes | cannot tell |
+| 5.png | no | cannot tell | no |
+

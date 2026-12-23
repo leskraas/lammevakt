@@ -1,0 +1,18 @@
+=== 4: dry runs with price, no key ===
+$ picture_test 
+exit 0
+dry run, nothing asked: 11 questions to claude-haiku-5-5, about 6765 tokens in and 6600 out (assumed: 600 per answer), about $0.0040. Add --real to ask and pay.
+
+$ picture_test --wording turned
+exit 0
+dry run, nothing asked: 11 questions to claude-haiku-5-5, about 6765 tokens in and 6600 out (assumed: 600 per answer), about $0.0040. Add --real to ask and pay.
+
+$ picture_test --in-a-row
+exit 0
+dry run, nothing asked: 8 questions to claude-haiku-5-5, about 5420 tokens in and 4800 out (assumed: 600 per answer), about $0.0029. Add --real to ask and pay.
+
+$ picture_test --in-a-row --wording turned
+exit 0
+dry run, nothing asked: 8 questions to claude-haiku-5-5, about 5420 tokens in and 4800 out (assumed: 600 per answer), about $0.0029. Add --real to ask and pay.
+
+requests sent by dry runs: 0

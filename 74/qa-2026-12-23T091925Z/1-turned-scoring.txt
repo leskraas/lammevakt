@@ -1,0 +1,24 @@
+$ picture_test always-yes --part judge --wording turned
+failed: /tmp/tmp.UJgzO5telH/c1/20261223-091910-222362-turned-always-yes-judge/report.md
+# always-yes on the part `judge`: failed
+
+0 of 30 (0.0 %) pictures with a lamb found, at least 90 % needed; 0 of 300 without one a false alarm, about 0 a night, at most 1 allowed.
+
+- The question about the lamb was turned round. Its answers are turned back here.
+- Pictures used: 330
+$ picture_test always-no --part judge --wording turned
+failed: /tmp/tmp.UJgzO5telH/c1/20261223-091911-723768-turned-always-no-judge/report.md
+# always-no on the part `judge`: failed
+
+30 of 30 (100.0 %) pictures with a lamb found, at least 90 % needed; 300 of 300 without one a false alarm, about 480 a night, at most 1 allowed.
+
+- The question about the lamb was turned round. Its answers are turned back here.
+- Pictures used: 330
+$ picture_test always-right --part judge --wording turned
+passed: /tmp/tmp.UJgzO5telH/c1/20261223-091913-260887-turned-always-right-judge/report.md
+# always-right on the part `judge`: passed
+
+30 of 30 (100.0 %) pictures with a lamb found, at least 90 % needed; 0 of 300 without one a false alarm, about 0 a night, at most 1 allowed.
+
+- The question about the lamb was turned round. Its answers are turned back here.
+- Pictures used: 330

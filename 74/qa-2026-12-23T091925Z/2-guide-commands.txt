@@ -1,0 +1,2634 @@
+++ mktemp -d
++ export QA_DIR=/tmp/tmp.UJgzO5telH
++ QA_DIR=/tmp/tmp.UJgzO5telH
++ mkdir /tmp/tmp.UJgzO5telH/pictures
++ echo picture,kind,clip,order,part,lamb,posture,pawing
+++ seq 340
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 1 -le 30 ']'
++ row='ewe with lamb,1,1,judge,yes,lying,no'
++ '[' 1 -gt 330 ']'
++ echo '1.jpg,ewe with lamb,1,1,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 2 -le 30 ']'
++ row='ewe with lamb,1,2,judge,yes,lying,no'
++ '[' 2 -gt 330 ']'
++ echo '2.jpg,ewe with lamb,1,2,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 3 -le 30 ']'
++ row='ewe with lamb,1,3,judge,yes,lying,no'
++ '[' 3 -gt 330 ']'
++ echo '3.jpg,ewe with lamb,1,3,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 4 -le 30 ']'
++ row='ewe with lamb,1,4,judge,yes,lying,no'
++ '[' 4 -gt 330 ']'
++ echo '4.jpg,ewe with lamb,1,4,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 5 -le 30 ']'
++ row='ewe with lamb,1,5,judge,yes,lying,no'
++ '[' 5 -gt 330 ']'
++ echo '5.jpg,ewe with lamb,1,5,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 6 -le 30 ']'
++ row='ewe with lamb,1,6,judge,yes,lying,no'
++ '[' 6 -gt 330 ']'
++ echo '6.jpg,ewe with lamb,1,6,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 7 -le 30 ']'
++ row='ewe with lamb,1,7,judge,yes,lying,no'
++ '[' 7 -gt 330 ']'
++ echo '7.jpg,ewe with lamb,1,7,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 8 -le 30 ']'
++ row='ewe with lamb,1,8,judge,yes,lying,no'
++ '[' 8 -gt 330 ']'
++ echo '8.jpg,ewe with lamb,1,8,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 9 -le 30 ']'
++ row='ewe with lamb,1,9,judge,yes,lying,no'
++ '[' 9 -gt 330 ']'
++ echo '9.jpg,ewe with lamb,1,9,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 10 -le 30 ']'
++ row='ewe with lamb,1,10,judge,yes,lying,no'
++ '[' 10 -gt 330 ']'
++ echo '10.jpg,ewe with lamb,1,10,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 11 -le 30 ']'
++ row='ewe with lamb,1,11,judge,yes,lying,no'
++ '[' 11 -gt 330 ']'
++ echo '11.jpg,ewe with lamb,1,11,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 12 -le 30 ']'
++ row='ewe with lamb,1,12,judge,yes,lying,no'
++ '[' 12 -gt 330 ']'
++ echo '12.jpg,ewe with lamb,1,12,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 13 -le 30 ']'
++ row='ewe with lamb,1,13,judge,yes,lying,no'
++ '[' 13 -gt 330 ']'
++ echo '13.jpg,ewe with lamb,1,13,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 14 -le 30 ']'
++ row='ewe with lamb,1,14,judge,yes,lying,no'
++ '[' 14 -gt 330 ']'
++ echo '14.jpg,ewe with lamb,1,14,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 15 -le 30 ']'
++ row='ewe with lamb,1,15,judge,yes,lying,no'
++ '[' 15 -gt 330 ']'
++ echo '15.jpg,ewe with lamb,1,15,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 16 -le 30 ']'
++ row='ewe with lamb,1,16,judge,yes,lying,no'
++ '[' 16 -gt 330 ']'
++ echo '16.jpg,ewe with lamb,1,16,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 17 -le 30 ']'
++ row='ewe with lamb,1,17,judge,yes,lying,no'
++ '[' 17 -gt 330 ']'
++ echo '17.jpg,ewe with lamb,1,17,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 18 -le 30 ']'
++ row='ewe with lamb,1,18,judge,yes,lying,no'
++ '[' 18 -gt 330 ']'
++ echo '18.jpg,ewe with lamb,1,18,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 19 -le 30 ']'
++ row='ewe with lamb,1,19,judge,yes,lying,no'
++ '[' 19 -gt 330 ']'
++ echo '19.jpg,ewe with lamb,1,19,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 20 -le 30 ']'
++ row='ewe with lamb,1,20,judge,yes,lying,no'
++ '[' 20 -gt 330 ']'
++ echo '20.jpg,ewe with lamb,1,20,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 21 -le 30 ']'
++ row='ewe with lamb,1,21,judge,yes,lying,no'
++ '[' 21 -gt 330 ']'
++ echo '21.jpg,ewe with lamb,1,21,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 22 -le 30 ']'
++ row='ewe with lamb,1,22,judge,yes,lying,no'
++ '[' 22 -gt 330 ']'
++ echo '22.jpg,ewe with lamb,1,22,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 23 -le 30 ']'
++ row='ewe with lamb,1,23,judge,yes,lying,no'
++ '[' 23 -gt 330 ']'
++ echo '23.jpg,ewe with lamb,1,23,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 24 -le 30 ']'
++ row='ewe with lamb,1,24,judge,yes,lying,no'
++ '[' 24 -gt 330 ']'
++ echo '24.jpg,ewe with lamb,1,24,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 25 -le 30 ']'
++ row='ewe with lamb,1,25,judge,yes,lying,no'
++ '[' 25 -gt 330 ']'
++ echo '25.jpg,ewe with lamb,1,25,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 26 -le 30 ']'
++ row='ewe with lamb,1,26,judge,yes,lying,no'
++ '[' 26 -gt 330 ']'
++ echo '26.jpg,ewe with lamb,1,26,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 27 -le 30 ']'
++ row='ewe with lamb,1,27,judge,yes,lying,no'
++ '[' 27 -gt 330 ']'
++ echo '27.jpg,ewe with lamb,1,27,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 28 -le 30 ']'
++ row='ewe with lamb,1,28,judge,yes,lying,no'
++ '[' 28 -gt 330 ']'
++ echo '28.jpg,ewe with lamb,1,28,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 29 -le 30 ']'
++ row='ewe with lamb,1,29,judge,yes,lying,no'
++ '[' 29 -gt 330 ']'
++ echo '29.jpg,ewe with lamb,1,29,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 30 -le 30 ']'
++ row='ewe with lamb,1,30,judge,yes,lying,no'
++ '[' 30 -gt 330 ']'
++ echo '30.jpg,ewe with lamb,1,30,judge,yes,lying,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 31 -le 30 ']'
++ row='calm ewe,2,31,judge,no,upright,no'
++ '[' 31 -gt 330 ']'
++ echo '31.jpg,calm ewe,2,31,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 32 -le 30 ']'
++ row='calm ewe,2,32,judge,no,upright,no'
++ '[' 32 -gt 330 ']'
++ echo '32.jpg,calm ewe,2,32,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 33 -le 30 ']'
++ row='calm ewe,2,33,judge,no,upright,no'
++ '[' 33 -gt 330 ']'
++ echo '33.jpg,calm ewe,2,33,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 34 -le 30 ']'
++ row='calm ewe,2,34,judge,no,upright,no'
++ '[' 34 -gt 330 ']'
++ echo '34.jpg,calm ewe,2,34,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 35 -le 30 ']'
++ row='calm ewe,2,35,judge,no,upright,no'
++ '[' 35 -gt 330 ']'
++ echo '35.jpg,calm ewe,2,35,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 36 -le 30 ']'
++ row='calm ewe,2,36,judge,no,upright,no'
++ '[' 36 -gt 330 ']'
++ echo '36.jpg,calm ewe,2,36,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 37 -le 30 ']'
++ row='calm ewe,2,37,judge,no,upright,no'
++ '[' 37 -gt 330 ']'
++ echo '37.jpg,calm ewe,2,37,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 38 -le 30 ']'
++ row='calm ewe,2,38,judge,no,upright,no'
++ '[' 38 -gt 330 ']'
++ echo '38.jpg,calm ewe,2,38,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 39 -le 30 ']'
++ row='calm ewe,2,39,judge,no,upright,no'
++ '[' 39 -gt 330 ']'
++ echo '39.jpg,calm ewe,2,39,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 40 -le 30 ']'
++ row='calm ewe,2,40,judge,no,upright,no'
++ '[' 40 -gt 330 ']'
++ echo '40.jpg,calm ewe,2,40,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 41 -le 30 ']'
++ row='calm ewe,2,41,judge,no,upright,no'
++ '[' 41 -gt 330 ']'
++ echo '41.jpg,calm ewe,2,41,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 42 -le 30 ']'
++ row='calm ewe,2,42,judge,no,upright,no'
++ '[' 42 -gt 330 ']'
++ echo '42.jpg,calm ewe,2,42,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 43 -le 30 ']'
++ row='calm ewe,2,43,judge,no,upright,no'
++ '[' 43 -gt 330 ']'
++ echo '43.jpg,calm ewe,2,43,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 44 -le 30 ']'
++ row='calm ewe,2,44,judge,no,upright,no'
++ '[' 44 -gt 330 ']'
++ echo '44.jpg,calm ewe,2,44,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 45 -le 30 ']'
++ row='calm ewe,2,45,judge,no,upright,no'
++ '[' 45 -gt 330 ']'
++ echo '45.jpg,calm ewe,2,45,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 46 -le 30 ']'
++ row='calm ewe,2,46,judge,no,upright,no'
++ '[' 46 -gt 330 ']'
++ echo '46.jpg,calm ewe,2,46,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 47 -le 30 ']'
++ row='calm ewe,2,47,judge,no,upright,no'
++ '[' 47 -gt 330 ']'
++ echo '47.jpg,calm ewe,2,47,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 48 -le 30 ']'
++ row='calm ewe,2,48,judge,no,upright,no'
++ '[' 48 -gt 330 ']'
++ echo '48.jpg,calm ewe,2,48,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 49 -le 30 ']'
++ row='calm ewe,2,49,judge,no,upright,no'
++ '[' 49 -gt 330 ']'
++ echo '49.jpg,calm ewe,2,49,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 50 -le 30 ']'
++ row='calm ewe,2,50,judge,no,upright,no'
++ '[' 50 -gt 330 ']'
++ echo '50.jpg,calm ewe,2,50,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 51 -le 30 ']'
++ row='calm ewe,2,51,judge,no,upright,no'
++ '[' 51 -gt 330 ']'
++ echo '51.jpg,calm ewe,2,51,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 52 -le 30 ']'
++ row='calm ewe,2,52,judge,no,upright,no'
++ '[' 52 -gt 330 ']'
++ echo '52.jpg,calm ewe,2,52,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 53 -le 30 ']'
++ row='calm ewe,2,53,judge,no,upright,no'
++ '[' 53 -gt 330 ']'
++ echo '53.jpg,calm ewe,2,53,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 54 -le 30 ']'
++ row='calm ewe,2,54,judge,no,upright,no'
++ '[' 54 -gt 330 ']'
++ echo '54.jpg,calm ewe,2,54,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 55 -le 30 ']'
++ row='calm ewe,2,55,judge,no,upright,no'
++ '[' 55 -gt 330 ']'
++ echo '55.jpg,calm ewe,2,55,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 56 -le 30 ']'
++ row='calm ewe,2,56,judge,no,upright,no'
++ '[' 56 -gt 330 ']'
++ echo '56.jpg,calm ewe,2,56,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 57 -le 30 ']'
++ row='calm ewe,2,57,judge,no,upright,no'
++ '[' 57 -gt 330 ']'
++ echo '57.jpg,calm ewe,2,57,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 58 -le 30 ']'
++ row='calm ewe,2,58,judge,no,upright,no'
++ '[' 58 -gt 330 ']'
++ echo '58.jpg,calm ewe,2,58,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 59 -le 30 ']'
++ row='calm ewe,2,59,judge,no,upright,no'
++ '[' 59 -gt 330 ']'
++ echo '59.jpg,calm ewe,2,59,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 60 -le 30 ']'
++ row='calm ewe,2,60,judge,no,upright,no'
++ '[' 60 -gt 330 ']'
++ echo '60.jpg,calm ewe,2,60,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 61 -le 30 ']'
++ row='calm ewe,2,61,judge,no,upright,no'
++ '[' 61 -gt 330 ']'
++ echo '61.jpg,calm ewe,2,61,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 62 -le 30 ']'
++ row='calm ewe,2,62,judge,no,upright,no'
++ '[' 62 -gt 330 ']'
++ echo '62.jpg,calm ewe,2,62,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 63 -le 30 ']'
++ row='calm ewe,2,63,judge,no,upright,no'
++ '[' 63 -gt 330 ']'
++ echo '63.jpg,calm ewe,2,63,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 64 -le 30 ']'
++ row='calm ewe,2,64,judge,no,upright,no'
++ '[' 64 -gt 330 ']'
++ echo '64.jpg,calm ewe,2,64,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 65 -le 30 ']'
++ row='calm ewe,2,65,judge,no,upright,no'
++ '[' 65 -gt 330 ']'
++ echo '65.jpg,calm ewe,2,65,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 66 -le 30 ']'
++ row='calm ewe,2,66,judge,no,upright,no'
++ '[' 66 -gt 330 ']'
++ echo '66.jpg,calm ewe,2,66,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 67 -le 30 ']'
++ row='calm ewe,2,67,judge,no,upright,no'
++ '[' 67 -gt 330 ']'
++ echo '67.jpg,calm ewe,2,67,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 68 -le 30 ']'
++ row='calm ewe,2,68,judge,no,upright,no'
++ '[' 68 -gt 330 ']'
++ echo '68.jpg,calm ewe,2,68,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 69 -le 30 ']'
++ row='calm ewe,2,69,judge,no,upright,no'
++ '[' 69 -gt 330 ']'
++ echo '69.jpg,calm ewe,2,69,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 70 -le 30 ']'
++ row='calm ewe,2,70,judge,no,upright,no'
++ '[' 70 -gt 330 ']'
++ echo '70.jpg,calm ewe,2,70,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 71 -le 30 ']'
++ row='calm ewe,2,71,judge,no,upright,no'
++ '[' 71 -gt 330 ']'
++ echo '71.jpg,calm ewe,2,71,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 72 -le 30 ']'
++ row='calm ewe,2,72,judge,no,upright,no'
++ '[' 72 -gt 330 ']'
++ echo '72.jpg,calm ewe,2,72,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 73 -le 30 ']'
++ row='calm ewe,2,73,judge,no,upright,no'
++ '[' 73 -gt 330 ']'
++ echo '73.jpg,calm ewe,2,73,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 74 -le 30 ']'
++ row='calm ewe,2,74,judge,no,upright,no'
++ '[' 74 -gt 330 ']'
++ echo '74.jpg,calm ewe,2,74,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 75 -le 30 ']'
++ row='calm ewe,2,75,judge,no,upright,no'
++ '[' 75 -gt 330 ']'
++ echo '75.jpg,calm ewe,2,75,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 76 -le 30 ']'
++ row='calm ewe,2,76,judge,no,upright,no'
++ '[' 76 -gt 330 ']'
++ echo '76.jpg,calm ewe,2,76,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 77 -le 30 ']'
++ row='calm ewe,2,77,judge,no,upright,no'
++ '[' 77 -gt 330 ']'
++ echo '77.jpg,calm ewe,2,77,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 78 -le 30 ']'
++ row='calm ewe,2,78,judge,no,upright,no'
++ '[' 78 -gt 330 ']'
++ echo '78.jpg,calm ewe,2,78,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 79 -le 30 ']'
++ row='calm ewe,2,79,judge,no,upright,no'
++ '[' 79 -gt 330 ']'
++ echo '79.jpg,calm ewe,2,79,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 80 -le 30 ']'
++ row='calm ewe,2,80,judge,no,upright,no'
++ '[' 80 -gt 330 ']'
++ echo '80.jpg,calm ewe,2,80,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 81 -le 30 ']'
++ row='calm ewe,2,81,judge,no,upright,no'
++ '[' 81 -gt 330 ']'
++ echo '81.jpg,calm ewe,2,81,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 82 -le 30 ']'
++ row='calm ewe,2,82,judge,no,upright,no'
++ '[' 82 -gt 330 ']'
++ echo '82.jpg,calm ewe,2,82,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 83 -le 30 ']'
++ row='calm ewe,2,83,judge,no,upright,no'
++ '[' 83 -gt 330 ']'
++ echo '83.jpg,calm ewe,2,83,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 84 -le 30 ']'
++ row='calm ewe,2,84,judge,no,upright,no'
++ '[' 84 -gt 330 ']'
++ echo '84.jpg,calm ewe,2,84,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 85 -le 30 ']'
++ row='calm ewe,2,85,judge,no,upright,no'
++ '[' 85 -gt 330 ']'
++ echo '85.jpg,calm ewe,2,85,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 86 -le 30 ']'
++ row='calm ewe,2,86,judge,no,upright,no'
++ '[' 86 -gt 330 ']'
++ echo '86.jpg,calm ewe,2,86,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 87 -le 30 ']'
++ row='calm ewe,2,87,judge,no,upright,no'
++ '[' 87 -gt 330 ']'
++ echo '87.jpg,calm ewe,2,87,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 88 -le 30 ']'
++ row='calm ewe,2,88,judge,no,upright,no'
++ '[' 88 -gt 330 ']'
++ echo '88.jpg,calm ewe,2,88,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 89 -le 30 ']'
++ row='calm ewe,2,89,judge,no,upright,no'
++ '[' 89 -gt 330 ']'
++ echo '89.jpg,calm ewe,2,89,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 90 -le 30 ']'
++ row='calm ewe,2,90,judge,no,upright,no'
++ '[' 90 -gt 330 ']'
++ echo '90.jpg,calm ewe,2,90,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 91 -le 30 ']'
++ row='calm ewe,2,91,judge,no,upright,no'
++ '[' 91 -gt 330 ']'
++ echo '91.jpg,calm ewe,2,91,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 92 -le 30 ']'
++ row='calm ewe,2,92,judge,no,upright,no'
++ '[' 92 -gt 330 ']'
++ echo '92.jpg,calm ewe,2,92,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 93 -le 30 ']'
++ row='calm ewe,2,93,judge,no,upright,no'
++ '[' 93 -gt 330 ']'
++ echo '93.jpg,calm ewe,2,93,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 94 -le 30 ']'
++ row='calm ewe,2,94,judge,no,upright,no'
++ '[' 94 -gt 330 ']'
++ echo '94.jpg,calm ewe,2,94,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 95 -le 30 ']'
++ row='calm ewe,2,95,judge,no,upright,no'
++ '[' 95 -gt 330 ']'
++ echo '95.jpg,calm ewe,2,95,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 96 -le 30 ']'
++ row='calm ewe,2,96,judge,no,upright,no'
++ '[' 96 -gt 330 ']'
++ echo '96.jpg,calm ewe,2,96,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 97 -le 30 ']'
++ row='calm ewe,2,97,judge,no,upright,no'
++ '[' 97 -gt 330 ']'
++ echo '97.jpg,calm ewe,2,97,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 98 -le 30 ']'
++ row='calm ewe,2,98,judge,no,upright,no'
++ '[' 98 -gt 330 ']'
++ echo '98.jpg,calm ewe,2,98,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 99 -le 30 ']'
++ row='calm ewe,2,99,judge,no,upright,no'
++ '[' 99 -gt 330 ']'
++ echo '99.jpg,calm ewe,2,99,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 100 -le 30 ']'
++ row='calm ewe,2,100,judge,no,upright,no'
++ '[' 100 -gt 330 ']'
++ echo '100.jpg,calm ewe,2,100,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 101 -le 30 ']'
++ row='calm ewe,2,101,judge,no,upright,no'
++ '[' 101 -gt 330 ']'
++ echo '101.jpg,calm ewe,2,101,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 102 -le 30 ']'
++ row='calm ewe,2,102,judge,no,upright,no'
++ '[' 102 -gt 330 ']'
++ echo '102.jpg,calm ewe,2,102,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 103 -le 30 ']'
++ row='calm ewe,2,103,judge,no,upright,no'
++ '[' 103 -gt 330 ']'
++ echo '103.jpg,calm ewe,2,103,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 104 -le 30 ']'
++ row='calm ewe,2,104,judge,no,upright,no'
++ '[' 104 -gt 330 ']'
++ echo '104.jpg,calm ewe,2,104,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 105 -le 30 ']'
++ row='calm ewe,2,105,judge,no,upright,no'
++ '[' 105 -gt 330 ']'
++ echo '105.jpg,calm ewe,2,105,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 106 -le 30 ']'
++ row='calm ewe,2,106,judge,no,upright,no'
++ '[' 106 -gt 330 ']'
++ echo '106.jpg,calm ewe,2,106,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 107 -le 30 ']'
++ row='calm ewe,2,107,judge,no,upright,no'
++ '[' 107 -gt 330 ']'
++ echo '107.jpg,calm ewe,2,107,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 108 -le 30 ']'
++ row='calm ewe,2,108,judge,no,upright,no'
++ '[' 108 -gt 330 ']'
++ echo '108.jpg,calm ewe,2,108,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 109 -le 30 ']'
++ row='calm ewe,2,109,judge,no,upright,no'
++ '[' 109 -gt 330 ']'
++ echo '109.jpg,calm ewe,2,109,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 110 -le 30 ']'
++ row='calm ewe,2,110,judge,no,upright,no'
++ '[' 110 -gt 330 ']'
++ echo '110.jpg,calm ewe,2,110,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 111 -le 30 ']'
++ row='calm ewe,2,111,judge,no,upright,no'
++ '[' 111 -gt 330 ']'
++ echo '111.jpg,calm ewe,2,111,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 112 -le 30 ']'
++ row='calm ewe,2,112,judge,no,upright,no'
++ '[' 112 -gt 330 ']'
++ echo '112.jpg,calm ewe,2,112,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 113 -le 30 ']'
++ row='calm ewe,2,113,judge,no,upright,no'
++ '[' 113 -gt 330 ']'
++ echo '113.jpg,calm ewe,2,113,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 114 -le 30 ']'
++ row='calm ewe,2,114,judge,no,upright,no'
++ '[' 114 -gt 330 ']'
++ echo '114.jpg,calm ewe,2,114,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 115 -le 30 ']'
++ row='calm ewe,2,115,judge,no,upright,no'
++ '[' 115 -gt 330 ']'
++ echo '115.jpg,calm ewe,2,115,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 116 -le 30 ']'
++ row='calm ewe,2,116,judge,no,upright,no'
++ '[' 116 -gt 330 ']'
++ echo '116.jpg,calm ewe,2,116,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 117 -le 30 ']'
++ row='calm ewe,2,117,judge,no,upright,no'
++ '[' 117 -gt 330 ']'
++ echo '117.jpg,calm ewe,2,117,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 118 -le 30 ']'
++ row='calm ewe,2,118,judge,no,upright,no'
++ '[' 118 -gt 330 ']'
++ echo '118.jpg,calm ewe,2,118,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 119 -le 30 ']'
++ row='calm ewe,2,119,judge,no,upright,no'
++ '[' 119 -gt 330 ']'
++ echo '119.jpg,calm ewe,2,119,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 120 -le 30 ']'
++ row='calm ewe,2,120,judge,no,upright,no'
++ '[' 120 -gt 330 ']'
++ echo '120.jpg,calm ewe,2,120,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 121 -le 30 ']'
++ row='calm ewe,2,121,judge,no,upright,no'
++ '[' 121 -gt 330 ']'
++ echo '121.jpg,calm ewe,2,121,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 122 -le 30 ']'
++ row='calm ewe,2,122,judge,no,upright,no'
++ '[' 122 -gt 330 ']'
++ echo '122.jpg,calm ewe,2,122,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 123 -le 30 ']'
++ row='calm ewe,2,123,judge,no,upright,no'
++ '[' 123 -gt 330 ']'
++ echo '123.jpg,calm ewe,2,123,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 124 -le 30 ']'
++ row='calm ewe,2,124,judge,no,upright,no'
++ '[' 124 -gt 330 ']'
++ echo '124.jpg,calm ewe,2,124,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 125 -le 30 ']'
++ row='calm ewe,2,125,judge,no,upright,no'
++ '[' 125 -gt 330 ']'
++ echo '125.jpg,calm ewe,2,125,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 126 -le 30 ']'
++ row='calm ewe,2,126,judge,no,upright,no'
++ '[' 126 -gt 330 ']'
++ echo '126.jpg,calm ewe,2,126,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 127 -le 30 ']'
++ row='calm ewe,2,127,judge,no,upright,no'
++ '[' 127 -gt 330 ']'
++ echo '127.jpg,calm ewe,2,127,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 128 -le 30 ']'
++ row='calm ewe,2,128,judge,no,upright,no'
++ '[' 128 -gt 330 ']'
++ echo '128.jpg,calm ewe,2,128,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 129 -le 30 ']'
++ row='calm ewe,2,129,judge,no,upright,no'
++ '[' 129 -gt 330 ']'
++ echo '129.jpg,calm ewe,2,129,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 130 -le 30 ']'
++ row='calm ewe,2,130,judge,no,upright,no'
++ '[' 130 -gt 330 ']'
++ echo '130.jpg,calm ewe,2,130,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 131 -le 30 ']'
++ row='calm ewe,2,131,judge,no,upright,no'
++ '[' 131 -gt 330 ']'
++ echo '131.jpg,calm ewe,2,131,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 132 -le 30 ']'
++ row='calm ewe,2,132,judge,no,upright,no'
++ '[' 132 -gt 330 ']'
++ echo '132.jpg,calm ewe,2,132,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 133 -le 30 ']'
++ row='calm ewe,2,133,judge,no,upright,no'
++ '[' 133 -gt 330 ']'
++ echo '133.jpg,calm ewe,2,133,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 134 -le 30 ']'
++ row='calm ewe,2,134,judge,no,upright,no'
++ '[' 134 -gt 330 ']'
++ echo '134.jpg,calm ewe,2,134,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 135 -le 30 ']'
++ row='calm ewe,2,135,judge,no,upright,no'
++ '[' 135 -gt 330 ']'
++ echo '135.jpg,calm ewe,2,135,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 136 -le 30 ']'
++ row='calm ewe,2,136,judge,no,upright,no'
++ '[' 136 -gt 330 ']'
++ echo '136.jpg,calm ewe,2,136,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 137 -le 30 ']'
++ row='calm ewe,2,137,judge,no,upright,no'
++ '[' 137 -gt 330 ']'
++ echo '137.jpg,calm ewe,2,137,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 138 -le 30 ']'
++ row='calm ewe,2,138,judge,no,upright,no'
++ '[' 138 -gt 330 ']'
++ echo '138.jpg,calm ewe,2,138,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 139 -le 30 ']'
++ row='calm ewe,2,139,judge,no,upright,no'
++ '[' 139 -gt 330 ']'
++ echo '139.jpg,calm ewe,2,139,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 140 -le 30 ']'
++ row='calm ewe,2,140,judge,no,upright,no'
++ '[' 140 -gt 330 ']'
++ echo '140.jpg,calm ewe,2,140,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 141 -le 30 ']'
++ row='calm ewe,2,141,judge,no,upright,no'
++ '[' 141 -gt 330 ']'
++ echo '141.jpg,calm ewe,2,141,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 142 -le 30 ']'
++ row='calm ewe,2,142,judge,no,upright,no'
++ '[' 142 -gt 330 ']'
++ echo '142.jpg,calm ewe,2,142,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 143 -le 30 ']'
++ row='calm ewe,2,143,judge,no,upright,no'
++ '[' 143 -gt 330 ']'
++ echo '143.jpg,calm ewe,2,143,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 144 -le 30 ']'
++ row='calm ewe,2,144,judge,no,upright,no'
++ '[' 144 -gt 330 ']'
++ echo '144.jpg,calm ewe,2,144,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 145 -le 30 ']'
++ row='calm ewe,2,145,judge,no,upright,no'
++ '[' 145 -gt 330 ']'
++ echo '145.jpg,calm ewe,2,145,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 146 -le 30 ']'
++ row='calm ewe,2,146,judge,no,upright,no'
++ '[' 146 -gt 330 ']'
++ echo '146.jpg,calm ewe,2,146,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 147 -le 30 ']'
++ row='calm ewe,2,147,judge,no,upright,no'
++ '[' 147 -gt 330 ']'
++ echo '147.jpg,calm ewe,2,147,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 148 -le 30 ']'
++ row='calm ewe,2,148,judge,no,upright,no'
++ '[' 148 -gt 330 ']'
++ echo '148.jpg,calm ewe,2,148,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 149 -le 30 ']'
++ row='calm ewe,2,149,judge,no,upright,no'
++ '[' 149 -gt 330 ']'
++ echo '149.jpg,calm ewe,2,149,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 150 -le 30 ']'
++ row='calm ewe,2,150,judge,no,upright,no'
++ '[' 150 -gt 330 ']'
++ echo '150.jpg,calm ewe,2,150,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 151 -le 30 ']'
++ row='calm ewe,2,151,judge,no,upright,no'
++ '[' 151 -gt 330 ']'
++ echo '151.jpg,calm ewe,2,151,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 152 -le 30 ']'
++ row='calm ewe,2,152,judge,no,upright,no'
++ '[' 152 -gt 330 ']'
++ echo '152.jpg,calm ewe,2,152,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 153 -le 30 ']'
++ row='calm ewe,2,153,judge,no,upright,no'
++ '[' 153 -gt 330 ']'
++ echo '153.jpg,calm ewe,2,153,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 154 -le 30 ']'
++ row='calm ewe,2,154,judge,no,upright,no'
++ '[' 154 -gt 330 ']'
++ echo '154.jpg,calm ewe,2,154,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 155 -le 30 ']'
++ row='calm ewe,2,155,judge,no,upright,no'
++ '[' 155 -gt 330 ']'
++ echo '155.jpg,calm ewe,2,155,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 156 -le 30 ']'
++ row='calm ewe,2,156,judge,no,upright,no'
++ '[' 156 -gt 330 ']'
++ echo '156.jpg,calm ewe,2,156,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 157 -le 30 ']'
++ row='calm ewe,2,157,judge,no,upright,no'
++ '[' 157 -gt 330 ']'
++ echo '157.jpg,calm ewe,2,157,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 158 -le 30 ']'
++ row='calm ewe,2,158,judge,no,upright,no'
++ '[' 158 -gt 330 ']'
++ echo '158.jpg,calm ewe,2,158,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 159 -le 30 ']'
++ row='calm ewe,2,159,judge,no,upright,no'
++ '[' 159 -gt 330 ']'
++ echo '159.jpg,calm ewe,2,159,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 160 -le 30 ']'
++ row='calm ewe,2,160,judge,no,upright,no'
++ '[' 160 -gt 330 ']'
++ echo '160.jpg,calm ewe,2,160,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 161 -le 30 ']'
++ row='calm ewe,2,161,judge,no,upright,no'
++ '[' 161 -gt 330 ']'
++ echo '161.jpg,calm ewe,2,161,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 162 -le 30 ']'
++ row='calm ewe,2,162,judge,no,upright,no'
++ '[' 162 -gt 330 ']'
++ echo '162.jpg,calm ewe,2,162,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 163 -le 30 ']'
++ row='calm ewe,2,163,judge,no,upright,no'
++ '[' 163 -gt 330 ']'
++ echo '163.jpg,calm ewe,2,163,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 164 -le 30 ']'
++ row='calm ewe,2,164,judge,no,upright,no'
++ '[' 164 -gt 330 ']'
++ echo '164.jpg,calm ewe,2,164,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 165 -le 30 ']'
++ row='calm ewe,2,165,judge,no,upright,no'
++ '[' 165 -gt 330 ']'
++ echo '165.jpg,calm ewe,2,165,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 166 -le 30 ']'
++ row='calm ewe,2,166,judge,no,upright,no'
++ '[' 166 -gt 330 ']'
++ echo '166.jpg,calm ewe,2,166,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 167 -le 30 ']'
++ row='calm ewe,2,167,judge,no,upright,no'
++ '[' 167 -gt 330 ']'
++ echo '167.jpg,calm ewe,2,167,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 168 -le 30 ']'
++ row='calm ewe,2,168,judge,no,upright,no'
++ '[' 168 -gt 330 ']'
++ echo '168.jpg,calm ewe,2,168,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 169 -le 30 ']'
++ row='calm ewe,2,169,judge,no,upright,no'
++ '[' 169 -gt 330 ']'
++ echo '169.jpg,calm ewe,2,169,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 170 -le 30 ']'
++ row='calm ewe,2,170,judge,no,upright,no'
++ '[' 170 -gt 330 ']'
++ echo '170.jpg,calm ewe,2,170,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 171 -le 30 ']'
++ row='calm ewe,2,171,judge,no,upright,no'
++ '[' 171 -gt 330 ']'
++ echo '171.jpg,calm ewe,2,171,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 172 -le 30 ']'
++ row='calm ewe,2,172,judge,no,upright,no'
++ '[' 172 -gt 330 ']'
++ echo '172.jpg,calm ewe,2,172,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 173 -le 30 ']'
++ row='calm ewe,2,173,judge,no,upright,no'
++ '[' 173 -gt 330 ']'
++ echo '173.jpg,calm ewe,2,173,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 174 -le 30 ']'
++ row='calm ewe,2,174,judge,no,upright,no'
++ '[' 174 -gt 330 ']'
++ echo '174.jpg,calm ewe,2,174,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 175 -le 30 ']'
++ row='calm ewe,2,175,judge,no,upright,no'
++ '[' 175 -gt 330 ']'
++ echo '175.jpg,calm ewe,2,175,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 176 -le 30 ']'
++ row='calm ewe,2,176,judge,no,upright,no'
++ '[' 176 -gt 330 ']'
++ echo '176.jpg,calm ewe,2,176,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 177 -le 30 ']'
++ row='calm ewe,2,177,judge,no,upright,no'
++ '[' 177 -gt 330 ']'
++ echo '177.jpg,calm ewe,2,177,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 178 -le 30 ']'
++ row='calm ewe,2,178,judge,no,upright,no'
++ '[' 178 -gt 330 ']'
++ echo '178.jpg,calm ewe,2,178,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 179 -le 30 ']'
++ row='calm ewe,2,179,judge,no,upright,no'
++ '[' 179 -gt 330 ']'
++ echo '179.jpg,calm ewe,2,179,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 180 -le 30 ']'
++ row='calm ewe,2,180,judge,no,upright,no'
++ '[' 180 -gt 330 ']'
++ echo '180.jpg,calm ewe,2,180,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 181 -le 30 ']'
++ row='calm ewe,2,181,judge,no,upright,no'
++ '[' 181 -gt 330 ']'
++ echo '181.jpg,calm ewe,2,181,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 182 -le 30 ']'
++ row='calm ewe,2,182,judge,no,upright,no'
++ '[' 182 -gt 330 ']'
++ echo '182.jpg,calm ewe,2,182,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 183 -le 30 ']'
++ row='calm ewe,2,183,judge,no,upright,no'
++ '[' 183 -gt 330 ']'
++ echo '183.jpg,calm ewe,2,183,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 184 -le 30 ']'
++ row='calm ewe,2,184,judge,no,upright,no'
++ '[' 184 -gt 330 ']'
++ echo '184.jpg,calm ewe,2,184,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 185 -le 30 ']'
++ row='calm ewe,2,185,judge,no,upright,no'
++ '[' 185 -gt 330 ']'
++ echo '185.jpg,calm ewe,2,185,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 186 -le 30 ']'
++ row='calm ewe,2,186,judge,no,upright,no'
++ '[' 186 -gt 330 ']'
++ echo '186.jpg,calm ewe,2,186,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 187 -le 30 ']'
++ row='calm ewe,2,187,judge,no,upright,no'
++ '[' 187 -gt 330 ']'
++ echo '187.jpg,calm ewe,2,187,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 188 -le 30 ']'
++ row='calm ewe,2,188,judge,no,upright,no'
++ '[' 188 -gt 330 ']'
++ echo '188.jpg,calm ewe,2,188,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 189 -le 30 ']'
++ row='calm ewe,2,189,judge,no,upright,no'
++ '[' 189 -gt 330 ']'
++ echo '189.jpg,calm ewe,2,189,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 190 -le 30 ']'
++ row='calm ewe,2,190,judge,no,upright,no'
++ '[' 190 -gt 330 ']'
++ echo '190.jpg,calm ewe,2,190,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 191 -le 30 ']'
++ row='calm ewe,2,191,judge,no,upright,no'
++ '[' 191 -gt 330 ']'
++ echo '191.jpg,calm ewe,2,191,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 192 -le 30 ']'
++ row='calm ewe,2,192,judge,no,upright,no'
++ '[' 192 -gt 330 ']'
++ echo '192.jpg,calm ewe,2,192,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 193 -le 30 ']'
++ row='calm ewe,2,193,judge,no,upright,no'
++ '[' 193 -gt 330 ']'
++ echo '193.jpg,calm ewe,2,193,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 194 -le 30 ']'
++ row='calm ewe,2,194,judge,no,upright,no'
++ '[' 194 -gt 330 ']'
++ echo '194.jpg,calm ewe,2,194,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 195 -le 30 ']'
++ row='calm ewe,2,195,judge,no,upright,no'
++ '[' 195 -gt 330 ']'
++ echo '195.jpg,calm ewe,2,195,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 196 -le 30 ']'
++ row='calm ewe,2,196,judge,no,upright,no'
++ '[' 196 -gt 330 ']'
++ echo '196.jpg,calm ewe,2,196,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 197 -le 30 ']'
++ row='calm ewe,2,197,judge,no,upright,no'
++ '[' 197 -gt 330 ']'
++ echo '197.jpg,calm ewe,2,197,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 198 -le 30 ']'
++ row='calm ewe,2,198,judge,no,upright,no'
++ '[' 198 -gt 330 ']'
++ echo '198.jpg,calm ewe,2,198,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 199 -le 30 ']'
++ row='calm ewe,2,199,judge,no,upright,no'
++ '[' 199 -gt 330 ']'
++ echo '199.jpg,calm ewe,2,199,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 200 -le 30 ']'
++ row='calm ewe,2,200,judge,no,upright,no'
++ '[' 200 -gt 330 ']'
++ echo '200.jpg,calm ewe,2,200,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 201 -le 30 ']'
++ row='calm ewe,2,201,judge,no,upright,no'
++ '[' 201 -gt 330 ']'
++ echo '201.jpg,calm ewe,2,201,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 202 -le 30 ']'
++ row='calm ewe,2,202,judge,no,upright,no'
++ '[' 202 -gt 330 ']'
++ echo '202.jpg,calm ewe,2,202,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 203 -le 30 ']'
++ row='calm ewe,2,203,judge,no,upright,no'
++ '[' 203 -gt 330 ']'
++ echo '203.jpg,calm ewe,2,203,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 204 -le 30 ']'
++ row='calm ewe,2,204,judge,no,upright,no'
++ '[' 204 -gt 330 ']'
++ echo '204.jpg,calm ewe,2,204,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 205 -le 30 ']'
++ row='calm ewe,2,205,judge,no,upright,no'
++ '[' 205 -gt 330 ']'
++ echo '205.jpg,calm ewe,2,205,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 206 -le 30 ']'
++ row='calm ewe,2,206,judge,no,upright,no'
++ '[' 206 -gt 330 ']'
++ echo '206.jpg,calm ewe,2,206,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 207 -le 30 ']'
++ row='calm ewe,2,207,judge,no,upright,no'
++ '[' 207 -gt 330 ']'
++ echo '207.jpg,calm ewe,2,207,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 208 -le 30 ']'
++ row='calm ewe,2,208,judge,no,upright,no'
++ '[' 208 -gt 330 ']'
++ echo '208.jpg,calm ewe,2,208,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 209 -le 30 ']'
++ row='calm ewe,2,209,judge,no,upright,no'
++ '[' 209 -gt 330 ']'
++ echo '209.jpg,calm ewe,2,209,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 210 -le 30 ']'
++ row='calm ewe,2,210,judge,no,upright,no'
++ '[' 210 -gt 330 ']'
++ echo '210.jpg,calm ewe,2,210,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 211 -le 30 ']'
++ row='calm ewe,2,211,judge,no,upright,no'
++ '[' 211 -gt 330 ']'
++ echo '211.jpg,calm ewe,2,211,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 212 -le 30 ']'
++ row='calm ewe,2,212,judge,no,upright,no'
++ '[' 212 -gt 330 ']'
++ echo '212.jpg,calm ewe,2,212,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 213 -le 30 ']'
++ row='calm ewe,2,213,judge,no,upright,no'
++ '[' 213 -gt 330 ']'
++ echo '213.jpg,calm ewe,2,213,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 214 -le 30 ']'
++ row='calm ewe,2,214,judge,no,upright,no'
++ '[' 214 -gt 330 ']'
++ echo '214.jpg,calm ewe,2,214,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 215 -le 30 ']'
++ row='calm ewe,2,215,judge,no,upright,no'
++ '[' 215 -gt 330 ']'
++ echo '215.jpg,calm ewe,2,215,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 216 -le 30 ']'
++ row='calm ewe,2,216,judge,no,upright,no'
++ '[' 216 -gt 330 ']'
++ echo '216.jpg,calm ewe,2,216,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 217 -le 30 ']'
++ row='calm ewe,2,217,judge,no,upright,no'
++ '[' 217 -gt 330 ']'
++ echo '217.jpg,calm ewe,2,217,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 218 -le 30 ']'
++ row='calm ewe,2,218,judge,no,upright,no'
++ '[' 218 -gt 330 ']'
++ echo '218.jpg,calm ewe,2,218,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 219 -le 30 ']'
++ row='calm ewe,2,219,judge,no,upright,no'
++ '[' 219 -gt 330 ']'
++ echo '219.jpg,calm ewe,2,219,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 220 -le 30 ']'
++ row='calm ewe,2,220,judge,no,upright,no'
++ '[' 220 -gt 330 ']'
++ echo '220.jpg,calm ewe,2,220,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 221 -le 30 ']'
++ row='calm ewe,2,221,judge,no,upright,no'
++ '[' 221 -gt 330 ']'
++ echo '221.jpg,calm ewe,2,221,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 222 -le 30 ']'
++ row='calm ewe,2,222,judge,no,upright,no'
++ '[' 222 -gt 330 ']'
++ echo '222.jpg,calm ewe,2,222,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 223 -le 30 ']'
++ row='calm ewe,2,223,judge,no,upright,no'
++ '[' 223 -gt 330 ']'
++ echo '223.jpg,calm ewe,2,223,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 224 -le 30 ']'
++ row='calm ewe,2,224,judge,no,upright,no'
++ '[' 224 -gt 330 ']'
++ echo '224.jpg,calm ewe,2,224,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 225 -le 30 ']'
++ row='calm ewe,2,225,judge,no,upright,no'
++ '[' 225 -gt 330 ']'
++ echo '225.jpg,calm ewe,2,225,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 226 -le 30 ']'
++ row='calm ewe,2,226,judge,no,upright,no'
++ '[' 226 -gt 330 ']'
++ echo '226.jpg,calm ewe,2,226,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 227 -le 30 ']'
++ row='calm ewe,2,227,judge,no,upright,no'
++ '[' 227 -gt 330 ']'
++ echo '227.jpg,calm ewe,2,227,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 228 -le 30 ']'
++ row='calm ewe,2,228,judge,no,upright,no'
++ '[' 228 -gt 330 ']'
++ echo '228.jpg,calm ewe,2,228,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 229 -le 30 ']'
++ row='calm ewe,2,229,judge,no,upright,no'
++ '[' 229 -gt 330 ']'
++ echo '229.jpg,calm ewe,2,229,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 230 -le 30 ']'
++ row='calm ewe,2,230,judge,no,upright,no'
++ '[' 230 -gt 330 ']'
++ echo '230.jpg,calm ewe,2,230,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 231 -le 30 ']'
++ row='calm ewe,2,231,judge,no,upright,no'
++ '[' 231 -gt 330 ']'
++ echo '231.jpg,calm ewe,2,231,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 232 -le 30 ']'
++ row='calm ewe,2,232,judge,no,upright,no'
++ '[' 232 -gt 330 ']'
++ echo '232.jpg,calm ewe,2,232,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 233 -le 30 ']'
++ row='calm ewe,2,233,judge,no,upright,no'
++ '[' 233 -gt 330 ']'
++ echo '233.jpg,calm ewe,2,233,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 234 -le 30 ']'
++ row='calm ewe,2,234,judge,no,upright,no'
++ '[' 234 -gt 330 ']'
++ echo '234.jpg,calm ewe,2,234,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 235 -le 30 ']'
++ row='calm ewe,2,235,judge,no,upright,no'
++ '[' 235 -gt 330 ']'
++ echo '235.jpg,calm ewe,2,235,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 236 -le 30 ']'
++ row='calm ewe,2,236,judge,no,upright,no'
++ '[' 236 -gt 330 ']'
++ echo '236.jpg,calm ewe,2,236,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 237 -le 30 ']'
++ row='calm ewe,2,237,judge,no,upright,no'
++ '[' 237 -gt 330 ']'
++ echo '237.jpg,calm ewe,2,237,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 238 -le 30 ']'
++ row='calm ewe,2,238,judge,no,upright,no'
++ '[' 238 -gt 330 ']'
++ echo '238.jpg,calm ewe,2,238,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 239 -le 30 ']'
++ row='calm ewe,2,239,judge,no,upright,no'
++ '[' 239 -gt 330 ']'
++ echo '239.jpg,calm ewe,2,239,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 240 -le 30 ']'
++ row='calm ewe,2,240,judge,no,upright,no'
++ '[' 240 -gt 330 ']'
++ echo '240.jpg,calm ewe,2,240,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 241 -le 30 ']'
++ row='calm ewe,2,241,judge,no,upright,no'
++ '[' 241 -gt 330 ']'
++ echo '241.jpg,calm ewe,2,241,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 242 -le 30 ']'
++ row='calm ewe,2,242,judge,no,upright,no'
++ '[' 242 -gt 330 ']'
++ echo '242.jpg,calm ewe,2,242,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 243 -le 30 ']'
++ row='calm ewe,2,243,judge,no,upright,no'
++ '[' 243 -gt 330 ']'
++ echo '243.jpg,calm ewe,2,243,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 244 -le 30 ']'
++ row='calm ewe,2,244,judge,no,upright,no'
++ '[' 244 -gt 330 ']'
++ echo '244.jpg,calm ewe,2,244,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 245 -le 30 ']'
++ row='calm ewe,2,245,judge,no,upright,no'
++ '[' 245 -gt 330 ']'
++ echo '245.jpg,calm ewe,2,245,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 246 -le 30 ']'
++ row='calm ewe,2,246,judge,no,upright,no'
++ '[' 246 -gt 330 ']'
++ echo '246.jpg,calm ewe,2,246,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 247 -le 30 ']'
++ row='calm ewe,2,247,judge,no,upright,no'
++ '[' 247 -gt 330 ']'
++ echo '247.jpg,calm ewe,2,247,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 248 -le 30 ']'
++ row='calm ewe,2,248,judge,no,upright,no'
++ '[' 248 -gt 330 ']'
++ echo '248.jpg,calm ewe,2,248,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 249 -le 30 ']'
++ row='calm ewe,2,249,judge,no,upright,no'
++ '[' 249 -gt 330 ']'
++ echo '249.jpg,calm ewe,2,249,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 250 -le 30 ']'
++ row='calm ewe,2,250,judge,no,upright,no'
++ '[' 250 -gt 330 ']'
++ echo '250.jpg,calm ewe,2,250,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 251 -le 30 ']'
++ row='calm ewe,2,251,judge,no,upright,no'
++ '[' 251 -gt 330 ']'
++ echo '251.jpg,calm ewe,2,251,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 252 -le 30 ']'
++ row='calm ewe,2,252,judge,no,upright,no'
++ '[' 252 -gt 330 ']'
++ echo '252.jpg,calm ewe,2,252,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 253 -le 30 ']'
++ row='calm ewe,2,253,judge,no,upright,no'
++ '[' 253 -gt 330 ']'
++ echo '253.jpg,calm ewe,2,253,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 254 -le 30 ']'
++ row='calm ewe,2,254,judge,no,upright,no'
++ '[' 254 -gt 330 ']'
++ echo '254.jpg,calm ewe,2,254,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 255 -le 30 ']'
++ row='calm ewe,2,255,judge,no,upright,no'
++ '[' 255 -gt 330 ']'
++ echo '255.jpg,calm ewe,2,255,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 256 -le 30 ']'
++ row='calm ewe,2,256,judge,no,upright,no'
++ '[' 256 -gt 330 ']'
++ echo '256.jpg,calm ewe,2,256,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 257 -le 30 ']'
++ row='calm ewe,2,257,judge,no,upright,no'
++ '[' 257 -gt 330 ']'
++ echo '257.jpg,calm ewe,2,257,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 258 -le 30 ']'
++ row='calm ewe,2,258,judge,no,upright,no'
++ '[' 258 -gt 330 ']'
++ echo '258.jpg,calm ewe,2,258,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 259 -le 30 ']'
++ row='calm ewe,2,259,judge,no,upright,no'
++ '[' 259 -gt 330 ']'
++ echo '259.jpg,calm ewe,2,259,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 260 -le 30 ']'
++ row='calm ewe,2,260,judge,no,upright,no'
++ '[' 260 -gt 330 ']'
++ echo '260.jpg,calm ewe,2,260,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 261 -le 30 ']'
++ row='calm ewe,2,261,judge,no,upright,no'
++ '[' 261 -gt 330 ']'
++ echo '261.jpg,calm ewe,2,261,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 262 -le 30 ']'
++ row='calm ewe,2,262,judge,no,upright,no'
++ '[' 262 -gt 330 ']'
++ echo '262.jpg,calm ewe,2,262,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 263 -le 30 ']'
++ row='calm ewe,2,263,judge,no,upright,no'
++ '[' 263 -gt 330 ']'
++ echo '263.jpg,calm ewe,2,263,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 264 -le 30 ']'
++ row='calm ewe,2,264,judge,no,upright,no'
++ '[' 264 -gt 330 ']'
++ echo '264.jpg,calm ewe,2,264,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 265 -le 30 ']'
++ row='calm ewe,2,265,judge,no,upright,no'
++ '[' 265 -gt 330 ']'
++ echo '265.jpg,calm ewe,2,265,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 266 -le 30 ']'
++ row='calm ewe,2,266,judge,no,upright,no'
++ '[' 266 -gt 330 ']'
++ echo '266.jpg,calm ewe,2,266,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 267 -le 30 ']'
++ row='calm ewe,2,267,judge,no,upright,no'
++ '[' 267 -gt 330 ']'
++ echo '267.jpg,calm ewe,2,267,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 268 -le 30 ']'
++ row='calm ewe,2,268,judge,no,upright,no'
++ '[' 268 -gt 330 ']'
++ echo '268.jpg,calm ewe,2,268,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 269 -le 30 ']'
++ row='calm ewe,2,269,judge,no,upright,no'
++ '[' 269 -gt 330 ']'
++ echo '269.jpg,calm ewe,2,269,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 270 -le 30 ']'
++ row='calm ewe,2,270,judge,no,upright,no'
++ '[' 270 -gt 330 ']'
++ echo '270.jpg,calm ewe,2,270,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 271 -le 30 ']'
++ row='calm ewe,2,271,judge,no,upright,no'
++ '[' 271 -gt 330 ']'
++ echo '271.jpg,calm ewe,2,271,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 272 -le 30 ']'
++ row='calm ewe,2,272,judge,no,upright,no'
++ '[' 272 -gt 330 ']'
++ echo '272.jpg,calm ewe,2,272,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 273 -le 30 ']'
++ row='calm ewe,2,273,judge,no,upright,no'
++ '[' 273 -gt 330 ']'
++ echo '273.jpg,calm ewe,2,273,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 274 -le 30 ']'
++ row='calm ewe,2,274,judge,no,upright,no'
++ '[' 274 -gt 330 ']'
++ echo '274.jpg,calm ewe,2,274,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 275 -le 30 ']'
++ row='calm ewe,2,275,judge,no,upright,no'
++ '[' 275 -gt 330 ']'
++ echo '275.jpg,calm ewe,2,275,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 276 -le 30 ']'
++ row='calm ewe,2,276,judge,no,upright,no'
++ '[' 276 -gt 330 ']'
++ echo '276.jpg,calm ewe,2,276,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 277 -le 30 ']'
++ row='calm ewe,2,277,judge,no,upright,no'
++ '[' 277 -gt 330 ']'
++ echo '277.jpg,calm ewe,2,277,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 278 -le 30 ']'
++ row='calm ewe,2,278,judge,no,upright,no'
++ '[' 278 -gt 330 ']'
++ echo '278.jpg,calm ewe,2,278,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 279 -le 30 ']'
++ row='calm ewe,2,279,judge,no,upright,no'
++ '[' 279 -gt 330 ']'
++ echo '279.jpg,calm ewe,2,279,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 280 -le 30 ']'
++ row='calm ewe,2,280,judge,no,upright,no'
++ '[' 280 -gt 330 ']'
++ echo '280.jpg,calm ewe,2,280,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 281 -le 30 ']'
++ row='calm ewe,2,281,judge,no,upright,no'
++ '[' 281 -gt 330 ']'
++ echo '281.jpg,calm ewe,2,281,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 282 -le 30 ']'
++ row='calm ewe,2,282,judge,no,upright,no'
++ '[' 282 -gt 330 ']'
++ echo '282.jpg,calm ewe,2,282,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 283 -le 30 ']'
++ row='calm ewe,2,283,judge,no,upright,no'
++ '[' 283 -gt 330 ']'
++ echo '283.jpg,calm ewe,2,283,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 284 -le 30 ']'
++ row='calm ewe,2,284,judge,no,upright,no'
++ '[' 284 -gt 330 ']'
++ echo '284.jpg,calm ewe,2,284,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 285 -le 30 ']'
++ row='calm ewe,2,285,judge,no,upright,no'
++ '[' 285 -gt 330 ']'
++ echo '285.jpg,calm ewe,2,285,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 286 -le 30 ']'
++ row='calm ewe,2,286,judge,no,upright,no'
++ '[' 286 -gt 330 ']'
++ echo '286.jpg,calm ewe,2,286,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 287 -le 30 ']'
++ row='calm ewe,2,287,judge,no,upright,no'
++ '[' 287 -gt 330 ']'
++ echo '287.jpg,calm ewe,2,287,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 288 -le 30 ']'
++ row='calm ewe,2,288,judge,no,upright,no'
++ '[' 288 -gt 330 ']'
++ echo '288.jpg,calm ewe,2,288,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 289 -le 30 ']'
++ row='calm ewe,2,289,judge,no,upright,no'
++ '[' 289 -gt 330 ']'
++ echo '289.jpg,calm ewe,2,289,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 290 -le 30 ']'
++ row='calm ewe,2,290,judge,no,upright,no'
++ '[' 290 -gt 330 ']'
++ echo '290.jpg,calm ewe,2,290,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 291 -le 30 ']'
++ row='calm ewe,2,291,judge,no,upright,no'
++ '[' 291 -gt 330 ']'
++ echo '291.jpg,calm ewe,2,291,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 292 -le 30 ']'
++ row='calm ewe,2,292,judge,no,upright,no'
++ '[' 292 -gt 330 ']'
++ echo '292.jpg,calm ewe,2,292,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 293 -le 30 ']'
++ row='calm ewe,2,293,judge,no,upright,no'
++ '[' 293 -gt 330 ']'
++ echo '293.jpg,calm ewe,2,293,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 294 -le 30 ']'
++ row='calm ewe,2,294,judge,no,upright,no'
++ '[' 294 -gt 330 ']'
++ echo '294.jpg,calm ewe,2,294,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 295 -le 30 ']'
++ row='calm ewe,2,295,judge,no,upright,no'
++ '[' 295 -gt 330 ']'
++ echo '295.jpg,calm ewe,2,295,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 296 -le 30 ']'
++ row='calm ewe,2,296,judge,no,upright,no'
++ '[' 296 -gt 330 ']'
++ echo '296.jpg,calm ewe,2,296,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 297 -le 30 ']'
++ row='calm ewe,2,297,judge,no,upright,no'
++ '[' 297 -gt 330 ']'
++ echo '297.jpg,calm ewe,2,297,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 298 -le 30 ']'
++ row='calm ewe,2,298,judge,no,upright,no'
++ '[' 298 -gt 330 ']'
++ echo '298.jpg,calm ewe,2,298,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 299 -le 30 ']'
++ row='calm ewe,2,299,judge,no,upright,no'
++ '[' 299 -gt 330 ']'
++ echo '299.jpg,calm ewe,2,299,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 300 -le 30 ']'
++ row='calm ewe,2,300,judge,no,upright,no'
++ '[' 300 -gt 330 ']'
++ echo '300.jpg,calm ewe,2,300,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 301 -le 30 ']'
++ row='calm ewe,2,301,judge,no,upright,no'
++ '[' 301 -gt 330 ']'
++ echo '301.jpg,calm ewe,2,301,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 302 -le 30 ']'
++ row='calm ewe,2,302,judge,no,upright,no'
++ '[' 302 -gt 330 ']'
++ echo '302.jpg,calm ewe,2,302,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 303 -le 30 ']'
++ row='calm ewe,2,303,judge,no,upright,no'
++ '[' 303 -gt 330 ']'
++ echo '303.jpg,calm ewe,2,303,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 304 -le 30 ']'
++ row='calm ewe,2,304,judge,no,upright,no'
++ '[' 304 -gt 330 ']'
++ echo '304.jpg,calm ewe,2,304,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 305 -le 30 ']'
++ row='calm ewe,2,305,judge,no,upright,no'
++ '[' 305 -gt 330 ']'
++ echo '305.jpg,calm ewe,2,305,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 306 -le 30 ']'
++ row='calm ewe,2,306,judge,no,upright,no'
++ '[' 306 -gt 330 ']'
++ echo '306.jpg,calm ewe,2,306,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 307 -le 30 ']'
++ row='calm ewe,2,307,judge,no,upright,no'
++ '[' 307 -gt 330 ']'
++ echo '307.jpg,calm ewe,2,307,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 308 -le 30 ']'
++ row='calm ewe,2,308,judge,no,upright,no'
++ '[' 308 -gt 330 ']'
++ echo '308.jpg,calm ewe,2,308,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 309 -le 30 ']'
++ row='calm ewe,2,309,judge,no,upright,no'
++ '[' 309 -gt 330 ']'
++ echo '309.jpg,calm ewe,2,309,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 310 -le 30 ']'
++ row='calm ewe,2,310,judge,no,upright,no'
++ '[' 310 -gt 330 ']'
++ echo '310.jpg,calm ewe,2,310,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 311 -le 30 ']'
++ row='calm ewe,2,311,judge,no,upright,no'
++ '[' 311 -gt 330 ']'
++ echo '311.jpg,calm ewe,2,311,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 312 -le 30 ']'
++ row='calm ewe,2,312,judge,no,upright,no'
++ '[' 312 -gt 330 ']'
++ echo '312.jpg,calm ewe,2,312,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 313 -le 30 ']'
++ row='calm ewe,2,313,judge,no,upright,no'
++ '[' 313 -gt 330 ']'
++ echo '313.jpg,calm ewe,2,313,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 314 -le 30 ']'
++ row='calm ewe,2,314,judge,no,upright,no'
++ '[' 314 -gt 330 ']'
++ echo '314.jpg,calm ewe,2,314,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 315 -le 30 ']'
++ row='calm ewe,2,315,judge,no,upright,no'
++ '[' 315 -gt 330 ']'
++ echo '315.jpg,calm ewe,2,315,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 316 -le 30 ']'
++ row='calm ewe,2,316,judge,no,upright,no'
++ '[' 316 -gt 330 ']'
++ echo '316.jpg,calm ewe,2,316,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 317 -le 30 ']'
++ row='calm ewe,2,317,judge,no,upright,no'
++ '[' 317 -gt 330 ']'
++ echo '317.jpg,calm ewe,2,317,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 318 -le 30 ']'
++ row='calm ewe,2,318,judge,no,upright,no'
++ '[' 318 -gt 330 ']'
++ echo '318.jpg,calm ewe,2,318,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 319 -le 30 ']'
++ row='calm ewe,2,319,judge,no,upright,no'
++ '[' 319 -gt 330 ']'
++ echo '319.jpg,calm ewe,2,319,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 320 -le 30 ']'
++ row='calm ewe,2,320,judge,no,upright,no'
++ '[' 320 -gt 330 ']'
++ echo '320.jpg,calm ewe,2,320,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 321 -le 30 ']'
++ row='calm ewe,2,321,judge,no,upright,no'
++ '[' 321 -gt 330 ']'
++ echo '321.jpg,calm ewe,2,321,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 322 -le 30 ']'
++ row='calm ewe,2,322,judge,no,upright,no'
++ '[' 322 -gt 330 ']'
++ echo '322.jpg,calm ewe,2,322,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 323 -le 30 ']'
++ row='calm ewe,2,323,judge,no,upright,no'
++ '[' 323 -gt 330 ']'
++ echo '323.jpg,calm ewe,2,323,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 324 -le 30 ']'
++ row='calm ewe,2,324,judge,no,upright,no'
++ '[' 324 -gt 330 ']'
++ echo '324.jpg,calm ewe,2,324,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 325 -le 30 ']'
++ row='calm ewe,2,325,judge,no,upright,no'
++ '[' 325 -gt 330 ']'
++ echo '325.jpg,calm ewe,2,325,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 326 -le 30 ']'
++ row='calm ewe,2,326,judge,no,upright,no'
++ '[' 326 -gt 330 ']'
++ echo '326.jpg,calm ewe,2,326,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 327 -le 30 ']'
++ row='calm ewe,2,327,judge,no,upright,no'
++ '[' 327 -gt 330 ']'
++ echo '327.jpg,calm ewe,2,327,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 328 -le 30 ']'
++ row='calm ewe,2,328,judge,no,upright,no'
++ '[' 328 -gt 330 ']'
++ echo '328.jpg,calm ewe,2,328,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 329 -le 30 ']'
++ row='calm ewe,2,329,judge,no,upright,no'
++ '[' 329 -gt 330 ']'
++ echo '329.jpg,calm ewe,2,329,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 330 -le 30 ']'
++ row='calm ewe,2,330,judge,no,upright,no'
++ '[' 330 -gt 330 ']'
++ echo '330.jpg,calm ewe,2,330,judge,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 331 -le 30 ']'
++ row='calm ewe,2,331,judge,no,upright,no'
++ '[' 331 -gt 330 ']'
++ row='calm ewe,3,331,tune,no,upright,no'
++ echo '331.jpg,calm ewe,3,331,tune,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 332 -le 30 ']'
++ row='calm ewe,2,332,judge,no,upright,no'
++ '[' 332 -gt 330 ']'
++ row='calm ewe,3,332,tune,no,upright,no'
++ echo '332.jpg,calm ewe,3,332,tune,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 333 -le 30 ']'
++ row='calm ewe,2,333,judge,no,upright,no'
++ '[' 333 -gt 330 ']'
++ row='calm ewe,3,333,tune,no,upright,no'
++ echo '333.jpg,calm ewe,3,333,tune,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 334 -le 30 ']'
++ row='calm ewe,2,334,judge,no,upright,no'
++ '[' 334 -gt 330 ']'
++ row='calm ewe,3,334,tune,no,upright,no'
++ echo '334.jpg,calm ewe,3,334,tune,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 335 -le 30 ']'
++ row='calm ewe,2,335,judge,no,upright,no'
++ '[' 335 -gt 330 ']'
++ row='calm ewe,3,335,tune,no,upright,no'
++ echo '335.jpg,calm ewe,3,335,tune,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 336 -le 30 ']'
++ row='calm ewe,2,336,judge,no,upright,no'
++ '[' 336 -gt 330 ']'
++ row='calm ewe,3,336,tune,no,upright,no'
++ echo '336.jpg,calm ewe,3,336,tune,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 337 -le 30 ']'
++ row='calm ewe,2,337,judge,no,upright,no'
++ '[' 337 -gt 330 ']'
++ row='calm ewe,3,337,tune,no,upright,no'
++ echo '337.jpg,calm ewe,3,337,tune,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 338 -le 30 ']'
++ row='calm ewe,2,338,judge,no,upright,no'
++ '[' 338 -gt 330 ']'
++ row='calm ewe,3,338,tune,no,upright,no'
++ echo '338.jpg,calm ewe,3,338,tune,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 339 -le 30 ']'
++ row='calm ewe,2,339,judge,no,upright,no'
++ '[' 339 -gt 330 ']'
++ row='calm ewe,3,339,tune,no,upright,no'
++ echo '339.jpg,calm ewe,3,339,tune,no,upright,no'
++ for i in $(seq 340)
++ printf '\xff\xd8\xff\xd9'
++ '[' 340 -le 30 ']'
++ row='calm ewe,2,340,judge,no,upright,no'
++ '[' 340 -gt 330 ']'
++ row='calm ewe,3,340,tune,no,upright,no'
++ echo '340.jpg,calm ewe,3,340,tune,no,upright,no'
++ score always-yes --part judge
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test /tmp/tmp.UJgzO5telH/pictures /tmp/tmp.UJgzO5telH/answers.csv always-yes --part judge --runs /tmp/tmp.UJgzO5telH/runs
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+Installed 17 packages in 38ms
+failed: /tmp/tmp.UJgzO5telH/runs/20261223-091713-365333-always-yes-judge/report.md
++ score always-no --part judge
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test /tmp/tmp.UJgzO5telH/pictures /tmp/tmp.UJgzO5telH/answers.csv always-no --part judge --runs /tmp/tmp.UJgzO5telH/runs
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+failed: /tmp/tmp.UJgzO5telH/runs/20261223-091715-609178-always-no-judge/report.md
++ score always-right --part judge
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test /tmp/tmp.UJgzO5telH/pictures /tmp/tmp.UJgzO5telH/answers.csv always-right --part judge --runs /tmp/tmp.UJgzO5telH/runs
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+passed: /tmp/tmp.UJgzO5telH/runs/20261223-091717-559687-always-right-judge/report.md
++ score always-right --part tune
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test /tmp/tmp.UJgzO5telH/pictures /tmp/tmp.UJgzO5telH/answers.csv always-right --part tune --runs /tmp/tmp.UJgzO5telH/runs
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+not judged: /tmp/tmp.UJgzO5telH/runs/20261223-091719-205235-always-right-tune/report.md
++ sed 's/^7.jpg,\(.*\),yes,/7.jpg,\1,maybe,/' /tmp/tmp.UJgzO5telH/answers.csv
++ ANSWERS=/tmp/tmp.UJgzO5telH/wrong.csv
++ score always-yes --part judge
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test /tmp/tmp.UJgzO5telH/pictures /tmp/tmp.UJgzO5telH/wrong.csv always-yes --part judge --runs /tmp/tmp.UJgzO5telH/runs
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+nothing asked: /tmp/tmp.UJgzO5telH/wrong.csv line 8, picture '7.jpg': lamb can't be 'maybe', only yes, no or empty
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -c '
+import sys; from pathlib import Path; from PIL import Image
+for p in Path(sys.argv[1]).glob('\''*.jpg'\''): Image.new('\''RGB'\'', (1000, 1000)).save(p)
+Image.new('\''RGB'\'', (1000, 1000)).save(sys.argv[1] + '\''/9.jpg'\'')' /tmp/tmp.UJgzO5telH/pictures
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
++ score claude-haiku-5-5 --part judge
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test /tmp/tmp.UJgzO5telH/pictures /tmp/tmp.UJgzO5telH/answers.csv claude-haiku-5-5 --part judge --runs /tmp/tmp.UJgzO5telH/runs
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+dry run, nothing asked: 330 questions to claude-haiku-5-5, about 597630 tokens in and 198000 out (assumed: 600 per answer), about $0.1588. Add --real to ask and pay.
++ score claude-sonnet-5-6 --part judge
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test /tmp/tmp.UJgzO5telH/pictures /tmp/tmp.UJgzO5telH/answers.csv claude-sonnet-5-6 --part judge --runs /tmp/tmp.UJgzO5telH/runs
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+dry run, nothing asked: 330 questions to claude-sonnet-5-6, about 597630 tokens in and 198000 out (assumed: 600 per answer), about $3.1753. Add --real to ask and pay.
++ score claude-opus-5-6 --part judge
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test /tmp/tmp.UJgzO5telH/pictures /tmp/tmp.UJgzO5telH/answers.csv claude-opus-5-6 --part judge --runs /tmp/tmp.UJgzO5telH/runs
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+usage: picture_test [-h] --part {tune,judge} [--wording {plain,turned}]
+                    [--in-a-row] [--questions-a-minute QUESTIONS_A_MINUTE]
+                    [--hours-a-night HOURS_A_NIGHT]
+                    [--weeks-a-season WEEKS_A_SEASON] [--real] [--limit LIMIT]
+                    [--effort {low,medium,high,xhigh,max}] [--runs RUNS]
+                    folder answers model
+picture_test: error: argument model: 'claude-opus-5-6' is no stand-in and has no price in claude.py, choose from always-yes, always-no, always-right, claude-haiku-5-5, claude-sonnet-5-6
++ score claude-haiku-5-5 --part judge --in-a-row --wording turned
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test /tmp/tmp.UJgzO5telH/pictures /tmp/tmp.UJgzO5telH/answers.csv claude-haiku-5-5 --part judge --in-a-row --wording turned --runs /tmp/tmp.UJgzO5telH/runs
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+dry run, nothing asked: 4 questions to claude-haiku-5-5, about 12428 tokens in and 2400 out (assumed: 600 per answer), about $0.0024. Add --real to ask and pay.
++ score always-yes --part judge
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test /tmp/tmp.UJgzO5telH/pictures /tmp/tmp.UJgzO5telH/answers.csv always-yes --part judge --runs /tmp/tmp.UJgzO5telH/runs
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+failed: /tmp/tmp.UJgzO5telH/runs/20261223-091730-010929-always-yes-judge/report.md
+++ last always-yes-judge
+++ ls -d /tmp/tmp.UJgzO5telH/runs/20261223-091713-365333-always-yes-judge /tmp/tmp.UJgzO5telH/runs/20261223-091730-010929-always-yes-judge
+++ tail -1
++ Y1=/tmp/tmp.UJgzO5telH/runs/20261223-091730-010929-always-yes-judge
++ score always-yes --part judge --wording turned
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test /tmp/tmp.UJgzO5telH/pictures /tmp/tmp.UJgzO5telH/answers.csv always-yes --part judge --wording turned --runs /tmp/tmp.UJgzO5telH/runs
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+failed: /tmp/tmp.UJgzO5telH/runs/20261223-091731-841879-turned-always-yes-judge/report.md
+++ last always-yes-judge
+++ ls -d /tmp/tmp.UJgzO5telH/runs/20261223-091713-365333-always-yes-judge /tmp/tmp.UJgzO5telH/runs/20261223-091730-010929-always-yes-judge /tmp/tmp.UJgzO5telH/runs/20261223-091731-841879-turned-always-yes-judge
+++ tail -1
++ Y2=/tmp/tmp.UJgzO5telH/runs/20261223-091731-841879-turned-always-yes-judge
++ flips /tmp/tmp.UJgzO5telH/runs/20261223-091730-010929-always-yes-judge /tmp/tmp.UJgzO5telH/runs/20261223-091731-841879-turned-always-yes-judge
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test.compare /tmp/tmp.UJgzO5telH/runs/20261223-091730-010929-always-yes-judge /tmp/tmp.UJgzO5telH/runs/20261223-091731-841879-turned-always-yes-judge
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+# always-yes on the part `judge`, with the lamb question turned round
+
+- plain: /tmp/tmp.UJgzO5telH/runs/20261223-091730-010929-always-yes-judge
+- turned: /tmp/tmp.UJgzO5telH/runs/20261223-091731-841879-turned-always-yes-judge
+
+| Pictures | Lamb answer flipped | Changed to or from "cannot tell" |
+| --- | --- | --- |
+| In all | 330 of 330 (100.0 %) | 0 of 330 (0.0 %) |
+| With a lamb | 30 of 30 (100.0 %) | 0 of 30 (0.0 %) |
+| Without a lamb | 300 of 300 (100.0 %) | 0 of 300 (0.0 %) |
+
+Not counted, no usable answer in one of the runs: 0.
+
+Asked about in only one of the runs: 0.
+
+Flipped:
+
+| Picture | Lamb | plain | turned |
+| --- | --- | --- | --- |
+| 1.jpg | yes | yes | no |
+| 2.jpg | yes | yes | no |
+| 3.jpg | yes | yes | no |
+| 4.jpg | yes | yes | no |
+| 5.jpg | yes | yes | no |
+| 6.jpg | yes | yes | no |
+| 7.jpg | yes | yes | no |
+| 8.jpg | yes | yes | no |
+| 9.jpg | yes | yes | no |
+| 10.jpg | yes | yes | no |
+| 11.jpg | yes | yes | no |
+| 12.jpg | yes | yes | no |
+| 13.jpg | yes | yes | no |
+| 14.jpg | yes | yes | no |
+| 15.jpg | yes | yes | no |
+| 16.jpg | yes | yes | no |
+| 17.jpg | yes | yes | no |
+| 18.jpg | yes | yes | no |
+| 19.jpg | yes | yes | no |
+| 20.jpg | yes | yes | no |
+| 21.jpg | yes | yes | no |
+| 22.jpg | yes | yes | no |
+| 23.jpg | yes | yes | no |
+| 24.jpg | yes | yes | no |
+| 25.jpg | yes | yes | no |
+| 26.jpg | yes | yes | no |
+| 27.jpg | yes | yes | no |
+| 28.jpg | yes | yes | no |
+| 29.jpg | yes | yes | no |
+| 30.jpg | yes | yes | no |
+| 31.jpg | no | yes | no |
+| 32.jpg | no | yes | no |
+| 33.jpg | no | yes | no |
+| 34.jpg | no | yes | no |
+| 35.jpg | no | yes | no |
+| 36.jpg | no | yes | no |
+| 37.jpg | no | yes | no |
+| 38.jpg | no | yes | no |
+| 39.jpg | no | yes | no |
+| 40.jpg | no | yes | no |
+| 41.jpg | no | yes | no |
+| 42.jpg | no | yes | no |
+| 43.jpg | no | yes | no |
+| 44.jpg | no | yes | no |
+| 45.jpg | no | yes | no |
+| 46.jpg | no | yes | no |
+| 47.jpg | no | yes | no |
+| 48.jpg | no | yes | no |
+| 49.jpg | no | yes | no |
+| 50.jpg | no | yes | no |
+| 51.jpg | no | yes | no |
+| 52.jpg | no | yes | no |
+| 53.jpg | no | yes | no |
+| 54.jpg | no | yes | no |
+| 55.jpg | no | yes | no |
+| 56.jpg | no | yes | no |
+| 57.jpg | no | yes | no |
+| 58.jpg | no | yes | no |
+| 59.jpg | no | yes | no |
+| 60.jpg | no | yes | no |
+| 61.jpg | no | yes | no |
+| 62.jpg | no | yes | no |
+| 63.jpg | no | yes | no |
+| 64.jpg | no | yes | no |
+| 65.jpg | no | yes | no |
+| 66.jpg | no | yes | no |
+| 67.jpg | no | yes | no |
+| 68.jpg | no | yes | no |
+| 69.jpg | no | yes | no |
+| 70.jpg | no | yes | no |
+| 71.jpg | no | yes | no |
+| 72.jpg | no | yes | no |
+| 73.jpg | no | yes | no |
+| 74.jpg | no | yes | no |
+| 75.jpg | no | yes | no |
+| 76.jpg | no | yes | no |
+| 77.jpg | no | yes | no |
+| 78.jpg | no | yes | no |
+| 79.jpg | no | yes | no |
+| 80.jpg | no | yes | no |
+| 81.jpg | no | yes | no |
+| 82.jpg | no | yes | no |
+| 83.jpg | no | yes | no |
+| 84.jpg | no | yes | no |
+| 85.jpg | no | yes | no |
+| 86.jpg | no | yes | no |
+| 87.jpg | no | yes | no |
+| 88.jpg | no | yes | no |
+| 89.jpg | no | yes | no |
+| 90.jpg | no | yes | no |
+| 91.jpg | no | yes | no |
+| 92.jpg | no | yes | no |
+| 93.jpg | no | yes | no |
+| 94.jpg | no | yes | no |
+| 95.jpg | no | yes | no |
+| 96.jpg | no | yes | no |
+| 97.jpg | no | yes | no |
+| 98.jpg | no | yes | no |
+| 99.jpg | no | yes | no |
+| 100.jpg | no | yes | no |
+| 101.jpg | no | yes | no |
+| 102.jpg | no | yes | no |
+| 103.jpg | no | yes | no |
+| 104.jpg | no | yes | no |
+| 105.jpg | no | yes | no |
+| 106.jpg | no | yes | no |
+| 107.jpg | no | yes | no |
+| 108.jpg | no | yes | no |
+| 109.jpg | no | yes | no |
+| 110.jpg | no | yes | no |
+| 111.jpg | no | yes | no |
+| 112.jpg | no | yes | no |
+| 113.jpg | no | yes | no |
+| 114.jpg | no | yes | no |
+| 115.jpg | no | yes | no |
+| 116.jpg | no | yes | no |
+| 117.jpg | no | yes | no |
+| 118.jpg | no | yes | no |
+| 119.jpg | no | yes | no |
+| 120.jpg | no | yes | no |
+| 121.jpg | no | yes | no |
+| 122.jpg | no | yes | no |
+| 123.jpg | no | yes | no |
+| 124.jpg | no | yes | no |
+| 125.jpg | no | yes | no |
+| 126.jpg | no | yes | no |
+| 127.jpg | no | yes | no |
+| 128.jpg | no | yes | no |
+| 129.jpg | no | yes | no |
+| 130.jpg | no | yes | no |
+| 131.jpg | no | yes | no |
+| 132.jpg | no | yes | no |
+| 133.jpg | no | yes | no |
+| 134.jpg | no | yes | no |
+| 135.jpg | no | yes | no |
+| 136.jpg | no | yes | no |
+| 137.jpg | no | yes | no |
+| 138.jpg | no | yes | no |
+| 139.jpg | no | yes | no |
+| 140.jpg | no | yes | no |
+| 141.jpg | no | yes | no |
+| 142.jpg | no | yes | no |
+| 143.jpg | no | yes | no |
+| 144.jpg | no | yes | no |
+| 145.jpg | no | yes | no |
+| 146.jpg | no | yes | no |
+| 147.jpg | no | yes | no |
+| 148.jpg | no | yes | no |
+| 149.jpg | no | yes | no |
+| 150.jpg | no | yes | no |
+| 151.jpg | no | yes | no |
+| 152.jpg | no | yes | no |
+| 153.jpg | no | yes | no |
+| 154.jpg | no | yes | no |
+| 155.jpg | no | yes | no |
+| 156.jpg | no | yes | no |
+| 157.jpg | no | yes | no |
+| 158.jpg | no | yes | no |
+| 159.jpg | no | yes | no |
+| 160.jpg | no | yes | no |
+| 161.jpg | no | yes | no |
+| 162.jpg | no | yes | no |
+| 163.jpg | no | yes | no |
+| 164.jpg | no | yes | no |
+| 165.jpg | no | yes | no |
+| 166.jpg | no | yes | no |
+| 167.jpg | no | yes | no |
+| 168.jpg | no | yes | no |
+| 169.jpg | no | yes | no |
+| 170.jpg | no | yes | no |
+| 171.jpg | no | yes | no |
+| 172.jpg | no | yes | no |
+| 173.jpg | no | yes | no |
+| 174.jpg | no | yes | no |
+| 175.jpg | no | yes | no |
+| 176.jpg | no | yes | no |
+| 177.jpg | no | yes | no |
+| 178.jpg | no | yes | no |
+| 179.jpg | no | yes | no |
+| 180.jpg | no | yes | no |
+| 181.jpg | no | yes | no |
+| 182.jpg | no | yes | no |
+| 183.jpg | no | yes | no |
+| 184.jpg | no | yes | no |
+| 185.jpg | no | yes | no |
+| 186.jpg | no | yes | no |
+| 187.jpg | no | yes | no |
+| 188.jpg | no | yes | no |
+| 189.jpg | no | yes | no |
+| 190.jpg | no | yes | no |
+| 191.jpg | no | yes | no |
+| 192.jpg | no | yes | no |
+| 193.jpg | no | yes | no |
+| 194.jpg | no | yes | no |
+| 195.jpg | no | yes | no |
+| 196.jpg | no | yes | no |
+| 197.jpg | no | yes | no |
+| 198.jpg | no | yes | no |
+| 199.jpg | no | yes | no |
+| 200.jpg | no | yes | no |
+| 201.jpg | no | yes | no |
+| 202.jpg | no | yes | no |
+| 203.jpg | no | yes | no |
+| 204.jpg | no | yes | no |
+| 205.jpg | no | yes | no |
+| 206.jpg | no | yes | no |
+| 207.jpg | no | yes | no |
+| 208.jpg | no | yes | no |
+| 209.jpg | no | yes | no |
+| 210.jpg | no | yes | no |
+| 211.jpg | no | yes | no |
+| 212.jpg | no | yes | no |
+| 213.jpg | no | yes | no |
+| 214.jpg | no | yes | no |
+| 215.jpg | no | yes | no |
+| 216.jpg | no | yes | no |
+| 217.jpg | no | yes | no |
+| 218.jpg | no | yes | no |
+| 219.jpg | no | yes | no |
+| 220.jpg | no | yes | no |
+| 221.jpg | no | yes | no |
+| 222.jpg | no | yes | no |
+| 223.jpg | no | yes | no |
+| 224.jpg | no | yes | no |
+| 225.jpg | no | yes | no |
+| 226.jpg | no | yes | no |
+| 227.jpg | no | yes | no |
+| 228.jpg | no | yes | no |
+| 229.jpg | no | yes | no |
+| 230.jpg | no | yes | no |
+| 231.jpg | no | yes | no |
+| 232.jpg | no | yes | no |
+| 233.jpg | no | yes | no |
+| 234.jpg | no | yes | no |
+| 235.jpg | no | yes | no |
+| 236.jpg | no | yes | no |
+| 237.jpg | no | yes | no |
+| 238.jpg | no | yes | no |
+| 239.jpg | no | yes | no |
+| 240.jpg | no | yes | no |
+| 241.jpg | no | yes | no |
+| 242.jpg | no | yes | no |
+| 243.jpg | no | yes | no |
+| 244.jpg | no | yes | no |
+| 245.jpg | no | yes | no |
+| 246.jpg | no | yes | no |
+| 247.jpg | no | yes | no |
+| 248.jpg | no | yes | no |
+| 249.jpg | no | yes | no |
+| 250.jpg | no | yes | no |
+| 251.jpg | no | yes | no |
+| 252.jpg | no | yes | no |
+| 253.jpg | no | yes | no |
+| 254.jpg | no | yes | no |
+| 255.jpg | no | yes | no |
+| 256.jpg | no | yes | no |
+| 257.jpg | no | yes | no |
+| 258.jpg | no | yes | no |
+| 259.jpg | no | yes | no |
+| 260.jpg | no | yes | no |
+| 261.jpg | no | yes | no |
+| 262.jpg | no | yes | no |
+| 263.jpg | no | yes | no |
+| 264.jpg | no | yes | no |
+| 265.jpg | no | yes | no |
+| 266.jpg | no | yes | no |
+| 267.jpg | no | yes | no |
+| 268.jpg | no | yes | no |
+| 269.jpg | no | yes | no |
+| 270.jpg | no | yes | no |
+| 271.jpg | no | yes | no |
+| 272.jpg | no | yes | no |
+| 273.jpg | no | yes | no |
+| 274.jpg | no | yes | no |
+| 275.jpg | no | yes | no |
+| 276.jpg | no | yes | no |
+| 277.jpg | no | yes | no |
+| 278.jpg | no | yes | no |
+| 279.jpg | no | yes | no |
+| 280.jpg | no | yes | no |
+| 281.jpg | no | yes | no |
+| 282.jpg | no | yes | no |
+| 283.jpg | no | yes | no |
+| 284.jpg | no | yes | no |
+| 285.jpg | no | yes | no |
+| 286.jpg | no | yes | no |
+| 287.jpg | no | yes | no |
+| 288.jpg | no | yes | no |
+| 289.jpg | no | yes | no |
+| 290.jpg | no | yes | no |
+| 291.jpg | no | yes | no |
+| 292.jpg | no | yes | no |
+| 293.jpg | no | yes | no |
+| 294.jpg | no | yes | no |
+| 295.jpg | no | yes | no |
+| 296.jpg | no | yes | no |
+| 297.jpg | no | yes | no |
+| 298.jpg | no | yes | no |
+| 299.jpg | no | yes | no |
+| 300.jpg | no | yes | no |
+| 301.jpg | no | yes | no |
+| 302.jpg | no | yes | no |
+| 303.jpg | no | yes | no |
+| 304.jpg | no | yes | no |
+| 305.jpg | no | yes | no |
+| 306.jpg | no | yes | no |
+| 307.jpg | no | yes | no |
+| 308.jpg | no | yes | no |
+| 309.jpg | no | yes | no |
+| 310.jpg | no | yes | no |
+| 311.jpg | no | yes | no |
+| 312.jpg | no | yes | no |
+| 313.jpg | no | yes | no |
+| 314.jpg | no | yes | no |
+| 315.jpg | no | yes | no |
+| 316.jpg | no | yes | no |
+| 317.jpg | no | yes | no |
+| 318.jpg | no | yes | no |
+| 319.jpg | no | yes | no |
+| 320.jpg | no | yes | no |
+| 321.jpg | no | yes | no |
+| 322.jpg | no | yes | no |
+| 323.jpg | no | yes | no |
+| 324.jpg | no | yes | no |
+| 325.jpg | no | yes | no |
+| 326.jpg | no | yes | no |
+| 327.jpg | no | yes | no |
+| 328.jpg | no | yes | no |
+| 329.jpg | no | yes | no |
+| 330.jpg | no | yes | no |
++ score always-right --part judge
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test /tmp/tmp.UJgzO5telH/pictures /tmp/tmp.UJgzO5telH/answers.csv always-right --part judge --runs /tmp/tmp.UJgzO5telH/runs
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+passed: /tmp/tmp.UJgzO5telH/runs/20261223-091733-695956-always-right-judge/report.md
+++ last always-right-judge
+++ ls -d /tmp/tmp.UJgzO5telH/runs/20261223-091717-559687-always-right-judge /tmp/tmp.UJgzO5telH/runs/20261223-091733-695956-always-right-judge
+++ tail -1
++ R1=/tmp/tmp.UJgzO5telH/runs/20261223-091733-695956-always-right-judge
++ score always-right --part judge --wording turned
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test /tmp/tmp.UJgzO5telH/pictures /tmp/tmp.UJgzO5telH/answers.csv always-right --part judge --wording turned --runs /tmp/tmp.UJgzO5telH/runs
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+passed: /tmp/tmp.UJgzO5telH/runs/20261223-091735-575320-turned-always-right-judge/report.md
+++ last always-right-judge
+++ ls -d /tmp/tmp.UJgzO5telH/runs/20261223-091717-559687-always-right-judge /tmp/tmp.UJgzO5telH/runs/20261223-091733-695956-always-right-judge /tmp/tmp.UJgzO5telH/runs/20261223-091735-575320-turned-always-right-judge
+++ tail -1
++ R2=/tmp/tmp.UJgzO5telH/runs/20261223-091735-575320-turned-always-right-judge
++ flips /tmp/tmp.UJgzO5telH/runs/20261223-091733-695956-always-right-judge /tmp/tmp.UJgzO5telH/runs/20261223-091735-575320-turned-always-right-judge
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test.compare /tmp/tmp.UJgzO5telH/runs/20261223-091733-695956-always-right-judge /tmp/tmp.UJgzO5telH/runs/20261223-091735-575320-turned-always-right-judge
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+# always-right on the part `judge`, with the lamb question turned round
+
+- plain: /tmp/tmp.UJgzO5telH/runs/20261223-091733-695956-always-right-judge
+- turned: /tmp/tmp.UJgzO5telH/runs/20261223-091735-575320-turned-always-right-judge
+
+| Pictures | Lamb answer flipped | Changed to or from "cannot tell" |
+| --- | --- | --- |
+| In all | 0 of 330 (0.0 %) | 0 of 330 (0.0 %) |
+| With a lamb | 0 of 30 (0.0 %) | 0 of 30 (0.0 %) |
+| Without a lamb | 0 of 300 (0.0 %) | 0 of 300 (0.0 %) |
+
+Not counted, no usable answer in one of the runs: 0.
+
+Asked about in only one of the runs: 0.
++ score always-right --part judge --in-a-row
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test /tmp/tmp.UJgzO5telH/pictures /tmp/tmp.UJgzO5telH/answers.csv always-right --part judge --in-a-row --runs /tmp/tmp.UJgzO5telH/runs
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+passed: /tmp/tmp.UJgzO5telH/runs/20261223-091737-433501-in-a-row-always-right-judge/report.md
+++ last always-right-judge
+++ ls -d /tmp/tmp.UJgzO5telH/runs/20261223-091717-559687-always-right-judge /tmp/tmp.UJgzO5telH/runs/20261223-091733-695956-always-right-judge /tmp/tmp.UJgzO5telH/runs/20261223-091735-575320-turned-always-right-judge /tmp/tmp.UJgzO5telH/runs/20261223-091737-433501-in-a-row-always-right-judge
+++ tail -1
++ R3=/tmp/tmp.UJgzO5telH/runs/20261223-091737-433501-in-a-row-always-right-judge
++ cat /tmp/tmp.UJgzO5telH/runs/20261223-091737-433501-in-a-row-always-right-judge/report.md
+# always-right on the part `judge`: passed
+
+1 of 1 (100.0 %) clips with a lamb found, at least 90 % needed; 0 of 1 without one a false alarm, about 0 a night, at most 1 allowed.
+
+- Pictures used: 6
+- Clips used: 2 (pictures from no clip: 0)
+
+## Pawing, with one picture and with several
+
+The same 2 clips each time. Clips without a usable answer to both questions, left out: 0.
+
+| Shown | Pawing seen | Pawing claimed where there was none |
+| --- | --- | --- |
+| The clip's first picture | none | 0 of 2 (0.0 %) |
+| Several in a row | none | 0 of 2 (0.0 %) |
+
+Both are scored against what the clip shows, also when its first picture alone does not show it.
+
+A good result here does not carry over to the barn: the open pictures in a row were taken within 2 seconds, and the camera at the first farm sends one every 5-10 seconds.
+
+Everything below, and the outcome above, is about the questions with several pictures.
+
+## False alarms
+
+A lamb claimed where there is none.
+
+- In all: 0 of 1 (0.0 %)
+- Per night, at 480 questions a night: none seen, but it could still be up to about 456 (95 % sure)
+
+| Kind of clip without a lamb | False alarms |
+| --- | --- |
+| calm ewe | 0 of 1 (0.0 %) |
+
+## Posture
+
+| Right answer | Answered right |
+| --- | --- |
+| upright | 1 of 1 (100.0 %) |
+| lying | 1 of 1 (100.0 %) |
+| changing | none |
+
+- "cannot tell": 0 of 2 (0.0 %)
+- Not counted, nobody can say: 0
+
+## Pawing
+
+| Right answer | Answered right |
+| --- | --- |
+| yes | none |
+| no | 2 of 2 (100.0 %) |
+
+- "cannot tell": 0 of 2 (0.0 %)
+- Not counted, nobody can say: 0
+
+## Lamb
+
+| Right answer | Answered right |
+| --- | --- |
+| yes | 1 of 1 (100.0 %) |
+| no | 1 of 1 (100.0 %) |
+
+- "cannot tell": 0 of 2 (0.0 %)
+- Not counted, nobody can say: 0
+
+## Wrong pictures
+
+None.
++ flips /tmp/tmp.UJgzO5telH/runs/20261223-091730-010929-always-yes-judge /tmp/tmp.UJgzO5telH/runs/20261223-091735-575320-turned-always-right-judge
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test.compare /tmp/tmp.UJgzO5telH/runs/20261223-091730-010929-always-yes-judge /tmp/tmp.UJgzO5telH/runs/20261223-091735-575320-turned-always-right-judge
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+nothing compared: the runs have another model: always-yes and always-right
++ score always-right --part tune
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test /tmp/tmp.UJgzO5telH/pictures /tmp/tmp.UJgzO5telH/answers.csv always-right --part tune --runs /tmp/tmp.UJgzO5telH/runs
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+not judged: /tmp/tmp.UJgzO5telH/runs/20261223-091739-183960-always-right-tune/report.md
+++ last always-right-tune
+++ tail -1
+++ ls -d /tmp/tmp.UJgzO5telH/runs/20261223-091719-205235-always-right-tune /tmp/tmp.UJgzO5telH/runs/20261223-091739-183960-always-right-tune
++ flips /tmp/tmp.UJgzO5telH/runs/20261223-091733-695956-always-right-judge /tmp/tmp.UJgzO5telH/runs/20261223-091739-183960-always-right-tune
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test.compare /tmp/tmp.UJgzO5telH/runs/20261223-091733-695956-always-right-judge /tmp/tmp.UJgzO5telH/runs/20261223-091739-183960-always-right-tune
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+nothing compared: the runs have another part: judge and tune
++ printf x
++ score always-right --part judge --wording turned
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test /tmp/tmp.UJgzO5telH/pictures /tmp/tmp.UJgzO5telH/answers.csv always-right --part judge --wording turned --runs /tmp/tmp.UJgzO5telH/runs
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+passed: /tmp/tmp.UJgzO5telH/runs/20261223-091740-949150-turned-always-right-judge/report.md
+++ last always-right-judge
+++ ls -d /tmp/tmp.UJgzO5telH/runs/20261223-091717-559687-always-right-judge /tmp/tmp.UJgzO5telH/runs/20261223-091733-695956-always-right-judge /tmp/tmp.UJgzO5telH/runs/20261223-091735-575320-turned-always-right-judge /tmp/tmp.UJgzO5telH/runs/20261223-091737-433501-in-a-row-always-right-judge /tmp/tmp.UJgzO5telH/runs/20261223-091740-949150-turned-always-right-judge
+++ tail -1
++ flips /tmp/tmp.UJgzO5telH/runs/20261223-091733-695956-always-right-judge /tmp/tmp.UJgzO5telH/runs/20261223-091740-949150-turned-always-right-judge
++ cd pocs/nytt-lam/picture-test
++ uv run --frozen python -m picture_test.compare /tmp/tmp.UJgzO5telH/runs/20261223-091733-695956-always-right-judge /tmp/tmp.UJgzO5telH/runs/20261223-091740-949150-turned-always-right-judge
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+nothing compared: the runs have another set of pictures: 599588a1 and 0b57eda7

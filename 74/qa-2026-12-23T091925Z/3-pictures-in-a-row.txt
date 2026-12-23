@@ -1,0 +1,128 @@
+=== 3: pictures in a row ===
+$ picture_test --real --in-a-row --wording plain
+exit 0
+passed: /tmp/claude-0/s/627298425571/scratchpad/qa74/tmpckib4jq7/runs/20261223-091846-495607-in-a-row-claude-haiku-5-5-judge/report.md
+
+asked: ['a1.png'] | labels: [] | turned: False
+asked: ['a1.png', 'a2.png', 'a3.png'] | labels: ['Picture 1:', 'Picture 2:', 'Picture 3:'] | turned: False
+asked: ['b1.png'] | labels: [] | turned: False
+asked: ['b1.png', 'b2.png'] | labels: ['Picture 1:', 'Picture 2:'] | turned: False
+asked: ['c1.png'] | labels: [] | turned: False
+asked: ['c1.png', 'c2.png'] | labels: ['Picture 1:', 'Picture 2:'] | turned: False
+asked: ['d1.png'] | labels: [] | turned: False
+asked: ['d1.png', 'd2.png'] | labels: ['Picture 1:', 'Picture 2:'] | turned: False
+Look at these pictures and answer three things. They show the same place one after another, numbered in that order. Give one answer to each, for all the pictures together.
+
+- posture: the posture of the ewe (the adult female sheep) nearest the middle. "upright" is standing or walking, "lying" is lying down, "changing" is on her way down or up.
+- pawing: is that ewe pawing, scraping the ground with a front leg?
+- lamb: is there a lamb anywhere in any of the pictures, newborn or older?
+
+Most pictures may show no lamb, no pawing, or no sheep at all. "cannot tell" is a fine answer to any of the three, also when there is no ewe to answer about.
+# claude-haiku-5-5 on the part `judge`: passed
+
+1 of 1 (100.0 %) clips with a lamb found, at least 90 % needed; 0 of 3 without one a false alarm, about 0 a night, at most 1 allowed.
+
+- Pictures used: 9
+- Clips used: 4 (pictures from no clip: 0)
+- No usable answer: 0 of 8 (0.0 %)
+
+## Cost
+
+- Question: version `e9ad5bf2`, effort `low`
+- Tokens: 8000 in, 1600 out
+- The run: $0.0016, of a limit of $10
+- Per question with pictures in a row: $0.000200
+- Per season, one camera, 60480 questions: $12.10
+- Prices: $0.1 in and $0.5 out per million tokens, read 2026-12-23 from https://platform.claude.com/docs/en/about-claude/pricing
+
+## Pawing, with one picture and with several
+
+The same 4 clips each time. Clips without a usable answer to both questions, left out: 0.
+
+| Shown | Pawing seen | Pawing claimed where there was none |
+| --- | --- | --- |
+| The clip's first picture | 1 of 2 (50.0 %) | 2 of 2 (100.0 %) |
+| Several in a row | 2 of 2 (100.0 %) | 1 of 2 (50.0 %) |
+
+Both are scored against what the clip shows, also when its first picture alone does not show it.
+
+A good result here does not carry over to the barn: the open pictures in a row were taken within 2 seconds, and the camera at the first farm sends one every 5-10 seconds.
+
+Everything below, and the outcome above, is about the questions with several pictures.
+
+## False alarms
+
+A lamb claimed where there is none.
+
+- In all: 0 of 3 (0.0 %)
+- Per night, at 480 questions a night: none seen, but it could still be up to about 303 (95 % sure)
+
+| Kind of clip without a lamb | False alarms |
+| --- | --- |
+| ewe | 0 of 3 (0.0 %) |
+
+
+$ picture_test --real --in-a-row --wording turned
+exit 0
+passed: /tmp/claude-0/s/627298425571/scratchpad/qa74/tmpckib4jq7/runs/20261223-091848-247950-turned-in-a-row-claude-haiku-5-5-judge/report.md
+
+asked: ['a1.png'] | labels: [] | turned: True
+asked: ['a1.png', 'a2.png', 'a3.png'] | labels: ['Picture 1:', 'Picture 2:', 'Picture 3:'] | turned: True
+asked: ['b1.png'] | labels: [] | turned: True
+asked: ['b1.png', 'b2.png'] | labels: ['Picture 1:', 'Picture 2:'] | turned: True
+asked: ['c1.png'] | labels: [] | turned: True
+asked: ['c1.png', 'c2.png'] | labels: ['Picture 1:', 'Picture 2:'] | turned: True
+asked: ['d1.png'] | labels: [] | turned: True
+asked: ['d1.png', 'd2.png'] | labels: ['Picture 1:', 'Picture 2:'] | turned: True
+Look at these pictures and answer three things. They show the same place one after another, numbered in that order. Give one answer to each, for all the pictures together.
+
+- posture: the posture of the ewe (the adult female sheep) nearest the middle. "upright" is standing or walking, "lying" is lying down, "changing" is on her way down or up.
+- pawing: is that ewe pawing, scraping the ground with a front leg?
+- without_lamb: are all the pictures without a lamb, newborn or older?
+
+Most pictures may show no lamb, no pawing, or no sheep at all. "cannot tell" is a fine answer to any of the three, also when there is no ewe to answer about.
+# claude-haiku-5-5 on the part `judge`: passed
+
+1 of 1 (100.0 %) clips with a lamb found, at least 90 % needed; 0 of 3 without one a false alarm, about 0 a night, at most 1 allowed.
+
+- The question about the lamb was turned round. Its answers are turned back here.
+- Pictures used: 9
+- Clips used: 4 (pictures from no clip: 0)
+- No usable answer: 0 of 8 (0.0 %)
+
+## Cost
+
+- Question: version `e9ad5bf2`, effort `low`
+- Tokens: 8000 in, 1600 out
+- The run: $0.0016, of a limit of $10
+- Per question with pictures in a row: $0.000200
+- Per season, one camera, 60480 questions: $12.10
+- Prices: $0.1 in and $0.5 out per million tokens, read 2026-12-23 from https://platform.claude.com/docs/en/about-claude/pricing
+
+## Pawing, with one picture and with several
+
+The same 4 clips each time. Clips without a usable answer to both questions, left out: 0.
+
+| Shown | Pawing seen | Pawing claimed where there was none |
+| --- | --- | --- |
+| The clip's first picture | 1 of 2 (50.0 %) | 2 of 2 (100.0 %) |
+| Several in a row | 2 of 2 (100.0 %) | 1 of 2 (50.0 %) |
+
+Both are scored against what the clip shows, also when its first picture alone does not show it.
+
+A good result here does not carry over to the barn: the open pictures in a row were taken within 2 seconds, and the camera at the first farm sends one every 5-10 seconds.
+
+Everything below, and the outcome above, is about the questions with several pictures.
+
+## False alarms
+
+A lamb claimed where there is none.
+
+- In all: 0 of 3 (0.0 %)
+- Per night, at 480 questions a night: none seen, but it could still be up to about 303 (95 % sure)
+
+| Kind of clip without a lamb | False alarms |
+| --- | --- |
+| ewe | 0 of 3 (0.0 %) |
+
+
