@@ -16,6 +16,9 @@ without a picture it says that it can't see the barn, and after 5 seconds withou
 «Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first.
 It fetches only the pictures near the screen, and asks when it is opened and when the phone is taken up again.
 
+«Tall for 7 dager», behind the link at the bottom, has the numbers the verdict needs, worked out in `src/numbers.ts`.
+How to drive it by hand: `docs/agents/verify/features/numbers.md`.
+
 With the receiver running (below), and its key in `$KEY`:
 
 ```bash
@@ -87,6 +90,7 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 | `200 {"camera": "cam-1", "picture": null}` | the camera has sent nothing yet |
 | `200 {"camera": "cam-1", "picture": {"id": "…", "receivedAt": "2026-12-22T09:46:20.303Z"}}` | the picture received last; its bytes are at `/cameras/cam-1/pictures/<id>` |
 | `200 {"camera": "cam-1", "now": "…", "before": true, "pictures": [{"id": "…", "receivedAt": "…"}, …]}` | from `/cameras/cam-1/day`: the first picture of each ten minutes in the 24 hours up to `now`, the receiver's clock, newest first; `before` says whether any picture came earlier |
+| `200 {"now": "…", "first": "…", "pictures": [["2026-12-22T09:46:20.303Z", 350000], …]}` | from `/cameras/cam-1/week`: the clock, when the first picture ever came, and the time and bytes of each from the last 8 days, after the last one before them, which has `null` for its bytes |
 | `404 {"error": "unknown picture"}` | this camera has no picture with that id |
 | `404 {"error": "unknown camera"}` | no account has that name |
 | `401 {"error": "key missing or wrong"}` | the same on every address |

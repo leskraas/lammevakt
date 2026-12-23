@@ -39,6 +39,7 @@ class Store:
                 " received_at TEXT NOT NULL, camera_file_name TEXT NOT NULL)"
             )
             db.execute("CREATE INDEX IF NOT EXISTS by_camera ON pictures (camera, number)")
+            db.execute("CREATE INDEX IF NOT EXISTS by_time ON pictures (camera, received_at)")
         for changed in (self._pictures, folder, folder.parent):
             _sync(changed)
 
@@ -97,6 +98,28 @@ class Store:
                 "SELECT 1 FROM pictures WHERE camera = ? AND received_at < ? LIMIT 1", (camera, start)
             ).fetchone()
         return as_text(now), pictures, before is not None
+
+    def week(self, camera):
+        """What the clock says, when the first picture ever came, or None, and the
+        time and size of each from the last 8 days (7 days and the night before
+        them), after the last one before those. Only the time counts of that
+        one before, so it has no size, and its file may be gone."""
+        since = as_text(datetime.now(UTC) - timedelta(days=8))
+        mine = "FROM pictures WHERE camera = ?"
+        with closing(self._db()) as db:
+            (first,) = db.execute(f"SELECT min(received_at) {mine}", (camera,)).fetchone()
+            found = db.execute(
+                f"SELECT received_at, id {mine} AND received_at >="
+                f" ifnull((SELECT max(received_at) {mine} AND received_at < ?), ?)"
+                " ORDER BY received_at, number",
+                (camera, camera, since, since),
+            ).fetchall()
+        folder = self._pictures / camera  # joined as text below: 100,000 Paths are slow
+        pictures = [
+            (at, os.stat(f"{folder}/{id}.jpg").st_size if at >= since else None)
+            for at, id in found
+        ]
+        return as_text(datetime.now(UTC)), first, pictures
 
     def read(self, camera, id):
         """The picture's bytes, or None when this camera has no such picture."""

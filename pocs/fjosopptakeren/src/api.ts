@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
+import { numbers, type Numbers } from './numbers'
 import { askCamera, toTime } from './receiver.server'
 
 export type Picture = { id: string; receivedAt: number }
@@ -20,6 +21,15 @@ export const day = createServerFn().handler((): Promise<{ now: number; before: b
   askCamera('day', async (answer) => {
     const { now, before, pictures } = await answer.json()
     return { now: toTime(now), before, pictures: pictures.map(toPicture) }
+  }),
+)
+
+/** The numbers for the last 7 days, or null before the first picture. The pictures they are worked out from stay on the server. */
+export const week = createServerFn().handler((): Promise<Numbers | null> =>
+  askCamera('week', async (answer) => {
+    const { now, first, pictures } = await answer.json()
+    const stored = pictures.map(([at, bytes]: [string, number | null]) => ({ at: toTime(at), bytes }))
+    return first && numbers(stored, toTime(first), toTime(now))
   }),
 )
 

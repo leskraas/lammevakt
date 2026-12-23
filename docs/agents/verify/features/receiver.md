@@ -5,6 +5,7 @@
 - A camera's account uploads by FTP, and can do nothing else.
 - The newest picture of a camera and its time, or "nothing sent yet".
 - The last day of a camera: the first picture of each ten minutes.
+- The last 8 days of a camera: the time and bytes of each picture ([numbers.md](numbers.md)).
 - The picture itself, at its own address, only under its own camera.
 - Active mode (`PORT`) works too, and a login goes on when an older one ends.
 - A restart keeps every picture and account.
@@ -18,8 +19,8 @@
 ## How to get to it
 
 Launch it as [the guide](../README.md) says. The app's addresses are
-`GET /cameras/<camera>/newest`, `GET /cameras/<camera>/day`, `GET /cameras/<camera>/pictures/<id>`,
-`POST /code/right` and `POST /code/wrong`.
+`GET /cameras/<camera>/newest`, `GET /cameras/<camera>/day`, `GET /cameras/<camera>/week` ([numbers.md](numbers.md)),
+`GET /cameras/<camera>/pictures/<id>`, `POST /code/right` and `POST /code/wrong`.
 
 ## Driving it over FTP
 
@@ -97,7 +98,7 @@ ask() { curl -si "http://127.0.0.1:$PORT$1" "${@:2}"; }
 ask /cameras/cam-1/newest -H "Authorization: Bearer $KEY"   # 200 {"camera": "cam-1", "picture": null} before any upload
 ask /cameras/cam-1/day -H "Authorization: Bearer $KEY"      # 200, "before": false and "pictures": [] before any upload; "now" is its clock
 ask /cameras/cam-9/newest -H "Authorization: Bearer $KEY"   # 404 {"error": "unknown camera"}
-for path in / /cameras/cam-1/newest /cameras/cam-1/day /cameras/cam-9/newest; do
+for path in / /cameras/cam-1/newest /cameras/cam-1/day /cameras/cam-1/week /cameras/cam-9/newest; do
   ask $path; ask $path -H "Authorization: Bearer wrong"     # the same 401 every time
 done
 ```

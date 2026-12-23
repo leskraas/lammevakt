@@ -36,6 +36,11 @@ test('without the code every address shows only the code page, and a picture or 
   const answers = await Promise.all(asked)
   expect(answers.map((answer) => answer.status())).toEqual([200, 200])
   expect(answers[0].headers()['cache-control'], 'the phone keeps no picture').toBe('private, no-store')
+  // «Tall for 7 dager» has its own question, at its own address.
+  const numbers = inside.waitForResponse((answer) => answer.url().includes('/_serverFn/') && answer.url() !== answers[1].url())
+  await inside.goto(`${barn.url}tall`)
+  answers.push(await numbers)
+  expect(answers[2].status()).toBe(200)
 
   for (const cookie of [undefined, 'fjosopptakeren=made-up', guessedLogin()]) {
     const stranger = await playwright.request.newContext()
@@ -52,7 +57,7 @@ test('without the code every address shows only the code page, and a picture or 
     await stranger.dispose()
   }
 
-  for (const path of ['', 'natta', 'finnes-ikke?a=1', 'bilde']) {
+  for (const path of ['', 'natta', 'tall', 'finnes-ikke?a=1', 'bilde']) {
     await page.goto(barn.url + path)
     await expect(field(page)).toBeVisible()
     expect(page.url()).toBe(barn.url + path)
@@ -141,7 +146,7 @@ test('a wrong code says so without the page loading again, and lets nobody in', 
 })
 
 test.describe('at 03:12:20', () => {
-  test.use({ clock: '2027-04-07T01:12:20+00:00' })
+  test.beforeEach(({ barn }) => barn.setClock('2027-04-07T01:12:20+00:00'))
   test('the tenth wrong code is refused until a time, and then the right one is too, but a phone let in notices nothing', async ({ page, barn, browser, request }) => {
     const inside = await (await browser.newContext()).newPage()
     await inside.context().request.post(barn.url, { form: { code: CODE } })
