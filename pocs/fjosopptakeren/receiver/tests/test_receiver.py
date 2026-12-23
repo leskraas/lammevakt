@@ -477,6 +477,25 @@ class ReceiverTest(unittest.TestCase):
         self.assertEqual((day()["before"], day()["pictures"]), (False, expected))
         self.assertEqual((day("cam-2")["before"], day("cam-2")["pictures"]), (True, []))
 
+    def test_24_an_app_that_hangs_up_is_not_logged_as_pictures_that_cant_be_read(self):
+        self.start(
+            "import time; from receiver.store import Store\n"
+            "def slow(ask): return lambda *of: time.sleep(0.3) or ask(*of)\n"
+            "Store.newest, Store.day = slow(Store.newest), slow(Store.day)"
+        )
+        for hung_up, asked in enumerate(("newest", "day"), 1):
+            with socket.create_connection(("127.0.0.1", self.port)) as app:
+                app.sendall(f"GET /cameras/cam-1/{asked} HTTP/1.0\r\nAuthorization: Bearer {KEY}\r\n\r\n".encode())
+                time.sleep(0.1)  # the receiver has read the question
+                app.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))  # gone at once
+            for _ in range(100):
+                if self.log().count("Exception occurred during processing") == hung_up:
+                    break
+                time.sleep(0.05)
+            else:
+                self.fail(f"nothing was logged: {self.log()}")
+        self.assertNotIn("pictures can't be read", self.log())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -34,15 +34,20 @@ def web_server(settings, store):
             try:
                 if asked == "newest":
                     found = store.newest(camera)
-                    return self._json(200, {"camera": camera, "picture": found and _picture(found)})
-                if asked == "day":
-                    now, found, before = store.day(camera)
-                    day = {"now": now, "before": before, "pictures": [_picture(row) for row in found]}
-                    return self._json(200, {"camera": camera, **day})
-                found = store.read(camera, id)
+                elif asked == "day":
+                    found = store.day(camera)
+                else:
+                    found = store.read(camera, id)
             except (OSError, sqlite3.Error):
                 logging.exception("pictures can't be read camera=%s", camera)
                 return self._json(500, {"error": "the pictures can't be read"})
+            # Sent out here: an app that has hung up is an OSError too, and says nothing about the disk.
+            if asked == "newest":
+                return self._json(200, {"camera": camera, "picture": found and _picture(found)})
+            if asked == "day":
+                now, pictures, before = found
+                day = {"now": now, "before": before, "pictures": [_picture(row) for row in pictures]}
+                return self._json(200, {"camera": camera, **day})
             if found is None:
                 return self._json(404, {"error": "unknown picture"})
             self._answer(200, "image/jpeg", found)
