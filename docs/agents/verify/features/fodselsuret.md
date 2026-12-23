@@ -48,13 +48,12 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   becomes its line «<name> ferdig 03:15» with the message under it: ««Vannblære» 03:16 er ikke lagret. Fødselen er ferdig 03:15.»
   Or tap «Ferdig» on a phone without contact, log «Vannblære» on the other in a later minute, then tap «Prøv igjen» with contact:
   ««Ferdig» 03:11 er ikke lagret. Siste steg er «Vannblære» 03:12.» If the lambing is ended after that, the message stays under
-  its line with «Fødselen er ferdig».
+  its line with «Fødselen er ferdig». «Ferdig» on a lambing that is already finished is no refusal: its line has the first time.
 - To get the reason for a step that waited: tap «Vannblære» without contact, end the lambing on the other phone, then show the
   page again with contact. Without a tap it becomes the same line and message. A waiting «Ferdig», or a step that was saved
   when only its answer was lost, leaves the line without a message. Each waiting step is one POST.
-- When only the list gets through (abort the POSTs), the line and the reason have no time until the page is shown again and a
-  POST is answered. A waiting «Ferdig» is then the line without a time, and without a message.
-  «Ferdig» on a lambing that is already finished is no refusal: its line has the first time.
+- When only the list gets through (abort the POSTs), the line and the reason have no time until the page is shown again, or
+  another step is sent, and a POST is answered. A waiting «Ferdig» is then the line without a time, and without a message.
 - To lose only the answer, `route.fetch()` and then `route.abort()`.
 - A second phone, or a phone without the code, is a new browser context.
 - The list's own request is the GET to `/_serverFn/` right after the right code, and each time the page is shown
@@ -85,4 +84,4 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Every address but `/` leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4140.
+- `pnpm check` uses the ports 4112 to 4141.
