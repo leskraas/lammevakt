@@ -12,6 +12,7 @@ from .models import ALWAYS_RIGHT, MODELS, always_right
 from .question import QUESTION, VERSION
 from .report import outcome_of, report
 
+FAILURES_IN_A_ROW = 3  # then the API is down or the request is wrong, and the rest would say nothing about the model
 RUNS = Path(__file__).parent.parent / "runs"
 
 
@@ -39,7 +40,7 @@ def ask(model, picture):
 
 def ask_all(rows, folder, ask_one, limit, save):
     """The rows with their answers, and why it stopped before the last, or None. Paid answers are saved as they come."""
-    done, spent = [], 0
+    done, spent, failures = [], 0, 0
     for row in rows:
         if spent >= limit:
             return done, f"the limit of ${limit:g} was reached"
@@ -52,6 +53,9 @@ def ask_all(rows, folder, ask_one, limit, save):
         if "cost" in answer or "no_answer" in answer:
             save(done)
             print(f"{len(done)} of {len(rows)}, ${spent:.4f} so far", file=sys.stderr)
+        failures = failures + 1 if "api_failed" in answer else 0
+        if failures == FAILURES_IN_A_ROW:
+            return done, f"{failures} questions in a row failed, the last with {answer['no_answer']}. See https://status.claude.com and the Claude Console"
     return done, None
 
 
@@ -100,8 +104,11 @@ def main(argv=None):
 
     a_night = args.questions_a_minute * 60 * args.hours_a_night
 
-    def save(done):
-        saved = {"model": args.model, "part": args.part, "questions_a_night": a_night, **(paid or {}), "pictures": done}
+    def save(done, stopped=None):
+        saved = {
+            "model": args.model, "part": args.part, "questions_a_night": a_night, **(paid or {}),
+            "pictures_in_all": len(rows), "stopped": stopped, "pictures": done,
+        }
         # In one step, so that a run cut off while saving keeps the answers before.
         half = run / "answers.json.part"
         half.write_text(json.dumps(saved, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -113,14 +120,16 @@ def main(argv=None):
         model = always_right(rows) if args.model == ALWAYS_RIGHT else MODELS[args.model]
         ask_one = lambda picture: ask(model, picture)
     done, why = ask_all(rows, args.folder, ask_one, args.limit, save)
-    save(done)
     stopped = why and f"not complete, {len(done)} of {len(rows)} pictures asked about: {why}"
+    save(done, stopped)
 
     (run / "report.md").write_text(report(args.model, args.part, done, a_night, paid, stopped), encoding="utf-8")
     outcome = outcome_of(args.part, done, a_night, stopped)[0]
     if stopped:
         sys.exit(f"{outcome}, {stopped}\n{run / 'report.md'}")
-    print(f"{outcome}: {run / 'report.md'}")
+    unanswered = sum("no_answer" in row for row in done)
+    but = f", {unanswered} of {len(done)} pictures without a usable answer" if unanswered else ""
+    print(f"{outcome}{but}: {run / 'report.md'}")
 
 
 if __name__ == "__main__":

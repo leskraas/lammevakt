@@ -8,7 +8,7 @@
 
 ## The picture test
 
-An offline test in `picture-test/`: does a model see lambs, or does it just say
+A test in `picture-test/`, offline unless `--real` is given: does a model see lambs, or does it just say
 yes? It asks a model about each picture in a folder and scores its answers
 against an answer file. The model is Claude, or one of three stand-ins.
 It needs [uv](https://docs.astral.sh/uv/).
@@ -56,12 +56,15 @@ from the first farm to Claude before the owner and the farmer have said yes.
 - **`--limit`** (10 dollars): the run does not start when the estimate is over
   it, and stops before the next question once it is reached. The report then
   says "not complete" and gives no verdict. The last question can go a little over.
+  A try with no reply may be paid for too, so it counts as the longest answer there is room for.
 - **`--effort`** (`low`): how much Claude thinks before it answers. Thinking is
   paid as tokens out.
 - **`--weeks-a-season`** (6): for the cost per season, day and night.
 - **No usable answer** (no reply in time, refused, cut off, wrong form, an
   error) has its own lines. On a picture with a lamb it counts as not found; on
   one without, the picture is left out of the false alarms.
+- **Claude is down**: after three failures in a row (no reply, no connection, an
+  error), or when a spending limit is used up, the run stops as "not complete".
 - **The words** of the question are in `picture_test/question.py`. The report
   names their version, and `answers.json` holds them in full.
 - **Prices** are in `picture_test/claude.py`, with the date they were read. A

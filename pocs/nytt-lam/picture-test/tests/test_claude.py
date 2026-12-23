@@ -37,8 +37,8 @@ def message(given, stop_reason="end_turn", tokens=(1000, 200)):
     }
 
 
-def error(status, text="no"):
-    return status, {"type": "error", "error": {"type": "some_error", "message": text}}
+def error(status, text="no", **more):
+    return status, {"type": "error", "error": {"type": "some_error", "message": text, **more}}
 
 
 class FakeClaude(BaseHTTPRequestHandler):
@@ -47,6 +47,9 @@ class FakeClaude(BaseHTTPRequestHandler):
         self.server.asked.append((dict(self.headers), body))
         answers = self.server.answers
         answer = answers[min(len(self.server.asked), len(answers)) - 1]
+        if answer == "hang up":
+            self.close_connection = True
+            return
         if answer == "silence":
             time.sleep(0.6)
             answer = message(NO)
@@ -162,14 +165,14 @@ class ClaudeTest(unittest.TestCase):
         with patch.object(claude, "SECONDS_TO_ANSWER", 0.3), patch.object(claude, "RETRIES", 0):
             self.run_command(HAIKU, "--real")
         for line in (
-            "- No usable answer: 7 of 8 (87.5 %)", "  - refused: 1", "  - cut off: 1", "  - wrong form: 3", "  - error 400: 1", "  - no reply in time: 1",
+            "- No usable answer: 7 of 8 (87.5 %)", "  - refused: 1", "  - cut off: 1", "  - wrong form: 3", "  - error 400 some_error: 1", "  - no reply in time: 1",
             "- In all: 0 of 1 (0.0 %)", "| 0.jpg | calm ewe | lamb | yes | no answer |",
             "- Tokens: 6000 in, 1200 out",
         ):
             self.assertIn(line, self.report.splitlines())
         lamb = self.report.split("## Lamb")[1].split("##")[0]
         self.assertIn("| no | 1 of 7 (14.3 %) |", lamb)
-        self.assertIn("no reply in time. It counted against the limit", self.report)
+        self.assertIn("for 1 try with no reply. It counted against the limit", self.report)
 
     def test_6_a_missing_or_refused_key_stops_at_once(self):
         for key in (None, "", "made up", "made\nup"):
@@ -209,6 +212,62 @@ class ClaudeTest(unittest.TestCase):
             self.run_command(HAIKU, "--real")
         (saved,) = self.folder.glob("runs/*/answers.json")
         self.assertEqual([picture["given"] for picture in json.loads(saved.read_text())["pictures"]], [YES])
+
+    def test_10_an_api_that_is_down_stops_the_run_without_a_result(self):
+        self.pictures(["yes", "yes", *["no"] * 8])
+        down = error(529)
+        for name, answers, asked in (
+            ("three in a row", [message(YES), message(YES), message(NO), down], 6),
+            ("with answers between", [message(YES), message(YES), down, down, message(NO), down, down, message(NO)], 10),
+        ):
+            with self.subTest(name), patch.object(claude, "RETRIES", 0):
+                self.fake.asked, self.fake.answers = [], answers
+                out, stopped = self.run_command(HAIKU, "--real", "--questions-a-minute", "0.1")
+                self.assertEqual(len(self.fake.asked), asked)
+                if asked == 10:
+                    self.assertIsNone(stopped)
+                    self.assertIn("passed, 4 of 10 pictures without a usable answer: ", out)
+                    continue
+                self.assertIn("not complete, 6 of 10 pictures asked about: 3 questions in a row failed, the last with error 529 some_error", self.report)
+                self.assertNotRegex(self.report + stopped, "passed|failed:")
+                self.assertEqual((self.saved["pictures_in_all"], len(self.saved["pictures"])), (10, 6))
+                self.assertIn("3 questions in a row", self.saved["stopped"])
+
+    def test_11_a_used_up_spending_limit_stops_at_once(self):
+        for answer in (
+            error(400, "You have reached your specified workspace API usage limits. You will regain access on 2027-01-01."),
+            error(429, details={"error_code": "enforced_spend_limit_reached"}),
+        ):
+            with self.subTest(answer[0]), patch.object(claude, "RETRIES", 0):
+                self.fake.asked, self.fake.answers = [], [message(YES), answer]
+                _, stopped = self.run_command(HAIKU, "--real")
+                self.assertEqual(len(self.fake.asked), 2)
+                self.assertIn("1 of 3 pictures asked about: a spending limit in the Claude Console is used up", stopped)
+
+    def test_12_every_try_without_a_reply_counts_against_the_limit(self):
+        self.fake.answers = ["silence", "hang up", message(YES)]
+        with patch.object(claude, "SECONDS_TO_ANSWER", 0.3):
+            _, stopped = self.run_command(SONNET, "--real", "--limit", "0.3")
+        self.assertEqual(len(self.fake.asked), 3)
+        # Two tries with room for 16,000 tokens out, at $10 per million, and what goes in.
+        self.assertAlmostEqual(self.saved["pictures"][0]["may_have_cost"], 2 * (0.16 + 2e-6 * (100 + claude.QUESTION_TOKENS)))
+        self.assertIn("for 2 tries with no reply. It counted against the limit", self.report)
+        self.assertIn("1 of 3 pictures asked about: the limit of $0.3 was reached", stopped)
+
+    def test_13_a_reply_that_is_not_from_claude_is_no_usable_answer(self):
+        self.pictures(["yes", "no", "no", "no"])
+        self.fake.answers = [message(YES), (200, "log in here"), (200, {}), message(NO)]
+        _, stopped = self.run_command(HAIKU, "--real")
+        self.assertIsNone(stopped)
+        self.assertIn("  - not a message from Claude: 2", self.report.splitlines())
+
+    def test_14_a_picture_claude_would_refuse_stops_the_dry_run(self):
+        self.pictures(["yes"], size=(8001, 10))
+        self.assertIn("nothing asked", self.run_command(HAIKU)[1])
+        self.pictures(["yes"])
+        with open(self.folder / "pictures" / "0.jpg", "ab") as file:
+            file.write(b"x" * 7_600_000)
+        self.assertIn("0.jpg is too large", self.run_command(HAIKU)[1])
 
 
 if __name__ == "__main__":

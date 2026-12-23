@@ -88,7 +88,8 @@ def _cost(rows, paid):
         ]
     unknown = sum(row.get("may_have_cost", 0) for row in rows)
     if unknown:
-        lines += [f"- Not in these numbers: up to about ${unknown:.4f} for questions with no reply in time. It counted against the limit."]
+        tries = sum(row.get("lost_tries", 0) for row in rows)
+        lines += [f"- Not in these numbers: up to about ${unknown:.4f} for {tries} {'try' if tries == 1 else 'tries'} with no reply. It counted against the limit."]
     dollars_in, dollars_out = paid["price"]
     return [*lines, f"- Prices: ${dollars_in:g} in and ${dollars_out:g} out per million tokens, read {paid['prices_read']}", ""]
 
