@@ -162,6 +162,7 @@ arrow on the right, the full width, 56 high.
 
 **Button** (`lv-btn`, `lv-main`, `lv-bare`, `lv-logged`). Light, ordinary or
 text only, and one light button per screen. Buttons have no border; fields do.
+`lv-bare` is only the look: a link to another page is a way-in or a back link.
 A logged step keeps its place, without a surface, with a check and the time.
 
 **Undo bar** (`lv-undo`). Says what was saved and when, only after the server
