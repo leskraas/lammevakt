@@ -1,0 +1,58 @@
+C1 before 2388: Søye 2388 startet 00:40 Ferdig 12 min igjen til 1 time 48 min siden siste lam Grense 1 time Vannblære 01:55 Lam født 1 lam, 02:24
+M4/M5 geom 2417 before [{"x":32,"y":225,"w":159,"h":56,"bg":"rgb(43, 51, 44)","color":"rgb(238, 241, 236)","disabled":"false","name":"Vannblære, Søye 2417","sub":null},{"x":199,"y":225,"w":159,"h":56,"bg":"rgb(43, 51, 44)","color":"rgb(238, 241, 236)","disabled":"false","name":"Lam født, Søye 2417","sub":null}]
+C1 2417 (no water bag) after one tap: Søye 2417 startet 01:02 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære Lam født 1 lam, 03:12 | POSTs 1 | focus BUTTON  Lam født, 1 lam 03:12, Søye 2417
+M5 geom 2417 after [{"x":32,"y":738,"w":159,"h":56,"bg":"rgba(0, 0, 0, 0)","color":"rgb(170, 179, 170)","disabled":"true","name":"Vannblære, Søye 2417","sub":null},{"x":199,"y":738,"w":159,"h":56,"bg":"rgb(58, 68, 59)","color":"rgb(238, 241, 236)","disabled":"false","name":"Lam født, 1 lam 03:12, Søye 2417","sub":["14px","400","rgb(170, 179, 170)",null]}]
+C1 Binge 3 (water bag first): Binge 3 startet 01:50 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære 02:48 Lam født 1 lam, 03:12 | name Lam født, 1 lam 03:12, Binge 3 | class lv-lamb new
+M4 desktop geom Binge 3 [{"x":452,"y":738,"w":264,"h":56,"bg":"rgba(0, 0, 0, 0)","color":"rgb(170, 179, 170)","disabled":"true","name":"Vannblære, Binge 3, 02:48","sub":["14px","400","rgb(170, 179, 170)",16]},{"x":724,"y":738,"w":264,"h":56,"bg":"rgb(43, 51, 44)","color":"rgb(238, 241, 236)","disabled":"false","name":"Lam født, 1 lam 03:12, Binge 3","sub":["14px","400","rgb(170, 179, 170)",null]}]
+M tone gone after 2 s, class: lv-lamb
+C1 2388 second lamb restarts clock: Søye 2388 startet 00:40 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære 01:55 Lam født 2 lam, 03:12
+C1 after reload: Søye 2417 startet 01:02 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære Lam født 1 lam, 03:12
+C1 after reload: Binge 3 startet 01:50 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære 02:48 Lam født 1 lam, 03:12
+C1 after reload: Søye 2388 startet 00:40 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære 01:55 Lam født 2 lam, 03:12
+C1 second phone: Søye 2417 startet 01:02 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære Lam født 1 lam, 03:12
+C1 second phone: Binge 3 startet 01:50 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære 02:48 Lam født 1 lam, 03:12
+C1 second phone: Søye 2388 startet 00:40 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære 01:55 Lam født 2 lam, 03:12
+console errors [] [] []
+M1 A A startet 23:52 Ferdig 1 min igjen til 1 time 59 min siden siste lam Grense 1 time Vannblære Lam født 1 lam, 02:13 | bar [ '98.3333%', '0%' ] | colour rgb(238, 241, 236)
+M1 B B startet 23:52 Ferdig 0 min over 1 time 1 t siden siste lam Grense 1 time Vannblære Lam født 1 lam, 02:12 | bar [ '100%', '0%' ] | colour rgb(255, 180, 61)
+M1 C C startet 23:52 Ferdig 15 min over 1 time 1 t 15 min siden siste lam Grense 1 time Vannblære Lam født 1 lam, 01:57 | bar [ '100%', '50%' ] | colour rgb(255, 180, 61)
+M1 D D startet 23:52 Ferdig 30 min over 1 time 1 t 30 min siden siste lam Grense 1 time Vannblære Lam født 1 lam, 01:42 | bar [ '100%', '100%' ] | colour rgb(255, 180, 61)
+M1 E E startet 23:52 Ferdig 40 min over 1 time 1 t 40 min siden siste lam Grense 1 time Vannblære Lam født 1 lam, 01:32 | bar [ '100%', '100%' ] | colour rgb(255, 180, 61)
+C2 logged bag: {"x":32,"y":225,"w":159,"h":56,"bg":"rgba(43, 51, 44, 0.78)","color":"rgb(170, 179, 170)","disabled":"true","name":"Vannblære, Søye 2388","sub":null}
+C2 focus kept when list brings the lamb: BUTTON  Vannblære, Søye 2388 | aria-disabled true
+C2 Enter, Space, click on greyed button: POSTs 0 | focus BUTTON  Vannblære, Søye 2388
+C2/access tab walk: [
+  'BUTTON  Ferdig, Søye 2388',
+  'BUTTON  Vannblære, Søye 2388',
+  'BUTTON  Lam født, 1 lam 03:12, Søye 2388',
+  'INPUT  Søye eller binge',
+  'BUTTON',
+  'BODY'
+]
+C2 stale phone before tap: Søye 2388 startet 01:52 Ferdig 40 min igjen til 2 timer Pressveer i 1 t 20 min Grense 2–3 timer Vannblære Lam født
+C2 refusal: «Vannblære» 03:12 er ikke lagret. Siste steg er «Lam født» 03:12. Forkast | card: Søye 2388 startet 01:52 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære Lam født 1 lam, 03:12 «Vannblære» 03:12 er ikke lagret. Siste steg er «Lam født» 03:12. Forkast | focus BUTTON  Vannblære, Søye 2388
+server log mentions: [ 'Refused [Error]: water_bag was refused for lambing 1' ]
+C3 frame: «Lam født» 03:12 og «Lam født» 03:13 er ikke lagret. Klokka går fortsatt fra 03:12. Prøv igjen Forkast | frames 1
+C3 clock before/after: 30 min igjen til 30 min / 29 min igjen til 30 min | button Lam født | dock Ingen kontakt siden 03:12 | focus BUTTON  Lam født, Gammelnorsk spælsau 2417 ved nordre binge
+C3 POSTs on «Prøv igjen» 2 [ '1798078328090', '1798078390070' ]
+C3 after retry: Gammelnorsk spælsau 2417 ved nordre binge startet 23:52 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære 03:12 Lam født 2 lam, 03:13 | focus LI lambing-2
+C3 second phone: Gammelnorsk spælsau 2417 ved nordre binge startet 23:52 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære 03:12 Lam født 2 lam, 03:13
+C3 lost answers, all tries: 3 startet 01:13 Ferdig 0 min over 2 timer Pressveer i 2 t Grense 2–3 timer Vannblære Lam født «Lam født» 03:13 er ikke lagret. Klokka går fortsatt fra 01:13. Prøv igjen Forkast
+C3 after «Prøv igjen», second phone: 3 startet 01:13 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære Lam født 1 lam, 03:13
+C3 first answer lost only: Søye 2388 startet 00:40 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære 01:55 Lam født 2 lam, 03:13 | frames 0
+M12 tap again adds a lamb and sends both: POSTs 2 | 3 startet 01:13 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære Lam født 3 lam, 03:13 | frames 0
+M26 words: null
+M10 frame: «Vannblære» 03:12 og «Lam født» 03:12 er ikke lagret. Klokka går fortsatt fra 01:52. Prøv igjen Forkast | frames 1
+M10 after retry: Søye 2388 startet 01:52 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære 03:12 Lam født 1 lam, 03:12 | frames 0 | focus LI lambing-1
+M6 while waiting: unchanged true | busy true
+M7 POSTs for two taps: 1 | class lv-lamb new | Søye 2388 startet 01:52 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære 03:12 Lam født 2 lam, 03:12
+M7 tap inside 600 ms pause: POSTs 0
+C4 phone A: Søye 2388 ferdig 03:12
+C4 phone B: Søye 2388 ferdig 03:12 «Lam født» 03:13 er ikke lagret. Fødselen er ferdig 03:12. Forkast | buttons [ 'Forkast' ] | focus LI lambing-1
+C4 stays after list refresh: Søye 2388 ferdig 03:12 «Lam født» 03:13 er ikke lagret. Fødselen er ferdig 03:12. Forkast
+C4 after Forkast: Søye 2388 ferdig 03:12 | focus LI lambing-1
+C4 reload, nothing saved: 1 fødsel i gang Binge 3 startet 02:42 Ferdig 1 t 29 min igjen til 2 timer Pressveer i 31 min Grense 2–3 timer Vannblære Lam født
+C5 no cookie -> 401
+C5 made-up cookie -> 401
+C5 farm cookie (same request) -> 200
+C5 after the replays: Binge 3 startet 02:42 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære Lam født 1 lam, 03:13

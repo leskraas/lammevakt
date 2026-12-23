@@ -1,0 +1,24 @@
+list, three clocks | serious/critical 1 | all [ 'label-content-name-mismatch(serious)', 'region(moderate)' ] | experimental label-content-name-mismatch [
+  'Vannblære, Binge 3, 02:48',
+  'Vannblære, Søye 2388, 01:55',
+  'Lam født, 1 lam 02:24, Søye 2388'
+]
+requests for one «Lam født»: POST 1 GET 0
+after «Lam født» | serious/critical 1 | all [ 'label-content-name-mismatch(serious)', 'region(moderate)' ] | experimental label-content-name-mismatch [
+  'Vannblære, Søye 2388, 01:55',
+  'Lam født, 1 lam 02:24, Søye 2388',
+  'Vannblære, Binge 3, 02:48',
+  'Lam født, 1 lam 03:12, Binge 3'
+]
+not saved | serious/critical 1 | all [ 'label-content-name-mismatch(serious)', 'region(moderate)' ] | experimental label-content-name-mismatch [
+  'Vannblære, Søye 2388, 01:55',
+  'Lam født, 1 lam 02:24, Søye 2388',
+  'Vannblære, Binge 3, 02:48',
+  'Lam født, 1 lam 03:12, Binge 3'
+]
+refused under «ferdig» | serious/critical 1 | all [ 'label-content-name-mismatch(serious)', 'region(moderate)' ] | experimental label-content-name-mismatch [ 'Vannblære, Binge 3, 02:48', 'Lam født, 1 lam 03:12, Binge 3' ]
+keyboard Enter logs a lamb, focus stays: BUTTON  Lam født, 1 lam 03:12, Søye 2417
+keyboard Space logs the next: BUTTON  Lam født, 2 lam 03:12, Søye 2417
+console errors [] | aborted-request messages 3
+requests for one «Lam født»: POST 1 GET 0
+console errors [] | aborted-request messages 0

@@ -1,0 +1,6 @@
+server unreachable: ECONNREFUSED
+before: Søye 2388 startet 01:52 Ferdig 6 min igjen til 30 min 24 min siden vannblære Grense 30 min Vannblære 02:48 Lam født
+stopped: Søye 2388 startet 01:52 Ferdig 5 min igjen til 30 min 25 min siden vannblære Grense 30 min Vannblære 02:48 Lam født «Lam født» 03:12 og «Lam født» 03:13 er ikke lagret. Klokka går fortsatt fra 02:48. Prøv igjen Forkast
+server back, after «Prøv igjen»: Søye 2388 startet 01:52 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære 02:48 Lam født 2 lam, 03:13 | frames 0
+mismatch as built: [ 'Vannblære, Søye 2388, 02:48', 'Lam født, 2 lam 03:13, Søye 2388' ]
+mismatch with a space before the second line: [ 'Vannblære, Søye 2388, 02:48' ]
