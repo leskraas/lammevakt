@@ -1,0 +1,40 @@
+20:55:07 farm phone let in with right code
+20:55:08 axe ready serious/critical: 0 all: []
+20:55:08 wrong try 1 -> Feil kode. Prøv igjen.
+20:55:08 wrong try 2 -> Feil kode. Prøv igjen.
+20:55:08 wrong try 3 -> Feil kode. Prøv igjen.
+20:55:08 wrong try 4 -> Feil kode. Prøv igjen.
+20:55:09 wrong try 5 -> Feil kode. Prøv igjen.
+20:55:09 wrong try 6 -> Feil kode. Prøv igjen.
+20:55:09 wrong try 7 -> Feil kode. Prøv igjen.
+20:55:09 wrong try 8 -> Feil kode. Prøv igjen.
+20:55:09 wrong try 9 -> Feil kode. Prøv igjen.
+20:55:10 axe wrong serious/critical: 0 all: []
+20:55:10 focus after Tab: Åpne
+20:55:10 wrong try 10 -> For mange forsøk. Prøv igjen etter 22:06.
+20:55:10 axe refused serious/critical: 0 all: []
+20:55:10 button y ready 349.53125 refused 349.53125
+20:55:10 right code while refused -> For mange forsøk. Prøv igjen etter 22:06. | set-cookie: <redacted>
+20:55:10 after reload, code field visible: true
+20:55:10 after reload, right code -> For mange forsøk. Prøv igjen etter 22:06.
+20:55:11 width 320 horizontal overflow px: 0
+20:55:11 width 1440 horizontal overflow px: 0
+20:55:11 width 844 horizontal overflow px: 0
+20:55:11 width 195 horizontal overflow px: 0
+20:55:12 500 wrong codes replayed: {"200 refused":500} seconds 1.44
+20:55:12 right code straight after: {"status":200,"refused":true,"setCookie":0}
+20:55:12 refused until 2026-12-23T21:05:10.036Z = tenth try + 600.016 s; page said For mange forsøk. Prøv igjen etter 22:06.
+20:55:12 farm phone while refused: Ingen fødsler i gang
+20:55:13 farm phone started a lambing while refused
+20:55:13 cookie code only (before #118) -> h1: Fødselsuret
+20:55:13 cookie HMAC (before #103) -> h1: Fødselsuret
+20:55:13 cookie empty address -> h1: Fødselsuret
+20:55:13 cookie control: code + DATABASE_URL (server secret) -> h1: 1 fødsel i gang
+20:55:13 farm cookie equals scrypt(code, "fodselsuret "+DATABASE_URL): true httpOnly true secure true
+20:55:13 waiting until the refusal ends
+20:55:13 mid-wait until unchanged: true
+21:05:05 5 s before the end, right code refused: true set-cookie 0
+21:05:12 after the wait, right code -> h1: 1 fødsel i gang
+21:05:12 console errors: 0 []
+21:05:12 server output: "➜ Listening on: http://127.0.0.1:4120/\nfarm codes refused for 10 minutes, after 10 wrong ones\n"
+exit 0

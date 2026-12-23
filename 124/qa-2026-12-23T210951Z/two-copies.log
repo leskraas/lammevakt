@@ -1,0 +1,14 @@
+round 1: 2 wrong on the page (one per copy), then 100 at once over both copies: {"200 refused":93,"200 wrong":7} -> answered "wrong" in all: 9
+  right code on copy A: 200 refused | on copy B: 200 refused
+  row: 1|0|2026-12-23 21:06:37.517+00
+round 2: 2 wrong on the page (one per copy), then 100 at once over both copies: {"200 refused":93,"200 wrong":7} -> answered "wrong" in all: 9
+  right code on copy A: 200 refused | on copy B: 200 refused
+  row: 1|0|2026-12-23 21:06:38.366+00
+round 3: 2 wrong on the page (one per copy), then 100 at once over both copies: {"200 wrong":7,"200 refused":93} -> answered "wrong" in all: 9
+  right code on copy A: 200 refused | on copy B: 200 refused
+  row: 1|0|2026-12-23 21:06:39.182+00
+20 right codes at once over both: {"200 in":20} | counted: 2
+copy A restarted, right code: 200 refused
+database hanging, right code -> «Ingen kontakt.» after s 8.481 | cookies 0
+server 4121 output: "➜ Listening on: http://127.0.0.1:4121/\n"
+server 4122 output: "➜ Listening on: http://127.0.0.1:4122/\nfarm codes refused for 10 minutes, after 10 wrong ones\nNeonDbError: Error connecting to database: TimeoutError: The operation was aborted due to timeout\n    at execute (file:///tmp/claude-0/s/607429895311/scratchpad/tmp.1JLdjtVnqu/wt/124-qa/pocs/fodselsuret/.output/server/_libs/neondatabase__serverless.mjs:4768:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async countTry (file:///tmp/claude-0/s/607429895311/scratchpad/tmp.1JLdjtVnqu/wt/124-qa/pocs/fodselsuret/.output/server/_ssr/farm.server-C0topzTb.mjs:103:31)\n    at async signIn (file:///tmp/claude-0/s/607429895311/scratchpad/tmp.1JLdjtVnqu/wt/124-qa/pocs/fodselsuret/.output/server/_ssr/farm.server-C0topzTb.mjs:145:15)\n    at async options.server (file:///tmp/claude-0/s/607429895311/scratchpad/tmp.1JLdjtVnqu/wt/124-qa/pocs/fodselsuret/.output/server/"

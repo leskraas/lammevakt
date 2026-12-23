@@ -1,0 +1,35 @@
+# Speaks the Neon HTTP protocol of @neondatabase/serverless in front of a real local Postgres. One connection per request.
+import json, sys
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import psycopg
+from psycopg import pq
+DSN = sys.argv[1]
+def run(conn, q):
+    params = [None if p is None else str(p).encode() if not isinstance(p, bool) else (b'true' if p else b'false') for p in q.get('params', [])]
+    r = conn.pgconn.exec_params(q['query'].encode(), params) if params else conn.pgconn.exec_(q['query'].encode())
+    if r.status not in (pq.ExecStatus.COMMAND_OK, pq.ExecStatus.TUPLES_OK):
+        raise RuntimeError(r.error_message.decode())
+    fields = [{'name': r.fname(i).decode(), 'dataTypeID': r.ftype(i)} for i in range(r.nfields)]
+    rows = [[None if r.get_value(y, x) is None else r.get_value(y, x).decode() for x in range(r.nfields)] for y in range(r.ntuples)]
+    return {'fields': fields, 'rows': rows, 'command': (r.command_status or b'').decode().split(' ')[0], 'rowCount': r.ntuples}
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers['content-length'])))
+        try:
+            with psycopg.connect(DSN, autocommit=True) as conn:
+                if 'queries' in body:
+                    level = {'ReadCommitted': 'READ COMMITTED'}[self.headers['Neon-Batch-Isolation-Level']]
+                    conn.execute('begin isolation level ' + level)
+                    out = {'results': [run(conn, q) for q in body['queries']]}
+                    conn.execute('commit')
+                else:
+                    out = run(conn, body)
+            code = 200
+        except Exception as e:
+            code, out = 400, {'message': str(e)}
+            print(e, flush=True)
+        data = json.dumps(out).encode()
+        self.send_response(code); self.send_header('content-type', 'application/json'); self.send_header('content-length', str(len(data))); self.end_headers(); self.wfile.write(data)
+ThreadingHTTPServer.request_queue_size = 256
+ThreadingHTTPServer(('127.0.0.1', 5999), H).serve_forever()

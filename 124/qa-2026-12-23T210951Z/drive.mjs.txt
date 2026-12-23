@@ -1,0 +1,97 @@
+import { createRequire } from 'node:module'
+import { spawn } from 'node:child_process'
+import { scryptSync, createHmac } from 'node:crypto'
+const W = '/tmp/claude-0/s/607429895311/scratchpad/tmp.1JLdjtVnqu/wt/124-qa/pocs/fodselsuret'
+const E = '/tmp/claude-0/s/607429895311/scratchpad/tmp.1JLdjtVnqu/evidence/124-qa'
+const req = createRequire(W + '/package.json')
+const { chromium } = req('@playwright/test')
+const { default: AxeBuilder } = req('@axe-core/playwright')
+const CODE = 'lam-eksempel', PORT = 4120, url = `http://127.0.0.1:${PORT}/`
+let out = ''
+const server = spawn('node', [W + '/.output/server/index.mjs'], { env: { ...process.env, FARM_CODE: CODE, DATABASE_URL: 'memory', HOST: '127.0.0.1', PORT: String(PORT), TZ: 'UTC' } })
+server.stdout.on('data', (d) => (out += d)); server.stderr.on('data', (d) => (out += d))
+for (;;) { try { if ((await fetch(url)).ok) break } catch {} await new Promise((r) => setTimeout(r, 200)) }
+const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a)
+const browser = await chromium.launch()
+const phone = async (w = 390, h = 844) => (await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 1000, hasTouch: w < 1000, timezoneId: 'Europe/Oslo' }))
+const axe = async (page, state) => { const r = await new AxeBuilder({ page }).analyze(); log('axe', state, 'serious/critical:', r.violations.filter((v) => ['serious', 'critical'].includes(v.impact)).length, 'all:', JSON.stringify(r.violations.map((v) => `${v.id}:${v.impact}`))) }
+const errors = []
+const watch = (p, n) => { p.on('console', (m) => m.type() === 'error' && errors.push(n + ' ' + m.text())); p.on('pageerror', (e) => errors.push(n + ' ' + e.message)) }
+
+// farm phone let in before anything
+const farm = await (await phone()).newPage(); watch(farm, 'farm')
+await farm.goto(url); await farm.getByLabel('Gårdskode').fill(CODE); await farm.getByRole('button', { name: 'Åpne' }).tap()
+await farm.getByRole('heading', { level: 1, name: 'Ingen fødsler i gang' }).waitFor()
+log('farm phone let in with right code')
+
+const ctx = await phone(); const p = await ctx.newPage(); watch(p, 'stranger')
+const posts = []; p.on('request', (r) => r.method() === 'POST' && posts.push(r))
+await p.goto(url)
+const field = p.getByLabel('Gårdskode'), button = p.getByRole('button', { name: 'Åpne' }), says = p.getByRole('status')
+const top = async () => (await button.boundingBox()).y
+await axe(p, 'ready'); const y0 = await top()
+await p.screenshot({ path: `${E}/1-code-screen-390.png` })
+// keyboard only
+const tryCode = async (c) => { await field.fill(c); const n = posts.length; const done = p.waitForResponse((r) => r.request().method() === 'POST'); await field.press('Enter'); await done; await p.waitForTimeout(150) }
+for (let i = 1; i <= 9; i++) { await tryCode('feil-kode-' + String(i).padStart(2, '0')); log('wrong try', i, '->', await says.textContent()) }
+await p.screenshot({ path: `${E}/1-ninth-wrong-390.png` }); await axe(p, 'wrong')
+const tenthAt = Date.now()
+await field.fill('feil-kode-10'); await field.press('Tab'); log('focus after Tab:', await p.evaluate(() => document.activeElement.textContent)); 
+{ const done = p.waitForResponse((r) => r.request().method() === 'POST'); await p.keyboard.press('Enter'); await done; await p.waitForTimeout(150) }
+const msg = await says.textContent(); log('wrong try 10 ->', msg)
+await p.screenshot({ path: `${E}/1-tenth-refused-390.png` }); await axe(p, 'refused')
+log('button y ready', y0, 'refused', await top())
+const setCookies = []
+p.on('response', async (r) => r.request().method() === 'POST' && setCookies.push((await r.allHeaders())['set-cookie'] ?? null))
+await tryCode(CODE); log('right code while refused ->', await says.textContent(), '| set-cookie:'<redacted>'| cookies:', (await ctx.cookies()).length)
+await p.screenshot({ path: `${E}/1-right-code-refused-390.png` })
+await p.reload(); log('after reload, code field visible:', await field.isVisible())
+await tryCode(CODE); log('after reload, right code ->', await says.textContent())
+for (const [w, h] of [[320, 640], [1440, 900], [844, 390], [195, 844]]) {
+  await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(100)
+  await p.screenshot({ path: `${E}/1-refused-${w}.png`, fullPage: true })
+  log('width', w, 'horizontal overflow px:', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+}
+await p.setViewportSize({ width: 390, height: 844 })
+
+// the issue's repro: the page's own request replayed
+const r0 = posts[0]; const { 'content-length': _, ...headers } = await r0.allHeaders()
+const send = async (code) => { const a = await fetch(r0.url(), { method: 'POST', headers, body: r0.postData().replace('feil-kode-01', code) }); return { status: a.status, body: await a.text(), cookie: <redacted>
+const tally = {}; let t = Date.now()
+for (let i = 0; i < 500; i++) { const a = await send('gjett-kode-' + i); const k = `${a.status} ${a.body.includes('refused') ? 'refused' : a.body.includes('wrong') ? 'wrong' : 'other'}${a.cookie.length ? ' COOKIE' :<redacted>''}`; tally[k] = (tally[k] ?? 0) + 1 }
+const right = await send(CODE)
+const until = Number(right.body.match(/\b\d{13}\b/)[0])
+log('500 wrong codes replayed:', JSON.stringify(tally), 'seconds', (Date.now() - t) / 1000)
+log('right code straight after:', JSON.stringify({ status: right.status, refused: right.body.includes('refused'), setCookie: <redacted> }))
+log('refused until', new Date(until).toISOString(), '= tenth try +', (until - tenthAt) / 1000, 's; page said', msg)
+
+// the farm phone goes on
+await farm.reload(); log('farm phone while refused:', await farm.getByRole('heading', { level: 1 }).textContent())
+await farm.getByLabel('Søye eller binge').fill('Søye 2417'); await farm.getByRole('button', { name: 'Fødsel i gang' }).tap()
+await farm.getByRole('heading', { level: 2, name: 'Søye 2417' }).waitFor(); log('farm phone started a lambing while refused')
+await farm.screenshot({ path: `${E}/5-phone-already-in-390.png` })
+
+// cookies a stranger can make from a guessed code
+const make = { 'code only (before #118)': scryptSync(CODE, 'fodselsuret', 32).toString('hex'), 'HMAC (before #103)': createHmac('sha256', CODE).update('fodselsuret').digest('hex'), 'empty address': scryptSync(CODE, 'fodselsuret ', 32).toString('hex'), 'control: code + DATABASE_URL (server secret)': scryptSync(CODE, 'fodselsuret memory', 32).toString('hex') }
+for (const [name, value] of Object.entries(make)) {
+  const c = await phone(); await c.addCookies([{ name: 'fodselsuret', value, url }]); const q = await c.newPage(); await q.goto(url)
+  const h = await q.getByRole('heading', { level: 1 }).textContent(); log('cookie', name, '-> h1:', h)
+  if (name.startsWith('code only')) await q.screenshot({ path: `${E}/4-old-cookie-gets-code-screen-390.png` })
+  await c.close()
+}
+const real = (await farm.context().cookies())[0]
+log('farm cookie equals scrypt(code, "fodselsuret "+DATABASE_URL):', real.value === make['control: code + DATABASE_URL (server secret)'], 'httpOnly', real.httpOnly, 'secure', real.secure)
+
+// wait the refusal out, on the real clock
+log('waiting until the refusal ends'); 
+const mid = await send(CODE); log('mid-wait until unchanged:', Number(mid.body.match(/\b\d{13}\b/)[0]) === until)
+await p.waitForTimeout(until - Date.now() - 5000)
+const before = await send(CODE); log('5 s before the end, right code refused:', before.body.includes('refused'), 'set-cookie', before.cookie.length)
+await p.waitForTimeout(until - Date.now() + 2000)
+await p.reload(); await field.fill(CODE); await button.tap()
+await p.getByRole('heading', { level: 1 }).filter({ hasNotText: 'Fødselsuret' }).waitFor()
+log('after the wait, right code -> h1:', await p.getByRole('heading', { level: 1 }).textContent().catch(() => 'list'))
+await p.screenshot({ path: `${E}/1-after-wait-let-in-390.png` })
+log('console errors:', errors.length, JSON.stringify(errors))
+log('server output:', JSON.stringify(out.replaceAll(CODE, '<code>')))
+await browser.close(); server.kill()

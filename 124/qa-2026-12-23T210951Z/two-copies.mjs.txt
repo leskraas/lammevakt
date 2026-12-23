@@ -1,0 +1,44 @@
+import { createRequire } from 'node:module'
+import { spawn, execFileSync } from 'node:child_process'
+const W = '/tmp/claude-0/s/607429895311/scratchpad/tmp.1JLdjtVnqu/wt/124-qa/pocs/fodselsuret'
+const E = '/tmp/claude-0/s/607429895311/scratchpad/tmp.1JLdjtVnqu/evidence/124-qa'
+const { chromium } = createRequire(W + '/package.json')('@playwright/test')
+const CODE = 'lam-eksempel'
+const psql = (sql) => execFileSync('psql', ['-h', '127.0.0.1', '-p', '55432', '-U', 'postgres', '-Atc', sql]).toString().trim()
+const out = {}
+const start = async (port) => { out[port] = ''
+  const s = spawn('node', ['--import', './preload.mjs', W + '/.output/server/index.mjs'], { env: { ...process.env, FARM_CODE: CODE, DATABASE_URL: 'postgres://<redacted>@db.qa-db.test/farm', HOST: '127.0.0.1', PORT: String(port) } })
+  s.stdout.on('data', (d) => (out[port] += d)); s.stderr.on('data', (d) => (out[port] += d))
+  for (;;) { try { await fetch(`http://127.0.0.1:${port}/`); break } catch {} await new Promise((r) => setTimeout(r, 200)) }
+  return s }
+const a = await start(4121), b = await start(4122)
+const browser = await chromium.launch()
+const tried = async (port) => { const p = await browser.newPage(); await p.goto(`http://127.0.0.1:${port}/`); await p.getByLabel('Gårdskode').fill('feil-kode-00')
+  const req = p.waitForRequest((r) => r.method() === 'POST'); await p.getByRole('button', { name: 'Åpne' }).click(); const r = await req
+  await p.getByRole('status').filter({ hasText: /Feil|For mange/ }).waitFor(); const { 'content-length': _, ...headers } = await r.allHeaders(); await p.close()
+  return async (code) => { const x = await fetch(r.url(), { method: 'POST', headers, body: r.postData().replace('feil-kode-00', code) }); const t = await x.text(); return `${x.status} ${t.includes('refused') ? 'refused' : t.includes('wrong') ? 'wrong' : t.includes('"in"') || x.headers.getSetCookie().length ? 'in' : 'other'}` } }
+const count = (l) => l.reduce((m, k) => ((m[k] = (m[k] ?? 0) + 1), m), {})
+for (let round = 1; round <= 3; round++) {
+  psql("do $$ begin if to_regclass('code_tries') is not null then update code_tries set wrong='{}', refused_until=null; end if; end $$")
+  const A = await tried(4121), B = await tried(4122) // 2 of the 10
+  const answers = await Promise.all(Array.from({ length: 100 }, (_, i) => (i % 2 ? A : B)('gjett-kode-' + i)))
+  console.log(`round ${round}: 2 wrong on the page (one per copy), then 100 at once over both copies:`, JSON.stringify(count(answers)), '-> answered "wrong" in all:', 2 + answers.filter((x) => x === '200 wrong').length)
+  console.log('  right code on copy A:', await A(CODE), '| on copy B:', await B(CODE))
+  console.log('  row:', psql('select count(*), sum(cardinality(wrong)), max(refused_until) from code_tries'))
+}
+// right codes at once with nine wrong ones counted: none refused, none counted
+psql("update code_tries set wrong='{}', refused_until=null")
+const A = await tried(4121), B = await tried(4122)
+console.log('20 right codes at once over both:', JSON.stringify(count(await Promise.all(Array.from({ length: 20 }, (_, i) => (i % 2 ? A : B)(CODE))))), '| counted:', psql('select cardinality(wrong) from code_tries'))
+// a restarted copy still refuses
+await Promise.all(Array.from({ length: 10 }, (_, i) => A('gjett-kode-' + i)))
+a.kill(); await new Promise((r) => setTimeout(r, 500)); const a2 = await start(4121)
+console.log('copy A restarted, right code:', await A(CODE))
+// database down: nobody new gets in
+execFileSync('pkill', ['-STOP', '-f', 'shim.py']); let t = Date.now()
+const p = await browser.newPage({ viewport: { width: 390, height: 844 } }); await p.goto('http://127.0.0.1:4122/'); await p.getByLabel('Gårdskode').fill(CODE); await p.getByRole('button', { name: 'Åpne' }).click()
+await p.getByText('Ingen kontakt.').waitFor({ timeout: 30000 }); console.log('database hanging, right code -> «Ingen kontakt.» after s', (Date.now() - t) / 1000, '| cookies', (await p.context().cookies()).length)
+await p.screenshot({ path: `${E}/3-database-hanging-390.png` })
+execFileSync('pkill', ['-CONT', '-f', 'shim.py'])
+for (const port of [4121, 4122]) console.log(`server ${port} output:`, JSON.stringify(out[port].replaceAll('made-up', '<pw!>').replaceAll(CODE, '<code!>').slice(0, 900)))
+await browser.close(); a2.kill(); b.kill()

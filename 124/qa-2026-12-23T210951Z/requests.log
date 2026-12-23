@@ -1,0 +1,5 @@
+open code screen _serverFn: []
+empty press _serverFn: []
+wrong code _serverFn: ["POST"]
+double press _serverFn: ["POST"]
+right code _serverFn: ["POST","GET"]

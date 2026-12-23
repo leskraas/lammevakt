@@ -1,0 +1,2 @@
+const real = globalThis.fetch
+globalThis.fetch = (input, init) => String(input) === 'https://api.qa-db.test/sql' ? real('http://127.0.0.1:5999/sql', init) : real(input, init)
