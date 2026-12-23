@@ -69,15 +69,20 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   const isGone = (tap: Tap) => tap.kind !== 'start' && !listed.current.some(({ id }) => id === tap.id)
   /** The lambing whose step is being sent, when the newest list lacks it. It stays on the screen until we know how the step went. */
   const held = () => (listed.current.some(({ id }) => id === onItsWay.current?.id) ? undefined : onItsWay.current)
+  /** The screen is the newest list, and the lambing held beside it. */
+  function showListed() {
+    const heldLambing = held()
+    setLambings(heldLambing ? [...listed.current, heldLambing] : listed.current)
+  }
   /** From here on the screen follows the newest list again. */
   function letGo() {
     onItsWay.current = undefined
-    setLambings(listed.current)
+    showListed()
   }
   /** A refused step stays until the farmer discards it, and one on its way until we know how it went. */
   const dropSaved = (saved: Lambing[]) => {
-    const waiting = held()
-    drop(unsavedTaps().filter((tap) => !tap.refused && !isMissing(tap, saved) && !(waiting && rowOfTap(tap) === rowOf(waiting.id))))
+    const heldLambing = held()
+    drop(unsavedTaps().filter((tap) => !tap.refused && !isMissing(tap, saved) && !(heldLambing && rowOfTap(tap) === rowOf(heldLambing.id))))
   }
 
   /** Shows a finished lambing as its line, at its time when that is known. That is now also why its refused steps can't be saved. */
@@ -105,8 +110,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     quietUntil.current = Date.now() + QUIET
     tick()
     listed.current = next.lambings
-    const waiting = held()
-    setLambings(waiting ? [...next.lambings, waiting] : next.lambings)
+    showListed()
     dropSaved(next.lambings)
     keepRefused()
   }
@@ -119,8 +123,8 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     // What has the focus may go with this list: the focus moves before it does.
     const focused = document.activeElement
     const row = focused?.closest<HTMLElement>('.lv-lamb')
-    const waiting = held()
-    if (waiting && row?.id === rowOf(waiting.id)) return next // it stays as it is
+    const heldLambing = held()
+    if (heldLambing && row?.id === rowOf(heldLambing.id)) return next // it stays as it is
     const tap = unsavedTaps().find((tap) => rowOfTap(tap) === row?.id)
     const noneToRetry = !unsavedTaps().some((tap) => rowOfTap(tap) === row?.id && !tap.refused) // «Prøv igjen» goes, but not a refused step's frame
     const started = next?.lambings.find(({ key }) => row?.id === `start-${key}`)
