@@ -1,0 +1,109 @@
+(node:27942) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 20 tests using 4 workers
+
+(node:27959) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27958) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27965) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27966) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   4 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.4s)
+  ✓   1 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (3.0s)
+  ✓   2 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (3.0s)
+  ✓   3 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.9s)
+(node:28709) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28716) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28727) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28728) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   5 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.6s)
+  ✓   8 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.2s)
+  ✓   6 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.3s)
+  ✓   7 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.5s)
+(node:29452) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29459) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29466) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29477) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   9 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.1s)
+  ✓  11 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.2s)
+(node:30121) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  10 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.3s)
+(node:30211) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  12 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.4s)
+(node:30228) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30327) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  13 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.1s)
+  ✓  14 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.1s)
+(node:30807) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  15 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.4s)
+(node:30899) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  16 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.3s)
+(node:31034) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31135) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  17 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.4s)
+  ✘  18 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.3s)
+  ✓  19 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (2.3s)
+  ✓  20 e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come (1.9s)
+
+
+  1) e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come 
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [Promise {}, Promise {}]
+
+      81 |   expect(await places()).toEqual(before)
+      82 |
+    > 83 |   expect(sizes).toHaveLength(1)
+         |                 ^
+      84 |   expect(await sizes[0]).toBeLessThan(20_000)
+      85 | })
+      86 |
+        at /tmp/claude-0/s/528667236381/scratchpad/f/wt/107-main/pocs/fjosopptakeren/e2e/natta.spec.ts:83:17
+
+    Error Context: test-results/natta-a-day-of-17-280-pict-2d463-oves-when-the-pictures-come-repeat11/error-context.md
+
+  2) e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come 
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 2
+    Received array:  [Promise {}, Promise {}]
+
+      81 |   expect(await places()).toEqual(before)
+      82 |
+    > 83 |   expect(sizes).toHaveLength(1)
+         |                 ^
+      84 |   expect(await sizes[0]).toBeLessThan(20_000)
+      85 | })
+      86 |
+        at /tmp/claude-0/s/528667236381/scratchpad/f/wt/107-main/pocs/fjosopptakeren/e2e/natta.spec.ts:83:17
+
+    Error Context: test-results/natta-a-day-of-17-280-pict-2d463-oves-when-the-pictures-come-repeat17/error-context.md
+
+  2 failed
+    e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come 
+    e2e/natta.spec.ts:60:1 › a day of 17,280 pictures is asked for once, in under 20 kB, and nothing moves when the pictures come 
+  18 passed (16.4s)

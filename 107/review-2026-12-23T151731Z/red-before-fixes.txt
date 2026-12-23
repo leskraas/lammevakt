@@ -1,0 +1,160 @@
+(node:31816) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 7 tests using 2 workers
+
+(node:31833) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31832) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/ten.spec.ts:79:1 › a picture on its way leaves its box empty, never the last one under a new time (657ms)
+  ✘  2 e2e/ten.spec.ts:14:1 › a tap on a picture in Natta opens its ten minutes on that picture, and «Forrige» and «Neste» step through every one (709ms)
+(node:32061) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 e2e/ten.spec.ts:100:3 › the night the clocks go back › ten minutes that have not started are whole, and the ones that run end now (5.3s)
+(node:32183) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  4 e2e/ten.spec.ts:107:3 › the night the clocks go back › each 02:20 has its own address, a reload opens the same one, and another address is no page (5.9s)
+(node:32344) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  5 e2e/ten.spec.ts:129:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again (2.4s)
+(node:32520) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  6 e2e/ten.spec.ts:180:1 › the walk from Natta and back works with the keyboard alone, at every width (2.6s)
+  ✘  7 e2e/ten.spec.ts:208:1 › a press on a picture in Natta answers with its tone, also with reduced motion (5.6s)
+
+
+  1) e2e/ten.spec.ts:14:1 › a tap on a picture in Natta opens its ten minutes on that picture, and «Forrige» and «Neste» step through every one 
+
+    Error: nothing moves when the list comes
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,9 +1,9 @@
+      Array [
+        Array [
+          224.625,
+    -     308.875,
+    +     329.125,
+        ],
+        Array [
+          343.765625,
+          428.015625,
+        ],
+
+      43 |   letThrough()
+      44 |   await expect(count(page)).toHaveText('Bilde 1 av 40')
+    > 45 |   expect([await placesAt(195), await placesAt(390)], 'nothing moves when the list comes').toEqual(before)
+         |                                                                                           ^
+      46 |   await expect(page.locator('[aria-live], [role=status]'), 'a step says the time and the count').toHaveText(['02:20:01', 'Bilde 1 av 40'])
+      47 |
+      48 |   const picture = page.getByRole('img')
+        at /tmp/claude-0/s/528667236381/scratchpad/f/wt/107-review/pocs/fjosopptakeren/e2e/ten.spec.ts:45:91
+
+    Error Context: test-results/ten-a-tap-on-a-picture-in--c5684-ste»-step-through-every-one/error-context.md
+
+  2) e2e/ten.spec.ts:100:3 › the night the clocks go back › ten minutes that have not started are whole, and the ones that run end now 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('06:10–06:20', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('06:10–06:20', { exact: true }) with timeout 5000ms
+      - waiting for getByText('06:10–06:20', { exact: true })
+
+
+      101 |     for (const [address, range] of [['2027-10-31T05:10Z', '06:10–06:20'], ['2027-10-31T05:00Z', '06:00–06:10'], ['2027-10-31T04:50Z', '05:50–06:00']]) {
+      102 |       await page.goto(`${barn.url}natta/${address}`)
+    > 103 |       await expect(page.getByText(range, { exact: true })).toBeVisible()
+          |                                                            ^
+      104 |     }
+      105 |   })
+      106 |
+        at /tmp/claude-0/s/528667236381/scratchpad/f/wt/107-review/pocs/fjosopptakeren/e2e/ten.spec.ts:103:60
+
+    Error Context: test-results/ten-the-night-the-clocks-g-e5c0e-d-the-ones-that-run-end-now/error-context.md
+
+  3) e2e/ten.spec.ts:107:3 › the night the clocks go back › each 02:20 has its own address, a reload opens the same one, and another address is no page 
+
+    Error: expect(page).toHaveTitle(expected) failed
+
+    Expected: "Siden finnes ikke, Fjøsopptakeren"
+    Received: "Natta, Fjøsopptakeren"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveTitle" with timeout 5000ms
+        14 × locator resolved to <html lang="nb">…</html>
+           - unexpected value "Natta, Fjøsopptakeren"
+
+
+      122 |       expect((await page.goto(`${barn.url}natta/${wrong}`))!.status(), wrong).toBe(404)
+      123 |       await expect(time(page)).toHaveText('Siden finnes ikke')
+    > 124 |       await expect(page).toHaveTitle('Siden finnes ikke, Fjøsopptakeren')
+          |                          ^
+      125 |     }
+      126 |   })
+      127 | })
+        at /tmp/claude-0/s/528667236381/scratchpad/f/wt/107-review/pocs/fjosopptakeren/e2e/ten.spec.ts:124:26
+
+    Error Context: test-results/ten-the-night-the-clocks-g-768be--another-address-is-no-page/error-context.md
+
+  4) e2e/ten.spec.ts:129:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1103
+    Received: 1216
+
+      169 |     await goBack()
+      170 |     await expect(cell(page, '02:20')).toBeFocused()
+    > 171 |     expect(await page.evaluate(() => scrollY)).toBe(place)
+          |                                                ^
+      172 |   }
+      173 |   await page.goto('about:blank')
+      174 |   await page.goto(`${barn.url}natta/2027-04-07T00:20Z`)
+        at /tmp/claude-0/s/528667236381/scratchpad/f/wt/107-review/pocs/fjosopptakeren/e2e/ten.spec.ts:171:48
+
+    Error Context: test-results/ten-«Natta»-and-the-phone’-7b1db-atta-is-not-asked-for-again/error-context.md
+
+  5) e2e/ten.spec.ts:208:1 › a press on a picture in Natta answers with its tone, also with reduced motion 
+
+    Error: expect(locator).toHaveCSS(expected) failed
+
+    Locator:  getByRole('link', { name: 'Bilder fra 06:41', exact: true })
+    Expected: "rgb(58, 68, 59)"
+    Received: "rgba(0, 0, 0, 0)"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCSS" getByRole('link', { name: 'Bilder fra 06:41', exact: true }) with timeout 5000ms
+      - waiting for getByRole('link', { name: 'Bilder fra 06:41', exact: true })
+        14 × locator resolved to <a class="lv-cell" id="2027-04-07T04:40Z" aria-label="Bilder fra 06:41" href="/natta/2027-04-07T04:40Z">…</a>
+           - unexpected value "rgba(0, 0, 0, 0)"
+
+
+      213 |   await cell(page, '06:41').hover()
+      214 |   await page.mouse.down()
+    > 215 |   await expect(cell(page, '06:41')).toHaveCSS('background-color', 'rgb(58, 68, 59)')
+          |                                     ^
+      216 |   await expect(cell(page, '06:41')).toHaveCSS('transform', 'none')
+      217 | })
+      218 |
+        at /tmp/claude-0/s/528667236381/scratchpad/f/wt/107-review/pocs/fjosopptakeren/e2e/ten.spec.ts:215:37
+
+    Error Context: test-results/ten-a-press-on-a-picture-i-1e1bf-ne-also-with-reduced-motion/error-context.md
+
+  5 failed
+    e2e/ten.spec.ts:14:1 › a tap on a picture in Natta opens its ten minutes on that picture, and «Forrige» and «Neste» step through every one 
+    e2e/ten.spec.ts:100:3 › the night the clocks go back › ten minutes that have not started are whole, and the ones that run end now 
+    e2e/ten.spec.ts:107:3 › the night the clocks go back › each 02:20 has its own address, a reload opens the same one, and another address is no page 
+    e2e/ten.spec.ts:129:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again 
+    e2e/ten.spec.ts:208:1 › a press on a picture in Natta answers with its tone, also with reduced motion 
+  2 passed (16.1s)

@@ -1,0 +1,10 @@
+30 days, a picture every 5 seconds (518,400 rows), mean of 10
+-- 71e5cbd
+ten_minutes 69.56 ms 120
+day 54.12 ms 145
+newest 0.1 ms 24
+-- fixed
+ten_minutes 0.23 ms 120
+day 4.96 ms 145
+newest 0.1 ms 24
+[(4, 0, 49, 'SEARCH pictures USING INDEX by_time (camera=? AND received_at>? AND received_at<?)'), (22, 0, 0, 'USE TEMP B-TREE FOR ORDER BY')]
