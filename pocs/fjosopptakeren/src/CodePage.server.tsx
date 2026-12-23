@@ -5,7 +5,7 @@ import { head } from './head'
 import { dashedRing, icon } from './icon'
 import { MINUTE, timeOf } from './times'
 
-export type Says = { state: 'new' | 'wrong' | 'silent' } | { state: 'refused'; until: number }
+export type Says = { state: 'new' | 'changed' | 'wrong' | 'silent' } | { state: 'refused'; until: number }
 
 const exclamation = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v5.5M12 16.3v.2" /></>)
 const clock = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>)
@@ -13,6 +13,7 @@ const clock = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V1
 function message(says: Says): ReactNode {
   switch (says.state) {
     case 'new': return <span className="lv-muted">Du skriver den bare én gang her.</span>
+    case 'changed': return <span>Koden er byttet. Skriv den nye.</span>
     case 'wrong': return <>{exclamation}<span>Feil kode. Prøv igjen.</span></>
     // Up to a whole minute, so it is never too early.
     case 'refused': return <>{clock}<span>For mange forsøk. Prøv igjen etter {timeOf(Math.ceil(says.until / MINUTE) * MINUTE)}.</span></>
@@ -35,7 +36,7 @@ export const codePage = (says: Says, opened: Says) =>
       <body>
         <main className="code">
           <img src="/icon.svg" width="56" height="56" alt="" />
-          <h1>Fjøset</h1>
+          <h1 tabIndex={-1} data-focus={says.state === 'changed' || undefined}>Fjøset</h1>
           <form method="post" noValidate>
             <label htmlFor="code">Gårdskode</label>
             <input
