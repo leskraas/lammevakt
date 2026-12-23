@@ -1,0 +1,42 @@
+Broken on purpose:
+-  const gaps = pictures.map(({ at }, i): Gap => ({ from: at, to: pictures[i + 1]?.at ?? Math.max(now, at), goingOn: !pictures[i + 1] }))
++  const gaps = pictures.map(({ at }, i): Gap => ({ from: at, to: pictures[i + 1]?.at ?? at, goingOn: !pictures[i + 1] }))
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✘  1 e2e/tall.spec.ts:13:1 › the known set: from «Fjøset» to the numbers, and each one is what the uploaded pictures give by hand (674ms)
+
+
+  1) e2e/tall.spec.ts:13:1 › the known set: from «Fjøset» to the numbers, and each one is what the uploaded pictures give by hand 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,7 +1,7 @@
+      Array [
+    -   "I dag ikke ferdig | 8 t fra 05:00, pågår | 0,077 | ett bilde | 400 kB | 0,4 MB",
+    +   "I dag ikke ferdig | 7 t 30 min fra 6. april 21:30 | 0,077 | ett bilde | 400 kB | 0,4 MB",
+        "6. april | 20 t fra 01:30 | 0,13 | 10,5 t | 200 kB | 0,6 MB",
+        "5. april startet 12:00 | 6 t fra 12:00 | 0,25 | 5,8 t | 200 kB | 0,6 MB",
+        "4. april | Før første bilde",
+        "3. april | Før første bilde",
+        "2. april | Før første bilde",
+
+      24 |   await expect(page.locator('.lv-facts')).toHaveText('Natt til i dag, fra 22:00Grense 10 min')
+      25 |   await expect(page.getByText('Regnet ut 13:00')).toBeVisible()
+    > 26 |   expect(await rows(page, 0)).toEqual([
+         |                               ^
+      27 |     'I dag ikke ferdig | 8 t fra 05:00, pågår | 0,077 | ett bilde | 400 kB | 0,4 MB',
+      28 |     '6. april | 20 t fra 01:30 | 0,13 | 10,5 t | 200 kB | 0,6 MB',
+      29 |     '5. april startet 12:00 | 6 t fra 12:00 | 0,25 | 5,8 t | 200 kB | 0,6 MB',
+        at /tmp/claude-0/s/667764045518/scratchpad/f/wt/21-implement/pocs/fjosopptakeren/e2e/tall.spec.ts:26:31
+
+    Error Context: test-results/tall-the-known-set-from-«F-572c0-oaded-pictures-give-by-hand/error-context.md
+
+  1 failed
+    e2e/tall.spec.ts:13:1 › the known set: from «Fjøset» to the numbers, and each one is what the uploaded pictures give by hand 

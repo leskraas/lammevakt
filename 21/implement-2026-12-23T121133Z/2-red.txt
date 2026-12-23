@@ -1,0 +1,41 @@
+Broken on purpose:
+-      .map((gap) => ({ from: Math.max(gap.from, start), to: Math.min(gap.to, until), goingOn: gap.goingOn && now < end }))
++      .map((gap) => ({ from: gap.from, to: gap.to, goingOn: gap.goingOn && now < end }))
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✘  1 e2e/tall.spec.ts:13:1 › the known set: from «Fjøset» to the numbers, and each one is what the uploaded pictures give by hand (5.8s)
+
+
+  1) e2e/tall.spec.ts:13:1 › the known set: from «Fjøset» to the numbers, and each one is what the uploaded pictures give by hand 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('.lv-num')
+    Expected: "7 t største hull om natta"
+    Received: "20 t største hull om natta"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" locator('.lv-num') with timeout 5000ms
+      - waiting for locator('.lv-num')
+        13 × locator resolved to <p class="lv-num">…</p>
+           - unexpected value "20 t største hull om natta"
+
+
+      20 |   await page.goto(barn.url)
+      21 |   await page.getByRole('link', { name: 'Tall for 7 dager' }).tap()
+    > 22 |   await expect(page.locator('.lv-num')).toHaveText('7 t største hull om natta')
+         |                                         ^
+      23 |   await expect(page.locator('h1')).toBeFocused()
+      24 |   await expect(page.locator('.lv-facts')).toHaveText('Natt til i dag, fra 22:00Grense 10 min')
+      25 |   await expect(page.getByText('Regnet ut 13:00')).toBeVisible()
+        at /tmp/claude-0/s/667764045518/scratchpad/f/wt/21-implement/pocs/fjosopptakeren/e2e/tall.spec.ts:22:41
+
+    Error Context: test-results/tall-the-known-set-from-«F-572c0-oaded-pictures-give-by-hand/error-context.md
+
+  1 failed
+    e2e/tall.spec.ts:13:1 › the known set: from «Fjøset» to the numbers, and each one is what the uploaded pictures give by hand 
