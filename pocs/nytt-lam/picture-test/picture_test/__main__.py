@@ -5,7 +5,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from .answers import PARTS, read_answers
+from .answers import CANNOT_TELL, PARTS, QUESTIONS, read_answers
 from .models import ALWAYS_RIGHT, MODELS, always_right
 from .report import report, verdict
 
@@ -17,6 +17,14 @@ def positive(text):
     if not 0 < value < math.inf:
         raise ValueError
     return value
+
+
+def ask(model, picture):
+    given = model(picture)
+    for question, values in QUESTIONS.items():
+        if given[question] not in (*values, CANNOT_TELL):
+            sys.exit(f"stopped at picture {picture.name!r}: {given[question]!r} is no answer about {question}")
+    return given
 
 
 def main(argv=None):
@@ -31,16 +39,17 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         rows = [row for row in read_answers(args.answers, args.folder) if row["part"] == args.part]
+        # Before the first question, so that no answer is lost for want of a place to save it.
+        started = datetime.now(UTC).strftime("%Y%m%d-%H%M%S-%f")
+        run = args.runs / f"{started}-{args.model}-{args.part}"
+        run.mkdir(parents=True)
     except (OSError, ValueError) as error:
         sys.exit(f"nothing asked: {error}")
 
-    ask = always_right(rows) if args.model == ALWAYS_RIGHT else MODELS[args.model]
-    rows = [{**row, "given": ask(args.folder / row["picture"])} for row in rows]
+    model = always_right(rows) if args.model == ALWAYS_RIGHT else MODELS[args.model]
+    rows = [{**row, "given": ask(model, args.folder / row["picture"])} for row in rows]
 
     a_night = args.questions_a_minute * 60 * args.hours_a_night
-    started = datetime.now(UTC).strftime("%Y%m%d-%H%M%S-%f")
-    run = args.runs / f"{started}-{args.model}-{args.part}"
-    run.mkdir(parents=True)
     saved = {"model": args.model, "part": args.part, "questions_a_night": a_night, "pictures": rows}
     (run / "answers.json").write_text(json.dumps(saved, indent=1, ensure_ascii=False), encoding="utf-8")
     (run / "report.md").write_text(report(args.model, args.part, rows, a_night), encoding="utf-8")

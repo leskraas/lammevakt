@@ -179,6 +179,21 @@ class PictureTest(unittest.TestCase):
                 main([str(self.folder), str(path), "always-yes", "--part", "judge"])
             self.assertIn(f"{path} {why}", str(stopped.exception))
 
+    def test_12_stops_at_an_answer_a_model_cannot_give(self):
+        with self.assertRaises(SystemExit) as stopped:
+            self.run_answers(SMALL, {"d.jpg": "Yes"})
+        for name in ("d.jpg", "lamb", "'Yes'"):
+            self.assertIn(name, str(stopped.exception))
+
+    def test_13_asks_nothing_when_the_run_has_nowhere_to_be_saved(self):
+        asked = []
+        (self.folder / "file").touch()
+        with patch.dict(MODELS, {"asked": asked.append}):
+            with self.assertRaises(SystemExit) as stopped:
+                self.run_command(SMALL, "asked", "--runs", self.folder / "file" / "runs")
+        self.assertIn("nothing asked", str(stopped.exception))
+        self.assertEqual(asked, [])
+
 
 if __name__ == "__main__":
     unittest.main()
