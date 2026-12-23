@@ -629,7 +629,7 @@ async function places(page: Page) {
   return found
 }
 
-// The words are as long as they get in September, and 1008 hours is six weeks. The receiver's clock is set, so the day the test runs does not matter.
+// The words are as long as they get in September, 1008 hours is six weeks, and 120 hours in December is what #117 saw. The receiver's clock is set, so the day the test runs does not matter.
 for (const [now, minutes, said] of [
   ['2026-04-28T18:09:30Z', 38, '38 min'],
   ['2026-09-30T18:09:30Z', 52 * 60 + 48, '52 t 48 min'],
