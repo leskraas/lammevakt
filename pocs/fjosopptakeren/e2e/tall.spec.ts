@@ -99,3 +99,12 @@ test('before there are numbers the page says why, and it asks again when it is t
   await expect(page.locator('.lv-num')).toBeVisible()
   await expect(page.locator('h1')).toBeFocused()
 })
+
+test('a tap on the link when the phone has lost its line still opens the page, which says so', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  await page.context().setOffline(true)
+  await page.getByRole('link', { name: 'Tall for 7 dager' }).tap()
+  await expect(page.getByRole('status')).toHaveText('Får ikke kontakt med Lammevakt')
+})
