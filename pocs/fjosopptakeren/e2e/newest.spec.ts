@@ -628,7 +628,7 @@ test('«Se natta» and «Tall for 7 dager» stand still with a picture, an old o
       expect(night).toMatchObject({ x: 16, width: width - 2 * 16, height: 56 })
       expect(numbers).toMatchObject({ x: 0, width, height: 56 })
       if (height === 844) expect(numbers.y).toBe(844 - 8 - 56)
-      found.push([night.y, numbers.y])
+      found.push({ width, night: night.y, numbers: numbers.y })
     }
     return found
   }
@@ -641,15 +641,17 @@ test('«Se natta» and «Tall for 7 dager» stand still with a picture, an old o
   await expect(noAnswer(page)).toBeVisible(inTime)
   expect(await places()).toEqual(withPicture)
   const button = (await page.getByRole('button', { name: 'Prøv igjen' }).boundingBox())!
-  expect(button.y - withPicture.at(-1)![0] - 56).toBeCloseTo(16)
+  expect(button.y - withPicture.at(-1)!.night - 56).toBeCloseTo(16)
 
-  // From 20 hours the fact has its date and takes three lines on a small phone, which keeps room for them.
+  // From 20 hours the fact has its date and takes three lines on a small phone, which keeps room for them. At 390 px that
+  // depends on the day the test runs: from the 10th to the 30th of September the date is too long for two lines there too.
+  const small = (found: typeof withPicture) => found.filter(({ width }) => width < 390)
   barn.wake()
   barn.age((52 * 60 + 8) * 60 + 5)
   await expect(age(page)).toHaveText('52 t 8 min uten bilder', inTime)
   barn.silence()
   await expect(noAnswer(page)).toBeVisible(inTime)
-  expect(await places()).toEqual(withPicture)
+  expect(small(await places())).toEqual(small(withPicture))
   expect((await page.locator('.lv-facts .lv-muted').boundingBox())!.height, 'two lines under the fact, three in all').toBeGreaterThan(40)
 })
 
