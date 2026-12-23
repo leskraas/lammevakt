@@ -1,0 +1,1984 @@
+{
+ "new-answer": {
+  "320x568": {
+   "night": 387.4,
+   "tall": 531.4,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "3 sek | siden siste bilde | Kom 19:31:25 | Grense 10 min | Se natta"
+  },
+  "320x844": {
+   "night": 387.4,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "3 sek | siden siste bilde | Kom 19:31:25 | Grense 10 min | Se natta"
+  },
+  "360x740": {
+   "night": 409.9,
+   "tall": 676,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "3 sek | siden siste bilde | Kom 19:31:25 | Grense 10 min | Se natta"
+  },
+  "375x553": {
+   "night": 418.3,
+   "tall": 562.3,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "3 sek | siden siste bilde | Kom 19:31:25 | Grense 10 min | Se natta"
+  },
+  "375x812": {
+   "night": 418.3,
+   "tall": 748,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "3 sek | siden siste bilde | Kom 19:31:25 | Grense 10 min | Se natta"
+  },
+  "389x844": {
+   "night": 426.2,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "3 sek | siden siste bilde | Kom 19:31:25 | Grense 10 min | Se natta"
+  },
+  "390x844": {
+   "night": 406.8,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "3 sek | siden siste bilde | Kom 19:31:25 | Grense 10 min | Se natta"
+  },
+  "412x915": {
+   "night": 419.1,
+   "tall": 851,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "3 sek | siden siste bilde | Kom 19:31:25 | Grense 10 min | Se natta"
+  },
+  "430x932": {
+   "night": 429.3,
+   "tall": 868,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "3 sek | siden siste bilde | Kom 19:31:25 | Grense 10 min | Se natta"
+  },
+  "600x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "3 sek | siden siste bilde | Kom 19:31:25 | Grense 10 min | Se natta"
+  },
+  "844x390": {
+   "night": 417.4,
+   "tall": 581.4,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "3 sek | siden siste bilde | Kom 19:31:25 | Grense 10 min | Se natta"
+  },
+  "1440x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "3 sek | siden siste bilde | Kom 19:31:25 | Grense 10 min | Se natta"
+  }
+ },
+ "new-silent": {
+  "320x568": {
+   "night": 387.4,
+   "tall": 531.4,
+   "retry": 459.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 19:31:25, 13 sek gammelt | Se natta | Prøv igjen"
+  },
+  "320x844": {
+   "night": 387.4,
+   "tall": 780,
+   "retry": 459.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 19:31:25, 13 sek gammelt | Se natta | Prøv igjen"
+  },
+  "360x740": {
+   "night": 409.9,
+   "tall": 676,
+   "retry": 481.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 19:31:25, 13 sek gammelt | Se natta | Prøv igjen"
+  },
+  "375x553": {
+   "night": 418.3,
+   "tall": 562.3,
+   "retry": 490.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 19:31:25, 13 sek gammelt | Se natta | Prøv igjen"
+  },
+  "375x812": {
+   "night": 418.3,
+   "tall": 748,
+   "retry": 490.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 19:31:25, 13 sek gammelt | Se natta | Prøv igjen"
+  },
+  "389x844": {
+   "night": 426.2,
+   "tall": 780,
+   "retry": 498.2,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 19:31:25, 13 sek gammelt | Se natta | Prøv igjen"
+  },
+  "390x844": {
+   "night": 406.8,
+   "tall": 780,
+   "retry": 478.8,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 19:31:25, 13 sek gammelt | Se natta | Prøv igjen"
+  },
+  "412x915": {
+   "night": 419.1,
+   "tall": 851,
+   "retry": 491.1,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 19:31:25, 13 sek gammelt | Se natta | Prøv igjen"
+  },
+  "430x932": {
+   "night": 429.3,
+   "tall": 868,
+   "retry": 501.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 19:31:25, 13 sek gammelt | Se natta | Prøv igjen"
+  },
+  "600x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": 596.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 19:31:25, 13 sek gammelt | Se natta | Prøv igjen"
+  },
+  "844x390": {
+   "night": 417.4,
+   "tall": 581.4,
+   "retry": 489.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 19:31:25, 13 sek gammelt | Se natta | Prøv igjen"
+  },
+  "1440x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": 596.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 19:31:25, 13 sek gammelt | Se natta | Prøv igjen"
+  }
+ },
+ "38min-answer": {
+  "320x568": {
+   "night": 387.4,
+   "tall": 531.4,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "38 min | uten bilder | Ingen bilder siden 18:53 | Grense 10 min | Se natta"
+  },
+  "320x844": {
+   "night": 387.4,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "38 min | uten bilder | Ingen bilder siden 18:53 | Grense 10 min | Se natta"
+  },
+  "360x740": {
+   "night": 409.9,
+   "tall": 676,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "38 min | uten bilder | Ingen bilder siden 18:53 | Grense 10 min | Se natta"
+  },
+  "375x553": {
+   "night": 418.3,
+   "tall": 562.3,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "38 min | uten bilder | Ingen bilder siden 18:53 | Grense 10 min | Se natta"
+  },
+  "375x812": {
+   "night": 418.3,
+   "tall": 748,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "38 min | uten bilder | Ingen bilder siden 18:53 | Grense 10 min | Se natta"
+  },
+  "389x844": {
+   "night": 426.2,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "38 min | uten bilder | Ingen bilder siden 18:53 | Grense 10 min | Se natta"
+  },
+  "390x844": {
+   "night": 406.8,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "38 min | uten bilder | Ingen bilder siden 18:53 | Grense 10 min | Se natta"
+  },
+  "412x915": {
+   "night": 419.1,
+   "tall": 851,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "38 min | uten bilder | Ingen bilder siden 18:53 | Grense 10 min | Se natta"
+  },
+  "430x932": {
+   "night": 429.3,
+   "tall": 868,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "38 min | uten bilder | Ingen bilder siden 18:53 | Grense 10 min | Se natta"
+  },
+  "600x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "38 min | uten bilder | Ingen bilder siden 18:53 | Grense 10 min | Se natta"
+  },
+  "844x390": {
+   "night": 417.4,
+   "tall": 581.4,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "38 min | uten bilder | Ingen bilder siden 18:53 | Grense 10 min | Se natta"
+  },
+  "1440x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "38 min | uten bilder | Ingen bilder siden 18:53 | Grense 10 min | Se natta"
+  }
+ },
+ "38min-silent": {
+  "320x568": {
+   "night": 387.4,
+   "tall": 531.4,
+   "retry": 459.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 18:53:34, 38 min gammelt | Se natta | Prøv igjen"
+  },
+  "320x844": {
+   "night": 387.4,
+   "tall": 780,
+   "retry": 459.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 18:53:34, 38 min gammelt | Se natta | Prøv igjen"
+  },
+  "360x740": {
+   "night": 409.9,
+   "tall": 676,
+   "retry": 481.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 18:53:34, 38 min gammelt | Se natta | Prøv igjen"
+  },
+  "375x553": {
+   "night": 418.3,
+   "tall": 562.3,
+   "retry": 490.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 18:53:34, 38 min gammelt | Se natta | Prøv igjen"
+  },
+  "375x812": {
+   "night": 418.3,
+   "tall": 748,
+   "retry": 490.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 18:53:34, 38 min gammelt | Se natta | Prøv igjen"
+  },
+  "389x844": {
+   "night": 426.2,
+   "tall": 780,
+   "retry": 498.2,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 18:53:34, 38 min gammelt | Se natta | Prøv igjen"
+  },
+  "390x844": {
+   "night": 406.8,
+   "tall": 780,
+   "retry": 478.8,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 18:53:34, 38 min gammelt | Se natta | Prøv igjen"
+  },
+  "412x915": {
+   "night": 419.1,
+   "tall": 851,
+   "retry": 491.1,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 18:53:34, 38 min gammelt | Se natta | Prøv igjen"
+  },
+  "430x932": {
+   "night": 429.3,
+   "tall": 868,
+   "retry": 501.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 18:53:34, 38 min gammelt | Se natta | Prøv igjen"
+  },
+  "600x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": 596.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 18:53:34, 38 min gammelt | Se natta | Prøv igjen"
+  },
+  "844x390": {
+   "night": 417.4,
+   "tall": 581.4,
+   "retry": 489.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 18:53:34, 38 min gammelt | Se natta | Prøv igjen"
+  },
+  "1440x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": 596.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 18:53:34, 38 min gammelt | Se natta | Prøv igjen"
+  }
+ },
+ "19h59-answer": {
+  "320x568": {
+   "night": 387.4,
+   "tall": 531.4,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "19 t 59 min | uten bilder | Ingen bilder siden 23:32 | Grense 10 min | Se natta"
+  },
+  "320x844": {
+   "night": 387.4,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "19 t 59 min | uten bilder | Ingen bilder siden 23:32 | Grense 10 min | Se natta"
+  },
+  "360x740": {
+   "night": 409.9,
+   "tall": 676,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "19 t 59 min | uten bilder | Ingen bilder siden 23:32 | Grense 10 min | Se natta"
+  },
+  "375x553": {
+   "night": 418.3,
+   "tall": 562.3,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "19 t 59 min | uten bilder | Ingen bilder siden 23:32 | Grense 10 min | Se natta"
+  },
+  "375x812": {
+   "night": 418.3,
+   "tall": 748,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "19 t 59 min | uten bilder | Ingen bilder siden 23:32 | Grense 10 min | Se natta"
+  },
+  "389x844": {
+   "night": 426.2,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "19 t 59 min | uten bilder | Ingen bilder siden 23:32 | Grense 10 min | Se natta"
+  },
+  "390x844": {
+   "night": 406.8,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "19 t 59 min | uten bilder | Ingen bilder siden 23:32 | Grense 10 min | Se natta"
+  },
+  "412x915": {
+   "night": 419.1,
+   "tall": 851,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "19 t 59 min | uten bilder | Ingen bilder siden 23:32 | Grense 10 min | Se natta"
+  },
+  "430x932": {
+   "night": 429.3,
+   "tall": 868,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "19 t 59 min | uten bilder | Ingen bilder siden 23:32 | Grense 10 min | Se natta"
+  },
+  "600x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "19 t 59 min | uten bilder | Ingen bilder siden 23:32 | Grense 10 min | Se natta"
+  },
+  "844x390": {
+   "night": 417.4,
+   "tall": 581.4,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "19 t 59 min | uten bilder | Ingen bilder siden 23:32 | Grense 10 min | Se natta"
+  },
+  "1440x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "19 t 59 min | uten bilder | Ingen bilder siden 23:32 | Grense 10 min | Se natta"
+  }
+ },
+ "19h59-silent": {
+  "320x568": {
+   "night": 387.4,
+   "tall": 531.4,
+   "retry": 459.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 23:32:49, 19 t 59 min gammelt | Se natta | Prøv igjen"
+  },
+  "320x844": {
+   "night": 387.4,
+   "tall": 780,
+   "retry": 459.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 23:32:49, 19 t 59 min gammelt | Se natta | Prøv igjen"
+  },
+  "360x740": {
+   "night": 409.9,
+   "tall": 676,
+   "retry": 481.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 23:32:49, 19 t 59 min gammelt | Se natta | Prøv igjen"
+  },
+  "375x553": {
+   "night": 418.3,
+   "tall": 562.3,
+   "retry": 490.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 23:32:49, 19 t 59 min gammelt | Se natta | Prøv igjen"
+  },
+  "375x812": {
+   "night": 418.3,
+   "tall": 748,
+   "retry": 490.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 23:32:49, 19 t 59 min gammelt | Se natta | Prøv igjen"
+  },
+  "389x844": {
+   "night": 426.2,
+   "tall": 780,
+   "retry": 498.2,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 23:32:49, 19 t 59 min gammelt | Se natta | Prøv igjen"
+  },
+  "390x844": {
+   "night": 406.8,
+   "tall": 780,
+   "retry": 478.8,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 23:32:49, 19 t 59 min gammelt | Se natta | Prøv igjen"
+  },
+  "412x915": {
+   "night": 419.1,
+   "tall": 851,
+   "retry": 491.1,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 23:32:49, 19 t 59 min gammelt | Se natta | Prøv igjen"
+  },
+  "430x932": {
+   "night": 429.3,
+   "tall": 868,
+   "retry": 501.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 23:32:49, 19 t 59 min gammelt | Se natta | Prøv igjen"
+  },
+  "600x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": 596.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 23:32:49, 19 t 59 min gammelt | Se natta | Prøv igjen"
+  },
+  "844x390": {
+   "night": 417.4,
+   "tall": 581.4,
+   "retry": 489.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 23:32:49, 19 t 59 min gammelt | Se natta | Prøv igjen"
+  },
+  "1440x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": 596.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 23:32:49, 19 t 59 min gammelt | Se natta | Prøv igjen"
+  }
+ },
+ "20h01-answer": {
+  "320x568": {
+   "night": 387.4,
+   "tall": 531.4,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "20 t 1 min | uten bilder | Ingen bilder siden 22. desember 23:30 | Grense 10 min | Se natta"
+  },
+  "320x844": {
+   "night": 387.4,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "20 t 1 min | uten bilder | Ingen bilder siden 22. desember 23:30 | Grense 10 min | Se natta"
+  },
+  "360x740": {
+   "night": 409.9,
+   "tall": 676,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "20 t 1 min | uten bilder | Ingen bilder siden 22. desember 23:30 | Grense 10 min | Se natta"
+  },
+  "375x553": {
+   "night": 418.3,
+   "tall": 562.3,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "20 t 1 min | uten bilder | Ingen bilder siden 22. desember 23:30 | Grense 10 min | Se natta"
+  },
+  "375x812": {
+   "night": 418.3,
+   "tall": 748,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "20 t 1 min | uten bilder | Ingen bilder siden 22. desember 23:30 | Grense 10 min | Se natta"
+  },
+  "389x844": {
+   "night": 426.2,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "20 t 1 min | uten bilder | Ingen bilder siden 22. desember 23:30 | Grense 10 min | Se natta"
+  },
+  "390x844": {
+   "night": 406.8,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "20 t 1 min | uten bilder | Ingen bilder siden 22. desember 23:30 | Grense 10 min | Se natta"
+  },
+  "412x915": {
+   "night": 419.1,
+   "tall": 851,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "20 t 1 min | uten bilder | Ingen bilder siden 22. desember 23:30 | Grense 10 min | Se natta"
+  },
+  "430x932": {
+   "night": 429.3,
+   "tall": 868,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "20 t 1 min | uten bilder | Ingen bilder siden 22. desember 23:30 | Grense 10 min | Se natta"
+  },
+  "600x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "20 t 1 min | uten bilder | Ingen bilder siden 22. desember 23:30 | Grense 10 min | Se natta"
+  },
+  "844x390": {
+   "night": 417.4,
+   "tall": 581.4,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "20 t 1 min | uten bilder | Ingen bilder siden 22. desember 23:30 | Grense 10 min | Se natta"
+  },
+  "1440x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "20 t 1 min | uten bilder | Ingen bilder siden 22. desember 23:30 | Grense 10 min | Se natta"
+  }
+ },
+ "20h01-silent": {
+  "320x568": {
+   "night": 387.4,
+   "tall": 531.4,
+   "retry": 459.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 60.8,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 22. desember 23:30:55, 20 t gammelt | Se natta | Prøv igjen"
+  },
+  "320x844": {
+   "night": 387.4,
+   "tall": 780,
+   "retry": 459.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 60.8,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 22. desember 23:30:55, 20 t gammelt | Se natta | Prøv igjen"
+  },
+  "360x740": {
+   "night": 409.9,
+   "tall": 676,
+   "retry": 481.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 22. desember 23:30:55, 20 t gammelt | Se natta | Prøv igjen"
+  },
+  "375x553": {
+   "night": 418.3,
+   "tall": 562.3,
+   "retry": 490.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 22. desember 23:30:55, 20 t gammelt | Se natta | Prøv igjen"
+  },
+  "375x812": {
+   "night": 418.3,
+   "tall": 748,
+   "retry": 490.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 22. desember 23:30:55, 20 t gammelt | Se natta | Prøv igjen"
+  },
+  "389x844": {
+   "night": 426.2,
+   "tall": 780,
+   "retry": 498.2,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 22. desember 23:30:55, 20 t gammelt | Se natta | Prøv igjen"
+  },
+  "390x844": {
+   "night": 406.8,
+   "tall": 780,
+   "retry": 478.8,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 22. desember 23:30:55, 20 t gammelt | Se natta | Prøv igjen"
+  },
+  "412x915": {
+   "night": 419.1,
+   "tall": 851,
+   "retry": 491.1,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 22. desember 23:30:55, 20 t gammelt | Se natta | Prøv igjen"
+  },
+  "430x932": {
+   "night": 429.3,
+   "tall": 868,
+   "retry": 501.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 22. desember 23:30:55, 20 t gammelt | Se natta | Prøv igjen"
+  },
+  "600x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": 596.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 22. desember 23:30:55, 20 t gammelt | Se natta | Prøv igjen"
+  },
+  "844x390": {
+   "night": 417.4,
+   "tall": 581.4,
+   "retry": 489.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 22. desember 23:30:55, 20 t gammelt | Se natta | Prøv igjen"
+  },
+  "1440x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": 596.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 22. desember 23:30:55, 20 t gammelt | Se natta | Prøv igjen"
+  }
+ },
+ "52h48-answer": {
+  "320x568": {
+   "night": 387.4,
+   "tall": 531.4,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "52 t 48 min | uten bilder | Ingen bilder siden 21. desember 14:44 | Grense 10 min | Se natta"
+  },
+  "320x844": {
+   "night": 387.4,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "52 t 48 min | uten bilder | Ingen bilder siden 21. desember 14:44 | Grense 10 min | Se natta"
+  },
+  "360x740": {
+   "night": 409.9,
+   "tall": 676,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "52 t 48 min | uten bilder | Ingen bilder siden 21. desember 14:44 | Grense 10 min | Se natta"
+  },
+  "375x553": {
+   "night": 418.3,
+   "tall": 562.3,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "52 t 48 min | uten bilder | Ingen bilder siden 21. desember 14:44 | Grense 10 min | Se natta"
+  },
+  "375x812": {
+   "night": 418.3,
+   "tall": 748,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "52 t 48 min | uten bilder | Ingen bilder siden 21. desember 14:44 | Grense 10 min | Se natta"
+  },
+  "389x844": {
+   "night": 426.2,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "52 t 48 min | uten bilder | Ingen bilder siden 21. desember 14:44 | Grense 10 min | Se natta"
+  },
+  "390x844": {
+   "night": 406.8,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "52 t 48 min | uten bilder | Ingen bilder siden 21. desember 14:44 | Grense 10 min | Se natta"
+  },
+  "412x915": {
+   "night": 419.1,
+   "tall": 851,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "52 t 48 min | uten bilder | Ingen bilder siden 21. desember 14:44 | Grense 10 min | Se natta"
+  },
+  "430x932": {
+   "night": 429.3,
+   "tall": 868,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "52 t 48 min | uten bilder | Ingen bilder siden 21. desember 14:44 | Grense 10 min | Se natta"
+  },
+  "600x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "52 t 48 min | uten bilder | Ingen bilder siden 21. desember 14:44 | Grense 10 min | Se natta"
+  },
+  "844x390": {
+   "night": 417.4,
+   "tall": 581.4,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "52 t 48 min | uten bilder | Ingen bilder siden 21. desember 14:44 | Grense 10 min | Se natta"
+  },
+  "1440x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "52 t 48 min | uten bilder | Ingen bilder siden 21. desember 14:44 | Grense 10 min | Se natta"
+  }
+ },
+ "52h48-silent": {
+  "320x568": {
+   "night": 387.4,
+   "tall": 531.4,
+   "retry": 459.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 60.8,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 21. desember 14:44:05, 52 t gammelt | Se natta | Prøv igjen"
+  },
+  "320x844": {
+   "night": 387.4,
+   "tall": 780,
+   "retry": 459.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 60.8,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 21. desember 14:44:05, 52 t gammelt | Se natta | Prøv igjen"
+  },
+  "360x740": {
+   "night": 409.9,
+   "tall": 676,
+   "retry": 481.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 21. desember 14:44:05, 52 t gammelt | Se natta | Prøv igjen"
+  },
+  "375x553": {
+   "night": 418.3,
+   "tall": 562.3,
+   "retry": 490.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 21. desember 14:44:05, 52 t gammelt | Se natta | Prøv igjen"
+  },
+  "375x812": {
+   "night": 418.3,
+   "tall": 748,
+   "retry": 490.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 21. desember 14:44:05, 52 t gammelt | Se natta | Prøv igjen"
+  },
+  "389x844": {
+   "night": 426.2,
+   "tall": 780,
+   "retry": 498.2,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 21. desember 14:44:05, 52 t gammelt | Se natta | Prøv igjen"
+  },
+  "390x844": {
+   "night": 406.8,
+   "tall": 780,
+   "retry": 478.8,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 21. desember 14:44:05, 52 t gammelt | Se natta | Prøv igjen"
+  },
+  "412x915": {
+   "night": 419.1,
+   "tall": 851,
+   "retry": 491.1,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 21. desember 14:44:05, 52 t gammelt | Se natta | Prøv igjen"
+  },
+  "430x932": {
+   "night": 429.3,
+   "tall": 868,
+   "retry": 501.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 21. desember 14:44:05, 52 t gammelt | Se natta | Prøv igjen"
+  },
+  "600x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": 596.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 21. desember 14:44:05, 52 t gammelt | Se natta | Prøv igjen"
+  },
+  "844x390": {
+   "night": 417.4,
+   "tall": 581.4,
+   "retry": 489.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 21. desember 14:44:05, 52 t gammelt | Se natta | Prøv igjen"
+  },
+  "1440x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": 596.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 21. desember 14:44:05, 52 t gammelt | Se natta | Prøv igjen"
+  }
+ },
+ "axe": [],
+ "200h48-answer": {
+  "320x568": {
+   "night": 387.4,
+   "tall": 531.4,
+   "retry": null,
+   "sideways": false,
+   "row": 70.3,
+   "facts": 40.5,
+   "text": "200 t 48 min | uten bilder | Ingen bilder siden 15. desember 10:44 | Grense 10 min | Se natta"
+  },
+  "320x844": {
+   "night": 387.4,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 70.3,
+   "facts": 40.5,
+   "text": "200 t 48 min | uten bilder | Ingen bilder siden 15. desember 10:44 | Grense 10 min | Se natta"
+  },
+  "360x740": {
+   "night": 409.9,
+   "tall": 676,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "200 t 48 min | uten bilder | Ingen bilder siden 15. desember 10:44 | Grense 10 min | Se natta"
+  },
+  "375x553": {
+   "night": 418.3,
+   "tall": 562.3,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "200 t 48 min | uten bilder | Ingen bilder siden 15. desember 10:44 | Grense 10 min | Se natta"
+  },
+  "375x812": {
+   "night": 418.3,
+   "tall": 748,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "200 t 48 min | uten bilder | Ingen bilder siden 15. desember 10:44 | Grense 10 min | Se natta"
+  },
+  "389x844": {
+   "night": 426.2,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "200 t 48 min | uten bilder | Ingen bilder siden 15. desember 10:44 | Grense 10 min | Se natta"
+  },
+  "390x844": {
+   "night": 406.8,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "200 t 48 min | uten bilder | Ingen bilder siden 15. desember 10:44 | Grense 10 min | Se natta"
+  },
+  "412x915": {
+   "night": 419.1,
+   "tall": 851,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "200 t 48 min | uten bilder | Ingen bilder siden 15. desember 10:44 | Grense 10 min | Se natta"
+  },
+  "430x932": {
+   "night": 429.3,
+   "tall": 868,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "200 t 48 min | uten bilder | Ingen bilder siden 15. desember 10:44 | Grense 10 min | Se natta"
+  },
+  "600x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "200 t 48 min | uten bilder | Ingen bilder siden 15. desember 10:44 | Grense 10 min | Se natta"
+  },
+  "844x390": {
+   "night": 417.4,
+   "tall": 581.4,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "200 t 48 min | uten bilder | Ingen bilder siden 15. desember 10:44 | Grense 10 min | Se natta"
+  },
+  "1440x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "200 t 48 min | uten bilder | Ingen bilder siden 15. desember 10:44 | Grense 10 min | Se natta"
+  }
+ },
+ "200h48-silent": {
+  "320x568": {
+   "night": 387.4,
+   "tall": 531.4,
+   "retry": 459.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 60.8,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 15. desember 10:44:17, 200 t gammelt | Se natta | Prøv igjen"
+  },
+  "320x844": {
+   "night": 387.4,
+   "tall": 780,
+   "retry": 459.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 60.8,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 15. desember 10:44:17, 200 t gammelt | Se natta | Prøv igjen"
+  },
+  "360x740": {
+   "night": 409.9,
+   "tall": 676,
+   "retry": 481.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 15. desember 10:44:17, 200 t gammelt | Se natta | Prøv igjen"
+  },
+  "375x553": {
+   "night": 418.3,
+   "tall": 562.3,
+   "retry": 490.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 15. desember 10:44:17, 200 t gammelt | Se natta | Prøv igjen"
+  },
+  "375x812": {
+   "night": 418.3,
+   "tall": 748,
+   "retry": 490.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 15. desember 10:44:17, 200 t gammelt | Se natta | Prøv igjen"
+  },
+  "389x844": {
+   "night": 426.2,
+   "tall": 780,
+   "retry": 498.2,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 15. desember 10:44:17, 200 t gammelt | Se natta | Prøv igjen"
+  },
+  "390x844": {
+   "night": 406.8,
+   "tall": 780,
+   "retry": 478.8,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 15. desember 10:44:17, 200 t gammelt | Se natta | Prøv igjen"
+  },
+  "412x915": {
+   "night": 419.1,
+   "tall": 851,
+   "retry": 491.1,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 15. desember 10:44:17, 200 t gammelt | Se natta | Prøv igjen"
+  },
+  "430x932": {
+   "night": 429.3,
+   "tall": 868,
+   "retry": 501.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 15. desember 10:44:17, 200 t gammelt | Se natta | Prøv igjen"
+  },
+  "600x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": 596.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 15. desember 10:44:17, 200 t gammelt | Se natta | Prøv igjen"
+  },
+  "844x390": {
+   "night": 417.4,
+   "tall": 581.4,
+   "retry": 489.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 15. desember 10:44:17, 200 t gammelt | Se natta | Prøv igjen"
+  },
+  "1440x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": 596.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 15. desember 10:44:17, 200 t gammelt | Se natta | Prøv igjen"
+  }
+ },
+ "1008h48-answer": {
+  "320x568": {
+   "night": 387.4,
+   "tall": 531.4,
+   "retry": null,
+   "sideways": false,
+   "row": 70.3,
+   "facts": 40.5,
+   "text": "1008 t 48 min | uten bilder | Ingen bilder siden 11. november 18:44 | Grense 10 min | Se natta"
+  },
+  "320x844": {
+   "night": 387.4,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 70.3,
+   "facts": 40.5,
+   "text": "1008 t 48 min | uten bilder | Ingen bilder siden 11. november 18:44 | Grense 10 min | Se natta"
+  },
+  "360x740": {
+   "night": 409.9,
+   "tall": 676,
+   "retry": null,
+   "sideways": false,
+   "row": 70.3,
+   "facts": 40.5,
+   "text": "1008 t 48 min | uten bilder | Ingen bilder siden 11. november 18:44 | Grense 10 min | Se natta"
+  },
+  "375x553": {
+   "night": 418.3,
+   "tall": 562.3,
+   "retry": null,
+   "sideways": false,
+   "row": 70.3,
+   "facts": 40.5,
+   "text": "1008 t 48 min | uten bilder | Ingen bilder siden 11. november 18:44 | Grense 10 min | Se natta"
+  },
+  "375x812": {
+   "night": 418.3,
+   "tall": 748,
+   "retry": null,
+   "sideways": false,
+   "row": 70.3,
+   "facts": 40.5,
+   "text": "1008 t 48 min | uten bilder | Ingen bilder siden 11. november 18:44 | Grense 10 min | Se natta"
+  },
+  "389x844": {
+   "night": 426.2,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "1008 t 48 min | uten bilder | Ingen bilder siden 11. november 18:44 | Grense 10 min | Se natta"
+  },
+  "390x844": {
+   "night": 406.8,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "1008 t 48 min | uten bilder | Ingen bilder siden 11. november 18:44 | Grense 10 min | Se natta"
+  },
+  "412x915": {
+   "night": 419.1,
+   "tall": 851,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "1008 t 48 min | uten bilder | Ingen bilder siden 11. november 18:44 | Grense 10 min | Se natta"
+  },
+  "430x932": {
+   "night": 429.3,
+   "tall": 868,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "1008 t 48 min | uten bilder | Ingen bilder siden 11. november 18:44 | Grense 10 min | Se natta"
+  },
+  "600x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "1008 t 48 min | uten bilder | Ingen bilder siden 11. november 18:44 | Grense 10 min | Se natta"
+  },
+  "844x390": {
+   "night": 417.4,
+   "tall": 581.4,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "1008 t 48 min | uten bilder | Ingen bilder siden 11. november 18:44 | Grense 10 min | Se natta"
+  },
+  "1440x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "1008 t 48 min | uten bilder | Ingen bilder siden 11. november 18:44 | Grense 10 min | Se natta"
+  }
+ },
+ "1008h48-silent": {
+  "320x568": {
+   "night": 387.4,
+   "tall": 531.4,
+   "retry": 459.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 60.8,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 18:44:28, 1008 t gammelt | Se natta | Prøv igjen"
+  },
+  "320x844": {
+   "night": 387.4,
+   "tall": 780,
+   "retry": 459.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 60.8,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 18:44:28, 1008 t gammelt | Se natta | Prøv igjen"
+  },
+  "360x740": {
+   "night": 409.9,
+   "tall": 676,
+   "retry": 481.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 60.8,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 18:44:28, 1008 t gammelt | Se natta | Prøv igjen"
+  },
+  "375x553": {
+   "night": 418.3,
+   "tall": 562.3,
+   "retry": 490.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 18:44:28, 1008 t gammelt | Se natta | Prøv igjen"
+  },
+  "375x812": {
+   "night": 418.3,
+   "tall": 748,
+   "retry": 490.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 18:44:28, 1008 t gammelt | Se natta | Prøv igjen"
+  },
+  "389x844": {
+   "night": 426.2,
+   "tall": 780,
+   "retry": 498.2,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 18:44:28, 1008 t gammelt | Se natta | Prøv igjen"
+  },
+  "390x844": {
+   "night": 406.8,
+   "tall": 780,
+   "retry": 478.8,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 18:44:28, 1008 t gammelt | Se natta | Prøv igjen"
+  },
+  "412x915": {
+   "night": 419.1,
+   "tall": 851,
+   "retry": 491.1,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 18:44:28, 1008 t gammelt | Se natta | Prøv igjen"
+  },
+  "430x932": {
+   "night": 429.3,
+   "tall": 868,
+   "retry": 501.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 18:44:28, 1008 t gammelt | Se natta | Prøv igjen"
+  },
+  "600x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": 596.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 18:44:28, 1008 t gammelt | Se natta | Prøv igjen"
+  },
+  "844x390": {
+   "night": 417.4,
+   "tall": 581.4,
+   "retry": 489.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 18:44:28, 1008 t gammelt | Se natta | Prøv igjen"
+  },
+  "1440x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": 596.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 18:44:28, 1008 t gammelt | Se natta | Prøv igjen"
+  }
+ },
+ "28sept-answer": {
+  "320x568": {
+   "night": 387.4,
+   "tall": 531.4,
+   "retry": null,
+   "sideways": false,
+   "row": 70.3,
+   "facts": 40.5,
+   "text": "2064 t 22 min | uten bilder | Ingen bilder siden 28. september 20:10 | Grense 10 min | Se natta"
+  },
+  "320x844": {
+   "night": 387.4,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 70.3,
+   "facts": 40.5,
+   "text": "2064 t 22 min | uten bilder | Ingen bilder siden 28. september 20:10 | Grense 10 min | Se natta"
+  },
+  "360x740": {
+   "night": 409.9,
+   "tall": 676,
+   "retry": null,
+   "sideways": false,
+   "row": 70.3,
+   "facts": 40.5,
+   "text": "2064 t 22 min | uten bilder | Ingen bilder siden 28. september 20:10 | Grense 10 min | Se natta"
+  },
+  "375x553": {
+   "night": 418.3,
+   "tall": 562.3,
+   "retry": null,
+   "sideways": false,
+   "row": 70.3,
+   "facts": 40.5,
+   "text": "2064 t 22 min | uten bilder | Ingen bilder siden 28. september 20:10 | Grense 10 min | Se natta"
+  },
+  "375x812": {
+   "night": 418.3,
+   "tall": 748,
+   "retry": null,
+   "sideways": false,
+   "row": 70.3,
+   "facts": 40.5,
+   "text": "2064 t 22 min | uten bilder | Ingen bilder siden 28. september 20:10 | Grense 10 min | Se natta"
+  },
+  "389x844": {
+   "night": 426.2,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "2064 t 22 min | uten bilder | Ingen bilder siden 28. september 20:10 | Grense 10 min | Se natta"
+  },
+  "390x844": {
+   "night": 406.8,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "2064 t 22 min | uten bilder | Ingen bilder siden 28. september 20:10 | Grense 10 min | Se natta"
+  },
+  "412x915": {
+   "night": 419.1,
+   "tall": 851,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "2064 t 22 min | uten bilder | Ingen bilder siden 28. september 20:10 | Grense 10 min | Se natta"
+  },
+  "430x932": {
+   "night": 429.3,
+   "tall": 868,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "2064 t 22 min | uten bilder | Ingen bilder siden 28. september 20:10 | Grense 10 min | Se natta"
+  },
+  "600x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "2064 t 22 min | uten bilder | Ingen bilder siden 28. september 20:10 | Grense 10 min | Se natta"
+  },
+  "844x390": {
+   "night": 417.4,
+   "tall": 581.4,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "2064 t 22 min | uten bilder | Ingen bilder siden 28. september 20:10 | Grense 10 min | Se natta"
+  },
+  "1440x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "2064 t 22 min | uten bilder | Ingen bilder siden 28. september 20:10 | Grense 10 min | Se natta"
+  }
+ },
+ "28sept-silent": {
+  "320x568": {
+   "night": 387.4,
+   "tall": 531.4,
+   "retry": 459.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 60.8,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 28. september 20:10:15, 2064 t gammelt | Se natta | Prøv igjen"
+  },
+  "320x844": {
+   "night": 387.4,
+   "tall": 780,
+   "retry": 459.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 60.8,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 28. september 20:10:15, 2064 t gammelt | Se natta | Prøv igjen"
+  },
+  "360x740": {
+   "night": 409.9,
+   "tall": 676,
+   "retry": 481.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 60.8,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 28. september 20:10:15, 2064 t gammelt | Se natta | Prøv igjen"
+  },
+  "375x553": {
+   "night": 418.3,
+   "tall": 562.3,
+   "retry": 490.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 28. september 20:10:15, 2064 t gammelt | Se natta | Prøv igjen"
+  },
+  "375x812": {
+   "night": 418.3,
+   "tall": 748,
+   "retry": 490.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 28. september 20:10:15, 2064 t gammelt | Se natta | Prøv igjen"
+  },
+  "389x844": {
+   "night": 426.2,
+   "tall": 780,
+   "retry": 498.2,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 28. september 20:10:15, 2064 t gammelt | Se natta | Prøv igjen"
+  },
+  "390x844": {
+   "night": 406.8,
+   "tall": 780,
+   "retry": 478.8,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 28. september 20:10:15, 2064 t gammelt | Se natta | Prøv igjen"
+  },
+  "412x915": {
+   "night": 419.1,
+   "tall": 851,
+   "retry": 491.1,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 28. september 20:10:15, 2064 t gammelt | Se natta | Prøv igjen"
+  },
+  "430x932": {
+   "night": 429.3,
+   "tall": 868,
+   "retry": 501.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 28. september 20:10:15, 2064 t gammelt | Se natta | Prøv igjen"
+  },
+  "600x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": 596.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 28. september 20:10:15, 2064 t gammelt | Se natta | Prøv igjen"
+  },
+  "844x390": {
+   "night": 417.4,
+   "tall": 581.4,
+   "retry": 489.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 28. september 20:10:15, 2064 t gammelt | Se natta | Prøv igjen"
+  },
+  "1440x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": 596.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 28. september 20:10:15, 2064 t gammelt | Se natta | Prøv igjen"
+  }
+ },
+ "11nov-answer": {
+  "320x568": {
+   "night": 387.4,
+   "tall": 531.4,
+   "retry": null,
+   "sideways": false,
+   "row": 70.3,
+   "facts": 40.5,
+   "text": "1004 t 32 min | uten bilder | Ingen bilder siden 11. november 23:00 | Grense 10 min | Se natta"
+  },
+  "320x844": {
+   "night": 387.4,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 70.3,
+   "facts": 40.5,
+   "text": "1004 t 32 min | uten bilder | Ingen bilder siden 11. november 23:00 | Grense 10 min | Se natta"
+  },
+  "360x740": {
+   "night": 409.9,
+   "tall": 676,
+   "retry": null,
+   "sideways": false,
+   "row": 70.3,
+   "facts": 40.5,
+   "text": "1004 t 32 min | uten bilder | Ingen bilder siden 11. november 23:00 | Grense 10 min | Se natta"
+  },
+  "375x553": {
+   "night": 418.3,
+   "tall": 562.3,
+   "retry": null,
+   "sideways": false,
+   "row": 70.3,
+   "facts": 40.5,
+   "text": "1004 t 32 min | uten bilder | Ingen bilder siden 11. november 23:00 | Grense 10 min | Se natta"
+  },
+  "375x812": {
+   "night": 418.3,
+   "tall": 748,
+   "retry": null,
+   "sideways": false,
+   "row": 70.3,
+   "facts": 40.5,
+   "text": "1004 t 32 min | uten bilder | Ingen bilder siden 11. november 23:00 | Grense 10 min | Se natta"
+  },
+  "389x844": {
+   "night": 426.2,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "1004 t 32 min | uten bilder | Ingen bilder siden 11. november 23:00 | Grense 10 min | Se natta"
+  },
+  "390x844": {
+   "night": 406.8,
+   "tall": 780,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "1004 t 32 min | uten bilder | Ingen bilder siden 11. november 23:00 | Grense 10 min | Se natta"
+  },
+  "412x915": {
+   "night": 419.1,
+   "tall": 851,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "1004 t 32 min | uten bilder | Ingen bilder siden 11. november 23:00 | Grense 10 min | Se natta"
+  },
+  "430x932": {
+   "night": 429.3,
+   "tall": 868,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "1004 t 32 min | uten bilder | Ingen bilder siden 11. november 23:00 | Grense 10 min | Se natta"
+  },
+  "600x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "1004 t 32 min | uten bilder | Ingen bilder siden 11. november 23:00 | Grense 10 min | Se natta"
+  },
+  "844x390": {
+   "night": 417.4,
+   "tall": 581.4,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "1004 t 32 min | uten bilder | Ingen bilder siden 11. november 23:00 | Grense 10 min | Se natta"
+  },
+  "1440x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": null,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 20.3,
+   "text": "1004 t 32 min | uten bilder | Ingen bilder siden 11. november 23:00 | Grense 10 min | Se natta"
+  }
+ },
+ "11nov-silent": {
+  "320x568": {
+   "night": 387.4,
+   "tall": 531.4,
+   "retry": 459.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 60.8,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 23:00:26, 1004 t gammelt | Se natta | Prøv igjen"
+  },
+  "320x844": {
+   "night": 387.4,
+   "tall": 780,
+   "retry": 459.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 60.8,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 23:00:26, 1004 t gammelt | Se natta | Prøv igjen"
+  },
+  "360x740": {
+   "night": 409.9,
+   "tall": 676,
+   "retry": 481.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 60.8,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 23:00:26, 1004 t gammelt | Se natta | Prøv igjen"
+  },
+  "375x553": {
+   "night": 418.3,
+   "tall": 562.3,
+   "retry": 490.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 23:00:26, 1004 t gammelt | Se natta | Prøv igjen"
+  },
+  "375x812": {
+   "night": 418.3,
+   "tall": 748,
+   "retry": 490.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 23:00:26, 1004 t gammelt | Se natta | Prøv igjen"
+  },
+  "389x844": {
+   "night": 426.2,
+   "tall": 780,
+   "retry": 498.2,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 23:00:26, 1004 t gammelt | Se natta | Prøv igjen"
+  },
+  "390x844": {
+   "night": 406.8,
+   "tall": 780,
+   "retry": 478.8,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 23:00:26, 1004 t gammelt | Se natta | Prøv igjen"
+  },
+  "412x915": {
+   "night": 419.1,
+   "tall": 851,
+   "retry": 491.1,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 23:00:26, 1004 t gammelt | Se natta | Prøv igjen"
+  },
+  "430x932": {
+   "night": 429.3,
+   "tall": 868,
+   "retry": 501.3,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 23:00:26, 1004 t gammelt | Se natta | Prøv igjen"
+  },
+  "600x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": 596.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 23:00:26, 1004 t gammelt | Se natta | Prøv igjen"
+  },
+  "844x390": {
+   "night": 417.4,
+   "tall": 581.4,
+   "retry": 489.4,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 23:00:26, 1004 t gammelt | Se natta | Prøv igjen"
+  },
+  "1440x900": {
+   "night": 524.9,
+   "tall": 836,
+   "retry": 596.9,
+   "sideways": false,
+   "row": 50.4,
+   "facts": 40.5,
+   "text": "5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 11. november 23:00:26, 1004 t gammelt | Se natta | Prøv igjen"
+  }
+ },
+ "errors": []
+}

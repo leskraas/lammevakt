@@ -1,0 +1,20 @@
+## agent/108-se-natta-stands-still...origin/agent/108-se-natta-stands-still
+320x568 states 18 night 387.4 tall 531.4 maxrow 70.3 maxfacts 60.8 retryGap 16 sideways false
+320x844 states 18 night 387.4 tall 780 maxrow 70.3 maxfacts 60.8 retryGap 16 sideways false
+360x740 states 18 night 409.9 tall 676 maxrow 70.3 maxfacts 60.8 retryGap 16 sideways false
+375x553 states 18 night 418.3 tall 562.3 maxrow 70.3 maxfacts 40.5 retryGap 16 sideways false
+375x812 states 18 night 418.3 tall 748 maxrow 70.3 maxfacts 40.5 retryGap 16 sideways false
+389x844 states 18 night 426.2 tall 780 maxrow 50.4 maxfacts 40.5 retryGap 16 sideways false
+390x844 states 18 night 406.8 tall 780 maxrow 50.4 maxfacts 40.5 retryGap 16 sideways false
+412x915 states 18 night 419.1 tall 851 maxrow 50.4 maxfacts 40.5 retryGap 16 sideways false
+430x932 states 18 night 429.3 tall 868 maxrow 50.4 maxfacts 40.5 retryGap 16 sideways false
+600x900 states 18 night 524.9 tall 836 maxrow 50.4 maxfacts 40.5 retryGap 16 sideways false
+844x390 states 18 night 417.4 tall 581.4 maxrow 50.4 maxfacts 40.5 retryGap 16 sideways false
+1440x900 states 18 night 524.9 tall 836 maxrow 50.4 maxfacts 40.5 retryGap 16 sideways false
+19h59-silent :: 5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 23:32:49, 19 t 59 min gammelt | Se natta | Prøv igjen
+20h01-silent :: 5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 22. desember 23:30:55, 20 t gammelt | Se natta | Prøv igjen
+52h48-answer :: 52 t 48 min | uten bilder | Ingen bilder siden 21. desember 14:44 | Grense 10 min | Se natta
+52h48-silent :: 5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 21. desember 14:44:05, 52 t gammelt | Se natta | Prøv igjen
+28sept-silent :: 5 sek | uten svar | Får ikke kontakt med Lammevakt | Bilde 28. september 20:10:15, 2064 t gammelt | Se natta | Prøv igjen
+1008h48-answer :: 1008 t 48 min | uten bilder | Ingen bilder siden 11. november 18:44 | Grense 10 min | Se natta
+axe [] errors []
