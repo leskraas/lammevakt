@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test as base, type Page } from '@playwright/test'
 
@@ -17,6 +18,8 @@ type Barn = {
   receivedAt: () => Promise<Date>
   /** Uploads a generated 4:3 picture as the camera does, and gives its bytes. */
   upload: (page: Page, colour: string) => Promise<Buffer>
+  /** Makes the newest picture this many seconds old. */
+  age: (seconds: number) => void
 }
 
 /** Runs the real receiver and the built app. */
@@ -59,6 +62,11 @@ export const test = base.extend<{ barn: Barn }>({
           const picture = Buffer.from(drawn, 'base64')
           execFileSync('curl', ['-sS', '-T', '-', '--user', 'cam-1:made-up', `ftp://127.0.0.1:${ftp}/snap.jpg`], { input: picture })
           return picture
+        },
+        age(seconds) {
+          const db = new DatabaseSync(join(folder, 'data/pictures.db'))
+          db.prepare('UPDATE pictures SET received_at = ? WHERE number = (SELECT max(number) FROM pictures)').run(new Date(Date.now() - seconds * 1000).toISOString())
+          db.close()
         },
       })
     } finally {

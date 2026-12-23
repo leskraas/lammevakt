@@ -9,7 +9,7 @@ phone viewport with Playwright, and what counts as evidence.
   [features/receiver.md](features/receiver.md). The sections below are its own.
   Putting it online has its own: [features/receiver-online.md](features/receiver-online.md).
 - `pocs/fodselsuret`: drive it on a phone viewport with Playwright: [features/fodselsuret.md](features/fodselsuret.md).
-- `pocs/nytt-lam` has only an offline command so far:
+- `pocs/nytt-lam` has only commands so far, no screen. Never give `--real`, it spends the owner's money:
   [features/nytt-lam-picture-test.md](features/nytt-lam-picture-test.md).
 
 ## Launch
@@ -51,7 +51,13 @@ sample images to a local receiver.
 
 ## Budgets
 
-None yet.
+For «Fjøset», set from what it does on 2026-12-23. `pnpm --dir pocs/fjosopptakeren test` measures all three.
+
+| What | Limit |
+| --- | --- |
+| Questions to `/_serverFn/` while the page is open | 1 every 5 seconds, and 1 when it becomes visible again |
+| Downloads of one picture (`/bilde/<id>`) | 1 |
+| axe findings, `serious` or `critical`, in any state | 0 |
 
 ## Cleanup
 

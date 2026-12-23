@@ -9,8 +9,8 @@
 
 ## The page
 
-A TanStack Start app in `src/` (ADR 0002): one page, «Fjøset», with the camera's newest picture and when it
-came. It asks the receiver once, when it is opened: reload for a newer picture.
+A TanStack Start app in `src/` (ADR 0002): one page, «Fjøset», with the camera's newest picture, when it
+came and how old it is by the receiver's clock. While it is open it asks the receiver every 5 seconds.
 
 With the receiver running (below), and its key in `$KEY`:
 
