@@ -516,7 +516,12 @@ class ReceiverTest(unittest.TestCase):
         self.assertEqual(len(log.output), 1)
 
     def test_26_many_tries_at_once_do_not_slip_past(self):
-        self.start()
+        self.start(  # slow to count, so that tries that don't wait for each other would meet
+            "import datetime, time, receiver.tries\n"
+            "class Slow(datetime.datetime):\n"
+            "    def __sub__(self, other): time.sleep(0.01); return super().__sub__(other)\n"
+            "receiver.tries.datetime = Slow"
+        )
         self.assertEqual(self.ask("/code/maybe", method="POST")[0], 404)
         self.assertEqual(self.ask("/code/right", method="POST")[2], b'{"answer": "in", "until": null}')
         with ThreadPoolExecutor(20) as pool:
