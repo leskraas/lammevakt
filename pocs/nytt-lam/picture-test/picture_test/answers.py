@@ -38,7 +38,7 @@ def version_of(rows):
 
 
 def one_at_a_time(rows):
-    """One question per picture. `pictures` names what a question shows."""
+    """One question per picture. `pictures` names what a question shows, and `picture` is what the report calls it."""
     return [{**row, "pictures": [row["picture"]]} for row in rows]
 
 

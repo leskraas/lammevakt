@@ -10,6 +10,8 @@ LOOK_AT_SEVERAL = (
     "Look at these pictures and answer three things. They show the same place one after another, numbered in that order. "
     "Give one answer to each, for all the pictures together."
 )
+# Stands before each picture when there are several.
+PICTURE_LABEL = "Picture {}:"
 # Per wording: what the answer about the lamb is called, and the question about one picture and about several.
 WORDINGS = {
     "plain": ("lamb", "is there a lamb anywhere in the picture, newborn or older?", "is there a lamb anywhere in any of the pictures, newborn or older?"),
@@ -44,5 +46,10 @@ def translated(wording, lamb):
     return {"yes": "no", "no": "yes"}.get(lamb, lamb) if wording == "turned" else lamb
 
 
+def read(wording, given):
+    """The model's answer in the form it was asked for, as answers under the names in QUESTIONS."""
+    return {**given, "lamb": translated(wording, given[WORDINGS[wording][0]])}
+
+
 # Changes with any change to the words or the forms, so two runs with the same version differ only in their settings.
-VERSION = hashlib.sha256(json.dumps([[words(w, False), words(w, True), form(w)] for w in WORDINGS]).encode()).hexdigest()[:8]
+VERSION = hashlib.sha256(json.dumps([PICTURE_LABEL, *([words(w, False), words(w, True), form(w)] for w in WORDINGS)]).encode()).hexdigest()[:8]

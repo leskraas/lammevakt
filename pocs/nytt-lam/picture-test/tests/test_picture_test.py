@@ -62,8 +62,8 @@ class PictureTest(unittest.TestCase):
 
     def run_answers(self, rows, lamb_answers, *options):
         """With a model that gives these lamb answers, by picture, and else "no"."""
-        def ask(picture):
-            return {"posture": "cannot tell", "pawing": "cannot tell", "lamb": lamb_answers.get(picture.name, "no")}
+        def ask(pictures):
+            return {"posture": "cannot tell", "pawing": "cannot tell", "lamb": lamb_answers.get(pictures[0].name, "no")}
         with patch.dict(MODELS, {"made-up": ask}):
             return self.run_command(rows, "made-up", *options)
 
@@ -264,8 +264,10 @@ class PictureTest(unittest.TestCase):
 
     def test_18_clips_are_asked_about_with_one_picture_and_with_several(self):
         # Sees pawing when shown more than one picture, and once where there is none.
-        def ask(picture):
-            return {"posture": "upright", "pawing": "yes" if picture.name in (P, Q) else "no", "lamb": "yes" if picture.name == Q else "no"}
+        def ask(pictures):
+            shown = ", ".join(picture.name for picture in pictures)
+            self.assertTrue(all(picture.is_file() for picture in pictures))
+            return {"posture": "upright", "pawing": "yes" if shown in (P, Q) else "no", "lamb": "yes" if shown == Q else "no"}
         with patch.dict(MODELS, {"made-up": ask}):
             report = self.run_command(CLIPS, "made-up", "--in-a-row")
         saved = json.loads((self.run_folder / "answers.json").read_text())

@@ -30,11 +30,11 @@ def a_model(name):
     return name
 
 
-def ask(model, picture, wording):
-    given = model(picture)
+def ask(model, pictures, wording):
+    given = model(pictures)
     for question, values in QUESTIONS.items():
         if given.get(question) not in (*values, CANNOT_TELL):
-            sys.exit(f"stopped at picture {picture.name!r}: {given.get(question)!r} is no answer about {question}")
+            sys.exit(f"stopped at picture {', '.join(picture.name for picture in pictures)!r}: {given.get(question)!r} is no answer about {question}")
     return {"given": {**given, "lamb": translated(wording, given["lamb"])}}
 
 
@@ -124,7 +124,7 @@ def main(argv=None):
         ask_one = lambda row: claude.ask(shown(row))
     else:
         model = always_right(rows, args.wording) if args.model == ALWAYS_RIGHT else MODELS[args.model]
-        ask_one = lambda row: ask(model, Path(row["picture"]), args.wording)
+        ask_one = lambda row: ask(model, shown(row), args.wording)
     done, why = ask_all(rows, ask_one, args.limit, save)
     stopped = why and f"not complete, {len(done)} of {len(rows)} questions asked: {why}"
     save(done, stopped)

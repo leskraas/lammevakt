@@ -8,7 +8,7 @@ import anthropic
 from PIL import Image
 
 from .answers import CANNOT_TELL, NO_ANSWER, QUESTIONS
-from .question import WORDINGS, form, translated, words
+from .question import PICTURE_LABEL, WORDINGS, form, read, words
 
 PRICES_READ = "2026-12-23 from https://platform.claude.com/docs/en/about-claude/pricing"
 # Dollars per million tokens in and out. A model that is not here is refused: its cost can't be limited.
@@ -96,7 +96,7 @@ class Claude:
                 media_type = MEDIA_TYPES[image.format]
             data = base64.standard_b64encode(picture.read_bytes()).decode()
             if len(pictures) > 1:
-                content.append({"type": "text", "text": f"Picture {number}:"})
+                content.append({"type": "text", "text": PICTURE_LABEL.format(number)})
             content.append({"type": "image", "source": {"type": "base64", "media_type": media_type, "data": data}})
         content.append({"type": "text", "text": words(self.wording, len(pictures) > 1)})
         try:
@@ -142,8 +142,7 @@ def _read(message, wording):
         return _no_answer("cut off")
     texts = [block.text for block in message.content if block.type == "text"]
     try:
-        given = json.loads(texts[-1])
-        given["lamb"] = translated(wording, given[WORDINGS[wording][0]])
+        given = read(wording, json.loads(texts[-1]))
         if message.stop_reason == "end_turn" and all(given[q] in (*values, CANNOT_TELL) for q, values in QUESTIONS.items()):
             return {"given": {question: given[question] for question in QUESTIONS}}
     except (IndexError, KeyError, TypeError, ValueError):
