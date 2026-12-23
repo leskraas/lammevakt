@@ -99,7 +99,7 @@ export function useNewest() {
         return look()
       }
       look()
-      await fetchFound(asked)
+      await fetchFound(Date.now()) // the answer is something that came, so the picture has its own 5 seconds
     }
 
     /** One download at a time, and the questions go on meanwhile: on a slow link each picture still gets through. */
@@ -123,6 +123,8 @@ export function useNewest() {
         limit = setTimeout(stopDownload, heard + PATIENCE - Date.now())
       }
       let src = ''
+      const failingBefore = failingSince
+      let whole = false
       try {
         wait()
         const { ok, body } = await fetch(pictureUrl(wanted.id), { signal: stop.signal })
@@ -132,18 +134,23 @@ export function useNewest() {
         for (let part = await reader.read(); !part.done; part = await reader.read()) {
           parts.push(part.value)
           heard = Date.now()
+          failingSince = null // a picture under way is contact
           wait()
         }
+        whole = true
         src = URL.createObjectURL(new Blob(parts, { type: 'image/jpeg' }))
         const image = new Image()
         image.src = src
-        await image.decode()
+        const givenUp = new Promise((_, reject) => stop.signal.addEventListener('abort', reject))
+        await Promise.race([image.decode(), givenUp])
         show({ ...wanted, src })
         answered = Date.now()
         failingSince = null
         return true
       } catch {
         URL.revokeObjectURL(src)
+        // A picture that can't be drawn arrives each time it is tried, and that must not start the count over.
+        if (whole && isRecent(heard)) failingSince ??= failingBefore
         fail(heard) // the next question starts it again
         return false
       } finally {

@@ -373,6 +373,101 @@ test('a download that stalls for 5 seconds is no answer either, with and without
   await expect(page.getByRole('status')).toHaveText('Kameraet sender', inTime)
 })
 
+/** Makes the link so slow that a picture of this size takes this many seconds. */
+async function slowLink(page: Page, size: number, seconds: number) {
+  const network = await page.context().newCDPSession(page)
+  await network.send('Network.enable')
+  await network.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: size / seconds, uploadThroughput: -1 })
+}
+
+test('a picture on its way over a slow link is contact, also after a question that failed', async ({ page, barn }) => {
+  test.setTimeout(90_000)
+  await barn.upload(page, '#345')
+  await page.goto(barn.url)
+  await expect(page.getByRole('status')).toHaveText('Kameraet sender')
+  const seen = await watch(page)
+  const asked = page.waitForRequest('**/bilde/**')
+  const second = await barn.upload(page, '#543')
+  await slowLink(page, second.length, 15)
+  await asked
+  let failed = 0
+  await page.route('**/_serverFn/**', (route) => (failed++ ? route.continue() : route.abort()))
+  await expect.poll(async () => (await shownBytes(page)).equals(second), { timeout: 25_000 }).toBe(true)
+  expect(failed).toBeGreaterThan(1)
+  expect((await seen()).join('\n')).not.toContain('Vet ikke')
+
+  await page.unroute('**/_serverFn/**')
+  await page.route('**/_serverFn/**', (route) => route.abort())
+  const third = await barn.upload(page, '#354')
+  await expect(noAnswer(page)).toBeVisible(inTime)
+  await page.unroute('**/_serverFn/**')
+  await expect(noAnswer(page), 'the receiver answers again').toHaveCount(0, { timeout: 10_000 })
+  expect((await shownBytes(page)).equals(second), 'before the picture is here').toBe(true)
+  await expect.poll(async () => (await shownBytes(page)).equals(third), { timeout: 25_000 }).toBe(true)
+})
+
+test('an answer and a picture that each take 3 seconds are not a stall: the picture is fetched once and shown', async ({ page, barn }) => {
+  await barn.upload(page, '#345')
+  let downloads = 0
+  for (const address of ['**/_serverFn/**', '**/bilde/**']) {
+    await page.route(address, async (route) => {
+      if (address.includes('bilde')) downloads++
+      await new Promise((resolve) => setTimeout(resolve, 3_000))
+      await route.continue().catch(() => {}) // the page may have given it up
+    })
+  }
+  await page.goto(barn.url)
+  const seen = await watch(page)
+  await expect(page.getByRole('status')).toHaveText('Kameraet sender', { timeout: 10_000 })
+  expect(downloads).toBe(1)
+  expect((await seen()).join('\n')).not.toContain('Vet ikke')
+})
+
+test('a download that stops halfway is no answer, counted from the last that came', async ({ page, barn }) => {
+  await page.addInitScript(() => {
+    const real = window.fetch
+    window.fetch = async (address, options) => {
+      if (!String(address).startsWith('/bilde/')) return real(address, options)
+      return new Response(new ReadableStream({
+        async start(sender) {
+          options!.signal!.addEventListener('abort', () => sender.error(new Error('aborted')))
+          await new Promise((resolve) => setTimeout(resolve, 3_000))
+          sender.enqueue(new Uint8Array(9))
+          ;(window as any).came_ = Date.now()
+        },
+      }))
+    }
+  })
+  await barn.upload(page, '#345')
+  await page.goto(barn.url)
+  await expect(noAnswer(page)).toBeVisible(inTime)
+  const quiet = await page.evaluate(() => Date.now() - (window as any).came_)
+  expect(quiet).toBeGreaterThan(4_900)
+  expect(quiet).toBeLessThan(6_000)
+  await expect(age(page)).toHaveText('5 sek uten svar')
+})
+
+test('a picture that can’t be drawn goes on reading as no contact, and one the browser never finishes drawing is fetched again', async ({ page, barn }) => {
+  test.setTimeout(60_000)
+  await page.addInitScript(() => {
+    const real = HTMLImageElement.prototype.decode
+    HTMLImageElement.prototype.decode = function () {
+      return (window as any).stuck_-- > 0 ? new Promise(() => {}) : real.call(this)
+    }
+  })
+  await barn.upload(page, '#345')
+  await page.goto(barn.url)
+  await expect(page.getByRole('status')).toHaveText('Kameraet sender')
+  await page.route('**/bilde/**', (route) => route.fulfill({ contentType: 'image/jpeg', body: 'not a picture' }))
+  await barn.upload(page, '#543')
+  await expect(age(page), 'each new try does not start the count over').toHaveText(/^1\d sek uten svar$/, { timeout: 25_000 })
+
+  await page.unroute('**/bilde/**')
+  await page.evaluate(() => ((window as any).stuck_ = 1))
+  await expect.poll(() => page.evaluate(() => (window as any).stuck_), inTime).toBe(0)
+  await expect(page.getByRole('status')).toHaveText('Kameraet sender', inTime)
+})
+
 test('taken up after two hours the page fetches, over a dimmed picture, and does not say what it knew or count the sleep', async ({ page, barn }) => {
   test.setTimeout(60_000)
   await page.addInitScript(() => {
