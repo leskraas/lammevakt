@@ -1,7 +1,12 @@
 import { createRouter } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'
 
-export const getRouter = () => createRouter({ routeTree, defaultNotFoundComponent: NotFound })
+export const getRouter = () => createRouter({
+  routeTree,
+  defaultNotFoundComponent: NotFound,
+  scrollRestoration: true, // back in Natta the list is where it was
+  pathParamsAllowedCharacters: [':'], // the address of ten minutes reads as a time
+})
 
 function NotFound() {
   return (

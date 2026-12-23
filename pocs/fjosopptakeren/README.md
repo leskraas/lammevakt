@@ -14,6 +14,8 @@ came and how old it is by the receiver's clock. While it is open it asks the rec
 without a picture it says that it can't see the barn, and after 5 seconds without an answer that it gets none.
 
 «Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first.
+A tap on one opens every picture from its ten minutes, large and one at a time, at an address in UTC such as
+`/natta/2027-04-07T00:20Z`.
 
 With the receiver running (below), and its key in `$KEY`:
 
@@ -27,7 +29,7 @@ yet:** until the farm's access code is built, whoever has the address sees the p
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
 uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
-`docs/agents/verify/features/newest-picture.md` and `natta.md` beside it.
+`docs/agents/verify/features/newest-picture.md` and `natta.md` and `ten-minutes.md` beside it.
 
 ## The receiver
 
@@ -74,6 +76,8 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 | `200 {"camera": "cam-1", "picture": null}` | the camera has sent nothing yet |
 | `200 {"camera": "cam-1", "picture": {"id": "…", "receivedAt": "2026-12-22T09:46:20.303Z"}}` | the picture received last; its bytes are at `/cameras/cam-1/pictures/<id>` |
 | `200 {"camera": "cam-1", "now": "…", "before": true, "pictures": [{"id": "…", "receivedAt": "…"}, …]}` | from `/cameras/cam-1/day`: the first picture of each ten minutes in the 24 hours up to `now`, the receiver's clock, newest first; `before` says whether any picture came earlier |
+| `200 {"camera": "cam-1", "now": "…", "pictures": [{…}, …]}` | from `/cameras/cam-1/ten-minutes/2027-04-07T00:20Z`, in UTC: every picture in the ten minutes in the order received |
+| `404 {"error": "unknown address"}` | no such address, or not a real ten minutes |
 | `404 {"error": "unknown picture"}` | this camera has no picture with that id |
 | `404 {"error": "unknown camera"}` | no account has that name |
 | `401 {"error": "key missing or wrong"}` | the same on every address |

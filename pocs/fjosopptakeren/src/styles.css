@@ -1,7 +1,7 @@
 /* Copied from docs/design/tokens.css and components.css: only what this POC uses. Changed on purpose, so do not copy
    them again: .lv-top and .lv-h2 may wrap, for text at 200 %, .lv-big between the hours and the minutes, .lv-shot has no black behind it and does not slide
    under the header, so the whole picture shows, .lv-tag sits 12 px down for the same reason, and .lv-btn is always full width and 56 px high
-   and has a busy look, and .lv-bare takes both back and stands with its icon over the margin. */
+   and has a busy look, .lv-cell is a link that answers a press, and .lv-bare takes both back and stands with its icon over the margin. */
 :root {
   color-scheme: dark;
   --bg: #111412; --raised: #1a1f1b; --control: #2b332c; --pressed: #3a443b; --edge: #737d74; --muted: #aab3aa; --text: #eef1ec; --past: #ffb43d;
@@ -35,11 +35,12 @@
 @media (hover: hover) and (pointer: fine) { .lv-btn:hover { background: #333c34; } }
 .lv-btn:active { background: var(--pressed); transform: scale(.98); }
 .lv-btn[aria-disabled=true] { background: var(--pressed); transform: none; }
-@media (prefers-reduced-motion: reduce) { .lv-btn { transition: none; } .lv-btn:active { transform: none; } }
 .lv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
-.lv-cell { display: flex; flex-direction: column; gap: 5px; font-size: 14px; }
+.lv-cell { display: flex; flex-direction: column; gap: 5px; border-radius: 8px; color: inherit; font-size: 14px; text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 120ms cubic-bezier(.23,1,.32,1); }
+.lv-cell:active { transform: scale(.98); }
 .lv-thumb { display: block; width: 100%; border-radius: 8px; }
 .lv-whole { aspect-ratio: 3/2; min-height: 0; overflow: hidden; object-fit: contain; background: var(--raised); }
+@media (prefers-reduced-motion: reduce) { .lv-btn, .lv-cell { transition: none; } .lv-btn:active, .lv-cell:active { transform: none; } }
 :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 
 /* This app */
@@ -52,7 +53,7 @@ main { max-width: 600px; margin: 0 auto; padding-top: env(safe-area-inset-top); 
 .number-row { min-height: 50.4px; display: flex; align-items: flex-end; } /* as high as the number (48 × 1.05), also with words or nothing, so nothing below moves */
 .say .lv-btn { margin-top: 22px; }
 .say .lv-btn + .lv-btn { margin-top: 16px; }
-h1:focus { outline: none; } /* the focus only rests here when «Prøv igjen» goes away */
+h1:focus { outline: none; } /* the focus only rests here when «Prøv igjen» goes away, and when ten minutes open */
 @media (orientation: landscape) and (max-height: 500px) { .lv-shot { height: max(100dvh - 160px, 140px); aspect-ratio: auto; } } /* the age stays on the screen when the phone is on its side; at 200 % the page scrolls instead, so there is still a picture */
 .night { padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
 .night > [role=status] > .lv-h2 { margin-top: 20px; } /* a sentence instead of the days */
@@ -61,3 +62,8 @@ h1:focus { outline: none; } /* the focus only rests here when «Prøv igjen» go
 .hour { margin-top: 22px; }
 .day > .lv-h2 + .hour { margin-top: 10px; }
 .hour .lv-grid { margin-top: 8px; }
+.ten { padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
+.ten .lv-big { font-size: min(48px, 20vw); line-height: 1.05; } /* fits a phone with everything at 200 % */
+.steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 64px; } /* room for the slider (#18): 48 px, 12 above and 4 below */
+.steps .lv-btn { flex-wrap: wrap; align-content: center; gap: 0 7px; padding: 0 4px; } /* at 200 % the arrow gets its own line */
+.steps .lv-btn[aria-disabled=true] { background: none; box-shadow: none; color: var(--muted); cursor: default; }

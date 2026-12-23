@@ -1,7 +1,8 @@
 export const MINUTE = 60_000
 export const HOUR = 60 * MINUTE
+export const TEN = 10 * MINUTE
 /** Without a picture this long, the page can't see the barn. */
-export const LIMIT = 10 * MINUTE
+export const LIMIT = TEN
 
 /** Whole units, rounded down: 8 s → [[8, 'sek']], 4 min → [[4, 'min']], 52 h 8 min → [[52, 't'], [8, 'min']]. */
 export function duration(ms: number): [number, string][] {
@@ -22,6 +23,14 @@ const hour = inOslo({ hour: '2-digit' })
 export const dateOf = (at: number) => date.format(at).replace(' ', '\u00a0')
 export const hourOf = (at: number) => hour.format(at)
 export const timeOf = (at: number) => minutes.format(at)
+export const timeWithSecondsOf = (at: number) => seconds.format(at)
+
+/** The address of the ten minutes a time is in: «2027-04-07T00:20Z». In UTC, since 02:20 comes twice when the clocks go back. */
+export const tenOf = (at: number) => `${new Date(Math.floor(at / TEN) * TEN).toISOString().slice(0, 16)}Z`
+export function isTen(text: string) {
+  const at = Date.parse(text)
+  return !Number.isNaN(at) && tenOf(at) === text
+}
 
 /** Norwegian time, whatever the phone is set to, with the date when it is more than 20 hours ago. */
 const when = (clock: Intl.DateTimeFormat) => (at: number, age: number) =>

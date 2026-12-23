@@ -98,6 +98,18 @@ class Store:
             ).fetchone()
         return _text(now), pictures, before is not None
 
+    def ten_minutes(self, camera, ten):
+        """What the clock says, and the id and the time of every picture in these ten minutes, in
+        the order received. `ten` is the first 15 characters of their times."""
+        now = datetime.now(UTC)
+        with closing(self._db()) as db:
+            pictures = db.execute(
+                "SELECT id, received_at FROM pictures WHERE camera = ? AND substr(received_at, 1, 15) = ?"
+                " ORDER BY number",
+                (camera, ten),
+            ).fetchall()
+        return _text(now), pictures
+
     def read(self, camera, id):
         """The picture's bytes, or None when this camera has no such picture."""
         with closing(self._db()) as db:

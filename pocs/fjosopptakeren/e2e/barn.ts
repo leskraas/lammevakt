@@ -79,6 +79,7 @@ export const test = base.extend<{ barn: Barn; clock: string }>({
         },
         fill(picture, times) {
           const db = new DatabaseSync(join(folder, 'data/pictures.db'))
+          db.exec('PRAGMA busy_timeout = 5000') // the open page may be asking right now
           const add = db.prepare("INSERT INTO pictures (camera, id, received_at, camera_file_name) VALUES ('cam-1', ?, ?, '')")
           const drawn = join(folder, `${randomBytes(16).toString('hex')}.jpg`)
           writeFileSync(drawn, picture)

@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { askReceiver } from './receiver.server'
+import { isTen } from './times'
 
 export type Picture = { id: string; receivedAt: number }
 
@@ -27,5 +28,18 @@ export const day = createServerFn().handler((): Promise<{ now: number; before: b
     return { now: toTime(now), before, pictures: pictures.map(toPicture) }
   }),
 )
+
+/** Every picture in ten minutes, such as 2027-04-07T00:20Z, in the order received. */
+export const tenMinutes = createServerFn()
+  .validator((ten: string) => {
+    if (!isTen(ten)) throw new Error('Not ten minutes')
+    return ten
+  })
+  .handler(({ data }): Promise<{ now: number; pictures: Picture[] }> =>
+    askReceiver(`ten-minutes/${data}`, async (answer) => {
+      const { now, pictures } = await answer.json()
+      return { now: toTime(now), pictures: pictures.map(toPicture) }
+    }),
+  )
 
 export const pictureUrl = (id: string) => `/bilde/${id}`

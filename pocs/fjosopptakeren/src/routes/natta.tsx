@@ -1,20 +1,30 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { createFileRoute, Link, Outlet, useParams } from '@tanstack/react-router'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { day, pictureUrl, type Picture } from '../api'
-import { icon } from '../icon'
-import { dateOf, HOUR, hourOf, timeOf } from '../times'
+import { chevronLeft } from '../icon'
+import { dateOf, HOUR, hourOf, tenOf, timeOf } from '../times'
 
 export const Route = createFileRoute('/natta')({
   head: () => ({ meta: [{ title: 'Natta, Fjøsopptakeren' }] }),
   component: Night,
 })
 
+/** Stays while one of its ten minutes is open, so that going back asks for nothing. */
 function Night() {
+  const { ten } = useParams({ strict: false })
+  const opened = useRef<string>(undefined)
   const [seen, setSeen] = useState<Awaited<ReturnType<typeof day>>>()
 
   useEffect(() => {
-    day().then(setSeen, () => {}) // without an answer the page goes on saying that it fetches (#18 has the rest)
-  }, [])
+    if (!ten && !seen) day().then(setSeen, () => {}) // without an answer the page goes on saying that it fetches (#18 has the rest)
+  }, [ten])
+
+  useLayoutEffect(() => {
+    if (ten) opened.current = ten
+    else if (seen && opened.current) document.getElementById(opened.current)?.focus() // the browser scrolls to it when it is off the screen
+  }, [ten, seen])
+
+  if (ten) return <Outlet />
 
   const nothingYet = seen && !seen.before && !seen.pictures.length
 
@@ -22,7 +32,7 @@ function Night() {
     <main>
       <header className="lv-top">
         <Link className="lv-btn lv-bare" to="/">
-          {icon(20, 2, <path d="M15 5l-7 7 7 7" />)}
+          {chevronLeft}
           Fjøset
         </Link>
       </header>
@@ -45,7 +55,7 @@ function Night() {
             {groupBy(seen.pictures, dateOf).map((ofDate) => (
               <section className="day" key={ofDate[0].id}>
                 <h2 className="lv-h2">{dateOf(ofDate[0].receivedAt)}</h2>
-                {groupBy(ofDate, (at) => Math.floor(at / HOUR)).map((ofHour) => <Hour key={ofHour[0].id} pictures={ofHour} />)}
+                {groupBy(ofDate, (at) => Math.floor(at / HOUR)).map((ofHour) => <Hour key={ofHour[0].id} pictures={ofHour} now={seen.now} />)}
               </section>
             ))}
             <p className="end">
@@ -58,16 +68,21 @@ function Night() {
   )
 }
 
-const Hour = ({ pictures }: { pictures: Picture[] }) => (
+const Hour = ({ pictures, now }: { pictures: Picture[]; now: number }) => (
   <section className="hour">
     <h3 className="lv-h3">{hourOf(pictures[0].receivedAt)}</h3>
     <ol className="lv-grid">
-      {pictures.map(({ id, receivedAt }) => (
-        <li className="lv-cell" key={id}>
-          <img className="lv-thumb lv-whole" loading="lazy" src={pictureUrl(id)} alt={`Bilde fra fjøset, ${timeOf(receivedAt)}`} />
-          {timeOf(receivedAt)}
-        </li>
-      ))}
+      {pictures.map((picture) => {
+        const [ten, time] = [tenOf(picture.receivedAt), timeOf(picture.receivedAt)]
+        return (
+          <li key={ten}>
+            <Link className="lv-cell" id={ten} to="/natta/$ten" params={{ ten }} state={{ tapped: { picture, now } }} aria-label={`Bilder fra ${time}`}>
+              <img className="lv-thumb lv-whole" loading="lazy" src={pictureUrl(picture.id)} alt={`Bilde fra fjøset, ${time}`} />
+              {time}
+            </Link>
+          </li>
+        )
+      })}
     </ol>
   </section>
 )
