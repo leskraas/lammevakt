@@ -10,8 +10,10 @@ export type Said = { state: 'in' | 'wrong' } | { state: 'refused'; until: number
  */
 export async function countTry(right: boolean, now = Date.now()): Promise<Said> {
   const at = new Date(now).toISOString()
-  // The update locks the row, so many tries at once are counted one by one. The select sees what they left.
-  const [counted, refused] = await (await database()).transaction([
+  // Every try locks the row first, so many at once are answered one by one, each after seeing what the last one left. The right
+  // code waits too: or it would get in among the wrong ones while they are still being counted.
+  const [, counted, refused] = await (await database()).transaction([
+    ['select 1 from code_tries for update', []],
     [
       `update code_tries set (wrong, refused_until) = (
          select case when cardinality(tried) < 10 then tried else '{}' end,
