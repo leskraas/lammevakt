@@ -615,6 +615,16 @@ test('on a phone on its side the picture, the age and the facts are all on the s
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(422)
 })
 
+test('leaving Fjøset lets its picture go, so a night of going back and forth does not fill the phone', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  await barn.upload(page, '#345')
+  await expect(age(page)).toBeVisible(inTime)
+  const src = (await page.getByRole('img').getAttribute('src'))!
+  await page.getByRole('link', { name: 'Se natta' }).tap()
+  await expect(page.getByRole('heading', { name: 'Natta', level: 1 })).toBeVisible()
+  expect(await page.evaluate((src) => fetch(src).then(() => 'still there', () => 'gone'), src)).toBe('gone')
+})
+
 test('a wrong address answers in Norwegian', async ({ page, barn }) => {
   expect((await page.goto(`${barn.url}finnes-ikke`))?.status()).toBe(404)
   await expect(page.getByRole('heading', { name: 'Siden finnes ikke' })).toBeVisible()
