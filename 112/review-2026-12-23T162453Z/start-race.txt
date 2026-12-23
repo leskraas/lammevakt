@@ -1,0 +1,6 @@
+# origin/main f0e41fd
+FTP 0.3 s late: 20 starts, FTP refused 20, HTTP failed 0, log not exactly one line 0
+as it is: 60 starts, FTP refused 2, HTTP failed 0, log not exactly one line 0
+# PR head dad7076
+FTP 0.3 s late: 20 starts, FTP refused 0, HTTP failed 0, log not exactly one line 0
+as it is: 60 starts, FTP refused 0, HTTP failed 0, log not exactly one line 0
