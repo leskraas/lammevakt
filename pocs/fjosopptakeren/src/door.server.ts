@@ -47,8 +47,10 @@ const empty = (status: number) => new Response(null, { status, headers: { 'cache
 export async function door(request: Request, pathname: string, isData: boolean) {
   const code = farmCode()
   const login = code && loginFor(code)
-  const letIn = !!login && same(getCookie(COOKIE) ?? '', login)
-  const opened: Says = { state: code === null ? 'silent' : 'new' }
+  const kept = getCookie(COOKIE)
+  const letIn = !!login && same(kept ?? '', login)
+  // Without a login to compare with, a setting is wrong, and nothing is known about what the phone has.
+  const opened: Says = { state: !login ? 'silent' : kept ? 'changed' : 'new' }
   const isPage = !isData && !pathname.startsWith('/bilde/')
 
   const form = request.headers.get('content-type')?.startsWith('application/x-www-form-urlencoded')

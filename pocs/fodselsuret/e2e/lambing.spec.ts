@@ -58,7 +58,7 @@ test('the farmer starts lambings, sees their clocks and ends them, on two phones
   })
 
   await test.step('«Ferdig» ends the lambing on both phones', async () => {
-    await page.clock.fastForward(700) // taps on the list wait 600 ms after it changes
+    await page.waitForTimeout(700) // taps on the list wait 600 ms after it changes. Not `fastForward`: the server refuses a tap from the next minute
     await lambing(page, 'Søye 2417').getByRole('button', { name: 'Ferdig' }).tap()
     await expect(page.getByRole('listitem').filter({ hasText: /^Søye 2417 ferdig \d\d:\d\d$/ }), 'its line takes the focus').toBeFocused()
     await expect(count(page)).toHaveText('1 fødsel i gang')

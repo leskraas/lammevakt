@@ -47,7 +47,7 @@ export const list = createServerFn()
   .middleware([keepErrors])
   .handler(async () => (signedIn() ? ongoing() : null))
 
-/** Signs this phone in when the code is the farm's. */
+/** Signs this phone in when the code is the farm's, and says how it went. */
 export const open = createServerFn({ method: 'POST' })
   .middleware([keepErrors])
   .validator((code: string) => {

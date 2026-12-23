@@ -45,4 +45,6 @@
     show(said.words, said.wrong)
     if (said.wrong) field.focus()
   })
+
+  document.querySelector('[data-focus]')?.focus() // the page that stood here is gone, and what had the focus with it
 }

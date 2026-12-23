@@ -51,6 +51,8 @@ type Barn = {
   /** Stops and wakes the receiver's process. Stopped, it takes the call and says nothing. */
   silence: () => void
   wake: () => void
+  /** Starts the app again with this code in its settings, at the same address. */
+  changeCode: (code: string) => Promise<void>
 }
 
 /** Runs the real receiver and the built app. The phone has given the farm's code, unless `letIn` is false. */
@@ -67,8 +69,13 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
     const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: appKey, FARM_CODE: farmCode, HOST: '127.0.0.1', PORT: String(app) }
     // Its own process group, since uv starts the receiver as a child.
     const receiver = spawn('uv', ['run', '--frozen', 'python', '-c', RECEIVER, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
-    const server = spawn(process.execPath, ['.output/server/index.mjs'], { env })
     let log = ''
+    const startApp = () => {
+      const started = spawn(process.execPath, ['.output/server/index.mjs'], { env })
+      for (const out of [started.stdout, started.stderr]) out.on('data', (text) => (log += text))
+      return started
+    }
+    let server = startApp()
     const send = (picture: Buffer) => execFileSync('curl', ['-sS', '-T', '-', '--user', 'cam-1:made-up', `ftp://127.0.0.1:${ftp}/snap.jpg`], { input: picture })
     /** Waits while the receiver reads, for the page may be asking it. */
     const openIndex = () => {
@@ -81,12 +88,12 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
       stoppedAt = Date.parse(time)
       writeFileSync(`${settings}.clock`, new Date(time).toISOString().replace('Z', '+00:00'))
     }
-    for (const out of [server.stdout, server.stderr]) out.on('data', (text) => (log += text))
     const url = `http://127.0.0.1:${app}/`
+    const shut = (address: string) =>
+      expect.poll(() => request.get(address).then((answer) => answer.status(), () => 0), { message: address, timeout: 20_000 }).toBe(401)
     try {
-      for (const [address, status] of [[env.RECEIVER_URL, 401], [url, 401]] as const) {
-        await expect.poll(() => request.get(address).then((answer) => answer.status(), () => 0), { message: address, timeout: 20_000 }).toBe(status)
-      }
+      await shut(env.RECEIVER_URL)
+      await shut(url)
       expect([receiver.exitCode, server.exitCode], 'both are ours, not another run’s').toEqual([null, null])
       if (letIn) await context.request.post(url, { form: { code: CODE } })
       await use({
@@ -140,6 +147,13 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
         },
         silence: () => process.kill(-receiver.pid!, 'SIGSTOP'),
         wake: () => process.kill(-receiver.pid!, 'SIGCONT'),
+        async changeCode(code) {
+          server.kill()
+          await once(server, 'exit')
+          env.FARM_CODE = code
+          server = startApp()
+          await shut(url)
+        },
       })
     } finally {
       server.kill()

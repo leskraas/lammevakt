@@ -1,7 +1,9 @@
-/** The key the app and the receiver share, or null when the setting is wrong. */
+/** The key the app and the receiver share, or null when the setting is wrong. Then only the log says why. */
 export function receiverKey() {
   const key = (process.env.RECEIVER_KEY ?? '').trim()
-  return /^[!-~]+$/.test(key) ? key : null
+  if (/^[!-~]+$/.test(key)) return key
+  console.error('RECEIVER_KEY must be set to the receiver’s key')
+  return null
 }
 
 /**
@@ -11,9 +13,9 @@ export function receiverKey() {
 export async function askReceiver<T>(path: string, read: (answer: Response) => Promise<T>, method = 'GET') {
   const { RECEIVER_URL = '' } = process.env
   const key = receiverKey()
+  if (!key) throw new Error('No answer')
   try {
     if (!URL.canParse(RECEIVER_URL)) throw new Error('RECEIVER_URL must be set to the receiver’s address')
-    if (!key) throw new Error('RECEIVER_KEY must be set to the receiver’s key')
     const url = new URL(path, RECEIVER_URL)
     const answer = await fetch(url, { method, headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(5_000) })
     if (!answer.ok) throw new Error(`The receiver answered ${answer.status} to ${url.pathname}`)
