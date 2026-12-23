@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { expectGoodPage, KEY, shownBytes, test } from './barn'
+import { CODE, expectGoodPage, KEY, shownBytes, test } from './barn'
 
 test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to anything
 
@@ -42,12 +42,12 @@ test('a picture the camera sends by FTP is on the phone when the page is opened,
   await expectGoodPage(page)
   expect(await page.locator('.lv-facts').evaluate((facts) => facts.getBoundingClientRect().top), 'the facts have not moved').toBe(factsTop)
 
-  expect((await page.request.get(`${barn.url}bilde/unknown`)).status()).toBe(502)
+  expect(await page.evaluate(async () => (await fetch('/bilde/unknown')).status)).toBe(502)
   await expect.poll(barn.log).toContain('The receiver answered 404')
   expect(barn.log()).not.toContain(KEY)
   const all = (await Promise.all(answers)).join()
   expect(all.includes('Venter på det første bildet'), 'the scripts were read too').toBe(true)
-  expect(all.includes(KEY), 'the key was sent to the browser').toBe(false)
+  for (const secret of [KEY, CODE]) expect(all.includes(secret), 'a secret was sent to the browser').toBe(false)
 })
 
 test('for the first 5 seconds without the picture the page says that it is fetching, never a time over an empty box', async ({ page, barn }) => {
@@ -302,7 +302,7 @@ test('when the receiver does not answer the page says so within 5 seconds, never
   barn.age((52 * 60 + 8) * 60 + 5)
   await expect(age(page)).toHaveText('52 t 8 min uten bilder', inTime)
   barn.silence()
-  await expect(page.getByText(/^Bilde \d+\.\s\S+ \d\d:\d\d:\d\d, 52\st\s8\smin\sgammelt$/)).toBeVisible(inTime)
+  await expect(page.getByText(/^Bilde \d+\.\s\S+ \d\d:\d\d:\d\d, 52\st\sgammelt$/)).toBeVisible(inTime)
   await expectGoodPage(page) // the longest line there is
 })
 
@@ -547,11 +547,11 @@ test('a slow answer does not make the picture older', async ({ page, barn }) => 
   expect(Math.abs(shown - (Date.now() - at) / 1000)).toBeLessThan(2)
 })
 
-test('a phone whose clock is an hour wrong shows the same age', async ({ page, barn, browser }) => {
+test('a phone whose clock is an hour wrong shows the same age', async ({ page, barn, browser, context: letIn }) => {
   await barn.upload(page, '#345')
   barn.age(4 * 60 + 20)
   for (const wrong of [0, 3_600_000, -3_600_000]) {
-    const context = await browser.newContext()
+    const context = await browser.newContext({ storageState: await letIn.storageState() })
     await context.addInitScript((ms) => {
       const right = Date.now
       Date.now = () => right() + ms
@@ -614,6 +614,46 @@ test('on a phone on its side the picture, the age and the facts are all on the s
   expect((await page.locator('.lv-shot').boundingBox())!.height, 'the picture is still a picture').toBeGreaterThanOrEqual(140)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(422)
 })
+
+/** Where the two links stand on small and larger phones. The first two have the browser's bars: not everything fits, so the page scrolls. */
+async function places(page: Page) {
+  const found = []
+  for (const [width, height] of [[375, 553], [320, 568], [320, 844], [360, 844], [389, 844], [390, 844], [430, 844]]) {
+    await page.setViewportSize({ width, height })
+    const [night, numbers] = [(await page.getByRole('link', { name: 'Se natta' }).boundingBox())!, (await page.getByRole('link', { name: 'Tall for 7 dager' }).boundingBox())!]
+    expect(night).toMatchObject({ x: 16, width: width - 2 * 16, height: 56 })
+    expect(numbers).toMatchObject({ x: 0, width, height: 56 })
+    if (height === 844) expect(numbers.y).toBe(844 - 8 - 56)
+    found.push({ width, height, night: night.y, numbers: numbers.y })
+  }
+  return found
+}
+
+// The words are as long as they get in September, 1008 hours is six weeks, and 120 hours in December is what #117 saw. The receiver's clock is set, so the day the test runs does not matter.
+for (const [now, minutes, said] of [
+  ['2026-04-28T18:09:30Z', 38, '38 min'],
+  ['2026-09-30T18:09:30Z', 52 * 60 + 48, '52 t 48 min'],
+  ['2026-12-28T18:09:30Z', 120 * 60 + 48, '120 t 48 min'],
+  ['2026-09-30T18:09:30Z', 200 * 60 + 48, '200 t 48 min'],
+  ['2026-11-10T18:09:30Z', 1008 * 60 + 48, '1008 t 48 min'],
+] as const) {
+  test(`«Se natta» and «Tall for 7 dager» stand still with a new picture, one ${said} old and no answer, and «Prøv igjen» fits between`, async ({ page, barn }) => {
+    test.setTimeout(60_000)
+    barn.setClock(now)
+    await barn.upload(page, '#345')
+    await page.goto(barn.url)
+    await expect(age(page)).toContainText('siden siste bilde')
+    const withPicture = await places(page)
+    barn.age(minutes * 60 + 5)
+    await expect(age(page)).toHaveText(`${said} uten bilder`, inTime)
+    expect(await places(page), 'with an answer').toEqual(withPicture)
+    barn.silence()
+    await expect(noAnswer(page)).toBeVisible(inTime)
+    expect(await places(page), 'without an answer').toEqual(withPicture)
+    const [night, button] = [(await page.getByRole('link', { name: 'Se natta' }).boundingBox())!, (await page.getByRole('button', { name: 'Prøv igjen' }).boundingBox())!]
+    expect(button.y - night.y - 56).toBeCloseTo(16)
+  })
+}
 
 test('leaving Fjøset lets its picture go, so a night of going back and forth does not fill the phone', async ({ page, barn }) => {
   await page.goto(barn.url)

@@ -5,7 +5,10 @@ end it, and see what was not saved.
 
 ## Sub-features
 
-- The code screen: «Gårdskode», once per phone.
+- The code screen: «Gårdskode», once per phone. The cookie is made from the code and `DATABASE_URL` with scrypt; a phone with a
+  cookie from before #118, made from the code alone, gets the code screen again.
+- «For mange forsøk. Prøv igjen etter 03:23.» from the tenth wrong code within 10 minutes, one count for the whole farm, in the
+  database. Until then the right code is refused too. A phone already let in goes on as before. «Åpne» stands still.
 - The list of ongoing lambings, nearest limit first, or «Ingen fødsler i gang».
 - «Fødsel i gang» with an optional name, and «Ferdig».
 - «Vannblære»: the 30-minute clock takes the straining clock's place. It can be logged once, or skipped,
@@ -27,8 +30,9 @@ A third number is a water bag that many minutes ago: `SEED="Søye 2388:80:24"` s
 The numbers after that are lambs, and the water bag may be empty: `SEED="Søye 2388:152:77:48,Binge 3:82::60:10"`.
 
 «Ingen kontakt.»: start it with `FARM_CODE=for-kort`, which is under 10 characters. `/` answers 500, and
-`FARM_CODE must be set` stands in the server's output and nowhere else. With `DATABASE_URL=` pointing at nothing, such as `postgres://a:b@127.0.0.1:1/c`, the code screen
-shows, and the right code leads to «Ingen kontakt.».
+`FARM_CODE must be set` stands in the server's output and nowhere else. The same with a malformed `DATABASE_URL`, or none in the production build (`DATABASE_URL must be set`).
+With `DATABASE_URL=` pointing at nothing, such as `postgres://a:b@127.0.0.1:1/c`, the code screen
+shows, and any code leads to «Ingen kontakt.»: without the count nobody new gets in.
 
 To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 `FARM_CODE=lam-eksempel DATABASE_URL=memory HOST=127.0.0.1 PORT=4120 node pocs/fodselsuret/.output/server/index.mjs`.
@@ -36,6 +40,9 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 ## Driving it with Playwright
 
 - `getByLabel('Gårdskode')`, button «Åpne»; the count is the `h1`.
+- The refusal: 10 wrong codes on the page, or replay its POST to `/_serverFn/` with another code in the body. It answers 200, with
+  `wrong` or `refused` in the body, and only the right code gives a `set-cookie`. `farm codes refused` stands in the server's
+  output. Start the server again to forget the count. The wait itself, without waiting: `e2e/tries.spec.ts`.
 - `getByLabel('Søye eller binge')`, button «Fødsel i gang». Each ongoing lambing is a `listitem` with its name as
   an `h2` and a button «Ferdig, <name>». After «Ferdig» its line reads «<name> ferdig 03:12» until a reload or
   the next start.
@@ -90,10 +97,12 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 
 - Use a phone context (`isMobile`, `hasTouch`, 390 × 844) before calling `tap()`.
 - Every button in the list ignores taps for 600 ms after the list changes or a message comes: wait before tapping.
-- A page clock that runs ahead (`page.clock.fastForward`) makes a start, too, a time in the future: reload first.
+- A page clock that runs ahead (`page.clock.fastForward`) makes every tap, a start too, a time in the future: reload
+  first. Even 700 ms is refused when it crosses into the next minute: wait with `page.waitForTimeout` instead.
 - The other phone's changes show after a reload or when the page is shown again, not live.
 - `SEED="A:119"` or `SEED="A:60:29"` passes the limit within a minute.
+- The count is the farm's, not the phone's: a test that uses it up shuts out every new context.
 - Every address but `/` leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4150.
+- `pnpm check` uses the ports 4112 to 4152.

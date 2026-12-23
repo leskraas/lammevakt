@@ -1,17 +1,28 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
-import css from '../styles.css?url'
+import { useEffect } from 'react'
+import { head } from '../head'
 
 export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-      { name: 'theme-color', content: '#111412' },
-      { title: 'Fjøsopptakeren' },
-    ],
-    links: [{ rel: 'stylesheet', href: css }, { rel: 'icon', href: 'data:,' }],
-  }),
-  component: () => (
+  head: () => head,
+  component: Root,
+})
+
+function Root() {
+  // The code page leaves the note when it opens this page: «Åpne» is gone, so the heading takes the focus,
+  // unless the farmer has moved it while the scripts were on their way.
+  useEffect(() => {
+    try {
+      if (!sessionStorage.getItem('opened')) return
+      sessionStorage.removeItem('opened')
+    } catch {
+      return // a browser that stores nothing
+    }
+    if (document.activeElement !== document.body) return
+    const title = document.querySelector('h1')
+    title?.setAttribute('tabindex', '-1')
+    title?.focus()
+  }, [])
+  return (
     <html lang="nb">
       <head><HeadContent /></head>
       <body>
@@ -19,5 +30,5 @@ export const Route = createRootRoute({
         <Scripts />
       </body>
     </html>
-  ),
-})
+  )
+}

@@ -22,6 +22,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from receiver.ftp import RateLimit
+from receiver.tries import CodeTries
 
 ROOT = Path(__file__).parent.parent
 KEY = "app-key-1"
@@ -30,6 +31,10 @@ GOOD = f'key = "{KEY}"\n[cameras]\ncam-1 = "{PASSWORD}"\n'
 QUIET_AFTER_1_S = "import receiver.ftp; receiver.ftp.Upload.timeout = 1"
 NO_CONNECTION_AFTER_1_S = "import receiver.ftp; receiver.ftp.PassiveDTP.timeout = 1"
 FULL_AFTER_50_KB = "import resource; resource.setrlimit(resource.RLIMIT_FSIZE, (50_000, 50_000))"
+CLOCK_STOPPED = (
+    "import datetime, receiver.store; receiver.store.datetime = type('Stopped', (datetime.datetime,),"
+    " {'now': lambda zone: datetime.datetime(2027, 4, 7, 4, 41, 20, tzinfo=zone)})"
+)
 
 
 def jpeg(content):
@@ -72,8 +77,8 @@ class ReceiverTest(unittest.TestCase):
         self.addCleanup(self.process.wait)
         self.addCleanup(self.process.kill)
         for _ in range(100):
-            try:
-                return socket.create_connection(("127.0.0.1", self.port)).close()
+            try:  # the FTP port opens last
+                return socket.create_connection(("127.0.0.1", self.ftp_port)).close()
             except OSError:
                 time.sleep(0.05)
         self.fail(f"the receiver did not start: {self.log()}")
@@ -171,8 +176,8 @@ class ReceiverTest(unittest.TestCase):
 
     def test_4_without_the_key_every_address_gives_the_same_401(self):
         self.start()
-        paths = ("/", "/cameras/cam-1/newest", "/cameras/cam-9/newest", "/cameras/cam-1/day",
-                 "/cameras/cam-1/pictures/a")
+        paths = ("/", "/cameras/cam-1/newest", "/cameras/cam-9/newest", "/cameras/cam-1/day", "/cameras/cam-1/week",
+                 "/cameras/cam-1/pictures/a", "/code/right", "/code/wrong")
         wrong = (None, "", "Bearer", "Bearer wrong", KEY)
         answers = {self.ask(path, sent, method)
                    for path in paths for sent in wrong for method in ("GET", "POST")}
@@ -457,16 +462,13 @@ class ReceiverTest(unittest.TestCase):
                     self.upload(new, "a.jpg", PICTURE)
 
     def test_23_the_day_is_the_first_picture_of_each_ten_minutes_and_whether_any_came_before(self):
-        self.start(
-            "import datetime, receiver.store; receiver.store.datetime = type('Stopped', (),"
-            " {'now': lambda zone: datetime.datetime(2027, 4, 7, 4, 41, 20, tzinfo=zone)})"
-        )
+        self.start(CLOCK_STOPPED)
 
         def day(camera="cam-1"):
             return json.loads(self.ask(f"/cameras/{camera}/day")[2])
 
         now = "2027-04-07T04:41:20.000Z"
-        self.assertEqual(day(), {"camera": "cam-1", "now": now, "before": False, "pictures": []})
+        self.assertEqual(day(), {"camera": "cam-1", "now": now, "before": False, "pictures": [], "gaps": []})
         times = ("2027-04-06T04:41:20.000Z", "2027-04-06T04:49:59.999Z", "2027-04-06T04:50:00.000Z",
                  "2027-04-07T04:40:01.000Z", "2027-04-07T04:40:00.000Z")  # the last two change places
         with closing(sqlite3.connect(self.folder / "data/pictures.db")) as db, db:
@@ -481,9 +483,9 @@ class ReceiverTest(unittest.TestCase):
         self.start(
             "import time; from receiver.store import Store\n"
             "def slow(ask): return lambda *of: time.sleep(0.3) or ask(*of)\n"
-            "Store.newest, Store.day = slow(Store.newest), slow(Store.day)"
+            "Store.newest, Store.day, Store.week = slow(Store.newest), slow(Store.day), slow(Store.week)"
         )
-        for hung_up, asked in enumerate(("newest", "day"), 1):
+        for hung_up, asked in enumerate(("newest", "day", "week"), 1):
             with socket.create_connection(("127.0.0.1", self.port)) as app:
                 app.sendall(f"GET /cameras/cam-1/{asked} HTTP/1.0\r\nAuthorization: Bearer {KEY}\r\n\r\n".encode())
                 time.sleep(0.1)  # the receiver has read the question
@@ -495,6 +497,99 @@ class ReceiverTest(unittest.TestCase):
             else:
                 self.fail(f"nothing was logged: {self.log()}")
         self.assertNotIn("pictures can't be read", self.log())
+
+    def test_25_the_week_has_one_cameras_pictures_and_the_last_one_before_them(self):
+        self.start()
+        self.assertEqual(self.week(), (None, []))
+        ftp = self.camera()
+        for size in (1, 2, 3, 4):
+            self.upload(ftp, "a.jpg", jpeg(b"x" * size))
+        self.upload(self.camera("cam-2"), "a.jpg", jpeg(b"another camera"))
+        now = datetime.now(UTC)
+        with closing(sqlite3.connect(self.folder / "data/pictures.db")) as db, db:
+            for number, days in enumerate((20, 9, 7, 0, 8.5), 1):
+                at = (now - timedelta(days=days)).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+                db.execute("UPDATE pictures SET received_at = ? WHERE number = ?", (at, number))
+            times = [at for (at,) in db.execute("SELECT received_at FROM pictures ORDER BY number")]
+            ids = [id for (id,) in db.execute("SELECT id FROM pictures ORDER BY number")]
+        size = len(jpeg(b""))
+        inside = [[times[2], size + 3], [times[3], size + 4]]
+        # Of the one before them only the time counts, so the owner may have deleted its file.
+        (self.folder / f"data/pictures/cam-1/{ids[1]}.jpg").unlink()
+        self.assertEqual(self.week(), (times[0], [[times[1], None], *inside]))
+        self.assertEqual(self.week("cam-2"), (times[4], [[times[4], None]]))
+        # A picture inside them has no made-up size.
+        (self.folder / f"data/pictures/cam-1/{ids[2]}.jpg").unlink()
+        self.assertEqual(self.ask("/cameras/cam-1/week")[0], 500)
+
+    def week(self, camera="cam-1"):
+        """When the first picture came, and the pictures."""
+        status, _, body = self.ask(f"/cameras/{camera}/week")
+        self.assertEqual(status, 200)
+        answer = json.loads(body)
+        self.assertLess(abs(datetime.now(UTC) - datetime.fromisoformat(answer["now"])), timedelta(seconds=5))
+        return answer["first"], answer["pictures"]
+
+    def test_26_ten_wrong_codes_in_ten_minutes_refuse_every_try_for_ten_more(self):
+        tries = CodeTries()
+        start = datetime(2027, 4, 7, 1, 0, tzinfo=UTC)
+        with patch("receiver.tries.datetime") as clock, self.assertLogs() as log:
+            def take(second, right=False):
+                clock.now.return_value = start + timedelta(seconds=second)
+                return tries.take(right)
+
+            self.assertEqual(take(0), ("wrong", None))
+            for _ in range(9):  # the first no longer counts
+                self.assertEqual(take(600), ("wrong", None))
+            self.assertEqual(take(601, right=True), ("in", None))
+            refused = ("refused", datetime(2027, 4, 7, 1, 21, 40, tzinfo=UTC))
+            self.assertEqual(take(700), refused)
+            self.assertEqual([take(1299), take(1299, right=True)], [refused, refused])
+            self.assertEqual([take(1300), take(1300, right=True)], [("wrong", None), ("in", None)])
+        self.assertEqual(len(log.output), 1)
+
+    def test_27_many_tries_at_once_do_not_slip_past(self):
+        self.start(  # slow to count, so that tries that don't wait for each other would meet
+            "import datetime, time, receiver.tries\n"
+            "class Slow(datetime.datetime):\n"
+            "    def __sub__(self, other): time.sleep(0.01); return super().__sub__(other)\n"
+            "receiver.tries.datetime = Slow"
+        )
+        self.assertEqual(self.ask("/code/maybe", method="POST")[0], 404)
+        self.assertEqual(self.ask("/code/right", method="POST")[2], b'{"answer": "in", "until": null}')
+        with ThreadPoolExecutor(20) as pool:
+            answers = [json.loads(answer[2])["answer"] for answer in
+                       pool.map(lambda _: self.ask("/code/wrong", method="POST"), range(20))]
+        self.assertEqual((answers.count("wrong"), answers.count("refused")), (9, 11))
+        self.assertIn(b'"refused"', self.ask("/code/right", method="POST")[2])
+
+    def test_28_the_day_gives_each_gap_over_ten_minutes_counted_from_every_picture(self):
+        self.start(CLOCK_STOPPED)
+        cameras = {
+            "cam-1": ("2027-04-05T20:10:00.000Z",  # the last one before the day
+                      "2027-04-06T07:55:00.000Z",
+                      "2027-04-06T08:05:00.000Z",  # exactly 10 minutes is not over the limit
+                      "2027-04-06T08:09:00.000Z",  # not the first of its ten minutes
+                      "2027-04-06T08:19:00.001Z",
+                      "2027-04-06T08:29:00.100Z", "2027-04-06T08:29:00.000Z",  # saved in the other order
+                      "2027-04-06T08:39:00.000Z",
+                      "2027-04-07T04:31:19.999Z"),
+            "cam-2": ("2027-04-04T20:00:00.000Z", "2027-04-05T00:33:12.000Z"),
+        }
+        with closing(sqlite3.connect(self.folder / "data/pictures.db")) as db, db:
+            db.executemany(
+                "INSERT INTO pictures (camera, id, received_at, camera_file_name) VALUES (?, ?, ?, '')",
+                [(camera, f"{camera}-{i}", at) for camera, times in cameras.items() for i, at in enumerate(times)],
+            )
+        gaps = {camera: [(gap["from"][5:], gap["to"] and gap["to"][5:])
+                         for gap in json.loads(self.ask(f"/cameras/{camera}/day")[2])["gaps"]] for camera in cameras}
+        self.assertEqual(gaps, {
+            "cam-1": [("04-07T04:31:19.999Z", None),
+                      ("04-06T08:39:00.000Z", "04-07T04:31:19.999Z"),
+                      ("04-06T08:09:00.000Z", "04-06T08:19:00.001Z"),
+                      ("04-05T20:10:00.000Z", "04-06T07:55:00.000Z")],
+            "cam-2": [("04-05T00:33:12.000Z", None)],
+        })
 
 
 if __name__ == "__main__":

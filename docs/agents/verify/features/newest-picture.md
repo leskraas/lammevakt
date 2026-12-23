@@ -12,14 +12,20 @@
   than 20 hours old has its date.
 - «Får ikke kontakt med Lammevakt», «Vet ikke», «5 sek uten svar» and «Prøv igjen», 5 seconds after the first question
   without an answer, or when nothing has come of a picture's download for 5 seconds. Never amber. An earlier picture
-  stays, with «Bilde 03:08:00, 4 min gammelt», dimmed from 1 minute. The page goes on asking and comes back by itself.
+  stays, with «Bilde 03:08:00, 4 min gammelt», dimmed from 1 minute. More than 20 hours old, it has its date and its age
+  in whole hours: «Bilde 28. september 20:08:58, 52 t gammelt». The page goes on asking and comes back by itself.
 - A new picture takes the old one's place within 15 seconds without a reload, together with its time and age.
 - «Henter siste bilde» until the first picture can be drawn or 5 seconds have gone, and when the phone is taken up
   again, over the last picture, dimmed from 1 minute. The time the phone slept does not count as «uten svar».
 - On a slow link a download goes on while the page asks, one at a time, for as long as something keeps coming. Until
   the new picture can be drawn the old one stays, with its own time and age. If that one is 10 minutes old or more the
   page says «Henter siste bilde» over it, since the receiver has a newer one.
-- «Se natta», 407 px from the top at 390 px with and without an answer, opens [Natta](natta.md).
+- «Se natta», 407 px from the top at 390 px, opens [Natta](natta.md). From 320 to 430 px it stands still with a new
+  picture, an old one (to six weeks, in any month) and no answer. Under 390 px it stands 20 px lower than the words of
+  today need, since there the longest words take one line more.
+- «Tall for 7 dager», 8 px from the bottom of the screen, opens [the numbers](numbers.md). On a screen too short for it
+  and «Prøv igjen», under about 640 px, it comes last on the page. It stands still with and without an answer on both, also when the fact
+  takes three lines (a picture over 20 hours old on a small phone).
 - «Venter på det første bildet» before the camera has sent anything.
 
 ## How to get to it
@@ -29,18 +35,19 @@ Launch the receiver as [the guide](../README.md) says, then in the same shell, f
 ```bash
 export APP_PORT=14110
 pnpm --dir pocs/fjosopptakeren install --frozen-lockfile && pnpm --dir pocs/fjosopptakeren build
-RECEIVER_URL="http://127.0.0.1:$PORT" RECEIVER_KEY="$KEY" HOST=127.0.0.1 PORT=$APP_PORT \
+RECEIVER_URL="http://127.0.0.1:$PORT" RECEIVER_KEY="$KEY" FARM_CODE=lam-eksempel HOST=127.0.0.1 PORT=$APP_PORT \
   node pocs/fjosopptakeren/.output/server/index.mjs > "$QA_DIR/app-log" 2>&1 & APP=$!
 ```
 
-It is ready when `http://127.0.0.1:14110/` answers 200. Stop it with `kill $APP`, before the guide's cleanup.
+It is ready when `curl` of `http://127.0.0.1:14110/` answers 401. The page asks for the code first, `lam-eksempel`:
+[farm-code.md](farm-code.md). Stop it with `kill $APP`, before the guide's cleanup.
 It shows the camera `cam-1`; `CAMERA=cam-2` in front shows another.
 
 ## Driving it with Playwright
 
 - The picture is `getByRole('img', { name: /bilde fra fjøset/ })`, «Siste» or «Gammelt» in front, the sentence under it an `h2`. With a
   picture the age stands there instead, `.lv-num`. The header's state is `getByRole('status')`, and the only button
-  «Prøv igjen», «Prøver» while it asks: «Se natta» is a link. The picture's `src` is a `blob:` address: read its bytes with `fetch` in the page.
+  «Prøv igjen», «Prøver» while it asks: «Se natta» and «Tall for 7 dager» are links. The picture's `src` is a `blob:` address: read its bytes with `fetch` in the page.
 - The page asks with a GET to `/_serverFn/` when it is opened, every 5 seconds, and at once on `visibilitychange`.
   Hold those requests, or the ones to `/bilde/`, with `page.route` to see «Henter siste bilde» for 5 seconds and then
   «Får ikke kontakt med Lammevakt». `page.route`
@@ -80,5 +87,5 @@ EOF
 - The first HTML always says «Henter siste bilde»: the page asks the receiver itself, after it is drawn.
 - The age counts from the receiver's clock (its `Date` header, whole seconds), so it can be a second or two off.
 - `RECEIVER_URL` or `RECEIVER_KEY` missing or wrong looks the same as no answer. The app's output says which.
-- There is no access code yet: whoever reaches the app sees the picture. Keep it on `127.0.0.1`.
+- The phone keeps no picture (`no-store`): only the open page holds the one it shows.
 - `pnpm test` picks free ports, and uses curl for the upload.

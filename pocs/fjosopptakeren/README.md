@@ -13,7 +13,12 @@ A TanStack Start app in `src/` (ADR 0002). «Fjøset» has the camera's newest p
 came and how old it is by the receiver's clock. While it is open it asks the receiver every 5 seconds. From 10 minutes
 without a picture it says that it can't see the barn, and after 5 seconds without an answer that it gets none.
 
-«Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first.
+«Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first,
+with each gap of more than 10 minutes where it was, and a line over the whole day.
+It fetches only the pictures near the screen, and asks when it is opened and when the phone is taken up again.
+
+«Tall for 7 dager», behind the link at the bottom, has the numbers the verdict needs, worked out in `src/numbers.ts`.
+How to drive it by hand: `docs/agents/verify/features/numbers.md`.
 
 With the receiver running (below), and its key in `$KEY`:
 
@@ -22,8 +27,56 @@ pnpm install --frozen-lockfile
 RECEIVER_URL=http://127.0.0.1:8080 RECEIVER_KEY="$KEY" pnpm dev   # http://127.0.0.1:4110
 ```
 
-`CAMERA` picks the camera, `cam-1` when it is not set. The key stays on the server. **Do not put the page online
-yet:** until the farm's access code is built, whoever has the address sees the pictures.
+`CAMERA` picks the camera, `cam-1` when it is not set. The key stays on the server.
+`FARM_CODE` is the farm's code, 10 to 200 characters; `pnpm dev` uses the made-up `lam-eksempel` when it is not set.
+
+### Who gets in
+
+A phone gets in with the farm's code, typed once. `src/start.ts` puts one check, `src/door.server.ts`, in front of every
+address, so an address added later is shut too. Open to all are only the files in `public/` and the built scripts and
+styles. An address the framework can't read, such as `/%E0%A4%A`, gets its short error before the check.
+
+The app compares the code, and the receiver counts: the tenth wrong code within 10 minutes makes it refuse every try, the
+right code too, for 10 minutes. It is one count for the whole farm, and a restart of the receiver forgets it. A phone already
+let in notices nothing. What such a phone keeps is made from the code and the receiver's key, so a stranger can't try codes
+past the count, and a new code or a new key logs every phone out. **An older receiver can't count, so with one this app lets nobody new in:** update the receiver first.
+
+A page that is open gives way at its next question: a data call that is refused hides the page and loads it again (`src/start.ts`), and the
+code page then stands there with «Koden er byttet. Skriv den nye.». «Fjøset» asks every 5 seconds, «Natta» and
+«Tall for 7 dager» when they are opened and when the phone is taken up again. A new key says the same, though the code is the old one.
+
+### Put it online
+
+For the owner, in this order:
+
+1. **Update the receiver** on its machine: [receiver/deploy/README.md](receiver/deploy/README.md), step 2.
+2. **Enter the settings in Vercel**, in a project with `pocs/fjosopptakeren` as its root directory:
+
+   | Setting | Value |
+   | --- | --- |
+   | `FARM_CODE` | the farm's code, the same as in Fødselsuret's project |
+   | `RECEIVER_URL` | the receiver's address, `https://fjos.example.no` |
+   | `RECEIVER_KEY` | the key from the receiver's settings |
+   | `CAMERA` | only when it is not `cam-1` |
+
+3. **Put the app online**: deploy `main`, and type the code. What it says when a setting is wrong:
+
+   | It says | Look at |
+   | --- | --- |
+   | «Får ikke kontakt. Prøv igjen.» | `FARM_CODE` is missing or too short or long, or `RECEIVER_URL` or `RECEIVER_KEY` is missing or wrong. The log says why |
+   | «Feil kode. Prøv igjen.» for the right code | `FARM_CODE` is mistyped. The log says nothing |
+   | «Får ikke kontakt med Lammevakt» on «Fjøset», behind the code | `CAMERA` is wrong, when it is there from the start. The log says why |
+
+The code must be hard to guess: Fødselsuret opens with the same one, and each app allows ten wrong tries per 10 minutes. The app only checks that it has
+10 to 200 characters. For a new code, small letters, digits and single hyphens are easy to type on a phone. Change it in
+both projects and deploy both: a new code logs every phone out.
+
+### On the farmer's phone
+
+Open the page in Safari and type the code there first, then add it to the home screen: the app there should then be let in already
+(not tried on an iPhone yet, #1). In the other order he types it twice.
+
+### Test it
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
 uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
@@ -73,11 +126,20 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 | --- | --- |
 | `200 {"camera": "cam-1", "picture": null}` | the camera has sent nothing yet |
 | `200 {"camera": "cam-1", "picture": {"id": "…", "receivedAt": "2026-12-22T09:46:20.303Z"}}` | the picture received last; its bytes are at `/cameras/cam-1/pictures/<id>` |
-| `200 {"camera": "cam-1", "now": "…", "before": true, "pictures": [{"id": "…", "receivedAt": "…"}, …]}` | from `/cameras/cam-1/day`: the first picture of each ten minutes in the 24 hours up to `now`, the receiver's clock, newest first; `before` says whether any picture came earlier |
+| `200 {"camera": "cam-1", "now": "…", "before": true, "pictures": [{"id": "…", "receivedAt": "…"}, …], "gaps": [{"from": "…", "to": "…"}, …]}` | from `/cameras/cam-1/day`: the first picture of each ten minutes in the 24 hours up to `now`, the receiver's clock, newest first; `before` says whether any picture came earlier; `gaps` has the times of the last picture before and the first after each stretch of more than 10 minutes without any, newest first, with `"to": null` while it goes on |
+| `200 {"now": "…", "first": "…", "pictures": [["2026-12-22T09:46:20.303Z", 350000], …]}` | from `/cameras/cam-1/week`: the clock, when the first picture ever came, and the time and bytes of each from the last 8 days, after the last one before them, which has `null` for its bytes |
 | `404 {"error": "unknown picture"}` | this camera has no picture with that id |
 | `404 {"error": "unknown camera"}` | no account has that name |
 | `401 {"error": "key missing or wrong"}` | the same on every address |
 | `500 {"error": "the pictures can't be read"}` | the disk or the index failed; the log says how |
+
+After a try of the farm's code the app sends `POST /code/right` or `POST /code/wrong`, never the code itself:
+
+| Answer | Means |
+| --- | --- |
+| `200 {"answer": "in", "until": null}` | let the phone in |
+| `200 {"answer": "wrong", "until": null}` | it was wrong, and has been counted |
+| `200 {"answer": "refused", "until": "2027-04-07T01:22:20.000Z"}` | too many wrong ones: no code is taken before `until` |
 
 ### What it does not store
 

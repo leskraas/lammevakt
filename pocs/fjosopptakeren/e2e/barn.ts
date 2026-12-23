@@ -10,6 +10,22 @@ import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test as base, type Page } from '@playwright/test'
 
 export const KEY = 'made-up-key'
+export const CODE = 'lam-eksempel'
+
+/** Runs the receiver with the clock a test has set, or the machine's own until then. */
+const RECEIVER = `
+import sys, http.server, receiver.store, receiver.tries
+from pathlib import Path
+class Clock(receiver.store.datetime):
+    @classmethod
+    def now(cls, tz=None):
+        said = Path(sys.argv[1] + ".clock")
+        return cls.fromisoformat(said.read_text()) if said.exists() else super().now(tz)
+receiver.store.datetime = receiver.tries.datetime = Clock
+said_at = http.server.BaseHTTPRequestHandler.date_time_string
+http.server.BaseHTTPRequestHandler.date_time_string = lambda self, at=None: said_at(self, at or Clock.now().timestamp())
+from receiver.__main__ import main
+main()`
 
 type Barn = {
   url: string
@@ -21,37 +37,65 @@ type Barn = {
   draw: (page: Page, colour: string, height?: number) => Promise<Buffer>
   /** Uploads a generated 4:3 picture as the camera does, and gives its bytes. */
   upload: (page: Page, colour: string) => Promise<Buffer>
-  /** Stores the same picture as received at each of these times, in this order, without the camera's 60 a minute. */
+  /**
+   * Stores the same picture as received at each of these times, in this order, without the camera's 60 a minute.
+   * Oldest first, as a camera sends them: the receiver's read of the day stops at the first one before it.
+   */
   fill: (picture: Buffer, times: number[]) => void
-  /** Makes the newest picture this many seconds old. */
+  /** Uploads bytes with the parts of a JPEG as the camera does, this many kB, at this time by the receiver's clock. */
+  uploadAt: (time: string, kB: number) => void
+  /** Stops the receiver's clock at this time, for its answers, the pictures, «Natta», the numbers and the count of codes. */
+  setClock: (time: string) => void
+  /** Makes the newest picture this many seconds old by the receiver's clock. */
   age: (seconds: number) => void
   /** Stops and wakes the receiver's process. Stopped, it takes the call and says nothing. */
   silence: () => void
   wake: () => void
+  /** Starts the app again with this code in its settings, at the same address. */
+  changeCode: (code: string) => Promise<void>
 }
 
-/** Runs the real receiver and the built app. */
-export const test = base.extend<{ barn: Barn; clock: string }>({
-  /** What the receiver's store always takes the time to be, such as 2027-04-07T04:41:20+00:00. Empty: the right time. */
-  clock: ['', { option: true }],
-  barn: async ({ request, clock }, use) => {
-    const stopClock = clock && `import datetime, receiver.store; receiver.store.datetime = type("Stopped", (), {"now": lambda zone: datetime.datetime.fromisoformat("${clock}")})`
+/** Runs the real receiver and the built app. The phone has given the farm's code, unless `letIn` is false. */
+export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; appKey: string }>({
+  letIn: [true, { option: true }],
+  farmCode: [` ${CODE}\n`, { option: true }],
+  /** The receiver's key as the app has it. */
+  appKey: [KEY, { option: true }],
+  barn: async ({ request, context, letIn, farmCode, appKey }, use) => {
     const [app, http, ftp] = await freePorts(3)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
     writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
-    const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, HOST: '127.0.0.1', PORT: String(app) }
+    const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: appKey, FARM_CODE: farmCode, HOST: '127.0.0.1', PORT: String(app) }
     // Its own process group, since uv starts the receiver as a child.
-    const receiver = spawn('uv', ['run', '--frozen', 'python', '-c', `${stopClock}\nfrom receiver.__main__ import main; main()`, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
-    const server = spawn(process.execPath, ['.output/server/index.mjs'], { env })
+    const receiver = spawn('uv', ['run', '--frozen', 'python', '-c', RECEIVER, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
     let log = ''
-    for (const out of [server.stdout, server.stderr]) out.on('data', (text) => (log += text))
+    const startApp = () => {
+      const started = spawn(process.execPath, ['.output/server/index.mjs'], { env })
+      for (const out of [started.stdout, started.stderr]) out.on('data', (text) => (log += text))
+      return started
+    }
+    let server = startApp()
+    const send = (picture: Buffer) => execFileSync('curl', ['-sS', '-T', '-', '--user', 'cam-1:made-up', `ftp://127.0.0.1:${ftp}/snap.jpg`], { input: picture })
+    /** Waits while the receiver reads, for the page may be asking it. */
+    const openIndex = () => {
+      const db = new DatabaseSync(join(folder, 'data/pictures.db'))
+      db.exec('PRAGMA busy_timeout = 5000')
+      return db
+    }
+    let stoppedAt: number | undefined
+    const setClock = (time: string) => {
+      stoppedAt = Date.parse(time)
+      writeFileSync(`${settings}.clock`, new Date(time).toISOString().replace('Z', '+00:00'))
+    }
     const url = `http://127.0.0.1:${app}/`
+    const shut = (address: string) =>
+      expect.poll(() => request.get(address).then((answer) => answer.status(), () => 0), { message: address, timeout: 20_000 }).toBe(401)
     try {
-      for (const [address, status] of [[env.RECEIVER_URL, 401], [url, 200]] as const) {
-        await expect.poll(() => request.get(address).then((answer) => answer.status(), () => 0), { message: address, timeout: 20_000 }).toBe(status)
-      }
+      await shut(env.RECEIVER_URL)
+      await shut(url)
       expect([receiver.exitCode, server.exitCode], 'both are ours, not another run’s').toEqual([null, null])
+      if (letIn) await context.request.post(url, { form: { code: CODE } })
       await use({
         url,
         log: () => log,
@@ -74,11 +118,11 @@ export const test = base.extend<{ barn: Barn; clock: string }>({
         },
         async upload(page, colour) {
           const picture = await this.draw(page, colour)
-          execFileSync('curl', ['-sS', '-T', '-', '--user', 'cam-1:made-up', `ftp://127.0.0.1:${ftp}/snap.jpg`], { input: picture })
+          send(picture)
           return picture
         },
         fill(picture, times) {
-          const db = new DatabaseSync(join(folder, 'data/pictures.db'))
+          const db = openIndex()
           const add = db.prepare("INSERT INTO pictures (camera, id, received_at, camera_file_name) VALUES ('cam-1', ?, ?, '')")
           const drawn = join(folder, `${randomBytes(16).toString('hex')}.jpg`)
           writeFileSync(drawn, picture)
@@ -91,13 +135,25 @@ export const test = base.extend<{ barn: Barn; clock: string }>({
           db.exec('COMMIT')
           db.close()
         },
+        uploadAt(time, kB) {
+          setClock(time)
+          send(Buffer.concat([Buffer.from('ffd8ffda0002', 'hex'), Buffer.alloc(kB * 1000 - 8), Buffer.from('ffd9', 'hex')]))
+        },
+        setClock,
         age(seconds) {
-          const db = new DatabaseSync(join(folder, 'data/pictures.db'))
-          db.prepare('UPDATE pictures SET received_at = ? WHERE number = (SELECT max(number) FROM pictures)').run(new Date(Date.now() - seconds * 1000).toISOString())
+          const db = openIndex()
+          db.prepare('UPDATE pictures SET received_at = ? WHERE number = (SELECT max(number) FROM pictures)').run(new Date((stoppedAt ?? Date.now()) - seconds * 1000).toISOString())
           db.close()
         },
         silence: () => process.kill(-receiver.pid!, 'SIGSTOP'),
         wake: () => process.kill(-receiver.pid!, 'SIGCONT'),
+        async changeCode(code) {
+          server.kill()
+          await once(server, 'exit')
+          env.FARM_CODE = code
+          server = startApp()
+          await shut(url)
+        },
       })
     } finally {
       server.kill()
@@ -125,9 +181,18 @@ export async function shownBytes(page: Page) {
   return Buffer.from(base64, 'base64')
 }
 
+/** The phone sleeps, long enough for a question asked by mistake to be sent, and is taken up again. */
+export const takeUp = (page: Page) => page.evaluate(async () => {
+  for (const hidden of [true, false]) {
+    Object.defineProperty(document, 'hidden', { value: hidden, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    if (hidden) await new Promise((slept) => setTimeout(slept, 200))
+  }
+})
+
 /** Holds on every state of the page. 195 px is a 390 px phone with everything at 200 %. */
 export async function expectGoodPage(page: Page) {
-  for (const width of [195, 320, 390]) {
+  for (const width of [1440, 195, 320, 390]) {
     await page.setViewportSize({ width, height: 844 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scrolling at ${width} px`).toBeLessThanOrEqual(width)
     const { violations } = await new AxeBuilder({ page }).analyze()

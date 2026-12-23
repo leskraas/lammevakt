@@ -6,6 +6,8 @@ phone viewport with Playwright, and what counts as evidence.
 - `pocs/fjosopptakeren`, the farmer's page «Fjøset». Drive it on a phone viewport
   with Playwright, with a receiver behind it: [features/newest-picture.md](features/newest-picture.md).
   Its page «Natta», the last day: [features/natta.md](features/natta.md).
+  Its page «Tall for 7 dager»: [features/numbers.md](features/numbers.md).
+  It opens with the farm's code: [features/farm-code.md](features/farm-code.md).
 - `pocs/fjosopptakeren`, the receiver, has no screen. Drive it over FTP and HTTP:
   [features/receiver.md](features/receiver.md). The sections below are its own.
   Putting it online has its own: [features/receiver-online.md](features/receiver-online.md).
@@ -52,12 +54,15 @@ sample images to a local receiver.
 
 ## Budgets
 
-For «Fjøset» and «Natta», set from what they do on 2026-12-23. `pnpm --dir pocs/fjosopptakeren test` measures them all.
+For «Fjøset», «Natta» and «Tall for 7 dager», set from what they do on 2026-12-23. `pnpm --dir pocs/fjosopptakeren test` measures them all.
 
 | What | Limit |
 | --- | --- |
-| Questions to `/_serverFn/` while Fjøset is open | 1 every 5 seconds, 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» unless one is on its way |
-| Questions to `/_serverFn/` when Natta is opened, and the size of the answer | 1, under 20 kB |
+| Questions to `/_serverFn/` while «Fjøset» is open | 1 every 5 seconds, 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» unless one is on its way |
+| Questions to `/_serverFn/` when «Natta» is opened, and the size of the answer | 1, under 20 kB for a day without gaps; under 35 kB with 144 gaps, the most a day can have |
+| Questions to `/_serverFn/` while «Natta» stays open | 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» |
+| Small pictures (`/bilde/<id>`) fetched when «Natta» is opened at 390 × 844 with 17,280 pictures | 30 of 145 |
+| Questions to `/_serverFn/` from «Tall for 7 dager» | 1 when opened, 1 when it becomes visible again and 1 for each tap on «Prøv igjen», and only the last one still waits |
 | Downloads of one picture (`/bilde/<id>`) | 1 |
 | axe findings, `serious` or `critical`, in any state | 0 |
 

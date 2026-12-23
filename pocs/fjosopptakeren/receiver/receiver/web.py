@@ -5,12 +5,17 @@ import re
 import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from .store import as_text
+from .tries import CodeTries
+
 
 def _picture(row):
     return {"id": row[0], "receivedAt": row[1]}
 
 
 def web_server(settings, store):
+    tries = CodeTries()
+
     class Handler(BaseHTTPRequestHandler):
         timeout = 10
 
@@ -25,7 +30,7 @@ def web_server(settings, store):
             return False
 
         def do_GET(self):
-            match = re.fullmatch(r"/cameras/([^/]+)/(newest|day|pictures/([^/]+))", self.path)
+            match = re.fullmatch(r"/cameras/([^/]+)/(newest|day|week|pictures/([^/]+))", self.path)
             if not match:
                 return self._json(404, {"error": "unknown address"})
             camera, asked, id = match.groups()
@@ -36,6 +41,8 @@ def web_server(settings, store):
                     found = store.newest(camera)
                 elif asked == "day":
                     found = store.day(camera)
+                elif asked == "week":
+                    found = store.week(camera)
                 else:
                     found = store.read(camera, id)
             except (OSError, sqlite3.Error):
@@ -45,12 +52,23 @@ def web_server(settings, store):
             if asked == "newest":
                 return self._json(200, {"camera": camera, "picture": found and _picture(found)})
             if asked == "day":
-                now, pictures, before = found
-                day = {"now": now, "before": before, "pictures": [_picture(row) for row in pictures]}
+                day = {"now": found.now, "before": found.before, "pictures": [_picture(row) for row in found.pictures],
+                       "gaps": [{"from": a, "to": b} for a, b in found.gaps]}
                 return self._json(200, {"camera": camera, **day})
+            if asked == "week":
+                now, first, pictures = found
+                return self._json(200, {"now": now, "first": first, "pictures": pictures})
             if found is None:
                 return self._json(404, {"error": "unknown picture"})
             self._answer(200, "image/jpeg", found)
+
+        def do_POST(self):
+            # The app has compared the code: only what it found comes here, never the code.
+            match = re.fullmatch(r"/code/(right|wrong)", self.path)
+            if not match:
+                return self._json(404, {"error": "unknown address"})
+            answer, until = tries.take(match[1] == "right")
+            self._json(200, {"answer": answer, "until": until and as_text(until)})
 
         def _json(self, status, body):
             self._answer(status, "application/json", json.dumps(body).encode())
