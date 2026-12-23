@@ -1,0 +1,27 @@
+Head 430289bdf2c975a9ae35692df2f821c852ef167d, full suite, 5 more runs, each in its own process namespace
+## head run 1
+  34 passed (47.5s)
+## head run 2
+  34 passed (44.4s)
+## head run 3
+  34 passed (44.8s)
+## head run 4
+  34 passed (44.1s)
+## head run 5
+  34 passed (43.7s)
+
+origin/main cee920143f2e6165a0ae62e269879f251ef34c5b, full suite, 6 runs
+## main run 1
+  32 passed (41.0s)
+## main run 2
+  32 passed (40.8s)
+## main run 3
+  32 passed (40.7s)
+## main run 4
+  32 passed (41.0s)
+## main run 5
+  32 passed (41.3s)
+## main run 6
+  32 passed (40.8s)
+
+answers.spec.ts:71 alone, 30 runs each: main 30 passed, head 30 passed

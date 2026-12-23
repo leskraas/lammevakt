@@ -1,0 +1,21 @@
+## new e2e/serve.spec.ts with main's teardown (server.kill(), not awaited): must fail
+Running 2 tests using 1 worker
+  ✓  1 e2e/serve.spec.ts:8:1 › a test opens the list, which starts the database (2.3s)
+  ✘  2 e2e/serve.spec.ts:15:1 › its server is gone when the next test starts (2ms)
+  1) e2e/serve.spec.ts:15:1 › its server is gone when the next test starts ─────────────────────────
+    Error: expect(received).toThrow(expected)
+    Expected substring: "ESRCH"
+    Received function did not throw
+      14 |
+      15 | test('its server is gone when the next test starts', () => {
+    > 16 |   expect(() => process.kill(pid, 0)).toThrow('ESRCH')
+         |                                      ^
+      17 | })
+      18 |
+        at /tmp/claude-0/s/396228313044/scratchpad/f/qa85-mut/pocs/fodselsuret/e2e/serve.spec.ts:16:38
+    Error Context: test-results/serve-its-server-is-gone-when-the-next-test-starts/error-context.md
+  1 failed
+    e2e/serve.spec.ts:15:1 › its server is gone when the next test starts ──────────────────────────
+  1 passed (2.8s)
+$ pgrep -af server/index.mjs (8 s after)
+98 /opt/node22/bin/node .output/server/index.mjs

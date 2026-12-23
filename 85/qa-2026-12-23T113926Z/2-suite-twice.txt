@@ -1,0 +1,130 @@
+## run 1: $ pnpm check
+  ✓   7 e2e/actions.spec.ts:90:1 › a «Vannblære» is one step with the time of the tap, and one log row, however often it is sent (16ms)
+  ✓   8 e2e/actions.spec.ts:107:1 › a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged (21ms)
+  ✓   9 e2e/actions.spec.ts:138:1 › a finished lambing takes no «Vannblære» (14ms)
+  ✓  10 e2e/actions.spec.ts:145:1 › a start and a «Ferdig» are saved with the time of the tap, which is never in the future (18ms)
+  ✓  11 e2e/clock.spec.ts:10:1 › the last step logged decides the clock, when it runs from and when its limit is reached (2ms)
+  ✓  12 e2e/clock.spec.ts:18:1 › the water bag clock counts to 30 minutes, then past it, and its limit line is full at 45 (2ms)
+  ✓  13 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (3.3s)
+  ✓  14 e2e/light-button.spec.ts:12:3 › the light button of the design system never lets the dark page through, and shows that it is pressed (522ms)
+  ✓  15 e2e/light-button.spec.ts:12:3 › the light button of this app never lets the dark page through, and shows that it is pressed (517ms)
+  ✓   1 e2e/answers.spec.ts:18:1 › a start whose answer is lost is one lambing, not two (7.9s)
+  ✓  16 e2e/open.spec.ts:4:1 › the farm's code opens the app once per phone, and nothing else does (3.4s)
+  ✓  18 e2e/open.spec.ts:76:1 › when the server fails, the page says so and only the log says why (712ms)
+  ✓  19 e2e/open.spec.ts:107:1 › when the database fails, the page says so and only the log says why (540ms)
+  ✓  20 e2e/open.spec.ts:120:1 › a database address pasted with something around it never reaches the log (461ms)
+  ✓  21 e2e/serve.spec.ts:8:1 › a test opens the list, which starts the database (2.3s)
+  ✓  22 e2e/serve.spec.ts:15:1 › its server is gone when the next test starts (1ms)
+  ✘  17 e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer (7.0s)
+  ✓  24 e2e/answers.spec.ts:137:1 › a slow answer never turns the clock back (2.7s)
+  ✓  23 e2e/unsaved.spec.ts:34:1 › a step that is not saved says so and the old clock runs on, until «Prøv igjen» saves it with its first time (5.1s)
+  ✓  25 e2e/answers.spec.ts:159:1 › the start bar never covers what has the focus (2.6s)
+  ✓  27 e2e/water-bag.spec.ts:10:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock (4.9s)
+  ✓  26 e2e/unsaved.spec.ts:78:1 › «Prøv igjen» saves the change with the time of the first tap, and «Forkast» changes nothing (7.0s)
+  ✓  28 e2e/water-bag.spec.ts:112:1 › a «Vannblære» that is not saved leaves the clock running, and one whose answer is lost is one step (3.8s)
+  ✓  29 e2e/unsaved.spec.ts:126:1 › a start that is not saved is a card without a clock, in view, and another can be started (5.4s)
+  ✓  31 e2e/unsaved.spec.ts:170:1 › «Ingen kontakt» stands from the first request that fails until one is answered, and moves no button (2.3s)
+  ✓  30 e2e/water-bag.spec.ts:132:1 › a lambing that moves out of view after a tap is brought back, also when another phone was first or no answer came (5.8s)
+  ✓  32 e2e/unsaved.spec.ts:206:1 › the message comes when the first try gets no answer, not when the last one gives up (3.0s)
+  ✓  33 e2e/unsaved.spec.ts:226:1 › a message that is in view does not scroll the list, also when the top of its lambing is not (4.5s)
+  ✓  34 e2e/unsaved.spec.ts:247:1 › a step the server refuses gets the same message, and is no lost contact (3.2s)
+  1) e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer ─────
+    Error: route.fetch: socket hang up
+    Call log:
+      - → POST http://127.0.0.1:4117/_serverFn/095e6802ef940f073f86ae8c6efc2dcd843f2ee38d24197bf018c2d28d4768a9
+        - user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36
+        - accept: application/x-tss-framed, application/x-ndjson, application/json
+        - accept-encoding: gzip,deflate,br
+        - accept-language: en-US
+        - cookie: <redacted>
+        - origin: http://127.0.0.1:4117
+        - referer: http://127.0.0.1:4117/
+        - content-type: application/json
+        - sec-ch-ua: "HeadlessChrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"
+        - sec-ch-ua-mobile: ?0
+        - sec-ch-ua-platform: "Linux"
+        - x-tsr-serverfn: true
+        - content-length: 155
+      12 | /** The server gets the save, but the phone never gets the answer. */
+      13 | const loseAnswer = async (route: Route) => {
+    > 14 |   if (route.request().method() === 'POST') await route.fetch()
+         |                                                        ^
+      15 |   await route.abort()
+      16 | }
+      17 |
+        at loseAnswer (/tmp/claude-0/s/396228313044/scratchpad/f/wt/85-qa/pocs/fodselsuret/e2e/answers.spec.ts:14:56)
+        at /tmp/claude-0/s/396228313044/scratchpad/f/wt/85-qa/pocs/fodselsuret/e2e/answers.spec.ts:128:79
+    Error Context: test-results/answers-«Ferdig»-shows-whe-732ca--and-survives-a-lost-answer/error-context.md
+  1 failed
+    e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer ──────
+  33 passed (45.8s)
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1
+$ pgrep -af server/index.mjs   (right after the run)
+(none)
+ports 4112-4134 still held: none
+## run 2: $ pnpm check
+vite v8.4.4 building nitro environment for production...
+transforming...
+✓ 204 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/server/_ssr/start-BV2Yfwre.mjs                    0.12 kB │ gzip:   0.11 kB
+.output/server/_ssr/empty-plugin-adapters-BPz3IOq1.mjs    0.21 kB │ gzip:   0.15 kB
+.output/server/_tanstack-start-manifest_v-Cvoi-hKz.mjs    0.63 kB │ gzip:   0.36 kB
+.output/server/_chunks/ssr-renderer.mjs                   1.07 kB │ gzip:   0.54 kB
+.output/server/_runtime.mjs                               1.28 kB │ gzip:   0.60 kB
+.output/server/_ssr/api-BW4eTLN-.mjs                      3.82 kB │ gzip:   1.45 kB
+.output/server/_ssr/router-B3fuTSZ0.mjs                   6.02 kB │ gzip:   2.60 kB
+.output/server/_ssr/farm.server-eaqznZBv.mjs              8.48 kB │ gzip:   3.07 kB
+.output/server/_libs/tanstack__history.mjs               11.58 kB │ gzip:   3.45 kB
+.output/server/index.mjs                                 23.47 kB │ gzip:   7.64 kB
+.output/server/_ssr/routes-BLLWxw0t.mjs                  23.80 kB │ gzip:   7.10 kB
+.output/server/_libs/@tanstack/react-router+[2...].mjs   38.77 kB │ gzip:   9.75 kB
+.output/server/_libs/h3+rou3+srvx.mjs                    89.13 kB │ gzip:  23.42 kB
+.output/server/_libs/neondatabase__serverless.mjs       185.46 kB │ gzip:  52.44 kB
+.output/server/_ssr/ssr.mjs                             301.41 kB │ gzip:  75.11 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs   674.68 kB │ gzip: 142.20 kB
+✓ built in 214ms
+[nitro] i Generated .output/nitro.json
+[nitro] √ You can preview this build using npx vite preview
+Running 34 tests using 2 workers
+  ✓   2 e2e/actions.spec.ts:25:1 › a start and a «Ferdig» each leave one log row: action, actor, lambing and time (1.8s)
+  ✓   3 e2e/actions.spec.ts:42:1 › the same start or «Ferdig» sent twice is one change and one log row (31ms)
+  ✓   4 e2e/actions.spec.ts:52:1 › when the log row cannot be written, the lambing is as it was (165ms)
+  ✓   5 e2e/actions.spec.ts:67:1 › an actor the action does not allow is refused: nothing changes and nothing is logged (41ms)
+  ✓   6 e2e/actions.spec.ts:76:1 › input an action does not take is refused: nothing changes and nothing is logged (18ms)
+  ✓   7 e2e/actions.spec.ts:90:1 › a «Vannblære» is one step with the time of the tap, and one log row, however often it is sent (16ms)
+  ✓   8 e2e/actions.spec.ts:107:1 › a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged (23ms)
+  ✓   9 e2e/actions.spec.ts:138:1 › a finished lambing takes no «Vannblære» (7ms)
+  ✓  10 e2e/actions.spec.ts:145:1 › a start and a «Ferdig» are saved with the time of the tap, which is never in the future (22ms)
+  ✓  11 e2e/clock.spec.ts:10:1 › the last step logged decides the clock, when it runs from and when its limit is reached (2ms)
+  ✓  12 e2e/clock.spec.ts:18:1 › the water bag clock counts to 30 minutes, then past it, and its limit line is full at 45 (7ms)
+  ✓  13 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (3.2s)
+  ✓  14 e2e/light-button.spec.ts:12:3 › the light button of the design system never lets the dark page through, and shows that it is pressed (507ms)
+  ✓  15 e2e/light-button.spec.ts:12:3 › the light button of this app never lets the dark page through, and shows that it is pressed (520ms)
+  ✓   1 e2e/answers.spec.ts:18:1 › a start whose answer is lost is one lambing, not two (7.8s)
+  ✓  16 e2e/open.spec.ts:4:1 › the farm's code opens the app once per phone, and nothing else does (2.9s)
+  ✓  18 e2e/open.spec.ts:76:1 › when the server fails, the page says so and only the log says why (782ms)
+  ✓  19 e2e/open.spec.ts:107:1 › when the database fails, the page says so and only the log says why (504ms)
+  ✓  20 e2e/open.spec.ts:120:1 › a database address pasted with something around it never reaches the log (451ms)
+  ✓  21 e2e/serve.spec.ts:8:1 › a test opens the list, which starts the database (2.2s)
+  ✓  22 e2e/serve.spec.ts:15:1 › its server is gone when the next test starts (2ms)
+  ✓  17 e2e/answers.spec.ts:71:1 › «Ferdig» shows when it can be used, and survives a lost answer (7.0s)
+  ✓  24 e2e/answers.spec.ts:137:1 › a slow answer never turns the clock back (2.7s)
+  ✓  23 e2e/unsaved.spec.ts:34:1 › a step that is not saved says so and the old clock runs on, until «Prøv igjen» saves it with its first time (4.8s)
+  ✓  25 e2e/answers.spec.ts:159:1 › the start bar never covers what has the focus (3.1s)
+  ✓  26 e2e/unsaved.spec.ts:78:1 › «Prøv igjen» saves the change with the time of the first tap, and «Forkast» changes nothing (6.9s)
+  ✓  27 e2e/water-bag.spec.ts:10:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock (4.8s)
+  ✓  29 e2e/water-bag.spec.ts:112:1 › a «Vannblære» that is not saved leaves the clock running, and one whose answer is lost is one step (4.3s)
+  ✓  28 e2e/unsaved.spec.ts:126:1 › a start that is not saved is a card without a clock, in view, and another can be started (5.3s)
+  ✓  31 e2e/unsaved.spec.ts:170:1 › «Ingen kontakt» stands from the first request that fails until one is answered, and moves no button (2.4s)
+  ✓  30 e2e/water-bag.spec.ts:132:1 › a lambing that moves out of view after a tap is brought back, also when another phone was first or no answer came (5.8s)
+  ✓  32 e2e/unsaved.spec.ts:206:1 › the message comes when the first try gets no answer, not when the last one gives up (3.0s)
+  ✓  33 e2e/unsaved.spec.ts:226:1 › a message that is in view does not scroll the list, also when the top of its lambing is not (4.5s)
+  ✓  34 e2e/unsaved.spec.ts:247:1 › a step the server refuses gets the same message, and is no lost contact (3.2s)
+  34 passed (44.3s)
+exit 0
+$ pgrep -af server/index.mjs   (right after the run)
+(none)
+ports 4112-4134 still held: none

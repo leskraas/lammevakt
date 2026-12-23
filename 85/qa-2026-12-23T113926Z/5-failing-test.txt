@@ -1,0 +1,20 @@
+## head's serve.ts, a test that starts two servers and then fails
+Running 1 test using 1 worker
+  ✘  1 e2e/zz-fail.spec.ts:3:1 › a failing test with two servers (20.0s)
+  1) e2e/zz-fail.spec.ts:3:1 › a failing test with two servers ─────────────────────────────────────
+    Test timeout of 20000ms exceeded.
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: 2
+    Received: 1
+      4 |   await openFarm(page, (await serve(4131)).url)
+      5 |   await openFarm(page, (await serve(4132)).url).catch(() => {})
+    > 6 |   expect(1).toBe(2)
+        |             ^
+      7 | })
+      8 |
+        at /tmp/claude-0/s/396228313044/scratchpad/f/qa85-mut/pocs/fodselsuret/e2e/zz-fail.spec.ts:6:13
+    Error Context: test-results/zz-fail-a-failing-test-with-two-servers/error-context.md
+  1 failed
+    e2e/zz-fail.spec.ts:3:1 › a failing test with two servers ──────────────────────────────────────
+$ pgrep -af server/index.mjs (8 s after)
+(none)

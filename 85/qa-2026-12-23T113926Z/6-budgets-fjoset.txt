@@ -1,0 +1,57 @@
+
+> fjosopptakeren@ test /tmp/claude-0/s/396228313044/scratchpad/f/wt/85-qa/pocs/fjosopptakeren
+> cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t . && cd .. && playwright test
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+......................
+----------------------------------------------------------------------
+Ran 22 tests in 13.019s
+
+OK
+(node:178) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 20 tests using 2 workers
+
+(node:194) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:195) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓   2 e2e/newest.spec.ts:53:1 › for the first 5 seconds without the picture the page says that it is fetching, never a time over an empty box (1.0s)
+
+  ✓   1 e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came (2.8s)
+
+  ✓   4 e2e/newest.spec.ts:121:1 › a new picture takes the old one’s place by itself, together with its time and age (7.5s)
+
+  ✓   3 e2e/newest.spec.ts:83:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends (25.9s)
+
+  ✓   5 e2e/newest.spec.ts:155:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (31.4s)
+
+  ✓   6 e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when (25.9s)
+
+  ✓   8 e2e/newest.spec.ts:309:1 › a question that fails at once leaves the page as it is for 5 seconds, and «Prøv igjen» asks at once (16.6s)
+
+  ✓   7 e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back (56.4s)
+
+  ✓   9 e2e/newest.spec.ts:359:1 › a download that stalls for 5 seconds is no answer either, with and without an earlier picture, and is started again (30.5s)
+
+  ✓  11 e2e/newest.spec.ts:416:1 › an answer and a picture that each take 3 seconds are not a stall: the picture is fetched once and shown (6.7s)
+
+  ✓  12 e2e/newest.spec.ts:433:1 › a download that stops halfway is no answer, counted from the last that came (8.7s)
+
+  ✓  13 e2e/newest.spec.ts:457:1 › a picture that can’t be drawn goes on reading as no contact, and one the browser never finishes drawing is fetched again (20.7s)
+
+  ✓  10 e2e/newest.spec.ts:390:1 › a picture on its way over a slow link is contact, also after a question that failed (54.5s)
+  ✓  14 e2e/newest.spec.ts:478:1 › taken up after two hours the page fetches, over a dimmed picture, and does not say what it knew or count the sleep (16.9s)
+
+  ✓  16 e2e/newest.spec.ts:547:1 › a phone whose clock is an hour wrong shows the same age (771ms)
+
+  ✓  15 e2e/newest.spec.ts:533:1 › a slow answer does not make the picture older (4.7s)
+
+  ✓  18 e2e/newest.spec.ts:596:1 › on a phone on its side the picture, the age and the facts are all on the screen (10.4s)
+  ✓  19 e2e/newest.spec.ts:615:1 › a wrong address answers in Norwegian (1.3s)
+  ✓  20 e2e/receiver.spec.ts:9:1 › whatever goes wrong with the receiver, the caller hears only "No answer" and the log says why, without the key (5.0s)
+  ✓  17 e2e/newest.spec.ts:563:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again (22.9s)
+
+  20 passed (3.0m)

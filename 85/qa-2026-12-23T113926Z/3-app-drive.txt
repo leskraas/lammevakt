@@ -1,0 +1,3 @@
+list after start and «Vannblære»: Binge 3 / startet 12:31 / Ferdig /  / 30 min / igjen til 30 min /  / 0 min siden vannblære / Grense 30 min /  / Vannblære / 12:31
+after «Ferdig»: h1 = Ingen fødsler i gang
+console errors: 0

@@ -1,0 +1,11 @@
+## head 430289bdf2c975a9ae35692df2f821c852ef167d
+commit copy: /tmp/claude-0/s/396228313044/scratchpad/f/wt/85-qa/pocs/fodselsuret
+$ playwright test e2e/water-bag.spec.ts -g not saved --workers=1
+
+Running 1 test using 1 worker
+
+  ✓  1 e2e/water-bag.spec.ts:112:1 › a «Vannblære» that is not saved leaves the clock running, and one whose answer is lost is one step (3.9s)
+
+  1 passed (4.4s)
+$ pgrep -af server/index.mjs   (8 s after the run)
+(none)
