@@ -1,5 +1,5 @@
-import { expect, type Page, type Route } from '@playwright/test'
-import { openFarm, test } from './serve'
+import { expect, type Page } from '@playwright/test'
+import { loseAnswer, openFarm, test } from './serve'
 
 // What the page does when an answer comes late or never, as it will in a barn.
 
@@ -8,12 +8,6 @@ const field = (page: Page) => page.getByLabel('Søye eller binge')
 const startButton = (page: Page) => page.getByRole('button', { name: 'Fødsel i gang' })
 const shownAgain = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
 const calls = '**/_serverFn/**'
-
-/** The server gets the save, but the phone never gets the answer. */
-const loseAnswer = async (route: Route) => {
-  if (route.request().method() === 'POST') await route.fetch()
-  await route.abort()
-}
 
 test('a start whose answer is lost is one lambing, not two', async ({ page, serve }) => {
   await openFarm(page, (await serve(4116)).url)
@@ -124,15 +118,16 @@ test('«Ferdig» shows when it can be used, and survives a lost answer', async (
     await expect(field(page), 'nobody asked for the focus to move').toBeFocused()
   })
 
-  await test.step('when every answer is lost, the focus stays on the page', async () => {
+  await test.step('when every answer is lost, its line has no time, and gets it when the page is shown with contact', async () => {
     await page.route(calls, (route) => (route.request().method() === 'POST' ? loseAnswer(route) : route.continue()))
     await page.waitForTimeout(700)
     await done('E').focus()
     await done('E').tap()
     await expect(names(page)).toHaveCount(0)
-    // The list is empty before the page asks once more for the time. Ending the test then stops the server with that request open.
-    await expect(startButton(page), 'the last try has given up').toHaveAttribute('aria-disabled', 'false')
-    await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+    await expect(page.getByRole('listitem').filter({ hasText: /^E ferdig$/ })).toBeFocused()
+    await page.unrouteAll({ behavior: 'wait' }) // the page is asking when E ended
+    await shownAgain(page)
+    await expect(line('E')).toBeFocused()
   })
 })
 

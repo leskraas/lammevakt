@@ -1,15 +1,16 @@
 import { useRouter } from '@tanstack/react-router'
 import { Fragment, startTransition, useEffect, useId, useOptimistic, useRef, useState } from 'react'
+import type { LastStep } from './actions.server'
 import { finish, inTime, lamb, list, start, waterBag } from './api'
 import { clockTime, duration, reading, runningClock, startTime, type Step } from './clock'
 import { Icon } from './Icon'
 import { NAME_LENGTH } from './name'
-import { drop, isMissing, keep, type Refusal, STEP_NAMES, type StepTap, stepsOf, TAP_NAMES, type Tap, unsavedTaps, useUnsavedTaps } from './unsaved'
+import { drop, isMissing, keep, seen, sending, STEP_NAMES, type StepTap, stepsOf, TAP_NAMES, type Tap, unsavedTaps, useUnsavedTaps } from './unsaved'
 
 type List = NonNullable<Awaited<ReturnType<typeof list>>>
 type Lambing = List['lambings'][number]
-/** `finishedAt` is missing until an answer says when. */
-type Finished = Lambing & { finishedAt?: number }
+/** `finishedAt` is undefined until an answer says when. */
+type Finished = Lambing & { finishedAt: number | undefined }
 /** A start that is not saved. No clock runs. */
 type Unstarted = { name: string; tap: Tap }
 type Answer = Awaited<ReturnType<typeof start>>
@@ -29,7 +30,7 @@ const limitOf = (row: Lambing | Unstarted) => runningClock('tap' in row ? [{ kin
 export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   const router = useRouter()
   const [lambings, setLambings] = useState(first.lambings)
-  const [finished, setFinished] = useState<Finished[]>([]) // here, since the last start, or with a refused step
+  const [finished, setFinished] = useState<Finished[]>([]) // here, since the last start, or with an unsaved step
   const [changed, setChanged] = useState<{ row: string; by: 'start' | 'step' | 'finish' | 'unsaved' }>() // the last change made here
   const unsaved = useUnsavedTaps()
   const [noContactSince, setNoContactSince] = useState<number>()
@@ -64,23 +65,30 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     }
   }
 
-  /** A refused step stays until the farmer discards it. */
-  const dropSaved = (saved: Lambing[]) => drop(unsavedTaps().filter((tap) => !tap.refused && !isMissing(tap, saved)))
   /** Whether its lambing is finished, by the newest list. */
   const isGone = (tap: Tap) => tap.kind !== 'start' && !listed.current.some(({ id }) => id === tap.id)
 
-  /** Shows a finished lambing as its line, at its time when that is known. That is now also why its refused steps can't be saved. */
-  function addLine(lambing: Lambing, finishedAt?: number) {
-    const refused = unsavedTaps().filter((tap) => tap.refused?.lambing.id === lambing.id)
-    const at = finishedAt ?? refused.find((tap) => tap.refused?.last.kind === 'finished')?.refused?.last.at
+  /** Shows a finished lambing as its line, at its time when that is known. */
+  function addLine(id: number, finishedAt = seen.get(id)?.finishedAt) {
+    const lambing = seen.get(id)
+    if (!lambing) return
+    const line = { ...lambing, finishedAt }
+    seen.set(id, line)
     quietUntil.current = Date.now() + QUIET // the line may push the others down
-    setFinished((all) => [...all.filter(({ id }) => id !== lambing.id), { ...lambing, finishedAt: at }])
-    keep(refused.map((tap) => ({ ...tap, refused: { lambing, last: { kind: 'finished', at } } })))
+    setFinished((all) => [...all.filter((one) => one.id !== id), line])
   }
 
-  /** A refused step never leaves the screen with its lambing: the line comes at once, and `showEnded` finds its time. */
-  function keepRefused() {
-    for (const tap of unsavedTaps()) if (tap.refused && isGone(tap)) addLine(tap.refused.lambing)
+  /**
+   * Takes in a list. What it has saved is no longer unsaved, but a refused step stays until the farmer discards it.
+   * A lambing never takes an unsaved step with it, nor one on its way: its line comes at once, and `showEnded` or `send` finds the rest.
+   */
+  function place(next: Lambing[]) {
+    listed.current = next
+    for (const lambing of next) seen.set(lambing.id, lambing)
+    setLambings(next)
+    drop(unsavedTaps().filter((tap) => !tap.refused && !isMissing(tap, next)))
+    keep([...sending].filter((tap) => isGone(tap) && !unsavedTaps().includes(tap)))
+    for (const tap of unsavedTaps()) if (tap.kind !== 'start' && isGone(tap)) addLine(tap.id)
   }
 
   function show(next: List | null, askedAt: number) {
@@ -92,10 +100,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     phoneIsBehind.current = Math.min(next.now - askedAt, Math.max(next.now - Date.now(), phoneIsBehind.current))
     quietUntil.current = Date.now() + QUIET
     tick()
-    listed.current = next.lambings
-    setLambings(next.lambings)
-    dropSaved(next.lambings)
-    keepRefused()
+    place(next.lambings)
   }
 
   async function refresh() {
@@ -122,17 +127,14 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     phoneIsBehind.current = first.now - (first.arrivedAt ?? (page ? performance.timeOrigin + page.responseStart : Date.now()))
     answeredAt.current = first.now - phoneIsBehind.current
     quietUntil.current = Date.now() + QUIET
-    dropSaved(first.lambings) // the taps outlive a visit to the code screen
-    keepRefused()
-    void showEnded(unsavedTaps())
+    place(first.lambings) // the taps outlive a visit to the code screen
+    void showEnded()
     tick()
     const onShown = async () => {
       if (document.visibilityState === 'hidden') return
       tick()
-      const waiting = unsavedTaps()
-      const before = listed.current
       await refresh()
-      await showEnded(waiting, before)
+      await showEnded()
     }
     const timer = setInterval(tick, 1000)
     document.addEventListener('visibilitychange', onShown)
@@ -172,27 +174,27 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     })
 
   /**
-   * The line and its time for each «Ferdig» and each refused step whose lambing is gone from the list. Asking again
-   * changes nothing on a finished lambing, and gives the stored time.
+   * Asks about each unsaved step whose lambing is gone from the list: when it ended, and whether the step was saved first.
+   * Sending it again changes nothing on a finished lambing. Without an answer the next list asks again.
    */
-  async function showEnded(taps: Tap[], before: Lambing[] = []) {
-    for (const tap of taps) {
-      if (!isGone(tap) || (tap.kind !== 'finish' && !tap.refused) || (tap.refused?.last.kind === 'finished' && tap.refused.last.at)) continue
-      const lambing = tap.refused?.lambing ?? before.find(({ id }) => rowOf(id) === rowOfTap(tap))
-      const answer = lambing && (await change(tap).catch(() => undefined))
-      if (!lambing || !answer) continue
-      addLine(lambing, answer.finishedAt)
-      if (tap.kind !== 'finish' && !answer.refused) drop([tap]) // it was saved: only the answer was lost
-      if (document.activeElement?.matches('body, h1')) setChanged({ row: rowOf(lambing.id), by: 'finish' })
+  async function showEnded() {
+    for (const tap of unsavedTaps()) {
+      if (tap.kind === 'start' || !isGone(tap) || sending.has(tap) || (tap.refused && seen.get(tap.id)?.finishedAt)) continue
+      const answer = await change(tap).catch(() => undefined)
+      if (!answer) return
+      const isDiscarded = !unsavedTaps().some(({ key }) => key === tap.key)
+      if (!tap.refused && !isDiscarded) answer.refused ? keep([{ ...tap, refused: answer.refused.last }]) : drop([tap])
+      addLine(tap.id, answer.finishedAt)
+      const focused = document.activeElement
+      if (focused?.matches('body, h1') || focused?.closest('li')?.id === rowOfTap(tap)) setChanged({ row: rowOfTap(tap), by: 'finish' })
     }
   }
 
   /** Sends the taps in order. A refused one is kept with its reason. From the first one that may be saved later, they are kept and shown as unsaved. */
   async function send(taps: Tap[]) {
-    let before: Lambing | undefined // the lambing as it was last listed
+    for (const tap of taps) sending.add(tap)
     for (const [i, tap] of taps.entries()) {
       const askedAt = Date.now()
-      if (tap.kind !== 'start') before = listed.current.find(({ id }) => id === tap.id) ?? before
       let isShown = false
       const showUnsaved = () => {
         if (isShown) return
@@ -202,7 +204,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
       }
       // Once more when no answer comes, since the answer may be all that was lost. A server that hangs takes its
       // time over it, so the farmer is told first.
-      let answer = await change(tap)
+      const answer = await change(tap)
         .catch(() => {
           showUnsaved()
           return change(tap)
@@ -211,32 +213,40 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
       if (answer) show(answer.list, askedAt)
       // Refused or unanswered, it may be saved all the same: by another phone, or by this tap.
       const next = answer ? answer.list : await refresh()
+      sending.delete(tap)
+      const isUnsaved = (!answer || !!answer.refused) && (!next || isMissing(tap, next.lambings))
+      const refused = answer?.refused?.last
       const isEnded = !!next && isGone(tap)
-      // The list says that it is finished, but only the answer says when. A «Ferdig» has then got what it asked for.
-      if (!answer && isEnded && tap.kind === 'finish') answer = await change(tap).catch(() => undefined)
-      const last: Refusal['last'] | undefined = answer?.refused?.last ?? (!answer && isEnded && tap.kind !== 'finish' ? { kind: 'finished' } : undefined)
-      if (before && last && next && (last.kind === 'finished' || isEnded || isMissing(tap, next.lambings))) {
-        keep([{ ...tap, refused: { last, lambing: before } }])
-        if (last.kind === 'finished' || isEnded) addLine(before, answer?.finishedAt)
-        setChanged({ row: rowOfTap(tap), by: 'unsaved' })
+      if (isUnsaved && tap.kind !== 'start' && (refused || isEnded)) {
+        keep([{ ...tap, refused }]) // without a reason yet, `showEnded` asks for it
+        if (isEnded) addLine(tap.id, answer?.finishedAt)
+        setChanged({ row: rowOfTap(tap), by: tap.kind === 'finish' && !refused ? 'finish' : 'unsaved' })
         continue
       }
-      if ((!answer || answer.refused) && (!next || isMissing(tap, next.lambings))) {
+      if (isUnsaved) {
         showUnsaved()
         quietUntil.current = Date.now() + QUIET
-        return
+        break
       }
       drop([tap])
+      if (tap.kind !== 'start' && isEnded && !answer?.finishedAt) {
+        // Saved, and the lambing ended after it: only a new answer says when.
+        addLine(tap.id)
+        setChanged({ row: rowOf(tap.id), by: 'finish' })
+        addLine(tap.id, (await change(tap).catch(() => undefined))?.finishedAt)
+        continue
+      }
       const saved = next?.lambings.find((lambing) => (tap.kind === 'start' ? lambing.key === tap.key : lambing.id === tap.id))
-      if (before && answer?.finishedAt) {
-        addLine(before, answer.finishedAt)
-        setChanged({ row: rowOf(before.id), by: 'finish' })
+      if (tap.kind !== 'start' && answer?.finishedAt) {
+        addLine(tap.id, answer.finishedAt)
+        setChanged({ row: rowOf(tap.id), by: 'finish' })
       } else if (saved) {
         if (tap.kind === 'start') setFinished((all) => all.filter(({ id }) => unsavedTaps().some((one) => rowOfTap(one) === rowOf(id))))
         setChanged({ row: rowOf(saved.id), by: tap.kind === 'start' ? 'start' : 'step' })
       } else focusHeading() // ended, by now
     }
-    void showEnded(unsavedTaps())
+    for (const tap of taps) sending.delete(tap) // also those after one that failed
+    void showEnded()
   }
 
   /** One save at a time. */
@@ -281,9 +291,13 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     drop(taps)
   }
 
-  /** One frame for what can be tried again, and one for each reason the server gave. */
-  const frames = (taps: Tap[], row: Lambing | Unstarted, clock: string) => {
-    const reasonOf = ({ refused }: Tap) => refused && reasonFor(refused.last, now)
+  /** One frame for what can be tried again, and one for each reason it can't. A finished lambing has only the one. */
+  const frames = (taps: Tap[], row: Lambing | Finished | Unstarted, clock: string) => {
+    const ended = 'finishedAt' in row && { kind: 'finished' as const, at: row.finishedAt }
+    const reasonOf = ({ refused }: Tap) => {
+      const last = ended || refused
+      return last && reasonFor(last, now)
+    }
     return [...new Set(taps.map(reasonOf))].map((reason) => {
       const some = taps.filter((tap) => reasonOf(tap) === reason)
       const at = rowOfTap(some[0])
@@ -313,7 +327,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
             return 'finishedAt' in row ? (
               <li key={row.id} id={rowOf(row.id)} className="finished" tabIndex={-1}>
                 <p>{named(row)} ferdig{timeIfKnown(row.finishedAt, now)}</p>
-                {frames(steps, row, '')}
+                {frames(steps.filter((tap) => tap.refused || tap.kind !== 'finish'), row, '')}
               </li>
             ) : (
               <li key={row.id} id={rowOf(row.id)} className="lv-lamb" tabIndex={-1}>
@@ -360,7 +374,7 @@ type UnsavedProps = { taps: Tap[]; name: string; now: number; why: string; waits
 
 /** After the word it belongs to. */
 const timeIfKnown = (time: number | undefined, now: number) => (time ? ` ${startTime(time, now)}` : '')
-const reasonFor = (last: Refusal['last'], now: number) =>
+const reasonFor = (last: LastStep | { kind: 'finished'; at?: number }, now: number) =>
   `${last.kind === 'finished' ? 'Fødselen er ferdig' : `Siste steg er «${STEP_NAMES[last.kind]}»`}${timeIfKnown(last.at, now)}.`
 
 /** What was tapped and when, that it is not saved, and which clock runs all the same or why it was refused. */

@@ -15,7 +15,8 @@ end it, and see what was not saved.
   and not after a lamb: then it stays in its place, greyed out.
 - «Lam født», once for each lamb: the 1-hour clock starts again at each. The button has the number of lambs and the last one's time.
 - «er ikke lagret» with «Prøv igjen» and «Forkast»: in the lambing for a step, as its own card without a clock for a start.
-- A step the server refuses, since the other phone ended the lambing or logged a newer step, has the reason and only «Forkast».
+- A step the server refuses, since the other phone ended the lambing or logged a newer step, has the reason and only «Forkast»,
+  also when it was tapped without contact and the page asks again by itself.
 - «Ingen kontakt siden 03:12» above the start field, from the first request that fails until one is answered.
 - «Ingen kontakt.» with «Prøv igjen», when the server can't answer as the page opens.
 
@@ -60,8 +61,16 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   Or log «Lam født» on one, then tap «Vannblære» on the other: «Siste steg er «Lam født» 03:12.»
   Or tap «Ferdig» on a phone without contact, log «Vannblære» on the other in a later minute, then tap «Prøv igjen» with contact:
   ««Ferdig» 03:11 er ikke lagret. Siste steg er «Vannblære» 03:12.» If the lambing is ended after that, the message stays under
-  its line with «Fødselen er ferdig». When only the list gets through (abort the POSTs), the line and the reason
-  have no time until a later POST is answered. «Ferdig» on a lambing that is already finished is no refusal: its line has the first time.
+  its line with «Fødselen er ferdig». «Ferdig» on a lambing that is already finished is no refusal: its line has the first time.
+- To get the reason for a step that waited: tap «Vannblære» without contact, end the lambing on the other phone, then show the
+  page again with contact. Without a tap it becomes the same line and message. A waiting «Ferdig», or a step that was saved
+  when only its answer was lost, leaves the line without a message. Each waiting step is one POST each time
+  the page is shown, until its answer comes.
+- When only the list gets through (abort the POSTs), the line and the reason have no time until the page is shown again, or
+  another step is sent, and a POST is answered. A waiting «Ferdig» is then the line without a time, and without a message.
+  The same shows when the POST gets no answer yet (hold it in `page.route`) and the page is shown again: the tap's own tries go on,
+  and the page doesn't ask about it again until they are over. If the answer says that the step was saved, but not when the
+  lambing ended, the page asks once more for the time.
 - To lose only the answer, `route.fetch()` and then `route.abort()`.
 - A second phone, or a phone without the code, is a new browser context.
 - The list's own request is the GET to `/_serverFn/` right after the right code, and each time the page is shown
@@ -96,4 +105,4 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Every address but `/` leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4145.
+- `pnpm check` uses the ports 4112 to 4152.

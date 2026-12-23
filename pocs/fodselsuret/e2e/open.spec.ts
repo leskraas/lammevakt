@@ -134,7 +134,7 @@ test('a database address pasted with something around it never reaches the log',
 })
 
 test('without a database address, no login says whether a code is right', async ({ request, serve }) => {
-  const { url, log } = await serve(4145, { DATABASE_URL: '' })
+  const { url, log } = await serve(4152, { DATABASE_URL: '' })
   for (const code of ['feil-kode-01', CODE]) {
     const answer = await request.get(url, { headers: { cookie: `fodselsuret=${scryptSync(code, 'fodselsuret ', 32).toString('hex')}` } })
     expect(answer.status(), code).toBe(500)
