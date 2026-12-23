@@ -10,7 +10,7 @@ function farmCode() {
 }
 
 let made: { code: string; login: string } | undefined
-/** What a phone let in keeps. Made from the code, so a new code signs every phone out, and slowly, so the code can't be guessed from it. */
+/** What a phone let in keeps. Made from the code, so a new code signs every phone out, and slowly, so guessing the code from it takes long. */
 function loginFor(code: string) {
   if (made?.code !== code) made = { code, login: scryptSync(code, COOKIE, 32).toString('hex') }
   return made.login
