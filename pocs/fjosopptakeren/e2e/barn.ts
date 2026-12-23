@@ -1,5 +1,7 @@
 import { execFileSync, spawn } from 'node:child_process'
+import { once } from 'node:events'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer, type AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { AxeBuilder } from '@axe-core/playwright'
@@ -19,8 +21,8 @@ type Barn = {
 
 /** Runs the real receiver and the built app. */
 export const test = base.extend<{ barn: Barn }>({
-  barn: async ({ request }, use, { parallelIndex }) => {
-    const [app, http, ftp] = [0, 1, 2].map((n) => 4130 + parallelIndex * 3 + n)
+  barn: async ({ request }, use) => {
+    const [app, http, ftp] = await freePorts(3)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
     writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
@@ -35,7 +37,7 @@ export const test = base.extend<{ barn: Barn }>({
       for (const [address, status] of [[env.RECEIVER_URL, 401], [url, 200]] as const) {
         await expect.poll(() => request.get(address).then((answer) => answer.status(), () => 0), { message: address, timeout: 20_000 }).toBe(status)
       }
-      expect([receiver.exitCode, server.exitCode], 'both are ours, not left from an earlier run').toEqual([null, null])
+      expect([receiver.exitCode, server.exitCode], 'both are ours, not another run’s').toEqual([null, null])
       await use({
         url,
         log: () => log,
@@ -66,6 +68,15 @@ export const test = base.extend<{ barn: Barn }>({
     }
   },
 })
+
+/** Ports nobody uses, so two checkouts can run the tests at once. Held together until all are known, so they differ. */
+async function freePorts(count: number) {
+  const held = Array.from({ length: count }, () => createServer().listen(0, '127.0.0.1'))
+  await Promise.all(held.map((server) => once(server, 'listening')))
+  const ports = held.map((server) => (server.address() as AddressInfo).port)
+  await Promise.all(held.map((server) => once(server.close(), 'close')))
+  return ports
+}
 
 /** Holds on every state of the page. 195 px is a 390 px phone with everything at 200 %. */
 export async function expectGoodPage(page: Page) {
