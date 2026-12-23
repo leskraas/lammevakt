@@ -1,0 +1,8 @@
+headless shell, 39 steps, then 60 s: 0 downloads on the way back, 0 of them a second download
+   opened again, 39 steps forward and back with a garbage collection between: 0 downloads; in the whole visit 84 downloads of 84 pictures
+headless shell, one forced garbage collection on ten minutes (what a phone does when it needs memory): 0 downloads on the way back, 0 of them a second download
+   opened again, 39 steps forward and back with a garbage collection between: 39 downloads; in the whole visit 84 downloads of 84 pictures
+chromium, 39 steps, then 60 s: 0 downloads on the way back, 0 of them a second download
+   opened again, 39 steps forward and back with a garbage collection between: 0 downloads; in the whole visit 84 downloads of 84 pictures
+chromium, one forced garbage collection on ten minutes (what a phone does when it needs memory): 0 downloads on the way back, 0 of them a second download
+   opened again, 39 steps forward and back with a garbage collection between: 39 downloads; in the whole visit 84 downloads of 84 pictures
