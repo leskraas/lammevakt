@@ -18,7 +18,7 @@ passord vises.
 - Du har fått tre ting av oss: **servernavn**, **brukernavn** og **passord**.
 - Sjekk hvor mye data 4G-abonnementet har. Vi anbefaler et bilde hvert 15. sekund,
   som kan bli rundt **2 GB i døgnet**, eller 60 GB på 30 dager. Har du mindre, si fra
-  før du går videre. Se [Hvor mye data](#hvor-mye-data) nederst.
+  før du går videre [oss]. Se [Hvor mye data](#hvor-mye-data) nederst.
 - Åpne PC-programmet **FoscamVMS**. Har du det ikke, hent det på `foscam.com/vms` og
   legg til kameraet med **Add Device** [manual].
 - Spør programmet om å lage en konto (**Create Account**), gjelder den bare på PC-en. Du
@@ -69,6 +69,9 @@ gang. Det kan sende bilder til oss imens.
 | Mode | `PASV` |
 | Username | brukernavnet fra oss |
 | Password | passordet fra oss, ikke kameraets eget |
+
+Feltene er fra manualen, verdiene er våre [oss]. Står **Mode** på **Port**, bytt til
+**PASV**: med **Port** kommer bildene trolig ikke fram.
 
 Trykk **Save**, så **Test** [manual]. Feiler testen, se steg 5.
 
