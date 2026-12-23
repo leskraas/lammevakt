@@ -32,8 +32,8 @@ passord vises.
 
 ## 1. Posisjon: hele bingen i bildet
 
-SD4 kan snu seg og zoome. Snur noen det, er bingen ute av bildet, og vi ser ingenting.
-Gjør derfor dette først: området i steg 3 tegnes i det bildet du velger her.
+SD4 kan snu seg og zoome. Snur noen det, er bingen ute av bildet, og vi ser ikke søyene.
+Kameraet kan fortsatt sende bilder til oss, av det det ser i stedet, også folk. Gjør derfor dette først: området i steg 3 tegnes i det bildet du velger her.
 
 1. Åpne kameraet i FoscamVMS. Snu det med pilene [manual].
 2. Zoom med **+** og **−** ved **Focus**, som er den optiske zoomen på SD4 [manual].
@@ -50,7 +50,13 @@ Gjør derfor dette først: området i steg 3 tegnes i det bildet du velger her.
 6. Ikke start **Cruise** [oss]. Da snur kameraet seg hele tiden. Går det allerede,
    trykk ■ ved **Cruise** [manual].
 
-Si til alle som bruker kameraet: har du snudd det, velg `binge` og trykk ▶ etterpå [oss].
+Si dette til alle som bruker kameraet [oss]: Har du snudd det, sett det tilbake med en
+gang. Det kan sende bilder til oss imens.
+
+- **På PC-en**, i FoscamVMS: velg `binge` ved **Preset** og trykk ▶ [manual].
+- **På telefonen**: manualen viser ingen knapp for det. Start kameraet på nytt med
+  **Reboot Camera** i innstillingene til kameraet [manual]. Da skal det gå tilbake til
+  `binge` av seg selv, hvis steg 5 over er gjort [oss].
 
 ## 2. FTP: hvor bildene skal
 
@@ -142,7 +148,7 @@ Si fra til familie og avløsere at kameraet tar bilder [oss].
 | --- | --- |
 | **Test** feiler | Se etter skrivefeil og mellomrom i servernavn, brukernavn og passord. Sjekk at det står `PASV` og `21`. |
 | Testen går bra, men vi ser ingen bilder | Sjekk i appen at **Motion detection** er valgt, ikke **Device-side Human Detection**. Sjekk så at **Detection switch** er på, og at området dekker bingen. |
-| Bildet viser noe annet enn bingen | Noen har snudd kameraet. Velg `binge` ved **Preset** og trykk ▶. |
+| Bildet viser noe annet enn bingen | Noen har snudd kameraet. Sett det tilbake til `binge`, se slutten av steg 1. |
 | Bildene stopper om natta | Søyene kan ligge helt stille. Si fra til oss, så ser vi på tallene. |
 | Du får nytt passord av oss | Bytt det i steg 2. Resten skal stå som før. |
 
