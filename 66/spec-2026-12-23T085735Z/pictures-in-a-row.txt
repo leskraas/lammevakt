@@ -1,0 +1,83 @@
+PR #74 (1121ce5) merged locally with main (38e0ab7), open pictures from picture_test.fetch, no key set: 
+
+== always-right --part judge --in-a-row, report.md (top)
+# always-right on the part `judge`: passed
+
+15 of 15 (100.0 %) pictures with a lamb found, at least 90 % needed; 0 of 31 without one a false alarm, about 0 a night, at most 1 allowed.
+
+- Pictures used: 119
+- Clips used: 52 (pictures from no clip: 0)
+
+## Pawing, with one picture and with several
+
+The same 52 clips each time. Clips without a usable answer to both questions, left out: 0.
+
+| Shown | Pawing seen | Pawing claimed where there was none |
+| --- | --- | --- |
+| The clip's first picture | 17 of 17 (100.0 %) | 0 of 35 (0.0 %) |
+| Several in a row | 17 of 17 (100.0 %) | 0 of 35 (0.0 %) |
+
+A good result here does not carry over to the barn: the open pictures in a row were taken within 2 seconds, and the camera at the first farm sends one every 5-10 seconds (ADR 0003).
+
+Everything below, and the outcome above, is about the questions with several pictures.
+
+## False alarms
+
+
+== always-yes --part judge --in-a-row, report.md (top)
+# always-yes on the part `judge`: failed
+
+15 of 15 (100.0 %) pictures with a lamb found, at least 90 % needed; 31 of 31 without one a false alarm, about 480 a night, at most 1 allowed.
+
+- Pictures used: 119
+- Clips used: 52 (pictures from no clip: 0)
+
+## Pawing, with one picture and with several
+
+The same 52 clips each time. Clips without a usable answer to both questions, left out: 0.
+
+| Shown | Pawing seen | Pawing claimed where there was none |
+| --- | --- | --- |
+| The clip's first picture | 17 of 17 (100.0 %) | 35 of 35 (100.0 %) |
+| Several in a row | 17 of 17 (100.0 %) | 35 of 35 (100.0 %) |
+
+A good result here does not carry over to the barn: the open pictures in a row were taken within 2 seconds, and the camera at the first farm sends one every 5-10 seconds (ADR 0003).
+
+Everything below, and the outcome above, is about the questions with several pictures.
+
+## False alarms
+
+
+== the flips (names of pictures cut)
+$ picture_test.compare <always-yes --in-a-row> <always-yes --in-a-row --wording turned>
+# always-yes on the part `judge`, with the lamb question turned round
+
+- plain: runs66/20261223-085612-090372-always-yes-judge
+- turned: runs66/20261223-085615-491140-always-yes-judge
+
+| Pictures | Lamb answer flipped | Changed to or from "cannot tell" |
+| --- | --- | --- |
+| In all | 52 of 52 (100.0 %) | 0 of 52 (0.0 %) |
+| With a lamb | 15 of 15 (100.0 %) | 0 of 15 (0.0 %) |
+| Without a lamb | 31 of 31 (100.0 %) | 0 of 31 (0.0 %) |
+
+Not counted, no usable answer in one of the runs: 0.
+
+Flipped:
+
+$ picture_test.compare <always-right --in-a-row> <always-right --in-a-row --wording turned>
+# always-right on the part `judge`, with the lamb question turned round
+
+- plain: runs66/20261223-085610-413103-always-right-judge
+- turned: runs66/20261223-085613-803663-always-right-judge
+
+| Pictures | Lamb answer flipped | Changed to or from "cannot tell" |
+| --- | --- | --- |
+| In all | 0 of 52 (0.0 %) | 0 of 52 (0.0 %) |
+| With a lamb | 0 of 15 (0.0 %) | 0 of 15 (0.0 %) |
+| Without a lamb | 0 of 31 (0.0 %) | 0 of 31 (0.0 %) |
+
+Not counted, no usable answer in one of the runs: 0.
+
+== dry run, claude-haiku-5-5 --in-a-row --wording turned
+dry run, nothing asked: 104 questions to claude-haiku-5-5, about 316913 tokens in and 62400 out (assumed: 600 per answer), about $0.0629. Add --real to ask and pay.

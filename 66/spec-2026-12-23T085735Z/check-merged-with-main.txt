@@ -1,0 +1,8 @@
+> nytt-lam@ check wt/66-spec/pocs/nytt-lam
+> cd picture-test && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t .
+
+.............................................
+----------------------------------------------------------------------
+Ran 45 tests in 23.451s
+
+OK
