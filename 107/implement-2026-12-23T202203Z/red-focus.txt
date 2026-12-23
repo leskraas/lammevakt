@@ -1,0 +1,129 @@
+
+Running 10 tests using 2 workers
+
+  ✓   1 e2e/ten.spec.ts:89:1 › a picture on its way leaves its box empty, never the last one under a new time (1.2s)
+  ✓   3 e2e/ten.spec.ts:110:3 › the night the clocks go back › ten minutes that have not started are whole, and the ones that run end now (891ms)
+  ✓   4 e2e/ten.spec.ts:117:3 › the night the clocks go back › each 02:20 has its own address, a reload opens the same one, and another address is no page (1.7s)
+  ✓   2 e2e/ten.spec.ts:24:1 › a tap on a picture in Natta opens its ten minutes on that picture, and «Forrige» and «Neste» step through every one (4.6s)
+  ✘   5 e2e/ten.spec.ts:139:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again (6.3s)
+  ✘   6 e2e/ten.spec.ts:190:1 › the phone taken up on ten minutes asks for the day then, so going back asks for nothing and the farmer is not moved again (7.1s)
+  ✓   8 e2e/ten.spec.ts:255:1 › Natta opened again after a question without an answer asks again (787ms)
+  ✘   7 e2e/ten.spec.ts:220:1 › back in a newer day the opened picture stands where it stood, with the focus. Has it left the day, the focus is on «Natta» (6.4s)
+  ✓  10 e2e/ten.spec.ts:307:1 › a press on a picture in Natta answers with its tone, also with reduced motion (637ms)
+  ✘   9 e2e/ten.spec.ts:279:1 › the walk from Natta and back works with the keyboard alone, at every width (8.3s)
+
+
+  1) e2e/ten.spec.ts:139:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('link', { name: 'Bilder fra 02:20', exact: true })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" getByRole('link', { name: 'Bilder fra 02:20', exact: true }) with timeout 5000ms
+      - waiting for getByRole('link', { name: 'Bilder fra 02:20', exact: true })
+        14 × locator resolved to <a class="lv-cell" id="2027-04-07T00:20Z" aria-label="Bilder fra 02:20" href="/natta/2027-04-07T00:20Z">…</a>
+           - unexpected value "inactive"
+
+
+      159 |     await expect(count(page)).toHaveText('Bilde 4 av 10')
+      160 |     await goBack()
+    > 161 |     await expect(cell(page, '02:20')).toBeFocused()
+          |                                       ^
+      162 |     await expect.poll(() => page.evaluate(() => scrollY)).toBe(place)
+      163 |     await page.waitForLoadState('networkidle')
+      164 |     expect(answers, 'one question for the ten minutes, none for Natta').toHaveLength(i + 1)
+        at /tmp/claude-0/s/946293336083/scratchpad/s/wt/107-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:161:39
+
+    Error Context: test-results/ten-«Natta»-and-the-phone’-7b1db-atta-is-not-asked-for-again/error-context.md
+
+  2) e2e/ten.spec.ts:190:1 › the phone taken up on ten minutes asks for the day then, so going back asks for nothing and the farmer is not moved again 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('link', { name: 'Bilder fra 06:41', exact: true })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" getByRole('link', { name: 'Bilder fra 06:41', exact: true }) with timeout 5000ms
+      - waiting for getByRole('link', { name: 'Bilder fra 06:41', exact: true })
+        14 × locator resolved to <a class="lv-cell" id="2027-04-07T04:40Z" aria-label="Bilder fra 06:41" href="/natta/2027-04-07T04:40Z">…</a>
+           - unexpected value "inactive"
+
+
+      207 |   await page.goBack()
+      208 |   await expect(page.locator('.sub')).toHaveText('Siste døgn til 07:12')
+    > 209 |   await expect(cell(page, '06:41')).toBeFocused()
+          |                                     ^
+      210 |   await page.waitForTimeout(500)
+      211 |   expect(asked, 'one for the day, none on the way back').toHaveLength(4)
+      212 |
+        at /tmp/claude-0/s/946293336083/scratchpad/s/wt/107-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:209:37
+
+    Error Context: test-results/ten-the-phone-taken-up-on--e048c-e-farmer-is-not-moved-again/error-context.md
+
+  3) e2e/ten.spec.ts:220:1 › back in a newer day the opened picture stands where it stood, with the focus. Has it left the day, the focus is on «Natta» 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('link', { name: 'Bilder fra 02:21', exact: true })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" getByRole('link', { name: 'Bilder fra 02:21', exact: true }) with timeout 5000ms
+      - waiting for getByRole('link', { name: 'Bilder fra 02:21', exact: true })
+        14 × locator resolved to <a class="lv-cell" id="2027-04-07T00:20Z" aria-label="Bilder fra 02:21" href="/natta/2027-04-07T00:20Z">…</a>
+           - unexpected value "inactive"
+
+
+      238 |     await threeHours()
+      239 |     await goBack()
+    > 240 |     await expect(opened).toBeFocused()
+          |                          ^
+      241 |     await page.waitForTimeout(300) // the router has done its own scrolling too
+      242 |     expect(Math.abs(await top() - before), `${block}, to the pixel`).toBeLessThanOrEqual(1)
+      243 |   }
+        at /tmp/claude-0/s/946293336083/scratchpad/s/wt/107-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:240:26
+
+    Error Context: test-results/ten-back-in-a-newer-day-th-f7801-day-the-focus-is-on-«Natta»/error-context.md
+
+  4) e2e/ten.spec.ts:279:1 › the walk from Natta and back works with the keyboard alone, at every width 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('link', { name: 'Bilder fra 06:40', exact: true })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" getByRole('link', { name: 'Bilder fra 06:40', exact: true }) with timeout 5000ms
+      - waiting for getByRole('link', { name: 'Bilder fra 06:40', exact: true })
+        14 × locator resolved to <a class="lv-cell" id="2027-04-07T04:40Z" aria-label="Bilder fra 06:40" href="/natta/2027-04-07T04:40Z">…</a>
+           - unexpected value "inactive"
+
+
+      302 |   await expect(page.getByRole('link', { name: 'Natta', exact: true })).toBeFocused()
+      303 |   await page.keyboard.press('Enter')
+    > 304 |   await expect(cell(page, '06:40')).toBeFocused()
+          |                                     ^
+      305 | })
+      306 |
+      307 | test('a press on a picture in Natta answers with its tone, also with reduced motion', async ({ page, barn }) => {
+        at /tmp/claude-0/s/946293336083/scratchpad/s/wt/107-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:304:37
+
+    Error Context: test-results/ten-the-walk-from-Natta-an-25538-yboard-alone-at-every-width/error-context.md
+
+  4 failed
+    e2e/ten.spec.ts:139:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again 
+    e2e/ten.spec.ts:190:1 › the phone taken up on ten minutes asks for the day then, so going back asks for nothing and the farmer is not moved again 
+    e2e/ten.spec.ts:220:1 › back in a newer day the opened picture stands where it stood, with the focus. Has it left the day, the focus is on «Natta» 
+    e2e/ten.spec.ts:279:1 › the walk from Natta and back works with the keyboard alone, at every width 
+  6 passed (22.4s)

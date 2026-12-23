@@ -1,0 +1,31 @@
+(node:8782) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:8798) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+long tasks ms [] requests [
+  '/natta',
+  '/assets/styles-BrYMo2NA.css',
+  '/assets/index-Cp9wHXKu.js',
+  '/assets/natta-Bhfsz6nk.js',
+  '/assets/useLocation-CnHYEsFC.js',
+  '/assets/api-6_bNnrAx.js',
+  '/assets/Retry-OCaM3tJP.js',
+  '/_serverFn/a4bb57f0db67297e69ba64099fe85',
+  '/assets/routes-DMrCaiHV.js',
+  '/assets/parts-C-sqmVuw.js',
+  '/assets/natta._ten-CRRaeiof.js'
+]
+offline tap opens http://127.0.0.1:35991/natta/2027-04-07T04:30Z
+  ✓  1 e2e/zz.spec.ts:4:1 › probe (2.1s)
+
+  1 passed (3.0s)
+== without main's defaultPreload
+long tasks ms [] requests [
+    Error: expect(locator).toHaveText(expected) failed
+    Error: element(s) not found
+      19 |   console.log('offline tap opens', page.url())
+    Error Context: test-results/zz-probe/error-context.md
+  1 failed
