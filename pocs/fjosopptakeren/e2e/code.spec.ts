@@ -80,7 +80,7 @@ test('the right code opens the page asked for, once per phone for over 90 days, 
   const addresses: string[] = []
   page.on('request', (request) => addresses.push(request.url()))
   page.on('response', (answer) => sent.push(Promise.all([answer.text().catch(() => ''), answer.allHeaders()]).then((all) => JSON.stringify(all))))
-  await page.goto(`${barn.url}finnes-ikke?a=1`)
+  await page.goto(`${barn.url}finnes-ikke?a=1#x`)
   await expectGoodPage(page)
 
   let tries = 0
@@ -214,6 +214,28 @@ test('the form works without the script too, and never puts the code in an addre
   await expect(page.getByRole('heading', { name: 'Siden finnes ikke' })).toBeVisible()
   expect(page.url()).toBe(`${barn.url}finnes-ikke?a=1`)
   expect(addresses.join()).not.toMatch(/kode|lam-eksempel/)
+})
+
+test('a browser that refuses to store anything gets in too', async ({ page, barn }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('refused') } }))
+  await page.goto(barn.url)
+  await give(page, CODE)
+  await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
+})
+
+test('the opened page leaves the focus where the farmer has moved it meanwhile', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  let wake = () => {}
+  const awake = new Promise<void>((done) => (wake = done))
+  await page.route('**/*.js', async (route) => { await awake; await route.continue() }) // a slow link
+  await give(page, CODE)
+  const night = page.getByRole('link', { name: 'Se natta' })
+  await night.focus()
+  wake()
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('opened'))).toBeNull()
+  await expect(night).toBeFocused()
 })
 
 for (const farmCode of ['', 'for-kort', 'for-lang'.repeat(26)]) {

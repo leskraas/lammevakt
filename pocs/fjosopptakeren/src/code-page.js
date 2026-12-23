@@ -36,7 +36,9 @@
     // Long enough to be seen, also when the same answer comes again.
     const [said] = await Promise.all([send(body).catch(() => silent), new Promise((done) => setTimeout(done, 600))])
     if (!said) {
-      sessionStorage.setItem('opened', 'yes') // for `__root.tsx`
+      try {
+        sessionStorage.setItem('opened', 'yes') // for `__root.tsx`
+      } catch {} // a browser that stores nothing gets in too, without the focus
       return location.replace(location.href.split('#')[0]) // with a # it would stay on this page
     }
     work(false)

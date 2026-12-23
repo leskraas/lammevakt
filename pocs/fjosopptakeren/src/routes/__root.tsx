@@ -8,10 +8,16 @@ export const Route = createRootRoute({
 })
 
 function Root() {
-  // The code page leaves the note when it opens this page: «Åpne» is gone, so the heading takes the focus.
+  // The code page leaves the note when it opens this page: «Åpne» is gone, so the heading takes the focus,
+  // unless the farmer has moved it while the scripts were on their way.
   useEffect(() => {
-    if (!sessionStorage.getItem('opened')) return
-    sessionStorage.removeItem('opened')
+    try {
+      if (!sessionStorage.getItem('opened')) return
+      sessionStorage.removeItem('opened')
+    } catch {
+      return // a browser that stores nothing
+    }
+    if (document.activeElement !== document.body) return
     const title = document.querySelector('h1')
     title?.setAttribute('tabindex', '-1')
     title?.focus()
