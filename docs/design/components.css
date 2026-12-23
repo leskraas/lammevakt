@@ -366,6 +366,13 @@
   object-fit: cover;
   border-radius: 8px;
 }
+.lv-whole { /* with lv-thumb: another shape than 3:2 gets bars, never a crop */
+  aspect-ratio: 3/2;
+  min-height: 0; /* so that the text of a picture that fails does not stretch the box */
+  overflow: hidden;
+  object-fit: contain;
+  background: var(--raised);
+}
 .lv-gap {
   grid-column: 1 / -1;
   box-sizing: border-box;
