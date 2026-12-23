@@ -1,0 +1,147 @@
+natta 195 [{"natural":"1280x960","box":"49.0x32.7","ratio":1.5,"fit":"contain"},{"natural":"1280x720","box":"49.0x32.7","ratio":1.5,"fit":"contain"},{"natural":"960x1280","box":"49.0x32.7","ratio":1.5,"fit":"contain"}]
+check natta full day 195: innerWidth=195 scrollWidth=195 body=195 axe serious/critical=0  (all axe: )
+check natta full day end 195: innerWidth=195 scrollWidth=195 body=195 axe serious/critical=0  (all axe: )
+check fjoset demo 195: innerWidth=195 scrollWidth=195 body=195 axe serious/critical=0  (all axe: )
+natta 320 [{"natural":"1280x960","box":"90.7x60.4","ratio":1.5,"fit":"contain"},{"natural":"1280x720","box":"90.7x60.4","ratio":1.5,"fit":"contain"},{"natural":"960x1280","box":"90.7x60.4","ratio":1.5,"fit":"contain"}]
+check natta full day 320: innerWidth=320 scrollWidth=320 body=320 axe serious/critical=0  (all axe: )
+check natta full day end 320: innerWidth=320 scrollWidth=320 body=320 axe serious/critical=0  (all axe: )
+check fjoset demo 320: innerWidth=320 scrollWidth=320 body=320 axe serious/critical=0  (all axe: )
+natta 390 [{"natural":"1280x960","box":"114.0x76.0","ratio":1.5,"fit":"contain"},{"natural":"1280x720","box":"114.0x76.0","ratio":1.5,"fit":"contain"},{"natural":"960x1280","box":"114.0x76.0","ratio":1.5,"fit":"contain"}]
+check natta full day 390: innerWidth=390 scrollWidth=390 body=390 axe serious/critical=0  (all axe: )
+check natta full day end 390: innerWidth=390 scrollWidth=390 body=390 axe serious/critical=0  (all axe: )
+check fjoset demo 390: innerWidth=390 scrollWidth=390 body=390 axe serious/critical=0  (all axe: )
+natta 1440 [{"natural":"1280x960","box":"184.0x122.7","ratio":1.5,"fit":"contain"},{"natural":"1280x720","box":"184.0x122.7","ratio":1.5,"fit":"contain"},{"natural":"960x1280","box":"184.0x122.7","ratio":1.5,"fit":"contain"}]
+check natta full day 1440: innerWidth=1440 scrollWidth=1440 body=1440 axe serious/critical=0  (all axe: )
+check natta full day end 1440: innerWidth=1440 scrollWidth=1440 body=1440 axe serious/critical=0  (all axe: )
+check fjoset demo 1440: innerWidth=1440 scrollWidth=1440 body=1440 axe serious/critical=0  (all axe: )
+{
+  main: {
+    y: 0,
+    h: 6761.5,
+    w: 390,
+    x: 0,
+    font: '17px/400',
+    color: 'rgb(238, 241, 236)',
+    radius: '0px',
+    bg: 'rgba(0, 0, 0, 0)'
+  },
+  back: {
+    y: 2,
+    h: 48,
+    w: 91.8,
+    x: 8,
+    font: '16px/600',
+    color: 'rgb(238, 241, 236)',
+    radius: '12px',
+    bg: 'rgba(0, 0, 0, 0)'
+  },
+  h1: {
+    y: 52,
+    h: 27.5,
+    w: 358,
+    x: 16,
+    font: '22px/600',
+    color: 'rgb(238, 241, 236)',
+    radius: '0px',
+    bg: 'rgba(0, 0, 0, 0)'
+  },
+  sub: {
+    y: 81.5,
+    h: 20.3,
+    w: 358,
+    x: 16,
+    font: '15px/400',
+    color: 'rgb(170, 179, 170)',
+    radius: '0px',
+    bg: 'rgba(0, 0, 0, 0)'
+  },
+  date: {
+    y: 129.8,
+    h: 24.7,
+    w: 358,
+    x: 16,
+    font: '19px/600',
+    color: 'rgb(238, 241, 236)',
+    radius: '0px',
+    bg: 'rgba(0, 0, 0, 0)'
+  },
+  hour: {
+    y: 164.4,
+    h: 22.9,
+    w: 358,
+    x: 16,
+    font: '17px/600',
+    color: 'rgb(238, 241, 236)',
+    radius: '0px',
+    bg: 'rgba(0, 0, 0, 0)'
+  },
+  img: {
+    y: 195.4,
+    h: 76,
+    w: 114,
+    x: 16,
+    font: '14px/400',
+    color: 'rgb(238, 241, 236)',
+    radius: '8px',
+    bg: 'rgb(26, 31, 27)'
+  },
+  cell: {
+    y: 195.4,
+    h: 99.9,
+    w: 114,
+    x: 16,
+    font: '14px/400',
+    color: 'rgb(238, 241, 236)',
+    radius: '0px',
+    bg: 'rgba(0, 0, 0, 0)'
+  },
+  end: {
+    y: 6717.2,
+    h: 20.3,
+    w: 358,
+    x: 16,
+    font: '15px/400',
+    color: 'rgb(170, 179, 170)',
+    radius: '0px',
+    bg: 'rgba(0, 0, 0, 0)'
+  },
+  cols: '114px 114px 114px',
+  gapDateHour: 10,
+  gapAboveHour: 22,
+  gapAboveDate: 28,
+  gapUnderHour: 8,
+  between: 8,
+  rows: 12,
+  toTime: 5,
+  transitions: [ 'A.lv-btn lv-bare 0.12s, 0.12s' ],
+  targets: [ 'Fjøset 48' ]
+}
+tab on fjoset -> Se natta outline=solid
+tab on natta -> Fjøset outline=solid
+back by keyboard http://127.0.0.1:14196/
+a11y - main:
+  - link "Fjøset":
+    - /url: /
+  - heading "Natta" [level=1]
+  - status:
+    - paragraph: Siste døgn til 13:39
+  - heading "23. desember" [level=2]
+  - heading "13" [level=3]
+  - list:
+    - listitem:
+      - img "Bilde fra fjøset, 13:30"
+      - text: 13:30
+    - listitem:
+      - img "Bilde fra fjøset, 13:20"
+      - text: 13:20
+    - listitem:
+      - img "Bilde fra fjøset, 13:10"
+      - text: 13:10
+    - listitem:
+      - img "Bilde fra fjøset, 13:00"
+press no-preference [ 'matrix(0.98, 0, 0, 0.98, 0, 0)', '0.12s, 0.12s' ]
+press reduce [ 'none', '0s' ]
+Europe/Oslo  Siste døgn til 13:39 | 23. desember,22. desember | 13:30,13:20,13:10 | Døgnet starter 22. desember 13:39
+America/Los_Angeles  Siste døgn til 13:39 | 23. desember,22. desember | 13:30,13:20,13:10 | Døgnet starter 22. desember 13:39
+Asia/Kolkata (phone clock 9 h behind) Siste døgn til 13:39 | 23. desember,22. desember | 13:30,13:20,13:10 | Døgnet starter 22. desember 13:39
+errors []

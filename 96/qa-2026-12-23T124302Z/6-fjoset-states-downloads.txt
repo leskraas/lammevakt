@@ -1,0 +1,18 @@
+demo end: Døgnet starter 6. april 06:41
+nytt: Fjøset | Natta | Siste døgn til 06:41 | 7. april | 06 | 06:40 | 06:30 | 06:20 | 06:10 | 06:00 | 05 | 05:50 | 05:40 | 05:30 | 05:20 | 05:10 | 05:00 | 04 | 04:50 | 04:40 | 04:30 | 04:20 | 04:12 | Første bilde kom 04:12
+check natta new 390: innerWidth=390 scrollWidth=390 body=390 axe serious/critical=0  (all axe: )
+only older: Fjøset | Natta | Siste døgn til 06:41 | Døgnet starter 6. april 06:41
+check natta only older: innerWidth=390 scrollWidth=390 body=390 axe serious/critical=0  (all axe: )
+fjoset mobile { x: 16, y: 406.765625, width: 358, height: 56 }
+silent: se natta { x: 16, y: 406.765625, width: 358, height: 56 } prov igjen { x: 16, y: 478.765625, width: 358, height: 56 } gap 16
+check fjoset silent 390: innerWidth=390 scrollWidth=390 body=390 axe serious/critical=0  (all axe: )
+check fjoset silent 320: innerWidth=320 scrollWidth=320 body=320 axe serious/critical=0  (all axe: )
+check fjoset silent 195: innerWidth=195 scrollWidth=195 body=195 axe serious/critical=0  (all axe: )
+fjoset desktop { x: 436, y: 524.890625, width: 568, height: 56 }
+check fjoset old 390: innerWidth=390 scrollWidth=390 body=390 axe serious/critical=0  (all axe: )
+old 390 se natta { x: 16, y: 406.765625, width: 358, height: 56 }
+check fjoset old 320: innerWidth=320 scrollWidth=320 body=320 axe serious/critical=0  (all axe: )
+old 320 se natta { x: 16, y: 367.390625, width: 288, height: 56 }
+check fjoset old 195: innerWidth=195 scrollWidth=195 body=195 axe serious/critical=0  (all axe: )
+old 195 se natta { x: 16, y: 336.765625, width: 163, height: 56 }
+bilde requests 85 from cache 2 pictures downloaded over network 83 most downloads of one 1

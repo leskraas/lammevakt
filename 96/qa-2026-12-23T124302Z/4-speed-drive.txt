@@ -1,0 +1,25 @@
+check fjoset demo 390: innerWidth=390 scrollWidth=390 body=390 axe serious/critical=0  (all axe: )
+button box { x: 16, y: 406.765625, width: 358, height: 56 }
+ms to list 81 url http://127.0.0.1:14196/natta
+after tap: serverFn requests 1 bilde requests 82 sizes [
+  {
+    url: '/_serverFn/a4bb57f0db67297e69b',
+    bytes: 19214,
+    enc: 'none',
+    at: 1798029532849
+  }
+]
+Siste døgn til 13:38 | Døgnet starter 22. desember 13:38
+cells 145 headings 23. desember,13,12,11,10,09,08,07,06,05,04,03,02,01,00,22. desember,23,22,21,20,19,18,17,16,15,14,13
+not first of bucket 13:38 2026-12-22T12:38:57.000Z first 2026-12-22T12:38:52.000Z
+wrong time/heading 0 newest first true buckets in db 145
+newest cells [ '13:30', '13:20', '13:10' ] oldest [ '13:50', '13:40', '13:38' ]
+check natta demo 390: innerWidth=390 scrollWidth=390 body=390 axe serious/critical=0  (all axe: )
+fetched before scroll 82 after scrolling 145 unique 145 serverFn total since tap 1
+back to fjoset [
+  '/_serverFn/7fbcb4c911337',
+  '/bilde/14ec864fafa432187',
+  'http://127.0.0.1:14196/1'
+]
+natta again serverFn 1 bilde 0
+errors []

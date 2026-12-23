@@ -1,0 +1,40 @@
+.output/server/_runtime.mjs                               1.28 kB │ gzip:   0.60 kB
+.output/server/_ssr/api-CPDVUx-C.mjs                      1.73 kB │ gzip:   0.83 kB
+.output/server/_ssr/api-sAoNt6wK.mjs                      2.96 kB │ gzip:   1.49 kB
+.output/server/_ssr/router-DhZcp6Xa.mjs                   3.14 kB │ gzip:   1.29 kB
+.output/server/_ssr/natta-CBdWDZj3.mjs                    3.91 kB │ gzip:   1.32 kB
+.output/server/_libs/tanstack__history.mjs               11.58 kB │ gzip:   3.45 kB
+.output/server/_ssr/routes-DqRikvxh.mjs                  11.66 kB │ gzip:   3.59 kB
+.output/server/index.mjs                                 23.96 kB │ gzip:   7.80 kB
+.output/server/_libs/@tanstack/react-router+[2...].mjs   37.82 kB │ gzip:   9.52 kB
+.output/server/_libs/h3+rou3+srvx.mjs                    89.13 kB │ gzip:  23.42 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs   160.55 kB │ gzip:  40.35 kB
+.output/server/_ssr/ssr.mjs                             293.36 kB │ gzip:  73.01 kB
+.output/server/_libs/@tanstack/react-router+[3...].mjs  514.42 kB │ gzip: 102.72 kB
+
+[32m✓ built in 165ms[39m
+[info] [nitro] Generated .output/nitro.json
+[success] [nitro] You can preview this build using `npx vite preview`
+
+> fjosopptakeren@ test /tmp/claude-0/s/079328736365/scratchpad/run/wt/96-qa/pocs/fjosopptakeren
+> cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t . && cd .. && playwright test
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+Installed 3 packages in 1ms
+........................
+----------------------------------------------------------------------
+Ran 24 tests in 13.994s
+
+OK
+(node:31039) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 25 tests using 2 workers
+(node:31056) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31057) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+·························
+  25 passed (3.1m)
