@@ -1,0 +1,46 @@
+Probe, first series (head 55b1484; "main" is the spec from origin/main at b80c6fb): the test waits until second 59.4 of a real minute before its «Ferdig» step.
+=== main-59.4-run1 (tap aimed at second 59400) 
+Running 1 test using 1 worker
+[1/1] e2e/probe.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones
+e2e/probe.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones
+tap at second 59.424 page clock minus real, ms 60697
+  1) e2e/probe.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones › «Ferdig» ends the lambing on both phones 
+    Error: its line takes the focus
+    expect(locator).toBeFocused() failed
+    Locator: getByRole('listitem').filter({ hasText: /^Søye 2417 ferdig \d\d:\d\d$/ })
+    Expected: focused
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - its line takes the focus getByRole('listitem').filter({ hasText: /^Søye 2417 ferdig \d\d:\d\d$/ }) with timeout 5000ms
+      - waiting for getByRole('listitem').filter({ hasText: /^Søye 2417 ferdig \d\d:\d\d$/ })
+      66 |     await page.waitForTimeout(1500)
+      67 |     await page.screenshot({ path: '/tmp/claude-0/s/553207722814/scratchpad/S/evidence/121-qa/1-ferdig-main-59.4-run1.png' })
+    > 68 |     await expect(page.getByRole('listitem').filter({ hasText: /^Søye 2417 ferdig \d\d:\d\d$/ }), 'its line takes the focus').toBeFocused()
+         |                                                                                                                              ^
+      69 |     await expect(count(page)).toHaveText('1 fødsel i gang')
+      70 |     for (const phone of [page, other]) {
+      71 |       await phone.reload()
+        at /tmp/claude-0/s/553207722814/scratchpad/S/probe-121/app/e2e/probe.spec.ts:68:126
+        at /tmp/claude-0/s/553207722814/scratchpad/S/probe-121/app/e2e/probe.spec.ts:60:3
+    Error Context: test-results/probe-the-farmer-starts-la-bd601-and-ends-them-on-two-phones/error-context.md
+  1 failed
+    e2e/probe.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones 
+=== main-59.4-run2 (tap aimed at second 59400) 
+Running 1 test using 1 worker
+[1/1] e2e/probe.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones
+e2e/probe.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones
+tap at second 59.413 page clock minus real, ms 60639
+  1 passed (54.6s)
+=== branch-59.4-run1 (tap aimed at second 59400) 
+Running 1 test using 1 worker
+[1/1] e2e/probe.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones
+e2e/probe.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones
+tap at second 0.14 page clock minus real, ms 60000
+  1 passed (59.9s)
+=== branch-59.4-run2 (tap aimed at second 59400) 
+Running 1 test using 1 worker
+[1/1] e2e/probe.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones
+e2e/probe.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones
+tap at second 0.144 page clock minus real, ms 59999
+  1 passed (59.3s)

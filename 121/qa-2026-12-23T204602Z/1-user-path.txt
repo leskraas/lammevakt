@@ -1,0 +1,5 @@
+head 55b14849f564d2674f7ca4de875fcda4c7d96c9a; built app, 390 x 844 (screenshot at 1440)
+axe serious/critical list 0 
+axe serious/critical after «Ferdig» 0 
+POST statuses 200,200 | console errors 0 | server refusals 0
+  1 passed (4.8s)

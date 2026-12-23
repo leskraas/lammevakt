@@ -1,0 +1,44 @@
+Probe, second series: also logs the time the tap carries, when it is sent, and what the server log says.
+=== main-59.4-run3
+tap at second 59.421 page clock minus real, ms 60670
+sent: tap time second 0.072 minute 29967633 | sent at second 59.465 minute 29967632
+server log: Refused [Error]: finish was refused for lambing 1
+    Error: its line takes the focus
+    expect(locator).toBeFocused() failed
+    Error: element(s) not found
+      67 |     console.log('server log:', (log().match(/.*was refused.*/g) ?? ['no refusal']).join(' | '))
+  1 failed
+=== main-59.4-run4
+tap at second 59.444 page clock minus real, ms 60637
+sent: tap time second 0.08 minute 29967634 | sent at second 59.496 minute 29967633
+server log: Refused [Error]: finish was refused for lambing 1
+    Error: its line takes the focus
+    expect(locator).toBeFocused() failed
+    Error: element(s) not found
+      67 |     console.log('server log:', (log().match(/.*was refused.*/g) ?? ['no refusal']).join(' | '))
+  1 failed
+=== branch-59.4-run3
+tap at second 0.13 page clock minus real, ms 59999
+sent: tap time second 0.117 minute 29967635 | sent at second 0.179 minute 29967635
+server log: no refusal
+  1 passed (55.2s)
+=== branch-59.4-run4
+tap at second 0.134 page clock minus real, ms 59999
+sent: tap time second 0.146 minute 29967636 | sent at second 0.191 minute 29967636
+server log: no refusal
+  1 passed (59.3s)
+=== branch-59.9
+tap at second 0.637 page clock minus real, ms 59999
+sent: tap time second 0.65 minute 29967637 | sent at second 0.69 minute 29967637
+server log: no refusal
+  1 passed (59.8s)
+=== main-20
+tap at second 20.015 page clock minus real, ms 60676
+sent: tap time second 20.697 minute 29967637 | sent at second 20.071 minute 29967637
+server log: no refusal
+  1 passed (18.6s)
+=== branch-20
+tap at second 20.738 page clock minus real, ms 59999
+sent: tap time second 20.744 minute 29967638 | sent at second 20.789 minute 29967638
+server log: no refusal
+  1 passed (59.9s)

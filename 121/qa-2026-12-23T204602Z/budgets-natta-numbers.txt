@@ -1,0 +1,4 @@
+head 55b14849f564d2674f7ca4de875fcda4c7d96c9a; pocs/fjosopptakeren/e2e/natta.spec.ts with two console.log lines added
+MEASURED questions 1 answer bytes 19214
+MEASURED small pictures fetched on opening 23 of 145
+  1 passed (4.1s)
