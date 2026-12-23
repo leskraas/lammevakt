@@ -179,3 +179,78 @@ test('a refused «Ferdig» is discarded without a change, and one on a finished 
     expect(posts).toHaveLength(2)
   })
 })
+
+test('a refused step never leaves the screen when only the list gets through, and has the time as soon as an answer gives it', async ({ page, browser, serve }) => {
+  const other = await twoPhones(page, browser, (await serve(4134, { SEED: 'A:50,B:40,C:30' })).url, ['A', 'B', 'C'])
+  const onlyList = (route: Route) => (route.request().method() === 'POST' ? route.abort() : route.continue())
+
+  await test.step('refused before the other phone ended the lambing', async () => {
+    await tap(other, 'Vannblære, A', 2)
+    const early = await tap(page, 'Ferdig, A', 5)
+    const ended = await tap(other, 'Ferdig, A')
+    await page.route(calls, onlyList)
+    await button(page, 'Forkast, A').focus()
+    await showAgain(page)
+    await expect(row(page, 'A')).toHaveText(`A ferdig«Ferdig» ${early.time} er ikke lagret. Fødselen er ferdig.Forkast`)
+    await expect(row(page, 'A')).toBeFocused()
+    await page.unroute(calls, onlyList)
+    await showAgain(page)
+    await expect(row(page, 'A')).toHaveText(`A ferdig ${ended.time}«Ferdig» ${early.time} er ikke lagret. Fødselen er ferdig ${ended.time}.Forkast`)
+  })
+
+  await test.step('tapped after the other phone ended it', async () => {
+    const ended = await tap(other, 'Ferdig, B', 1)
+    await page.route(calls, onlyList)
+    const late = await tap(page, 'Vannblære, B')
+    await expect(row(page, 'B')).toHaveText(`B ferdig«Vannblære» ${late.time} er ikke lagret. Fødselen er ferdig.Forkast`)
+    await expect(row(page, 'B')).toBeFocused()
+    await page.unroute(calls, onlyList)
+    await showAgain(page)
+    await expect(row(page, 'B')).toHaveText(`B ferdig ${ended.time}«Vannblære» ${late.time} er ikke lagret. Fødselen er ferdig ${ended.time}.Forkast`)
+  })
+})
+
+test('a step whose answers were all lost is saved after all, also when the lambing was ended after it', async ({ page, browser, serve }) => {
+  const other = await twoPhones(page, browser, (await serve(4135, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
+  let ended = { time: '' }
+  let posts = 0
+  const loseAnswers = async (route: Route) => {
+    if (route.request().method() !== 'POST') return route.continue()
+    await route.fetch()
+    if (++posts === 2) {
+      await showAgain(other)
+      ended = await tap(other, 'Ferdig, A')
+    }
+    return posts > 2 ? route.continue() : route.abort()
+  }
+  await page.route(calls, loseAnswers)
+  await tap(page, 'Vannblære, A')
+  await expect(row(page, 'A')).toHaveText(`A ferdig ${ended.time}`)
+  await expect(row(page, 'A')).toBeFocused()
+})
+
+test('a «ferdig» line that comes after the list pauses the taps, so none lands on another lambing', async ({ page, browser, serve }) => {
+  const other = await twoPhones(page, browser, (await serve(4136, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
+  await page.route(calls, gone)
+  await tap(page, 'Ferdig, A')
+  await tap(other, 'Ferdig, A')
+  await page.unroute(calls, gone)
+  await page.route(calls, async (route) => {
+    if (route.request().method() === 'POST') await page.waitForTimeout(1500)
+    await route.continue()
+  })
+  const posts: string[] = []
+  page.on('request', (request) => request.method() === 'POST' && posts.push(request.url()))
+  await page.evaluate(() => {
+    const early = () => {
+      if (!document.querySelector('.finished')) return void requestAnimationFrame(early)
+      document.querySelector<HTMLElement>('[aria-label="Ferdig, B"]')!.click()
+    }
+    early()
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await expect(row(page, 'A')).toHaveText(/^A ferdig \d\d:\d\d$/)
+  await settle(page)
+  expect(posts, 'only the question about A').toHaveLength(1)
+  await expect(names(page)).toHaveText(['B'])
+})

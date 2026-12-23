@@ -47,7 +47,8 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   becomes its line «<name> ferdig 03:15» with the message under it: ««Vannblære» 03:16 er ikke lagret. Fødselen er ferdig 03:15.»
   Or tap «Ferdig» on a phone without contact, log «Vannblære» on the other in a later minute, then tap «Prøv igjen» with contact:
   ««Ferdig» 03:11 er ikke lagret. Siste steg er «Vannblære» 03:12.» If the lambing is ended after that, the message stays under
-  its line with «Fødselen er ferdig». «Ferdig» on a lambing that is already finished is no refusal: its line has the first time.
+  its line with «Fødselen er ferdig». When only the list gets through (abort the POSTs), the line and the reason
+  have no time until a later POST is answered. «Ferdig» on a lambing that is already finished is no refusal: its line has the first time.
 - To lose only the answer, `route.fetch()` and then `route.abort()`.
 - A second phone, or a phone without the code, is a new browser context.
 - The list's own request is the GET to `/_serverFn/` right after the right code, and each time the page is shown
@@ -60,6 +61,7 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   body. `last` in it is the lambing's last step and its time. It is missing for a time in the future on an ongoing lambing.
   `water_bag was refused` stands in the server's output, and never in the answer or on the page.
   The page then shows «er ikke lagret», without «Ingen kontakt», and with «Prøv igjen» only when there is no `last`.
+  Not for the second «Vannblære»: that one is shown as logged, without a message.
 - The log of changes (`action_log`) has no screen and no request, and lives in the server's memory.
   `pnpm --dir pocs/fodselsuret exec playwright test e2e/actions.spec.ts` runs the actions and reads it, without a
   browser or a build: one row per change, none for a repeat or a refused actor, and no change without its row.
@@ -77,4 +79,4 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Every address but `/` leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4133.
+- `pnpm check` uses the ports 4112 to 4136.

@@ -2,8 +2,11 @@ import { useSyncExternalStore } from 'react'
 import type { LastStep } from './actions.server'
 import type { Lambing } from './db.server'
 
-/** Why a step can never be saved: the last step of its lambing, which may be gone from the list. */
-export type Refusal = { last: LastStep; lambing: Lambing }
+/**
+ * Why a step can never be saved: the last step of its lambing, which may be gone from the list. Gone means finished,
+ * and `at` is missing until an answer says when.
+ */
+export type Refusal = { last: LastStep | { kind: 'finished'; at?: number }; lambing: Lambing }
 /** A tap with its own key and time, so sending it again is the same change. */
 export type Tap = { key: string; at: number; refused?: Refusal } & ({ kind: 'start'; name: string } | { kind: 'water_bag' | 'finish'; id: number })
 
