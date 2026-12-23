@@ -1,0 +1,72 @@
+(node:2229) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 2 workers
+
+(node:2251) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2245) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (18.5s)
+  ✘   2 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (18.5s)
+(node:2570) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2577) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   3 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (17.2s)
+  ✓   4 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (17.2s)
+(node:2871) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2877) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   5 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.9s)
+  ✓   6 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.9s)
+(node:3179) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3186) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   7 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (17.0s)
+  ✓   8 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.9s)
+(node:3487) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3493) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   9 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (17.1s)
+  ✓  10 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (17.1s)
+(node:3794) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3801) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  11 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.7s)
+  ✓  12 e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.7s)
+
+
+  1) e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByRole('heading', { name: 'Natta' })
+    Expected: focused
+    Error: strict mode violation: getByRole('heading', { name: 'Natta' }) resolved to 2 elements:
+        1) <h1 class="lv-h1" tabindex="-1">Natta</h1> aka getByRole('heading', { name: 'Natta', exact: true })
+        2) <h2 class="lv-h2">Henter natta</h2> aka getByRole('heading', { name: 'Henter natta' })
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Natta' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Natta' })
+
+
+      208 |
+      209 |   await button(page).tap()
+    > 210 |   await expect(page.getByRole('heading', { name: 'Natta' })).toBeFocused()
+          |                                                              ^
+      211 | })
+      212 |
+      213 | test('the form works without the script too, and never puts the code in an address', async ({ browser, barn }) => {
+        at /tmp/claude-0/s/276080197208/scratchpad/run/wt/119-implement/pocs/fjosopptakeren/e2e/code.spec.ts:210:62
+
+    Error Context: test-results/code-without-an-answer-the-e2cf4-at-was-typed-is-still-there/error-context.md
+
+  1 failed
+    e2e/code.spec.ts:182:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there 
+  11 passed (1.8m)
