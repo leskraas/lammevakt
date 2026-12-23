@@ -1,0 +1,25 @@
+The fix, with the same probe lines; water-bag.spec.ts is unchanged but for the probe
+=== tap at 59400 ms into the minute
+Running 2 tests using 2 workers
+tap at 59410 page ahead ms 60000
+tap at 59410 page ahead ms 699
+  ✓  2 e2e/water-bag.spec.ts:11:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock (25.6s)
+server log: no refusal
+  ✓  1 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (27.3s)
+  2 passed (28.1s)
+=== tap at 59950 ms into the minute
+Running 2 tests using 2 workers
+tap at 59967 page ahead ms 60000
+tap at 59967 page ahead ms 700
+  ✓  2 e2e/water-bag.spec.ts:11:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock (57.2s)
+server log: no refusal
+  ✓  1 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (59.0s)
+  2 passed (59.7s)
+=== tap at 20000 ms into the minute
+Running 2 tests using 2 workers
+tap at 20001 page ahead ms 700
+tap at 20001 page ahead ms 59999
+  ✓  2 e2e/water-bag.spec.ts:11:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock (16.9s)
+server log: no refusal
+  ✓  1 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (18.6s)
+  2 passed (19.3s)
