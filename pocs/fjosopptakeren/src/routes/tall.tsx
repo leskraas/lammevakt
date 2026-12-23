@@ -70,9 +70,9 @@ const Week = ({ days, nights, worst }: Numbers) => (
     <h2 className="lv-h3">Dag for dag</h2>
     <p className="lv-muted lv-small note">Data er bare bildene, ikke alt kameraet bruker.</p>
     <ul className="lv-list">
-      <li className="heads" aria-hidden="true">
-        <div className="line"><span>Dag</span><span>Største hull</span></div>
-        <div className="four"><span>Bilder<br />i{S}timen</span><span>Snitt<br />mellom</span><span>Snitt<br />størrelse</span><span>Data</span></div>
+      <li className="lv-heads" aria-hidden="true">
+        <div className="lv-line"><span>Dag</span><span>Største hull</span></div>
+        <div className="lv-four"><span>Bilder<br />i{S}timen</span><span>Snitt<br />mellom</span><span>Snitt<br />størrelse</span><span>Data</span></div>
       </li>
       {days.map((day) => <DayRow key={day.start} {...day} />)}
     </ul>
@@ -82,7 +82,7 @@ const Week = ({ days, nights, worst }: Numbers) => (
         <h2 className="lv-h3">Natt for natt</h2>
         <p className="lv-muted lv-small note">Bare tida mellom 22 og 06 teller.</p>
         <ul className="lv-list">
-          <li className="heads line" aria-hidden="true"><span>Natt til</span><span>Største hull</span></li>
+          <li className="lv-heads lv-line" aria-hidden="true"><span>Natt til</span><span>Største hull</span></li>
           {nights.map((night) => (
             <Row key={night.morning} name={nightName(night).replace(/^i/, 'I')} labels={[night.goingOn && 'ikke ferdig', started(night)]} tone={tone(night.gap)}>
               {night.wholeNight ? <><b>{length(night.gap)}</b> hele natta</> : <GapText gap={night.gap} />}
@@ -109,15 +109,15 @@ function DayRow(day: Day) {
     ['Data', megabytes(bytes)],
   ] as const
   return (
-    <Row {...row} tone={tone(gap)} below={<dl className="four">{four.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}>
+    <Row {...row} tone={tone(gap)} below={<dl className="lv-four">{four.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}>
       <GapText gap={gap} day={gap.from < day.start ? `${date(gap.from)} ` : ''} />
     </Row>
   )
 }
 
 const Row = ({ name, labels, tone, children, below }: { name: string; labels: (string | false | null)[]; tone?: string; children: ReactNode; below?: ReactNode }) => (
-  <li className="row">
-    <div className="line">
+  <li className="lv-day">
+    <div className="lv-line">
       <h3>{name}{labels.map((label) => label && <small key={label}> {label}</small>)}</h3>
       <p className={tone}>{children}</p>
     </div>

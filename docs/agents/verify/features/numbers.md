@@ -4,11 +4,11 @@
 #21, M14–M20, and in `src/numbers.ts`. Launch as [newest-picture.md](newest-picture.md) says.
 
 - The largest gap at night (22–06) is the big number, `.lv-num`, with the night and start in `.lv-facts`.
-- «Dag for dag» and «Natt for natt» are the two `.lv-list`, each row a `.row`. Read `h3`, `p` and the `dd`s: `innerText`
+- «Dag for dag» and «Natt for natt» are the two `.lv-list`, each row a `.lv-day`. Read `h3`, `p` and the `dd`s: `innerText`
   also has the hidden `dt`s.
 - Amber only for a gap going on now, from 10 minutes, and for «Ingen bilder siden …» on today.
 - «Henter tallene», «Venter på det første bildet», «Ingen natt er målt ennå», and «Får ikke kontakt med Lammevakt» after
-  5 seconds with the receiver stopped. It asks once when opened and once when visible again.
+  5 seconds with the receiver stopped. How often it asks: the [budgets](../README.md#budgets).
 
 **A known set.** Upload one picture per time (the `jpeg` helper in [receiver.md](receiver.md); its argument plus 8 is the
 size), then set the times in upload order, relative to now, and work the numbers out by hand:

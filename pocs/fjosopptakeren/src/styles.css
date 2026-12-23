@@ -1,7 +1,7 @@
 /* Copied from docs/design/tokens.css and components.css: only what this POC uses. Changed on purpose, so do not copy
    them again: .lv-top and .lv-h2 may wrap, for text at 200 %, .lv-big between the hours and the minutes, .lv-shot has no black behind it and does not slide
    under the header, so the whole picture shows, .lv-tag sits 12 px down for the same reason, and .lv-btn is always full width and 56 px high
-   and has a busy look. */
+   and has a busy look. .lv-list is only the kind with a day block's headings. */
 :root {
   color-scheme: dark;
   --bg: #111412; --raised: #1a1f1b; --control: #2b332c; --pressed: #3a443b; --line: #2f3630; --edge: #737d74; --muted: #aab3aa; --text: #eef1ec; --past: #ffb43d;
@@ -59,27 +59,27 @@ h1:focus { outline: none; } /* the focus only rests here when «Prøv igjen» go
 .tall { padding: 0 16px calc(28px + env(safe-area-inset-bottom)); }
 .tall .number-row { margin-top: 12px; } .tall > .lv-btn { margin-top: 20px; } .tall .lv-h3 { margin-top: 28px; } .note { margin-top: 2px; }
 .tall .lv-list { margin: 10px 0 0; list-style: none; container-type: inline-size; font-size: 16px; }
-.heads { position: sticky; top: 0; z-index: 1; padding: 11px 0 8px; background: var(--raised); color: var(--muted); font-size: 14px; line-height: 1.25; }
-.row { padding: 11px 0; border-top: 1px solid var(--line); }
-.line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
-.line > :last-child { margin-left: auto; text-align: right; } /* a long gap takes its own line, still on the right */
-.row h3 { flex: none; font: inherit; font-weight: 600; }
-.row small { margin-left: 8px; color: var(--muted); font-size: 14px; font-weight: 400; }
-.row b { font-weight: 600; } .row b, .nowrap { white-space: nowrap; }
-.four { display: grid; grid-template-columns: 52fr 66fr 72fr 82fr; margin: 4px 0 0; text-align: right; }
-.four > :first-child { text-align: left; } .four dd { margin: 0; white-space: nowrap; }
-.four dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the shared headings say it on the screen */
-.heads .four { align-items: end; margin-top: 6px; }
+.lv-heads { position: sticky; top: 0; z-index: 1; padding: 11px 0 8px; background: var(--raised); color: var(--muted); font-size: 14px; line-height: 1.25; }
+.lv-day { padding: 11px 0; border-top: 1px solid var(--line); }
+.lv-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; }
+.lv-line > :last-child { margin-left: auto; text-align: right; } /* a long gap takes its own line, still on the right */
+.lv-day h3 { flex: none; font: inherit; font-weight: 600; }
+.lv-day small { margin-left: 8px; color: var(--muted); font-size: 14px; font-weight: 400; }
+.lv-day b { font-weight: 600; } .lv-day b, .nowrap { white-space: nowrap; }
+.lv-four { display: grid; grid-template-columns: 52fr 66fr 72fr 82fr; margin: 4px 0 0; text-align: right; }
+.lv-four > :first-child { text-align: left; } .lv-four dd { margin: 0; white-space: nowrap; }
+.lv-four dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the shared headings say it on the screen */
+.lv-heads .lv-four { align-items: end; margin-top: 6px; }
 @container (max-width: 305px) { /* a 320 px phone */
-  .four { grid-template-columns: 40fr 57fr 52fr 82fr; gap: 0 8px; }
-  .four dd, .line p { font-size: 15px; }
+  .lv-four { grid-template-columns: 40fr 57fr 52fr 82fr; gap: 0 8px; }
+  .lv-four dd, .lv-line p { font-size: 15px; }
 }
 @container (max-width: 240px) { /* text at 200 %: one number per line, with its heading */
-  .heads .four { display: none; }
-  .row .line > :last-child { margin-left: 0; text-align: left; }
-  .row h3 { flex: initial; }
-  .row .nowrap { white-space: normal; }
-  .row .four { grid-template-columns: 1fr; text-align: left; }
-  .row .four > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-  .four dt { position: static; width: auto; height: auto; clip-path: none; color: var(--muted); font-size: 14px; }
+  .lv-heads .lv-four { display: none; }
+  .lv-day .lv-line > :last-child { margin-left: 0; text-align: left; }
+  .lv-day h3 { flex: initial; }
+  .lv-day .nowrap { white-space: normal; }
+  .lv-day .lv-four { grid-template-columns: 1fr; text-align: left; }
+  .lv-day .lv-four > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  .lv-four dt { position: static; width: auto; height: auto; clip-path: none; color: var(--muted); font-size: 14px; }
 }

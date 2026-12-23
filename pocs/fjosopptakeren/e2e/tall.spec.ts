@@ -6,7 +6,7 @@ test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to
 const amber = 'rgb(255, 180, 61)'
 /** A list's rows as they read: the name with its labels, the gap, and the four numbers. */
 const rows = (page: Page, list: number) =>
-  page.locator('.tall ul').nth(list).locator('.row').evaluateAll((all) =>
+  page.locator('.tall ul').nth(list).locator('.lv-day').evaluateAll((all) =>
     all.map((row) => [...row.querySelectorAll('h3, p, dd')].map((part) => part.textContent!.replace(/\s/g, ' ')).join(' | ')))
 
 // Every expected number here is worked out by hand from the pictures, never by the app's own code.
@@ -30,7 +30,7 @@ test('the known set: from «Fjøset» to the numbers, and each one is what the u
     ...[4, 3, 2, 1].map((day) => `${day}. april | Før første bilde`),
   ])
   expect(await rows(page, 1)).toEqual(['I dag | 7 t fra 22:00', '6. april | 4 t 30 min fra 01:30'])
-  const gaps = await page.locator('.row p').evaluateAll((all) => all.map((gap) => getComputedStyle(gap).color))
+  const gaps = await page.locator('.lv-day p').evaluateAll((all) => all.map((gap) => getComputedStyle(gap).color))
   expect(gaps.map((colour) => colour === amber), 'only the gap going on').toEqual([true, ...Array(8).fill(false)])
   await expect(page.locator('.lv-num')).not.toHaveCSS('color', amber)
   await expectGoodPage(page)
