@@ -1,0 +1,7 @@
+start() waits for the FTP port; same 0.5 s delay
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+.........................
+----------------------------------------------------------------------
+Ran 25 tests in 27.761s
+
+OK

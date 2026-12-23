@@ -1,0 +1,480 @@
+start() waits for the HTTP port; FTP port made to open 0.5 s after HTTP
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+   Building pyftpdlib==2.2.0
+      Built pyftpdlib==2.2.0
+Installed 3 packages in 1ms
+EEEEEEE.EE.EEEEEEEE......EEEEE
+======================================================================
+ERROR: test_10_a_picture_that_cannot_be_saved_is_never_answered_226 (tests.test_receiver.ReceiverTest.test_10_a_picture_that_cannot_be_saved_is_never_answered_226)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 258, in test_10_a_picture_that_cannot_be_saved_is_never_answered_226
+    ftp = self.camera()
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_11_an_upload_that_breaks_off_is_stored_only_when_the_picture_is_whole (tests.test_receiver.ReceiverTest.test_11_an_upload_that_breaks_off_is_stored_only_when_the_picture_is_whole)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 267, in test_11_an_upload_that_breaks_off_is_stored_only_when_the_picture_is_whole
+    self.upload(self.camera(), "a.jpg", PICTURE)
+                ~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_12_a_picture_that_cannot_be_read_is_answered_500 (tests.test_receiver.ReceiverTest.test_12_a_picture_that_cannot_be_read_is_answered_500)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 302, in test_12_a_picture_that_cannot_be_read_is_answered_500
+    self.upload(self.camera(), "a.jpg", PICTURE)
+                ~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_13_an_upload_outside_the_accounts_own_folder_is_refused (tests.test_receiver.ReceiverTest.test_13_an_upload_outside_the_accounts_own_folder_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 310, in test_13_an_upload_outside_the_accounts_own_folder_is_refused
+    ftp = self.camera()
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_14_a_file_over_5_mb_is_refused_and_the_next_upload_works (tests.test_receiver.ReceiverTest.test_14_a_file_over_5_mb_is_refused_and_the_next_upload_works)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 325, in test_14_a_file_over_5_mb_is_refused_and_the_next_upload_works
+    ftp = self.camera()
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_15_only_a_whole_jpeg_is_stored_and_the_camera_hears_226 (tests.test_receiver.ReceiverTest.test_15_only_a_whole_jpeg_is_stored_and_the_camera_hears_226)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 339, in test_15_only_a_whole_jpeg_is_stored_and_the_camera_hears_226
+    ftp = self.camera()
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_16_only_60_files_in_a_minute_from_one_account (tests.test_receiver.ReceiverTest.test_16_only_60_files_in_a_minute_from_one_account)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 352, in test_16_only_60_files_in_a_minute_from_one_account
+    self.upload(self.camera(), "a.jpg", b"not a picture, and still counted")
+                ~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_18_no_log_line_holds_a_password_or_the_key (tests.test_receiver.ReceiverTest.test_18_no_log_line_holds_a_password_or_the_key)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 381, in test_18_no_log_line_holds_a_password_or_the_key
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_19_an_upload_whose_data_connection_never_opens_is_logged_and_blocks_nothing (tests.test_receiver.ReceiverTest.test_19_an_upload_whose_data_connection_never_opens_is_logged_and_blocks_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 395, in test_19_an_upload_whose_data_connection_never_opens_is_logged_and_blocks_nothing
+    ftp = self.camera()
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_20_only_5_uploads_at_once_from_one_account (tests.test_receiver.ReceiverTest.test_20_only_5_uploads_at_once_from_one_account)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 409, in test_20_only_5_uploads_at_once_from_one_account
+    logins, uploads = [self.camera() for _ in range(5)], []
+                       ~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_21_an_upload_whose_data_connection_timed_out_leaves_room_for_another (tests.test_receiver.ReceiverTest.test_21_an_upload_whose_data_connection_timed_out_leaves_room_for_another)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 432, in test_21_an_upload_whose_data_connection_timed_out_leaves_room_for_another
+    logins = [self.camera() for _ in range(5)]
+              ~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does (tests.test_receiver.ReceiverTest.test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does) [close] (camera='cam-1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 447, in test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does
+    old = self.camera()
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does (tests.test_receiver.ReceiverTest.test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does) [close] (camera='cam-2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 447, in test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does
+    old = self.camera()
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does (tests.test_receiver.ReceiverTest.test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does) [quit] (camera='cam-1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 447, in test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does
+    old = self.camera()
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does (tests.test_receiver.ReceiverTest.test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does) [quit] (camera='cam-2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 447, in test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does
+    old = self.camera()
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does (tests.test_receiver.ReceiverTest.test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does) [upload again] (camera='cam-1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 447, in test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does
+    old = self.camera()
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does (tests.test_receiver.ReceiverTest.test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does) [upload again] (camera='cam-2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 447, in test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does
+    old = self.camera()
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_5_a_picture_is_stored_under_its_camera_with_the_time_received (tests.test_receiver.ReceiverTest.test_5_a_picture_is_stored_under_its_camera_with_the_time_received)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 185, in test_5_a_picture_is_stored_under_its_camera_with_the_time_received
+    ftp = self.camera()
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_6_newest_follows_the_camera_and_a_picture_is_found_only_under_its_own (tests.test_receiver.ReceiverTest.test_6_newest_follows_the_camera_and_a_picture_is_found_only_under_its_own)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 213, in test_6_newest_follows_the_camera_and_a_picture_is_found_only_under_its_own
+    ftp, ids = self.camera(), []
+               ~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_7_a_kill_right_after_226_loses_no_picture_and_no_account (tests.test_receiver.ReceiverTest.test_7_a_kill_right_after_226_loses_no_picture_and_no_account)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 228, in test_7_a_kill_right_after_226_loses_no_picture_and_no_account
+    self.upload(self.camera(), "a.jpg", PICTURE)
+                ~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_8_the_passive_reply_gives_the_address_and_a_port_from_the_settings (tests.test_receiver.ReceiverTest.test_8_the_passive_reply_gives_the_address_and_a_port_from_the_settings)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 239, in test_8_the_passive_reply_gives_the_address_and_a_port_from_the_settings
+    address, port = ftplib.parse227(self.camera().sendcmd("PASV"))
+                                    ~~~~~~~~~~~^^
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+======================================================================
+ERROR: test_9_an_account_can_only_upload (tests.test_receiver.ReceiverTest.test_9_an_account_can_only_upload)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 245, in test_9_an_account_can_only_upload
+    ftp = self.camera()
+  File "/tmp/claude-0/s/521162651072/scratchpad/wt/104-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 100, in camera
+    ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ftplib.py", line 158, in connect
+    self.sock = socket.create_connection((self.host, self.port), self.timeout,
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                         source_address=self.source_address)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 868, in create_connection
+    raise exceptions[0]
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+----------------------------------------------------------------------
+Ran 25 tests in 9.844s
+
+FAILED (errors=22)
