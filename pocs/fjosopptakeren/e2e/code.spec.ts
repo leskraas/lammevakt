@@ -35,7 +35,7 @@ test('without the code every address shows only the code page, and a picture or 
       }
     }
     for (const method of ['HEAD', 'PUT', 'DELETE', 'OPTIONS']) expect((await stranger.fetch(barn.url, { method, headers: { cookie: '' } })).status(), method).toBe(401)
-    for (const file of ['icon.svg']) expect((await stranger.get(barn.url + file)).status(), file).toBe(200)
+    expect((await stranger.get(`${barn.url}icon.svg`)).status()).toBe(200)
     await stranger.dispose()
   }
 
@@ -77,13 +77,21 @@ test('the right code opens the page asked for, once per phone for over 90 days, 
 
 test('a wrong code says so and lets nobody in', async ({ page, barn }) => {
   await page.goto(barn.url)
-  const top = async () => (await button(page).boundingBox())!.y
-  const before = await top()
+  // 195 px is the phone with its text at 200 %.
+  const tops = async () => {
+    const all: number[] = []
+    for (const width of [195, 320, 390]) {
+      await page.setViewportSize({ width, height: 844 })
+      all.push((await button(page).boundingBox())!.y)
+    }
+    return all
+  }
+  const before = await tops()
   await give(page, 'feil-kode')
   await expect(message(page)).toHaveText('Feil kode. Prøv igjen.')
   await expect(field(page)).toHaveAttribute('aria-invalid', 'true')
   await expect(field(page)).toHaveCSS('border-width', '2px')
-  expect(await top()).toBe(before)
+  expect(await tops()).toEqual(before)
   await expectGoodPage(page)
   expect(await page.context().cookies()).toEqual([])
 })
