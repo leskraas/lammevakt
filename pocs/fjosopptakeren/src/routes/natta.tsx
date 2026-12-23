@@ -63,13 +63,13 @@ const Hour = ({ pictures, dayTo }: { pictures: Picture[]; dayTo: number }) => (
   <section className="hour">
     <h3 className="lv-h3">{hourOf(pictures[0].receivedAt)}</h3>
     <ol className="lv-grid">
-      {pictures.map((picture) => <Small key={picture.id} picture={picture} dayTo={dayTo} />)}
+      {pictures.map((picture) => <SmallPicture key={picture.id} picture={picture} dayTo={dayTo} />)}
     </ol>
   </section>
 )
 
 /** Fetched when it is less than 300 px from the screen. `loading="lazy"` fetches more than half of the day at once. */
-function Small({ picture: { id, receivedAt }, dayTo }: { picture: Picture; dayTo: number }) {
+function SmallPicture({ picture: { id, receivedAt }, dayTo }: { picture: Picture; dayTo: number }) {
   const cell = useRef<HTMLLIElement>(null)
   const [near, setNear] = useState(false)
   const [failedIn, setFailedIn] = useState<number>() // the day it failed in: the next one tries it again
