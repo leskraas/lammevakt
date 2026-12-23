@@ -42,6 +42,6 @@ test('a picture the camera sends by FTP is on the phone when the page is opened,
   await expect.poll(barn.log).toContain('The receiver answered 404')
   expect(barn.log()).not.toContain(KEY)
   const all = (await Promise.all(answers)).join()
-  expect(all).toContain('Venter på det første bildet') // the scripts were read too
-  expect(all).not.toContain(KEY)
+  expect(all.includes('Venter på det første bildet'), 'the scripts were read too').toBe(true)
+  expect(all.includes(KEY), 'the key was sent to the browser').toBe(false)
 })
