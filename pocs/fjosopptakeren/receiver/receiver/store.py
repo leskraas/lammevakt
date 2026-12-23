@@ -39,6 +39,7 @@ class Store:
                 " received_at TEXT NOT NULL, camera_file_name TEXT NOT NULL)"
             )
             db.execute("CREATE INDEX IF NOT EXISTS by_camera ON pictures (camera, number)")
+            db.execute("CREATE INDEX IF NOT EXISTS by_time ON pictures (camera, received_at)")
         for changed in (self._pictures, folder, folder.parent):
             _sync(changed)
 
@@ -98,15 +99,16 @@ class Store:
             ).fetchone()
         return _text(now), pictures, before is not None
 
-    def ten_minutes(self, camera, ten):
-        """What the clock says, and the id and the time of every picture in these ten minutes, in
-        the order received. `ten` is the first 15 characters of their times."""
+    def ten_minutes(self, camera, start):
+        """What the clock says, and the id and the time of every picture in the ten minutes from
+        `start`, in the order received."""
         now = datetime.now(UTC)
+        last = start + timedelta(minutes=10, milliseconds=-1)  # times are in whole milliseconds
         with closing(self._db()) as db:
             pictures = db.execute(
-                "SELECT id, received_at FROM pictures WHERE camera = ? AND substr(received_at, 1, 15) = ?"
+                "SELECT id, received_at FROM pictures WHERE camera = ? AND received_at BETWEEN ? AND ?"
                 " ORDER BY number",
-                (camera, ten),
+                (camera, _text(start), _text(last)),
             ).fetchall()
         return _text(now), pictures
 
