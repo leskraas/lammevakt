@@ -1,0 +1,2 @@
+Fødselsuret (HMAC-SHA256): 487667 guesses a second, one core
+Fjøsopptakeren (scrypt): 23 guesses a second, one core

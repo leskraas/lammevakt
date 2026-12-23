@@ -1,0 +1,17 @@
+50 MB form to /: 413 0 B 
+memory after (kB): VmHWM:	   74828 kB
+chunked 50 MB: 413 0 B 
+200 wide characters: Feil kode. Prøv igjen. 200 
+right code to /: 303 0 B http://127.0.0.1:43117/
+right code to /bilde/x: 401 0 B 
+right code to /_serverFn/abc: 401 0 B 
+let in, posts code=feil: 303 0 B http://127.0.0.1:43117/?a=1
+let in, posts x=1: 303 0 B http://127.0.0.1:43117/?a=1
+let in, GET /: 200 2165 B 
+/%E0%A4%A: {
+  "error": true,
+  "status": 400,
+  "message": "Bad Request"
+} 400
+log after one try without FARM_CODE:
+FARM_CODE must be set, with 10 to 200 characters
