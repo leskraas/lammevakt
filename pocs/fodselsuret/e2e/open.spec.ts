@@ -1,3 +1,4 @@
+import { createHmac, scryptSync } from 'node:crypto'
 import { expect } from '@playwright/test'
 import { CODE, openFarm, test } from './serve'
 
@@ -60,8 +61,10 @@ test("the farm's code opens the app once per phone, and nothing else does", asyn
     }
     const farm = await ask(session)
     expect(farm.page).toContain('Ingen fødsler i gang')
+    expect(key, 'made slowly, so the code cannot be guessed fast from it').toBe(scryptSync(CODE, 'fodselsuret', 32).toString('hex'))
     const nobody = await ask()
-    for (const stranger of [nobody, await ask(`${name}=${'0'.repeat(key.length)}`), await ask(`${name}=1`)]) {
+    const fast = createHmac('sha256', CODE).update('fodselsuret').digest('hex') // what phones got before #103
+    for (const stranger of [nobody, await ask(`${name}=${fast}`), await ask(`${name}=${'0'.repeat(key.length)}`), await ask(`${name}=1`)]) {
       expect(stranger.page).toContain('Gårdskode')
       expect(stranger.page).not.toContain('Ingen fødsler i gang')
       expect(stranger.list).toBe(nobody.list)
