@@ -15,6 +15,9 @@ A start or step that isn't saved says so in the list, and «Prøv igjen» sends 
 live in `src/unsaved.ts`, outside the list, until the page is reloaded. After a second try at once, nothing is sent again
 by itself.
 
+A step the server refuses for good comes back with the lambing's last step as the reason, and the page puts it into words.
+It stays until «Forkast».
+
 Every change goes through `runAction` in `src/actions.server.ts` and leaves a row in the table `action_log`: the
 action, who acted, the lambing and the time (ADR 0005). No screen shows the log.
 

@@ -156,8 +156,10 @@ answered, in a fixed place above the buttons. No «er du sikker?».
 
 **Not saved** (`lv-unsaved`). A dashed frame: what was not saved, its time, and
 that no clock is running, or since when the old one runs. «Prøv igjen» keeps
-the time of the first tap. Not amber. A step's frame stands under its steps, a
-start's in its own card where its limit puts it. «Ingen kontakt siden 03:12»
+the time of the first tap. A step the server refuses has the reason instead of
+the clock, and only «Forkast». Not amber. A step's frame stands under its steps, a
+start's in its own card where its limit puts it, and a refused one under the
+«ferdig» line when the lambing is finished. «Ingen kontakt siden 03:12»
 stands in the bottom bar. The end of the list always keeps room for it, so no
 button moves.
 `screens.html` still draws both on top.
