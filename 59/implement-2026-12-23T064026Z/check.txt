@@ -1,0 +1,83 @@
+== pocs/fjosopptakeren
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 459ms using pnpm v10.28.0
+
+> fjosopptakeren@ check /tmp/claude-0/s/982503376724/scratchpad/run/wt/59-implement/pocs/fjosopptakeren
+> vite build && tsc && pnpm test
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 162 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/public/assets/styles-KKVbAzWv.css    1.36 kB │ gzip:   0.72 kB
+.output/public/assets/routes-BRG6VsLy.js     5.32 kB │ gzip:   2.43 kB
+.output/public/assets/index-BIHzEVRf.js    347.35 kB │ gzip: 112.00 kB
+
+✓ built in 323ms
+vite v8.4.4 building ssr environment for production...
+transforming...
+✓ 131 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/nitro-service.json                               0.02 kB │ gzip:  0.04 kB
+node_modules/.nitro/vite/services/ssr/assets/styles-KKVbAzWv.css                       1.36 kB │ gzip:  0.72 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-BPz3IOq1.js         0.26 kB │ gzip:  0.17 kB
+node_modules/.nitro/vite/services/ssr/assets/start-BV2Yfwre.js                         0.26 kB │ gzip:  0.19 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-p-ppEIbB.js    0.60 kB │ gzip:  0.34 kB
+node_modules/.nitro/vite/services/ssr/assets/receiver.server-DO7f5xCO.js               0.91 kB │ gzip:  0.52 kB
+node_modules/.nitro/vite/services/ssr/assets/api-D49pZMkg.js                           0.98 kB │ gzip:  0.53 kB
+node_modules/.nitro/vite/services/ssr/assets/router-CZThR49P.js                        2.12 kB │ gzip:  1.01 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-BAXWtVrd.js                        2.98 kB │ gzip:  1.32 kB
+node_modules/.nitro/vite/services/ssr/index.js                                       300.67 kB │ gzip: 74.09 kB
+
+✓ built in 157ms
+
+[nitro] o Building [Nitro] (preset: node-server, compatibility: 2026-12-23)
+[nitro] √ Generated public .output/public
+vite v8.4.4 building nitro environment for production...
+transforming...
+✓ 203 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/server/_ssr/start-BV2Yfwre.mjs                    0.12 kB │ gzip:   0.11 kB
+.output/server/_ssr/empty-plugin-adapters-BPz3IOq1.mjs    0.21 kB │ gzip:   0.15 kB
+.output/server/_tanstack-start-manifest_v-p-ppEIbB.mjs    0.66 kB │ gzip:   0.37 kB
+.output/server/_ssr/api-D49pZMkg.mjs                      0.88 kB │ gzip:   0.50 kB
+.output/server/_ssr/receiver.server-DO7f5xCO.mjs          0.96 kB │ gzip:   0.56 kB
+.output/server/_chunks/ssr-renderer.mjs                   1.07 kB │ gzip:   0.54 kB
+.output/server/_runtime.mjs                               1.28 kB │ gzip:   0.60 kB
+.output/server/_ssr/router-CZThR49P.mjs                   2.27 kB │ gzip:   1.03 kB
+.output/server/_ssr/routes-BAXWtVrd.mjs                   3.30 kB │ gzip:   1.34 kB
+.output/server/_libs/tanstack__history.mjs               11.58 kB │ gzip:   3.45 kB
+.output/server/index.mjs                                 23.47 kB │ gzip:   7.64 kB
+.output/server/_libs/@tanstack/react-router+[2...].mjs   37.82 kB │ gzip:   9.52 kB
+.output/server/_libs/h3+rou3+srvx.mjs                    89.13 kB │ gzip:  23.42 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs   160.55 kB │ gzip:  40.35 kB
+.output/server/_ssr/ssr.mjs                             293.19 kB │ gzip:  72.92 kB
+.output/server/_libs/@tanstack/react-router+[3...].mjs  514.42 kB │ gzip: 102.72 kB
+
+✓ built in 197ms
+[nitro] i Generated .output/nitro.json
+
+[nitro] √ You can preview this build using npx vite preview
+
+> fjosopptakeren@ test /tmp/claude-0/s/982503376724/scratchpad/run/wt/59-implement/pocs/fjosopptakeren
+> cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t . && cd .. && playwright test
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+......................
+----------------------------------------------------------------------
+Ran 22 tests in 13.220s
+
+OK
+
+Running 1 test using 1 worker
+
+
+  ✓  1 e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came (1.6s)
+
+  1 passed (2.3s)
+exit 0

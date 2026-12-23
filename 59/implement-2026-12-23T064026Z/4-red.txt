@@ -1,0 +1,78 @@
+### Broken: the key reaches the browser
+--- a/pocs/fjosopptakeren/src/api.ts
++++ b/pocs/fjosopptakeren/src/api.ts
+-  return picture && { id: picture.id, receivedAt: Date.parse(picture.receivedAt) }
++  return picture && { id: picture.id, key: <redacted>, receivedAt: Date.parse(picture.receivedAt) }
+
+Running 1 test using 1 worker
+
+[1/1] e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came
+e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came
+
+
+
+
+  1) e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came 
+
+    Error: the key was sent to the browser
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      44 |   const all = (await Promise.all(answers)).join()
+      45 |   expect(all.includes('Venter på det første bildet'), 'the scripts were read too').toBe(true)
+    > 46 |   expect(all.includes(KEY), 'the key was sent to the browser').toBe(false)
+         |                                                                ^
+      47 | })
+      48 |
+        at /tmp/claude-0/s/982503376724/scratchpad/run/wt/59-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:46:64
+
+    Error Context: test-results/newest-a-picture-the-camer-75d5b-pened-with-the-time-it-came/error-context.md
+
+
+  1 failed
+    e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came 
+
+### Broken: the key reaches the log
+--- a/pocs/fjosopptakeren/src/receiver.server.ts
++++ b/pocs/fjosopptakeren/src/receiver.server.ts
+-    if (!answer.ok) throw new Error(`The receiver answered ${answer.status} to ${url.pathname}`)
++    if (!answer.ok) throw new Error(`The receiver answered ${answer.status} to ${url.pathname} ${key}`)
+
+Running 1 test using 1 worker
+
+[1/1] e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came
+e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came
+
+
+
+
+  1) e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came 
+
+    Error: expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "made-up-key"
+    Received string:        "➜ Listening on: http://127.0.0.1:4130/
+    Error: The receiver answered 404 to /cameras/cam-1/pictures/unknown made-up-key
+        at askReceiver (file:///tmp/claude-0/s/982503376724/scratchpad/run/wt/59-implement/pocs/fjosopptakeren/.output/server/_ssr/receiver.server-DtfI4lh-.mjs:14:25)
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        at async GET (file:///tmp/claude-0/s/982503376724/scratchpad/run/wt/59-implement/pocs/fjosopptakeren/.output/server/_ssr/router-CPZvZnO7.mjs:39:20)
+    "
+
+      41 |   expect((await page.request.get(`${barn.url}bilde/unknown`)).status()).toBe(502)
+      42 |   await expect.poll(barn.log).toContain('The receiver answered 404')
+    > 43 |   expect(barn.log()).not.toContain(KEY)
+         |                          ^
+      44 |   const all = (await Promise.all(answers)).join()
+      45 |   expect(all.includes('Venter på det første bildet'), 'the scripts were read too').toBe(true)
+      46 |   expect(all.includes(KEY), 'the key was sent to the browser').toBe(false)
+        at /tmp/claude-0/s/982503376724/scratchpad/run/wt/59-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:43:26
+
+    Error Context: test-results/newest-a-picture-the-camer-75d5b-pened-with-the-time-it-came/error-context.md
+
+
+  1 failed
+    e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came 
+

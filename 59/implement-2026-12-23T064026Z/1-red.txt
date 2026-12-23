@@ -1,0 +1,131 @@
+### Broken: Norwegian time, whatever the phone is set to
+--- a/pocs/fjosopptakeren/src/times.ts
++++ b/pocs/fjosopptakeren/src/times.ts
+-const inOslo = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('nb-NO', { timeZone: 'Europe/Oslo', hourCycle: 'h23', ...options })
++const inOslo = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('nb-NO', { hourCycle: 'h23', ...options })
+
+Running 1 test using 1 worker
+
+[1/1] e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came
+e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came
+
+
+
+
+  1) e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Kom 07:37:11', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Kom 07:37:11', { exact: true }) with timeout 5000ms
+      - waiting for getByText('Kom 07:37:11', { exact: true })
+
+
+      31 |   await page.reload()
+      32 |   const came = (await barn.receivedAt()).toLocaleTimeString('en-GB', { timeZone: 'Europe/Oslo' })
+    > 33 |   await expect(page.getByText(`Kom ${came}`, { exact: true })).toBeVisible()
+         |                                                                ^
+      34 |   const picture = page.getByRole('img', { name: `Siste bilde fra fjøset, ${came.slice(0, 5)}`, exact: true })
+      35 |   await expect(picture).toHaveJSProperty('naturalHeight', 960)
+      36 |   await expect(picture).toHaveCSS('object-fit', 'contain') // a 4:3 picture in the 16:9 box, whole
+        at /tmp/claude-0/s/982503376724/scratchpad/run/wt/59-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:33:64
+
+    Error Context: test-results/newest-a-picture-the-camer-75d5b-pened-with-the-time-it-came/error-context.md
+
+
+  1 failed
+    e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came 
+
+### Broken: the picture is whole
+--- a/pocs/fjosopptakeren/src/styles.css
++++ b/pocs/fjosopptakeren/src/styles.css
+-.lv-img { display: block; width: 100%; height: 100%; object-fit: contain; } /* never cropped: a 4:3 camera gets bars */
++.lv-img { display: block; width: 100%; height: 100%; object-fit: cover; } /* never cropped: a 4:3 camera gets bars */
+
+Running 1 test using 1 worker
+
+[1/1] e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came
+e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came
+
+
+
+
+  1) e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came 
+
+    Error: expect(locator).toHaveCSS(expected) failed
+
+    Locator:  getByRole('img', { name: 'Siste bilde fra fjøset, 07:37', exact: true })
+    Expected: "contain"
+    Received: "cover"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCSS" getByRole('img', { name: 'Siste bilde fra fjøset, 07:37', exact: true }) with timeout 5000ms
+      - waiting for getByRole('img', { name: 'Siste bilde fra fjøset, 07:37', exact: true })
+        14 × locator resolved to <img class="lv-img" alt="Siste bilde fra fjøset, 07:37" src="/bilde/1c076eb45d6c70b2d6fd21e28575e25a"/>
+           - unexpected value "cover"
+
+
+      34 |   const picture = page.getByRole('img', { name: `Siste bilde fra fjøset, ${came.slice(0, 5)}`, exact: true })
+      35 |   await expect(picture).toHaveJSProperty('naturalHeight', 960)
+    > 36 |   await expect(picture).toHaveCSS('object-fit', 'contain') // a 4:3 picture in the 16:9 box, whole
+         |                         ^
+      37 |   const shown = await page.request.get(await picture.evaluate((img: HTMLImageElement) => img.currentSrc))
+      38 |   expect(await shown.body()).toEqual(sent)
+      39 |   await expectGoodPage(page)
+        at /tmp/claude-0/s/982503376724/scratchpad/run/wt/59-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:36:25
+
+    Error Context: test-results/newest-a-picture-the-camer-75d5b-pened-with-the-time-it-came/error-context.md
+
+
+  1 failed
+    e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came 
+
+### Broken: the picture shown is the camera's
+--- a/pocs/fjosopptakeren/src/routes/index.tsx
++++ b/pocs/fjosopptakeren/src/routes/index.tsx
+-        {picture ? (
++        {picture === 1 as never ? (
+
+Running 1 test using 1 worker
+
+[1/1] e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came
+e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came
+
+
+
+
+  1) e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came 
+
+    Error: expect(locator).toHaveJSProperty(expected) failed
+
+    Locator: getByRole('img', { name: 'Siste bilde fra fjøset, 07:37', exact: true })
+    Expected: 960
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveJSProperty" getByRole('img', { name: 'Siste bilde fra fjøset, 07:37', exact: true }) with timeout 5000ms
+      - waiting for getByRole('img', { name: 'Siste bilde fra fjøset, 07:37', exact: true })
+
+
+      33 |   await expect(page.getByText(`Kom ${came}`, { exact: true })).toBeVisible()
+      34 |   const picture = page.getByRole('img', { name: `Siste bilde fra fjøset, ${came.slice(0, 5)}`, exact: true })
+    > 35 |   await expect(picture).toHaveJSProperty('naturalHeight', 960)
+         |                         ^
+      36 |   await expect(picture).toHaveCSS('object-fit', 'contain') // a 4:3 picture in the 16:9 box, whole
+      37 |   const shown = await page.request.get(await picture.evaluate((img: HTMLImageElement) => img.currentSrc))
+      38 |   expect(await shown.body()).toEqual(sent)
+        at /tmp/claude-0/s/982503376724/scratchpad/run/wt/59-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:35:25
+
+    Error Context: test-results/newest-a-picture-the-camer-75d5b-pened-with-the-time-it-came/error-context.md
+
+
+  1 failed
+    e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came 
+

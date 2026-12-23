@@ -1,0 +1,114 @@
+### Broken: says it is fetching
+--- a/pocs/fjosopptakeren/src/routes/index.tsx
++++ b/pocs/fjosopptakeren/src/routes/index.tsx
+-  const [picture, setPicture] = useState<Picture | null>() // undefined until the receiver has answered
++  const [picture, setPicture] = useState<Picture | null>(null) // undefined until the receiver has answered
+
+Running 1 test using 1 worker
+
+[1/1] e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came
+  1) e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Henter siste bilde' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Henter siste bilde' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Henter siste bilde' })
+
+
+      15 |
+      16 |   await page.goto(barn.url)
+    > 17 |   await expect(page.getByRole('heading', { name: 'Henter siste bilde' })).toBeVisible()
+         |                                                                           ^
+      18 |   await expect(page.locator('.no-picture')).toBeVisible()
+      19 |   await expectGoodPage(page)
+      20 |
+        at /tmp/claude-0/s/982503376724/scratchpad/run/wt/59-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:17:75
+
+    Error Context: test-results/newest-a-picture-the-camer-75d5b-pened-with-the-time-it-came/error-context.md
+
+
+  1 failed
+    e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came 
+
+### Broken: the frame before the first picture
+--- a/pocs/fjosopptakeren/src/routes/index.tsx
++++ b/pocs/fjosopptakeren/src/routes/index.tsx
+-          <div className="no-picture">{BARN}</div>
++          null
+
+Running 1 test using 1 worker
+
+[1/1] e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came
+  1) e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.no-picture')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.no-picture') with timeout 5000ms
+      - waiting for locator('.no-picture')
+
+
+      16 |   await page.goto(barn.url)
+      17 |   await expect(page.getByRole('heading', { name: 'Henter siste bilde' })).toBeVisible()
+    > 18 |   await expect(page.locator('.no-picture')).toBeVisible()
+         |                                             ^
+      19 |   await expectGoodPage(page)
+      20 |
+      21 |   letThrough()
+        at /tmp/claude-0/s/982503376724/scratchpad/run/wt/59-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:18:45
+
+    Error Context: test-results/newest-a-picture-the-camer-75d5b-pened-with-the-time-it-came/error-context.md
+
+
+  1 failed
+    e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came 
+
+### Broken: says it waits for the first picture
+--- a/pocs/fjosopptakeren/src/routes/index.tsx
++++ b/pocs/fjosopptakeren/src/routes/index.tsx
+-    newest().then(setPicture, () => {}) // no answer: the page goes on saying that it is fetching
++    newest().then((p) => p && setPicture(p), () => {}) // no answer: the page goes on saying that it is fetching
+
+Running 1 test using 1 worker
+
+[1/1] e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came
+  1) e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Venter på det første bildet' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Venter på det første bildet' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Venter på det første bildet' })
+
+
+      20 |
+      21 |   letThrough()
+    > 22 |   await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
+         |                                                                                    ^
+      23 |   await expect(page.getByText('Kameraet har ikke sendt noe ennå.')).toBeVisible()
+      24 |   await expect(page.locator('.no-picture')).toBeVisible()
+      25 |   await expect(page.getByRole('img')).toHaveCount(0)
+        at /tmp/claude-0/s/982503376724/scratchpad/run/wt/59-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:22:84
+
+    Error Context: test-results/newest-a-picture-the-camer-75d5b-pened-with-the-time-it-came/error-context.md
+
+
+  1 failed
+    e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came 
+
