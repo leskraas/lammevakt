@@ -1,0 +1,21 @@
+$ score 
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+failed: /tmp/claude-0/s/478406495326/scratchpad/f/qa68-tmp/tmp.coYtX5JywI/runs/20261223-065914-715771-always-yes-judge/report.md
+$ score 
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+failed: /tmp/claude-0/s/478406495326/scratchpad/f/qa68-tmp/tmp.coYtX5JywI/runs/20261223-065914-834681-always-no-judge/report.md
+$ score 
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+passed: /tmp/claude-0/s/478406495326/scratchpad/f/qa68-tmp/tmp.coYtX5JywI/runs/20261223-065914-901764-always-right-judge/report.md
+$ score 
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+not judged: /tmp/claude-0/s/478406495326/scratchpad/f/qa68-tmp/tmp.coYtX5JywI/runs/20261223-065914-973336-always-right-tune/report.md
+$ sed 
+$ ANSWERS=
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+nothing asked: /tmp/claude-0/s/478406495326/scratchpad/f/qa68-tmp/tmp.coYtX5JywI/wrong.csv line 8, picture '7.jpg': lamb can't be 'maybe', only yes, no or empty
+$ rm 
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+nothing asked: /tmp/claude-0/s/478406495326/scratchpad/f/qa68-tmp/tmp.coYtX5JywI/answers.csv line 10, picture '9.jpg': not in the folder /tmp/claude-0/s/478406495326/scratchpad/f/qa68-tmp/tmp.coYtX5JywI/pictures

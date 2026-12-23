@@ -1,0 +1,22 @@
+[picture missing] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture 'gone.jpg': not in the folder <tmp>/p
+[picture missing, other part] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture 'gone.jpg': not in the folder <tmp>/p
+[picture is a folder] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture 'dir.jpg': not in the folder <tmp>/p
+[lamb maybe] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture 'b.jpg': lamb can't be 'maybe', only yes, no or empty
+[lamb Yes] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture 'b.jpg': lamb can't be 'Yes', only yes, no or empty
+[lamb ' yes'] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture 'b.jpg': lamb can't be ' yes', only yes, no or empty
+[lamb cannot tell] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture 'b.jpg': lamb can't be 'cannot tell', only yes, no or empty
+[posture standing] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture 'b.jpg': posture can't be 'standing', only upright, lying, changing or empty
+[pawing 1] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture 'b.jpg': pawing can't be '1', only yes, no or empty
+[part test] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture 'b.jpg': part can't be 'test', only tune or judge
+[part empty] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture 'b.jpg': part can't be '', only tune or judge
+[order -1] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture 'b.jpg': order can't be '-1', only a whole number or empty
+[bad value, other part] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture 't.jpg': lamb can't be 'nei', only yes, no or empty
+[kind blank] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture 'b.jpg': kind is empty
+[two rows] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture 'a.jpg': has two rows
+[path] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture '../p/b.jpg': not a file name
+[picture empty] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture '': not a file name
+[semicolons] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv has no column 'picture'
+[extra value] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture 'b.jpg': more values than columns
+[short row] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv line 3, picture 'b.jpg': fewer values than columns
+[no lamb column] exit 1, asked False, runs folder False: nothing asked: <tmp>/a.csv has no column 'lamb'
+[control, a good file] exit 0, asked ['a.jpg', 'b.jpg']

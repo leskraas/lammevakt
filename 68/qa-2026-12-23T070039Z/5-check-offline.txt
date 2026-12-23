@@ -1,0 +1,19 @@
+$ unshare -n env -i PATH=$PATH HOME=$HOME scripts/check-pocs.sh nytt-lam
+network: curl: (7) Failed to connect to api.anthropic.com port 443 after 0 ms: Couldn't connect to server
+PWD HOME SHLVL PATH _ 
+== pocs/nytt-lam
+Already up to date
+
+Done in 300ms using pnpm v10.28.0
+
+> nytt-lam@ check /tmp/claude-0/s/478406495326/scratchpad/f/wt/68-qa/pocs/nytt-lam
+> cd picture-test && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t .
+
+Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.825s
+
+OK
+exit 0
