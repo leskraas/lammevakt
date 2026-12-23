@@ -239,7 +239,16 @@ test('at 10 minutes without a picture everything turns at once: the page can’t
   await expect(page.locator('.lv-tag')).toHaveText('Gammelt bilde, 18.\u00a0april 23:04')
   await expectGoodPage(page)
 
+  let letThrough = () => {}
+  const held = new Promise<void>((resolve) => (letThrough = resolve))
+  await page.route('**/bilde/**', async (route) => {
+    await held
+    await route.continue()
+  })
   await barn.upload(page, '#543')
+  await expect(page.getByRole('heading', { name: 'Henter siste bilde' }), 'no amber once the receiver has a newer picture').toBeVisible(inTime)
+  await expect(page.getByRole('status')).toBeEmpty()
+  letThrough()
   await expect(page.getByRole('status')).toHaveText('Kameraet sender', inTime)
   await expect(page.locator('.lv-tag')).toHaveCount(0)
 })
@@ -300,7 +309,12 @@ test('a question that fails at once leaves the page as it is for 5 seconds, and 
     await route.abort()
   })
   const seen = await watch(page)
-  await expect(age(page)).toHaveText('5 sek uten svar', inTime)
+  const first = page.evaluate(async () => {
+    const said = () => document.querySelector('.lv-num')!.textContent!
+    while (!said().endsWith('uten svar')) await new Promise(requestAnimationFrame)
+    return said()
+  })
+  expect(await first).toBe('5 sek uten svar')
   expect(Date.now() - failed, 'counted from the first question without an answer').toBeGreaterThan(4_900)
   expect(Date.now() - failed).toBeLessThan(6_000)
   expect((await seen()).map((screen) => screen.split(' | ')[0])).toEqual(['Kameraet sender', 'Vet ikke'])
