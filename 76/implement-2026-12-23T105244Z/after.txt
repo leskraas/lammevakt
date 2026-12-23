@@ -1,0 +1,8 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 e2e/water-bag.spec.ts:112:1 › a «Vannblære» that is not saved leaves the clock running, and one whose answer is lost is one step (3.9s)
+
+  1 passed (4.4s)
+$ pgrep -af server/index.mjs || echo none
+none

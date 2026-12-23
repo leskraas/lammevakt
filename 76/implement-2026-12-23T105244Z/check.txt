@@ -1,0 +1,10 @@
+1:== pocs/fjosopptakeren
+73:Ran 22 tests in 13.092s
+75:OK
+110:  ✓  10 e2e/newest.spec.ts:390:1 › a picture on its way over a slow link is contact, also after a question that failed (54.6s)
+122:  20 passed (3.0m)
+123:== pocs/fodselsuret
+226:  34 passed (44.6s)
+227:== pocs/nytt-lam
+247:Ran 53 tests in 25.434s
+249:OK

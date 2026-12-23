@@ -1,0 +1,10 @@
+
+[nitro] √ You can preview this build using npx vite preview
+
+Running 1 test using 1 worker
+
+  ✓  1 e2e/water-bag.spec.ts:112:1 › a «Vannblære» that is not saved leaves the clock running, and one whose answer is lost is one step (4.0s)
+
+  1 passed (4.7s)
+$ pgrep -af server/index.mjs
+1706 /opt/node22/bin/node .output/server/index.mjs

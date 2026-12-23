@@ -1,0 +1,28 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 e2e/serve.spec.ts:8:1 › a test opens the list, which starts the database (2.4s)
+  ✘  2 e2e/serve.spec.ts:15:1 › its server is gone when the next test starts (2ms)
+
+
+  1) e2e/serve.spec.ts:15:1 › its server is gone when the next test starts ─────────────────────────
+
+    Error: expect(received).toThrow(expected)
+
+    Expected substring: "ESRCH"
+
+    Received function did not throw
+
+      14 |
+      15 | test('its server is gone when the next test starts', () => {
+    > 16 |   expect(() => process.kill(pid, 0)).toThrow('ESRCH')
+         |                                      ^
+      17 | })
+      18 |
+        at /tmp/claude-0/s/396228313044/scratchpad/f/wt/76-implement/pocs/fodselsuret/e2e/serve.spec.ts:16:38
+
+    Error Context: test-results/serve-its-server-is-gone-when-the-next-test-starts/error-context.md
+
+  1 failed
+    e2e/serve.spec.ts:15:1 › its server is gone when the next test starts ──────────────────────────
+  1 passed (3.1s)
