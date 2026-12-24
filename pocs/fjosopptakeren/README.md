@@ -153,9 +153,11 @@ picture. It changes nothing on the camera. Not tried on an iPhone or a real came
 
 1. Update the receiver ([receiver/deploy/README.md](receiver/deploy/README.md), step 2). `install.sh` ends with the page's address,
    `http://<the machine's IP address>/kamera`. Use that, not the host name: over HTTPS the page can't reach the camera.
-2. In the barn, with the iPhone on the barn's Wi-Fi, open it in Safari and tap «Let etter kameraet».
+2. In the barn, with the iPhone on the barn's Wi-Fi, open it in Safari and tap «Let etter kameraet». Keep the screen awake. If the
+   phone asked for leave to search the network, search once more before you believe «Fant ikke noe kamera».
 3. Take a screenshot when the search is over (the address, and how long it took) and one at the end (whether a picture came), and
-   note the iPhone's iOS version.
+   note the iPhone's iOS version. Keep a screenshot with the barn's picture on the phone, never in the repo or an issue: say only
+   whether the picture came.
 
 The password goes only to the camera's address on the page, unencrypted. The picture's address, with the password in it, may stay
 in the browser's cache until that is cleared (Settings, Safari). It is not in the history. Say no if Safari offers to save the password.

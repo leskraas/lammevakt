@@ -8,8 +8,11 @@
 - «Let etter kameraet» tries port 88 on seven common networks, 192.168.1 first. When something answers, it finishes that network
   and stops. «Fant kameraet» has the address and the seconds. With more than one, «Flere svarte», and he picks.
 - «Fant ikke noe kamera» within 60 seconds. He types the router's number (its whole network is searched), or the camera's address,
-  with a port (only that one is asked) or without. An empty field searches the seven networks again.
+  with a port (only that one is asked) or without. An empty field searches the seven networks again. An address that can't be a
+  barn's own (not 10, 172.16–31 or 192.168) is refused and asks nothing.
 - «Vis bilde» asks the camera once for a picture. A wrong password, or 15 seconds without one, says «Ingen bilde. …».
+  «Annet kamera» goes back to what the search found.
+- «Nytt bilde» asks once more. When none comes, the last picture stays, with «Får ikke hentet nytt bilde.».
 - The password goes only to the address on the page. «Annet brukernavn» opens a field for another name than `admin`.
 
 ## Driving it with Playwright

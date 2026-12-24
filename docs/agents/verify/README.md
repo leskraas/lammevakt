@@ -9,7 +9,7 @@ phone viewport with Playwright, and what counts as evidence.
   Its page «Tall for 7 dager»: [features/numbers.md](features/numbers.md).
   It opens with the farm's code: [features/farm-code.md](features/farm-code.md).
   Every picture from ten minutes: [features/ten-minutes.md](features/ten-minutes.md).
-- `pocs/fjosopptakeren`, the receiver, has no screen. Drive it over FTP and HTTP:
+- `pocs/fjosopptakeren`, the receiver, has no screen but the one below. Drive it over FTP and HTTP:
   [features/receiver.md](features/receiver.md). The sections below are its own.
   Putting it online has its own: [features/receiver-online.md](features/receiver-online.md).
 - `pocs/fjosopptakeren`, the page «Koble til kamera» on the receiver, with a stand-in camera: [features/camera-page.md](features/camera-page.md).
