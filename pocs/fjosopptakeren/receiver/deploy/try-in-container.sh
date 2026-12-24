@@ -75,7 +75,15 @@ ok "a picture sent by FTP from outside comes back over HTTPS"
 
 code=$(outside curl -s -m 10 -o /dev/null -w '%{http_code} %{redirect_url}' "http://$host/cameras/cam-1/newest")
 [ "$code" = "308 https://$host/cameras/cam-1/newest" ] || fail "port 80 answered $code"
-ok "port 80 only points to HTTPS"
+address=$(outside getent ahostsv4 "$host" | awk 'NR == 1 { print $1 }')
+for file in kamera.html kamera.js kamera.css; do
+  outside curl -sS -m 10 "http://$address/${file%.html}" | cmp - "receiver/$file" || fail "/${file%.html} at the address"
+done
+for path in /cameras/cam-1/newest /kamera/x; do
+  code=$(outside curl -s -m 10 -o /dev/null -w '%{http_code} %{redirect_url}' "http://$address$path")
+  [ "$code" = "308 https://$host$path" ] || fail "port 80 at the address answered $code for $path"
+done
+ok "port 80 only points to HTTPS, but for /kamera at the machine's address"
 ports() {
   docker exec -d "$name" python3 -m http.server 9999   # something the owner never meant to show
   sleep 1

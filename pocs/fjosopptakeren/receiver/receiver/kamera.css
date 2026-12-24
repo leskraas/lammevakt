@@ -1,0 +1,43 @@
+/* The tokens and lv- parts are copied from docs/design/. Buttons may wrap here, for text at 200 %. */
+:root {
+  color-scheme: dark;
+  --bg: #111412; --control: #2b332c; --pressed: #3a443b; --track: #39413a; --edge: #737d74; --muted: #aab3aa; --fill: #dbe3d9; --text: #eef1ec; --on-fill: #111412;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { overscroll-behavior: none; } /* a pull down would load the page again, and what the search found is only in it */
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; overflow-wrap: anywhere; }
+main { max-width: 600px; min-height: 100dvh; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+main, section, form { display: flex; flex-direction: column; }
+section, form { flex: 1 0 auto; }
+p { margin: 0; }
+form { margin-top: 20px; gap: 8px; }
+label { display: block; font-size: 15px; }
+h1:focus { outline: none; } /* it gets the focus so that a screen reader says where the farmer is */
+.lv-h1 { margin: 0 0 4px; font-size: 22px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
+.lv-muted { color: var(--muted); }
+.lv-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--control); color: var(--text); font: inherit; font-size: 16px; font-weight: 600; line-height: 1.2; text-align: center; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; transition: background-color 120ms ease-out, transform 120ms cubic-bezier(.23,1,.32,1); }
+.lv-btn:active { background: var(--pressed); transform: scale(.98); }
+.lv-main { background: var(--fill) linear-gradient(#e4ebe2,#d6dfd4); color: var(--on-fill); font-size: 17px; }
+.lv-main:active { background: #b9c4b7; }
+.lv-bare { background: none; }
+.lv-btn[aria-disabled=true] { background: var(--pressed); color: var(--text); transform: none; }
+.lv-field { display: block; width: 100%; min-width: 0; height: 56px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 12px; background: var(--bg); color: var(--text); font: inherit; }
+.lv-field[aria-invalid=true] { border: 2px solid var(--text); }
+[aria-invalid=true] ~ .lv-muted { color: var(--text); }
+.lv-unsaved { padding: 14px; border: 1px dashed var(--edge); border-radius: 12px; font-size: 16px; }
+#no-new { margin-top: 16px; }
+.lv-shot { margin: 0 -16px 16px; }
+.lv-shot img { display: block; width: 100%; -webkit-touch-callout: none; pointer-events: none; } /* its address holds the password, so it can't be opened or copied */
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.dock { display: grid; gap: 4px; margin-top: auto; padding-top: 16px; }
+.rings { width: 100%; margin-top: 20px; }
+#rings { fill: var(--fill); }
+#rings circle { fill: none; stroke: var(--track); stroke-width: 2; }
+.rings path { stroke: var(--text); stroke-width: 3; }
+.rings .dot { fill: var(--bg); stroke: var(--text); stroke-width: 12; }
+#several { display: grid; gap: 8px; margin-top: 20px; }
+summary { list-style: none; }
+details label { margin: 8px 0; }
+summary::-webkit-details-marker { display: none; }
+@media (prefers-reduced-motion: reduce) { .lv-btn { transition: none; } .lv-btn:active { transform: none; } }

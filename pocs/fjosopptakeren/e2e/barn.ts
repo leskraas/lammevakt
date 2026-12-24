@@ -29,6 +29,8 @@ main()`
 
 export type Barn = {
   url: string
+  /** The receiver's own address. */
+  receiver: string
   /** What the app has written to its output. */
   log: () => string
   /** When the receiver says the newest picture came. */
@@ -99,6 +101,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
       if (letIn) await context.request.post(url, { form: { code: CODE } })
       await use({
         url,
+        receiver: env.RECEIVER_URL,
         log: () => log,
         async receivedAt() {
           const answer = await request.get(`${env.RECEIVER_URL}/cameras/cam-1/newest`, { headers: { authorization: `Bearer ${KEY}` } })
