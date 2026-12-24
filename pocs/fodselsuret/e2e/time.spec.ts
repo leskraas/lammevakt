@@ -305,6 +305,21 @@ test('a refused time comes into view and names its lamb, also from the form of t
   await save(page)
   await expect(frame(page)).toContainText(`«Lam født, lam 4» ${plus(await timeOf(page, 'lam 4'), -5)} er ikke lagret. Må være mellom`)
   await expect(frame(page)).toBeInViewport({ ratio: 0.99 }) // all of it, but for a part of a pixel
+
+  await test.step('also when the other phone ended the lambing, and an earlier time has the same message', async () => {
+    await other.getByRole('link', { name: 'I gang' }).tap()
+    await settle(other)
+    await button(other, 'Ferdig, A').tap()
+    await expect(other.getByText(/^A ferdig/)).toBeVisible()
+    await button(page, 'Endre tid, Lam født, lam 3').tap()
+    await button(page, '−1 min').tap()
+    await lightButton(page).evaluate((it) => it.scrollIntoView({ block: 'end' }))
+    await settle(page)
+    await button(page, 'Lagre tid').tap()
+    await expect(page.locator('.lv-num')).toContainText('4 lam på')
+    await expect(frame(page)).toHaveText(/^«Lam født, lam 4» .* og «Lam født, lam 3» .* er ikke lagret\. Fødselen er ferdig/)
+    await expect(frame(page)).toBeInViewport({ ratio: 0.99 })
+  })
 })
 
 test('only «Prøv igjen» sends a time that is not saved, and then the focus is on «Endre tid»', async ({ page, serve }) => {

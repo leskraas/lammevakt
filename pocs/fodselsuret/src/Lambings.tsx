@@ -220,7 +220,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   useEffect(() => {
     const row = changed && document.getElementById(changed.row)
     // On a lambing's page a refused time is told at the top, and the farmer may be far down in the list of steps.
-    if (!row) return void (changed?.tap && document.getElementById(messageOf(changed.tap))?.scrollIntoView({ block: 'nearest' }))
+    if (!row) return void (changed?.tap && document.getElementById(messageOf(changed.tap))?.closest('.lv-unsaved')?.scrollIntoView({ block: 'nearest' }))
     // «Ferdig» or «Prøv igjen» is gone, and Safari never focuses a tapped button. The start field keeps the focus, for the next one.
     const focused = document.activeElement
     if (focused?.matches('body, h1') || (!row.contains(focused) && (changed.by === 'step' || changed.by === 'finish'))) row.focus({ preventScroll: true })
@@ -612,8 +612,8 @@ function Why({ last, now }: { last: Reason | { kind: 'finished'; at?: number }; 
 function Unsaved({ taps, name, now, why, waits, busy, onRetry, onDiscard }: UnsavedProps) {
   const message = useId() // one lambing can have two frames, whose buttons have the same names
   return (
-    <div id={messageOf(taps[0].key)} className="lv-unsaved">
-      <p id={message} role="alert">{taps.map((tap, i) => <Fragment key={tap.key}>{i > 0 && ' og '}<span className="whole">«{nameOf(tap)}» {startTime(tap.at, now)}</span></Fragment>)} er ikke lagret. {why}</p>
+    <div className="lv-unsaved">
+      <p id={message} role="alert">{taps.map((tap, i) => <Fragment key={tap.key}>{i > 0 && ' og '}<span id={messageOf(tap.key)} className="whole">«{nameOf(tap)}» {startTime(tap.at, now)}</span></Fragment>)} er ikke lagret. {why}</p>
       <div>
         {onRetry && <button type="button" className="lv-btn again" aria-label={`Prøv igjen, ${name}`} aria-describedby={message} aria-disabled={waits} aria-busy={busy} onClick={onRetry}>Prøv igjen</button>}
         <button type="button" className="lv-btn lv-bare" aria-label={`Forkast, ${name}`} aria-describedby={message} aria-disabled={waits} onClick={onDiscard}>Forkast</button>
