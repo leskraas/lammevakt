@@ -29,7 +29,7 @@ end it, take back the last step, see what was not saved, open one lambing's page
 - «Ferdige», always in the list's header: `/ferdige`, the finished lambings, the last one finished first, each with «5. april, 11:31–14:34» and
   «2 lam», or nothing about lambs when none was logged. A lambing that took over 20 hours has the last date too. Empty: «Ingen ferdige fødsler ennå.»
 - A finished lambing's page, `/fodsel/<id>` too, from «Ferdige» or from its «ferdig» line in the list: «2 lam på 3 t 3 min», or
-  «30 min fra start til ferdig» without a lamb, the date it started, every step and «Ferdig», and «Angre «Ferdig» 14:34». No time can be
+  «30 min fra start til ferdig» without a lamb, the date it started, and the date it ended when it took over 20 hours («21. desember–23. desember»), every step and «Ferdig», and «Angre «Ferdig» 14:34». No time can be
   changed. After the undo it is the ongoing lambing's page. «Ferdige» at the top leads there also when the line opened it; the
   phone's back leads to where it was opened.
 - On a lambing's page: a step that is not saved has the same message as in the list, under the clock. An undo that failed takes the

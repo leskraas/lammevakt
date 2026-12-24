@@ -14,7 +14,9 @@ export function runningClock(steps: Step[]) {
   return { ...CLOCKS[kind], kind, since: at, limitAt: at + CLOCKS[kind].limit * 60_000 }
 }
 
-const DAY_LIMIT = 20 * 60 // minutes: older than this, a time needs its date
+const DAY_LIMIT = 20 * 60 // minutes
+/** Then a time needs its date. */
+export const isLong = (from: number, to: number) => to - from > DAY_LIMIT * 60_000
 
 /** What the running clock shows. Whole minutes, so the words, the number and the colour turn together. */
 export function reading(steps: Step[], now: number) {
@@ -46,7 +48,5 @@ export const clockTime = (at: number) => time.format(at)
 export const dateOf = (at: number) => date.format(at)
 /** As the two times read on the clock, so the length never disagrees with them. */
 export const minutesBetween = (from: number, to: number) => Math.floor(to / 60_000) - Math.floor(from / 60_000)
-/** «5. april, 11:31–14:34», and the last date too when it is so long that the times alone would mislead. */
-export const span = (from: number, to: number) => `${date.format(from)}, ${time.format(from)}–${to - from > DAY_LIMIT * 60_000 ? `${date.format(to)} ` : ''}${time.format(to)}`
 export const startTime = (at: number, now: number) =>
-  now - at > DAY_LIMIT * 60_000 ? `${date.format(at)} ${time.format(at)}` : time.format(at)
+  isLong(at, now) ? `${date.format(at)} ${time.format(at)}` : time.format(at)

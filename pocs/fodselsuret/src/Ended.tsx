@@ -1,9 +1,19 @@
 import { Fragment, type ReactNode } from 'react'
-import { dateOf, duration, minutesBetween, span } from './clock'
+import { clockTime, dateOf, duration, isLong, minutesBetween } from './clock'
 import type { Ended } from './db.server'
 import { Page } from './Page'
 
 const lambsOf = ({ steps }: Ended) => steps.filter(({ kind }) => kind === 'lamb').length
+
+/** «5. april, 11:31–14:34», and the last date too when the times alone would mislead. It breaks only between the date and the times, or between the two ends. */
+const Span = ({ from, to }: { from: number; to: number }) => (
+  <>
+    <span className="whole">{dateOf(from)},</span>{' '}
+    {isLong(from, to)
+      ? <><span className="whole">{clockTime(from)}–</span><span className="whole">{dateOf(to)} {clockTime(to)}</span></>
+      : <span className="whole">{clockTime(from)}–{clockTime(to)}</span>}
+  </>
+)
 
 /** The number of a screen, with its unit. */
 export const Big = ({ parts }: { parts: [number, string][] }) => (
@@ -28,7 +38,7 @@ export function EndedPage({ ended, nameOf, rowOf, linkTo }: {
           {ended.map((one) => (
             <li key={one.id} id={rowOf(one.id)} tabIndex={-1}>
               {linkTo(one.id, <>
-                <span><b>{nameOf(one)}</b> <span className="lv-small lv-muted">{span(one.steps[0].at, one.end.at)}</span></span>{' '}
+                <span><b>{nameOf(one)}</b> <span className="lv-small lv-muted"><Span from={one.steps[0].at} to={one.end.at} /></span></span>{' '}
                 {lambsOf(one) > 0 && <span className="whole">{lambsOf(one)} lam</span>}
               </>)}
             </li>
@@ -43,11 +53,13 @@ export function EndedPage({ ended, nameOf, rowOf, linkTo }: {
 export function Summary({ lambing }: { lambing: Ended }) {
   const lambs = lambsOf(lambing)
   const from = lambing.steps[0].at
-  const took = duration(minutesBetween(from, lambing.end.at))
+  const to = lambing.end.at
+  const took = duration(minutesBetween(from, to))
+  const [first, last] = [dateOf(from), dateOf(to)]
   return (
     <>
       <p className="lv-num"><Big parts={lambs ? [[lambs, 'lam']] : took} /> <span>{lambs ? `på ${took.flat().join(' ')}` : 'fra start til ferdig'}</span></p>
-      <p className="lv-facts lv-muted">{dateOf(from)}</p>
+      <p className="lv-facts lv-muted">{isLong(from, to) && last !== first ? `${first}–${last}` : first}</p>
     </>
   )
 }

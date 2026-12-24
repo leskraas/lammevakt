@@ -255,3 +255,16 @@ test('a double tap on a back link goes back once', async ({ page, serve }) => {
   await link(page, 'I gang').tap()
   await expect(page).toHaveURL(url)
 })
+
+test('a lambing that ended two days later has both dates, and a time keeps to its own line', async ({ page, serve }) => {
+  await openFarm(page, `${(await serve(4188, { SEED: 'A:4000:3990:3980/1000,B:200:190:180/100' })).url}ferdige`)
+  await expect(rows(page)).toHaveText([says('B DATE, TIME–TIME 1 lam'), says('A DATE, TIME–DATE TIME 1 lam')])
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    const parts = await page.locator('.lv-list .whole').evaluateAll((all) => all.map((it) => [it.textContent, it.getClientRects().length, it.getBoundingClientRect().height < 30]))
+    expect(parts, 'each date, time and number of lambs').toHaveLength(7)
+    for (const [text, boxes, oneLine] of parts) expect([text, boxes, oneLine], `at ${width} px`).toEqual([text, 1, true])
+  }
+  await open(page, /^A /, 'A')
+  await expect(page.locator('.lv-facts')).toHaveText(says('DATE–DATE'))
+})
