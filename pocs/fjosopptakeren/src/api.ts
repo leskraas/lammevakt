@@ -30,10 +30,7 @@ export const day = createServerFn().handler((): Promise<{ now: number; before: b
 
 export type Ten = { now: number; pictures: Picture[]; before: Picture | null; after: Picture | null }
 
-/**
- * Every picture in ten minutes, such as 2027-04-07T00:20Z, in the order received. `before` and `after`: the pictures
- * on each side, also across a gap, but none before the last 24 hours.
- */
+/** Every picture in ten minutes, such as 2027-04-07T00:20Z, in the order received. `before` and `after`: the pictures on each side, also across a gap, but none before the last 24 hours. */
 export const tenMinutes = createServerFn()
   .validator((ten: string) => {
     if (!isTen(ten)) throw new Error('Not ten minutes')

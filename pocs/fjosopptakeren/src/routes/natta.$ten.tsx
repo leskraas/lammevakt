@@ -3,7 +3,6 @@ import { useLayoutEffect, useRef } from 'react'
 import { pictureUrl, type Picture } from '../api'
 import { hold } from '../held'
 import { chevronLeft, chevronRight } from '../icon'
-import { Slider } from '../slider'
 import { isTen, TEN, timeOf, timeWithSecondsOf } from '../times'
 import { useTen } from '../useTen'
 
@@ -37,16 +36,8 @@ function TenMinutes() {
   const pictures = list?.pictures ?? []
   const at = pictures.findIndex(({ id }) => id === picture?.id)
   const start = Date.parse(ten)
-  /** Until the list is here the taps are kept, so the button looks ready. */
-  const button = (by: number, inside: string, beyond?: Picture | null) => {
-    const within = !list || pictures[at + by]
-    return {
-      props: { 'aria-disabled': silent || !(within || beyond), onClick: () => step(by) },
-      text: within || !beyond ? inside : `Til ${timeOf(beyond.receivedAt)}`,
-    }
-  }
-  const previous = button(-1, 'Forrige', list?.before)
-  const next = button(1, 'Neste', list?.after)
+  const button = (by: number, beyond?: Picture | null) => ({ 'aria-disabled': silent || !(!list || pictures[at + by] || beyond), onClick: () => step(by) }) // until the list is here the taps are kept, so it looks ready
+  const name = (by: number, inside: string, beyond?: Picture | null) => (pictures[at + by] || !beyond ? inside : `Til ${timeOf(beyond.receivedAt)}`)
 
   return (
     <main className="ten-page">
@@ -70,10 +61,13 @@ function TenMinutes() {
           <span role="status">{at < 0 ? '\u00a0' : `Bilde ${at + 1} av ${pictures.length}`}</span>
           <span>{now && `${timeOf(start)}–${timeOf(now > start ? Math.min(start + TEN, now) : start + TEN)}`}</span>
         </p>
-        <Slider label="Bilde" at={at} count={pictures.length} says={picture ? `${timeWithSecondsOf(picture.receivedAt)}, bilde ${at + 1} av ${pictures.length}` : ''} onMove={(to) => show(pictures[to])} />
+        {picture && pictures.length > 1 ? (
+          <input className="lv-slider" type="range" aria-label="Bilde" aria-valuetext={`${timeWithSecondsOf(picture.receivedAt)}, bilde ${at + 1} av ${pictures.length}`} min={0} max={pictures.length - 1} value={at}
+            style={{ '--at': at / (pictures.length - 1) } as React.CSSProperties} onChange={(event) => show(pictures[event.target.valueAsNumber])} />
+        ) : <div className="lv-slider" />}
         <div className="steps">
-          <button className="lv-btn" type="button" {...previous.props}>{chevronLeft}{previous.text}</button>
-          <button className="lv-btn" type="button" {...next.props}>{next.text}{chevronRight}</button>
+          <button className="lv-btn" type="button" {...button(-1, list?.before)}>{chevronLeft}{name(-1, 'Forrige', list?.before)}</button>
+          <button className="lv-btn" type="button" {...button(1, list?.after)}>{name(1, 'Neste', list?.after)}{chevronRight}</button>
         </div>
       </div>
     </main>

@@ -40,10 +40,7 @@ export function useTen(first: string, tapped: { picture: Picture; now: number } 
   function step(by: number) {
     const { list, picture, now, silent } = latest.current
     if (silent) return
-    if (!list) {
-      kept.current += by
-      return
-    }
+    if (!list) return void (kept.current += by)
     const { pictures, before, after } = list
     // By the id, never the time: two pictures can have the same.
     const at = pictures.findIndex(({ id }) => id === picture?.id)
@@ -65,9 +62,7 @@ export function useTen(first: string, tapped: { picture: Picture; now: number } 
     left.current = false
     const inside = tapped && tenOf(tapped.picture.receivedAt) === first // not after a reload further on
     ask({ ten: first, picture: inside ? tapped.picture : undefined, now: tapped?.now })
-    return () => {
-      left.current = true
-    }
+    return () => void (left.current = true)
   }, [])
 
   return { ...open, step, show }
