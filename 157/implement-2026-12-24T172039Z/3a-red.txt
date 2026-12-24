@@ -1,0 +1,43 @@
+Broken on purpose: src/routes/kamera.tsx: 'isFirst ? 'Første' -> 'false ? 'Første'
+--- a/pocs/fjosopptakeren/src/routes/kamera.tsx
++++ b/pocs/fjosopptakeren/src/routes/kamera.tsx
+-    heading = isFirst ? 'Første bilde er kommet' : 'Nytt bilde er kommet'
++    heading = false ? 'Første bilde er kommet' : 'Nytt bilde er kommet'
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/kamera.spec.ts:27:1 › from «Fjøset» to the first picture: the page says by itself each thing that happens, and nothing moves (42.3s)
+
+
+  1) e2e/kamera.spec.ts:27:1 › from «Fjøset» to the first picture: the page says by itself each thing that happens, and nothing moves 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Første bilde er kommet"
+    Received: "Nytt bilde er kommet"
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 15000ms
+      - waiting for getByRole('status')
+        11 × locator resolved to <div role="status">…</div>
+           - unexpected value "Bildet ble ikke lagret 14:23"
+        23 × locator resolved to <div role="status">…</div>
+           - unexpected value "Nytt bilde er kommet"
+
+
+      45 |     barn.setClock(at(time))
+      46 |     what()
+    > 47 |     await expect(status(page)).toHaveText(says, inTime)
+         |                                ^
+      48 |     await expect(page.locator('.wrong')).toHaveText(why ? [why] : [])
+      49 |     expect(await tops(page), says).toEqual(before)
+      50 |   }
+        at happens (e2e/kamera.spec.ts:47:32)
+        at e2e/kamera.spec.ts:64:9
+
+    Error Context: test-results/kamera-from-«Fjøset»-to-th-35251-t-happens-and-nothing-moves/error-context.md
+
+  1 failed
+    e2e/kamera.spec.ts:27:1 › from «Fjøset» to the first picture: the page says by itself each thing that happens, and nothing moves 

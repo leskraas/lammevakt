@@ -1,0 +1,33 @@
+Broken on purpose: src/routes/index.tsx: 'state === 'waiting' && <Link' -> 'false && <Link'
+--- a/pocs/fjosopptakeren/src/routes/index.tsx
++++ b/pocs/fjosopptakeren/src/routes/index.tsx
+-        {state === 'waiting' && <Link className="lv-btn" to="/kamera">Koble til kamera</Link>}
++        {false && <Link className="lv-btn" to="/kamera">Koble til kamera</Link>}
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/kamera.spec.ts:27:1 › from «Fjøset» to the first picture: the page says by itself each thing that happens, and nothing moves (3.0m)
+
+
+  1) e2e/kamera.spec.ts:27:1 › from «Fjøset» to the first picture: the page says by itself each thing that happens, and nothing moves 
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.tap: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for getByRole('link', { name: 'Koble til kamera' })
+
+
+      32 |   await page.goto(barn.url)
+      33 |   await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
+    > 34 |   await page.getByRole('link', { name: 'Koble til kamera' }).tap()
+         |                                                              ^
+      35 |   await expect(page.getByRole('heading', { name: 'Koble til kamera', level: 1 })).toBeFocused()
+      36 |   await expect(status(page)).toHaveText('Kameraet har ikke logget inn ennå')
+      37 |   expect(await rows(page)).toEqual(['Ikke ennå | Kameraet har logget inn | ', 'Ikke ennå | Bilde er kommet | '])
+        at e2e/kamera.spec.ts:34:62
+
+    Error Context: test-results/kamera-from-«Fjøset»-to-th-35251-t-happens-and-nothing-moves/error-context.md
+
+  1 failed
+    e2e/kamera.spec.ts:27:1 › from «Fjøset» to the first picture: the page says by itself each thing that happens, and nothing moves 

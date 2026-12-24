@@ -1,0 +1,42 @@
+Broken on purpose: src/routes/kamera.tsx: 'if (state === 'silent') heading' -> 'if (false) heading'
+--- a/pocs/fjosopptakeren/src/routes/kamera.tsx
++++ b/pocs/fjosopptakeren/src/routes/kamera.tsx
+-  if (state === 'silent') heading = 'Får ikke kontakt med Lammevakt'
++  if (false) heading = 'Får ikke kontakt med Lammevakt'
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/kamera.spec.ts:98:1 › without an answer for 5 seconds the page says that it gets no contact, never that the camera is not sending (15.6s)
+
+
+  1) e2e/kamera.spec.ts:98:1 › without an answer for 5 seconds the page says that it gets no contact, never that the camera is not sending 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Får ikke kontakt med Lammevakt"
+    Received: "Henter status"
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 15000ms
+      - waiting for getByRole('status')
+        28 × locator resolved to <div role="status">…</div>
+           - unexpected value "Kameraet har ikke logget inn ennå"
+        6 × locator resolved to <div role="status">…</div>
+          - unexpected value "Henter status"
+
+
+      100 |   await expect(status(page)).toHaveText('Kameraet har ikke logget inn ennå')
+      101 |   barn.silence()
+    > 102 |   await expect(status(page)).toHaveText('Får ikke kontakt med Lammevakt', inTime)
+          |                              ^
+      103 |   expect(await rows(page)).toEqual(['Vet ikke | Kameraet har logget inn | ', 'Vet ikke | Bilde er kommet | '])
+      104 |   await expect(page.locator('main')).not.toContainText(/ikke (logget|sendt)|Venter/)
+      105 |   await expectGoodPage(page)
+        at e2e/kamera.spec.ts:102:30
+
+    Error Context: test-results/kamera-without-an-answer-f-26059-t-the-camera-is-not-sending/error-context.md
+
+  1 failed
+    e2e/kamera.spec.ts:98:1 › without an answer for 5 seconds the page says that it gets no contact, never that the camera is not sending 

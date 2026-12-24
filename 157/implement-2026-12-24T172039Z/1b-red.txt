@@ -1,0 +1,34 @@
+Broken on purpose: src/routes/tall.tsx: '(n || said === null) && <Link' -> 'false && <Link'
+--- a/pocs/fjosopptakeren/src/routes/tall.tsx
++++ b/pocs/fjosopptakeren/src/routes/tall.tsx
+-      {(n || said === null) && <Link to="/kamera" className="lv-btn lv-bare lv-way">Koble til kamera{chevronRight}</Link>}
++      {false && <Link to="/kamera" className="lv-btn lv-bare lv-way">Koble til kamera{chevronRight}</Link>}
+
+Running 1 test using 1 worker
+
+
+  ✘  1 e2e/kamera.spec.ts:77:1 › from «Tall for 7 dager» with a camera that sends: the picture from before is not called new, and the next one is (30.0s)
+
+
+  1) e2e/kamera.spec.ts:77:1 › from «Tall for 7 dager» with a camera that sends: the picture from before is not called new, and the next one is 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.tap: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('link', { name: 'Koble til kamera' })
+
+
+      80 |   barn.fill(await barn.draw(page, '#345'), [Date.parse(at('13:50'))])
+      81 |   await page.goto(`${barn.url}tall`)
+    > 82 |   await page.getByRole('link', { name: 'Koble til kamera' }).tap()
+         |                                                              ^
+      83 |   await expect(status(page)).toHaveText('Siste bilde kom 13:50')
+      84 |   await expect(page.getByText('Gammelt bilde, 13:50')).toBeVisible()
+      85 |   await expectGoodPage(page)
+        at e2e/kamera.spec.ts:82:62
+
+    Error Context: test-results/kamera-from-«Tall-for-7-da-55f90-led-new-and-the-next-one-is/error-context.md
+
+  1 failed
+    e2e/kamera.spec.ts:77:1 › from «Tall for 7 dager» with a camera that sends: the picture from before is not called new, and the next one is 

@@ -1,0 +1,41 @@
+Broken on purpose:
+--- a/pocs/fjosopptakeren/src/routes/kamera.tsx
++++ b/pocs/fjosopptakeren/src/routes/kamera.tsx
+-  } else if (picture && picture.receivedAt >= openedAt) {
++  } else if (picture && true) {
+
+Running 1 test using 1 worker
+
+
+  ✘  1 e2e/kamera.spec.ts:77:1 › from «Tall for 7 dager» with a camera that sends: the picture from before is not called new, and the next one is (5.8s)
+
+
+  1) e2e/kamera.spec.ts:77:1 › from «Tall for 7 dager» with a camera that sends: the picture from before is not called new, and the next one is 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Siste bilde kom 13:50"
+    Received: "Nytt bilde er kommet"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <div role="status">…</div>
+           - unexpected value "Nytt bilde er kommet"
+
+
+      82 |   await page.getByRole('link', { name: 'Koble til kamera' }).tap()
+      83 |   await expect(page.getByText('Gammelt bilde, 13:50')).toBeVisible()
+    > 84 |   await expect(status(page)).toHaveText('Siste bilde kom 13:50') // also once the picture is drawn
+         |                              ^
+      85 |   await expectGoodPage(page)
+      86 |
+      87 |   barn.setClock(at('14:20'))
+        at e2e/kamera.spec.ts:84:30
+
+    Error Context: test-results/kamera-from-«Tall-for-7-da-55f90-led-new-and-the-next-one-is/error-context.md
+
+  1 failed
+    e2e/kamera.spec.ts:77:1 › from «Tall for 7 dager» with a camera that sends: the picture from before is not called new, and the next one is 

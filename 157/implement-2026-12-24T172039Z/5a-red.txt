@@ -1,0 +1,32 @@
+Broken on purpose: src/useNewest.ts: 'document.hidden || ask()' -> 'ask()'
+--- a/pocs/fjosopptakeren/src/useNewest.ts
++++ b/pocs/fjosopptakeren/src/useNewest.ts
+-      next = setTimeout(() => document.hidden || ask(), ASK_EVERY) // wake() goes on from there
++      next = setTimeout(() => ask(), ASK_EVERY) // wake() goes on from there
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/kamera.spec.ts:115:1 › the open page asks one question every 5 seconds, none while the phone is asleep, and one at once when it is taken up (22.1s)
+
+
+  1) e2e/kamera.spec.ts:115:1 › the open page asks one question every 5 seconds, none while the phone is asleep, and one at once when it is taken up 
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 3
+    Received length: 5
+    Received array:  ["/_serverFn/7b64a90bf4e9faa8e1ea463e2c67f59d7a3cdd2a47e1fa663909a85c62d365f9", "/_serverFn/7b64a90bf4e9faa8e1ea463e2c67f59d7a3cdd2a47e1fa663909a85c62d365f9", "/_serverFn/7b64a90bf4e9faa8e1ea463e2c67f59d7a3cdd2a47e1fa663909a85c62d365f9", "/_serverFn/7b64a90bf4e9faa8e1ea463e2c67f59d7a3cdd2a47e1fa663909a85c62d365f9", "/_serverFn/7b64a90bf4e9faa8e1ea463e2c67f59d7a3cdd2a47e1fa663909a85c62d365f9"]
+
+      125 |   await hide(true)
+      126 |   await page.waitForTimeout(11_000)
+    > 127 |   expect(questions).toHaveLength(3)
+          |                     ^
+      128 |   await hide(false)
+      129 |   await expect.poll(() => questions.length, { timeout: 1_000 }).toBe(4)
+      130 |   await page.waitForTimeout(5_500)
+        at e2e/kamera.spec.ts:127:21
+
+    Error Context: test-results/kamera-the-open-page-asks--0f5ed-at-once-when-it-is-taken-up/error-context.md
+
+  1 failed
+    e2e/kamera.spec.ts:115:1 › the open page asks one question every 5 seconds, none while the phone is asleep, and one at once when it is taken up 
