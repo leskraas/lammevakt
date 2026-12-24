@@ -1,11 +1,12 @@
-import { useRouter } from '@tanstack/react-router'
+import { Link, useParams, useRouter } from '@tanstack/react-router'
 import { Fragment, type ReactNode, startTransition, useEffect, useId, useLayoutEffect, useOptimistic, useRef, useState } from 'react'
 import type { Reason } from './actions.server'
 import { finish, inTime, lamb, list, start, undo, waterBag } from './api'
 import { clockTime, duration, reading, runningClock, startTime, type Step } from './clock'
 import { CHECK, Icon } from './Icon'
+import { LambingPage, useLeave } from './LambingPage'
 import { NAME_LENGTH } from './name'
-import { allUndos, clearBar, discardUndo, isRefused, offerLateUndo, offerUndo, openUndo, placeUndos, settleUndo, type Undo, UndoBar, useUndos } from './Undo'
+import { allUndos, clearBar, discardUndo, isRefused, offerLateUndo, offerUndo, openUndo, placeUndos, settleUndo, type Undo, UndoBar, undoOf, useUndos } from './Undo'
 import { drop, keep, savedStep, seen, sending, STEP_NAMES, type StepTap, stepsOf, TAP_NAMES, type Tap, unsavedTaps, useUnsavedTaps } from './unsaved'
 
 type List = NonNullable<Awaited<ReturnType<typeof list>>>
@@ -27,9 +28,11 @@ const LOGS = { water_bag: waterBag, lamb }
 /** Where a row stands. A start that is not saved stands where its clock would have put it. */
 const limitOf = (row: Lambing | Unstarted) => runningClock('tap' in row ? [{ kind: 'started', at: row.tap.at }] : row.steps).limitAt
 
-/** The ongoing lambings and their clocks. Holds its own list, so losing contact never takes the clocks away. */
+/** The ongoing lambings and their clocks, or the page of the one in the address. Holds its own list, so losing contact never takes the clocks away. */
 export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   const router = useRouter()
+  const leave = useLeave()
+  const { id: address } = useParams({ strict: false })
   const [lambings, setLambings] = useState(first.lambings)
   const [finished, setFinished] = useState<Finished[]>([]) // here, since the last start, or with an unsaved step
   const [changed, setChanged] = useState<{ row: string; by: 'start' | 'step' | 'finish' | 'unsaved' }>() // the last change made here
@@ -47,6 +50,9 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   const quietUntil = useRef(0) // for taps on the list
   const nextStartFrom = useRef(0)
   const answeredAt = useRef(0) // by the phone's clock
+  const opened = lambings.find(({ id }) => String(id) === address)
+  const wasOpened = useRef(opened?.id)
+  const leftAt = useRef<{ id: number; top: number }>(undefined) // where on the screen a lambing was when its page was opened
 
   const serverTime = () => Date.now() + phoneIsBehind.current
   const tick = () => setNow(serverTime())
@@ -167,8 +173,28 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
 
   // Before anything is scrolled into view: the list ends above the bars, however tall they are.
   useLayoutEffect(() => {
-    document.documentElement.style.setProperty('--bars', `${barsBox.current!.offsetHeight}px`)
+    document.documentElement.style.setProperty('--bars', `${barsBox.current?.offsetHeight ?? 0}px`)
   })
+
+  // An address that is no ongoing lambing, also when its start was just undone, leads to the list.
+  const isAstray = address !== undefined && !opened
+  useEffect(() => {
+    if (isAstray) leave()
+  }, [isAstray])
+
+  // To a lambing's page and back to the same place in the list.
+  useLayoutEffect(() => {
+    const id = wasOpened.current
+    if (id === opened?.id) return
+    wasOpened.current = opened?.id
+    quietUntil.current = Date.now() + QUIET // a second tap may land on something new
+    if (opened) return void scrollTo(0, 0) // newer browsers give a promise, which is no cleanup
+    const row = document.getElementById(rowOf(id!))
+    if (!row) scrollTo(0, 0)
+    else if (leftAt.current?.id === id) scrollBy(0, row.getBoundingClientRect().top - leftAt.current!.top)
+    else row.scrollIntoView({ block: 'center' })
+    focusLambing(id!)
+  }, [opened?.id])
 
   useEffect(() => {
     const row = changed && document.getElementById(changed.row)
@@ -370,7 +396,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
 
   function onBar(bar: Undo) {
     if (isSaving.current || Date.now() < quietUntil.current) return
-    if (!isRefused(bar)) return startTransition(() => alone('undo', () => takeBack(bar)))
+    if (!isRefused(bar)) return startTransition(() => alone(`undo-${bar.id}`, () => takeBack(bar)))
     focusLambing(bar.id)
     quietUntil.current = Date.now() + QUIET
     discardUndo(bar)
@@ -388,6 +414,23 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
       const retry = last ? undefined : () => onRetry(at, some)
       return <Unsaved key={last ? some[0].key : 'again'} taps={some} name={named(row)} now={now} why={last ? <Why last={last} now={now} /> : clock} waits={saving !== null} busy={saving === at} onRetry={retry} onDiscard={() => onDiscard(at, some)} />
     })
+  }
+
+  const goesOn = ({ steps }: Lambing) => `Klokka går fortsatt fra ${startTime(runningClock(steps).since, now)}.`
+  const isUndoing = (one: Undo) => !isRefused(one) && saving === `undo-${one.id}`
+  const whyNot = ({ failed }: Undo) => failed && failed !== 'unanswered' && <Why last={failed} now={now} />
+
+  if (opened) {
+    const last = undoOf(opened, bars)
+    return (
+      <LambingPage
+        lambing={opened} name={named(opened)} now={now} undo={last} reason={whyNot(last)}
+        waits={saving !== null} busy={isUndoing(last)} onUndo={() => onBar(last)}
+      >
+        <Clock steps={opened.steps} now={now} />
+        {frames(stepsOf(opened.id, unsaved), opened, goesOn(opened))}
+      </LambingPage>
+    )
   }
 
   const unstarted = unsaved.flatMap((tap): Unstarted[] => (tap.kind === 'start' ? [{ name: tap.name, tap }] : []))
@@ -430,8 +473,17 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
                 <div className="lv-steps">
                   <WaterBag lambing={row} waits={saving !== null} busy={saving === `water_bag-${row.id}`} onTap={() => onStep('water_bag', row.id)} />
                   <Lamb lambing={row} waits={saving !== null} busy={saving === `lamb-${row.id}`} onTap={() => onStep('lamb', row.id)} />
+                  <Link
+                    to="/fodsel/$id" params={{ id: String(row.id) }} className="lv-btn lv-bare lv-tall edit" aria-label={`Endre, ${named(row)}`}
+                    onClick={(event) => {
+                      if (Date.now() < quietUntil.current) return event.preventDefault()
+                      leftAt.current = { id: row.id, top: document.getElementById(rowOf(row.id))!.getBoundingClientRect().top }
+                    }}
+                  >
+                    Endre
+                  </Link>
                 </div>
-                {frames(steps, row, `Klokka går fortsatt fra ${startTime(runningClock(row.steps).since, now)}.`)}
+                {frames(steps, row, goesOn(row))}
               </li>
             )
           })}
@@ -441,8 +493,8 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
         <div className="bars" role="status" ref={barsBox}>
           {bars.map((bar) => (
             <UndoBar
-              key={isRefused(bar) ? bar.steps[0].id : 'bar'} undo={bar} name={named(bar)} now={now} reason={bar.failed && bar.failed !== 'unanswered' && <Why last={bar.failed} now={now} />}
-              waits={saving !== null} busy={!isRefused(bar) && saving === 'undo'} onTap={() => onBar(bar)}
+              key={isRefused(bar) ? bar.steps[0].id : 'bar'} undo={bar} name={named(bar)} now={now} reason={whyNot(bar)}
+              waits={saving !== null} busy={isUndoing(bar)} onTap={() => onBar(bar)}
             />
           ))}
         </div>

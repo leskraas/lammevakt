@@ -1,7 +1,7 @@
 # Fødselsuret
 
 `pocs/fodselsuret/`: open the app with the farm's code, start a lambing, see its clock, log «Vannblære» and «Lam født»,
-end it, take back the last step, and see what was not saved.
+end it, take back the last step, see what was not saved, and open one lambing's page with its steps.
 
 ## Sub-features
 
@@ -18,16 +18,22 @@ end it, take back the last step, and see what was not saved.
 - A step the server refuses, since the other phone ended the lambing or logged a newer step, has the reason and only «Forkast»,
   also when it was tapped without contact and the page asks again by itself.
 - The bar with «Angre» after each start, step and «Ferdig»: «Søye 2417: Vannblære 03:12». It goes at the next tap on a step or a
-  start, or a reload, never by itself.
+  start, an undo on another lambing's page, or a reload, never by itself.
 - «er ikke angret» in the bar, dashed: with «Prøv igjen» without an answer, or with the reason and only «Forkast» when the
   other phone has logged a newer step.
 - A step on a lambing whose start the other phone undid: the name without «ferdig», and ««Fødsel i gang» 03:12 er angret.» as the
   reason. «Forkast» takes the lambing away.
+- «Endre» on a lambing: its page, `/fodsel/<id>`, with the clock, a line for each step («02:48 Vannblære», «03:12 Lam født, lam 1»)
+  and «Angre «Lam født» 03:12» for the last step, also after a reload. «I gang» and the phone's back lead to the list, at the
+  same lambing. Undoing «Fødsel i gang» there leads to the list too.
+- On that page: a step that is not saved has the same message as in the list, under the clock. An undo that failed takes the
+  button's place, dashed: ««Vannblære» 03:12 er ikke angret.» with «Prøv igjen», or with the reason and only «Forkast».
 - «Ingen kontakt siden 03:12» above the start field, from the first request that fails until one is answered.
 - With larger text the pairs stack: the start field above «Fødsel i gang», and «Prøv igjen» above «Forkast» in the dashed frame,
-  at 300 px and narrower, and «Vannblære» above «Lam født» and the name above «Ferdig» at 250 px and narrower. A long time breaks
-  between the hours and the minutes when it has no room: «1 t» above «30 min». Nothing runs outside its card, and the page is no
-  wider than the phone. A 390 px phone with the text at 200 % is 195 px.
+  at 300 px and narrower, and «Vannblære» above «Lam født» and the name above «Ferdig» at 250 px and narrower. «Endre» stands
+  below the two steps at 300 px and narrower. A long time breaks between the hours and the minutes when it has no room: «1 t»
+  above «30 min». Nothing runs outside its card, and the page is no wider than the phone. A 390 px phone with the text at 200 %
+  is 195 px.
 - «Ingen kontakt.» with «Prøv igjen», when the server can't answer as the page opens.
 
 ## How to get to it
@@ -87,6 +93,11 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   stays with the first. A refused bar stays at the next step too, above that step's own bar, until «Forkast» or a reload.
   For a refusal: «Vannblære» on one phone, «Lam født» on the other, then «Angre» on the first.
   When the other phone then takes its own step back, the bar, or a refused step, has «Prøv igjen» once the page is shown again.
+- Link «Endre, <name>». On the page the name is the `h1` and has the focus, the steps are the `listitem`s in `.lv-list`, and the
+  undo, or its failure, is in `.undo`. Its buttons have no name of a ewe: «Angre «Vannblære» 02:48», «Prøv igjen», «Forkast».
+  Back in the list the lambing has the focus and is where it was on the screen. The bar in the list and the page show the same undo.
+- To count requests while moving, abort `**/*` after the list has come: nothing is asked for, not even a script, and unsaved
+  steps are on both. `e2e/page.spec.ts` does it.
 - When every answer to an undo is lost, the bar says «er ikke angret» until the page is shown again and the list tells. For an
   undone start the page asks once more by itself, since that lambing is in no list.
 - An undo is a POST with the lambing's id and the step's own id, which the list has. Replayed, it takes back nothing more.
@@ -116,13 +127,14 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 ## Gotchas
 
 - Use a phone context (`isMobile`, `hasTouch`, 390 × 844) before calling `tap()`.
-- Every button in the list and the undo bar ignores taps for 600 ms after the list changes or a message comes: wait before tapping.
+- Every button in the list, the undo bar and a lambing's page, and «Endre», ignores taps for 600 ms after the list changes, a message
+  comes, or the page is opened or left: wait before tapping.
 - A page clock that runs ahead (`page.clock.fastForward`) makes every tap, a start too, a time in the future: reload
   first. Even 700 ms is refused when it crosses into the next minute: wait with `page.waitForTimeout` instead.
 - The other phone's changes show after a reload or when the page is shown again, not live.
 - `SEED="A:119"` or `SEED="A:60:29"` passes the limit within a minute.
 - The count is the farm's, not the phone's: a test that uses it up shuts out every new context.
-- Every address but `/` leads to `/`.
+- Every address but `/` and `/fodsel/<id>` of an ongoing lambing leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4167.
+- `pnpm check` uses the ports 4112 to 4177.
