@@ -33,6 +33,15 @@ class Day(NamedTuple):
     gaps: list  # the times of the last picture before and the first after, or None while the gap goes on
 
 
+class Ten(NamedTuple):
+    """The pictures in ten minutes, each its id and time, and what the receiver's clock says."""
+
+    now: str
+    pictures: list  # in the order received
+    before: tuple | None  # the last one before them, unless it is from before the last 24 hours
+    after: tuple | None  # the first one after them
+
+
 class Store:
     """Pictures on this machine's disk: the bytes as files, the rest in SQLite.
 
@@ -140,9 +149,6 @@ class Store:
         return as_text(datetime.now(UTC)), first, pictures
 
     def ten_minutes(self, camera, start):
-        """What the clock says, the id and the time of every picture in the ten minutes from `start`,
-        in the order received, and of the last picture before them and the first after, or None.
-        The one before is None when it is from before the last 24 hours."""
         now = datetime.now(UTC)
         last = start + timedelta(minutes=10, milliseconds=-1)  # times are in whole milliseconds
         mine = "SELECT id, received_at FROM pictures WHERE camera = ? AND received_at"
@@ -157,7 +163,7 @@ class Store:
             after = db.execute(
                 f"{mine} > ? ORDER BY received_at, number LIMIT 1", (camera, as_text(last))
             ).fetchone()
-        return as_text(now), pictures, before, after
+        return Ten(as_text(now), pictures, before, after)
 
     def read(self, camera, id):
         """The picture's bytes, or None when this camera has no such picture."""

@@ -73,9 +73,8 @@ def web_server(settings, store):
                 now, first, pictures = found
                 return self._json(200, {"now": now, "first": first, "pictures": pictures})
             if of == "ten-minutes":
-                now, pictures, before, after = found
-                return self._json(200, {"camera": camera, "now": now, "pictures": [_picture(row) for row in pictures],
-                                        "before": before and _picture(before), "after": after and _picture(after)})
+                return self._json(200, {"camera": camera, "now": found.now, "pictures": [_picture(row) for row in found.pictures],
+                                        "before": found.before and _picture(found.before), "after": found.after and _picture(found.after)})
             if found is None:
                 return self._json(404, {"error": "unknown picture"})
             self._answer(200, "image/jpeg", found)
