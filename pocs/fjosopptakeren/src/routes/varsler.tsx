@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { areAlertsOn, turnOn } from '../alerts'
 import { bell, bellOff, chevronLeft } from '../icon'
+import { unhurried } from '../Retry'
 
 export const Route = createFileRoute('/varsler')({ component: Alerts, head: () => ({ meta: [{ title: 'Varsler' }] }) })
 
@@ -19,14 +20,10 @@ function Alerts() {
   async function tap() {
     if (state === 'working') return
     setState('working')
-    const shown = new Promise((done) => setTimeout(done, 600)) // long enough to be read
     try {
-      const turnedOn = await turnOn()
-      await shown
-      setOn(turnedOn)
+      setOn(await unhurried(turnOn()))
       setState('idle')
     } catch {
-      await shown
       setState('failed')
     }
   }
