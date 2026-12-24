@@ -21,9 +21,11 @@
   was tapped, also after a reload or when the farmer has gone on into other ten minutes. Steps are not in the history.
 - On a phone on its side (at most 500 px high and at least 560 wide) the picture fills the height, with the rest in a 264 px column on its right.
 - A picture that has come is not downloaded again before Natta is left: not on the way back, nor on a step back, nor when the
-  ten minutes are opened again. The next two and the previous one are fetched ahead, also the nearest one past an end.
+  ten minutes are opened again. The next two and the previous one are fetched ahead, one at a time
+  and after the one shown, also the nearest one past an end.
 - A slow picture: the time, the count and the slider follow at once. The last picture shown stays, dimmed, with «Henter 02:24:46»
   on it, or the box is empty but for those words when none has been shown. In a drag a picture is fetched after 120 ms at rest.
+  The one wanted gets the whole link: downloads on their way for pictures passed by or fetched ahead are given up.
 - A picture that can't be fetched, or has not come in 20 seconds: a dashed frame with «Får ikke hentet 02:24:46» and «Prøv igjen»
   («Prøver» while it asks). The others can still be stepped to, and stepping back to it tries again. One that comes late is shown.
 - Until the list is here the count is empty, and taps on «Forrige» and «Neste» are kept and taken when it comes, also on into
@@ -46,6 +48,7 @@ Launch as [newest-picture.md](newest-picture.md) says and fill a day as [natta.m
 - With the keyboard: the focus starts on the time. Tab goes to the slider, «Forrige» and «Neste», Shift+Tab to «Natta».
 - A slow list: hold `/_serverFn/` for 2 seconds with `page.route`, and tap «Neste» twice.
 - While a list has failed, «Prøv igjen» comes first of the buttons: find «Forrige» and «Neste» by name then.
+- On a slow link: `Network.emulateNetworkConditions`, and tap «Neste» many times fast. Only the last picture is waited for.
 - A slow picture: hold `**/bilde/**` with `page.route` and drag far along the slider. One that fails: answer it with 502.
   The next two are here already, so step past them, or drag. The tag is `.lv-tag`, the frame `.no-picture`.
 - For the hour that comes twice, stop the receiver's clock as `setClock` in `e2e/barn.ts` does.

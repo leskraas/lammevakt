@@ -338,11 +338,11 @@ test('on a phone on its side the picture fills the height, and all the rest is b
   expect(await page.getByRole('img').boundingBox()).toMatchObject({ x: 0, width: 412, height: 240 })
 })
 
-/** Forty pictures from 02:20:01, 15 seconds apart, opened on the first by the address, with the first three here. */
+/** Forty pictures from 02:20:01, 15 seconds apart, and one before them, opened on the first by the address, with the first three and the one before here. */
 async function openForty(page: Page, barn: Barn) {
   await page.goto(barn.url)
   const start = Date.parse('2027-04-07T00:20:01Z')
-  barn.fill(await barn.draw(page, '#345'), Array.from({ length: 40 }, (_, i) => start + i * 15_000))
+  barn.fill(await barn.draw(page, '#345'), Array.from({ length: 41 }, (_, i) => start + (i - 1) * 15_000))
   await page.goto(`${barn.url}natta/2027-04-07T00:20Z`)
   await expect(count(page)).toHaveText('Bilde 1 av 40')
   await page.waitForLoadState('networkidle')
@@ -385,8 +385,10 @@ test('a picture that can’t be fetched has a dashed frame with «Prøv igjen»,
   await openForty(page, barn)
   let broken = ''
   let answers = false
+  let tries = 0
   await page.route('**/bilde/**', (route) => {
     broken ||= route.request().url() // the first one asked for: the one after those that are here
+    if (route.request().url() === broken) tries++
     return route.request().url() === broken && !answers ? route.fulfill({ status: 502 }) : route.continue()
   })
   for (let i = 0; i < 3; i++) await next(page).tap() // the first three are here
@@ -412,6 +414,8 @@ test('a picture that can’t be fetched has a dashed frame with «Prøv igjen»,
 
   await next(page).tap()
   await expect(picture(page)).toHaveAccessibleName('Bilde fra fjøset, 02:21:01')
+  await page.waitForLoadState('networkidle')
+  expect(tries, 'once ahead and once when it was wanted, not each time it is near').toBe(2)
   await previous(page).tap()
   await expect(words).toBeVisible()
   await again.tap()
@@ -433,11 +437,42 @@ test('a picture that stands still counts as not fetched after 20 seconds, and is
     await held
     await route.continue()
   })
+  const asked = asksFor(page, '/bilde/')
   for (let i = 0; i < 3; i++) await next(page).tap()
   await expect(page.getByText('Henter 02:20:46', { exact: true })).toBeVisible()
   await expect(page.getByText('Får ikke hentet 02:20:46', { exact: true })).toBeVisible({ timeout: 22_000 })
+  await page.waitForTimeout(500) // for any it should not have asked for
+  expect(asked, 'it has the link to itself for as long as it is on its way').toHaveLength(1)
   letThrough()
   await expect(picture(page)).toHaveAccessibleName('Bilde fra fjøset, 02:20:46')
+  await expect.poll(() => asked.length, 'then the next two; the previous one is here').toBe(3)
+})
+
+test('on a slow link the picture wanted does not wait for those passed by or fetched ahead', async ({ page, barn }) => {
+  const size = (await barn.draw(page, '#345')).length
+  await openForty(page, barn)
+  const network = await page.context().newCDPSession(page)
+  await network.send('Network.enable')
+  await network.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: size / 1.5, uploadThroughput: -1 }) // 1.5 seconds for each
+  for (let i = 0; i < 15; i++) {
+    await next(page).tap()
+    await page.waitForTimeout(100)
+  }
+  await expect(time(page)).toHaveText('02:23:46')
+  await expect(picture(page), '15 quick taps').toHaveAccessibleName('Bilde fra fjøset, 02:23:46', { timeout: 3_500 })
+  await page.waitForTimeout(300) // those ahead have started
+  for (let i = 0; i < 2; i++) await next(page).tap()
+  await expect(picture(page), 'a step past the next one').toHaveAccessibleName('Bilde fra fjøset, 02:24:16', { timeout: 3_000 })
+})
+
+test('opened by its address without contact the page says which ten minutes it can’t show, in a dashed frame', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  await page.route('**/_serverFn/**', (route) => route.fulfill({ status: 502 }))
+  await page.goto(`${barn.url}natta/2027-04-07T00:20Z`)
+  await expect(count(page)).toHaveText('Får ikke hentet bildene')
+  await expect(page.locator('.no-picture')).toBeVisible()
+  await expect(page.getByText('02:20–02:30', { exact: true })).toBeVisible()
+  await expectGoodPage(page)
 })
 
 test('stepping forward on a normal link never shows «Henter», each picture comes once, and a drag fetches only where the finger rests', async ({ page, barn }) => {
@@ -446,7 +481,7 @@ test('stepping forward on a normal link never shows «Henter», each picture com
   await network.send('Network.enable')
   await openForty(page, barn)
   await network.send('Network.emulateNetworkConditions', { offline: false, latency: 50, downloadThroughput: 10_000_000 / 8, uploadThroughput: -1 })
-  await expect.poll(() => downloads, 'the first one and the next two').toHaveLength(3)
+  await expect.poll(() => downloads, 'the first one, the next two and the one before').toHaveLength(4)
   await page.evaluate(() => {
     const said = ((window as any).said = [] as string[])
     new MutationObserver(() => document.querySelectorAll('.lv-tag').forEach((tag) => said.push(tag.textContent!))).observe(document.body, { subtree: true, childList: true, characterData: true })
@@ -458,15 +493,15 @@ test('stepping forward on a normal link never shows «Henter», each picture com
     await page.waitForTimeout(400) // a look at each
   }
   expect(await page.evaluate(() => (window as any).said)).toEqual([])
-  expect(downloads).toHaveLength(14)
+  expect(downloads, 'one for each step').toHaveLength(15)
 
   await drag(page, 12, 38)
   await expect(picture(page)).toHaveAccessibleName('Bilde fra fjøset, 02:29:16')
   await page.waitForTimeout(1_500) // for any it should not have asked for
   await page.mouse.up()
   expect(await page.evaluate(() => (window as any).said.length), 'the watch works').toBeGreaterThan(0)
-  expect(downloads, 'the one under the finger, the next two and the previous one').toHaveLength(18)
-  expect(new Set(downloads).size, 'each once').toBe(18)
+  expect(downloads, 'the one under the finger, the next two and the previous one').toHaveLength(19)
+  expect(new Set(downloads).size, 'each once').toBe(19)
 })
 
 test.describe('the night the clocks go back', () => {
