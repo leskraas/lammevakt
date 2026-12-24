@@ -1,0 +1,43 @@
+# Broken on purpose:
+--- a/pocs/fjosopptakeren/src/useSight.ts
++++ b/pocs/fjosopptakeren/src/useSight.ts
+-  return { isLooking: !!id && !own && !isRejected, sight: isRejected ? null : (own?.sight ?? null), isRejected, reject: () => setIsRejected(true) }
++  return { isLooking: !!id && !own && !isRejected, sight: isRejected ? null : (own?.sight ?? null), isRejected, reject: () => {} }
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✘  1 e2e/sight.spec.ts:83:1 › «Stemmer ikke» takes the sentence away and asks the farmer to look, and neither a tap nor a new picture sends anything (10.9s)
+
+
+  1) e2e/sight.spec.ts:83:1 › «Stemmer ikke» takes the sentence away and asks the farmer to look, and neither a tap nor a new picture sends anything 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status').last()
+    Expected: "Se selv: Er hele bingen i bildet?"
+    Received: "Jeg ser fire søyer"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status').last() with timeout 5000ms
+      - waiting for getByRole('status').last()
+        14 × locator resolved to <div id="sees" class="sees" role="status">…</div>
+           - unexpected value "Jeg ser fire søyer"
+
+
+      91 |   page.on('request', (request) => request.method() === 'POST' && posts.push(request.url()))
+      92 |   await notRight(page).tap()
+    > 93 |   await expect(sees(page)).toHaveText('Se selv: Er hele bingen i bildet?')
+         |                            ^
+      94 |   await expect(notRight(page)).toHaveCount(0)
+      95 |   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+      96 |   expect(await tops(page)).toEqual(before)
+        at /tmp/claude-0/s/695717478951/scratchpad/run.87ig/wt/161-implement/pocs/fjosopptakeren/e2e/sight.spec.ts:93:28
+
+    Error Context: test-results/sight-«Stemmer-ikke»-takes-66071--new-picture-sends-anything/error-context.md
+
+  1 failed
+    e2e/sight.spec.ts:83:1 › «Stemmer ikke» takes the sentence away and asks the farmer to look, and neither a tap nor a new picture sends anything 

@@ -1,0 +1,43 @@
+# Broken on purpose:
+--- a/pocs/fjosopptakeren/src/routes/kamera.tsx
++++ b/pocs/fjosopptakeren/src/routes/kamera.tsx
+-      <Shot picture={picture} age={age} state={state} />
++      <Shot picture={isLooking ? null : picture} age={age} state={state} />
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✘  1 e2e/sight.spec.ts:29:1 › the first picture shows at once, then Claude says how many ewes it sees and which side of the pen is outside, and nothing moves (20.5s)
+
+
+  1) e2e/sight.spec.ts:29:1 › the first picture shows at once, then Claude says how many ewes it sees and which side of the pen is outside, and nothing moves 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status').last()
+    Expected: "Ser etter dyr"
+    Received: ""
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status').last() with timeout 5000ms
+      - waiting for getByRole('status').last()
+        14 × locator resolved to <div id="sees" class="sees" role="status"></div>
+           - unexpected value ""
+
+
+      39 |   await expect(picture(page)).toBeVisible(inTime)
+      40 |   await expect(page.getByRole('heading', { name: 'Første bilde er kommet' })).toBeVisible()
+    > 41 |   await expect(sees(page)).toHaveText('Ser etter dyr')
+         |                            ^
+      42 |   await expect(notRight(page)).toHaveCount(0)
+      43 |   await expectGoodPage(page)
+      44 |   const before = await tops(page)
+        at /tmp/claude-0/s/695717478951/scratchpad/run.87ig/wt/161-implement/pocs/fjosopptakeren/e2e/sight.spec.ts:41:28
+
+    Error Context: test-results/sight-the-first-picture-sh-70e5d-s-outside-and-nothing-moves/error-context.md
+
+  1 failed
+    e2e/sight.spec.ts:29:1 › the first picture shows at once, then Claude says how many ewes it sees and which side of the pen is outside, and nothing moves 

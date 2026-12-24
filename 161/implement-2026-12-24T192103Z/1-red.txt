@@ -1,0 +1,47 @@
+# Broken on purpose:
+--- a/pocs/fjosopptakeren/src/routes/kamera.tsx
++++ b/pocs/fjosopptakeren/src/routes/kamera.tsx
+-  return PARTS[outside] ? [what, `${PARTS[outside]} av bingen ser ut til å være utenfor bildet`] : [what]
++  return false ? [what, `${PARTS[outside]} av bingen ser ut til å være utenfor bildet`] : [what]
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✘  1 e2e/sight.spec.ts:29:1 › the first picture shows at once, then Claude says how many ewes it sees and which side of the pen is outside, and nothing moves (12.0s)
+
+
+  1) e2e/sight.spec.ts:29:1 › the first picture shows at once, then Claude says how many ewes it sees and which side of the pen is outside, and nothing moves 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('status').last().locator('p')
+    Timeout: 5000ms
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        "Jeg ser fire søyer",
+    -   "Høyre side av bingen ser ut til å være utenfor bildet",
+      ]
+
+    Call log:
+      - Expect "toHaveText" getByRole('status').last().locator('p') with timeout 5000ms
+      - waiting for getByRole('status').last().locator('p')
+        14 × locator resolved to 1 element
+
+
+      45 |
+      46 |   answer()
+    > 47 |   await expect(sees(page).locator('p')).toHaveText(['Jeg ser fire søyer', 'Høyre side av bingen ser ut til å være utenfor bildet'])
+         |                                         ^
+      48 |   await expect(sees(page).locator('p').first()).toHaveCSS('font-size', '19px')
+      49 |   await expect(sees(page).locator('p').last()).toHaveCSS('font-size', '17px')
+      50 |   expect(await tops(page)).toEqual(before)
+        at /tmp/claude-0/s/695717478951/scratchpad/run.87ig/wt/161-implement/pocs/fjosopptakeren/e2e/sight.spec.ts:47:41
+
+    Error Context: test-results/sight-the-first-picture-sh-70e5d-s-outside-and-nothing-moves/error-context.md
+
+  1 failed
+    e2e/sight.spec.ts:29:1 › the first picture shows at once, then Claude says how many ewes it sees and which side of the pen is outside, and nothing moves 

@@ -1,0 +1,48 @@
+# Broken on purpose:
+--- a/pocs/fjosopptakeren/src/routes/kamera.tsx
++++ b/pocs/fjosopptakeren/src/routes/kamera.tsx
+-  if (ewes === 'unsure') return ['Jeg er usikker på hva jeg ser']
++  if (ewes === 'unsure') ewes = 2
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✘  1 e2e/sight.spec.ts:63:1 › each answer has its sentence, a new picture gets its own, and one that is not sure never has a number (30.7s)
+
+
+  1) e2e/sight.spec.ts:63:1 › each answer has its sentence, a new picture gets its own, and one that is not sure never has a number 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('status').last().locator('p')
+    Timeout: 15000ms
+    - Expected  - 1
+    + Received  + 2
+
+      Array [
+    -   "Jeg er usikker på hva jeg ser",
+    +   "Jeg ser to søyer",
+    +   "Venstre side av bingen ser ut til å være utenfor bildet",
+      ]
+
+    Call log:
+      - Expect "toHaveText" getByRole('status').last().locator('p') with timeout 15000ms
+      - waiting for getByRole('status').last().locator('p')
+        34 × locator resolved to 2 elements
+
+
+      74 |     barn.claude.answer = () => ({ body: recorded(answer) })
+      75 |     await barn.upload(page, '#345')
+    > 76 |     await expect(sees(page).locator('p')).toHaveText(says, inTime)
+         |                                           ^
+      77 |     await expect(notRight(page)).toHaveCount(canBeWrong ? 1 : 0)
+      78 |     expect(await tops(page), says[0]).toEqual((before ??= await tops(page)))
+      79 |   }
+        at /tmp/claude-0/s/695717478951/scratchpad/run.87ig/wt/161-implement/pocs/fjosopptakeren/e2e/sight.spec.ts:76:43
+
+    Error Context: test-results/sight-each-answer-has-its--354d7-not-sure-never-has-a-number/error-context.md
+
+  1 failed
+    e2e/sight.spec.ts:63:1 › each answer has its sentence, a new picture gets its own, and one that is not sure never has a number 

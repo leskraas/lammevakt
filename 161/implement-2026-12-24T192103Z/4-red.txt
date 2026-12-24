@@ -1,0 +1,41 @@
+# Broken on purpose:
+--- a/pocs/fjosopptakeren/src/claude.server.ts
++++ b/pocs/fjosopptakeren/src/claude.server.ts
+-  if (CLAUDE_SEES_BARN.trim() !== 'yes') missing.push('CLAUDE_SEES_BARN is not «yes»')
++  if (false) missing.push('CLAUDE_SEES_BARN is not «yes»')
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✘  1 e2e/sight.spec.ts:143:5 › without the yes to pictures from the farm no words show, nothing is sent to Claude, and the log says what is missing (15.3s)
+
+
+  1) e2e/sight.spec.ts:143:5 › without the yes to pictures from the farm no words show, nothing is sent to Claude, and the log says what is missing 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Claude is not asked: CLAUDE_SEES_BARN is not «yes»
+    "
+    (Use `node --trace-warnings ...` to show where the warning was created)
+    ➜ Listening on: http://127.0.0.1:38515/
+    No answer from Claude: error 529·
+    "
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      148 |       }).observe(document.body, { subtree: true, childList: true, characterData: true }))
+      149 |       await barn.upload(page, '#345')
+    > 150 |       await expect.poll(barn.log, inTime).toContain(`Claude is not asked: ${says}`)
+          |                                           ^
+      151 |       await alone(page)
+      152 |       await expect(page).not.toHaveTitle('words')
+      153 |       expect(barn.claude.asked).toEqual([])
+        at /tmp/claude-0/s/695717478951/scratchpad/run.87ig/wt/161-implement/pocs/fjosopptakeren/e2e/sight.spec.ts:150:43
+
+    Error Context: test-results/sight-without-the-yes-to-p-6aeb8-he-log-says-what-is-missing/error-context.md
+
+  1 failed
+    e2e/sight.spec.ts:143:5 › without the yes to pictures from the farm no words show, nothing is sent to Claude, and the log says what is missing 

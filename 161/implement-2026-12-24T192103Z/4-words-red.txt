@@ -1,0 +1,41 @@
+# Broken on purpose:
+--- a/pocs/fjosopptakeren/src/claude.server.ts
++++ b/pocs/fjosopptakeren/src/claude.server.ts
+-export const mayLook = () => settings().key !== null
++export const mayLook = () => true
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✘  1 e2e/sight.spec.ts:143:5 › without both no words show, nothing is sent to Claude, and the log says what is missing (11.4s)
+
+
+  1) e2e/sight.spec.ts:143:5 › without both no words show, nothing is sent to Claude, and the log says what is missing 
+
+    Error: expect(page).not.toHaveTitle(expected) failed
+
+    Expected: not "words"
+    Received: "words"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "not toHaveTitle" with timeout 5000ms
+        14 × locator resolved to <html lang="nb">…</html>
+           - unexpected value "words"
+
+
+      150 |       await expect.poll(barn.log, inTime).toContain(`Claude is not asked: ${says}`)
+      151 |       await alone(page)
+    > 152 |       await expect(page).not.toHaveTitle('words')
+          |                              ^
+      153 |       expect(barn.claude.asked).toEqual([])
+      154 |       for (const value of [CLAUDE_KEY, 'nei-takk']) expect(barn.log()).not.toContain(value)
+      155 |     })
+        at /tmp/claude-0/s/695717478951/scratchpad/run.87ig/wt/161-implement/pocs/fjosopptakeren/e2e/sight.spec.ts:152:30
+
+    Error Context: test-results/sight-without-both-no-word-213a9-he-log-says-what-is-missing/error-context.md
+
+  1 failed
+    e2e/sight.spec.ts:143:5 › without both no words show, nothing is sent to Claude, and the log says what is missing 

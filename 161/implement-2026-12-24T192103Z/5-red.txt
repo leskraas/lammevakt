@@ -1,0 +1,43 @@
+# Broken on purpose:
+--- a/pocs/fjosopptakeren/src/claude.server.ts
++++ b/pocs/fjosopptakeren/src/claude.server.ts
+-const CLAUDE_PATIENCE = 10_000
++const CLAUDE_PATIENCE = 60_000
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✘  1 e2e/sight.spec.ts:182:1 › when Claude has not answered in 10 seconds, the words go and the picture stands alone (17.8s)
+
+
+  1) e2e/sight.spec.ts:182:1 › when Claude has not answered in 10 seconds, the words go and the picture stands alone 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status').last()
+    Expected: ""
+    Received: "Ser etter dyr"
+    Timeout:  4000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status').last() with timeout 4000ms
+      - waiting for getByRole('status').last()
+        12 × locator resolved to <div id="sees" class="sees" role="status">…</div>
+           - unexpected value "Ser etter dyr"
+
+
+      188 |   await page.waitForTimeout(8_000)
+      189 |   await expect(sees(page)).toHaveText('Ser etter dyr')
+    > 190 |   await expect(sees(page)).toHaveText('', { timeout: 4_000 })
+          |                            ^
+      191 |   await alone(page)
+      192 |   expect(barn.log()).toContain('No answer from Claude: TimeoutError')
+      193 | })
+        at /tmp/claude-0/s/695717478951/scratchpad/run.87ig/wt/161-implement/pocs/fjosopptakeren/e2e/sight.spec.ts:190:28
+
+    Error Context: test-results/sight-when-Claude-has-not--dda34-nd-the-picture-stands-alone/error-context.md
+
+  1 failed
+    e2e/sight.spec.ts:182:1 › when Claude has not answered in 10 seconds, the words go and the picture stands alone 

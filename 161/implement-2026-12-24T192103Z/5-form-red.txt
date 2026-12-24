@@ -1,0 +1,37 @@
+# Broken on purpose:
+--- a/pocs/fjosopptakeren/src/claude.server.ts
++++ b/pocs/fjosopptakeren/src/claude.server.ts
+-  if ((ewes !== 'unsure' && !(Number.isInteger(ewes) && ewes >= 0)) || !SIDES.includes(outside)) throw new Error('not in the form asked for')
++  if ((ewes !== 'unsure' && !(Number.isInteger(ewes) && ewes >= 0)) && false) throw new Error('not in the form asked for')
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✘  1 e2e/sight.spec.ts:159:1 › when Claude is down or answers something else than asked, the picture stands alone (31.1s)
+
+
+  1) e2e/sight.spec.ts:159:1 › when Claude is down or answers something else than asked, the picture stands alone 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 4
+    Received: 3
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      172 |     barn.claude.answer = answer
+      173 |     await barn.upload(page, '#345')
+    > 174 |     await expect.poll(() => barn.log().match(/No answer from Claude/g)?.length, inTime).toBe(i + 1)
+          |                                                                                         ^
+      175 |     await alone(page)
+      176 |   }
+      177 |   await expectGoodPage(page)
+        at /tmp/claude-0/s/695717478951/scratchpad/run.87ig/wt/161-implement/pocs/fjosopptakeren/e2e/sight.spec.ts:174:89
+
+    Error Context: test-results/sight-when-Claude-is-down--bc7fc-ed-the-picture-stands-alone/error-context.md
+
+  1 failed
+    e2e/sight.spec.ts:159:1 › when Claude is down or answers something else than asked, the picture stands alone 
