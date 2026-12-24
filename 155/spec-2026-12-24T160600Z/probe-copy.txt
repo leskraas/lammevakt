@@ -1,0 +1,6 @@
+159.0.8154.112 {
+  isSecureContext: false,
+  clipboard: 'undefined',
+  execCommand: true,
+  pasted: 'svaret'
+}
