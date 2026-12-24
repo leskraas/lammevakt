@@ -25,7 +25,7 @@ function Night() {
   useEffect(() => letGo, [])
 
   useLayoutEffect(() => {
-    if (ten) opened.current = { ten, top: tapped?.top }
+    if (ten) opened.current = tapped ? { ten: tenOf(tapped.picture.receivedAt), top: tapped.top } : { ten } // the ones that were tapped, also when the farmer has gone on into others
     else if (seen && opened.current) {
       const { ten, top } = opened.current
       opened.current = undefined // once: a newer day must not move the farmer back

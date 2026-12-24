@@ -1,9 +1,11 @@
 import { createFileRoute, Link, notFound, useLocation, useRouter } from '@tanstack/react-router'
-import { useLayoutEffect, useRef, useState } from 'react'
-import { pictureUrl, tenMinutes, type Picture } from '../api'
+import { useLayoutEffect, useRef } from 'react'
+import { pictureUrl, type Picture } from '../api'
 import { hold } from '../held'
 import { chevronLeft, chevronRight } from '../icon'
+import { Slider } from '../slider'
 import { isTen, TEN, timeOf, timeWithSecondsOf } from '../times'
+import { useTen } from '../useTen'
 
 /** What Natta knows when a picture is tapped. It stays with the place in the history, also through a reload. */
 declare module '@tanstack/react-router' {
@@ -17,42 +19,37 @@ export const Route = createFileRoute('/natta/$ten')({
     if (!isTen(params.ten)) throw notFound()
   },
   head: ({ params }) => ({ meta: [{ title: `${isTen(params.ten) ? `Bilder fra ${timeOf(Date.parse(params.ten))}` : 'Siden finnes ikke'}, Fjøset` }] }),
-  remountDeps: ({ params }) => params,
   component: TenMinutes,
 })
 
 function TenMinutes() {
-  const { ten } = Route.useParams()
   const { tapped } = useLocation().state
   const { history } = useRouter()
-  const [pictures, setPictures] = useState<Picture[]>([])
-  const [picture, setPicture] = useState<Picture>()
-  const [now, setNow] = useState<number>()
+  const navigate = Route.useNavigate()
+  const { ten, picture, now, list, silent, step, show } = useTen(Route.useParams().ten, tapped, (ten) => {
+    navigate({ to: '/natta/$ten', params: { ten }, replace: true, state: true, resetScroll: false }) // Natta is still one step back
+  })
   const title = useRef<HTMLHeadingElement>(null)
   const left = useRef(false)
 
-  // Not while rendering: the server does not know what was tapped.
-  useLayoutEffect(() => {
-    setPicture(tapped?.picture)
-    setNow(tapped?.now)
-    title.current?.focus({ preventScroll: true })
-    tenMinutes({ data: ten }).then((told) => {
-      setPictures(told.pictures)
-      setPicture(told.pictures.find(({ id }) => id === tapped?.picture.id) ?? told.pictures[0])
-      setNow(told.now)
-    }, () => {}) // without an answer the count stays empty (#18 has the rest)
-  }, [])
+  useLayoutEffect(() => title.current?.focus({ preventScroll: true }), [])
 
-  // By the id, never the time: two pictures can have the same.
+  const pictures = list?.pictures ?? []
   const at = pictures.findIndex(({ id }) => id === picture?.id)
-  const step = (by: number) => ({
-    'aria-disabled': !pictures[at + by],
-    onClick: () => pictures[at + by] && setPicture(pictures[at + by]),
-  })
   const start = Date.parse(ten)
+  /** Until the list is here the taps are kept, so the button looks ready. */
+  const button = (by: number, inside: string, beyond?: Picture | null) => {
+    const within = !list || pictures[at + by]
+    return {
+      props: { 'aria-disabled': silent || !(within || beyond), onClick: () => step(by) },
+      text: within || !beyond ? inside : `Til ${timeOf(beyond.receivedAt)}`,
+    }
+  }
+  const previous = button(-1, 'Forrige', list?.before)
+  const next = button(1, 'Neste', list?.after)
 
   return (
-    <main>
+    <main className="ten-page">
       <header className="lv-top">
         <Link className="lv-btn lv-bare lv-back" to="/natta" resetScroll={false} onClick={(event) => {
           if (!tapped || event.metaKey || event.ctrlKey || event.shiftKey) return
@@ -73,9 +70,10 @@ function TenMinutes() {
           <span role="status">{at < 0 ? '\u00a0' : `Bilde ${at + 1} av ${pictures.length}`}</span>
           <span>{now && `${timeOf(start)}–${timeOf(now > start ? Math.min(start + TEN, now) : start + TEN)}`}</span>
         </p>
+        <Slider label="Bilde" at={at} count={pictures.length} says={picture ? `${timeWithSecondsOf(picture.receivedAt)}, bilde ${at + 1} av ${pictures.length}` : ''} onMove={(to) => show(pictures[to])} />
         <div className="steps">
-          <button className="lv-btn" type="button" {...step(-1)}>{chevronLeft}Forrige</button>
-          <button className="lv-btn" type="button" {...step(1)}>Neste{chevronRight}</button>
+          <button className="lv-btn" type="button" {...previous.props}>{chevronLeft}{previous.text}</button>
+          <button className="lv-btn" type="button" {...next.props}>{next.text}{chevronRight}</button>
         </div>
       </div>
     </main>

@@ -140,17 +140,24 @@ class Store:
         return as_text(datetime.now(UTC)), first, pictures
 
     def ten_minutes(self, camera, start):
-        """What the clock says, and the id and the time of every picture in the ten minutes from
-        `start`, in the order received."""
+        """What the clock says, the id and the time of every picture in the ten minutes from `start`,
+        in the order received, and of the last picture before them and the first after, or None.
+        The one before is None when it is from before the last 24 hours."""
         now = datetime.now(UTC)
         last = start + timedelta(minutes=10, milliseconds=-1)  # times are in whole milliseconds
+        mine = "SELECT id, received_at FROM pictures WHERE camera = ? AND received_at"
         with closing(self._db()) as db:
             pictures = db.execute(
-                "SELECT id, received_at FROM pictures WHERE camera = ? AND received_at BETWEEN ? AND ?"
-                " ORDER BY number",
-                (camera, as_text(start), as_text(last)),
+                f"{mine} BETWEEN ? AND ? ORDER BY number", (camera, as_text(start), as_text(last))
             ).fetchall()
-        return as_text(now), pictures
+            before = db.execute(
+                f"{mine} >= ? AND received_at < ? ORDER BY received_at DESC, number DESC LIMIT 1",
+                (camera, as_text(now - timedelta(days=1)), as_text(start)),
+            ).fetchone()
+            after = db.execute(
+                f"{mine} > ? ORDER BY received_at, number LIMIT 1", (camera, as_text(last))
+            ).fetchone()
+        return as_text(now), pictures, before, after
 
     def read(self, camera, id):
         """The picture's bytes, or None when this camera has no such picture."""
