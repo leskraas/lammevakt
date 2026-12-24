@@ -1,0 +1,28 @@
+## head
+Ran 3 tests in 0.505s
+OK
+## setup open without the key
+FAIL: test_4_without_the_key_every_address_gives_the_same_401 (tests.test_receiver.ReceiverTest.test_4_without_the_key_every_address_gives_the_same_401)
+AssertionError: 2 != 1 : {(200, (('Server', 'BaseHTTP/0.6 Python/3.13.18'), ('Content-Type', 'application/json'), ('Content-Length', '156')), b'{"camera": "cam-1", "ftp": {"port": 50355, "user": "cam-
+Ran 3 tests in 0.467s
+FAILED (failures=1)
+## open by prefix, not exact
+FAIL: test_4_without_the_key_every_address_gives_the_same_401 (tests.test_receiver.ReceiverTest.test_4_without_the_key_every_address_gives_the_same_401)
+AssertionError: 2 != 1 : {(401, (('Server', 'BaseHTTP/0.6 Python/3.13.18'), ('Content-Type', 'application/json'), ('Content-Length', '33')), b'{"error": "key missing or wrong"}'), (404, (('Server', 'B
+Ran 3 tests in 0.545s
+FAILED (failures=1)
+## main's setup address dropped
+FAIL: test_30_the_setup_says_what_the_camera_needs_and_how_far_it_has_come (tests.test_receiver.ReceiverTest.test_30_the_setup_says_what_the_camera_needs_and_how_far_it_has_come)
+AssertionError: 404 != 200
+Ran 3 tests in 0.633s
+FAILED (failures=1)
+## the open answer dropped from do_GET
+FAIL: test_32_only_the_page_that_finds_the_camera_is_open_and_it_loads_nothing_from_elsewhere (tests.test_receiver.ReceiverTest.test_32_only_the_page_that_finds_the_camera_is_open_and_it_loads_nothing
+AssertionError: Tuples differ: (404, 'application/json') != (200, 'text/html; charset=utf-8')
+Ran 3 tests in 0.742s
+FAILED (failures=1)
+## any method on the open files
+FAIL: test_32_only_the_page_that_finds_the_camera_is_open_and_it_loads_nothing_from_elsewhere (tests.test_receiver.ReceiverTest.test_32_only_the_page_that_finds_the_camera_is_open_and_it_loads_nothing
+AssertionError: 404 != 401
+Ran 3 tests in 0.663s
+FAILED (failures=1)

@@ -1,0 +1,16 @@
+GET /kamera, no key: 200
+GET /kamera.js, no key: 200
+GET /kamera.css, no key: 200
+GET /cameras/cam-1/setup, no key: 401
+GET /cameras/cam-1/setup?x=/kamera, no key: 401
+GET /kamera/../cameras/cam-1/setup, no key: 401
+GET /kamera?x=1, no key: 401
+GET //kamera, no key: 200
+GET /kamera/, no key: 401
+GET /kamera.html, no key: 401
+HEAD /kamera, no key: 401
+POST /kamera, no key: 401
+HEAD /cameras/cam-1/setup, no key: 401
+GET /cameras/cam-9/setup, no key: 401
+GET /, no key: 401
+GET /cameras/cam-1/setup, right key: {"camera": "cam-1", "ftp": {"port": 12365, "user": "cam-1", "password": "<redacted>"}, "loggedInAt": null, "wrongPasswordAt": null, "notStored": null} 200
