@@ -27,6 +27,10 @@ bar goes at the next tap on a step or a start. An undone step moves from the tab
 same tap sent again never brings it back, a «Ferdig» neither. The bar follows the list: a step that is gone from its lambing is
 undone, whatever was answered. An undo the server refuses stays with its reason until «Forkast» (`src/Undo.tsx`).
 
+«Endre» opens one lambing's page, `/fodsel/<id>`: its clock, each step with its time, and «Angre» for the last step, also when
+the bar is gone. `src/Lambings.tsx` draws both the list and the page (`src/LambingPage.tsx`) from the same state, and the
+routes under `src/routes/_farm.tsx` only hold the addresses, so moving between them asks the server nothing.
+
 Every change goes through `runAction` in `src/actions.server.ts` and leaves a row in the table `action_log`: the
 action, who acted, the lambing and the time (ADR 0005). No screen shows the log.
 

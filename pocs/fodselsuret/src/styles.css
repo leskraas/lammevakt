@@ -1,7 +1,7 @@
 /* Copied from docs/design/tokens.css and components.css: only what this POC uses. */
 :root {
   color-scheme: dark;
-  --bg: #111412; --raised: #1a1f1b; --control: #2b332c; --pressed: #3a443b; --track: #39413a; --edge: #737d74; --muted: #aab3aa;
+  --bg: #111412; --raised: #1a1f1b; --control: #2b332c; --pressed: #3a443b; --line: #2f3630; --track: #39413a; --edge: #737d74; --muted: #aab3aa;
   --run: #c3ccc2; --text: #eef1ec; --fill: #dbe3d9; --on-fill: #111412; --past: #ffb43d;
   --shadow-surface: inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.4), 0 10px 28px -12px rgba(0,0,0,.7);
   --shadow-lifted: inset 0 1px 0 rgba(255,255,255,.08), 0 12px 28px -8px rgba(0,0,0,.8);
@@ -30,7 +30,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 12px;
   color: var(--text); font: 600 16px/1.2 var(--font-system); letter-spacing: -.005em; cursor: pointer;
   background: var(--control); box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
-  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  text-decoration: none; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
   transition: background-color 120ms ease-out, transform 120ms cubic-bezier(.23,1,.32,1);
 }
 .lv-main {
@@ -39,13 +39,15 @@
 }
 .lv-tall { min-height: 56px; }
 .lv-bare, .lv-logged { background: none; box-shadow: none; }
+.lv-back { margin-left: -8px; padding: 0 14px 0 4px; }
 .lv-logged { color: var(--muted); cursor: default; }
 .lv-stack { flex-direction: column; gap: 1px; padding: 4px 10px; }
 .lv-sub { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 400; color: var(--muted); white-space: nowrap; }
 .lv-unsaved { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px dashed var(--edge); border-radius: 12px; font-size: 16px; }
 .lv-undo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 4px 4px 4px 16px; border-radius: 14px; background: var(--pressed); box-shadow: var(--shadow-lifted); }
 .lv-undo-failed { border: 1px dashed var(--edge); }
-.lv-steps { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 16px; }
+.lv-steps { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: 8px; margin-top: 16px; }
+.lv-list { background: var(--raised); border-radius: 18px; padding: 0 16px; overflow: hidden; box-shadow: var(--shadow-surface); }
 @media (hover:hover) and (pointer:fine) { .lv-btn:hover { background: #333c34; } .lv-main:hover { background: #eef4ec; } }
 .lv-btn:active { background: var(--pressed); transform: scale(.98); }
 .lv-main:active { background: #b9c4b7; box-shadow: none; }
@@ -73,6 +75,19 @@ main > .lv-muted { margin-top: 15px; }
 .head > div { display: flex; flex-wrap: wrap; align-items: baseline; align-content: start; gap: 0 10px; min-width: 0; min-height: 48px; padding-top: 11px; }
 .lv-lamb:focus { outline: none; }
 .head .lv-btn { flex: none; align-self: start; margin-right: -14px; }
+.edit { margin-right: -14px; padding: 0 14px 0 8px; }
+.page { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+.page h1 { margin-bottom: 10px; font-size: 24px; line-height: 1.25; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.page h2 { margin: 28px 0 8px; font-size: 17px; line-height: 23px; }
+.page > .lv-unsaved { margin-top: 16px; }
+.lv-list li { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 6px 0; }
+.lv-list li + li { border-top: 1px solid var(--line); min-height: 61px; }
+.lv-list b { flex: none; min-width: 52px; font-weight: 600; } /* wider with a date */
+@media (max-width:250px) { .lv-steps { grid-template-columns: repeat(2, minmax(0,1fr)); } .edit { grid-column: 1 / -1; justify-self: end; } .lv-list li { flex-wrap: wrap; align-content: center; gap: 0 16px; } } /* a phone with the text at 200 % */
+.page > .undo { margin-top: 20px; }
+.undo > .lv-btn { width: 100%; }
+.undo.lv-unsaved > .lv-btn { width: auto; align-self: start; }
+.undo.lv-unsaved > .lv-bare { margin-left: -8px; padding: 0 8px; }
 .not-started h2 { padding: 6px 0 12px; }
 .lv-steps ~ .lv-unsaved { margin-top: 12px; }
 .whole { display: inline-block; } /* a step and its time share a line when there is room */
