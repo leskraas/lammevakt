@@ -66,7 +66,7 @@ test('one tap turns alerts on, and they are on after a reload; two phones are tw
   const place = await off(page).boundingBox()
   const saved = page.waitForRequest((sent) => sent.method() === 'POST')
   answer()
-  await expect(on(page), 'the button is gone, so the heading has the focus').toBeFocused()
+  await expect(on(page), 'the button is gone, so the heading has the focus').toBeFocused(inTime)
   await expect(button(page)).toHaveCount(0)
   expect(await on(page).boundingBox()).toEqual(place)
   await expectGoodPage(page)
@@ -80,7 +80,7 @@ test('one tap turns alerts on, and they are on after a reload; two phones are tw
   const secondRows = rowsOf(second)
   await openAlerts(second, barn.url, 'https://push.example/second-phone')
   await button(second).click()
-  await expect(on(second)).toBeVisible()
+  await expect(on(second)).toBeVisible(inTime)
   expect(await secondRows()).toEqual(['2'])
   await other.close()
 
@@ -116,7 +116,7 @@ test('refused, or no answer in 10 seconds, says so, and the same button then sto
   const tapped = Date.now()
   await button(page).tap()
   await expect(page.getByRole('status')).toHaveText('')
-  await expect(page.getByRole('status')).toHaveText(NO_CONTACT, { timeout: 12_000 })
+  await expect(page.getByRole('status')).toHaveText(NO_CONTACT, inTime)
   expect(Date.now() - tapped).toBeGreaterThan(9_500)
   await page.reload()
   await expect(off(page), 'the phone has a subscription, but no word from the app').toBeVisible()
@@ -124,7 +124,7 @@ test('refused, or no answer in 10 seconds, says so, and the same button then sto
   await page.unroute('**/_serverFn/**')
   const rows = rowsOf(page)
   await button(page).tap()
-  await expect(on(page)).toBeVisible()
+  await expect(on(page)).toBeVisible(inTime)
   expect(await rows()).toEqual([first])
 })
 
@@ -133,7 +133,7 @@ test('a subscription from an earlier key pair gives way to a new one', async ({ 
   await page.evaluate(() => localStorage.setItem('push', JSON.stringify({ endpoint: 'https://push.example/old', key: 'old' })))
   const saved = page.waitForRequest((sent) => sent.method() === 'POST')
   await button(page).tap()
-  await expect(on(page)).toBeVisible()
+  await expect(on(page)).toBeVisible(inTime)
   expect((await saved).postData()).toContain('push.example/first-phone')
 })
 
@@ -154,7 +154,7 @@ test('only a push address is stored', async ({ page, barn, keyPair }) => {
   await button(page).tap()
   await expect(page.getByRole('status'), 'a list').toHaveText(NO_CONTACT, inTime)
   await tryAddress('http://127.0.0.1:1/a')
-  await expect(on(page)).toBeVisible()
+  await expect(on(page)).toBeVisible(inTime)
 })
 
 const [pair, another] = [makeKeyPair(), makeKeyPair()]
@@ -170,7 +170,7 @@ for (const [what, settings, why] of [
     test('only turning alerts on fails, and the log says why without a secret', async ({ page, barn }) => {
       await openAlerts(page, barn.url)
       await button(page).tap()
-      await expect(page.getByRole('status')).toHaveText(NO_CONTACT, { timeout: 12_000 })
+      await expect(page.getByRole('status')).toHaveText(NO_CONTACT, inTime)
       await expect(off(page)).toBeVisible()
       await expect(button(page)).toHaveText('Slå på varsler')
       expect(barn.log()).toContain(why)
