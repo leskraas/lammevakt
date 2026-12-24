@@ -29,8 +29,8 @@ const database = () =>
 async function connect(): Promise<Query> {
   const url = (process.env.DATABASE_URL ?? '').trim()
   if (url === 'memory') return inMemory()
-  // The driver's own error quotes the whole address, with its password.
-  if (!/^postgres(ql)?:\/\//.test(url) || !URL.canParse(url)) throw new Error('DATABASE_URL must be set to a postgres:// address')
+  // Read as the driver reads it, by the stricter rules for http: addresses.
+  if (!/^postgres(ql)?:\/\//.test(url) || !URL.canParse(url.replace(/^postgres(ql)?:/, 'http:'))) throw new Error('DATABASE_URL must be set to a postgres:// address')
   const sql = neon(url)
   const query: Query = (text, params) => sql.query(text, params, { fetchOptions: { signal: AbortSignal.timeout(8_000) } })
   await query(SCHEMA)
@@ -58,9 +58,9 @@ export async function storeMark(camera: string, kind: Kind, at: number): Promise
     )
     return mark as Mark
   } catch (error) {
-    // Only the message and the code: the causes under them name the host.
-    const { message, sourceError } = error as Error & { sourceError?: { cause?: { code?: string } } }
-    console.error('The mark is not stored:', message, sourceError?.cause?.code ?? '')
+    // Only the start of the message, and the code: after a colon the driver quotes the address, the host or what the host said, and the causes name the host.
+    const { message, sourceError } = error as Error & { sourceError?: { name: string; cause?: { code?: string } } }
+    console.error('The mark is not stored:', message.split(': ')[0], sourceError?.cause?.code ?? sourceError?.name ?? '')
     throw new Error('Not stored')
   }
 }

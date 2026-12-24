@@ -139,7 +139,9 @@ test('the server takes only the two kinds and a real time, and the camera from i
 for (const [what, databaseUrl, why] of [
   ['missing', '', 'DATABASE_URL must be set'],
   ['malformed', 'postgres://bruker:hemmelig@base.example:port/marks', 'DATABASE_URL must be set'],
-  ['out of reach', 'postgres://bruker:hemmelig@base.invalid/marks', 'The mark is not stored: '],
+  ['mistyped, which the driver refuses', 'postgres://bruker:hemmelig@10.0.0.300/marks', 'DATABASE_URL must be set'],
+  ['out of reach', 'postgres://bruker:hemmelig@base.invalid/marks', 'Error connecting to database ENOTFOUND'],
+  ['an address the driver can’t ask', 'postgres://bruker:hemmelig@10.0.0.9/marks', 'Error connecting to database'],
 ]) {
   test.describe(`DATABASE_URL ${what}`, () => {
     test.use({ databaseUrl })
@@ -154,7 +156,7 @@ for (const [what, databaseUrl, why] of [
       await lamb(page).tap()
       await expect(bar(page)).toHaveText(/^Lam født \d\d:\d\d er ikke lagret\.$/, inTime)
       expect(barn.log()).toContain(why)
-      expect(barn.log()).not.toMatch(/hemmelig|base\.|\.invalid|\.example/)
+      expect(barn.log()).not.toMatch(/hemmelig|base\.|\.invalid|\.example|0\.0\.(300|9)/)
       await expect(page.getByText('Kameraet sender')).toBeVisible()
       await page.getByRole('link', { name: 'Se natta' }).tap()
       await expect(page.getByText('Siste døgn til')).toBeVisible()
