@@ -9,7 +9,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 
-.lv-top { height: 52px; display: flex; align-items: center; font-size: 22px; line-height: 1.25; letter-spacing: -.015em; }
+.lv-top { min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; font-size: 22px; line-height: 1.25; letter-spacing: -.015em; }
 .lv-num { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; font-size: 19px; line-height: 1.05; letter-spacing: -.01em; }
 .lv-big { font-size: 48px; font-weight: 600; letter-spacing: -.035em; }
 .lv-big > span { white-space: nowrap; } /* a long time may break between the hours and the minutes */
@@ -82,6 +82,9 @@ h2 { font-size: 19px; line-height: 1.3; letter-spacing: -.01em; }
 h2, .finished { overflow-wrap: anywhere; }
 main { max-width: 600px; margin: 0 auto; padding: 0 16px calc(max(var(--dock) + 56px, var(--bottom)) + env(safe-area-inset-bottom)); } /* room for one undo bar, also without it: the list must not move when it comes or goes */
 main > .lv-muted { margin-top: 15px; }
+main > .lv-facts { margin-top: 6px; }
+.lv-top > h1 { font-size: inherit; }
+.lv-top > :last-child:not(:first-child) { margin: 0 -14px 0 auto; } /* «Ferdige», below the count when larger text leaves no room beside it */
 .head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .head > div { display: flex; flex-wrap: wrap; align-items: baseline; align-content: start; gap: 0 10px; min-width: 0; min-height: 48px; padding-top: 11px; }
 @media (max-width:250px) { .head { flex-wrap: wrap; justify-content: flex-end; gap: 0; } .head > div { flex-basis: 100%; } } /* a phone with the text at 200 %: «Ferdig» below, so the name has the whole width */
@@ -98,6 +101,18 @@ main > .lv-muted { margin-top: 15px; }
 .lv-list li > .lv-bare { margin: 0 -14px 0 auto; }
 .lv-list b { min-width: 52px; font-weight: 600; } /* wider with a date, and then the step may go below */
 @media (max-width:300px) { .lv-steps { grid-template-columns: repeat(2, minmax(0,1fr)); } .edit { grid-column: 1 / -1; justify-self: end; } } /* no room for «Endre» beside the steps */
+.ended { margin-top: 17px; }
+.ended li { display: block; padding: 0; }
+.open { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 72px; padding: 10px 16px; color: inherit; text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 120ms ease-out; }
+.open:active { background: var(--pressed); }
+@media (prefers-reduced-motion:reduce) { .open { transition: none; } }
+.open:focus-visible, .ended li:focus-visible { outline-offset: -3px; } /* inside, or the list cuts it off */
+.open > svg { flex: none; }
+.open > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ended .open, .finished > .open { margin: 0 -16px; }
+.finished > .open { border-radius: 18px; }
+.ended .open > :first-child > * { display: block; }
+@media (max-width:250px) { .ended .open { flex-wrap: wrap; } .ended .open > :first-child { flex-basis: 100%; } .open > svg { margin-left: auto; } } /* a phone with the text at 200 %: the lambs below, so the name and the times have the whole width */
 @media (max-width:350px) { .lv-time { grid-template-columns: repeat(2, minmax(0,1fr)); } .lv-time > .lv-field { grid-column: 1 / -1; } } /* the time below the two buttons, or a 12-hour clock would lose its AM or PM */
 @media (max-width:300px) { .lv-time > .lv-btn { padding: 0 4px; } .lv-list li > p { flex-basis: 100%; } } /* larger text */
 .page > .undo { margin-top: 20px; }

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 import { type Input, type LastStep, Refused, runAction } from '../src/actions.server'
-import { database, ongoing } from '../src/db.server'
+import { database, listAll } from '../src/db.server'
 import { NAME_LENGTH } from '../src/name'
 
 // The rules that hold whoever acts, on the server's own code with a database in memory: no page.
@@ -10,15 +10,15 @@ process.env.DATABASE_URL = 'memory'
 process.env.SEED = ''
 
 const log = async () => (await database()).query('select action, actor, lambing_id, at from action_log order by id')
-const steps = async (id: number) => (await ongoing()).lambings.find((lambing) => lambing.id === id)?.steps.map(({ id: _, ...step }) => step)
-const lastId = async (id: number) => (await ongoing()).lambings.find((lambing) => lambing.id === id)!.steps.at(-1)!.id
-const names = async () => (await ongoing()).lambings.map((lambing) => lambing.name)
+const steps = async (id: number) => (await listAll()).lambings.find((lambing) => lambing.id === id)?.steps.map(({ id: _, ...step }) => step)
+const lastId = async (id: number) => (await listAll()).lambings.find((lambing) => lambing.id === id)!.steps.at(-1)!.id
+const names = async () => (await listAll()).lambings.map((lambing) => lambing.name)
 
 /** A new lambing, and what the log says from here on. */
 async function begin(name: string) {
   const key = randomUUID()
   await runAction('start', 'farm', { key, name, at: Date.now() })
-  const { id } = (await ongoing()).lambings.find((lambing) => lambing.key === key)!
+  const { id } = (await listAll()).lambings.find((lambing) => lambing.key === key)!
   const before = (await log()).length
   return { key, id, logged: async () => (await log()).slice(before) }
 }
@@ -148,7 +148,7 @@ test('a start and a «Ferdig» are saved with the time of the tap, which is neve
   const key = randomUUID()
   const at = Date.now() - 10 * minute
   await runAction('start', 'farm', { key, name: 'Søye 12', at })
-  const lambing = (await ongoing()).lambings.find((one) => one.key === key)!
+  const lambing = (await listAll()).lambings.find((one) => one.key === key)!
   expect(await steps(lambing.id)).toEqual([{ kind: 'started', at }])
   const logged = (await log()).length
 
@@ -168,7 +168,7 @@ test('a refused step says which step came last, and changes nothing', async () =
   const at = Math.floor(Date.now() / minute) * minute - 10 * minute
   const key = randomUUID()
   await runAction('start', 'farm', { key, name: 'Søye 14', at })
-  const { id } = (await ongoing()).lambings.find((one) => one.key === key)!
+  const { id } = (await listAll()).lambings.find((one) => one.key === key)!
   const tap = (minutes: number) => ({ id, key: randomUUID(), at: at + minutes * minute })
   const refused = async (name: 'water_bag' | 'finish', minutes: number, last?: Omit<LastStep, 'id'>) => {
     const error = await runAction(name, 'farm', tap(minutes)).catch((error) => error)
@@ -224,7 +224,7 @@ test('after a lamb no «Vannblære» is saved, whatever its time, and no step fr
   const at = Date.now() - 10 * minute
   const key = randomUUID()
   await runAction('start', 'farm', { key, name: 'Søye 17', at })
-  const { id } = (await ongoing()).lambings.find((one) => one.key === key)!
+  const { id } = (await listAll()).lambings.find((one) => one.key === key)!
   const tap = (minutes: number) => ({ id, key: randomUUID(), at: at + minutes * minute })
   await runAction('lamb', 'farm', tap(5))
   const before = await steps(id)
@@ -317,7 +317,7 @@ test('an undo that is refused, or has no log row, changes nothing', async () => 
 async function acrossMidnight(name: string) {
   const { id } = await begin(name)
   for (const kind of ['water_bag', 'lamb'] as const) await runAction(kind, 'farm', { id, key: randomUUID(), at: Date.now() })
-  const ids = (await ongoing()).lambings.find((lambing) => lambing.id === id)!.steps.map((step) => step.id)
+  const ids = (await listAll()).lambings.find((lambing) => lambing.id === id)!.steps.map((step) => step.id)
   const { query } = await database()
   for (const [i, time] of ['05T21:50:40Z', '05T22:10:20Z', '05T22:30:05Z'].entries()) await query('update step set at = $1 where id = $2', [`2026-04-${time}`, ids[i]])
   const before = (await log()).length

@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page, type Route } from '@playwright/test'
-import { openFarm, test } from './serve'
+import { openFarm, settle, test } from './serve'
 
 // One lambing's page: its steps, «Angre» there, and the way to it and back.
 
@@ -13,7 +13,6 @@ const names = (page: Page) => page.getByRole('heading', { level: 2 })
 const row = (page: Page, name: string) => page.getByRole('listitem').filter({ has: page.getByRole('heading', { name, exact: true }) })
 const rows = (page: Page) => page.locator('.lv-list').getByRole('listitem')
 const steps = (page: Page) => rows(page).locator('p:has(> b)') // a step's time and name
-const settle = (page: Page) => page.waitForTimeout(700) // taps wait 600 ms after the list changes
 const top = async (page: Page, name: string) => (await row(page, name).boundingBox())!.y
 const calls = '**/_serverFn/**'
 const gone = (route: Route) => route.abort()
@@ -105,7 +104,7 @@ test('a step with a date keeps to the list, also with the text at 200 %', async 
   }
 })
 
-test('a reload keeps the page, and an address that is no ongoing lambing leads to the list', async ({ page, serve }) => {
+test('a reload keeps the page, and an address that is no lambing leads to the list', async ({ page, serve }) => {
   const { url } = await serve({ SEED: 'A:50,B:40' })
   await openFarm(page, `${url}fodsel/2`)
   await expect(heading(page)).toHaveText('B')
@@ -250,6 +249,8 @@ test('an undo on the page after a newer step on the other phone is refused with 
 
   await tap(other, 'Ferdig, A')
   await tap(page, says('Angre «Lam født» TIME'))
-  await expect(page, 'the lambing is no longer ongoing').toHaveURL(url)
-  await expect(page.locator('.lv-undo')).toHaveText(says('A: Lam født TIME er ikke angret. Fødselen er ferdig TIME.Forkast'))
+  await expect(frame).toHaveText(says('«Lam født» TIME er ikke angret. Fødselen er ferdig TIME.Forkast'))
+  await expect(steps(page).last(), 'the page is now the finished lambing’s').toHaveText(says('TIME Ferdig'))
+  await tap(page, 'Forkast')
+  await expect(frame).toHaveText(says('Angre «Ferdig» TIME'))
 })

@@ -1,6 +1,6 @@
-import type { Reason } from './actions.server'
-import { allowedTimes, isAllowed, sameMinute, type Step } from './clock'
-import type { Lambing } from './db.server'
+import type { LastStep, Reason } from './actions.server'
+import { allowedTimes, isAllowed, sameMinute } from './clock'
+import type { Ended, Lambing } from './db.server'
 import { store } from './store'
 
 export type StepTap = 'water_bag' | 'lamb' | 'finish'
@@ -15,12 +15,12 @@ export const STEP_NAMES = { started: TAP_NAMES.start, water_bag: TAP_NAMES.water
 
 export const nameOf = (tap: Tap) => (tap.kind === 'time' ? tap.stepName : TAP_NAMES[tap.kind])
 /** What a lambing's page calls one of its steps: the lambs have numbers. */
-export const stepName = (steps: Step[], step: Step) =>
+export const stepName = <One extends { kind: LastStep['kind'] }>(steps: One[], step: One) =>
   step.kind === 'lamb' ? `${STEP_NAMES.lamb}, lam ${steps.filter(({ kind }) => kind === 'lamb').indexOf(step) + 1}` : STEP_NAMES[step.kind]
 /** Whether the tap adds something that «Angre» takes back. A new time only changes a step that is there. */
 export const logsStep = (tap: Tap) => tap.kind !== 'time'
 
-/** Every lambing as it was last listed, with its end once an answer says when. Like the taps, it outlives the list. */
+/** Every lambing as it was last listed, with its end when it is finished. Like the taps, it outlives the list. */
 export const seen = new Map<number, Lambing & { finishedAt?: number }>()
 
 /** The taps on their way to the server, which may still be saved. Not shown as unsaved, unless their lambing goes meanwhile. */
@@ -34,11 +34,17 @@ export const useUnsavedTaps = taps.use
 export const keep = (more: Tap[]) => taps.set([...taps.get().filter(({ key }) => !more.some((tap) => tap.key === key)), ...more])
 export const drop = (gone: Tap[]) => taps.set(taps.get().filter(({ key }) => !gone.some((tap) => tap.key === key)))
 
+/** A lambing with every step, also its «Ferdig». */
+export type Known = Pick<Lambing, 'id' | 'key' | 'name'> & { steps: (LastStep & { key?: string })[] }
+export const allSteps = ({ steps, end }: Ended) => [...steps, end]
+/** Every lambing in a list, ongoing and finished. One whose start is undone is in none. */
+export const allIn = ({ lambings, ended }: { lambings: Lambing[]; ended: Ended[] }): Known[] => [...lambings, ...ended.map((one) => ({ ...one, steps: allSteps(one) }))]
+
 /**
  * What the tap became in the server's list, or nothing. A water bag another phone logged counts too, but a lamb is
- * another lamb. A lambing that is gone is finished or its start undone, and the list can't say whether its step was saved first.
+ * another lamb. Never a «Ferdig»: only the server knows whether the one that stands is this one.
  */
-export function savedStep(tap: Tap, lambings: Lambing[]) {
+export function savedStep(tap: Tap, lambings: Known[]) {
   if (tap.kind === 'start') return lambings.find(({ key }) => key === tap.key)?.steps[0]
   const steps = lambings.find(({ id }) => id === tap.id)?.steps
   if (tap.kind === 'time') return steps?.find(({ id, at }) => id === tap.step && sameMinute(at, tap.at))
@@ -46,7 +52,7 @@ export function savedStep(tap: Tap, lambings: Lambing[]) {
 }
 
 /** Whether a new time that is not saved can be tried again, by the steps as they are now. */
-export function canRetry(tap: TimeTap, steps: Lambing['steps'], now: number) {
+export function canRetry(tap: TimeTap, steps: LastStep[], now: number) {
   const step = steps.find(({ id }) => id === tap.step)
   return !!step && isAllowed(tap.at, allowedTimes(steps, step, now))
 }

@@ -24,7 +24,7 @@ export const sameMinute = (one: number, other: number) => minuteOf(one) === minu
 type Range = { from?: number; to: number }
 
 /** From the step logged before it to the one logged after it, or to now. `set_time` in `actions.server.ts` has the same rule, on the steps as they are when it saves. */
-export function allowedTimes(steps: Step[], step: Step, now: number): Range {
+export function allowedTimes<One extends { at: number }>(steps: One[], step: One, now: number): Range {
   const i = steps.indexOf(step)
   return { from: steps[i - 1]?.at, to: Math.min(steps[i + 1]?.at ?? now, now) }
 }
@@ -42,7 +42,9 @@ export function nearestTime(own: number, clock: string) {
     .sort((a, b) => Math.abs(a - from) - Math.abs(b - from))[0] as number | undefined
 }
 
-const DAY_LIMIT = 20 * 60 // minutes: older than this, a time needs its date
+const DAY_LIMIT = 20 * 60 // minutes
+/** Then a time needs its date. */
+export const isLong = (from: number, to: number) => to - from > DAY_LIMIT * MINUTE
 
 /** What the running clock shows. Whole minutes, so the words, the number and the colour turn together. */
 export function reading(steps: Step[], now: number) {
@@ -71,5 +73,8 @@ const time = inOslo({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const date = inOslo({ day: 'numeric', month: 'long' })
 
 export const clockTime = (at: number) => time.format(at)
+export const dateOf = (at: number) => date.format(at)
+/** As the two times read on the clock, so the length never disagrees with them. */
+export const minutesBetween = (from: number, to: number) => minuteOf(to) - minuteOf(from)
 export const startTime = (at: number, now: number) =>
-  now - at > DAY_LIMIT * MINUTE ? `${date.format(at)} ${time.format(at)}` : time.format(at)
+  isLong(at, now) ? `${date.format(at)} ${time.format(at)}` : time.format(at)

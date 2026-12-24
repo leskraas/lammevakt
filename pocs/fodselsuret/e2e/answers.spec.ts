@@ -118,14 +118,14 @@ test('«Ferdig» shows when it can be used, and survives a lost answer', async (
     await expect(field(page), 'nobody asked for the focus to move').toBeFocused()
   })
 
-  await test.step('when every answer is lost, its line has no time, and gets it when the page is shown with contact', async () => {
+  await test.step('when every answer is lost, its line has the time from the list, and keeps it when the page is shown with contact', async () => {
     await page.route(calls, (route) => (route.request().method() === 'POST' ? loseAnswer(route) : route.continue()))
     await page.waitForTimeout(700)
     await done('E').focus()
     await done('E').tap()
     await expect(names(page)).toHaveCount(0)
-    await expect(page.getByRole('listitem').filter({ hasText: /^E ferdig$/ })).toBeFocused()
-    await page.unrouteAll({ behavior: 'wait' }) // the page is asking when E ended
+    await expect(line('E')).toBeFocused()
+    await page.unrouteAll({ behavior: 'wait' }) // the page is asking about E
     await shownAgain(page)
     await expect(line('E')).toBeFocused()
   })
@@ -156,6 +156,8 @@ test('a slow answer never turns the clock back', async ({ page, serve }) => {
 test('the start bar never covers what has the focus', async ({ page, serve }) => {
   await openFarm(page, (await serve({ SEED: Array.from({ length: 10 }, (_, i) => `Søye ${i}:${90 - i}`).join() })).url)
   const bar = (await page.locator('.dock').boundingBox())!
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Ferdige' })).toBeFocused()
   for (let i = 0; i < 10; i++)
     for (const name of [`Ferdig, Søye ${i}`, `Vannblære, Søye ${i}`, `Lam født, Søye ${i}`, `Endre, Søye ${i}`]) {
       await page.keyboard.press('Tab')

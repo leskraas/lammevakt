@@ -1,10 +1,9 @@
 import { Fragment, type ReactNode, useId } from 'react'
 import type { LastStep, Reason } from './actions.server'
 import { startTime } from './clock'
-import type { Lambing } from './db.server'
 import { CHECK, Icon } from './Icon'
 import { store } from './store'
-import { STEP_NAMES } from './unsaved'
+import { type Known, STEP_NAMES } from './unsaved'
 
 /** The steps of one lambing that were saved together. Only the last one can be taken back. */
 export type Undo = {
@@ -23,7 +22,7 @@ export const allUndos = undos.get
 export const useUndos = undos.use
 export const openUndo = () => undos.get().find((undo) => !isRefused(undo))
 /** What a lambing's page can take back: the undo that failed, else the last step, which is the bar's when the bar has it. */
-export function undoOf({ id, name, steps }: Lambing, all: Undo[]): Undo {
+export function undoOf({ id, name, steps }: { id: number; name: string; steps: LastStep[] }, all: Undo[]): Undo {
   const own = all.filter((undo) => undo.id === id)
   const last = steps.at(-1)!
   return own.find(({ failed }) => failed) ?? own.find((undo) => undo.steps.at(-1)!.id === last.id) ?? { id, name, steps: [last] }
@@ -52,7 +51,7 @@ export function settleUndo(undo: Undo, result: 'undone' | 'unanswered' | Reason)
 }
 
 /** Takes in the list: a step it no longer has is taken back, here or on the other phone, and so may be what an undo was refused for. */
-export function placeUndos(lambings: Lambing[]) {
+export function placeUndos(lambings: Known[]) {
   for (const undo of undos.get()) {
     const steps = lambings.find(({ id }) => id === undo.id)?.steps
     if (!steps) continue
