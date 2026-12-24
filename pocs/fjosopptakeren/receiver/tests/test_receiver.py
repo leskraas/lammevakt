@@ -27,6 +27,7 @@ from receiver.tries import CodeTries
 ROOT = Path(__file__).parent.parent
 KEY = "app-key-1"
 PASSWORD = "made-up-password"
+OTHER_PASSWORD = "another-made-up-one"  # cam-2's
 GOOD = f'key = "{KEY}"\n[cameras]\ncam-1 = "{PASSWORD}"\n'
 QUIET_AFTER_1_S = "import receiver.ftp; receiver.ftp.Upload.timeout = 1"
 NO_CONNECTION_AFTER_1_S = "import receiver.ftp; receiver.ftp.PassiveDTP.timeout = 1"
@@ -65,7 +66,7 @@ class ReceiverTest(unittest.TestCase):
         """`before` is Python the receiver's process runs first."""
         self.port, self.ftp_port = free_port(), free_port()
         self.settings.write_text(
-            f'data = "{self.folder / "data"}"\n{GOOD}cam-2 = "{PASSWORD}"\n'
+            f'data = "{self.folder / "data"}"\n{GOOD}cam-2 = "{OTHER_PASSWORD}"\n'
             f"[http]\nport = {self.port}\n[ftp]\nport = {self.ftp_port}\n"
             'passive_address = "127.0.0.2"\npassive_ports = [21000, 21199]\n'
         )
@@ -103,7 +104,7 @@ class ReceiverTest(unittest.TestCase):
         ftp = ftplib.FTP()
         self.addCleanup(ftp.close)
         ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
-        ftp.login(name, PASSWORD)
+        ftp.login(name, OTHER_PASSWORD if name == "cam-2" else PASSWORD)
         return ftp
 
     def upload(self, ftp, name, data):
@@ -197,7 +198,7 @@ class ReceiverTest(unittest.TestCase):
             time.sleep(0.2)
             self.assertIsNone(self.newest())
             # Another camera in the same session must not get this picture.
-            ftp.login("cam-2", PASSWORD)
+            ftp.login("cam-2", OTHER_PASSWORD)
             with self.assertRaises(ftplib.error_perm):
                 ftp.sendcmd("STOR b.jpg")
             upload.sendall(PICTURE[9:])
@@ -676,8 +677,8 @@ class ReceiverTest(unittest.TestCase):
         self.assertEqual(self.setup()["notStored"]["reason"], "outside its own folder")
         self.assertIsNone(self.setup()["wrongPasswordAt"])
 
-        other = self.setup("cam-2")
-        self.assertEqual((other["ftp"]["user"], other["loggedInAt"], other["notStored"]), ("cam-2", None, None))
+        account = {"port": self.ftp_port, "user": "cam-2", "password": OTHER_PASSWORD}
+        self.assertEqual(self.setup("cam-2"), {"camera": "cam-2", **nothing, "ftp": account})
 
     def test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing(self):
         self.start()
