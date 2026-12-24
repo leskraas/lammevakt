@@ -35,6 +35,7 @@ test('from «Fjøset» to every mark, newest moment first, under its date in Nor
   ])
   await page.getByRole('link', { name: 'Merkinger' }).tap()
   await expect(rows(page)).toHaveCount(8)
+  await expect(page.getByRole('status'), 'a screen reader hears that the list has come').toHaveText('Merkingene er hentet')
   await expect(page).toHaveTitle('Merkinger, Fjøset')
   await expect(page.getByRole('heading', { name: 'Merkinger' })).toBeFocused()
   expect(await list(page)).toEqual([

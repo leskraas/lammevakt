@@ -2,7 +2,7 @@
    them again: .lv-top and .lv-h2 may wrap, for text at 200 %, .lv-big between the hours and the minutes, .lv-shot has no black behind it and does not slide
    under the header, so the whole picture shows, .lv-tag sits 12 px down for the same reason, .lv-heads sticks below the status bar, and .lv-btn has a busy look
    and is always full width and 56 px high, which .lv-back takes back. .lv-cell is a link that answers a press, and
-   .lv-list has 14 px at its sides everywhere. */
+   .lv-list has 14 px at its sides, not 16. */
 :root {
   color-scheme: dark;
   --bg: #111412; --raised: #1a1f1b; --control: #2b332c; --pressed: #3a443b; --line: #2f3630; --track: #39413a; --edge: #737d74; --muted: #aab3aa; --run: #c3ccc2; --text: #eef1ec; --past: #ffb43d; --fill: #dbe3d9; --on-fill: #111412;
@@ -171,7 +171,7 @@ h1:focus { outline: none; } /* the focus only rests here when the button that ha
 .lv-day b { font-weight: 600; } .lv-day b, .nowrap { white-space: nowrap; }
 .lv-four { display: grid; grid-template-columns: 52fr 66fr 72fr 82fr; margin: 4px 0 0; text-align: right; }
 .lv-four > :first-child { text-align: left; } .lv-four dd { margin: 0; white-space: nowrap; }
-.lv-four dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the shared headings say it on the screen */
+.heard, .lv-four dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* only for a screen reader: the shared headings, or the list itself, say it on the screen */
 .lv-heads .lv-four { align-items: end; margin-top: 6px; }
 @container (max-width: 305px) { /* a 320 px phone */
   .lv-four { grid-template-columns: 40fr 57fr 52fr 82fr; gap: 0 8px; }

@@ -19,7 +19,7 @@
 - It says «Henter merkingene», then the list or «Ingen merkinger ennå» with where they come from. No answer in 5 seconds:
   «Får ikke kontakt med Lammevakt» and «Prøv igjen». Never amber. It asks when it is opened, and never again by itself.
 - Opened while a mark is on its way, it waits for that answer first, inside the same 5 seconds, so it never says «Ingen merkinger ennå» then.
-  The server gives the database 4 seconds, so the app's output says why.
+  Once the list is there a screen reader hears «Merkingene er hentet». The server gives the database 4 seconds, so the app's output says why.
 
 Not here yet: «Angre», «Prøv igjen» in the bar, «Fjern» in the list, seconds for two marks of the same kind in the same minute, and a way from a row to its pictures (#19). The bar tells about one mark: one that is not stored
 takes it, and a new tap takes it back. On a phone on its side the buttons lie over the facts until the page is scrolled.
