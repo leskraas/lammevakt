@@ -14,7 +14,7 @@ export type Tapped = { kind: Kind; at: number; state: 'saving' | 'stored' | 'fai
 
 /**
  * `tappedAt` is by the phone's own clock: what the receiver's says can jump at its first answer. `answered` ends when the last save of it has.
- * `undone`: «Angre» was tapped, so it no longer counts, whatever became of «Angre». `anew`: made in the place of such a mark.
+ * `undone`: «Angre» was tapped, so it no longer counts, whatever became of «Angre». `anew`: made in the place of such a mark, of the same picture.
  */
 type Mark = Tapped & { tappedAt: number; answered: Promise<void>; undone?: boolean; anew: boolean }
 
@@ -49,7 +49,7 @@ export function useMarks(moment: Moment) {
     let mark = made.get(key)
     // The same picture is the same mark however long after, a tap on «Fjøset» for a minute.
     const same = mark && !mark.undone && (fromPicture || Math.abs(tappedAt - mark.tappedAt) < MINUTE) // a clock set back is no new mark for hours
-    if (!mark || !same) made.set(key, (mark = { kind, at: Math.round(at), state: 'failed', tappedAt, answered: Promise.resolve(), anew: !!mark?.undone }))
+    if (!mark || !same) made.set(key, (mark = { kind, at: Math.round(at), state: 'failed', tappedAt, answered: Promise.resolve(), anew: fromPicture && !!mark?.undone }))
     if (mark.state === 'failed') mark.answered = save(mark)
     setBar({ ...mark })
     await mark.answered
