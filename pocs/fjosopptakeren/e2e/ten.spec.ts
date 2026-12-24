@@ -55,7 +55,7 @@ test('a tap on a picture in Natta opens its ten minutes on that picture, and «F
   letThrough()
   await expect(count(page)).toHaveText('Bilde 1 av 40')
   expect([await placesAt(195), await placesAt(390)], 'nothing moves when the list comes').toEqual(before)
-  await expect(page.locator('[aria-live], [role=status]'), 'a step says the time and the count').toHaveText(['02:20:01', 'Bilde 1 av 40'])
+  await expect(page.locator('[aria-live], [role=status]'), 'a step says the time and the count, and nothing of a picture that is here').toHaveText(['', '02:20:01', 'Bilde 1 av 40'])
 
   const picture = page.getByRole('img')
   await expect(picture).toHaveJSProperty('naturalHeight', 960)
@@ -228,7 +228,7 @@ test('a list that has not come in 5 seconds says so where the count and the slid
   await next(page).tap()
   const places = async () => {
     const all = []
-    for (const [width, height] of [[195, 844], [264, 844], [300, 844], [320, 844], [390, 844], [844, 390]]) {
+    for (const [width, height] of [[180, 844], [195, 844], [264, 844], [300, 844], [320, 844], [390, 844], [844, 390]]) {
       await page.setViewportSize({ width, height })
       all.push([width, await page.locator('.lv-shot, h1, .lv-facts, .steps').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().toJSON()))])
     }
@@ -395,18 +395,22 @@ test('a picture that can’t be fetched has a dashed frame with «Prøv igjen»,
   const words = page.getByText('Får ikke hentet 02:20:46', { exact: true })
   const again = page.getByRole('button', { name: /^Prøv/ })
   await expect(words).toBeVisible()
+  await expect(page.locator('[aria-live]', { has: words }), 'a screen reader is told').toHaveAttribute('aria-live', 'polite')
   await expect(time(page)).toHaveText('02:20:46')
   await expect(count(page)).toHaveText('Bilde 4 av 40')
   await expect(picture(page)).toHaveCount(0)
   await expect(page.locator('.lv-tag')).toHaveCount(0)
   await expectGoodPage(page)
-  for (const [width, height] of [[195, 844], [320, 844], [390, 844], [844, 390], [500, 280]]) {
+  for (const [width, height] of [[160, 844], [180, 844], [195, 844], [320, 844], [390, 844], [844, 390], [500, 280]]) {
     await page.setViewportSize({ width, height })
     const frame = (await page.locator('.no-picture').boundingBox())!
+    if (width === 844) expect(frame, 'air on every side').toEqual({ x: 16, y: 16, width: 548, height: 358 })
     for (const part of [words, again]) {
       const box = (await part.boundingBox())!
       expect(box.y, `inside the frame at ${width} px`).toBeGreaterThan(frame.y)
       expect(box.y + box.height, `inside the frame at ${width} px`).toBeLessThan(frame.y + frame.height)
+      expect(box.x, `inside the frame at ${width} px`).toBeGreaterThan(frame.x)
+      expect(box.x + box.width, `inside the frame at ${width} px`).toBeLessThan(frame.x + frame.width)
     }
     expect((await again.boundingBox())!.height).toBe(56)
   }

@@ -57,13 +57,17 @@ function TenMinutes() {
         </Link>
       </header>
       <div className="lv-shot">
-        {failed ? (
-          <div className="no-picture not-fetched">
-            {barnIcon}
-            <p>Får ikke hentet {timeWithSecondsOf(picture!.receivedAt)}</p>
-            <Retry key={picture!.id} ask={retry} onGone={toTitle} />
-          </div>
-        ) : (
+        <div aria-live="polite">
+          {failed && (
+            <div className="no-picture not-fetched">
+              {barnIcon}
+              <p id="which">Får ikke hentet {timeWithSecondsOf(picture!.receivedAt)}</p>
+              <Retry key={picture!.id} ask={retry} onGone={toTitle} about="which" />
+            </div>
+          )}
+        </div>
+        {silent && !picture && <div className="no-picture">{barnIcon}</div>}
+        {!failed && (
           <>
             {drawn && <Drawn image={drawn.image} alt={`Bilde fra fjøset, ${timeWithSecondsOf(drawn.picture.receivedAt)}`} old={old} />}
             {old && <span className="lv-tag">Henter {timeWithSecondsOf(picture!.receivedAt)}</span>}
@@ -73,10 +77,10 @@ function TenMinutes() {
       <div className="ten">
         <h1 className="lv-big" ref={title} tabIndex={-1} aria-live={sliding ? 'off' : 'polite'}>{picture ? timeWithSecondsOf(picture.receivedAt) : '\u00a0'}</h1>
         <p className="lv-facts lv-muted">
-          <span role="status" aria-live={sliding ? 'off' : 'polite'}>{silent ? 'Får ikke hentet bildene' : at < 0 ? '\u00a0' : `Bilde ${at + 1} av ${pictures.length}`}</span>
-          <span className={silent ? 'gives-way' : undefined}>{now && `${timeOf(start)}–${timeOf(now > start ? Math.min(start + TEN, now) : start + TEN)}`}</span>
+          <span id="list" role="status" aria-live={sliding ? 'off' : 'polite'}>{silent ? 'Får ikke hentet bildene' : at < 0 ? '\u00a0' : `Bilde ${at + 1} av ${pictures.length}`}</span>
+          <span className={silent ? 'gives-way' : undefined}>{(now || silent) && `${timeOf(start)}–${timeOf(now && now > start ? Math.min(start + TEN, now) : start + TEN)}`}</span>
         </p>
-        {silent ? <div className="again"><Retry ask={askAgain} onGone={toTitle} /></div> : picture && pictures.length > 1 ? (
+        {silent ? <div className="again"><Retry ask={askAgain} onGone={toTitle} about="list" /></div> : picture && pictures.length > 1 ? (
           <input className="lv-slider" type="range" aria-label="Bilde" aria-valuetext={`${timeWithSecondsOf(picture.receivedAt)}, bilde ${at + 1} av ${pictures.length}`} min={0} max={pictures.length - 1} value={at}
             style={{ '--at': at / (pictures.length - 1) } as React.CSSProperties} onFocus={() => setSliding(true)} onBlur={() => setSliding(false)} onChange={(event) => { dragged.current = true; show(pictures[event.target.valueAsNumber]) }} />
         ) : <div className="lv-slider" />}

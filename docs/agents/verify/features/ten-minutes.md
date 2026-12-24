@@ -28,11 +28,13 @@
   The one wanted gets the whole link: downloads on their way for pictures passed by or fetched ahead are given up.
 - A picture that can't be fetched, or has not come in 20 seconds: a dashed frame with «Får ikke hentet 02:24:46» and «Prøv igjen»
   («Prøver» while it asks). The others can still be stepped to, and stepping back to it tries again. One that comes late is shown.
+  A screen reader is told (`aria-live`), but not of «Henter».
 - Until the list is here the count is empty, and taps on «Forrige» and «Neste» are kept and taken when it comes, also on into
   other ten minutes.
 - A list that has not come in 5 seconds, or fails: «Får ikke hentet bildene» where the count stands and «Prøv igjen» where the
   slider stands. The picture and its time stay, nothing moves, «Forrige» and «Neste» look off, and the kept taps are dropped.
   On a phone on its side «02:20–02:30» gives way to the words. The focus goes to the time when «Prøv igjen» has worked.
+  Opened by the address, with no picture known, an empty dashed frame with the barn icon stands in the picture's place.
 - The list of ten minutes that are over is kept until the page is left, so going back into them asks for nothing.
 
 Ten minutes without pictures show only «02:00–02:10» and where the buttons lead.
