@@ -15,6 +15,7 @@ without a picture it says that it can't see the barn, and after 5 seconds withou
 
 «Måtte hjelpe» and «Lam født nå» at the bottom of «Fjøset» store a mark with one tap (`src/marks.ts`), in Neon through
 `src/db.server.ts`. The app makes its own table at the first mark, and no page asks the database, so that Neon can sleep.
+«Angre» in the bar takes the mark back, by its id.
 
 «Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first,
 with each gap of more than 10 minutes where it was, and a line over the whole day.

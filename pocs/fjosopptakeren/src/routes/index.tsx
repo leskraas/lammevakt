@@ -64,7 +64,7 @@ function Barn() {
         {state === 'silent' && <Retry ask={ask} onGone={() => title.current?.focus()} />}
       </div>
       <Link to="/tall" className="lv-btn lv-bare lv-way">Tall for 7 dager{chevronRight}</Link>
-      <MarkButtons now={now} />
+      <MarkButtons now={now} onUndone={() => title.current?.focus({ preventScroll: true })} />
     </main>
   )
 }
