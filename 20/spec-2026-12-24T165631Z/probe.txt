@@ -1,0 +1,50 @@
+Playwright's Chromium (full, not the headless shell), node v22.24.0, python3. Keys made for this run, never printed, deleted.
+
+## A tap on an alert, sent as notificationclick in the service worker
+chromium 159.0.8154.112
+open on another page: [ 'navigated', 'focus InvalidAccessError' ] now at /
+no page open: [ 'openWindow InvalidAccessError' ]
+
+## Does urllib send the key on when it is redirected?
+urllib POST, 302 to another host: answer 200 key sent on: [('GET', True)]
+
+## npx web-push@4.0.0 generate-vapid-keys
+exit code 0; prints 'Public Key:' (87 characters) and 'Private Key:' (43 characters)
+
+## The scripts
+--- tap.mjs
+import http from 'node:http'; import {readdirSync} from 'node:fs'; import {chromium} from 'playwright'
+const sw=`self.addEventListener('install',()=>skipWaiting());self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
+self.addEventListener('push',e=>e.waitUntil(registration.showNotification('Ingen bilder',{tag:'x'})));
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil((async()=>{const [w]=await clients.matchAll({type:'window'});self.did=[];
+ if(w){try{await w.navigate('/');did.push('navigated')}catch(x){did.push('navigate '+x.name+' '+x.message)}try{await w.focus();did.push('focused')}catch(x){did.push('focus '+x.name)}}
+ else try{await clients.openWindow('/');did.push('opened')}catch(x){did.push('openWindow '+x.name)}})())})`
+const s=http.createServer((q,r)=>{if(q.url==='/sw.js'){r.setHeader('content-type','text/javascript');return r.end(sw)}r.setHeader('content-type','text/html');r.end('<title>x</title>'+q.url)}).listen(0,'127.0.0.1')
+await new Promise(r=>s.on('listening',r)); const url=`http://127.0.0.1:${s.address().port}`
+const dir='/opt/pw-browsers/chromium-1243/'; const exe=dir+readdirSync(dir).find(x=>x.startsWith('chrome'))+'/chrome'
+const b=await chromium.launch({executablePath:exe}); console.log('chromium',b.version())
+const c=await b.newContext(); await c.grantPermissions(['notifications'],{origin:url}); const p=await c.newPage()
+await p.goto(url+'/varsler'); await p.evaluate(async()=>{await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready})
+const w=c.serviceWorkers()[0]??await c.waitForEvent('serviceworker')
+const click=()=>w.evaluate(async()=>{await registration.showNotification('Ingen bilder',{tag:'x'});const [notification]=await registration.getNotifications();self.dispatchEvent(new NotificationEvent('notificationclick',{notification}));await new Promise(r=>setTimeout(r,800));return did})
+await p.waitForTimeout(300)
+console.log('open on another page:',await click(),'now at',new URL(p.url()).pathname)
+const other=await c.newPage(); await other.goto('about:blank'); await p.close()
+console.log('no page open:',await click())
+await b.close(); s.close()
+--- redirect.py
+import threading, urllib.request
+from http.server import BaseHTTPRequestHandler, HTTPServer
+got=[]
+class B(BaseHTTPRequestHandler):
+    def do_GET(self): got.append((self.command,bool(self.headers.get("Authorization")))); self.send_response(200); self.end_headers()
+    def log_message(self,*a): pass
+b=HTTPServer(("127.0.0.1",0),B)
+class A(BaseHTTPRequestHandler):
+    def do_POST(self): self.rfile.read(int(self.headers["Content-Length"])); self.send_response(302); self.send_header("Location",f"http://127.0.0.1:{b.server_port}/login"); self.end_headers()
+    def log_message(self,*a): pass
+a=HTTPServer(("127.0.0.1",0),A)
+for s in (a,b): threading.Thread(target=s.serve_forever,daemon=True).start()
+op=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+r=op.open(urllib.request.Request(f"http://127.0.0.1:{a.server_port}/varsel",b"{}",{"Authorization":"Bearer <redacted>"}),timeout=5)
+print("urllib POST, 302 to another host: answer",r.status,"key sent on:",got)

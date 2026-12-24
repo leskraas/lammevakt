@@ -1,0 +1,34 @@
+Finished tickets in leskraas/lammevakt whose issue gave an estimate: changed lines on main at 2e0546f, without lockfiles.
+Estimate: the first 'N lines' / 'N changed lines' in the issue's body.
+
+PR commit  issue  estimated  merged  ratio
+2e0546f    #156      230       176    0.77
+98f2f39    #58       280       985    3.52
+293037c    #146      390       704    1.81
+4b21755    #57       330       824    2.50
+3c211c0    #93       250       546    2.18
+627b215    #56       290       487    1.68
+f793223    #92       300       510    1.70
+cb761c5    #55       300       977    3.26
+cfe0444    #91       370       836    2.26
+edc1838    #83       120       432    3.60
+d0ffd38    #90       300       521    1.74
+db77d1f    #100      150       317    2.11
+9969816    #99       260       545    2.10
+fe37b12    #89       240       384    1.60
+7d5eb9e    #98       380       410    1.08
+47dbb00    #88       370       501    1.35
+ca2e817    #82       300       467    1.56
+821f0c3    #81       320       577    1.80
+cee9201    #61       200       755    3.77
+1b24dd1    #75       180       309    1.72
+bcb48fd    #53       330       826    2.50
+38e0ab7    #60       270       500    1.85
+0748f8d    #65       340       588    1.73
+2321ab3    #64       260       700    2.69
+45e480f    #63       360       612    1.70
+4bbb847    #59       360       516    1.43
+10988c5    #52       310       495    1.60
+47b3599    #51       260       270    1.04
+
+28 tickets: median 1.77, lowest 0.77, highest 3.77
