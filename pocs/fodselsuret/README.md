@@ -18,8 +18,8 @@ by itself while the lambing goes on.
 
 A step the server refuses for good comes back with the lambing's last step as the reason, and the page puts it into words.
 It stays until «Forkast», or can be tried again once the step it was refused for is undone. When a lambing with an unsaved
-step is no longer ongoing, it is finished or its start is undone, and the page sends the step once more by itself to learn
-which. Such a lambing takes no more steps, so only the answer is new, unless the other phone undoes «Ferdig» just then: the
+step is no longer ongoing, it is finished or its start is undone. A step that the finished lambing has was saved. Any other the
+page sends once more by itself to learn why it is refused. Such a lambing takes no more steps, so only the answer is new, unless the other phone undoes «Ferdig» just then: the
 step is then saved, with its first time.
 
 After each change a bar names what was saved, with «Angre», which takes back that step and only while it is the last one. The

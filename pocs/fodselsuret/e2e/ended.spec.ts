@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { type Browser, expect, type Page, type Route } from '@playwright/test'
-import { openFarm, test } from './serve'
+import { loseAnswer, openFarm, test } from './serve'
 
 // «Ferdige», a finished lambing's page, and «Angre «Ferdig»» there.
 
@@ -119,7 +119,7 @@ test('«Angre «Ferdig»» on an old lambing puts it back with its clock, on bot
   await expect(row(other, 'C')).toContainText('Pressveer i 25 t')
 })
 
-test('an undo of «Ferdig» that fails or is refused says so on the page', async ({ page, browser, serve }) => {
+test('an undo of «Ferdig» that fails says so on the page, and one the other phone already made counts as done', async ({ page, browser, serve }) => {
   const { url } = await serve(4181, { SEED })
   await openFarm(page, `${url}ferdige`)
   await open(page, /^B /, 'B')
@@ -164,4 +164,77 @@ test('the header and «Ferdige» keep inside the phone, also with the text at 20
     await link(page, 'I gang').tap()
     await expect(heading(page)).toHaveText('Ingen fødsler i gang')
   }
+})
+
+/** As when the farmer opens the app again: it asks for the list. */
+async function showAgain(page: Page) {
+  const answered = page.waitForResponse((response) => response.url().includes('/_serverFn/') && response.request().method() === 'GET')
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await (await answered).finished()
+}
+
+/** The list gets through, but nothing that is sent. */
+const onlyList = (route: Route) => (route.request().method() === 'POST' ? route.abort() : route.continue())
+
+test('a step that was saved before the other phone tapped «Ferdig» is not called unsaved, though only the list gets through', async ({ page, browser, serve }) => {
+  const { url } = await serve(4184, { SEED: 'A:50,B:40' })
+  await openFarm(page, url)
+  await expect(heading(page)).toHaveText('2 fødsler i gang')
+  await page.route(calls, loseAnswer)
+  await tap(page, 'Vannblære, A')
+  await expect(row(page, 'A')).toContainText('er ikke lagret')
+  const other = await openOther(browser, url)
+  await tap(other, 'Ferdig, A')
+  await button(page, 'Forkast, A').focus()
+  await page.unroute(calls, loseAnswer)
+  await page.route(calls, onlyList)
+  await showAgain(page)
+  await expect(row(page, 'A')).toHaveText(says('A ferdig TIME'))
+  await expect(row(page, 'A'), 'its button is gone, and the line has the focus').toBeFocused()
+  await open(page, says('A ferdig TIME'), 'A')
+  await expect(rows(page)).toHaveText([says('TIME Fødsel i gang'), says('TIME Vannblære'), says('TIME Ferdig')])
+  await expect(page.locator('main')).not.toContainText('er ikke lagret')
+})
+
+test('nor is one whose answer is still on its way, or whose every answer was lost until the list came', async ({ page, browser, serve }) => {
+  const { url } = await serve(4185, { SEED: 'A:50,B:40' })
+  await openFarm(page, url)
+  await expect(heading(page)).toHaveText('2 fødsler i gang')
+  let lose = () => {}
+  const held = new Promise<void>((resolve) => (lose = resolve))
+  let saved = 0
+  await page.route(calls, async (route) => {
+    if (route.request().method() !== 'POST') return route.continue()
+    await route.fetch()
+    saved++
+    await held
+    await route.abort()
+  })
+  await settle(page)
+  await button(page, 'Vannblære, A').tap()
+  await expect.poll(() => saved).toBe(1)
+  const other = await openOther(browser, url)
+  await tap(other, 'Ferdig, A')
+  await showAgain(page)
+  await expect(row(page, 'A')).toHaveText(says('A ferdig TIME'))
+  lose()
+  await expect.poll(() => saved, 'it is sent once more').toBe(2)
+  await expect(page.locator('[aria-busy=true]')).toHaveCount(0)
+  await expect(row(page, 'A')).toHaveText(says('A ferdig TIME'))
+})
+
+test('a «Ferdig» that was undone is not called «ikke angret» when the other phone has tapped a new one', async ({ page, browser, serve }) => {
+  const { url } = await serve(4186, { SEED })
+  await openFarm(page, `${url}ferdige`)
+  await open(page, /^C /, 'C')
+  await page.route(calls, loseAnswer)
+  await page.route(calls, (route) => (route.request().method() === 'GET' ? route.abort() : route.fallback()))
+  await tap(page, says('Angre «Ferdig» TIME'))
+  await expect(page.locator('.undo')).toHaveText(says('«Ferdig» TIME er ikke angret.Prøv igjen'))
+  const other = await openOther(browser, url)
+  await tap(other, 'Ferdig, C')
+  await page.unroute(calls)
+  await showAgain(page)
+  await expect(page.locator('.lv-num'), 'it took longer now').toHaveText('25 t fra start til ferdig')
+  await expect(page.locator('.undo')).toHaveText(says('Angre «Ferdig» TIME'))
 })

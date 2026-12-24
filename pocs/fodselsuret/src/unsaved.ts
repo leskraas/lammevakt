@@ -1,5 +1,5 @@
-import type { Reason } from './actions.server'
-import type { Lambing } from './db.server'
+import type { LastStep, Reason } from './actions.server'
+import type { Ended, Lambing } from './db.server'
 import { store } from './store'
 
 export type StepTap = 'water_bag' | 'lamb' | 'finish'
@@ -23,11 +23,17 @@ export const useUnsavedTaps = taps.use
 export const keep = (more: Tap[]) => taps.set([...taps.get().filter(({ key }) => !more.some((tap) => tap.key === key)), ...more])
 export const drop = (gone: Tap[]) => taps.set(taps.get().filter(({ key }) => !gone.some((tap) => tap.key === key)))
 
+/** A lambing with every step, also its «Ferdig». */
+export type Known = Pick<Lambing, 'id' | 'key' | 'name'> & { steps: (LastStep & { key?: string })[] }
+export const allSteps = ({ steps, end }: Ended) => [...steps, end]
+/** Every lambing in a list, ongoing and finished. One whose start is undone is in none. */
+export const allIn = ({ lambings, ended }: { lambings: Lambing[]; ended: Ended[] }): Known[] => [...lambings, ...ended.map((one) => ({ ...one, steps: allSteps(one) }))]
+
 /**
  * What the tap became in the server's list, or nothing. A water bag another phone logged counts too, but a lamb is
- * another lamb. Only among the ongoing ones: about a step whose lambing is finished or its start undone, the page asks the server.
+ * another lamb. Never a «Ferdig»: only the server knows whether the one that stands is this one.
  */
-export function savedStep(tap: Tap, lambings: Lambing[]) {
+export function savedStep(tap: Tap, lambings: Known[]) {
   if (tap.kind === 'start') return lambings.find(({ key }) => key === tap.key)?.steps[0]
   return lambings.find(({ id }) => id === tap.id)?.steps.find(({ kind, key }) => (tap.kind === 'lamb' ? key === tap.key : kind === tap.kind))
 }

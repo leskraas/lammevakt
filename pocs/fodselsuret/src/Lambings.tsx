@@ -9,7 +9,7 @@ import { LambingPage } from './LambingPage'
 import { NAME_LENGTH } from './name'
 import { type Place, useLeave } from './Page'
 import { allUndos, clearBar, discardUndo, isRefused, offerLateUndo, offerUndo, openUndo, placeUndos, settleUndo, type Undo, UndoBar, undoOf, useUndos } from './Undo'
-import { drop, keep, savedStep, seen, sending, STEP_NAMES, type StepTap, stepsOf, TAP_NAMES, type Tap, unsavedTaps, useUnsavedTaps } from './unsaved'
+import { allIn, allSteps, drop, keep, savedStep, seen, sending, STEP_NAMES, type StepTap, stepsOf, TAP_NAMES, type Tap, unsavedTaps, useUnsavedTaps } from './unsaved'
 
 type List = NonNullable<Awaited<ReturnType<typeof list>>>
 type Lambing = List['lambings'][number]
@@ -101,7 +101,9 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
    * Takes in a list. What it has saved is no longer unsaved, but a refused step stays until the farmer discards it.
    * A lambing never takes an unsaved step with it, nor one on its way: its line comes at once, and `showEnded` or `send` finds the rest.
    */
-  function takeIn({ lambings: next, ended }: List) {
+  function takeIn(all: List) {
+    const { lambings: next, ended } = all
+    const known = allIn(all)
     listed.current = next
     for (const lambing of next) seen.set(lambing.id, lambing)
     for (const lambing of ended) seen.set(lambing.id, { ...lambing, finishedAt: lambing.end.at })
@@ -112,15 +114,18 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     // The same when the step they were refused for is undone.
     const ids = new Set(next.flatMap(({ steps }) => steps.map(({ id }) => id)))
     keep(unsavedTaps().filter((tap) => tap.refused && !isGone(tap) && !('id' in tap.refused && ids.has(tap.refused.id))).map((tap) => ({ ...tap, refused: undefined })))
-    placeUndos(next)
+    placeUndos(known)
     for (const tap of unsavedTaps()) {
-      const step = tap.refused ? undefined : savedStep(tap, next)
+      const step = tap.refused ? undefined : savedStep(tap, known)
       if (!step) continue
       drop([tap])
+      const end = ended.find(({ steps }) => steps.some(({ id }) => id === step.id))
+      if (end) addLine(end.id) // saved, and the lambing ended after it
       const lambing = next.find(({ steps }) => steps.at(-1) === step)
       if (lambing) offerLateUndo(lambing, step)
     }
-    keep([...sending].filter((tap) => isGone(tap) && !unsavedTaps().includes(tap)))
+    for (const tap of sending) if (tap.kind !== 'start' && isGone(tap) && savedStep(tap, known)) addLine(tap.id)
+    keep([...sending].filter((tap) => isGone(tap) && !savedStep(tap, known) && !unsavedTaps().includes(tap)))
     for (const tap of unsavedTaps()) if (tap.kind !== 'start' && isGone(tap)) addLine(tap.id)
   }
 
@@ -153,7 +158,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     if (next?.lambings.some(({ id }) => line?.id === rowOf(id))) line!.focus({ preventScroll: true }) // it becomes its lambing again
     const started = next?.lambings.find(({ key }) => row?.id === `start-${key}`)
     if (started) setChanged({ row: rowOf(started.id), by: 'start' })
-    else if (row && tap && isGone(tap)) row.focus({ preventScroll: true }) // it becomes its line
+    else if (row && ((tap && isGone(tap)) || next?.ended.some(({ id }) => row.id === rowOf(id)))) row.focus({ preventScroll: true }) // it becomes its line
     else if (row && !tap && !next?.lambings.some(({ id }) => row.id === rowOf(id))) focusHeading()
     else if (row && noneToRetry && focused?.closest('.lv-unsaved')?.querySelector('.again')) row.focus({ preventScroll: true })
     return next
@@ -296,7 +301,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
       // Refused or unanswered, it may be saved all the same: by another phone, or by this tap.
       const next = answer ? answer.list : await refresh()
       sending.delete(tap)
-      const isUnsaved = (!answer || !!answer.refused) && (!next || !savedStep(tap, next.lambings))
+      const isUnsaved = (!answer || !!answer.refused) && (!next || !savedStep(tap, allIn(next)))
       const refused = answer?.refused?.last
       const isEnded = !!next && isGone(tap)
       if (isUnsaved && tap.kind !== 'start' && (refused || isEnded)) {
@@ -346,8 +351,9 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     if (answer) show(answer.list, askedAt)
     const next = answer ? answer.list : await refresh()
     const lambing = next?.lambings.find(({ id }) => id === bar.id)
-    // Without an answer the list may tell, but not for a lambing that is gone: the other phone may have ended it.
-    const isUndone = answer ? !answer.refused : !!lambing && !lambing.steps.some(({ id }) => id === step.id)
+    // Without an answer the list may tell, but not when the start is undone: that lambing is in no list.
+    const known = next && allIn(next).find(({ id }) => id === bar.id)
+    const isUndone = answer ? !answer.refused : !!known && !known.steps.some(({ id }) => id === step.id)
     const refused = answer?.refused?.last
     settleUndo(bar, isUndone ? 'undone' : (refused ?? 'unanswered'))
     if (lambing || (!isUndone && !refused)) setChanged({ row: rowOf(bar.id), by: isUndone ? 'step' : 'unsaved' })
@@ -446,7 +452,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   const chevron = <Icon d={FORWARD} />
 
   if (opened) {
-    const steps = openedEnd ? [...openedEnd.steps, openedEnd.end] : opened.steps
+    const steps = openedEnd ? allSteps(openedEnd) : opened.steps
     const last = undoOf({ ...opened, steps }, bars)
     const taps = stepsOf(opened.id, unsaved)
     return (

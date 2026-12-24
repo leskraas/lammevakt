@@ -87,8 +87,8 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   its line with «Fødselen er ferdig». «Ferdig» on a lambing that is already finished is no refusal: its line has the first time.
 - To get the reason for a step that waited: tap «Vannblære» without contact, end the lambing on the other phone, then show the
   page again with contact. Without a tap it becomes the same line and message. A waiting «Ferdig», or a step that was saved
-  when only its answer was lost, leaves the line without a message. Each waiting step is one POST each time
-  the page is shown, until its answer comes.
+  when only its answer was lost, leaves the line without a message: that step comes with the list, so nothing more is sent. Any
+  other waiting step is one POST each time the page is shown, until its answer comes.
 - When only the list gets through (abort the POSTs), the line and the reason have the time from the list. A waiting «Ferdig» is
   then the line without a message.
   The same shows when the POST gets no answer yet (hold it in `page.route`) and the page is shown again: the tap's own tries go on,
@@ -107,7 +107,8 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - To count requests while moving, abort `**/*` after the list has come: nothing is asked for, not even a script, and unsaved
   steps are on both. `e2e/page.spec.ts` and `e2e/ended.spec.ts` do it.
 - When every answer to an undo is lost, the bar says «er ikke angret» until the page is shown again and the list tells. For an
-  undone start the page asks once more by itself, since that lambing is in no list.
+  undone start the page asks once more by itself, since that lambing is in no list. The same when the other phone has tapped a new
+  «Ferdig» since: the page has the new one, with «Angre».
 - An undo is a POST with the lambing's id and the step's own id, which the list has. Replayed, it takes back nothing more.
   Replaying the start, step or «Ferdig» that was undone doesn't bring it back.
 - To lose only the answer, `route.fetch()` and then `route.abort()`.
@@ -145,4 +146,4 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Every address but `/`, `/ferdige` and `/fodsel/<id>` of an ongoing or a finished lambing leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4183.
+- `pnpm check` uses the ports 4112 to 4190, so two copies of the tests can't run at once on one machine: servers go missing halfway.
