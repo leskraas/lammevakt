@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { lookAtPicture, mayLook } from './claude.server'
-import { dropMark, storeMark } from './db.server'
+import { dropMark, storeMark, storePhone } from './db.server'
+import { publicKey } from './keyPair.server'
 import { numbers, type Numbers } from './numbers'
 import { askCamera, farmCamera, toTime } from './receiver.server'
 import { isTen } from './times'
@@ -102,5 +103,28 @@ export const removeMark = createServerFn({ method: 'POST' })
     return id
   })
   .handler(({ data }) => dropMark(farmCamera(), data))
+
+/** What a phone needs to turn alerts on. */
+export const alertKey = createServerFn().handler(() => publicKey())
+
+/** A phone's push subscription: the address an alert to it goes to, and the phone's own keys for what is in it. */
+export type Phone = { endpoint: string; p256dh: string; auth: string }
+
+/** The push services are all on https:. The tests have their own on this machine. */
+function isPushAddress(address: string) {
+  if (address.length > 2_000 || !URL.canParse(address)) return false
+  const { protocol, hostname } = new URL(address)
+  return protocol === 'https:' || (protocol === 'http:' && hostname === '127.0.0.1')
+}
+
+/** Stores a phone that alerts go to. The same phone again is the same row. */
+export const savePhone = createServerFn({ method: 'POST' })
+  .validator(({ endpoint, p256dh, auth }: Phone) => {
+    // A list with one text in it passes the checks below.
+    if ([endpoint, p256dh, auth].some((part) => typeof part !== 'string')) throw new Error('Not a phone')
+    if (!isPushAddress(endpoint) || !/^[\w-]{87}$/.test(p256dh) || !/^[\w-]{22}$/.test(auth)) throw new Error('Not a phone')
+    return { endpoint, p256dh, auth }
+  })
+  .handler(({ data }): Promise<{ id: number }> => storePhone(data))
 
 export const pictureUrl = (id: string) => `/bilde/${id}`

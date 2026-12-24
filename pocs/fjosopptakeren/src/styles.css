@@ -186,6 +186,12 @@ main > .tall + .lv-way { margin-bottom: calc(16px + env(safe-area-inset-bottom))
   .lv-four dt { position: static; width: auto; height: auto; clip-path: none; color: var(--muted); font-size: 14px; }
 }
 
+/* «Varsler» */
+.alerts { padding: 8px 16px calc(24px + env(safe-area-inset-bottom)); }
+.alerts h1 { display: flex; align-items: center; gap: 10px; } .alerts h1 svg { flex: none; }
+.about { min-height: 124px; padding-bottom: 16px; } .about p { margin-top: 8px; } /* room for three lines, so the button stands 184 px down */
+.alerts [role=status] { min-height: 40px; padding-top: 9px; }
+
 /* «Koble til kamera» */
 .setup-title { padding: 0 16px 12px; }
 .setup { padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); }
