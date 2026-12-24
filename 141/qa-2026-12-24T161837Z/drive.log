@@ -1,0 +1,62 @@
+## A empty farm
+list: Ingen fødsler i gang | Ferdige | Skriv søye eller binge nederst, og trykk «Fødsel i gang». | Fødsel i gang
+url /ferdige | I gang | Ferdige | Ingen ferdige fødsler ennå. | focus H1 «Ferdige»
+## B real path: start, vannblære, 2 lambs, ferdig
+header with one ongoing: 1 fødsel i gang | Ferdige | Søye 2388 | startet 17:15 | Ferd
+after Ferdig: Ingen fødsler i gang | Ferdige | Søye 2388 ferdig 17:16 | Søye 2388: Ferdig 17:16 | Angre | Fødsel i gang | server requests ["POST","POST","POST","POST","POST"]
+from line: /fodsel/1 | Ferdige | Søye 2388 | 2 lam | på 1 min | 24. desember | Steg | 17:15 | Fødsel i gang | 17:15 | Vannblære | 17:15 | Lam født, lam 1 | 17:16 | Lam født, lam 2 | 17:16 | Ferdig | Angre «Ferdig» 17:16 | focus H1 «Søye 2388»
+time inputs 0 buttons ["Angre «Ferdig» 17:16"] links ["Ferdige"]
+back link: /ferdige | I gang | Ferdige | Søye 2388 | 24. desember, 17:15–17:16 | 2 lam | focus LI «Søye 2388 24. desember, 17:15–17:16 2 lam»
+## C seeded
+## D requests while moving
+list > Ferdige -> /ferdige requests: 0 [] focus H1 «Ferdige»
+Ferdige rows: ["Søye 2291\n24. desember, 13:13–16:16\n2 lam","Uten lam\n24. desember, 15:36–16:06","Lang\n21. desember, 22:36–24. desember 15:36\n1 lam","Binge 1\n23. desember, 14:56–17:16\n1 lam","Gamal søye\n7. august, 15:56–19:16\n1 lam"]
+row0 17px/400 h=72 color=rgb(238, 241, 236) | h1 24px/600 h=30 color=rgb(238, 241, 236) | name 17px/400 h=43 color=rgb(238, 241, 236) | back 16px/600 h=48 color=rgb(238, 241, 236)
+Ferdige > Søye 2291 -> /fodsel/1 requests: 0 [] focus H1 «Søye 2291»
+page: Ferdige | Søye 2291 | 2 lam | på 3 t 3 min | 24. desember | Steg | 13:13 | Fødsel i gang | 15:08 | Vannblære | 15:30 | Lam født, lam 1 | 15:52 | Lam født, lam 2 | 16:16 | Ferdig | Angre «Ferdig» 16:16
+inputs 0 buttons ["Angre «Ferdig» 16:16"]
+number 19px/400 h=50 color=rgb(238, 241, 236) | facts 15px/400 h=20 color=rgb(170, 179, 170)
+page > Ferdige -> /ferdige requests: 0 [] focus LI «Søye 2291 24. desember, 13:13–16:16 2 lam»
+Ferdige > I gang -> / requests: 0 [] focus H1 «2 fødsler i gang»
+list: 2 fødsler i gang | Ferdige | Søye 2417 | startet 15:06 | Ferdig | 10 min | over 2 timer | Pressveer i 2 t 10 min | Grense 2–3 timer | Vannblære | Lam født | Endre | Binge 3 | startet 15:54 | Ferdig | 6 min | igjen til 30 min | 24 min siden vannblære | Grense 30 min | Vannblære | 16:52 | Lam født | Endre | Fødsel i gang
+list > Ferdige -> /ferdige requests: 0 [] focus H1 «Ferdige»
+> Uten lam -> /fodsel/3 requests: 0 [] focus H1 «Uten lam»
+page: Ferdige | Uten lam | 30 min | fra start til ferdig | 24. desember | Steg | 15:36 | Fødsel i gang | 16:06 | Ferdig | Angre «Ferdig» 16:06
+phone back -> /ferdige requests: 0 [] focus LI «Uten lam 24. desember, 15:36–16:06»
+> Lang -> /fodsel/5 requests: 0 [] focus H1 «Lang»
+page: Ferdige | Lang | 1 lam | på 65 t | 21. desember–24. desember | Steg | 21. desember 22:36 | Fødsel i gang | 22. desember 16:56 | Lam født, lam 1 | 15:36 | Ferdig | Angre «Ferdig» 15:36
+phone back -> /ferdige requests: 0 [] focus LI «Lang 21. desember, 22:36–24. desember 15:36 1 lam»
+phone back -> / requests: 0 [] focus H1 «2 fødsler i gang»
+phone forward -> /ferdige requests: 0 [] focus H1 «Ferdige»
+offline: > Binge 1 -> /fodsel/2 requests: 0 [] focus H1 «Binge 1»
+page: Ferdige | Binge 1 | 1 lam | på 2 t 20 min | 23. desember | Steg | 14:56 | Fødsel i gang | 15:46 | Vannblære | 16:16 | Lam født, lam 1 | 17:16 | Ferdig | Angre «Ferdig» 17:16
+offline: > Ferdige -> /ferdige requests: 0 [] focus LI «Binge 1 23. desember, 14:56–17:16 1 lam»
+offline: > I gang -> / requests: 0 [] focus H1 «2 fødsler i gang»
+## E without the code
+farm cookie 200 bytes 3987 names in answer ["Gamal søye","Uten lam","Søye 2291","Binge 1"]
+no cookie 200 bytes 61 names in answer []
+made-up cookie 200 bytes 61 names in answer []
+phone without code on /ferdige: /ferdige Fødselsuret | Gårdskode | Du skriver den bare én gang på denne telefonen. | Åpne html has finished name: false
+## F undo an old Ferdig
+list > Ferdige -> /ferdige requests: 0 [] focus H1 «Ferdige»
+> Gamal søye -> /fodsel/4 requests: 0 [] focus H1 «Gamal søye»
+before: Ferdige | Gamal søye | 1 lam | på 3 t 20 min | 7. august | Steg | 15:56 | Fødsel i gang | 16:46 | Vannblære | 17:36 | Lam født, lam 1 | 19:16 | Ferdig | Angre «Ferdig» 19:16
+after: /fodsel/4 I gang | Gamal søye | 3335 t 40 min | over 1 time | 3336 t 40 min siden siste lam | Grense 1 time | Steg | 7. august 15:56 | Fødsel i gang | Endre tid | 7. august 16:46 | Vannblære | Endre tid | 7. august 17:36 | Lam født, lam 1 | Lukk | −5 min | −1 min | Mellom 7. august 16:46 og 17:16 | Lagre tid | Angre «Lam født» 7. august 17:36 | focus BUTTON «Angre «Lam født» 7. august 17:36»
+> I gang -> / requests: 0 [] focus LI «Gamal søye startet 7. august 15:56 Ferdig 3335 t 40 min over»
+list: 3 fødsler i gang | Ferdige | Gamal søye | startet 7. august 15:56 | Ferdig | 3335 t 40 min | over 1 time | 3336 t 40 min siden siste lam | Grense 1 time | Vannblære | 16:46 | Lam født | 1 lam, 17:36 | Endre | Søye 2417 | startet 15:06 | Ferdig | 10 min | over 2 timer | Pressveer i 2 t 10 min | Grense 2–3 timer | Vannblære | Lam født | Endre | Binge 3 | startet 15:54 | Ferdig | 6 min | igjen til 30 min | 24 min siden vannblære | Grense 30 min | Vannblære | 16:52 | Lam født | Endre | Fødsel i gang
+second phone: 3 fødsler i gang | Ferdige | Gamal søye | startet 7. august 15:56 | Ferdig | 3335 t 40 min | over 1 time | 3336 t 40 min siden siste lam | Grense 1 time | Vannblære | 16:46 | Lam født | 1 lam, 17:36 | Endre | Søye 2417 | startet 15:06 | Ferdig | 10 min | over 2 timer | Pressveer i 2 t 10 min | Grense 2–3 timer | Vannblære | Lam født | Endre | Binge 3 | startet 15:54 | Ferdig | 6 min | igjen til 30 min | 24 min siden vannblære | Grense 30 min | Vannblære | 16:52 | Lam født | Endre | Fødsel i gang
+second phone Ferdige: ["Søye 2291\n24. desember, 13:13–16:16\n2 lam","Uten lam\n24. desember, 15:36–16:06","Lang\n21. desember, 22:36–24. desember 15:36\n1 lam","Binge 1\n23. desember, 14:56–17:16\n1 lam"]
+## G undo from Ferdige: no lamb, clock from its own start
+list > Ferdige -> /ferdige requests: 0 [] focus H1 «Ferdige»
+> Uten lam -> /fodsel/3 requests: 0 [] focus H1 «Uten lam»
+after (started 100 min ago): I gang | Uten lam | 20 min | igjen til 2 timer | Pressveer i 1 t 40 min | Grense 2–3 timer | Steg | 15:36 | Fødsel i gang | Lukk | −5 min | −1 min | Senest 17:16 | Lagre tid | Angre «Fødsel i gang» 15:36
+## H failed undo
+> I gang -> / requests: 0 [] focus LI «Uten lam startet 15:36 Ferdig 20 min igjen til 2 timer Press»
+list > Ferdige -> /ferdige requests: 0 [] focus H1 «Ferdige»
+> Binge 1 -> /fodsel/2 requests: 0 [] focus H1 «Binge 1»
+failed: Ferdige | Binge 1 | 1 lam | på 2 t 20 min | 23. desember | Steg | 14:56 | Fødsel i gang | 15:46 | Vannblære | 16:16 | Lam født, lam 1 | 17:16 | Ferdig | «Ferdig» 17:16 er ikke angret. | Prøv igjen
+retried: I gang | Binge 1 | 24 t | over 1 time | 25 t siden siste lam | Grense 1 time | Steg | 23. desember 14:56 | Fødsel i gang | Endre tid | 23. desember 15:46 | Vannblære | Endre tid | 23. desember 16:16 | Lam født, lam 1 | Lukk | −5 min | −1 min | Mellom 23. desember 15:46 og 17:16 | Lagre tid | Angre «Lam født» 23. desember 16:16 | focus BUTTON «Angre «Lam født» 23. desember 16:16»
+## I list with ferdig line
+2 fødsler i gang | Ferdige | Søye 2417 | startet 15:06 | Ferdig | 10 min | over 2 timer | Pressveer i 2 t 10 min | Grense 2–3 timer | Vannblære | Lam født | Endre | Binge 3 | startet 15:54 | Ferdig | 6 min | igjen til 30 min | 24 min siden vannblære | Grense 30 min | Vannblære | 16:52 | Lam født | Endre | Søye 2388 ferdig 17:16 | Søye 2388: Ferdig 17:16 | Angre | Fødsel i gang
+header link 16px/600 h=48 color=rgb(238, 241, 236) | line 16px/600 h=48 color=rgb(238, 241, 236)
+## axe serious/critical [["list empty",0,[]],["ferdige empty",0,[]],["finished (from line)",0,[]],["ferdige full",0,[]],["finished 2 lambs",0,[]],["finished, undo failed",0,[]],["list with ferdig line",0,[]]]
