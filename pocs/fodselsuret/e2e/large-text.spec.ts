@@ -34,3 +34,24 @@ test('with the text at 200 % the start field shows a whole name, every button ho
     expect(last!.y + last!.height, `the bar leaves room for the list at ${width} px`).toBeLessThanOrEqual(bottom!.y)
   }
 })
+
+test('with the text at 200 % a name beside «Ferdig» keeps its words whole', async ({ page, serve }) => {
+  await openFarm(page, (await serve(4167, { SEED: 'Søye 2417 i bingen:50,Binge 3:82::60:10' })).url)
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Binge 3', 'Søye 2417 i bingen'])
+
+  for (const width of [180, 195, 250, 251, 260, 300, 320]) {
+    await page.setViewportSize({ width, height: 422 })
+    const split = await page.getByRole('heading', { level: 2 }).evaluateAll((names) =>
+      names.flatMap((name) => {
+        const text = name.firstChild as Text
+        return [...text.data.matchAll(/\S+/g)].flatMap(({ 0: word, index }) => {
+          const range = document.createRange()
+          range.setStart(text, index)
+          range.setEnd(text, index + word.length)
+          const lines = new Set([...range.getClientRects()].map(({ top }) => top)).size
+          return lines > 1 ? [`${word}: ${lines} lines`] : []
+        })
+      }))
+    expect(split, `at ${width} px`).toEqual([])
+  }
+})

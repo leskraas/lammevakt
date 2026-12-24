@@ -33,6 +33,15 @@ class Day(NamedTuple):
     gaps: list  # the times of the last picture before and the first after, or None while the gap goes on
 
 
+class Ten(NamedTuple):
+    """The pictures in ten minutes, each its id and time, and what the receiver's clock says."""
+
+    now: str
+    pictures: list  # in the order received
+    before: tuple | None  # the last one before them, unless it is from before the last 24 hours
+    after: tuple | None  # the first one after them
+
+
 class Store:
     """Pictures on this machine's disk: the bytes as files, the rest in SQLite.
 
@@ -140,17 +149,21 @@ class Store:
         return as_text(datetime.now(UTC)), first, pictures
 
     def ten_minutes(self, camera, start):
-        """What the clock says, and the id and the time of every picture in the ten minutes from
-        `start`, in the order received."""
         now = datetime.now(UTC)
         last = start + timedelta(minutes=10, milliseconds=-1)  # times are in whole milliseconds
+        mine = "SELECT id, received_at FROM pictures WHERE camera = ? AND received_at"
         with closing(self._db()) as db:
             pictures = db.execute(
-                "SELECT id, received_at FROM pictures WHERE camera = ? AND received_at BETWEEN ? AND ?"
-                " ORDER BY number",
-                (camera, as_text(start), as_text(last)),
+                f"{mine} BETWEEN ? AND ? ORDER BY number", (camera, as_text(start), as_text(last))
             ).fetchall()
-        return as_text(now), pictures
+            before = db.execute(
+                f"{mine} >= ? AND received_at < ? ORDER BY received_at DESC, number DESC LIMIT 1",
+                (camera, as_text(now - timedelta(days=1)), as_text(start)),
+            ).fetchone()
+            after = db.execute(
+                f"{mine} > ? ORDER BY received_at, number LIMIT 1", (camera, as_text(last))
+            ).fetchone()
+        return Ten(as_text(now), pictures, before, after)
 
     def read(self, camera, id):
         """The picture's bytes, or None when this camera has no such picture."""

@@ -592,7 +592,7 @@ class ReceiverTest(unittest.TestCase):
             "cam-2": [("04-05T00:33:12.000Z", None)],
         })
 
-    def test_29_ten_minutes_are_all_their_pictures_in_the_order_received(self):
+    def test_29_ten_minutes_are_all_their_pictures_in_the_order_received_and_the_one_on_each_side(self):
         self.start(
             "import datetime, receiver.store; receiver.store.datetime = type('Stopped', (),"
             " {'now': lambda zone: datetime.datetime(2027, 4, 7, 4, 41, 20, tzinfo=zone)})"
@@ -602,17 +602,33 @@ class ReceiverTest(unittest.TestCase):
             status, _, body = self.ask(f"/cameras/{camera}/ten-minutes/{at}")
             return status, json.loads(body)
 
-        times = ("2027-04-06T04:40:00.000Z", "2027-04-06T04:49:59.999Z",  # the day starts between them
+        times = ("2027-04-06T04:40:00.000Z", "2027-04-06T04:49:59.999Z",  # the day starts between them, at 04:41:20
                  "2027-04-07T00:19:59.999Z", "2027-04-07T00:20:01.000Z", "2027-04-07T00:20:00.000Z",
                  "2027-04-07T00:20:01.000Z", "2027-04-07T00:29:59.999Z", "2027-04-07T00:30:00.000Z")
         with closing(sqlite3.connect(self.folder / "data/pictures.db")) as db, db:
             add = "INSERT INTO pictures (camera, id, received_at, camera_file_name) VALUES (?, ?, ?, '')"
             db.executemany(add, [("cam-1", f"id-{i}", at) for i, at in enumerate(times)])
             db.execute(add, ("cam-2", "other", "2027-04-07T00:25:00.000Z"))
-        for at, inside in (("2027-04-07T00:20Z", (3, 4, 5, 6)), ("2027-04-06T04:40Z", (0, 1)), ("9999-12-31T23:50Z", ())):
-            pictures = [{"id": f"id-{i}", "receivedAt": times[i]} for i in inside]
-            self.assertEqual(ten(at), (200, {"camera": "cam-1", "now": "2027-04-07T04:41:20.000Z", "pictures": pictures}))
-        self.assertEqual([one["id"] for one in ten("2027-04-07T00:20Z", "cam-2")[1]["pictures"]], ["other"])
+        def picture(i):
+            return None if i is None else {"id": f"id-{i}", "receivedAt": times[i]}
+
+        for at, before, inside, after in (
+            ("2027-04-07T00:20Z", 2, (3, 4, 5, 6), 7),
+            ("2027-04-07T00:10Z", 1, (2,), 4),  # by the time, not the order received; across a gap
+            ("2027-04-06T04:50Z", 1, (), 2),
+            ("2027-04-06T04:40Z", None, (0, 1), 2),
+            ("2027-04-07T00:30Z", 6, (7,), None),
+            ("9999-12-31T23:50Z", 7, (), None),
+        ):
+            self.assertEqual(ten(at), (200, {
+                "camera": "cam-1", "now": "2027-04-07T04:41:20.000Z", "pictures": [picture(i) for i in inside],
+                "before": picture(before), "after": picture(after),
+            }), at)
+        other = ten("2027-04-07T00:20Z", "cam-2")[1]
+        self.assertEqual(([one["id"] for one in other["pictures"]], other["before"], other["after"]), (["other"], None, None))
+        with closing(sqlite3.connect(self.folder / "data/pictures.db")) as db, db:
+            db.execute("DELETE FROM pictures WHERE id = 'id-1'")
+        self.assertIsNone(ten("2027-04-07T00:10Z")[1]["before"], "id-0 is from before the last 24 hours")
         for wrong in ("2027-04-07T00:25Z", "2027-02-30T00:20Z", "2027-04-07T24:00Z", "2027-04-07T00:60Z",
                       "2027-04-07T00:20", "2027-04-07T00:20:00Z", "0000-01-01T00:00Z", "02:20", ""):
             self.assertEqual(ten(wrong), (404, {"error": "unknown address"}), wrong)

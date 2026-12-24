@@ -105,7 +105,7 @@ test('a step with a date keeps to the list, also with the text at 200 %', async 
 })
 
 test('a reload keeps the page, and an address that is no ongoing lambing leads to the list', async ({ page, serve }) => {
-  const { url } = await serve(4167, { SEED: 'A:50,B:40' })
+  const { url } = await serve(4177, { SEED: 'A:50,B:40' })
   await openFarm(page, `${url}fodsel/2`)
   await expect(heading(page)).toHaveText('B')
   await page.reload()
