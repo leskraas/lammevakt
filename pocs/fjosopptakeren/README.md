@@ -78,6 +78,7 @@ For the owner, in this order:
    ```
 
    A new pair ends every phone's subscription, so each phone must then turn alerts on again.
+   A phone that had them on does not notice yet: «Varsler» still says «Varsler er på», without a button (#20).
 
 3. **Put the app online**: deploy `main`, and type the code. What it says when a setting is wrong:
 
@@ -87,7 +88,7 @@ For the owner, in this order:
    | «Feil kode. Prøv igjen.» for the right code | `FARM_CODE` is mistyped. The log says nothing |
    | «Får ikke kontakt med Lammevakt» on «Fjøset», behind the code | `CAMERA` is wrong, when it is there from the start. The log says why |
    | «Lam født 03:12 er ikke lagret.» for every mark | `DATABASE_URL` is missing or wrong. All else works. The log says why, without the address |
-   | «Ikke slått på. Får ikke kontakt med Lammevakt.» on «Varsler» | `VAPID_PUBLIC_KEY` or `VAPID_PRIVATE_KEY` is missing or wrong, or they are not from the same pair, or `DATABASE_URL` is wrong. All else works. The log says which, without the keys |
+   | «Ikke slått på. Får ikke kontakt med Lammevakt.» on «Varsler» | `VAPID_PUBLIC_KEY` or `VAPID_PRIVATE_KEY` is missing or wrong, or they are not from the same pair, or `DATABASE_URL` is wrong. All else works. The log says which, without the keys. When the log says nothing, the phone could not subscribe or could not reach the app |
 
 The code must be hard to guess: Fødselsuret opens with the same one, and each app allows ten wrong tries per 10 minutes. The app only checks that it has
 10 to 200 characters. For a new code, small letters, digits and single hyphens are easy to type on a phone. Change it in
