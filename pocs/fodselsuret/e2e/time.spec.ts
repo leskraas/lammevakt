@@ -1,7 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page, type Route } from '@playwright/test'
 import { clockTime, MINUTE } from '../src/clock'
-import { openFarm, tapEarlier, test } from './serve'
+import { openFarm, openOther, settle, tapEarlier, test } from './serve'
 
 // Setting a step's time on the lambing's page. The rules without a browser: actions.spec.ts and clock.spec.ts.
 
@@ -10,7 +10,6 @@ const gone = (route: Route) => route.abort()
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const field = (page: Page) => page.locator('input[type=time]')
 const rows = (page: Page) => page.locator('.lv-list').getByRole('listitem')
-const settle = (page: Page) => page.waitForTimeout(700) // «Lagre tid» waits 600 ms after something moved
 const ago = (minutes: number) => clockTime(Date.now() - minutes * MINUTE)
 const range = (page: Page) => page.locator('.lv-time > div > p')
 const told = (page: Page) => page.locator('.lv-time [role=status]') // read aloud when it comes
@@ -59,8 +58,7 @@ test('a late tap is put right in three taps, and the clock follows, also after a
   await expect(page.getByText(/^(29|30) min siden vannblære$/)).toBeVisible()
   await expect(button(page, `Angre «Vannblære» ${after}`)).toBeVisible()
 
-  const other = await (await browser.newContext({ hasTouch: true })).newPage()
-  await openFarm(other, url)
+  const other = await openOther(browser, url)
   for (const phone of [page, other]) {
     await phone.reload()
     await expect(phone.getByText(/^(29|30|31) min siden vannblære$/)).toBeVisible()
@@ -160,8 +158,7 @@ test('a time the server refuses after a step on the other phone stays with the r
   await openFarm(page, url)
   await openPage(page, 'A')
   const [start, waterBag] = [await timeOf(page, 'Fødsel i gang'), await timeOf(page, 'Vannblære')]
-  const other = await (await browser.newContext({ hasTouch: true })).newPage()
-  await openFarm(other, url)
+  const other = await openOther(browser, url)
   await openPage(other, 'A')
   await button(other, 'Endre tid, Fødsel i gang').tap()
   await field(other).fill(plus(waterBag, -2))
@@ -215,8 +212,7 @@ test('after a new time the undo bar in the list has it too, and takes back the s
 test('an older refusal follows a new time: a step that fits now can be tried again, and the others name the right time', async ({ page, browser, serve }) => {
   const { url } = await serve(4184, { SEED: 'A:80:24:5,B:70,C:60:24' })
   await openFarm(page, url)
-  const other = await (await browser.newContext({ hasTouch: true })).newPage()
-  await openFarm(other, url)
+  const other = await openOther(browser, url)
   const message = page.locator('.page > .lv-unsaved')
   const buttons = message.getByRole('button')
 
@@ -298,8 +294,7 @@ test('a refused time comes into view and names its lamb, also from the form of t
   await page.setViewportSize({ width: 390, height: 560 })
   await openFarm(page, url)
   await openPage(page, 'A')
-  const other = await (await browser.newContext({ hasTouch: true })).newPage()
-  await openFarm(other, url)
+  const other = await openOther(browser, url)
   await openPage(other, 'A')
   await button(other, 'Endre tid, Lam født, lam 3').tap()
   await field(other).fill(plus(await timeOf(other, 'lam 4'), -2))
