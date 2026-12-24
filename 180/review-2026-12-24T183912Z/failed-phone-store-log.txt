@@ -1,0 +1,14 @@
+ok   no such host | log: The phone is not stored: Error connecting to database ENOTFOUND | thrown: The phone is not stored
+ok   refused after the set-up | log: The phone is not stored: Error connecting to database ECONNREFUSED | thrown: The phone is not stored
+ok   no answer in 8 s | log: The phone is not stored: Error connecting to database TimeoutError | thrown: The phone is not stored
+ok   wrong password | log: The phone is not stored: password authentication failed for user 'bruker'  | thrown: The phone is not stored
+ok   the row is quoted in the detail | log: The phone is not stored: null value in column "auth" of relation "phone" violates not-null constraint  | thrown: The phone is not stored
+ok   the key is quoted in the detail | log: The phone is not stored: duplicate key value violates unique constraint "phone_endpoint_key"  | thrown: The phone is not stored
+ok   a value is quoted after a colon | log: The phone is not stored: invalid input syntax for type x  | thrown: The phone is not stored
+ok   a server error that echoes the statement | log: The phone is not stored: Server error (HTTP status 502)  | thrown: The phone is not stored
+ok   an answer that is no JSON | log: The phone is not stored: Unexpected token '<', "<html>http"... is not valid JSON  | thrown: The phone is not stored
+ok   the address is not one | log: The phone is not stored: DATABASE_URL must be set to a postgres:// address  | thrown: The phone is not stored
+ok   another kind of address | log: The phone is not stored: DATABASE_URL must be set to a postgres:// address  | thrown: The phone is not stored
+ok   the address is missing | log: The phone is not stored: DATABASE_URL must be set to a postgres:// address  | thrown: The phone is not stored
+ok   no database name | log: The phone is not stored: Wrong URL scheme or missing user, host or database in connection parameters  | thrown: The phone is not stored
+no key, push address or database address in any log line or error
