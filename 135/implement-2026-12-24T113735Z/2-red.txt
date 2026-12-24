@@ -1,0 +1,33 @@
+
+Running 3 tests using 1 worker
+
+(node:16695) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/large-text.spec.ts:19:1 › with the text at 200 % the start field shows a whole name, every button holds its words, and nothing runs outside its card (3.4s)
+  ✓  2 e2e/large-text.spec.ts:54:1 › with the text at 200 % a name beside «Ferdig» keeps its words whole (2.3s)
+  ✘  3 e2e/large-text.spec.ts:75:1 › with the text at 200 % a lone «Forkast» lines up with its message, and pressed it stays off the dashed frame (4.1s)
+
+
+  1) e2e/large-text.spec.ts:75:1 › with the text at 200 % a lone «Forkast» lines up with its message, and pressed it stays off the dashed frame 
+
+    Error: off the frame at 180 px
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    -1
+
+       96 |     })
+       97 |     expect(left.word, `lined up at ${width} px`).toBeCloseTo(left.message, 0)
+    >  98 |     expect(left.button, `off the frame at ${width} px`).toBeGreaterThanOrEqual(3) // the frame's line is 1 px
+          |                                                         ^
+       99 |   }
+      100 | })
+      101 |
+        at /tmp/claude-0/s/212501626792/scratchpad/S.vvEa/wt/135-implement/pocs/fodselsuret/e2e/large-text.spec.ts:98:57
+
+    Error Context: test-results/large-text-with-the-text-a-c347e--stays-off-the-dashed-frame/error-context.md
+
+  1 failed
+    e2e/large-text.spec.ts:75:1 › with the text at 200 % a lone «Forkast» lines up with its message, and pressed it stays off the dashed frame 
+  2 passed (10.4s)

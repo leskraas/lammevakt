@@ -1,0 +1,41 @@
+
+Running 3 tests using 1 worker
+
+(node:16388) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/large-text.spec.ts:19:1 › with the text at 200 % the start field shows a whole name, every button holds its words, and nothing runs outside its card (3.2s)
+(node:16485) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 e2e/large-text.spec.ts:54:1 › with the text at 200 % a name beside «Ferdig» keeps its words whole (2.4s)
+  ✓  3 e2e/large-text.spec.ts:75:1 › with the text at 200 % a lone «Forkast» lines up with its message, and pressed it stays off the dashed frame (4.2s)
+
+
+  1) e2e/large-text.spec.ts:19:1 › with the text at 200 % the start field shows a whole name, every button holds its words, and nothing runs outside its card 
+
+    Error: the message keeps off the dashed frame at 180 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "Vannblære: 137.890625 past 133",
+    +   "» : 147.21875 past 133",
+    + ]
+
+      44 |     }))
+      45 |     expect(outside, `past the card or the dashed frame at ${width} px`).toEqual([])
+    > 46 |     expect(await pastThePadding(page), `the message keeps off the dashed frame at ${width} px`).toEqual([])
+         |                                                                                                 ^
+      47 |     expect(await page.evaluate(() => document.documentElement.scrollWidth), 'the page is no wider than the phone').toBe(width)
+      48 |     await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+      49 |     const [last, bottom] = await Promise.all([page.getByRole('listitem').last().boundingBox(), page.locator('.bottom').boundingBox()])
+        at /tmp/claude-0/s/212501626792/scratchpad/S.vvEa/wt/135-implement/pocs/fodselsuret/e2e/large-text.spec.ts:46:97
+
+    Error Context: test-results/large-text-with-the-text-a-5827a-thing-runs-outside-its-card/error-context.md
+
+  1 failed
+    e2e/large-text.spec.ts:19:1 › with the text at 200 % the start field shows a whole name, every button holds its words, and nothing runs outside its card 
+  2 passed (10.8s)
