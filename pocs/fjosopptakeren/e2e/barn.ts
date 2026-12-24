@@ -90,7 +90,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
   /** The two settings that let Claude see the barn. Empty, also when the machine that runs the tests has them. */
   claudeSettings: [{}, { option: true }],
   barn: async ({ request, context, letIn, farmCode, appKey, databaseUrl, keyPair, claudeSettings }, use) => {
-    const [app, http, ftp] = await freePorts(3)
+    const [app, http, ftp, api] = await freePorts(4)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
     writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
@@ -101,10 +101,10 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
       claude.asked.push({ path: question.url!, headers: question.headers, body: JSON.parse(body) })
       const { status = 200, body: says } = await claude.answer()
       reply.writeHead(status, { 'content-type': 'application/json' }).end(typeof says === 'string' ? says : JSON.stringify(says))
-    }).listen(0, '127.0.0.1')
+    }).listen(api, '127.0.0.1')
     await once(standIn, 'listening')
     const env = {
-      ...process.env, ANTHROPIC_API_KEY: '', CLAUDE_SEES_BARN: '', ...claudeSettings, CLAUDE_STAND_IN: `http://127.0.0.1:${(standIn.address() as AddressInfo).port}`,
+      ...process.env, ANTHROPIC_API_KEY: '', CLAUDE_SEES_BARN: '', ...claudeSettings, CLAUDE_STAND_IN: `http://127.0.0.1:${api}`,
       RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: appKey, FARM_CODE: farmCode, DATABASE_URL: databaseUrl, VAPID_PUBLIC_KEY: keyPair.public, VAPID_PRIVATE_KEY: keyPair.private, HOST: '127.0.0.1', PORT: String(app),
     }
     // Its own process group, since uv starts the receiver as a child.
