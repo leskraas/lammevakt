@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { CODE, expectGoodPage, makeKeyPair, test } from './barn'
+import { asksFor, CODE, expectGoodPage, makeKeyPair, test } from './barn'
 
 test.use({ channel: 'chromium' }) // the headless shell always says no to notifications
 
@@ -46,6 +46,7 @@ test('one tap turns alerts on, and they are on after a reload; two phones are tw
   const answers: Promise<string>[] = []
   page.on('response', (answer) => answers.push(answer.text().catch(() => '')))
   const rows = rowsOf(page)
+  const questions = asksFor(page, '/_serverFn/')
   await openAlerts(page, barn.url)
   await expect(button(page)).toHaveText('Slå på varsler')
   expect(await button(page).boundingBox()).toMatchObject({ x: 16, y: 184, width: 358, height: 56 })
@@ -58,6 +59,7 @@ test('one tap turns alerts on, and they are on after a reload; two phones are tw
     await held
     await route.continue()
   })
+  expect(questions, 'a page that opens asks nothing, so that the database can sleep').toEqual([])
   await page.keyboard.press('Tab')
   await page.keyboard.press('Enter')
   await expect(button(page)).toHaveText('Slår på')
@@ -73,6 +75,7 @@ test('one tap turns alerts on, and they are on after a reload; two phones are tw
   await page.reload()
   await expect(on(page)).toBeFocused()
   expect(await rows()).toEqual(['1'])
+  expect(questions, 'the key and one save').toHaveLength(2)
 
   const other = await browser.newContext()
   await other.request.post(barn.url, { form: { code: CODE } })
