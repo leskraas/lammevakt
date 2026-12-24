@@ -1,0 +1,29 @@
+Broken on purpose:
+--- a/pocs/fjosopptakeren/src/routes/merkinger.tsx
++++ b/pocs/fjosopptakeren/src/routes/merkinger.tsx
+-    const limit = setTimeout(() => mine.abort(), PATIENCE)
++    const limit = setTimeout(() => mine.abort(), 60_000)
+Running 1 test using 1 worker
+  ✘  1 e2e/merkinger.spec.ts:59:1 › it says that it asks, that there are none, and after 5 seconds that no answer comes, and «Prøv igjen» brings the list (12.2s)
+  1) e2e/merkinger.spec.ts:59:1 › it says that it asks, that there are none, and after 5 seconds that no answer comes, and «Prøv igjen» brings the list 
+    Error: expect(locator).toHaveText(expected) failed
+    Locator:  getByRole('status')
+    Expected: "Får ikke kontakt med Lammevakt"
+    Received: "Henter merkingene"
+    Timeout:  8000ms
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 8000ms
+      - waiting for getByRole('status')
+        20 × locator resolved to <div role="status">…</div>
+           - unexpected value "Henter merkingene"
+      78 |   const from = Date.now()
+      79 |   await expect(status).toHaveText('Henter merkingene')
+    > 80 |   await expect(status).toHaveText('Får ikke kontakt med Lammevakt', { timeout: 8_000 })
+         |                        ^
+      81 |   expect(Date.now() - from).toBeGreaterThan(4_500)
+      82 |   const retry = page.getByRole('button', { name: 'Prøv igjen' })
+      83 |   expect(await retry.boundingBox()).toMatchObject({ x: 16, width: 358, height: 56 })
+        at /tmp/claude-0/s/708325680381/scratchpad/run.oEMsbG/wt/150-implement/pocs/fjosopptakeren/e2e/merkinger.spec.ts:80:24
+    Error Context: test-results/merkinger-it-says-that-it--704af-Prøv-igjen»-brings-the-list/error-context.md
+  1 failed
+    e2e/merkinger.spec.ts:59:1 › it says that it asks, that there are none, and after 5 seconds that no answer comes, and «Prøv igjen» brings the list 

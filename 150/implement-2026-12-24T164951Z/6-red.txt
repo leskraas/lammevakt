@@ -1,0 +1,25 @@
+Broken on purpose:
+--- a/pocs/fjosopptakeren/src/styles.css
++++ b/pocs/fjosopptakeren/src/styles.css
+-.lv-markrow { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 14px 6px 0; font-weight: 600; }
++.lv-markrow { display: flex; align-items: center; gap: 12px; min-width: 300px; min-height: 64px; padding: 6px 14px 6px 0; font-weight: 600; }
+Running 1 test using 1 worker
+  ✘  1 e2e/merkinger.spec.ts:103:1 › with 60 marks it asks once, fetches no pictures, and is good at every width (5.0s)
+  1) e2e/merkinger.spec.ts:103:1 › with 60 marks it asks once, fetches no pictures, and is good at every width 
+    Error: no sideways scrolling at 195 px
+    expect(received).toBeLessThanOrEqual(expected)
+    Expected: <= 195
+    Received:    330
+       at barn.ts:248
+      246 |   for (const width of [1440, 195, 320, 390]) {
+      247 |     await page.setViewportSize({ width, height: 844 })
+    > 248 |     expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scrolling at ${width} px`).toBeLessThanOrEqual(width)
+          |                                                                                                                     ^
+      249 |     const { violations } = await new AxeBuilder({ page }).analyze()
+      250 |     expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical'), `axe at ${width} px`).toEqual([])
+      251 |   }
+        at expectGoodPage (/tmp/claude-0/s/708325680381/scratchpad/run.oEMsbG/wt/150-implement/pocs/fjosopptakeren/e2e/barn.ts:248:117)
+        at /tmp/claude-0/s/708325680381/scratchpad/run.oEMsbG/wt/150-implement/pocs/fjosopptakeren/e2e/merkinger.spec.ts:113:3
+    Error Context: test-results/merkinger-with-60-marks-it-ea378--and-is-good-at-every-width/error-context.md
+  1 failed
+    e2e/merkinger.spec.ts:103:1 › with 60 marks it asks once, fetches no pictures, and is good at every width 

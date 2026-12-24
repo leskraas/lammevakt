@@ -1,0 +1,46 @@
+Broken on purpose:
+--- a/pocs/fjosopptakeren/src/db.server.ts
++++ b/pocs/fjosopptakeren/src/db.server.ts
+-    return (await query(`select ${MARK} from mark where camera = $1 order by mark.at desc, id desc`, [camera])) as Mark[]
++    return (await query(`select ${MARK} from mark where camera = $1 order by id`, [camera])) as Mark[]
+Running 1 test using 1 worker
+  ✘  1 e2e/merkinger.spec.ts:31:1 › from «Fjøset» to every mark, newest moment first, under its date in Norway (2.6s)
+  1) e2e/merkinger.spec.ts:31:1 › from «Fjøset» to every mark, newest moment first, under its date in Norway 
+    Error: expect(received).toEqual(expected) // deep equality
+    - Expected  - 6
+    + Received  + 6
+    @@ -1,17 +1,17 @@
+      Array [
+        Array [
+    -     "7. april",
+    -     "Lam født 02:24",
+    -     "Måtte hjelpe 02:21",
+    -   ],
+    -   Array [
+          "6. april",
+    -     "Lam født 23:58",
+          "Lam født 14:10",
+    +     "Lam født 23:58",
+          "Måtte hjelpe 13:52",
+          "Lam født 13:48",
+    +   ],
+    +   Array [
+    +     "7. april",
+    +     "Måtte hjelpe 02:21",
+    +     "Lam født 02:24",
+        ],
+        Array [
+          "5. april",
+          "Lam født 21:12",
+        ],
+      38 |   await expect(page).toHaveTitle('Merkinger, Fjøset')
+      39 |   await expect(page.getByRole('heading', { name: 'Merkinger' })).toBeFocused()
+    > 40 |   expect(await list(page)).toEqual([
+         |                            ^
+      41 |     ['7. april', 'Lam født 02:24', 'Måtte hjelpe 02:21'],
+      42 |     ['6. april', 'Lam født 23:58', 'Lam født 14:10', 'Måtte hjelpe 13:52', 'Lam født 13:48'],
+      43 |     ['5. april', 'Lam født 21:12'],
+        at /tmp/claude-0/s/708325680381/scratchpad/run.oEMsbG/wt/150-implement/pocs/fjosopptakeren/e2e/merkinger.spec.ts:40:28
+    Error Context: test-results/merkinger-from-«Fjøset»-to-3eb6a-st-under-its-date-in-Norway/error-context.md
+  1 failed
+    e2e/merkinger.spec.ts:31:1 › from «Fjøset» to every mark, newest moment first, under its date in Norway 

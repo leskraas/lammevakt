@@ -1,0 +1,22 @@
+Broken on purpose:
+--- a/pocs/fjosopptakeren/src/routes/merkinger.tsx
++++ b/pocs/fjosopptakeren/src/routes/merkinger.tsx
++    document.addEventListener('visibilitychange', ask)
+Running 1 test using 1 worker
+  ✘  1 e2e/merkinger.spec.ts:103:1 › with 60 marks it asks once, fetches no pictures, and is good at every width (6.2s)
+  1) e2e/merkinger.spec.ts:103:1 › with 60 marks it asks once, fetches no pictures, and is good at every width 
+    Error: expect(received).toHaveLength(expected)
+    Expected length: 1
+    Received length: 3
+    Received array:  ["/_serverFn/7e0d60e91620d9486e61ce593fb60f81c9df38a7c7a69f0bff0bbccfb4f8b677", "/_serverFn/7e0d60e91620d9486e61ce593fb60f81c9df38a7c7a69f0bff0bbccfb4f8b677", "/_serverFn/7e0d60e91620d9486e61ce593fb60f81c9df38a7c7a69f0bff0bbccfb4f8b677"]
+      112 |   await takeUp(page)
+      113 |   await expectGoodPage(page)
+    > 114 |   expect(asked).toHaveLength(1)
+          |                 ^
+      115 |   expect(pictures).toEqual([])
+      116 | })
+      117 |
+        at /tmp/claude-0/s/708325680381/scratchpad/run.oEMsbG/wt/150-implement/pocs/fjosopptakeren/e2e/merkinger.spec.ts:114:17
+    Error Context: test-results/merkinger-with-60-marks-it-ea378--and-is-good-at-every-width/error-context.md
+  1 failed
+    e2e/merkinger.spec.ts:103:1 › with 60 marks it asks once, fetches no pictures, and is good at every width 

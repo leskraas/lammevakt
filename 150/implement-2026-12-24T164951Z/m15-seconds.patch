@@ -1,0 +1,89 @@
+diff --git b/docs/agents/verify/features/marks.md a/docs/agents/verify/features/marks.md
+index f82e018..9568d2a 100644
+--- b/docs/agents/verify/features/marks.md
++++ a/docs/agents/verify/features/marks.md
+@@ -15,11 +15,11 @@
+ - The page keeps 168 px free at its end, 200 at 250 px and narrower. No button moves with the bar. The two are last in the tab order.
+ - With `DATABASE_URL` missing or wrong only marking and «Merkinger» fail, and the app's output says why.
+ - «Merkinger», beside «Se natta» on «Fjøset», opens `/merkinger`: every mark, the newest moment first, under its date in Norway, each row
+-  64 px high with its icon and «Lam født 02:24».
++  64 px high with its icon and «Lam født 02:24». Two of the same kind in the same minute both show seconds, «Lam født 02:24:15».
+ - It says «Henter merkingene», then the list or «Ingen merkinger ennå» with where they come from. No answer in 5 seconds:
+   «Får ikke kontakt med Lammevakt» and «Prøv igjen». Never amber. It asks when it is opened, and never again by itself.
+ 
+-Not here yet: «Angre», «Prøv igjen» in the bar, «Fjern» in the list, seconds for two marks of the same kind in the same minute, and a way from a row to its pictures (#19). The bar tells about one mark: one that is not stored
++Not here yet: «Angre», «Prøv igjen» in the bar, «Fjern» in the list, and a way from a row to its pictures (#19). The bar tells about one mark: one that is not stored
+ takes it, and a new tap takes it back. On a phone on its side the buttons lie over the facts until the page is scrolled.
+ 
+ ## How to get to it
+diff --git b/docs/design/README.md a/docs/design/README.md
+index d9c60ac..0d3a436 100644
+--- b/docs/design/README.md
++++ a/docs/design/README.md
+@@ -175,7 +175,8 @@ from 10 minutes.
+ by side, 8 px between. At 250 px and narrower they stand one below the other.
+ 
+ **Row in the list of marks** (`lv-markrow` in an `lv-list`). One mark: its kind's icon, 20 px, then «Lam født 02:24», 17/600. At least
+-64 px high, with a `line` between rows from the icon to the right edge. One list per day, 10 px under its date.
++64 px high, with a `line` between rows from the icon to the right edge. One list per day, 10 px under its date. Two marks of the
++same kind in the same minute both show seconds, «Lam født 02:24:15».
+ 
+ **Way-in link** (`lv-btn lv-bare lv-way`). A quiet door to another page, last on the screen: text on the left, an
+ arrow on the right, the full width, 56 high.
+diff --git b/pocs/fjosopptakeren/e2e/merkinger.spec.ts a/pocs/fjosopptakeren/e2e/merkinger.spec.ts
+index e8a4a8e..9229f63 100644
+--- b/pocs/fjosopptakeren/e2e/merkinger.spec.ts
++++ a/pocs/fjosopptakeren/e2e/merkinger.spec.ts
+@@ -56,6 +56,19 @@ test('from «Fjøset» to every mark, newest moment first, under its date in Nor
+   await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeFocused()
+ })
+ 
++test('two marks of the same kind in the same minute both show seconds, and no others do', async ({ page, barn }) => {
++  await mark(page, barn, [
++    ['lamb', '2027-04-07T02:24:15+02:00'], ['lamb', '2027-04-07T02:24:58+02:00'], ['helped', '2027-04-07T02:24:30+02:00'],
++    ['lamb', '2027-04-07T02:25:01+02:00'], ['lamb', '2027-04-06T02:24:15+02:00'],
++  ])
++  await page.goto(`${barn.url}merkinger`)
++  await expect(rows(page)).toHaveCount(5)
++  expect(await list(page)).toEqual([
++    ['7. april', 'Lam født 02:25', 'Lam født 02:24:58', 'Måtte hjelpe 02:24', 'Lam født 02:24:15'],
++    ['6. april', 'Lam født 02:24'],
++  ])
++})
++
+ test('it says that it asks, that there are none, and after 5 seconds that no answer comes, and «Prøv igjen» brings the list', async ({ page, barn }) => {
+   test.setTimeout(60_000)
+   const status = page.getByRole('status')
+diff --git b/pocs/fjosopptakeren/src/routes/merkinger.tsx a/pocs/fjosopptakeren/src/routes/merkinger.tsx
+index 4874ee7..fbc26f8 100644
+--- b/pocs/fjosopptakeren/src/routes/merkinger.tsx
++++ a/pocs/fjosopptakeren/src/routes/merkinger.tsx
+@@ -4,7 +4,7 @@ import { allMarks, type Mark } from '../api'
+ import { chevronLeft } from '../icon'
+ import { WORDS } from '../MarkButtons'
+ import { Retry } from '../Retry'
+-import { dateOf, inNorway, PATIENCE, timeOf } from '../times'
++import { dateOf, inNorway, MINUTE, PATIENCE, timeOf, timeWithSecondsOf } from '../times'
+ 
+ export const Route = createFileRoute('/merkinger')({ component: Marks, head: () => ({ meta: [{ title: 'Merkinger, Fjøset' }] }) })
+ 
+@@ -55,7 +55,7 @@ function Marks() {
+               {ofDate.map((mark) => (
+                 <li className="lv-markrow" key={mark.id}>
+                   {WORDS[mark.kind].icon}
+-                  <span>{WORDS[mark.kind].said} {timeOf(mark.at)}</span>
++                  <span>{WORDS[mark.kind].said} {marks.some((other) => looksLike(other, mark)) ? timeWithSecondsOf(mark.at) : timeOf(mark.at)}</span>
+                 </li>
+               ))}
+             </ol>
+@@ -66,6 +66,10 @@ function Marks() {
+   )
+ }
+ 
++/** Another mark of the same kind in the same minute, so only the seconds tell them apart. */
++const looksLike = (other: Mark, mark: Mark) =>
++  other.id !== mark.id && other.kind === mark.kind && Math.floor(other.at / MINUTE) === Math.floor(mark.at / MINUTE)
++
+ /** The dates in the order they come. The same date in another year is another one. */
+ function byDate(marks: Mark[]) {
+   const dates = new Map<string, Mark[]>()

@@ -1,0 +1,45 @@
+Broken on purpose:
+--- a/pocs/fjosopptakeren/src/db.server.ts
++++ b/pocs/fjosopptakeren/src/db.server.ts
+-    const query = await database()
++    const query = await withTable()
+Running 2 tests using 2 workers
+  ✘  2 e2e/merkinger.spec.ts:134:5 › a Neon database before its table is made › gets one question when the page is opened, also from a server that has just started (900ms)
+  ✘  1 e2e/merkinger.spec.ts:134:5 › a Neon database with a mark › gets one question when the page is opened, also from a server that has just started (942ms)
+  1) e2e/merkinger.spec.ts:134:5 › a Neon database with a mark › gets one question when the page is opened, also from a server that has just started 
+    Error: expect(received).toEqual(expected) // deep equality
+    - Expected  - 0
+    + Received  + 1
+      Array [
+    +   "ASKED do",
+        "ASKED select",
+      ]
+      135 |       await page.goto(`${barn.url}merkinger`)
+      136 |       await expect(page.getByText(says)).toBeVisible()
+    > 137 |       expect(barn.log().match(/ASKED \S+/g)).toEqual(['ASKED select'])
+          |                                              ^
+      138 |     })
+      139 |   })
+      140 | }
+        at /tmp/claude-0/s/708325680381/scratchpad/run.oEMsbG/wt/150-implement/pocs/fjosopptakeren/e2e/merkinger.spec.ts:137:46
+    Error Context: test-results/merkinger-a-Neon-database--98fc3-erver-that-has-just-started/error-context.md
+  2) e2e/merkinger.spec.ts:134:5 › a Neon database before its table is made › gets one question when the page is opened, also from a server that has just started 
+    Error: expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Array [
+    -   "ASKED select",
+    +   "ASKED do",
+      ]
+      135 |       await page.goto(`${barn.url}merkinger`)
+      136 |       await expect(page.getByText(says)).toBeVisible()
+    > 137 |       expect(barn.log().match(/ASKED \S+/g)).toEqual(['ASKED select'])
+          |                                              ^
+      138 |     })
+      139 |   })
+      140 | }
+        at /tmp/claude-0/s/708325680381/scratchpad/run.oEMsbG/wt/150-implement/pocs/fjosopptakeren/e2e/merkinger.spec.ts:137:46
+    Error Context: test-results/merkinger-a-Neon-database--ddc07-erver-that-has-just-started/error-context.md
+  2 failed
+    e2e/merkinger.spec.ts:134:5 › a Neon database with a mark › gets one question when the page is opened, also from a server that has just started 
+    e2e/merkinger.spec.ts:134:5 › a Neon database before its table is made › gets one question when the page is opened, also from a server that has just started 

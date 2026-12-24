@@ -1,0 +1,26 @@
+Broken on purpose:
+--- a/pocs/fjosopptakeren/src/styles.css
++++ b/pocs/fjosopptakeren/src/styles.css
+-.say { --words: 117.4px; --ways: 56px; min-height: calc(var(--words) + var(--ways) + 126px); padding: 16px; } /* the longest words, the two ways in and «Prøv igjen» (56) with the space around them (16 + 22 + 16 + 16), so «Tall for 7 dager» stands still */
++.say { --words: 117.4px; --ways: 56px; padding: 16px; } /* the longest words, the two ways in and «Prøv igjen» (56) with the space around them (16 + 22 + 16 + 16), so «Tall for 7 dager» stands still */
+Running 1 test using 1 worker
+  ✘  1 e2e/newest.spec.ts:650:3 › «Se natta», «Merkinger» and «Tall for 7 dager» stand still with a new picture, one 38 min old and no answer, and «Prøv igjen» fits between (1.1s)
+  1) e2e/newest.spec.ts:650:3 › «Se natta», «Merkinger» and «Tall for 7 dager» stand still with a new picture, one 38 min old and no answer, and «Prøv igjen» fits between 
+    Error: expect(received).toBeCloseTo(expected, precision)
+    Expected: 571
+    Received: 478.765625
+    Expected precision:    0
+    Expected difference: < 0.5
+    Received difference:   92.234375
+      632 |     if (width === 390) {
+      633 |       expect(night.y).toBeCloseTo(407, 0)
+    > 634 |       expect(numbers.y).toBeCloseTo(571, 0)
+          |                         ^
+      635 |       expect(marks.y + marks.height, 'above the two marks, without scrolling').toBeLessThanOrEqual(height - 80)
+      636 |     }
+      637 |     found.push({ width, height, night: night.y, marks: marks.y, numbers: numbers.y })
+        at places (/tmp/claude-0/s/708325680381/scratchpad/run.oEMsbG/wt/150-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:634:25)
+        at /tmp/claude-0/s/708325680381/scratchpad/run.oEMsbG/wt/150-implement/pocs/fjosopptakeren/e2e/newest.spec.ts:656:25
+    Error Context: test-results/newest-«Se-natta»-«Merking-4bf8d-d-«Prøv-igjen»-fits-between/error-context.md
+  1 failed
+    e2e/newest.spec.ts:650:3 › «Se natta», «Merkinger» and «Tall for 7 dager» stand still with a new picture, one 38 min old and no answer, and «Prøv igjen» fits between 
