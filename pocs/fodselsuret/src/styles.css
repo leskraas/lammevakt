@@ -91,10 +91,10 @@ main > .lv-facts { margin-top: 6px; }
 @media (max-width:300px) { .lv-steps { grid-template-columns: repeat(2, minmax(0,1fr)); } .edit { grid-column: 1 / -1; justify-self: end; } } /* no room for «Endre» beside the steps */
 .ended { margin-top: 17px; }
 .ended li { display: block; padding: 0; }
-.ended li:focus { outline: none; }
 .open { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 72px; padding: 10px 16px; color: inherit; text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 120ms ease-out; }
 .open:active { background: var(--pressed); }
-.open:focus-visible { outline-offset: -3px; } /* inside, or the list cuts it off */
+@media (prefers-reduced-motion:reduce) { .open { transition: none; } }
+.open:focus-visible, .ended li:focus-visible { outline-offset: -3px; } /* inside, or the list cuts it off */
 .open > svg { flex: none; }
 .open > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .ended .open, .finished > .open { margin: 0 -16px; }

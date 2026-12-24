@@ -285,3 +285,24 @@ test('a lambing opens from «Ferdige» without the list in between', async ({ pa
   await expect(row(page, 'B')).toBeFocused()
   expect(await page.evaluate(() => (window as unknown as { shown: string[] }).shown)).toEqual(['B', 'Ferdige'])
 })
+
+test('a row does not fade with reduced motion, and shows the focus only to the keyboard', async ({ page, serve }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await openFarm(page, `${(await serve(4190, { SEED })).url}ferdige`)
+  await expect(link(page, /^B /)).toHaveCSS('transition-duration', '0s')
+  for (const back of [() => link(page, 'Ferdige').tap(), () => page.goBack()]) {
+    await open(page, /^B /, 'B')
+    await back()
+    await expect(row(page, 'B')).toBeFocused()
+    await expect(row(page, 'B'), 'after a tap').toHaveCSS('outline-style', 'none')
+  }
+  await settle(page)
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await expect(heading(page)).toHaveText('B')
+  await settle(page)
+  await link(page, 'Ferdige').focus()
+  await page.keyboard.press('Enter')
+  await expect(row(page, 'B')).toBeFocused()
+  await expect(row(page, 'B'), 'with the keyboard').toHaveCSS('outline-style', 'solid')
+})
