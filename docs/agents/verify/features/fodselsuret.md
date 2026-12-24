@@ -24,8 +24,8 @@ end it, take back the last step, and see what was not saved.
 - A step on a lambing whose start the other phone undid: the name without «ferdig», and ««Fødsel i gang» 03:12 er angret.» as the
   reason. «Forkast» takes the lambing away.
 - «Ingen kontakt siden 03:12» above the start field, from the first request that fails until one is answered.
-- With the text at 200 % (195 px wide) «Vannblære» stands above «Lam født», and the start field above «Fødsel i gang», which it does
-  from 300 px down.
+- With larger text the pairs stack: the start field above «Fødsel i gang» at 300 px and narrower, and «Vannblære» above «Lam født»
+  at 250 px and narrower. A 390 px phone with the text at 200 % is 195 px.
 - «Ingen kontakt.» with «Prøv igjen», when the server can't answer as the page opens.
 
 ## How to get to it
