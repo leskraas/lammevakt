@@ -68,14 +68,13 @@ export function Live({ untilLogin, onGone }: { untilLogin?: ReactNode; onGone: (
       <div className="setup">
         <div className="where">
           <div role="status"><h2 className="lv-h2">{heading}</h2></div>
-          <p className="lv-facts">{fact}</p>
+          {untilLogin && isKnown && !said?.loggedInAt && !said?.picture ? <p className="lv-small until-login">{untilLogin}</p> : <p className="lv-facts">{fact}</p>}
         </div>
         <ul className="lv-list">
           {/* A picture says that the camera has logged in, also when the receiver has started again and forgotten when. */}
           <Row isKnown={isKnown} done={!!(said?.loggedInAt || said?.picture)} time={said?.loggedInAt ? time(said.loggedInAt) : ''}>Kameraet har logget inn</Row>
           <Row isKnown={isKnown} done={!!said?.picture} time={said?.picture ? time(said.picture.receivedAt) : ''}>Bilde er kommet</Row>
         </ul>
-        {!last && isKnown && untilLogin && <p className="lv-small until-login">{untilLogin}</p>}
         {wrong && <p className="lv-unsaved">{wrong}</p>}
         {(noAnswer || (state === 'silent' && last?.what === 'picture')) && <Retry ask={ask} onGone={onGone} />}
       </div>
