@@ -1,0 +1,28 @@
+## Broken: an unknown name noted on every account
+F
+======================================================================
+FAIL: test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing (tests.test_receiver.ReceiverTest.test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/383889985384/scratchpad/tmp.YlOeNKPfQf/wt/156-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 687, in test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing
+    self.assertEqual((self.setup(), self.ask("/cameras/cam-9/setup")[0]), (before, 404))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: ({'ca[117 chars]sswordAt': '2026-12-24T15:37:44.870Z', 'notStored': None}, 404) != ({'ca[117 chars]sswordAt': None, 'notStored': None}, 404)
+
+First differing element 0:
+{'cam[110 chars]rongPasswordAt': '2026-12-24T15:37:44.870Z', 'notStored': None}
+{'cam[110 chars]rongPasswordAt': None, 'notStored': None}
+
+  ({'camera': 'cam-1',
+    'ftp': {'password': '<redacted>', 'port': 49797, 'user': 'cam-1'},
+    'loggedInAt': None,
+    'notStored': None,
+-   'wrongPasswordAt': '2026-12-24T15:37:44.870Z'},
++   'wrongPasswordAt': None},
+   404)
+
+----------------------------------------------------------------------
+Ran 1 test in 12.950s
+
+FAILED (failures=1)
+

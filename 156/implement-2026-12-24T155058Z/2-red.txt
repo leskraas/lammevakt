@@ -1,0 +1,21 @@
+## Broken: the answer without the port, user and password
+F
+======================================================================
+FAIL: test_30_the_setup_says_what_the_camera_needs_and_how_far_it_has_come (tests.test_receiver.ReceiverTest.test_30_the_setup_says_what_the_camera_needs_and_how_far_it_has_come)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/383889985384/scratchpad/tmp.YlOeNKPfQf/wt/156-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 662, in test_30_the_setup_says_what_the_camera_needs_and_how_far_it_has_come
+    self.assertEqual(self.setup(), {"camera": "cam-1", **nothing})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'camera': 'cam-1', 'loggedInAt': None, 'wrongPasswordAt': Non[16 chars]None} != {'camera': 'cam-1', 'ftp': {'port': 41949, 'user': 'cam-1', 'p[89 chars]None}
+  {'camera': 'cam-1',
++  'ftp': {'password': '<redacted>', 'port': 41949, 'user': 'cam-1'},
+   'loggedInAt': None,
+   'notStored': None,
+   'wrongPasswordAt': None}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.122s
+
+FAILED (failures=1)
+

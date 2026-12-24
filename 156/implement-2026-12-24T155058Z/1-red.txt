@@ -1,0 +1,66 @@
+## Broken: logins not noted
+E
+======================================================================
+ERROR: test_30_the_setup_says_what_the_camera_needs_and_how_far_it_has_come (tests.test_receiver.ReceiverTest.test_30_the_setup_says_what_the_camera_needs_and_how_far_it_has_come)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/383889985384/scratchpad/tmp.YlOeNKPfQf/wt/156-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 666, in test_30_the_setup_says_what_the_camera_needs_and_how_far_it_has_come
+    self.assert_just_now(logged_in["loggedInAt"])
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/383889985384/scratchpad/tmp.YlOeNKPfQf/wt/156-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 643, in assert_just_now
+    self.assertTrue(at.endswith("Z"))
+                    ^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'endswith'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.189s
+
+FAILED (errors=1)
+
+## Broken: wrong passwords not noted
+EE
+======================================================================
+ERROR: test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing (tests.test_receiver.ReceiverTest.test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing) (hang_up=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/383889985384/scratchpad/tmp.YlOeNKPfQf/wt/156-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 693, in test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing
+    self.assert_just_now(refused["wrongPasswordAt"])
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/383889985384/scratchpad/tmp.YlOeNKPfQf/wt/156-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 643, in assert_just_now
+    self.assertTrue(at.endswith("Z"))
+                    ^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'endswith'
+
+======================================================================
+ERROR: test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing (tests.test_receiver.ReceiverTest.test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing) (hang_up=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/383889985384/scratchpad/tmp.YlOeNKPfQf/wt/156-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 693, in test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing
+    self.assert_just_now(refused["wrongPasswordAt"])
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/383889985384/scratchpad/tmp.YlOeNKPfQf/wt/156-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 643, in assert_just_now
+    self.assertTrue(at.endswith("Z"))
+                    ^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'endswith'
+
+----------------------------------------------------------------------
+Ran 1 test in 20.206s
+
+FAILED (errors=2)
+
+## Broken: files not stored not noted
+E
+======================================================================
+ERROR: test_30_the_setup_says_what_the_camera_needs_and_how_far_it_has_come (tests.test_receiver.ReceiverTest.test_30_the_setup_says_what_the_camera_needs_and_how_far_it_has_come)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/383889985384/scratchpad/tmp.YlOeNKPfQf/wt/156-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 673, in test_30_the_setup_says_what_the_camera_needs_and_how_far_it_has_come
+    self.assert_just_now(not_stored["notStored"]["at"])
+                         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+----------------------------------------------------------------------
+Ran 1 test in 0.176s
+
+FAILED (errors=1)
+

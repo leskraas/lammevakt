@@ -1,0 +1,85 @@
+## Broken: /setup answered without the key
+F
+======================================================================
+FAIL: test_4_without_the_key_every_address_gives_the_same_401 (tests.test_receiver.ReceiverTest.test_4_without_the_key_every_address_gives_the_same_401)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/383889985384/scratchpad/tmp.YlOeNKPfQf/wt/156-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 184, in test_4_without_the_key_every_address_gives_the_same_401
+    self.assertEqual(len(answers), 1, answers)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 3 != 1 : {(404, (('Server', 'BaseHTTP/0.6 Python/3.13.18'), ('Content-Type', 'application/json'), ('Content-Length', '28')), b'{"error": "unknown address"}'), (200, (('Server', 'BaseHTTP/0.6 Python/3.13.18'), ('Content-Type', 'application/json'), ('Content-Length', '156')), b'{"camera": "cam-1", "ftp": {"port": 44215, "user": "cam-1", "password": "<redacted>"}, "loggedInAt": null, "wrongPasswordAt": null, "notStored": null}'), (401, (('Server', 'BaseHTTP/0.6 Python/3.13.18'), ('Content-Type', 'application/json'), ('Content-Length', '33')), b'{"error": "key missing or wrong"}')}
+
+----------------------------------------------------------------------
+Ran 1 test in 0.206s
+
+FAILED (failures=1)
+
+## Broken: the tried password in the answer
+FF
+======================================================================
+FAIL: test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing (tests.test_receiver.ReceiverTest.test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing) (hang_up=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/383889985384/scratchpad/tmp.YlOeNKPfQf/wt/156-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 695, in test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing
+    self.assertEqual({**refused, "wrongPasswordAt": None}, {**before, "wrongPasswordAt": None})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'cam[126 chars] None, 'notStored': None, 'tried': 'a-password-somebody-tried'} != {'cam[126 chars] None, 'notStored': None}
+  {'camera': 'cam-1',
+   'ftp': {'password': '<redacted>', 'port': 37581, 'user': 'cam-1'},
+   'loggedInAt': None,
+   'notStored': None,
+-  'tried': 'a-password-somebody-tried',
+   'wrongPasswordAt': None}
+
+======================================================================
+FAIL: test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing (tests.test_receiver.ReceiverTest.test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing) (hang_up=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/383889985384/scratchpad/tmp.YlOeNKPfQf/wt/156-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 695, in test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing
+    self.assertEqual({**refused, "wrongPasswordAt": None}, {**before, "wrongPasswordAt": None})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'cam[126 chars] None, 'notStored': None, 'tried': 'a-password-somebody-tried'} != {'cam[126 chars] None, 'notStored': None}
+  {'camera': 'cam-1',
+   'ftp': {'password': '<redacted>', 'port': 37581, 'user': 'cam-1'},
+   'loggedInAt': None,
+   'notStored': None,
+-  'tried': 'a-password-somebody-tried',
+   'wrongPasswordAt': None}
+
+----------------------------------------------------------------------
+Ran 1 test in 20.152s
+
+FAILED (failures=2)
+
+## Broken: the tried password in the log
+F
+======================================================================
+FAIL: test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing (tests.test_receiver.ReceiverTest.test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/383889985384/scratchpad/tmp.YlOeNKPfQf/wt/156-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 699, in test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing
+    self.assertNotIn(tried, json.dumps(before) + self.log())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'a-password-somebody-tried' unexpectedly found in '{"camera": "cam-1", "ftp": {"port": 34759, "user": "cam-1", "password": "<redacted>"}, "loggedInAt": null, "wrongPasswordAt": "2026-12-24T15:38:25.058Z", "notStored": null}2026-12-24 15:38:05,996 receiver ready ftp=127.0.0.1:34759 http=127.0.0.1:43507\n2026-12-24 15:38:09,027 refused a-password-somebody-tried\n2026-12-24 15:38:12,232 refused a-password-somebody-tried\n2026-12-24 15:38:15,437 refused a-password-somebody-tried\n2026-12-24 15:38:18,642 refused a-password-somebody-tried\n2026-12-24 15:38:21,850 refused a-password-somebody-tried\n2026-12-24 15:38:25,058 refused a-password-somebody-tried\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 20.155s
+
+FAILED (failures=1)
+
+## Broken: the tried password on disk
+F
+======================================================================
+FAIL: test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing (tests.test_receiver.ReceiverTest.test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/383889985384/scratchpad/tmp.YlOeNKPfQf/wt/156-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 702, in test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing
+    self.assertNotIn(tried.encode(), file.read_bytes(), file)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'a-password-somebody-tried' unexpectedly found in b'a-password-somebody-trieda-password-somebody-trieda-password-somebody-trieda-password-somebody-trieda-password-somebody-trieda-password-somebody-tried' : <redacted>
+
+----------------------------------------------------------------------
+Ran 1 test in 20.158s
+
+FAILED (failures=1)
+

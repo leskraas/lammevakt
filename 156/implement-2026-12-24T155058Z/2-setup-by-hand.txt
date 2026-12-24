@@ -1,0 +1,34 @@
+setup() { curl -s -H "Authorization: Bearer <redacted>" "http://127.0.0.1:$PORT/cameras/${1:-cam-1}/setup"; echo; }
+login() { curl -s --user "$1" "ftp://127.0.0.1:$FTP_PORT/" -Q PWD > "$QA_DIR/out"; sleep 0.2; }
+setup                          # "ftp" with port 12121, user cam-1 and password <redacted>; the other three null
+{"camera": "cam-1", "ftp": {"port": 12121, "user": "cam-1", "password": "<redacted>"}, "loggedInAt": null, "wrongPasswordAt": null, "notStored": null}
+login cam-9:tried-password     # refused after 3 seconds, as every wrong login is
+setup                          # as before
+{"camera": "cam-1", "ftp": {"port": 12121, "user": "cam-1", "password": "<redacted>"}, "loggedInAt": null, "wrongPasswordAt": null, "notStored": null}
+login cam-1:tried-password; setup            # "wrongPasswordAt" is now, in UTC
+{"camera": "cam-1", "ftp": {"port": 12121, "user": "cam-1", "password": "<redacted>"}, "loggedInAt": null, "wrongPasswordAt": "2026-12-24T15:36:59.199Z", "notStored": null}
+login cam-1:<redacted>; setup               # "loggedInAt" too
+{"camera": "cam-1", "ftp": {"port": 12121, "user": "cam-1", "password": "<redacted>"}, "loggedInAt": "2026-12-24T15:36:59.422Z", "wrongPasswordAt": "2026-12-24T15:36:59.199Z", "notStored": null}
+echo test > "$QA_DIR/test.txt"
+ftp -T "$QA_DIR/test.txt" "ftp://127.0.0.1:$FTP_PORT/"; setup   # "notStored": {"at": now, "reason": "not a whole JPEG"}
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <redacted>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> PASV
+< 227 Entering passive mode (127,0,0,1,82,87).
+> TYPE I
+< 200 Type set to: Binary.
+> STOR test.txt
+< 125 Data connection already open. Transfer starting.
+< 226 Transfer complete.
+{"camera": "cam-1", "ftp": {"port": 12121, "user": "cam-1", "password": "<redacted>"}, "loggedInAt": "2026-12-24T15:36:59.642Z", "wrongPasswordAt": "2026-12-24T15:36:59.199Z", "notStored": {"at": "2026-12-24T15:36:59.643Z", "reason": "not a whole JPEG"}}
+setup cam-2                    # its own user, and three null
+{"camera": "cam-2", "ftp": {"port": 12121, "user": "cam-2", "password": "<redacted>"}, "loggedInAt": null, "wrongPasswordAt": null, "notStored": null}
+{ cat "$QA_DIR/log"; setup; } | grep -c tried-password; grep -rl tried-password "$QA_DIR/data"   # 0, and no file
+0
+
+kill $RECEIVER
