@@ -13,6 +13,9 @@ export function useLeave() {
   return () => (router.history.canGoBack() ? router.history.back() : void router.navigate({ to: '/', replace: true }))
 }
 
+/** The button that opens and closes a step's form. */
+export const toggleOf = (step: number) => `endre-${step}`
+
 type Props = {
   lambing: Lambing
   name: string
@@ -47,6 +50,8 @@ export function LambingPage({ lambing: { steps }, name, now, undo, reason, waits
   const lastStep = <span className="whole">«{STEP_NAMES[last.kind]}» {startTime(last.at, now)}</span>
   const retries = unsaved.filter((tap): tap is TimeTap => tap.kind === 'time' && canRetry(tap, steps, now))
   const [open, setOpen] = useState<number | undefined>((retries[0] ?? { step: steps.at(-1)!.id }).step) // one form at a time
+  const openNow = useRef(open) // also for a save that began before another form was opened
+  openNow.current = open
   const inForm = retries.find(({ step }) => step === open)
 
   // Each time: what had the focus may be gone, and Safari never focuses a tapped button.
@@ -76,12 +81,11 @@ export function LambingPage({ lambing: { steps }, name, now, undo, reason, waits
       <ul className="lv-list">
         {steps.map((step) => {
           const isOpen = step.id === open
-          const toggle = `endre-${step.id}`
           return (
             <li key={step.id}>
               <p><b>{startTime(step.at, now)}</b> <span>{stepName(steps, step)}</span></p>
               <button
-                type="button" id={toggle} className="lv-btn lv-bare" aria-label={`${isOpen ? 'Lukk' : 'Endre tid'}, ${stepName(steps, step)}`}
+                type="button" id={toggleOf(step.id)} className="lv-btn lv-bare" aria-label={`${isOpen ? 'Lukk' : 'Endre tid'}, ${stepName(steps, step)}`}
                 onClick={() => {
                   onMoved()
                   setOpen(isOpen ? undefined : step.id)
@@ -93,8 +97,9 @@ export function LambingPage({ lambing: { steps }, name, now, undo, reason, waits
                 <TimeForm
                   steps={steps} step={step} now={now} unsaved={inForm} waits={waits} busy={savingTime === step.id}
                   onSave={(at) => onSaveTime(step, at, () => {
-                    setOpen((now) => (now === step.id ? undefined : now)) // another one may be open by now
-                    document.getElementById(toggle)?.focus({ preventScroll: true })
+                    if (openNow.current !== step.id) return
+                    setOpen(undefined)
+                    document.getElementById(toggleOf(step.id))?.focus({ preventScroll: true })
                   })}
                 />
               )}
