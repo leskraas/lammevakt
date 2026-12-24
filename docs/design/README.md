@@ -171,6 +171,7 @@ arrow on the right, the full width, 56 high.
 text only, and one light button per screen. Buttons have no border; fields do.
 `lv-bare` is only the look: a link to another page is a way-in or a back link.
 A logged step keeps its place, without a surface, with a check and the time.
+When larger text leaves no room side by side, the two steps stand above each other, and the start field above its button.
 
 **Undo bar** (`lv-undo`). Says what was saved and when, only after the server
 answered, in a fixed place above the buttons. No «er du sikker?». An undo that
