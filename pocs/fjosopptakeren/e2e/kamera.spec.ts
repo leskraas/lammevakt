@@ -80,8 +80,8 @@ test('from «Tall for 7 dager» with a camera that sends: the picture from befor
   barn.fill(await barn.draw(page, '#345'), [Date.parse(at('13:50'))])
   await page.goto(`${barn.url}tall`)
   await page.getByRole('link', { name: 'Koble til kamera' }).tap()
-  await expect(status(page)).toHaveText('Siste bilde kom 13:50')
   await expect(page.getByText('Gammelt bilde, 13:50')).toBeVisible()
+  await expect(status(page)).toHaveText('Siste bilde kom 13:50') // also once the picture is drawn
   await expectGoodPage(page)
 
   barn.setClock(at('14:20'))
