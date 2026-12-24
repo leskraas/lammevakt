@@ -59,14 +59,17 @@ export function placeUndos(lambings: Lambing[]) {
     const has = (id: number) => steps.some((step) => step.id === id)
     const { failed } = undo
     const left = undo.steps.filter(({ id }) => has(id))
-    // A step's time can be set, here or on the other phone.
-    const moved = left.map((step) => ({ ...step, at: steps.find(({ id }) => id === step.id)!.at }))
+    // A step's time can be set, here or on the other phone: also that of the step an undo was refused for.
+    const timed = <One extends LastStep>(step: One) => ({ ...step, at: steps.find(({ id }) => id === step.id)?.at ?? step.at })
+    const moved = left.map(timed)
+    const reason = failed && failed !== 'unanswered' && 'id' in failed ? failed : undefined
     if (!left.length) discardUndo(undo)
     else if (left.length < undo.steps.length) setBar({ ...undo, steps: moved, failed: undefined })
-    else if (failed && failed !== 'unanswered' && 'id' in failed && !has(failed.id) && !openUndo()) {
+    else if (reason && !has(reason.id) && !openUndo()) {
       discardUndo(undo)
       settleUndo({ ...undo, steps: moved }, 'unanswered')
-    } else if (moved.some(({ at }, i) => at !== left[i].at)) undos.set(undos.get().map((one) => (one === undo ? { ...undo, steps: moved } : one)))
+    } else if ([...left, ...(reason ? [reason] : [])].some((step) => timed(step).at !== step.at))
+      undos.set(undos.get().map((one) => (one === undo ? { ...undo, steps: moved, failed: reason ? timed(reason) : failed } : one)))
   }
 }
 

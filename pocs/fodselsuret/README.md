@@ -17,10 +17,10 @@ live in `src/unsaved.ts`, outside the list, until the page is reloaded. After a 
 by itself while the lambing goes on.
 
 A step the server refuses for good comes back with the lambing's last step as the reason, and the page puts it into words.
-It stays until «Forkast», or can be tried again once the step it was refused for is undone. When a lambing with an unsaved
-step is gone from the list, it is finished or its start is undone, and the page sends the step once more by itself to learn
-which. Such a lambing takes no more steps, so only the answer is new, unless the other phone undoes «Ferdig» just then: the
-step is then saved, with its first time.
+It stays until «Forkast», or can be tried again once the step it was refused for is undone or has a new time that leaves
+room for it. When a lambing with an unsaved step is gone from the list, it is finished or its start is undone, and the page
+sends the step once more by itself to learn which. Such a lambing takes no more steps, so only the answer is new, unless the
+other phone undoes «Ferdig» just then: the step is then saved, with its first time.
 
 After each change a bar names what was saved, with «Angre», which takes back that step and only while it is the last one. The
 bar goes at the next tap on a step or a start, or an undo on another lambing's page. An undone step moves from the table `step`

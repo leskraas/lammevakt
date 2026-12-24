@@ -51,6 +51,19 @@ export function canRetry(tap: TimeTap, steps: Lambing['steps'], now: number) {
   return !!step && isAllowed(tap.at, allowedTimes(steps, step, now))
 }
 
+/**
+ * Why a refused step still can't be saved, by the lambing's steps as they are now. Nothing when it can be tried again: the step it
+ * was refused for is undone, or has a new time that this one is not before. A «Vannblære» is refused for the step, whatever its time.
+ */
+export function refusalNow(tap: Tap, steps: Lambing['steps']) {
+  const reason = tap.refused && 'id' in tap.refused ? tap.refused : undefined
+  const at = steps.find(({ id }) => id === reason?.id)?.at
+  if (!reason || at === undefined) return undefined
+  if (at === reason.at) return reason
+  const isBefore = tap.at < at && !sameMinute(tap.at, at)
+  return isBefore || (tap.kind === 'water_bag' && reason.kind !== 'started') ? { ...reason, at } : undefined
+}
+
 /** A lambing's unsaved steps in the order they are sent: «Ferdig» last, since nothing can be logged after it. */
 export const stepsOf = (id: number, all: Tap[]) =>
   all.filter((tap) => tap.kind !== 'start' && tap.id === id).sort((a, b) => Number(a.kind === 'finish') - Number(b.kind === 'finish') || a.at - b.at)

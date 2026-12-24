@@ -7,7 +7,7 @@ import { CHECK, Icon } from './Icon'
 import { LambingPage, useLeave } from './LambingPage'
 import { NAME_LENGTH } from './name'
 import { allUndos, clearBar, discardUndo, isRefused, offerLateUndo, offerUndo, openUndo, placeUndos, settleUndo, type Undo, UndoBar, undoOf, useUndos } from './Undo'
-import { canRetry, drop, keep, logsStep, nameOf, savedStep, seen, sending, STEP_NAMES, stepName, type StepTap, stepsOf, TAP_NAMES, type Tap, type TimeTap, unsavedTaps, useUnsavedTaps } from './unsaved'
+import { canRetry, drop, keep, logsStep, nameOf, refusalNow, savedStep, seen, sending, STEP_NAMES, stepName, type StepTap, stepsOf, TAP_NAMES, type Tap, type TimeTap, unsavedTaps, useUnsavedTaps } from './unsaved'
 
 type List = NonNullable<Awaited<ReturnType<typeof list>>>
 type Lambing = List['lambings'][number]
@@ -101,9 +101,12 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     setLambings(next)
     // A «Ferdig» that was undone, here or on the other phone: the lambing goes on, and so may its refused steps.
     setFinished((all) => all.filter(({ id }) => !next.some((lambing) => lambing.id === id)))
-    // The same when the step they were refused for is undone.
-    const ids = new Set(next.flatMap(({ steps }) => steps.map(({ id }) => id)))
-    keep(unsavedTaps().filter((tap) => tap.refused && !isGone(tap) && !('id' in tap.refused && ids.has(tap.refused.id))).map((tap) => ({ ...tap, refused: undefined })))
+    // The same when the step they were refused for is undone, or has a time that leaves room for them.
+    for (const { id, steps } of next)
+      for (const tap of stepsOf(id, unsavedTaps())) {
+        const refused = refusalNow(tap, steps)
+        if (refused !== tap.refused) keep([{ ...tap, refused }])
+      }
     placeUndos(next)
     for (const tap of unsavedTaps()) {
       const step = tap.refused ? undefined : savedStep(tap, next)

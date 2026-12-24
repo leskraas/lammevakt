@@ -1,7 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page, type Route } from '@playwright/test'
 import { clockTime, MINUTE } from '../src/clock'
-import { openFarm, test } from './serve'
+import { openFarm, tapEarlier, test } from './serve'
 
 // Setting a step's time on the lambing's page. The rules without a browser: actions.spec.ts and clock.spec.ts.
 
@@ -205,4 +205,66 @@ test('after a new time the undo bar in the list has it too, and takes back the s
   await settle(page)
   await button(page, 'Angre, A').tap()
   await expect(page.getByText(/^Pressveer i 1 t 2\d min$/)).toBeVisible()
+})
+
+test('an older refusal follows a new time: a step that fits now can be tried again, and the others name the right time', async ({ page, browser, serve }) => {
+  const { url } = await serve(4184, { SEED: 'A:80:24:5,B:70,C:60:24' })
+  await openFarm(page, url)
+  const other = await (await browser.newContext({ hasTouch: true })).newPage()
+  await openFarm(other, url)
+  const message = page.locator('.page > .lv-unsaved')
+  const buttons = message.getByRole('button')
+
+  await test.step('a «Lam født» from before the lamb', async () => {
+    await expect(page.getByRole('link', { name: 'Endre, A' })).toBeVisible()
+    await settle(page)
+    await tapEarlier(page, 8)
+    await page.getByRole('button', { name: /^Lam født, .*, A$/ }).tap()
+    await expect(frame(page)).toContainText('Siste steg er «Lam født»')
+    await openPage(page, 'A')
+    await expect(buttons).toHaveText(['Forkast'])
+    await button(page, '−1 min').tap()
+    await save(page)
+    await expect(message, 'still after the tap').toContainText(`Siste steg er «Lam født» ${await timeOf(page, 'lam 1')}.`)
+    await expect(buttons).toHaveText(['Forkast'])
+    await button(page, 'Endre tid, Lam født, lam 1').tap()
+    await button(page, '−5 min').tap()
+    await save(page)
+    await expect(buttons).toHaveText(['Prøv igjen', 'Forkast'])
+    await settle(page)
+    await button(page, 'Prøv igjen, A').tap()
+    await expect(message).toHaveCount(0)
+    await expect(rows(page).filter({ hasText: 'lam 2' })).toBeVisible()
+    await page.getByRole('link', { name: 'I gang' }).tap()
+  })
+
+  await test.step('a «Vannblære» after a lamb never fits', async () => {
+    await settle(other)
+    await button(other, 'Lam født, B').tap()
+    await expect(other.locator('.lv-undo')).toContainText('B:')
+    await settle(page)
+    await button(page, 'Vannblære, B').tap()
+    await expect(frame(page)).toContainText('Siste steg er «Lam født»')
+    await openPage(page, 'B')
+    await button(page, '−5 min').tap()
+    await save(page)
+    await expect(message).toContainText(`Siste steg er «Lam født» ${await timeOf(page, 'lam 1')}.`)
+    await expect(buttons).toHaveText(['Forkast'])
+    await page.getByRole('link', { name: 'I gang' }).tap()
+  })
+
+  await test.step('an undo', async () => {
+    await openPage(page, 'C')
+    await settle(other)
+    await button(other, 'Lam født, C').tap()
+    await expect(other.locator('.lv-undo')).toContainText('C:')
+    await settle(page)
+    await page.locator('.undo').getByRole('button').tap()
+    await expect(message).toContainText('er ikke angret. Siste steg er «Lam født»')
+    await button(page, 'Endre tid, Lam født, lam 1').tap()
+    await button(page, '−5 min').tap()
+    await save(page)
+    await expect(message).toContainText(`er ikke angret. Siste steg er «Lam født» ${await timeOf(page, 'lam 1')}.`)
+    await expect(buttons).toHaveText(['Forkast'])
+  })
 })

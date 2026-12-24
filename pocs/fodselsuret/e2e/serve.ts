@@ -39,3 +39,15 @@ export async function openFarm(page: Page, url: string) {
   await page.getByLabel('Gårdskode').fill(CODE)
   await page.getByRole('button', { name: 'Åpne' }).tap()
 }
+
+/** The next tap acts as if it was some minutes ago. */
+export const tapEarlier = (page: Page, minutes: number) =>
+  page.evaluate((ms) => {
+    const now = Date.now
+    const early = () => {
+      let asked = 0 // the page first asks whether it is too soon after a change, and then for the time of the tap
+      Date.now = () => now() - (asked++ ? ms : 0)
+      setTimeout(() => (Date.now = now))
+    }
+    document.addEventListener('click', early, { capture: true, once: true })
+  }, minutes * 60_000)
