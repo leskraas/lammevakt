@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page, type Request, type Route } from '@playwright/test'
-import { CODE, loseAnswer, openFarm, test } from './serve'
+import { CODE, loseAnswer, openFarm, settle, test } from './serve'
 
 // What the farmer sees when the other phone was first and the server refuses the tap, at once or
 // when it has waited for contact.
@@ -10,7 +10,6 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const names = (page: Page) => page.getByRole('heading', { level: 2 })
 const row = (page: Page, name: string) => page.getByRole('listitem').filter({ hasText: new RegExp(`^${name}`) })
 const osloTime = (at: number) => new Date(at).toLocaleTimeString('nb-NO', { timeZone: 'Europe/Oslo', hour: '2-digit', minute: '2-digit' })
-const settle = (page: Page) => page.waitForTimeout(700) // taps wait 600 ms after the list changes
 const gone = (route: Route) => route.abort()
 
 async function showAgain(page: Page) {

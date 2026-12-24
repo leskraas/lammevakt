@@ -1,5 +1,5 @@
 import { expect, type Page, type Route } from '@playwright/test'
-import { openFarm, test } from './serve'
+import { openFarm, settle, test } from './serve'
 
 // What the farmer sees when a tap doesn't get through, and how it is saved later.
 
@@ -9,7 +9,6 @@ const names = (page: Page) => page.getByRole('heading', { level: 2 })
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const noContact = (page: Page) => page.getByText('Ingen kontakt siden')
 const osloTime = (at: number) => new Date(at).toLocaleTimeString('nb-NO', { timeZone: 'Europe/Oslo', hour: '2-digit', minute: '2-digit' })
-const settle = (page: Page) => page.waitForTimeout(700) // taps wait 600 ms after the list changes
 
 /** From here the server is gone, until the function that comes back is called. */
 async function stopServer(page: Page) {

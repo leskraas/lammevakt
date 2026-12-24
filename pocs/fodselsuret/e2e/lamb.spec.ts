@@ -1,5 +1,5 @@
-import { type Browser, expect, type Page, type Request, type Route } from '@playwright/test'
-import { loseAnswer, openFarm, test } from './serve'
+import { expect, type Page, type Request, type Route } from '@playwright/test'
+import { loseAnswer, openFarm, openOther, settle, test } from './serve'
 
 // «Lam født» and the clock between lambs, also when a tap doesn't get through or the other phone was first.
 
@@ -9,7 +9,6 @@ const names = (page: Page) => page.getByRole('heading', { level: 2 })
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const lamb = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(`^Lam født, (.*, )?${name}$`) })
 const frame = (page: Page) => page.locator('.lv-unsaved')
-const settle = (page: Page) => page.waitForTimeout(700) // taps wait 600 ms after the list changes
 const gone = (route: Route) => route.abort()
 const idle = (page: Page) => expect(page.locator('[aria-busy=true]'), 'no try is still on its way').toHaveCount(0)
 const osloTime = (at: number) => new Date(at).toLocaleTimeString('nb-NO', { timeZone: 'Europe/Oslo', hour: '2-digit', minute: '2-digit' })
@@ -20,12 +19,6 @@ function changes(page: Page) {
   const all: Request[] = []
   page.on('request', (request) => request.method() === 'POST' && request.postData()?.includes('"at"') && all.push(request))
   return all
-}
-
-async function openOther(browser: Browser, url: string) {
-  const other = await (await browser.newContext({ hasTouch: true })).newPage()
-  await openFarm(other, url)
-  return other
 }
 
 test('one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones', async ({ page, browser, playwright, serve }) => {

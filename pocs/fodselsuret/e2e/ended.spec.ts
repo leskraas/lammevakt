@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
-import { type Browser, expect, type Page, type Route } from '@playwright/test'
-import { loseAnswer, openFarm, test } from './serve'
+import { expect, type Page, type Route } from '@playwright/test'
+import { loseAnswer, openFarm, openOther, settle, test } from './serve'
 
 // «Ferdige», a finished lambing's page, and «Angre «Ferdig»» there.
 
@@ -12,7 +12,6 @@ const link = (page: Page, name: string | RegExp) => page.getByRole('link', { nam
 const heading = (page: Page) => page.getByRole('heading', { level: 1 })
 const rows = (page: Page) => page.locator('.lv-list').getByRole('listitem')
 const row = (page: Page, name: string) => page.getByRole('listitem').filter({ hasText: new RegExp(`^${name}`) })
-const settle = (page: Page) => page.waitForTimeout(700) // taps wait 600 ms after the list changes
 const gone = (route: Route) => route.abort()
 
 async function tap(page: Page, name: string | RegExp) {
@@ -27,12 +26,6 @@ async function open(page: Page, name: string | RegExp, title: string) {
   await settle(page)
   await link(page, name).tap()
   await expect(heading(page)).toHaveText(title)
-}
-
-async function openOther(browser: Browser, url: string) {
-  const other = await (await browser.newContext({ hasTouch: true })).newPage()
-  await openFarm(other, url)
-  return other
 }
 
 const seriousIn = async (page: Page) => (await new AxeBuilder({ page }).analyze()).violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')

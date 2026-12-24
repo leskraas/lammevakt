@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { expect, test as base, type Page, type Route } from '@playwright/test'
+import { type Browser, expect, test as base, type Page, type Route } from '@playwright/test'
 
 export const CODE = 'lam-eksempel'
 
@@ -39,3 +39,13 @@ export async function openFarm(page: Page, url: string) {
   await page.getByLabel('Gårdskode').fill(CODE)
   await page.getByRole('button', { name: 'Åpne' }).tap()
 }
+
+/** A second phone. */
+export async function openOther(browser: Browser, url: string) {
+  const other = await (await browser.newContext({ hasTouch: true })).newPage()
+  await openFarm(other, url)
+  return other
+}
+
+/** Taps wait 600 ms after the list changes. */
+export const settle = (page: Page) => page.waitForTimeout(700)

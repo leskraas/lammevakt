@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page, type Route } from '@playwright/test'
-import { openFarm, test } from './serve'
+import { openFarm, settle, test } from './serve'
 
 // One lambing's page: its steps, «Angre» there, and the way to it and back.
 
@@ -12,7 +12,6 @@ const heading = (page: Page) => page.getByRole('heading', { level: 1 })
 const names = (page: Page) => page.getByRole('heading', { level: 2 })
 const row = (page: Page, name: string) => page.getByRole('listitem').filter({ has: page.getByRole('heading', { name, exact: true }) })
 const steps = (page: Page) => page.locator('.lv-list').getByRole('listitem')
-const settle = (page: Page) => page.waitForTimeout(700) // taps wait 600 ms after the list changes
 const top = async (page: Page, name: string) => (await row(page, name).boundingBox())!.y
 const calls = '**/_serverFn/**'
 const gone = (route: Route) => route.abort()

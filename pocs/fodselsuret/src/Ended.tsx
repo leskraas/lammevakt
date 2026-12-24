@@ -1,7 +1,8 @@
-import { Fragment, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { clockTime, dateOf, duration, isLong, minutesBetween } from './clock'
 import type { Ended } from './db.server'
 import { Page } from './Page'
+import { Big, named, rowOf } from './shared'
 
 const lambsOf = ({ steps }: Ended) => steps.filter(({ kind }) => kind === 'lamb').length
 
@@ -15,22 +16,8 @@ const Span = ({ from, to }: { from: number; to: number }) => (
   </>
 )
 
-/** The number of a screen, with its unit. */
-export const Big = ({ parts }: { parts: [number, string][] }) => (
-  <span className="lv-big">
-    {parts.map(([n, unit], i) => (
-      <Fragment key={unit}>{i > 0 && ' '}<span>{n}<span className="lv-unit"> {unit}</span></span></Fragment>
-    ))}
-  </span>
-)
-
 /** «Ferdige»: the finished lambings, each a link that `linkTo` makes. */
-export function EndedPage({ ended, nameOf, rowOf, linkTo }: {
-  ended: Ended[]
-  nameOf: (one: Ended) => string
-  rowOf: (id: number) => string
-  linkTo: (id: number, children: ReactNode) => ReactNode
-}) {
+export function EndedPage({ ended, linkTo }: { ended: Ended[]; linkTo: (id: number, children: ReactNode) => ReactNode }) {
   return (
     <Page back="/" title="Ferdige">
       {ended.length === 0 ? <p className="lv-muted">Ingen ferdige fødsler ennå.</p> : (
@@ -38,7 +25,7 @@ export function EndedPage({ ended, nameOf, rowOf, linkTo }: {
           {ended.map((one) => (
             <li key={one.id} id={rowOf(one.id)} tabIndex={-1}>
               {linkTo(one.id, <>
-                <span><b>{nameOf(one)}</b> <span className="lv-small lv-muted"><Span from={one.steps[0].at} to={one.end.at} /></span></span>{' '}
+                <span><b>{named(one)}</b> <span className="lv-small lv-muted"><Span from={one.steps[0].at} to={one.end.at} /></span></span>{' '}
                 {lambsOf(one) > 0 && <span className="whole">{lambsOf(one)} lam</span>}
               </>)}
             </li>

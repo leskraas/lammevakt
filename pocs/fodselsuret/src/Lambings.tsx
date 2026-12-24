@@ -3,11 +3,12 @@ import { Fragment, type ReactNode, startTransition, useEffect, useId, useLayoutE
 import type { Reason } from './actions.server'
 import { finish, inTime, lamb, list, start, undo, waterBag } from './api'
 import { clockTime, duration, reading, runningClock, startTime, type Step } from './clock'
-import { Big, EndedPage, Summary } from './Ended'
+import { EndedPage, Summary } from './Ended'
 import { CHECK, FORWARD, Icon } from './Icon'
 import { LambingPage } from './LambingPage'
 import { NAME_LENGTH } from './name'
 import { type Place, QUIET, useLeave } from './Page'
+import { Big, named, rowOf } from './shared'
 import { allUndos, clearBar, discardUndo, isRefused, offerLateUndo, offerUndo, openUndo, placeUndos, settleUndo, type Undo, UndoBar, undoOf, useUndos } from './Undo'
 import { allIn, allSteps, drop, keep, savedStep, seen, sending, STEP_NAMES, type StepTap, stepsOf, TAP_NAMES, type Tap, unsavedTaps, useUnsavedTaps } from './unsaved'
 
@@ -19,8 +20,6 @@ type Finished = Lambing & { finishedAt: number | undefined }
 type Unstarted = { name: string; tap: Tap }
 type Answer = Awaited<ReturnType<typeof start>>
 
-const named = ({ name }: { name: string }) => name || 'Uten navn'
-const rowOf = (id: number) => `lambing-${id}`
 const rowOfTap = (tap: Tap) => (tap.kind === 'start' ? `start-${tap.key}` : rowOf(tap.id))
 const focusHeading = () => document.querySelector('h1')?.focus({ preventScroll: true })
 const focusLambing = (id: number) => (document.getElementById(rowOf(id)) ?? document.querySelector('h1'))?.focus({ preventScroll: true })
@@ -38,7 +37,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   const place: Place = useMatches({ select: (all) => all.at(-1)?.routeId === '/_farm/ferdige' }) ? '/ferdige' : '/'
   const [lambings, setLambings] = useState(first.lambings)
   const [ended, setEnded] = useState(first.ended) // every finished one
-  const [finished, setFinished] = useState<Finished[]>([]) // here, since the last start, or with an unsaved step
+  const [lines, setLines] = useState<Finished[]>([]) // the finished ones that stand in the list: here, since the last start, or with an unsaved step
   const [changed, setChanged] = useState<{ row: string; by: 'start' | 'step' | 'finish' | 'unsaved' }>() // the last change made here
   const unsaved = useUnsavedTaps()
   const bars = useUndos()
@@ -92,10 +91,10 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     const line = { ...lambing, finishedAt }
     seen.set(id, line)
     quietUntil.current = Date.now() + QUIET // the line may push the others down
-    setFinished((all) => [...all.filter((one) => one.id !== id), line])
+    setLines((all) => [...all.filter((one) => one.id !== id), line])
   }
 
-  const removeLine = (gone: number) => setFinished((all) => all.filter(({ id }) => id !== gone))
+  const removeLine = (gone: number) => setLines((all) => all.filter(({ id }) => id !== gone))
 
   /**
    * Takes in a list. What it has saved is no longer unsaved, but a refused step stays until the farmer discards it.
@@ -110,7 +109,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     setLambings(next)
     setEnded(ended)
     // A «Ferdig» that was undone, here or on the other phone: the lambing goes on, and so may its refused steps.
-    setFinished((all) => all.filter(({ id }) => !next.some((lambing) => lambing.id === id)).map((line) => ({ ...line, ...seen.get(line.id) })))
+    setLines((all) => all.filter(({ id }) => !next.some((lambing) => lambing.id === id)).map((line) => ({ ...line, ...seen.get(line.id) })))
     // The same when the step they were refused for is undone.
     const ids = new Set(next.flatMap(({ steps }) => steps.map(({ id }) => id)))
     keep(unsavedTaps().filter((tap) => tap.refused && !isGone(tap) && !('id' in tap.refused && ids.has(tap.refused.id))).map((tap) => ({ ...tap, refused: undefined })))
@@ -328,7 +327,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
         addLine(tap.id, answer.finishedAt)
         setChanged({ row: rowOf(tap.id), by: 'finish' })
       } else if (saved) {
-        if (tap.kind === 'start') setFinished((all) => all.filter(({ id }) => unsavedTaps().some((one) => rowOfTap(one) === rowOf(id))))
+        if (tap.kind === 'start') setLines((all) => all.filter(({ id }) => unsavedTaps().some((one) => rowOfTap(one) === rowOf(id))))
         const step = savedStep(tap, next!.lambings)
         if (step) offerUndo(saved, step)
         setChanged({ row: rowOf(saved.id), by: tap.kind === 'start' ? 'start' : 'step' })
@@ -466,10 +465,10 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     )
   }
   if (place === '/ferdige')
-    return <EndedPage ended={ended} nameOf={named} rowOf={rowOf} linkTo={(id, children) => linkTo(id, { className: 'open' }, <>{children}{chevron}</>)} />
+    return <EndedPage ended={ended} linkTo={(id, children) => linkTo(id, { className: 'open' }, <>{children}{chevron}</>)} />
 
   const unstarted = unsaved.flatMap((tap): Unstarted[] => (tap.kind === 'start' ? [{ name: tap.name, tap }] : []))
-  const byId = [...lambings, ...finished].sort((a, b) => a.id - b.id)
+  const byId = [...lambings, ...lines].sort((a, b) => a.id - b.id)
   const rows: (Lambing | Finished | Unstarted)[] = [...byId, ...unstarted].sort((a, b) => limitOf(a) - limitOf(b))
   return (
     <>
