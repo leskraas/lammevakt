@@ -13,6 +13,9 @@ A TanStack Start app in `src/` (ADR 0002). «Fjøset» has the camera's newest p
 came and how old it is by the receiver's clock. While it is open it asks the receiver every 5 seconds. From 10 minutes
 without a picture it says that it can't see the barn, and after 5 seconds without an answer that it gets none.
 
+«Måtte hjelpe» and «Lam født nå» at the bottom of «Fjøset» store a mark with one tap (`src/marks.ts`), in Neon through
+`src/db.server.ts`. The app makes its own table at the first mark, and no page asks the database, so that Neon can sleep.
+
 «Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first,
 with each gap of more than 10 minutes where it was, and a line over the whole day.
 A tap on a picture opens every picture from its ten minutes, large and one at a time, at an address in UTC such as
@@ -30,7 +33,7 @@ pnpm install --frozen-lockfile
 RECEIVER_URL=http://127.0.0.1:8080 RECEIVER_KEY="$KEY" pnpm dev   # http://127.0.0.1:4110
 ```
 
-`CAMERA` picks the camera, `cam-1` when it is not set. The key stays on the server.
+`DATABASE_URL` is `memory` with `pnpm dev`: a database in the server's memory, gone when it stops. `CAMERA` picks the camera, `cam-1` when it is not set. The key stays on the server.
 `FARM_CODE` is the farm's code, 10 to 200 characters; `pnpm dev` uses the made-up `lam-eksempel` when it is not set.
 
 ### Who gets in
@@ -61,6 +64,7 @@ For the owner, in this order:
    | `RECEIVER_URL` | the receiver's address, `https://fjos.example.no` |
    | `RECEIVER_KEY` | the key from the receiver's settings |
    | `CAMERA` | only when it is not `cam-1` |
+   | `DATABASE_URL` | the address of a Neon database that nothing else uses, `postgres://…`. For production only |
 
 3. **Put the app online**: deploy `main`, and type the code. What it says when a setting is wrong:
 
@@ -69,6 +73,7 @@ For the owner, in this order:
    | «Får ikke kontakt. Prøv igjen.» | `FARM_CODE` is missing or too short or long, or `RECEIVER_URL` or `RECEIVER_KEY` is missing or wrong. The log says why |
    | «Feil kode. Prøv igjen.» for the right code | `FARM_CODE` is mistyped. The log says nothing |
    | «Får ikke kontakt med Lammevakt» on «Fjøset», behind the code | `CAMERA` is wrong, when it is there from the start. The log says why |
+   | «Lam født 03:12 er ikke lagret.» for every mark | `DATABASE_URL` is missing or wrong. All else works. The log says why, without the address |
 
 The code must be hard to guess: Fødselsuret opens with the same one, and each app allows ten wrong tries per 10 minutes. The app only checks that it has
 10 to 200 characters. For a new code, small letters, digits and single hyphens are easy to type on a phone. Change it in
@@ -83,7 +88,7 @@ Open the page in Safari and type the code there first, then add it to the home s
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
 uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
-`docs/agents/verify/features/newest-picture.md` and `natta.md` and `ten-minutes.md` beside it.
+`docs/agents/verify/features/newest-picture.md`, and `natta.md`, `ten-minutes.md` and `marks.md` beside it.
 
 ## The receiver
 

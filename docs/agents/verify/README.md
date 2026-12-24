@@ -7,6 +7,7 @@ phone viewport with Playwright, and what counts as evidence.
   with Playwright, with a receiver behind it: [features/newest-picture.md](features/newest-picture.md).
   Its page «Natta», the last day: [features/natta.md](features/natta.md).
   Its page «Tall for 7 dager»: [features/numbers.md](features/numbers.md).
+  «Lam født nå» and «Måtte hjelpe»: [features/marks.md](features/marks.md).
   It opens with the farm's code: [features/farm-code.md](features/farm-code.md).
   Every picture from ten minutes: [features/ten-minutes.md](features/ten-minutes.md).
 - `pocs/fjosopptakeren`, the receiver, has no screen. Drive it over FTP and HTTP:
@@ -60,6 +61,7 @@ For «Fjøset», «Natta» with its ten minutes, and «Tall for 7 dager», set f
 | What | Limit |
 | --- | --- |
 | Questions to `/_serverFn/` while «Fjøset» is open | 1 every 5 seconds, 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» unless one is on its way |
+| Saves (POST to `/_serverFn/`) for each mark on «Fjøset», and questions to the database from an open page | 1, and 1 more for each new tap on one that is not stored; 0 |
 | Questions to `/_serverFn/` when «Natta» is opened, and the size of the answer | 1, under 20 kB for a day without gaps; under 35 kB with 144 gaps, the most a day can have |
 | Questions to `/_serverFn/` when ten minutes are opened from «Natta», for each ten minutes gone on into, for ones that are over gone back into, and on the way back to «Natta» | 1, 1, 0, 0 |
 | Questions to `/_serverFn/` while «Natta», or ten minutes opened from it, stays open | 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» |

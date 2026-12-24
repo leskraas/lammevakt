@@ -23,8 +23,8 @@
 - «Se natta», 407 px from the top at 390 px, opens [Natta](natta.md). From 320 to 430 px it stands still with a new
   picture, an old one (to six weeks, in any month) and no answer. Under 390 px it stands 20 px lower than the words of
   today need, since there the longest words take one line more.
-- «Tall for 7 dager», 8 px from the bottom of the screen, opens [the numbers](numbers.md). On a screen too short for it
-  and «Prøv igjen», under about 640 px, it comes last on the page. It stands still with and without an answer on both, also when the fact
+- «Tall for 7 dager», 168 px from the bottom of the screen, above [the two marks](marks.md), opens [the numbers](numbers.md). On a screen too short for it
+  and «Prøv igjen», under about 800 px, it comes last on the page. It stands still with and without an answer on both, also when the fact
   takes three lines (a picture over 20 hours old on a small phone).
 - «Venter på det første bildet» before the camera has sent anything.
 
@@ -35,7 +35,7 @@ Launch the receiver as [the guide](../README.md) says, then in the same shell, f
 ```bash
 export APP_PORT=14110
 pnpm --dir pocs/fjosopptakeren install --frozen-lockfile && pnpm --dir pocs/fjosopptakeren build
-RECEIVER_URL="http://127.0.0.1:$PORT" RECEIVER_KEY="$KEY" FARM_CODE=lam-eksempel HOST=127.0.0.1 PORT=$APP_PORT \
+RECEIVER_URL="http://127.0.0.1:$PORT" RECEIVER_KEY="$KEY" FARM_CODE=lam-eksempel DATABASE_URL=memory HOST=127.0.0.1 PORT=$APP_PORT \
   node pocs/fjosopptakeren/.output/server/index.mjs > "$QA_DIR/app-log" 2>&1 & APP=$!
 ```
 
@@ -46,7 +46,7 @@ It shows the camera `cam-1`; `CAMERA=cam-2` in front shows another.
 ## Driving it with Playwright
 
 - The picture is `getByRole('img', { name: /bilde fra fjøset/ })`, «Siste» or «Gammelt» in front, the sentence under it an `h2`. With a
-  picture the age stands there instead, `.lv-num`. The header's state is `getByRole('status')`, and the only button
+  picture the age stands there instead, `.lv-num`. The header's state is `getByRole('status').first()`; the last one is the bar over the marks. The buttons are the two marks and
   «Prøv igjen», «Prøver» while it asks: «Se natta» and «Tall for 7 dager» are links. The picture's `src` is a `blob:` address: read its bytes with `fetch` in the page.
 - The page asks with a GET to `/_serverFn/` when it is opened, every 5 seconds, and at once on `visibilitychange`.
   Hold those requests, or the ones to `/bilde/`, with `page.route` to see «Henter siste bilde» for 5 seconds and then

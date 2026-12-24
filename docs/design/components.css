@@ -384,6 +384,49 @@
 .lv-undo .lv-btn[aria-busy=true] { /* the bar has the tone of a pressed button */
   background: var(--control);
 }
+/* The two marks fixed at the bottom edge: lv-marks holds a role=status with the lv-undo, and then the lv-dock.
+   The page ends with padding-bottom: var(--marks), room for them both. */
+:root { --marks: calc(168px + env(safe-area-inset-bottom)); }
+@media (max-width: 250px) { /* text at 200 %: the bar has three lines */
+  :root { --marks: calc(200px + env(safe-area-inset-bottom)); }
+}
+html:has(.lv-marks) {
+  scroll-padding-bottom: var(--marks);
+}
+.lv-marks {
+  position: fixed;
+  inset: auto 0 0;
+  max-width: 600px;
+  margin: 0 auto;
+  pointer-events: none;
+}
+.lv-marks > * > * {
+  pointer-events: auto;
+}
+.lv-marks .lv-dock {
+  grid-template-columns: minmax(0,1fr) minmax(0,1.15fr);
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+.lv-marks .lv-dock .lv-btn[aria-disabled=true] { /* until a tap works */
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+}
+.lv-marks .lv-undo {
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0 16px;
+  padding-right: 18px;
+}
+.lv-check { /* the check, or its room while the mark is on its way */
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+@media (max-width: 350px) {
+  .lv-marks .lv-dock svg { display: none; }
+  .lv-marks .lv-dock .lv-btn { padding: 0 4px; }
+}
 .lv-grid {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));

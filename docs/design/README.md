@@ -195,6 +195,12 @@ did not get through, or that the server refused, makes it dashed and without
 the check (`lv-undo lv-undo-failed`): «er ikke angret.» with «Prøv igjen», or
 with the reason and only «Forkast».
 
+**Marks** (`lv-marks`, `lv-dock`, `lv-undo`). «Måtte hjelpe» and «Lam født nå» fixed at the bottom edge, 1 : 1.15, with
+the bar 12 px above them. The page keeps `--marks` free at its end, so no button moves with the bar. The bar says
+«Lam født 03:12» at once, with «Lagrer» in `muted` and room for the check (`lv-check`), then with the check. A mark that is
+not stored has no check, and a dashed edge: «Lam født 03:12 er ikke lagret.» Until a tap works the buttons have no surface
+and `muted` words. At 350 px and narrower the icons go.
+
 **Not saved** (`lv-unsaved`). A dashed frame: what was not saved, its time, and
 that no clock is running, or since when the old one runs. «Prøv igjen» keeps
 the time of the first tap. A step the server refuses has the reason instead of

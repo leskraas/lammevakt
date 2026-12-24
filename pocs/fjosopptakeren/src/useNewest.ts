@@ -22,10 +22,11 @@ type Seen = {
   silentFor: number
 }
 
-/** Asks for the newest picture for as long as the page is open. `ask` asks at once, or joins the question on its way. */
+/** Asks for the newest picture for as long as the page is open. `ask` asks at once, or joins the question on its way. `now` is the receiver's clock, and the phone's until it has answered. */
 export function useNewest() {
   const [seen, setSeen] = useState<Seen>({ picture: null, age: 0, state: 'fetching', silentFor: 0 })
   const askNow = useRef(async () => {})
+  const clockNow = useRef(Date.now)
 
   useEffect(() => {
     // The phone's clock only measures how long ago something happened here. It goes on while the phone sleeps, unlike performance.now().
@@ -169,6 +170,7 @@ export function useNewest() {
       if (!document.hidden) ask()
     }
 
+    clockNow.current = () => Date.now() + ahead
     askNow.current = () => asking ?? ask()
     ask()
     const clock = setInterval(look, 250)
@@ -184,5 +186,5 @@ export function useNewest() {
     }
   }, [])
 
-  return { ...seen, ask: () => askNow.current() }
+  return { ...seen, ask: () => askNow.current(), now: () => clockNow.current() }
 }
