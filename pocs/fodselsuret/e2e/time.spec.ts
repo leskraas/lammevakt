@@ -187,6 +187,15 @@ test('a time the server refuses after a step on the other phone stays with the r
   await button(page, 'Lagre tid').tap()
   await expect(page.locator('.lv-num'), 'the page is now the finished lambing’s').toContainText('fra start til ferdig')
   await expect(frame(page)).toHaveText(new RegExp(`^«Vannblære» ${plus(bag, -5)} er ikke lagret\\. Fødselen er ferdig \\d\\d:\\d\\d\\.Forkast$`))
+
+  await test.step('after «Angre «Ferdig»» it can be tried again, in the form', async () => {
+    await settle(page)
+    await page.getByRole('button', { name: /^Angre «Ferdig»/ }).tap()
+    await expect(field(page)).toHaveValue(plus(bag, -5))
+    await save(page, 'Prøv igjen')
+    await expect(frame(page)).toHaveCount(0)
+    expect(await timeOf(page, 'Vannblære')).toBe(plus(bag, -5))
+  })
 })
 
 test('after a new time the undo bar in the list has it too, and takes back the step', async ({ page, serve }) => {

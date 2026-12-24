@@ -48,7 +48,15 @@ export function LambingPage({ back, name, steps, now, undo, reason, waits, busy,
   const last = undo.steps.at(-1)!
   const lastStep = <span className="whole">«{STEP_NAMES[last.kind]}» {startTime(last.at, now)}</span>
   const retries = time ? unsaved.filter((tap): tap is TimeTap => tap.kind === 'time' && canRetry(tap, time.steps, now)) : []
-  const [open, setOpen] = useState<number | undefined>(() => retries[0]?.step ?? steps.findLast(({ kind }) => kind !== 'finished')!.id) // one form at a time, and the last step's also after «Angre «Ferdig»»
+  const firstOpen = () => retries[0]?.step ?? steps.findLast(({ kind }) => kind !== 'finished')!.id
+  const [open, setOpen] = useState<number | undefined>(firstOpen) // one form at a time
+  const goesOn = !!time
+  const [wentOn, setWentOn] = useState(goesOn)
+  if (goesOn !== wentOn) {
+    // Finished, or after «Angre «Ferdig»»: then the page opens anew, with the steps as they are now.
+    setWentOn(goesOn)
+    setOpen(firstOpen())
+  }
   const openNow = useRef(open) // also for a save that began before another form was opened
   openNow.current = open
   const inForm = retries.find(({ step }) => step === open)
