@@ -1,0 +1,42 @@
+Broken on purpose:
+--- a/pocs/fjosopptakeren/src/useTen.ts
++++ b/pocs/fjosopptakeren/src/useTen.ts
+-    if (!list) return void (kept.current += by)
++    if (!list) return
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/ten.spec.ts:173:1 › taps while the list is on its way are kept, and taken when it comes, also on into other ten minutes (5.7s)
+
+
+  1) e2e/ten.spec.ts:173:1 › taps while the list is on its way are kept, and taken when it comes, also on into other ten minutes 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Bilde 3 av 4"
+    Received: "Bilde 1 av 4"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        8 × locator resolved to <span role="status"> </span>
+          - unexpected value " "
+        6 × locator resolved to <span role="status">Bilde 1 av 4</span>
+          - unexpected value "Bilde 1 av 4"
+
+
+      189 |   await cell(page, '02:20').tap()
+      190 |   await twoTaps(next(page), '02:20:01')
+    > 191 |   await expect(count(page)).toHaveText('Bilde 3 av 4')
+          |                             ^
+      192 |   await expect(time(page)).toHaveText('02:25:01')
+      193 |
+      194 |   await next(page).tap()
+        at /tmp/claude-0/s/757054861048/scratchpad/run.DKbV/wt/92-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:191:29
+
+
+  1 failed
+    e2e/ten.spec.ts:173:1 › taps while the list is on its way are kept, and taken when it comes, also on into other ten minutes 

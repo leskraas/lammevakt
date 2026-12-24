@@ -1,0 +1,41 @@
+Broken on purpose:
+--- a/pocs/fjosopptakeren/src/routes/natta.$ten.tsx
++++ b/pocs/fjosopptakeren/src/routes/natta.$ten.tsx
+-  const button = (by: number, beyond?: Picture | null) => ({ 'aria-disabled': silent || !(!list || pictures[at + by] || beyond), onClick: () => step(by) }) // until the list is here the taps are kept, so it looks ready
++  const button = (by: number, beyond?: Picture | null) => ({ 'aria-disabled': false, onClick: () => step(by) }) // until the list is here the taps are kept, so it looks ready
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/ten.spec.ts:123:1 › the buttons go on into the ten minutes before and after, also across a gap, and «Natta» is still one step back (5.9s)
+
+
+  1) e2e/ten.spec.ts:123:1 › the buttons go on into the ten minutes before and after, also across a gap, and «Natta» is still one step back 
+
+    Error: expect(locator).toBeDisabled() failed
+
+    Locator:  getByRole('button').last()
+    Expected: disabled
+    Received: enabled
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeDisabled" getByRole('button').last() with timeout 5000ms
+      - waiting for getByRole('button').last()
+        14 × locator resolved to <button type="button" class="lv-btn" aria-disabled="false">…</button>
+           - unexpected value "enabled"
+
+
+      146 |   await shows('2027-04-07T00:30Z', '02:30:16', 'Bilde 2 av 2', '02:30–02:40', ['Forrige', 'Neste'])
+      147 |   const off = async (button: ReturnType<typeof next>) => {
+    > 148 |     await expect(button).toBeDisabled()
+          |                          ^
+      149 |     await expect(button).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+      150 |     await expect(button).toHaveCSS('color', 'rgb(170, 179, 170)')
+      151 |     const [before, shown] = [await button.boundingBox(), await time(page).textContent()]
+        at off (/tmp/claude-0/s/757054861048/scratchpad/run.DKbV/wt/92-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:148:26)
+        at /tmp/claude-0/s/757054861048/scratchpad/run.DKbV/wt/92-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:156:9
+
+
+  1 failed
+    e2e/ten.spec.ts:123:1 › the buttons go on into the ten minutes before and after, also across a gap, and «Natta» is still one step back 

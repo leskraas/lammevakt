@@ -1,0 +1,40 @@
+Broken on purpose:
+--- a/pocs/fjosopptakeren/src/styles.css
++++ b/pocs/fjosopptakeren/src/styles.css
+-  .ten-page { max-width: none; display: grid; grid-template: auto 1fr / minmax(0, 1fr) 264px; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
++  .ten-page { max-width: none; grid-template: auto 1fr / minmax(0, 1fr) 264px; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/ten.spec.ts:210:1 › on a phone on its side the picture fills the height, and all the rest is beside it without scrolling (3.2s)
+
+
+  1) e2e/ten.spec.ts:210:1 › on a phone on its side the picture fills the height, and all the rest is beside it without scrolling 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+        "height": 390,
+    -   "width": 580,
+    +   "width": 844,
+        "x": 0,
+    -   "y": 0,
+    +   "y": 52,
+      }
+
+      218 |   await expectGoodPage(page)
+      219 |   await page.setViewportSize({ width: 844, height: 390 })
+    > 220 |   expect(await page.getByRole('img').boundingBox()).toEqual({ x: 0, y: 0, width: 580, height: 390 })
+          |                                                     ^
+      221 |   for (const part of [page.getByRole('link', { name: 'Natta', exact: true }), time(page), slider(page), previous(page), next(page)]) {
+      222 |     await expect(part).toBeInViewport({ ratio: 1 })
+      223 |     expect((await part.boundingBox())!.x).toBeGreaterThanOrEqual(580)
+        at /tmp/claude-0/s/757054861048/scratchpad/run.DKbV/wt/92-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:220:53
+
+
+  1 failed
+    e2e/ten.spec.ts:210:1 › on a phone on its side the picture fills the height, and all the rest is beside it without scrolling 

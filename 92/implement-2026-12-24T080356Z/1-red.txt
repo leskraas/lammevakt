@@ -1,0 +1,40 @@
+Broken on purpose:
+--- a/pocs/fjosopptakeren/src/routes/natta.$ten.tsx
++++ b/pocs/fjosopptakeren/src/routes/natta.$ten.tsx
+-            style={{ '--at': at / (pictures.length - 1) } as React.CSSProperties} onChange={(event) => show(pictures[event.target.valueAsNumber])} />
++            style={{ '--at': at / (pictures.length - 1) } as React.CSSProperties} onChange={(event) => undefined} />
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/ten.spec.ts:89:1 › the slider reaches any picture in one drag and with the keyboard, and with one picture it is hidden and nothing moves (6.0s)
+
+
+  1) e2e/ten.spec.ts:89:1 › the slider reaches any picture in one drag and with the keyboard, and with one picture it is hidden and nothing moves 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Bilde 40 av 40"
+    Received: "Bilde 1 av 40"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <span role="status">Bilde 1 av 40</span>
+           - unexpected value "Bilde 1 av 40"
+
+
+      106 |   for (const [nth, shown] of [[40, '02:29:46'], [17, '02:24:01']] as const) {
+      107 |     await page.mouse.move(thumb(nth), y + 24, { steps: 5 })
+    > 108 |     await expect(count(page)).toHaveText(`Bilde ${nth} av 40`)
+          |                               ^
+      109 |     await expect(time(page)).toHaveText(shown)
+      110 |     await expect(page.getByRole('img')).toHaveAccessibleName(`Bilde fra fjøset, ${shown}`)
+      111 |     await expect(slider(page)).toHaveAttribute('aria-valuetext', `${shown}, bilde ${nth} av 40`)
+        at /tmp/claude-0/s/757054861048/scratchpad/run.DKbV/wt/92-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:108:31
+
+
+  1 failed
+    e2e/ten.spec.ts:89:1 › the slider reaches any picture in one drag and with the keyboard, and with one picture it is hidden and nothing moves 

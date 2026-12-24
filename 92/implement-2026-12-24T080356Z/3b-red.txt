@@ -1,0 +1,46 @@
+Broken on purpose:
+--- a/pocs/fjosopptakeren/receiver/receiver/store.py
++++ b/pocs/fjosopptakeren/receiver/receiver/store.py
+-                (camera, as_text(now - timedelta(days=1)), as_text(start)),
++                (camera, as_text(now - timedelta(days=9)), as_text(start)),
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/ten.spec.ts:123:1 › the buttons go on into the ten minutes before and after, also across a gap, and «Natta» is still one step back (6.6s)
+
+
+  1) e2e/ten.spec.ts:123:1 › the buttons go on into the ten minutes before and after, also across a gap, and «Natta» is still one step back 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('button')
+    Timeout: 5000ms
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "Forrige",
+    +   "Til 06:41",
+        "Til 02:19",
+      ]
+
+    Call log:
+      - Expect "toHaveText" getByRole('button') with timeout 5000ms
+      - waiting for getByRole('button')
+        14 × locator resolved to 2 elements
+
+
+      129 |   const asked = asksFor(page, '/_serverFn/')
+      130 |   const shows = async (address: string, shown: string, nth: string, range: string, buttons: string[]) => {
+    > 131 |     await expect(page.getByRole('button')).toHaveText(buttons)
+          |                                            ^
+      132 |     await expect(page).toHaveURL(`${barn.url}natta/${address}`)
+      133 |     await expect(page).toHaveTitle(`Bilder fra ${range.slice(0, 5)}, Fjøset`)
+      134 |     await expect(time(page)).toHaveText(shown)
+        at shows (/tmp/claude-0/s/757054861048/scratchpad/run.DKbV/wt/92-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:131:44)
+        at /tmp/claude-0/s/757054861048/scratchpad/run.DKbV/wt/92-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:162:9
+
+
+  1 failed
+    e2e/ten.spec.ts:123:1 › the buttons go on into the ten minutes before and after, also across a gap, and «Natta» is still one step back 
