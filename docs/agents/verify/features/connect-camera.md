@@ -71,7 +71,7 @@ Stop it with `kill $CLAUDE`. `$QA_DIR/claude-log` has one line for each question
 - «Stemmer ikke» gives «Se selv: Er hele bingen i bildet?». It stays there, and no later picture is asked about, until the page is opened again.
 - A picture from before the page was opened gets no words. Neither the list nor «Ferdig» ever moves.
 - Without one of the two settings: no words at any time, no line in `claude-log`, and the app's log names the setting.
-- `pocs/fjosopptakeren/e2e/sight.spec.ts` does all of this.
+- `pocs/fjosopptakeren/e2e/sight.spec.ts` does all of this but `left` and `far`.
 
 ## Gotchas
 
