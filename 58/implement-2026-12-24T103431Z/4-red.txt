@@ -1,0 +1,27 @@
+Criterion 4 broken in src/routes/_farm.ferdige.tsx:
+-export const Route = createFileRoute('/_farm/ferdige')({})
++export const Route = createFileRoute('/_farm/ferdige')({ loader: () => fetch('/_serverFn/ferdige').catch(() => {}) })
+
+Running 1 test using 1 worker
+  ✘  1 e2e/ended.spec.ts:43:1 › «Ferdige» has the finished lambings, newest first, and each opens with every step, without a request (6.3s)
+  1) e2e/ended.spec.ts:43:1 › «Ferdige» has the finished lambings, newest first, and each opens with every step, without a request 
+    Error: expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 5
+    - Array []
+    + Array [
+    +   "http://127.0.0.1:4178/_serverFn/ferdige",
+    +   "http://127.0.0.1:4178/_serverFn/ferdige",
+    +   "http://127.0.0.1:4178/_serverFn/ferdige",
+    + ]
+      77 |   await expect(page).toHaveURL(url)
+      78 |   await expect(row(page, 'I gang'), 'the unsaved tap is kept').toContainText('er ikke lagret')
+    > 79 |   expect(asked).toEqual([])
+         |                 ^
+      80 | })
+      81 |
+      82 | test('«Ferdige» is there with nothing finished, and the «ferdig» line opens the lambing', async ({ page, serve }) => {
+        at /tmp/claude-0/s/122578026603/scratchpad/run.nSfR/wt/58-implement/pocs/fodselsuret/e2e/ended.spec.ts:79:17
+    Error Context: test-results/ended-«Ferdige»-has-the-fi-51ef7-very-step-without-a-request/error-context.md
+  1 failed
+    e2e/ended.spec.ts:43:1 › «Ferdige» has the finished lambings, newest first, and each opens with every step, without a request 

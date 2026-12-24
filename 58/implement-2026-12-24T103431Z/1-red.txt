@@ -1,0 +1,34 @@
+Criterion 1 broken in src/db.server.ts:
+-  return { now, lambings: all.filter((one) => !isEnded(one)) as Lambing[], ended: ended.sort((a, b) => b.end.at - a.end.at) }
++  return { now, lambings: all.filter((one) => !isEnded(one)) as Lambing[], ended: ended.sort((a, b) => a.end.at - b.end.at) }
+
+Running 1 test using 1 worker
+  ✘  1 e2e/ended.spec.ts:43:1 › «Ferdige» has the finished lambings, newest first, and each opens with every step, without a request (9.6s)
+  1) e2e/ended.spec.ts:43:1 › «Ferdige» has the finished lambings, newest first, and each opens with every step, without a request 
+    Error: expect(locator).toHaveText(expected) failed
+    Locator: locator('.lv-list').getByRole('listitem')
+    Timeout: 5000ms
+    - Expected  - 2
+    + Received  + 2
+      Array [
+    -   /^C \d+\. [a-z]+, \d\d:\d\d–\d\d:\d\d ?$/,
+    +   "A 23. desember, 07:01–08:41 1 lam",
+        "B 23. desember, 06:38–09:41 2 lam",
+    -   /^A \d+\. [a-z]+, \d\d:\d\d–\d\d:\d\d 1 lam$/,
+    +   "C 23. desember, 10:21–10:51 ",
+      ]
+    Call log:
+      - Expect "toHaveText" locator('.lv-list').getByRole('listitem') with timeout 5000ms
+      - waiting for locator('.lv-list').getByRole('listitem')
+        14 × locator resolved to 3 elements
+      53 |   await expect(page).toHaveURL(`${url}ferdige`)
+      54 |   await expect(heading(page)).toBeFocused()
+    > 55 |   await expect(rows(page)).toHaveText([says('C DATE, TIME–TIME ?'), says('B DATE, TIME–TIME 2 lam'), says('A DATE, TIME–TIME 1 lam')])
+         |                            ^
+      56 |   for (const one of await rows(page).all()) expect((await one.boundingBox())!.height).toBeGreaterThanOrEqual(72)
+      57 |   expect(await seriousIn(page)).toEqual([])
+      58 |
+        at /tmp/claude-0/s/122578026603/scratchpad/run.nSfR/wt/58-implement/pocs/fodselsuret/e2e/ended.spec.ts:55:28
+    Error Context: test-results/ended-«Ferdige»-has-the-fi-51ef7-very-step-without-a-request/error-context.md
+  1 failed
+    e2e/ended.spec.ts:43:1 › «Ferdige» has the finished lambings, newest first, and each opens with every step, without a request 

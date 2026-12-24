@@ -1,0 +1,34 @@
+Criterion 2 broken in src/Lambings.tsx:
+-    const steps = openedEnd ? [...openedEnd.steps, openedEnd.end] : opened.steps
++    const steps = openedEnd ? openedEnd.steps : opened.steps
+
+Running 1 test using 1 worker
+  ✘  1 e2e/ended.spec.ts:43:1 › «Ferdige» has the finished lambings, newest first, and each opens with every step, without a request (10.7s)
+  1) e2e/ended.spec.ts:43:1 › «Ferdige» has the finished lambings, newest first, and each opens with every step, without a request 
+    Error: expect(locator).toHaveText(expected) failed
+    Locator: locator('.lv-list').getByRole('listitem')
+    Timeout: 5000ms
+    - Expected  - 1
+    + Received  + 0
+      Array [
+        "06:38 Fødsel i gang",
+        "08:33 Vannblære",
+        "08:55 Lam født, lam 1",
+        "09:17 Lam født, lam 2",
+    -   /^\d\d:\d\d Ferdig$/,
+      ]
+    Call log:
+      - Expect "toHaveText" locator('.lv-list').getByRole('listitem') with timeout 5000ms
+      - waiting for locator('.lv-list').getByRole('listitem')
+        14 × locator resolved to 4 elements
+      61 |   await expect(page.locator('.lv-num')).toHaveText('2 lam på 3 t 3 min')
+      62 |   await expect(page.locator('.lv-facts')).toHaveText(says('DATE'))
+    > 63 |   await expect(rows(page)).toHaveText(['Fødsel i gang', 'Vannblære', 'Lam født, lam 1', 'Lam født, lam 2', 'Ferdig'].map((step) => says(`TIME ${step}`)))
+         |                            ^
+      64 |   await expect(page.getByRole('button'), 'no time can be changed').toHaveText([says('Angre «Ferdig» TIME')])
+      65 |   await expect(page.locator('body')).not.toContainText(/hjelp|ring |bør|Endre/i)
+      66 |   expect(await seriousIn(page)).toEqual([])
+        at /tmp/claude-0/s/122578026603/scratchpad/run.nSfR/wt/58-implement/pocs/fodselsuret/e2e/ended.spec.ts:63:28
+    Error Context: test-results/ended-«Ferdige»-has-the-fi-51ef7-very-step-without-a-request/error-context.md
+  1 failed
+    e2e/ended.spec.ts:43:1 › «Ferdige» has the finished lambings, newest first, and each opens with every step, without a request 

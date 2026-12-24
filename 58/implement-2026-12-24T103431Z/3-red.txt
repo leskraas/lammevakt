@@ -1,0 +1,28 @@
+Criterion 3 broken in src/actions.server.ts:
+-    change: `change as (delete from step where id = $3::int and id = (select id from ${LAST}) returning *),
++    change: `change as (delete from step where kind <> 'finished' and id = $3::int and id = (select id from ${LAST}) returning *),
+
+Running 1 test using 1 worker
+  ✘  1 e2e/ended.spec.ts:103:1 › «Angre «Ferdig»» on an old lambing puts it back with its clock, on both phones (9.1s)
+  1) e2e/ended.spec.ts:103:1 › «Angre «Ferdig»» on an old lambing puts it back with its clock, on both phones 
+    Error: expect(locator).toContainText(expected) failed
+    Locator: locator('.lv-facts')
+    Expected substring: "Pressveer i 25 t"
+    Received string:    "23. desember"
+    Timeout: 5000ms
+    Call log:
+      - Expect "toContainText" locator('.lv-facts') with timeout 5000ms
+      - waiting for locator('.lv-facts')
+        14 × locator resolved to <p class="lv-facts lv-muted">23. desember</p>
+           - unexpected value "23. desember"
+      107 |   await page.reload()
+      108 |   await tap(page, says('Angre «Ferdig» TIME'))
+    > 109 |   await expect(page.locator('.lv-facts')).toContainText('Pressveer i 25 t')
+          |                                           ^
+      110 |   await expect(rows(page)).toHaveCount(1)
+      111 |   await expect(page.locator(':focus')).toHaveCount(1)
+      112 |   await link(page, 'I gang').tap()
+        at /tmp/claude-0/s/122578026603/scratchpad/run.nSfR/wt/58-implement/pocs/fodselsuret/e2e/ended.spec.ts:109:43
+    Error Context: test-results/ended-«Angre-«Ferdig»»-on--297d8-th-its-clock-on-both-phones/error-context.md
+  1 failed
+    e2e/ended.spec.ts:103:1 › «Angre «Ferdig»» on an old lambing puts it back with its clock, on both phones 
