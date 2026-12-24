@@ -1,0 +1,3 @@
+180 {"page":180,"textPast":["lv-unsaved: »  147.2/148"],"big":["9 t 40 min","7 t 59 min","1 t 30 min"]}
+195 {"page":195,"textPast":[],"big":["9 t 40 min","7 t 59 min","1 t 30 min"]}
+230 {"page":230,"textPast":[],"big":["9 t 40 min","7 t 59 min","1 t 30 min"]}
