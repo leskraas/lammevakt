@@ -53,6 +53,7 @@ test('the first picture shows at once, then Claude says how many ewes it sees an
   expect(barn.claude.asked).toHaveLength(1)
   const [{ path, headers, body }] = barn.claude.asked
   expect([path, headers['x-api-key'], body.model]).toEqual(['/v1/messages', CLAUDE_KEY, 'claude-haiku-5-5'])
+  expect(body.output_config.format.schema.properties.outside.enum).toEqual(['left', 'right', 'near', 'far', 'none', 'unsure'])
   expect(Buffer.from(body.messages[0].content[0].source.data, 'base64').equals(sent), 'the picture from the receiver').toBe(true)
   expect((await Promise.all(answers)).join() + barn.log(), 'the key is in the log or the browser').not.toContain(CLAUDE_KEY)
 
@@ -175,7 +176,8 @@ test('when Claude is down or answers something else than asked, the picture stan
     await alone(page)
   }
   await expectGoodPage(page)
-  expect(barn.log()).toContain('error 529')
+  expect(barn.log()).toContain('error 529 overloaded_error')
+  expect(barn.log()).toContain('error 400 invalid_request_error, a spending limit in the Claude Console is used up')
   for (const value of [CLAUDE_KEY, 'fire søyer', 'not the API']) expect(barn.log()).not.toContain(value)
 })
 
@@ -191,3 +193,6 @@ test('when Claude has not answered in 10 seconds, the words go and the picture s
   await alone(page)
   expect(barn.log()).toContain('No answer from Claude: TimeoutError')
 })
+      const posts: string[] = []
+      page.on('request', (request) => request.method() === 'POST' && posts.push(request.url()))
+    () => ({ status: 400, body: { type: 'error', error: { type: 'invalid_request_error', message: `You have reached your specified API usage limits, ${CLAUDE_KEY}` } } }),

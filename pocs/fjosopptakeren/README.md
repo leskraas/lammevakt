@@ -91,7 +91,7 @@ both projects and deploy both: a new code logs every phone out.
 ### Let Claude see the barn
 
 For the owner. Both settings are needed (ADR 0008). Without them «Koble til kamera» shows the picture without the words,
-nothing is sent to Claude, and the log says which one is missing.
+nothing is sent to Claude, and the log says once, after each start, which one is missing.
 
 | Setting | Value |
 | --- | --- |
@@ -104,7 +104,7 @@ nothing is sent to Claude, and the log says which one is missing.
   and 0.50 out ([prices](https://platform.claude.com/docs/en/about-claude/pricing) read 2026-12-24). A picture is at most 4,784
   tokens, and the answer with its thinking is cut at 2,000. A camera that sends every 5 seconds makes 720 questions an hour,
   about 0.40 dollars. Estimated, not measured: nobody has asked the real Claude from here yet.
-- **When Claude is slow, over 10 seconds, or down**, the picture stands alone and the log says why.
+- **When Claude is slow, over 10 seconds, or down**, the picture stands alone and the log says why, also when the spending limit is used up.
 
 ### On the farmer's phone
 

@@ -5,6 +5,7 @@ import { numbers, type Numbers } from './numbers'
 import { askCamera, farmCamera, toTime } from './receiver.server'
 import { isTen } from './times'
 
+export type { Sight } from './claude.server'
 export type Picture = { id: string; receivedAt: number }
 /** The last picture before more than 10 minutes without any, and the first after, or null while it goes on. */
 export type Gap = { from: number; to: number | null }
@@ -40,11 +41,6 @@ export const reached = createServerFn().handler(async (): Promise<Reached> => {
   })])
   return { ...seen, ...setup, mayLook: mayLook() }
 })
-
-/** The sides of the picture where the pen can go on outside it. */
-export const SIDES = ['left', 'right', 'near', 'far', 'none', 'unsure'] as const
-/** What Claude sees: how many ewes, and on which side a part of the pen is outside the picture. */
-export type Sight = { ewes: number | 'unsure'; outside: (typeof SIDES)[number] }
 
 /** Asks Claude about one picture. A POST, since each costs the owner money. */
 export const look = createServerFn({ method: 'POST' })
