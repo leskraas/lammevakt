@@ -166,3 +166,18 @@ for (const [what, status, answer, says] of [
     })
   })
 }
+
+test.describe('a Neon database that takes the question and says nothing', () => {
+  const SILENT = `
+const real = fetch
+globalThis.fetch = (url, asked) => String(url).endsWith('/sql')
+  ? new Promise((_, giveUp) => asked.signal.addEventListener('abort', () => giveUp(asked.signal.reason)))
+  : real(url, asked)`
+  test.use({ databaseUrl: 'postgres://bruker:hemmelig@base.example/marks', preload: SILENT })
+  test('is given up by the server before the page gives up, so the log says why', async ({ page, barn }) => {
+    await page.goto(`${barn.url}merkinger`)
+    await expect(page.getByText('Får ikke kontakt med Lammevakt')).toBeVisible({ timeout: 8_000 })
+    expect(barn.log()).toContain('The marks are not read: Error connecting to database')
+    expect(barn.log()).not.toMatch(/hemmelig|base\.example/)
+  })
+})
