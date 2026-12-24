@@ -58,3 +58,4 @@ Launch as [newest-picture.md](newest-picture.md) says and fill a day as [natta.m
   and 1 for each ten minutes gone on into, but 0 for ones that are over and were open already.
 - Count downloads without `page.route`, which turns the browser's cache off, and let the browser forget first, with
   `HeapProfiler.collectGarbage` as `forget` in `e2e/barn.ts` does. A way back within seconds hides a second download.
+  Do not count while «Fjøset» is open: it downloads the newest picture for itself, and Natta downloads that one again.
