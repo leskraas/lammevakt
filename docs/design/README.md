@@ -176,6 +176,7 @@ by side, 8 px between. At 250 px and narrower they stand one below the other.
 
 **Row in the list of marks** (`lv-markrow` in an `lv-list`). One mark: its kind's icon, 20 px, then «Lam født 02:24», 17/600. At least
 64 px high, with a `line` between rows from the icon to the right edge. One list per day, 10 px under its date.
+`screens.html` still draws the list as «Merker» under «Natta».
 
 **Way-in link** (`lv-btn lv-bare lv-way`). A quiet door to another page, last on the screen: text on the left, an
 arrow on the right, the full width, 56 high.

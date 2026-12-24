@@ -52,7 +52,8 @@ past the count, and a new code or a new key logs every phone out. **An older rec
 
 A page that is open gives way at its next question: a data call that is refused hides the page and loads it again (`src/start.ts`), and the
 code page then stands there with «Koden er byttet. Skriv den nye.». «Fjøset» asks every 5 seconds, «Natta» and
-«Tall for 7 dager» when they are opened and when the phone is taken up again. A new key says the same, though the code is the old one.
+«Tall for 7 dager» when they are opened and when the phone is taken up again. «Merkinger» asks only when it is opened, so one that
+is open keeps its list until it is left or loaded again. A new key says the same, though the code is the old one.
 
 ### Put it online
 
