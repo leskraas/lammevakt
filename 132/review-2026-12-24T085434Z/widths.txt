@@ -1,0 +1,33 @@
+list, head {}
+195 [
+  'Vannblære 09:23 32 354 131 56',
+  'Lam født 1 lam, 09:53 32 418 131 56',
+  'Endre 110 482 67 56'
+]
+250 [
+  'Vannblære 09:23 32 293 186 56',
+  'Lam født 1 lam, 09:53 32 357 186 56',
+  'Endre 165 421 67 56'
+]
+251 [
+  'Vannblære 09:23 32 293 90 56',
+  'Lam født 1 lam, 09:53 130 293 90 56',
+  'Endre 166 357 67 56'
+]
+300 [
+  'Vannblære 09:23 32 273 114 56',
+  'Lam født 1 lam, 09:53 154 273 114 56',
+  'Endre 215 337 67 56'
+]
+301 [
+  'Vannblære 09:23 32 273 84 64',
+  'Lam født 1 lam, 09:53 124 273 84 64',
+  'Endre 216 273 67 64'
+]
+390 [
+  'Vannblære 09:23 32 225 129 56',
+  'Lam født 1 lam, 09:53 169 225 129 56',
+  'Endre 305 225 67 56'
+]
+page, head {}
+With the limit at 250 px, as before the merge: words are cut from 251 to 297 px.
