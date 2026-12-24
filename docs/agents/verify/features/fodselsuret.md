@@ -137,7 +137,7 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 
 - Use a phone context (`isMobile`, `hasTouch`, 390 × 844) before calling `tap()`.
 - Every button in the list, the undo bar and a lambing's page, and every link to a lambing, ignores taps for 600 ms after the list changes, a message
-  comes, or the page is opened or left: wait before tapping.
+  comes, or the page is opened or left: wait before tapping. A back link ignores them for 600 ms after another back link.
 - A page clock that runs ahead (`page.clock.fastForward`) makes every tap, a start too, a time in the future: reload
   first. Even 700 ms is refused when it crosses into the next minute: wait with `page.waitForTimeout` instead.
 - The other phone's changes show after a reload or when the page is shown again, not live.

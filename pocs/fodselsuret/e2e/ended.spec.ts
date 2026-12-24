@@ -95,6 +95,7 @@ test('«Ferdige» is there with nothing finished, and the «ferdig» line opens 
   await link(page, 'Ferdige').tap()
   await expect(heading(page)).toHaveText('Ferdige')
   await expect(row(page, 'A')).toBeFocused()
+  await settle(page)
   await link(page, 'I gang').tap()
   await expect(page).toHaveURL(url)
   await expect(row(page, 'A')).toHaveText(says('A ferdig TIME'))
@@ -237,4 +238,20 @@ test('a «Ferdig» that was undone is not called «ikke angret» when the other 
   await showAgain(page)
   await expect(page.locator('.lv-num'), 'it took longer now').toHaveText('25 t fra start til ferdig')
   await expect(page.locator('.undo')).toHaveText(says('Angre «Ferdig» TIME'))
+})
+
+test('a double tap on a back link goes back once', async ({ page, serve }) => {
+  const { url } = await serve(4187, { SEED })
+  await openFarm(page, url)
+  await open(page, 'Ferdige', 'Ferdige')
+  await open(page, /^B /, 'B')
+  await settle(page)
+  const { x, y, width, height } = (await link(page, 'Ferdige').boundingBox())!
+  await page.touchscreen.tap(x + width / 2, y + height / 2)
+  await expect(heading(page)).toHaveText('Ferdige')
+  await page.touchscreen.tap(x + width / 2, y + height / 2)
+  await settle(page)
+  await expect(page).toHaveURL(`${url}ferdige`)
+  await link(page, 'I gang').tap()
+  await expect(page).toHaveURL(url)
 })

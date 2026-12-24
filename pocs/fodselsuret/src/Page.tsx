@@ -2,6 +2,9 @@ import { Link, useRouter } from '@tanstack/react-router'
 import { type ReactNode, useLayoutEffect, useRef } from 'react'
 import { Icon } from './Icon'
 
+/** Ms after a change where a tap may be meant for what was there before. */
+export const QUIET = 600
+
 /** The pages a back link leads to. */
 export type Place = '/' | '/ferdige'
 
@@ -21,6 +24,8 @@ export function useLeave() {
     else void navigate({ to, replace: true, state: { from } })
   }
 }
+
+let leftAt = 0 // across the pages: «Ferdige» and «I gang» stand in the same place
 
 const BACK = { '/': 'I gang', '/ferdige': 'Ferdige' }
 
@@ -43,8 +48,11 @@ export function Page({ back, title, children }: { back: Place; title: string; ch
           onClick={(event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey) return
             event.preventDefault()
-            if (!hasLeft.current) leave(back) // a second tap would go back once more, out of the app
+            // A second tap would go back once more, past the page it leads to or out of the app.
+            if (hasLeft.current || Date.now() - leftAt < QUIET) return
             hasLeft.current = true
+            leftAt = Date.now()
+            leave(back)
           }}
         >
           <Icon d="M15 5l-7 7 7 7" />{BACK[back]}

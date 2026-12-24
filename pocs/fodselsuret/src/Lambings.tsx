@@ -7,7 +7,7 @@ import { Big, EndedPage, Summary } from './Ended'
 import { CHECK, FORWARD, Icon } from './Icon'
 import { LambingPage } from './LambingPage'
 import { NAME_LENGTH } from './name'
-import { type Place, useLeave } from './Page'
+import { type Place, QUIET, useLeave } from './Page'
 import { allUndos, clearBar, discardUndo, isRefused, offerLateUndo, offerUndo, openUndo, placeUndos, settleUndo, type Undo, UndoBar, undoOf, useUndos } from './Undo'
 import { allIn, allSteps, drop, keep, savedStep, seen, sending, STEP_NAMES, type StepTap, stepsOf, TAP_NAMES, type Tap, unsavedTaps, useUnsavedTaps } from './unsaved'
 
@@ -19,7 +19,6 @@ type Finished = Lambing & { finishedAt: number | undefined }
 type Unstarted = { name: string; tap: Tap }
 type Answer = Awaited<ReturnType<typeof start>>
 
-const QUIET = 600 // ms after a change where a tap may be meant for what was there before
 const named = ({ name }: { name: string }) => name || 'Uten navn'
 const rowOf = (id: number) => `lambing-${id}`
 const rowOfTap = (tap: Tap) => (tap.kind === 'start' ? `start-${tap.key}` : rowOf(tap.id))
