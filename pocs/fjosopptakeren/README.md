@@ -17,6 +17,7 @@ without a picture it says that it can't see the barn, and after 5 seconds withou
 with each gap of more than 10 minutes where it was, and a line over the whole day.
 A tap on a picture opens every picture from its ten minutes, large and one at a time, at an address in UTC such as
 `/natta/2027-04-07T00:20Z`. A slider reaches any of them, and the buttons go on into the ten minutes before and after.
+A picture or a list that is slow or does not come says so, with «Prøv igjen».
 «Natta» fetches only the pictures near the screen, and asks when it is first shown and when the phone is taken up again.
 
 «Tall for 7 dager», behind the link at the bottom, has the numbers the verdict needs, worked out in `src/numbers.ts`.

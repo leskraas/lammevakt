@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 
-/** «Prøv igjen». It goes away when an answer comes, and `onGone` then moves the focus on, if it was on the button. */
-export function Retry({ ask, onGone }: { ask: () => Promise<void>; onGone: () => void }) {
+/** «Prøv igjen». It goes away when an answer comes, and `onGone` then moves the focus on, if it was on the button. `about`: the id of the words that say what is missing, when there can be two. */
+export function Retry({ ask, onGone, about }: { ask: () => Promise<void>; onGone: () => void; about?: string }) {
   const [busy, setBusy] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
 
@@ -20,5 +20,5 @@ export function Retry({ ask, onGone }: { ask: () => Promise<void>; onGone: () =>
     await Promise.all([ask(), new Promise((done) => setTimeout(done, 600))]) // long enough to be read
     setBusy(false)
   }
-  return <button className="lv-btn" ref={button} type="button" aria-disabled={busy} onClick={retry}>{busy ? 'Prøver' : 'Prøv igjen'}</button>
+  return <button className="lv-btn" ref={button} type="button" aria-disabled={busy} aria-describedby={about} onClick={retry}>{busy ? 'Prøver' : 'Prøv igjen'}</button>
 }
