@@ -18,7 +18,7 @@ end it, take back the last step, see what was not saved, and open one lambing's 
 - A step the server refuses, since the other phone ended the lambing or logged a newer step, has the reason and only «Forkast»,
   also when it was tapped without contact and the page asks again by itself.
 - The bar with «Angre» after each start, step and «Ferdig»: «Søye 2417: Vannblære 03:12». It goes at the next tap on a step or a
-  start, or a reload, never by itself.
+  start, an undo on another lambing's page, or a reload, never by itself.
 - «er ikke angret» in the bar, dashed: with «Prøv igjen» without an answer, or with the reason and only «Forkast» when the
   other phone has logged a newer step.
 - A step on a lambing whose start the other phone undid: the name without «ferdig», and ««Fødsel i gang» 03:12 er angret.» as the
@@ -132,4 +132,4 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Every address but `/` and `/fodsel/<id>` of an ongoing lambing leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4171.
+- `pnpm check` uses the ports 4112 to 4175.

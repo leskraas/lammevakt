@@ -23,9 +23,10 @@ which. Such a lambing takes no more steps, so only the answer is new, unless the
 step is then saved, with its first time.
 
 After each change a bar names what was saved, with «Angre», which takes back that step and only while it is the last one. The
-bar goes at the next tap on a step or a start. An undone step moves from the table `step` to `undone_step`, so the
-same tap sent again never brings it back, a «Ferdig» neither. The bar follows the list: a step that is gone from its lambing is
-undone, whatever was answered. An undo the server refuses stays with its reason until «Forkast» (`src/Undo.tsx`).
+bar goes at the next tap on a step or a start, or an undo on another lambing's page. An undone step moves from the table `step`
+to `undone_step`, so the same tap sent again never brings it back, a «Ferdig» neither. The bar follows the list: a step that is
+gone from its lambing is undone, whatever was answered. An undo the server refuses stays with its reason until «Forkast»
+(`src/Undo.tsx`).
 
 «Endre» opens one lambing's page, `/fodsel/<id>`: its clock, each step with its time, and «Angre» for the last step, also when
 the bar is gone. `src/Lambings.tsx` draws both the list and the page (`src/LambingPage.tsx`) from the same state, and the
