@@ -51,3 +51,13 @@ export function inNorway(at: number) {
   const shown = Object.fromEntries(dateAndHour.formatToParts(at).map(({ type, value }) => [type, Number(value)]))
   return { year: shown.year, month: shown.month - 1, day: shown.day, hour: shown.hour }
 }
+
+/** Rows with the same `groupOf` their time, in the order each group first turns up. */
+export function groupBy<Row extends { at: number }>(rows: Row[], groupOf: (at: number) => string | number) {
+  const groups = new Map<string | number, Row[]>()
+  for (const row of rows) {
+    const group = groupOf(row.at)
+    groups.set(group, [...(groups.get(group) ?? []), row])
+  }
+  return [...groups.values()]
+}
