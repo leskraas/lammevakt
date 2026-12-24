@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
+import { lookAtPicture, mayLook } from './claude.server'
 import { dropMark, storeMark } from './db.server'
 import { numbers, type Numbers } from './numbers'
 import { askCamera, farmCamera, toTime } from './receiver.server'
@@ -24,8 +25,8 @@ const askNewest = () =>
 
 export const newest = createServerFn().handler(askNewest)
 
-/** How far the camera has come: the last time of each, or null when it has not happened since the receiver started. `reason` is the word in the receiver's log. */
-export type Reached = Newest & { loggedInAt: number | null; wrongPasswordAt: number | null; notStored: { at: number; reason: string } | null }
+/** How far the camera has come: the last time of each, or null when it has not happened since the receiver started. `reason` is the word in the receiver's log. `mayLook`: Claude may be asked about the farm's pictures. */
+export type Reached = Newest & { loggedInAt: number | null; wrongPasswordAt: number | null; notStored: { at: number; reason: string } | null; mayLook: boolean }
 
 /** The receiver's answer also holds the account's password, which goes no further than here. */
 export const reached = createServerFn().handler(async (): Promise<Reached> => {
@@ -37,8 +38,21 @@ export const reached = createServerFn().handler(async (): Promise<Reached> => {
       notStored: notStored && { at: toTime(notStored.at), reason: String(notStored.reason) },
     }
   })])
-  return { ...seen, ...setup }
+  return { ...seen, ...setup, mayLook: mayLook() }
 })
+
+/** The sides of the picture where the pen can go on outside it. */
+export const SIDES = ['left', 'right', 'near', 'far', 'none', 'unsure'] as const
+/** What Claude sees: how many ewes, and on which side a part of the pen is outside the picture. */
+export type Sight = { ewes: number | 'unsure'; outside: (typeof SIDES)[number] }
+
+/** Asks Claude about one picture. A POST, since each costs the owner money. */
+export const look = createServerFn({ method: 'POST' })
+  .validator((id: string) => {
+    if (!/^[0-9a-f]{32}$/.test(id)) throw new Error('Not a picture')
+    return id
+  })
+  .handler(({ data }) => lookAtPicture(data))
 
 /** The first picture in each ten minutes of the 24 hours up to `now`, by the receiver's clock, newest first. `before`: a picture came earlier than that. `gaps`: newest first, and the oldest can have begun earlier. */
 export const day = createServerFn().handler((): Promise<{ now: number; before: boolean; pictures: Picture[]; gaps: Gap[] }> =>

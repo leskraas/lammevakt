@@ -31,6 +31,9 @@ How to drive it by hand: `docs/agents/verify/features/numbers.md`.
 the picture. «Fjøset» has the way there until the first picture comes, and «Tall for 7 dager» after that. It needs a receiver
 with `/setup`: update the receiver first.
 
+Under a picture that comes while that page is open, Claude says how many ewes it sees and which side of the pen is outside
+the picture (`src/claude.server.ts`). See «Let Claude see the barn».
+
 With the receiver running (below), and its key in `$KEY`:
 
 ```bash
@@ -70,6 +73,7 @@ For the owner, in this order:
    | `RECEIVER_KEY` | the key from the receiver's settings |
    | `CAMERA` | only when it is not `cam-1` |
    | `DATABASE_URL` | the address of a Neon database that nothing else uses, `postgres://…`. For production only |
+   | `ANTHROPIC_API_KEY`, `CLAUDE_SEES_BARN` | can wait: see «Let Claude see the barn» |
 
 3. **Put the app online**: deploy `main`, and type the code. What it says when a setting is wrong:
 
@@ -83,6 +87,24 @@ For the owner, in this order:
 The code must be hard to guess: Fødselsuret opens with the same one, and each app allows ten wrong tries per 10 minutes. The app only checks that it has
 10 to 200 characters. For a new code, small letters, digits and single hyphens are easy to type on a phone. Change it in
 both projects and deploy both: a new code logs every phone out.
+
+### Let Claude see the barn
+
+For the owner. Both settings are needed (ADR 0008). Without them «Koble til kamera» shows the picture without the words,
+nothing is sent to Claude, and the log says which one is missing.
+
+| Setting | Value |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | a key from the [Claude Console](https://platform.claude.com/settings/keys), in a workspace of its own **with a spending limit** |
+| `CLAUDE_SEES_BARN` | `yes`, only when both you and the farmer have said yes to sending pictures from the farm to Claude |
+
+- **What is sent**: each picture that comes while «Koble til kamera» is open and the phone awake, once for each phone, until the farmer
+  taps «Stemmer ikke». Never from «Fjøset» or «Natta». The app stores neither the answer nor the tap.
+- **What it costs**: about 0.0005 dollars a question and at most 0.0015, with `claude-haiku-5-5` at 0.10 dollars per million tokens in
+  and 0.50 out ([prices](https://platform.claude.com/docs/en/about-claude/pricing) read 2026-12-24). A picture is at most 4,784
+  tokens, and the answer with its thinking is cut at 2,000. A camera that sends every 5 seconds makes 720 questions an hour,
+  about 0.40 dollars. Estimated, not measured: nobody has asked the real Claude from here yet.
+- **When Claude is slow, over 10 seconds, or down**, the picture stands alone and the log says why.
 
 ### On the farmer's phone
 

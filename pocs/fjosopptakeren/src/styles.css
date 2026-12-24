@@ -191,7 +191,10 @@ main > .tall + .lv-way { margin-bottom: calc(16px + env(safe-area-inset-bottom))
 .setup { padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); }
 .where { min-height: 76px; } /* two lines and the fact, so the list stands still */
 @media (max-width: 250px) { .where { min-height: 146px; } } /* text at 200 % */
-.setup .lv-list { margin: 8px 0 0; padding: 0 16px; list-style: none; }
+.sees { min-height: 71px; } /* the longest words, one line and two, so nothing below moves */
+@media (max-width: 359px) { .sees { min-height: 96px; } }
+@media (max-width: 250px) { .sees { min-height: 166px; } } /* text at 200 % */
+.setup .lv-list { margin: 16px 0 0; padding: 0 16px; list-style: none; }
 .row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 4px 0; color: var(--muted); }
 .row + .row { border-top: 1px solid var(--line); }
 .done { color: var(--text); }
@@ -203,3 +206,4 @@ main > .tall + .lv-way { margin-bottom: calc(16px + env(safe-area-inset-bottom))
 @media (max-width: 250px) { .row { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 8px; } .setup .lv-list { padding: 0 12px; } .row-time { grid-column: 2; width: auto; min-height: 2.7em; margin: 0; text-align: left; } }
 .setup .lv-unsaved { margin-top: 16px; }
 .setup .lv-btn { margin-top: 16px; }
+.setup .not-right { min-height: 60px; } .setup .not-right .lv-btn { margin-top: 4px; } /* the button's room, also without it */

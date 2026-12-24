@@ -2,6 +2,7 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
 import { linkSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer as createHttpServer, type IncomingHttpHeaders } from 'node:http'
 import { createServer, type AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -31,6 +32,13 @@ export type Barn = {
   url: string
   /** The receiver's own address. */
   receiver: string
+  /** The stand-in for Claude's API. */
+  claude: {
+    /** What the app has asked it, in order. */
+    asked: { path: string; headers: IncomingHttpHeaders; body: any }[]
+    /** How it answers from now on: at first as if it is down. */
+    answer: () => { status?: number; body: unknown } | Promise<{ status?: number; body: unknown }>
+  }
   /** What the app has written to its output. */
   log: () => string
   /** When the receiver says the newest picture came. */
@@ -64,18 +72,32 @@ export type Barn = {
 }
 
 /** Runs the real receiver and the built app. The phone has given the farm's code, unless `letIn` is false. */
-export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; appKey: string; databaseUrl: string }>({
+export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; appKey: string; databaseUrl: string; claudeSettings: Record<string, string> }>({
   letIn: [true, { option: true }],
   farmCode: [` ${CODE}\n`, { option: true }],
   /** The receiver's key as the app has it. */
   appKey: [KEY, { option: true }],
   databaseUrl: ['memory', { option: true }],
-  barn: async ({ request, context, letIn, farmCode, appKey, databaseUrl }, use) => {
+  /** The two settings that let Claude see the barn. Empty, also when the machine that runs the tests has them. */
+  claudeSettings: [{}, { option: true }],
+  barn: async ({ request, context, letIn, farmCode, appKey, databaseUrl, claudeSettings }, use) => {
     const [app, http, ftp] = await freePorts(3)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
     writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
-    const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: appKey, FARM_CODE: farmCode, DATABASE_URL: databaseUrl, HOST: '127.0.0.1', PORT: String(app) }
+    const claude: Barn['claude'] = { asked: [], answer: () => ({ status: 529, body: { type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } } }) }
+    const standIn = createHttpServer(async (question, reply) => {
+      let body = ''
+      for await (const part of question) body += part
+      claude.asked.push({ path: question.url!, headers: question.headers, body: JSON.parse(body) })
+      const { status = 200, body: says } = await claude.answer()
+      reply.writeHead(status, { 'content-type': 'application/json' }).end(typeof says === 'string' ? says : JSON.stringify(says))
+    }).listen(0, '127.0.0.1')
+    await once(standIn, 'listening')
+    const env = {
+      ...process.env, ANTHROPIC_API_KEY: '', CLAUDE_SEES_BARN: '', ...claudeSettings, CLAUDE_STAND_IN: `http://127.0.0.1:${(standIn.address() as AddressInfo).port}`,
+      RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: appKey, FARM_CODE: farmCode, DATABASE_URL: databaseUrl, HOST: '127.0.0.1', PORT: String(app),
+    }
     // Its own process group, since uv starts the receiver as a child.
     const receiver = spawn('uv', ['run', '--frozen', 'python', '-c', RECEIVER, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
     let log = ''
@@ -110,6 +132,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
       await use({
         url,
         receiver: env.RECEIVER_URL,
+        claude,
         log: () => log,
         async receivedAt() {
           const answer = await request.get(`${env.RECEIVER_URL}/cameras/cam-1/newest`, { headers: { authorization: `Bearer ${KEY}` } })
@@ -177,10 +200,19 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
       })
     } finally {
       server.kill('SIGKILL')
+      standIn.close()
+      standIn.closeAllConnections()
       if (receiver.exitCode === null) process.kill(-receiver.pid!, 'SIGKILL')
       rmSync(folder, { recursive: true, force: true })
     }
   },
+})
+
+/** A message as the API gives it, with this answer: https://platform.claude.com/docs/en/api/messages */
+export const recorded = (answer: unknown, stop_reason = 'end_turn') => ({
+  id: 'msg_recorded', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', stop_reason, stop_sequence: null,
+  content: [{ type: 'thinking', thinking: '', signature: 'made-up' }, { type: 'text', text: typeof answer === 'string' ? answer : JSON.stringify(answer) }],
+  usage: { input_tokens: 2100, output_tokens: 90 },
 })
 
 /** Ports nobody uses, so two checkouts can run the tests at once. Held together until all are known, so they differ. */

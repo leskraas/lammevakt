@@ -4,7 +4,7 @@
 from the bottom of «Tall for 7 dager». Launch as [newest-picture.md](newest-picture.md) says, with a receiver that has
 just started: a restart forgets logins and refused files, not pictures.
 
-The newest of login, wrong password, refused file and picture decides the heading, `getByRole('status')`. The page follows
+The newest of login, wrong password, refused file and picture decides the heading, `getByRole('status').first()`. The page follows
 within 15 seconds. `login`, `ftp`, `jpeg` and the files are in [receiver.md](receiver.md):
 
 | Do | The heading, with the time | Under the list, in a dashed frame (`.lv-unsaved`) |
@@ -29,9 +29,49 @@ within 15 seconds. `login`, `ftp`, `jpeg` and the files are in [receiver.md](rec
   can't be drawn, «Får ikke hentet bildet» with «Prøv igjen»; what happens after it still takes the heading.
 - «Får ikke kontakt med Lammevakt» with «Prøv igjen» after 5 seconds without an answer: stop the receiver as
   newest-picture.md says. It never says then that the camera has not logged in or sent. The time the phone slept does not count.
+- «Ferdig» comes with the first picture after the page was opened, and goes to «Fjøset».
 - How often it asks: the [budgets](../README.md#budgets).
 - The account's password: search every answer the browser gets for `qa-password`.
 - `pocs/fjosopptakeren/e2e/connect-camera.spec.ts` does all of this but `login cam-9:x`, the upload without a data connection and the two limits.
+
+## What Claude sees
+
+Never with a real key: it costs the owner money. Run a stand-in for the API, and start the app with it in front:
+`ANTHROPIC_API_KEY=made-up CLAUDE_SEES_BARN=yes CLAUDE_STAND_IN=http://127.0.0.1:18099`
+
+```bash
+cat > "$QA_DIR/claude.mjs" <<'EOS'
+import { readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+createServer(async (question, reply) => {
+  for await (const _ of question);
+  console.log('asked')
+  const { wait = 0, status = 200, ...sight } = JSON.parse(readFileSync(process.argv[2], 'utf8'))
+  await new Promise((done) => setTimeout(done, wait))
+  reply.writeHead(status).end(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(sight) }] }))
+}).listen(18099, '127.0.0.1')
+EOS
+echo '{"ewes": 4, "outside": "right"}' > "$QA_DIR/sight.json"
+node "$QA_DIR/claude.mjs" "$QA_DIR/sight.json" > "$QA_DIR/claude-log" & CLAUDE=$!
+```
+
+Stop it with `kill $CLAUDE`. `$QA_DIR/claude-log` has one line for each question. Write the next answer to `sight.json`, then upload a picture. The words are `getByRole('status').last()`, `#sees`:
+
+| `sight.json` | The words |
+| --- | --- |
+| `{"ewes": 4, "outside": "right"}` | «Ser etter dyr» until the answer is here, then «Jeg ser fire søyer» and «Høyre side av bingen ser ut til å være utenfor bildet» |
+| `"outside"`: `left`, `near`, `far` | «Venstre side», «Den nærmeste delen», «Den fjerneste delen» |
+| `"outside"`: `none`, `unsure` | only the first sentence |
+| `"ewes"`: 1, 13 | «én søye», «13 søyer»: digits from 13 |
+| `"ewes": 0` | «Jeg ser ingen søyer i dette bildet» |
+| `"ewes": "unsure"` | only «Jeg er usikker på hva jeg ser», without «Stemmer ikke» |
+| `"wait": 12000` added | «Ser etter dyr» for 10 seconds, then nothing |
+| `"status": 529` added, or `"ewes": "many"` | nothing, and no error on the page. The app's log says why |
+
+- «Stemmer ikke» gives «Se selv: Er hele bingen i bildet?». It stays there, and no later picture is asked about, until the page is opened again.
+- A picture from before the page was opened gets no words. Neither the list nor «Ferdig» ever moves.
+- Without one of the two settings: no words at any time, no line in `claude-log`, and the app's log names the setting.
+- `pocs/fjosopptakeren/e2e/sight.spec.ts` does all of this.
 
 ## Gotchas
 
