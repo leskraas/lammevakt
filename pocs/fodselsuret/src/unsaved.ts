@@ -1,19 +1,24 @@
 import type { Reason } from './actions.server'
-import { sameMinute, type Step } from './clock'
+import { allowedTimes, isAllowed, sameMinute, type Step } from './clock'
 import type { Lambing } from './db.server'
 import { store } from './store'
 
 export type StepTap = 'water_bag' | 'lamb' | 'finish'
 /** A tap with its own key and time, so sending it again is the same change. `refused` is why it can never be saved. */
 export type Tap = { key: string; at: number; refused?: Reason } & ({ kind: 'start'; name: string } | { kind: StepTap; id: number } | NewTime)
-/** A new time, `at`, for a step that is there. Its key names the step, so a later one takes its place. */
-type NewTime = { kind: 'time'; id: number; step: number; of: Step['kind'] }
+/** A new time, `at`, for a step that is there. Its key names the step, so a later one takes its place. `stepName` is what the page calls it. */
+type NewTime = { kind: 'time'; id: number; step: number; stepName: string }
 export type TimeTap = Extract<Tap, NewTime>
 
 export const TAP_NAMES = { start: 'Fødsel i gang', water_bag: 'Vannblære', lamb: 'Lam født', finish: 'Ferdig' }
 export const STEP_NAMES = { started: TAP_NAMES.start, water_bag: TAP_NAMES.water_bag, lamb: TAP_NAMES.lamb, finished: TAP_NAMES.finish }
 
-export const nameOf = (tap: Tap) => (tap.kind === 'time' ? STEP_NAMES[tap.of] : TAP_NAMES[tap.kind])
+export const nameOf = (tap: Tap) => (tap.kind === 'time' ? tap.stepName : TAP_NAMES[tap.kind])
+/** What a lambing's page calls one of its steps: the lambs have numbers. */
+export const stepName = (steps: Step[], step: Step) =>
+  step.kind === 'lamb' ? `${STEP_NAMES.lamb}, lam ${steps.filter(({ kind }) => kind === 'lamb').indexOf(step) + 1}` : STEP_NAMES[step.kind]
+/** Whether the tap adds something that «Angre» takes back. A new time only changes a step that is there. */
+export const logsStep = (tap: Tap) => tap.kind !== 'time'
 
 /** Every lambing as it was last listed, with its end once an answer says when. Like the taps, it outlives the list. */
 export const seen = new Map<number, Lambing & { finishedAt?: number }>()
@@ -38,6 +43,12 @@ export function savedStep(tap: Tap, lambings: Lambing[]) {
   const steps = lambings.find(({ id }) => id === tap.id)?.steps
   if (tap.kind === 'time') return steps?.find(({ id, at }) => id === tap.step && sameMinute(at, tap.at))
   return steps?.find(({ kind, key }) => (tap.kind === 'lamb' ? key === tap.key : kind === tap.kind))
+}
+
+/** Whether a new time that is not saved can be tried again, by the steps as they are now. */
+export function canRetry(tap: TimeTap, steps: Lambing['steps'], now: number) {
+  const step = steps.find(({ id }) => id === tap.step)
+  return !!step && isAllowed(tap.at, allowedTimes(steps, step, now))
 }
 
 /** A lambing's unsaved steps in the order they are sent: «Ferdig» last, since nothing can be logged after it. */

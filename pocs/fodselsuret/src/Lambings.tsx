@@ -4,10 +4,10 @@ import type { Reason } from './actions.server'
 import { finish, inTime, lamb, list, setTime, start, undo, waterBag } from './api'
 import { allowedTimes, clockTime, duration, rangeText, reading, runningClock, startTime, type Step } from './clock'
 import { CHECK, Icon } from './Icon'
-import { canRetry, LambingPage, useLeave } from './LambingPage'
+import { LambingPage, useLeave } from './LambingPage'
 import { NAME_LENGTH } from './name'
 import { allUndos, clearBar, discardUndo, isRefused, offerLateUndo, offerUndo, openUndo, placeUndos, settleUndo, type Undo, UndoBar, undoOf, useUndos } from './Undo'
-import { drop, keep, nameOf, savedStep, seen, sending, STEP_NAMES, type StepTap, stepsOf, TAP_NAMES, type Tap, type TimeTap, unsavedTaps, useUnsavedTaps } from './unsaved'
+import { canRetry, drop, keep, logsStep, nameOf, savedStep, seen, sending, STEP_NAMES, stepName, type StepTap, stepsOf, TAP_NAMES, type Tap, type TimeTap, unsavedTaps, useUnsavedTaps } from './unsaved'
 
 type List = NonNullable<Awaited<ReturnType<typeof list>>>
 type Lambing = List['lambings'][number]
@@ -110,7 +110,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
       if (!step) continue
       drop([tap])
       const lambing = next.find(({ steps }) => steps.at(-1) === step)
-      if (lambing && tap.kind !== 'time') offerLateUndo(lambing, step)
+      if (lambing && logsStep(tap)) offerLateUndo(lambing, step)
     }
     keep([...sending].filter((tap) => isGone(tap) && !unsavedTaps().includes(tap)))
     for (const tap of unsavedTaps()) if (tap.kind !== 'start' && isGone(tap)) addLine(tap.id)
@@ -316,7 +316,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
       } else if (saved) {
         if (tap.kind === 'start') setFinished((all) => all.filter(({ id }) => unsavedTaps().some((one) => rowOfTap(one) === rowOf(id))))
         const step = savedStep(tap, next!.lambings)
-        if (step && tap.kind !== 'time') offerUndo(saved, step)
+        if (step && logsStep(tap)) offerUndo(saved, step)
         setChanged({ row: rowOf(saved.id), by: tap.kind === 'start' ? 'start' : 'step' })
       } else focusHeading() // ended, by now
     }
@@ -360,7 +360,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
 
   const save = (what: string, taps: Tap[]) =>
     alone(what, () => {
-      if (taps.some(({ kind }) => kind !== 'time')) clearBar() // it is about the step before
+      if (taps.some(logsStep)) clearBar() // it is about the step before
       return send(taps)
     })
 
@@ -387,9 +387,9 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   }
 
   /** The page's form for a step's time. It stays open for as long as the new time can be tried again. */
-  function onSaveTime(id: number, { id: step, kind }: Lambing['steps'][number], at: number, onSettled: () => void) {
+  function onSaveTime({ id, steps }: Lambing, step: Lambing['steps'][number], at: number, onSettled: () => void) {
     if (Date.now() < quietUntil.current) return
-    const tap: TimeTap = { kind: 'time', key: timeKey(step), id, step, of: kind, at }
+    const tap: TimeTap = { kind: 'time', key: timeKey(step.id), id, step: step.id, stepName: stepName(steps, step), at }
     startTransition(() =>
       alone(tap.key, async () => {
         await send([tap])
@@ -452,7 +452,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
         lambing={opened} name={named(opened)} now={now} undo={last} reason={whyNot(last)}
         waits={saving !== null} busy={isUndoing(last)} onUndo={() => onBar(last)}
         unsaved={stepsOf(opened.id, unsaved)} frames={(taps) => frames(taps, opened, goesOn(opened))}
-        savingTime={opened.steps.find(({ id }) => saving === timeKey(id))?.id} onSaveTime={(step, at, onSettled) => onSaveTime(opened.id, step, at, onSettled)}
+        savingTime={opened.steps.find(({ id }) => saving === timeKey(id))?.id} onSaveTime={(step, at, onSettled) => onSaveTime(opened, step, at, onSettled)}
         onMoved={() => (quietUntil.current = Date.now() + QUIET)}
       >
         <Clock steps={opened.steps} now={now} />

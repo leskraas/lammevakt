@@ -1,3 +1,5 @@
+export const MINUTE = 60_000
+
 /** A step that was logged on a lambing, in the order they were logged. `key` is the phone's, on a water bag and a lamb: a start and a `SEED` step have none. */
 export type Step = { kind: keyof typeof CLOCKS; at: number; key?: string }
 
@@ -11,10 +13,9 @@ const CLOCKS = {
 /** Which clock runs, since when, and when its limit is reached. The step logged last decides, whatever its time says. */
 export function runningClock(steps: Step[]) {
   const { kind, at } = steps[steps.length - 1]
-  return { ...CLOCKS[kind], kind, since: at, limitAt: at + CLOCKS[kind].limit * 60_000 }
+  return { ...CLOCKS[kind], kind, since: at, limitAt: at + CLOCKS[kind].limit * MINUTE }
 }
 
-export const MINUTE = 60_000
 /** Times are compared by the whole minute, here and on the server. */
 const minuteOf = (at: number) => Math.floor(at / MINUTE)
 export const sameMinute = (one: number, other: number) => minuteOf(one) === minuteOf(other)
@@ -46,7 +47,7 @@ const DAY_LIMIT = 20 * 60 // minutes: older than this, a time needs its date
 /** What the running clock shows. Whole minutes, so the words, the number and the colour turn together. */
 export function reading(steps: Step[], now: number) {
   const { since, limit, full, limitName, limitText, fact } = runningClock(steps)
-  const gone = Math.max(0, Math.floor((now - since) / 60_000))
+  const gone = Math.max(0, Math.floor((now - since) / MINUTE))
   return {
     past: gone >= limit,
     toLimit: Math.abs(limit - gone),
@@ -71,4 +72,4 @@ const date = inOslo({ day: 'numeric', month: 'long' })
 
 export const clockTime = (at: number) => time.format(at)
 export const startTime = (at: number, now: number) =>
-  now - at > DAY_LIMIT * 60_000 ? `${date.format(at)} ${time.format(at)}` : time.format(at)
+  now - at > DAY_LIMIT * MINUTE ? `${date.format(at)} ${time.format(at)}` : time.format(at)

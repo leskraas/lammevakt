@@ -2,7 +2,7 @@ import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useEffect, useOptimistic, useRef, useState } from 'react'
 import { inTime, list, open } from '../api'
 import { clockTime } from '../clock'
-import { Icon } from '../Icon'
+import { ALERT, Icon } from '../Icon'
 import { Lambings } from '../Lambings'
 import { NoContact } from '../NoContact'
 import type { Said } from '../tries.server'
@@ -59,7 +59,7 @@ function Code() {
           autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} aria-invalid={shown.state === 'wrong'} aria-describedby="hint"
         />
         <p id="hint" role="status" className={shown.state === 'wrong' ? 'said' : shown.state === 'refused' ? 'said lv-small' : 'lv-small lv-muted'}>
-          {shown.state === 'wrong' ? <><Icon d="M12 7v6M12 16.5v.5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18" />Feil kode. Prøv igjen.</>
+          {shown.state === 'wrong' ? <><Icon d={ALERT} />Feil kode. Prøv igjen.</>
             // Up to a whole minute, so it is never too early.
             : shown.state === 'refused' ? <><Icon d="M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18" />For mange forsøk. Prøv igjen etter {clockTime(Math.ceil(shown.until / 60_000) * 60_000)}.</>
             : 'Du skriver den bare én gang på denne telefonen.'}
