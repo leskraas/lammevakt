@@ -407,6 +407,9 @@ html:has(.lv-marks) {
   grid-template-columns: minmax(0,1fr) minmax(0,1.15fr);
   padding-bottom: calc(12px + env(safe-area-inset-bottom));
 }
+.lv-marks .lv-dock .lv-btn { /* «Måtte hjelpe» with its icon fits one line from 351 px */
+  padding: 0 8px;
+}
 .lv-marks .lv-dock .lv-btn[aria-disabled=true] { /* until a tap works */
   background: none;
   box-shadow: none;
@@ -418,10 +421,29 @@ html:has(.lv-marks) {
   margin: 0 16px;
   padding-right: 18px;
 }
+.lv-marks .lv-undo p { /* so «Lagrer» stands at the right edge */
+  flex: 1;
+  min-width: 0;
+}
+.lv-marks .lv-undo-failed {
+  font-size: 16px;
+}
 .lv-check { /* the check, or its room while the mark is on its way */
   flex: none;
   width: 20px;
   height: 20px;
+}
+@media (max-width: 319px) { /* «Lagrer» gets its own line, which keeps its room when it is stored, so the words stand still */
+  .lv-marks .lv-undo {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0 8px;
+  }
+  .lv-marks .lv-check + p + .lv-muted {
+    flex: 0 0 100%;
+    min-height: 1.35em;
+    padding-left: 28px;
+  }
 }
 @media (max-width: 350px) {
   .lv-marks .lv-dock svg { display: none; }

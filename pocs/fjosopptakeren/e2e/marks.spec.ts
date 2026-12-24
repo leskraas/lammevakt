@@ -154,6 +154,49 @@ test('back from «Natta» a tap has the receiver’s time before the receiver ha
   expect(Math.abs((await saves())[0].at - Date.parse(NOW))).toBeLessThan(15_000)
 })
 
+test('on a small phone, and with text at 200 %, the bar’s words stand clear of «Lagrer» and still when it goes', async ({ page, barn }) => {
+  await open(page, barn.url)
+  let answer = () => {}
+  await onSave(page, async (route) => {
+    await new Promise<void>((resolve) => (answer = resolve))
+    await route.continue()
+  })
+  const words = bar(page).locator('p')
+  const sizes = [180, 195, 250, 251, 280, 319, 320, 390]
+  const places = async () => {
+    const at = []
+    for (const width of sizes) {
+      await page.setViewportSize({ width, height: 844 })
+      at.push(await words.evaluate((p) => {
+        const range = document.createRange()
+        range.selectNodeContents(p)
+        return Array.from(range.getClientRects(), ({ x, y, right, bottom }) => ({ x, y, right, bottom }))
+      }))
+    }
+    return at
+  }
+  await helped(page).tap() // the longest words
+  await expect(bar(page)).toContainText('Lagrer')
+  const before = await places()
+  for (const [i, width] of sizes.entries()) {
+    await page.setViewportSize({ width, height: 844 })
+    const lagrer = (await bar(page).getByText('Lagrer').boundingBox())!
+    for (const line of before[i]) expect(line.right + 4 <= lagrer.x || line.bottom <= lagrer.y + 1, `clear of «Lagrer» at ${width} px`).toBe(true)
+  }
+  answer()
+  await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
+  expect(await places()).toEqual(before)
+  for (const width of [351, 360]) {
+    await page.setViewportSize({ width, height: 844 })
+    const lines = await helped(page).evaluate((button) => {
+      const range = document.createRange()
+      range.selectNodeContents(button.lastChild!)
+      return range.getClientRects().length
+    })
+    expect(lines, `«Måtte hjelpe» on one line at ${width} px`).toBe(1)
+  }
+})
+
 test('the server takes only the two kinds and a real time, and the camera from its own settings', async ({ page, barn }) => {
   await open(page, barn.url)
   const send = async (change: (body: string) => string) => {

@@ -23,7 +23,7 @@ export function MarkButtons({ now }: { now: () => number }) {
           <div className="lv-undo">
             {bar.state === 'stored' ? <span className="lv-check" role="img" aria-label="Lagret">{check}</span> : <span className="lv-check" />}
             <p>{said}</p>
-            {bar.state === 'saving' && <span className="lv-muted">Lagrer</span>}
+            <span className="lv-muted">{bar.state === 'saving' && 'Lagrer'}</span>
           </div>
         )}
       </div>

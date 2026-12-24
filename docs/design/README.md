@@ -199,7 +199,8 @@ with the reason and only «Forkast».
 the bar 12 px above them. The page keeps `--marks` free at its end, so no button moves with the bar. The bar says
 «Lam født 03:12» at once, with «Lagrer» in `muted` and room for the check (`lv-check`), then with the check. A mark that is
 not stored has no check, and a dashed edge: «Lam født 03:12 er ikke lagret.» Until a tap works the buttons have no surface
-and `muted` words. At 350 px and narrower the icons go.
+and `muted` words. At 350 px and narrower the icons go, and under 320 px «Lagrer» stands on a line of its own under the words,
+which keeps its room when the check comes.
 
 **Not saved** (`lv-unsaved`). A dashed frame: what was not saved, its time, and
 that no clock is running, or since when the old one runs. «Prøv igjen» keeps
