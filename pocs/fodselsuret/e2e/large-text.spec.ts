@@ -2,7 +2,7 @@ import { expect } from '@playwright/test'
 import { openFarm, test } from './serve'
 
 test('with the text at 200 % the start field shows a whole name, every button holds its words, and nothing runs outside its card', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4166, { SEED: 'Søye 2417 i bingen:50:24,Binge 3:82::60:10,Søye 2388:30' })).url)
+  await openFarm(page, (await serve({ SEED: 'Søye 2417 i bingen:50:24,Binge 3:82::60:10,Søye 2388:30' })).url)
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(3)
   await expect(page.getByRole('button', { name: /^Vannblære \d\d:\d\d, Søye 2417/ })).toBeVisible()
   await page.route('**/_serverFn/**', (route) => route.abort())
@@ -36,7 +36,7 @@ test('with the text at 200 % the start field shows a whole name, every button ho
 })
 
 test('with the text at 200 % a name beside «Ferdig» keeps its words whole', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4167, { SEED: 'Søye 2417 i bingen:50,Binge 3:82::60:10' })).url)
+  await openFarm(page, (await serve({ SEED: 'Søye 2417 i bingen:50,Binge 3:82::60:10' })).url)
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Binge 3', 'Søye 2417 i bingen'])
 
   for (const width of [180, 195, 250, 251, 260, 300, 320]) {

@@ -10,7 +10,7 @@ const AMBER = 'rgb(255, 180, 61)'
 
 test('one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock', async ({ page, browser, playwright, serve }) => {
   const seed = 'Straining:100,Tapped:50,Near:80:24,Past:90:40,E:20,F:10'
-  const { url } = await serve(4121, { SEED: seed })
+  const { url } = await serve({ SEED: seed })
   const saves: Request[] = []
   page.on('request', (request) => request.method() === 'POST' && saves.push(request))
   await page.clock.install()
@@ -111,7 +111,7 @@ test('one tap on «Vannblære» puts the 30-minute clock in the place of the str
 })
 
 test('a logged «Vannblære» and «Lam født» say their time and their lambing, and axe finds nothing serious in the list', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4143, { SEED: 'Søye 2388:50:5,B:40,C:30::10' })).url)
+  await openFarm(page, (await serve({ SEED: 'Søye 2388:50:5,B:40,C:30::10' })).url)
   await expect(names(page)).toHaveText(['Søye 2388', 'C', 'B'])
   const { violations } = await new AxeBuilder({ page }).analyze()
   expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([])
@@ -121,7 +121,7 @@ test('a logged «Vannblære» and «Lam født» say their time and their lambing
 })
 
 test('a «Vannblære» that is not saved leaves the clock running, and one whose answer is lost is one step', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4122, { SEED: 'A:50' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:50' })).url)
   await expect(names(page)).toHaveText(['A'])
   await page.waitForTimeout(700)
   await page.route(calls, (route) => route.abort())
@@ -141,7 +141,7 @@ test('a «Vannblære» that is not saved leaves the clock running, and one whose
 })
 
 test('a lambing that moves out of view after a tap is brought back, also when another phone was first or no answer came', async ({ page, browser, serve }) => {
-  const { url } = await serve(4123, { SEED: Array.from({ length: 10 }, (_, i) => `Søye ${i}:${90 - i}`).join() })
+  const { url } = await serve({ SEED: Array.from({ length: 10 }, (_, i) => `Søye ${i}:${90 - i}`).join() })
   await openFarm(page, url)
   await expect(names(page)).toHaveCount(10)
   await page.addStyleTag({ content: '* { overflow-anchor: none }' }) // as in a browser without it: Chromium's own would hide a missing scroll

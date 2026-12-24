@@ -7,7 +7,7 @@ process.env.DATABASE_URL = 'memory' // for the count without a page
 process.env.SEED = ''
 
 test('ten wrong codes shut the door for everyone but the phones already in', async ({ page, browser, serve }) => {
-  const { url, log } = await serve(4151)
+  const { url, log } = await serve()
   await openFarm(page, url)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ingen fødsler i gang')
 
