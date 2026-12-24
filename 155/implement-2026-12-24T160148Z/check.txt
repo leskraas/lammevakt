@@ -1,0 +1,8 @@
+== pocs/fjosopptakeren
+Ran 30 tests in 16.092s
+OK
+  ✓  80 e2e/ten.spec.ts:455:1 › on a slow link the picture wanted does not wait for those passed by or fetched ahead (7.9s)
+  94 passed (6.8m)
+== pocs/fodselsuret
+== pocs/fodselsuret
+  106 passed (3.9m)

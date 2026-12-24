@@ -1,0 +1,50 @@
+$ broken: the page wants the key
+@@ -53 +53 @@ def web_server(settings, store):
+-            if self.command == "GET" and self.path in OPEN:
++            if False:
+$ playwright test kamera -g "by itself"
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/kamera.spec.ts:26:1 › the phone finds the camera by itself, and with the password its picture shows; the password goes nowhere else (1.1s)
+
+
+  1) e2e/kamera.spec.ts:26:1 › the phone finds the camera by itself, and with the password its picture shows; the password goes nowhere else 
+
+    Error: axe at 1440 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 86
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure each HTML document contains a non-empty <title> element",
+    +     "help": "Documents must have <title> element to aid in navigation",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/document-title?application=playwright",
+    +     "id": "document-title",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "doc-has-title",
+    +             "impact": "serious",
+    +             "message": "Document does not have a non-empty <title> element",
+    +             "relatedNodes": Array [],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Document does not have a non-empty <title> element",
+    +         "html": "<html><head><meta name=\"color-scheme\" content=\"light dark\"><meta charset=\"utf-8\"></head><body><pre>{\"error\": \"key missing or wrong\"}</pre><div class=\"json-formatter-container\"></div></body></html>",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "html",
+    +         ],
+    +       },
+    +     ],

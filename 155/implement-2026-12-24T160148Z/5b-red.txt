@@ -1,0 +1,39 @@
+$ broken: the password is kept in the browser
+@@ -83,0 +84 @@
++    localStorage.pwd = $('pwd').value
+$ playwright test kamera -g "by itself"
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/kamera.spec.ts:26:1 › the phone finds the camera by itself, and with the password its picture shows; the password goes nowhere else (6.6s)
+
+
+  1) e2e/kamera.spec.ts:26:1 › the phone finds the camera by itself, and with the password its picture shows; the password goes nowhere else 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        2,
+    -   0,
+    +   1,
+        0,
+        "",
+        0,
+      ]
+
+      61 |     expect(camera.asked.filter(({ referer }) => referer)).toEqual([])
+      62 |     expect(page.url()).toBe(PAGE)
+    > 63 |     expect(await page.evaluate(async () => [history.length, localStorage.length, sessionStorage.length, document.cookie, (await indexedDB.databases()).length])).toEqual([2, 0, 0, '', 0])
+         |                                                                                                                                                                  ^
+      64 |   } finally {
+      65 |     await browser.close()
+      66 |     camera.stop()
+        at /tmp/claude-0/s/693850094364/scratchpad/f/wt/155-implement/pocs/fjosopptakeren/e2e/kamera.spec.ts:63:162
+
+    Error Context: test-results/kamera-the-phone-finds-the-00ddb--password-goes-nowhere-else/error-context.md
+
+  1 failed
+    e2e/kamera.spec.ts:26:1 › the phone finds the camera by itself, and with the password its picture shows; the password goes nowhere else 

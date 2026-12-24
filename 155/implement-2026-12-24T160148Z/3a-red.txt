@@ -1,0 +1,40 @@
+$ broken: a picture that does not load counts as one
+@@ -88 +88 @@
+-      img.onerror = () => done(false)
++      img.onerror = () => done(true)
+$ playwright test kamera -g "by itself"
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/kamera.spec.ts:26:1 › the phone finds the camera by itself, and with the password its picture shows; the password goes nowhere else (8.5s)
+
+
+  1) e2e/kamera.spec.ts:26:1 › the phone finds the camera by itself, and with the password its picture shows; the password goes nowhere else 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  getByText('Ingen bilde. Feil passord, eller kameraet svarer ikke på dette.')
+    Expected: visible
+    Received: hidden
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeVisible" getByText('Ingen bilde. Feil passord, eller kameraet svarer ikke på dette.') with timeout 5000ms
+      - waiting for getByText('Ingen bilde. Feil passord, eller kameraet svarer ikke på dette.')
+        14 × locator resolved to <p id="none" hidden="" class="lv-unsaved">Ingen bilde. Feil passord, eller kameraet svarer …</p>
+           - unexpected value "hidden"
+
+
+      42 |     await page.getByLabel('Passord', { exact: true }).fill('feil')
+      43 |     await tap(page, 'Vis bilde')
+    > 44 |     await expect(page.getByText('Ingen bilde. Feil passord, eller kameraet svarer ikke på dette.')).toBeVisible()
+         |                                                                                                     ^
+      45 |     expect(snapshots()).toHaveLength(1)
+      46 |     await expectGoodPage(page)
+      47 |
+        at /tmp/claude-0/s/693850094364/scratchpad/f/wt/155-implement/pocs/fjosopptakeren/e2e/kamera.spec.ts:44:101
+
+    Error Context: test-results/kamera-the-phone-finds-the-00ddb--password-goes-nowhere-else/error-context.md
+
+  1 failed
+    e2e/kamera.spec.ts:26:1 › the phone finds the camera by itself, and with the password its picture shows; the password goes nowhere else 

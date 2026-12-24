@@ -1,0 +1,38 @@
+$ broken: it waits too long for each address
+@@ -6 +6 @@
+-  const PATIENCE = 2_000 // for an address nobody has
++  const PATIENCE = 6_000 // for an address nobody has
+$ playwright test kamera -g "when nothing"
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/kamera.spec.ts:70:1 › when nothing answers it says so within 60 seconds, and finds the cameras from the router’s number; only the one picked gets the password (1.1m)
+
+
+  1) e2e/kamera.spec.ts:70:1 › when nothing answers it says so within 60 seconds, and finds the cameras from the router’s number; only the one picked gets the password 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByRole('heading', { name: 'Flere svarte' })
+    Expected: focused
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Flere svarte' }) with timeout 10000ms
+      - waiting for getByRole('heading', { name: 'Flere svarte' })
+
+
+      91 |     await tap(page, 'Skriv adressen')
+      92 |     await type('192.168.50.1')
+    > 93 |     await expect(page.getByRole('heading', { name: 'Flere svarte' })).toBeFocused({ timeout: 10_000 })
+         |                                                                       ^
+      94 |     await expectGoodPage(page)
+      95 |     await expect(page.locator('#several').getByRole('button')).toHaveText(['192.168.50.7:88', '192.168.50.20:88'])
+      96 |     await tap(page, '192.168.50.20:88')
+        at /tmp/claude-0/s/693850094364/scratchpad/f/wt/155-implement/pocs/fjosopptakeren/e2e/kamera.spec.ts:93:71
+
+    Error Context: test-results/kamera-when-nothing-answer-9ce45-ne-picked-gets-the-password/error-context.md
+
+  1 failed
+    e2e/kamera.spec.ts:70:1 › when nothing answers it says so within 60 seconds, and finds the cameras from the router’s number; only the one picked gets the password 
