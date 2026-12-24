@@ -35,7 +35,7 @@ set, and see the finished ones.
   phone's back leads to where it was opened.
 - On a lambing's page: a step that is not saved has the same message as in the list, under the clock. An undo that failed takes the
   button's place, dashed: ««Vannblære» 03:12 er ikke angret.» with «Prøv igjen», or with the reason and only «Forkast».
-- «Endre tid» on each step of an ongoing lambing there, with the last step's form open from the start: «−5 min», «−1 min», the phone's own time picker,
+- «Endre tid» on each step of an ongoing lambing there, with the last step's form open from the start and again after «Angre «Ferdig»»: «−5 min», «−1 min», the phone's own time picker,
   «Mellom 01:50 og 03:12» (the first step: «Senest 02:48»), and «Lagre tid». One form at a time; its row says «Lukk». The two
   buttons change only the field. Saved, the form closes, the clock follows and «Endre tid» has the focus.
 - A time outside the range: a 2 px edge on the field, «Må være mellom 01:55 og 03:12.» in the range's place, and a dark «Lagre tid»
