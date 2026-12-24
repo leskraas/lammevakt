@@ -80,10 +80,10 @@ main > .lv-muted { margin-top: 15px; }
 .page h1 { margin-bottom: 10px; font-size: 24px; line-height: 1.25; letter-spacing: -.015em; overflow-wrap: anywhere; }
 .page h2 { margin: 28px 0 8px; font-size: 17px; line-height: 23px; }
 .page > .lv-unsaved { margin-top: 16px; }
-.lv-list li { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 6px 0; }
+.lv-list li { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 16px; min-height: 60px; padding: 6px 0; }
 .lv-list li + li { border-top: 1px solid var(--line); min-height: 61px; }
-.lv-list b { flex: none; min-width: 52px; font-weight: 600; } /* wider with a date */
-@media (max-width:250px) { .lv-steps { grid-template-columns: repeat(2, minmax(0,1fr)); } .edit { grid-column: 1 / -1; justify-self: end; } .lv-list li { flex-wrap: wrap; align-content: center; gap: 0 16px; } } /* a phone with the text at 200 % */
+.lv-list b { min-width: 52px; font-weight: 600; } /* wider with a date, and then the step may go below */
+@media (max-width:250px) { .lv-steps { grid-template-columns: repeat(2, minmax(0,1fr)); } .edit { grid-column: 1 / -1; justify-self: end; } } /* a phone with the text at 200 % */
 .page > .undo { margin-top: 20px; }
 .undo > .lv-btn { width: 100%; }
 .undo.lv-unsaved > .lv-btn { width: auto; align-self: start; }

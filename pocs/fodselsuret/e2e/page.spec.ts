@@ -93,6 +93,17 @@ test('after an undo on the page both ways back lead to the lambing where it stan
   await expect(names(page)).toHaveText(['A', 'B', 'C', 'D', 'E', 'F', 'G'])
 })
 
+test('a step with a date keeps to the list, also with the text at 200 %', async ({ page, serve }) => {
+  await openFarm(page, (await serve(4173, { SEED: `A:${25 * 60}::${24 * 60}` })).url)
+  await openPage(page, 'A')
+  for (const width of [195, 320, 390]) { // 195 px is a 390 px phone with the text at 200 %
+    await page.setViewportSize({ width, height: 422 })
+    const spills = await steps(page).evaluateAll((all) =>
+      all.flatMap((li) => [...li.children].filter((it) => it.getBoundingClientRect().right > li.getBoundingClientRect().right).map((it) => it.textContent)))
+    expect(spills, `at ${width} px`).toEqual([])
+  }
+})
+
 test('a reload keeps the page, and an address that is no ongoing lambing leads to the list', async ({ page, serve }) => {
   const { url } = await serve(4167, { SEED: 'A:50,B:40' })
   await openFarm(page, `${url}fodsel/2`)
