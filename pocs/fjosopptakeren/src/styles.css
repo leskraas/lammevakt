@@ -2,7 +2,7 @@
    them again: .lv-top and .lv-h2 may wrap, for text at 200 %, .lv-big between the hours and the minutes, .lv-shot has no black behind it and does not slide
    under the header, so the whole picture shows, .lv-tag sits 12 px down for the same reason, .lv-heads sticks below the status bar, and .lv-btn has a busy look
    and is always full width and 56 px high, which .lv-back and the bar take back. .lv-cell is a link that answers a press, and
-   .lv-list has 14 px at its sides, not 16. */
+   .lv-list has 14 px at its sides, not 16, and does not clip, or .lv-heads would scroll away. */
 :root {
   color-scheme: dark;
   --bg: #111412; --raised: #1a1f1b; --control: #2b332c; --pressed: #3a443b; --line: #2f3630; --track: #39413a; --edge: #737d74; --muted: #aab3aa; --run: #c3ccc2; --text: #eef1ec; --past: #ffb43d; --fill: #dbe3d9; --on-fill: #111412;
