@@ -141,6 +141,19 @@ for (const [end, said] of [['stored', /^Lam født \d\d:\d\d$/], ['refused', /^La
   })
 }
 
+test('back from «Natta» a tap has the receiver’s time before the receiver has answered again', async ({ page, barn }) => {
+  barn.setClock(NOW)
+  await open(page, barn.url)
+  await page.getByRole('link', { name: 'Se natta' }).tap()
+  await expect(page.getByRole('heading', { name: 'Natta', exact: true })).toBeVisible()
+  await page.route('**/_serverFn/**', (route) => (route.request().method() === 'POST' ? route.continue() : undefined)) // no answer
+  await page.goBack()
+  const saves = savesOf(page)
+  await lamb(page).tap()
+  await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
+  expect(Math.abs((await saves())[0].at - Date.parse(NOW))).toBeLessThan(15_000)
+})
+
 test('the server takes only the two kinds and a real time, and the camera from its own settings', async ({ page, barn }) => {
   await open(page, barn.url)
   const send = async (change: (body: string) => string) => {
