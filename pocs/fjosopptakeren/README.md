@@ -13,6 +13,9 @@ A TanStack Start app in `src/` (ADR 0002). «Fjøset» has the camera's newest p
 came and how old it is by the receiver's clock. While it is open it asks the receiver every 5 seconds. From 10 minutes
 without a picture it says that it can't see the barn, and after 5 seconds without an answer that it gets none.
 
+«Måtte hjelpe» and «Lam født nå» at the bottom of «Fjøset» store a mark with one tap (`src/marks.ts`), in Neon through
+`src/db.server.ts`. The app makes its own table at the first mark, and no page asks the database, so that Neon can sleep.
+
 «Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first,
 with each gap of more than 10 minutes where it was, and a line over the whole day.
 A tap on a picture opens every picture from its ten minutes, large and one at a time, at an address in UTC such as
@@ -30,7 +33,7 @@ pnpm install --frozen-lockfile
 RECEIVER_URL=http://127.0.0.1:8080 RECEIVER_KEY="$KEY" pnpm dev   # http://127.0.0.1:4110
 ```
 
-`CAMERA` picks the camera, `cam-1` when it is not set. The key stays on the server.
+`DATABASE_URL` is `memory` with `pnpm dev`: a database in the server's memory, gone when it stops. `CAMERA` picks the camera, `cam-1` when it is not set. The key stays on the server.
 `FARM_CODE` is the farm's code, 10 to 200 characters; `pnpm dev` uses the made-up `lam-eksempel` when it is not set.
 
 ### Who gets in
@@ -61,6 +64,7 @@ For the owner, in this order:
    | `RECEIVER_URL` | the receiver's address, `https://fjos.example.no` |
    | `RECEIVER_KEY` | the key from the receiver's settings |
    | `CAMERA` | only when it is not `cam-1` |
+   | `DATABASE_URL` | the address of a Neon database that nothing else uses, `postgres://…`. For production only |
 
 3. **Put the app online**: deploy `main`, and type the code. What it says when a setting is wrong:
 
@@ -69,6 +73,7 @@ For the owner, in this order:
    | «Får ikke kontakt. Prøv igjen.» | `FARM_CODE` is missing or too short or long, or `RECEIVER_URL` or `RECEIVER_KEY` is missing or wrong. The log says why |
    | «Feil kode. Prøv igjen.» for the right code | `FARM_CODE` is mistyped. The log says nothing |
    | «Får ikke kontakt med Lammevakt» on «Fjøset», behind the code | `CAMERA` is wrong, when it is there from the start. The log says why |
+   | «Lam født 03:12 er ikke lagret.» for every mark | `DATABASE_URL` is missing or wrong. All else works. The log says why, without the address |
 
 The code must be hard to guess: Fødselsuret opens with the same one, and each app allows ten wrong tries per 10 minutes. The app only checks that it has
 10 to 200 characters. For a new code, small letters, digits and single hyphens are easy to type on a phone. Change it in
@@ -83,7 +88,7 @@ Open the page in Safari and type the code there first, then add it to the home s
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
 uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
-`docs/agents/verify/features/newest-picture.md` and `natta.md` and `ten-minutes.md` beside it.
+`docs/agents/verify/features/newest-picture.md`, and `natta.md`, `ten-minutes.md` and `marks.md` beside it.
 
 ## The receiver
 
@@ -132,6 +137,7 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 | `200 {"camera": "cam-1", "now": "…", "before": true, "pictures": [{"id": "…", "receivedAt": "…"}, …], "gaps": [{"from": "…", "to": "…"}, …]}` | from `/cameras/cam-1/day`: the first picture of each ten minutes in the 24 hours up to `now`, the receiver's clock, newest first; `before` says whether any picture came earlier; `gaps` has the times of the last picture before and the first after each stretch of more than 10 minutes without any, newest first, with `"to": null` while it goes on |
 | `200 {"camera": "cam-1", "now": "…", "pictures": [{…}, …], "before": {…}, "after": {…}}` | from `/cameras/cam-1/ten-minutes/2027-04-07T00:20Z`, in UTC: every picture in the ten minutes in the order received; `before` and `after` are the pictures on each side, also across a gap, or `null` when there is none, and `before` also when it is from before the last 24 hours |
 | `200 {"now": "…", "first": "…", "pictures": [["2026-12-22T09:46:20.303Z", 350000], …]}` | from `/cameras/cam-1/week`: the clock, when the first picture ever came, and the time and bytes of each from the last 8 days, after the last one before them, which has `null` for its bytes |
+| `200 {"camera": "cam-1", "ftp": {"port": 2121, "user": "cam-1", "password": "…"}, "loggedInAt": "…", "wrongPasswordAt": "…", "notStored": {"at": "…", "reason": "over 5 MB"}}` | from `/cameras/cam-1/setup`: what the camera needs, and the last time the account logged in, was refused for a wrong password, and sent a file that was not stored, with the log's reason. Each is `null` until it has happened, and again after a restart. A login with a name no account has shows nowhere |
 | `404 {"error": "unknown address"}` | no such address, or not a real ten minutes |
 | `404 {"error": "unknown picture"}` | this camera has no picture with that id |
 | `404 {"error": "unknown camera"}` | no account has that name |
@@ -181,7 +187,7 @@ none, unless the account already has 5 open; the camera hears `550`:
 | `outside its own folder` | the path climbs above the account's top with `..` | `550` |
 | `could not be saved` | the disk is full or failing | `452` |
 
-The log never holds a password or the app's key. The limits are at the top of
+The log never holds a password or the app's key, and a password somebody tried is kept nowhere. The limits are at the top of
 `receiver/receiver/ftp.py`.
 
 Check it, from the repo root: `scripts/check-pocs.sh fjosopptakeren`.

@@ -1,24 +1,20 @@
-import { Link, useRouter } from '@tanstack/react-router'
-import { type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react'
+import { type ReactNode, useId, useRef, useState } from 'react'
+import type { LastStep } from './actions.server'
 import { startTime } from './clock'
-import type { Lambing } from './db.server'
-import { Icon } from './Icon'
+import { type Place, Page } from './Page'
 import { TimeForm } from './TimeForm'
 import { isRefused, type Undo } from './Undo'
 import { canRetry, STEP_NAMES, stepName, type Tap, type TimeTap } from './unsaved'
-
-/** Back to the list as the phone's own back does, or in this page's place when the app was opened on it. */
-export function useLeave() {
-  const router = useRouter()
-  return () => (router.history.canGoBack() ? router.history.back() : void router.navigate({ to: '/', replace: true }))
-}
 
 /** The button that opens and closes a step's form. */
 export const toggleOf = (step: number) => `endre-${step}`
 
 type Props = {
-  lambing: Lambing
+  back: Place
   name: string
+  /** Also «Ferdig», on a finished one. */
+  steps: LastStep[]
+  /** A time long before this one has its date. */
   now: number
   /** What «Angre» takes back. One that failed says so in the button's place. */
   undo: Undo
@@ -30,51 +26,40 @@ type Props = {
   /** What is not saved on this lambing. */
   unsaved: Tap[]
   frames: (taps: Tap[]) => ReactNode
-  /** The step whose new time is on its way. */
-  savingTime?: number
-  /** `onSettled` runs once it is saved, or never can be. */
-  onSaveTime: (step: Lambing['steps'][number], at: number, onSettled: () => void) => void
-  /** A form was opened or closed, so the buttons below it moved. */
-  onMoved: () => void
-  /** The clock. */
+  /** Sets the steps' times. A finished lambing has none to set. */
+  time?: {
+    /** The step whose new time is on its way. */
+    saving?: number
+    /** `onSettled` runs once it is saved, or never can be. */
+    onSave: (step: LastStep, at: number, onSettled: () => void) => void
+    /** A form was opened or closed, so the buttons below it moved. */
+    onMoved: () => void
+  }
+  /** The clock, or how it went. */
   children: ReactNode
 }
 
-/** One lambing: its clock, each step with its time and the form that sets it, and «Angre» for the last one. */
-export function LambingPage({ lambing: { steps }, name, now, undo, reason, waits, busy, onUndo, unsaved, frames, savingTime, onSaveTime, onMoved, children }: Props) {
-  const leave = useLeave()
-  const hasLeft = useRef(false)
-  const heading = useRef<HTMLHeadingElement>(null)
+/** One lambing, ongoing or finished: each step with its time, the form that sets it while it goes on, and «Angre» for the last one. */
+export function LambingPage({ back, name, steps, now, undo, reason, waits, busy, onUndo, unsaved, frames, time, children }: Props) {
   const message = useId()
   const last = undo.steps.at(-1)!
   const lastStep = <span className="whole">«{STEP_NAMES[last.kind]}» {startTime(last.at, now)}</span>
-  const retries = unsaved.filter((tap): tap is TimeTap => tap.kind === 'time' && canRetry(tap, steps, now))
-  const [open, setOpen] = useState<number | undefined>((retries[0] ?? { step: steps.at(-1)!.id }).step) // one form at a time
+  const retries = time ? unsaved.filter((tap): tap is TimeTap => tap.kind === 'time' && canRetry(tap, steps, now)) : []
+  const firstOpen = () => retries[0]?.step ?? steps.findLast(({ kind }) => kind !== 'finished')!.id
+  const [open, setOpen] = useState<number | undefined>(firstOpen) // one form at a time
+  const goesOn = !!time
+  const [wentOn, setWentOn] = useState(goesOn)
+  if (goesOn !== wentOn) {
+    // Finished, or after «Angre «Ferdig»»: then the page opens anew, with the steps as they are now.
+    setWentOn(goesOn)
+    setOpen(firstOpen())
+  }
   const openNow = useRef(open) // also for a save that began before another form was opened
   openNow.current = open
   const inForm = retries.find(({ step }) => step === open)
 
-  // Each time: what had the focus may be gone, and Safari never focuses a tapped button.
-  useLayoutEffect(() => {
-    if (document.activeElement === document.body) heading.current!.focus({ preventScroll: true })
-  })
-
   return (
-    <main className="page">
-      <header className="lv-top">
-        <Link
-          to="/" className="lv-btn lv-bare lv-back"
-          onClick={(event) => {
-            if (event.metaKey || event.ctrlKey || event.shiftKey) return
-            event.preventDefault()
-            if (!hasLeft.current) leave() // a second tap would go back once more, out of the app
-            hasLeft.current = true
-          }}
-        >
-          <Icon d="M15 5l-7 7 7 7" />I gang
-        </Link>
-      </header>
-      <h1 ref={heading} tabIndex={-1}>{name}</h1>
+    <Page back={back} title={name}>
       {children}
       {frames(unsaved.filter((tap) => tap !== inForm))}
       <h2>Steg</h2>
@@ -84,19 +69,19 @@ export function LambingPage({ lambing: { steps }, name, now, undo, reason, waits
           return (
             <li key={step.id}>
               <p><b>{startTime(step.at, now)}</b> <span>{stepName(steps, step)}</span></p>
-              <button
+              {time && <button
                 type="button" id={toggleOf(step.id)} className="lv-btn lv-bare" aria-label={`${isOpen ? 'Lukk' : 'Endre tid'}, ${stepName(steps, step)}`}
                 onClick={() => {
-                  onMoved()
+                  time.onMoved()
                   setOpen(isOpen ? undefined : step.id)
                 }}
               >
                 {isOpen ? 'Lukk' : 'Endre tid'}
-              </button>
-              {isOpen && (
+              </button>}
+              {time && isOpen && (
                 <TimeForm
-                  steps={steps} step={step} now={now} unsaved={inForm} waits={waits} busy={savingTime === step.id}
-                  onSave={(at) => onSaveTime(step, at, () => {
+                  steps={steps} step={step} now={now} unsaved={inForm} waits={waits} busy={time.saving === step.id}
+                  onSave={(at) => time.onSave(step, at, () => {
                     if (openNow.current !== step.id) return
                     setOpen(undefined)
                     document.getElementById(toggleOf(step.id))?.focus({ preventScroll: true })
@@ -114,6 +99,6 @@ export function LambingPage({ lambing: { steps }, name, now, undo, reason, waits
           {!undo.failed ? <span>Angre {lastStep}</span> : isRefused(undo) ? 'Forkast' : 'Prøv igjen'}
         </button>
       </div>
-    </main>
+    </Page>
   )
 }

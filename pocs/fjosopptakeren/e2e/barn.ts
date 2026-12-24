@@ -58,17 +58,18 @@ export type Barn = {
 }
 
 /** Runs the real receiver and the built app. The phone has given the farm's code, unless `letIn` is false. */
-export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; appKey: string }>({
+export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; appKey: string; databaseUrl: string }>({
   letIn: [true, { option: true }],
   farmCode: [` ${CODE}\n`, { option: true }],
   /** The receiver's key as the app has it. */
   appKey: [KEY, { option: true }],
-  barn: async ({ request, context, letIn, farmCode, appKey }, use) => {
+  databaseUrl: ['memory', { option: true }],
+  barn: async ({ request, context, letIn, farmCode, appKey, databaseUrl }, use) => {
     const [app, http, ftp] = await freePorts(3)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
     writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
-    const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: appKey, FARM_CODE: farmCode, HOST: '127.0.0.1', PORT: String(app) }
+    const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: appKey, FARM_CODE: farmCode, DATABASE_URL: databaseUrl, HOST: '127.0.0.1', PORT: String(app) }
     // Its own process group, since uv starts the receiver as a child.
     const receiver = spawn('uv', ['run', '--frozen', 'python', '-c', RECEIVER, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
     let log = ''
@@ -151,7 +152,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
         silence: () => process.kill(-receiver.pid!, 'SIGSTOP'),
         wake: () => process.kill(-receiver.pid!, 'SIGCONT'),
         async changeCode(code) {
-          server.kill()
+          server.kill('SIGKILL') // on SIGTERM the database in memory keeps the process running for a while
           await once(server, 'exit')
           env.FARM_CODE = code
           server = startApp()
@@ -159,7 +160,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
         },
       })
     } finally {
-      server.kill()
+      server.kill('SIGKILL')
       if (receiver.exitCode === null) process.kill(-receiver.pid!, 'SIGKILL')
       rmSync(folder, { recursive: true, force: true })
     }

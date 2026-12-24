@@ -46,7 +46,8 @@ Screens are in Norwegian bokmål, with the terms in `GLOSSARY.md`.
 - A button says what the farmer would say, in at most three words.
 - Full sentences only where a misunderstanding is dangerous: «Ingen klokke går.»
 - Clock: 03:12. Duration: «45 min», «2 t», «2 t 10 min», whole minutes rounded
-  down. The age of a picture after its time and date, whole hours:
+  down. Beside a start and an end time it is the difference between those two, so
+  the three agree. The age of a picture after its time and date, whole hours:
   «Bilde 6. april 20:08:58, 52 t gammelt». Seconds only for the age of the last
   picture, under one minute, and for the time of a picture. Date: «6. april».
 - At most 90 words on a screen.
@@ -194,6 +195,13 @@ answered, in a fixed place above the buttons. No «er du sikker?». An undo that
 did not get through, or that the server refused, makes it dashed and without
 the check (`lv-undo lv-undo-failed`): «er ikke angret.» with «Prøv igjen», or
 with the reason and only «Forkast».
+
+**Marks** (`lv-marks`, `lv-dock`, `lv-undo`). «Måtte hjelpe» and «Lam født nå» fixed at the bottom edge, 1 : 1.15, with
+the bar 12 px above them. The page keeps `--marks` free at its end, so no button moves with the bar. The bar says
+«Lam født 03:12» at once, with «Lagrer» in `muted` and room for the check (`lv-check`), then with the check. A mark that is
+not stored has no check, and a dashed edge: «Lam født 03:12 er ikke lagret.» Until a tap works the buttons have no surface
+and `muted` words. At 350 px and narrower the icons go, and under 320 px «Lagrer» stands on a line of its own under the words,
+which keeps its room when the check comes.
 
 **Not saved** (`lv-unsaved`). A dashed frame: what was not saved, its time, and
 that no clock is running, or since when the old one runs. «Prøv igjen» keeps

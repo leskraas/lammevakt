@@ -5,6 +5,9 @@ import { LIMIT, PATIENCE } from './times'
 const ASK_EVERY = 5_000
 const RECENT = 12_000
 
+/** The receiver's clock minus the phone's, as last heard. It outlives the page, so a tap right after a visit to «Natta» has the receiver's time. */
+let ahead = 0
+
 type Shown = Picture & { src: string }
 
 type Seen = {
@@ -22,16 +25,16 @@ type Seen = {
   silentFor: number
 }
 
-/** Asks for the newest picture for as long as the page is open. `ask` asks at once, or joins the question on its way. */
+/** Asks for the newest picture for as long as the page is open. `ask` asks at once, or joins the question on its way. `now` is the receiver's clock, and the phone's until it has answered. */
 export function useNewest() {
   const [seen, setSeen] = useState<Seen>({ picture: null, age: 0, state: 'fetching', silentFor: 0 })
   const askNow = useRef(async () => {})
+  const clockNow = useRef(Date.now)
 
   useEffect(() => {
     // The phone's clock only measures how long ago something happened here. It goes on while the phone sleeps, unlike performance.now().
     let picture: Shown | null = null // the one on the screen
     let found: Picture | null = null // the newest the receiver has told about
-    let ahead = 0 // the receiver's clock minus the phone's
     let asked = -Infinity
     let answered = -Infinity
     let failingSince: number | null = null // the first question without an answer, or the last byte of a download that stalled
@@ -169,6 +172,7 @@ export function useNewest() {
       if (!document.hidden) ask()
     }
 
+    clockNow.current = () => Date.now() + ahead
     askNow.current = () => asking ?? ask()
     ask()
     const clock = setInterval(look, 250)
@@ -184,5 +188,5 @@ export function useNewest() {
     }
   }, [])
 
-  return { ...seen, ask: () => askNow.current() }
+  return { ...seen, ask: () => askNow.current(), now: () => clockNow.current() }
 }

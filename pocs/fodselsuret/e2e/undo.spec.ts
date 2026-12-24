@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
-import { type Browser, expect, type Page, type Route } from '@playwright/test'
-import { loseAnswer, openFarm, test } from './serve'
+import { expect, type Page, type Route } from '@playwright/test'
+import { loseAnswer, openFarm, openOther, settle, test } from './serve'
 
 // The bar with «Angre» after each change, and what it says when the step could not be taken back.
 
@@ -10,7 +10,6 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const names = (page: Page) => page.getByRole('heading', { level: 2 })
 const row = (page: Page, name: string) => page.getByRole('listitem').filter({ hasText: new RegExp(`^${name}`) })
 const bar = (page: Page) => page.locator('.lv-undo')
-const settle = (page: Page) => page.waitForTimeout(700) // taps wait 600 ms after the list changes
 const gone = (route: Route) => route.abort()
 const says = (text: string) => new RegExp(`^${text.replaceAll('TIME', TIME)}$`)
 
@@ -20,12 +19,6 @@ async function tap(page: Page, name: string) {
   await settle(page)
   await button(page, name).tap()
   await expect(page.locator('[aria-busy=true]'), 'no try is still on its way').toHaveCount(0)
-}
-
-async function openOther(browser: Browser, url: string) {
-  const other = await (await browser.newContext({ hasTouch: true })).newPage()
-  await openFarm(other, url)
-  return other
 }
 
 /** Nothing at the bottom lies over what has the focus, or over this. */

@@ -6,7 +6,7 @@ test.use({ letIn: false, timezoneId: 'Pacific/Auckland' })
 
 const field = (page: Page) => page.getByLabel('Gårdskode')
 const button = (page: Page) => page.getByRole('button')
-const message = (page: Page) => page.getByRole('status')
+const message = (page: Page) => page.locator('.code').getByRole('status')
 const HINT = 'Du skriver den bare én gang her.'
 const CHANGED = 'Koden er byttet. Skriv den nye.'
 const NO_ANSWER = 'Får ikke kontakt. Prøv igjen.'

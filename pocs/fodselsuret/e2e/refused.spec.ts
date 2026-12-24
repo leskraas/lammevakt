@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page, type Request, type Route } from '@playwright/test'
-import { CODE, loseAnswer, openFarm, tapEarlier, test } from './serve'
+import { CODE, loseAnswer, openFarm, settle, tapEarlier, test } from './serve'
 
 // What the farmer sees when the other phone was first and the server refuses the tap, at once or
 // when it has waited for contact.
@@ -9,7 +9,6 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const names = (page: Page) => page.getByRole('heading', { level: 2 })
 const row = (page: Page, name: string) => page.getByRole('listitem').filter({ hasText: new RegExp(`^${name}`) })
 const osloTime = (at: number) => new Date(at).toLocaleTimeString('nb-NO', { timeZone: 'Europe/Oslo', hour: '2-digit', minute: '2-digit' })
-const settle = (page: Page) => page.waitForTimeout(700) // taps wait 600 ms after the list changes
 const gone = (route: Route) => route.abort()
 
 async function showAgain(page: Page) {
@@ -172,7 +171,7 @@ test('a refused «Ferdig» is discarded without a change, and one on a finished 
   })
 })
 
-test('a refused step never leaves the screen when only the list gets through, and has the time as soon as an answer gives it', async ({ page, browser, serve }) => {
+test('a refused step never leaves the screen when only the list gets through, and has the time from the list', async ({ page, browser, serve }) => {
   const other = await twoPhones(page, browser, (await serve({ SEED: 'A:50,B:40,C:30' })).url, ['A', 'B', 'C'])
   const onlyList = (route: Route) => (route.request().method() === 'POST' ? route.abort() : route.continue())
 
@@ -183,7 +182,7 @@ test('a refused step never leaves the screen when only the list gets through, an
     await page.route(calls, onlyList)
     await button(page, 'Forkast, A').focus()
     await showAgain(page)
-    await expect(row(page, 'A')).toHaveText(`A ferdig«Ferdig» ${early.time} er ikke lagret. Fødselen er ferdig.Forkast`)
+    await expect(row(page, 'A')).toHaveText(`A ferdig ${ended.time}«Ferdig» ${early.time} er ikke lagret. Fødselen er ferdig ${ended.time}.Forkast`)
     await expect(row(page, 'A')).toBeFocused()
     await page.unroute(calls, onlyList)
     await showAgain(page)
@@ -194,7 +193,7 @@ test('a refused step never leaves the screen when only the list gets through, an
     const ended = await tap(other, 'Ferdig, B', 1)
     await page.route(calls, onlyList)
     const late = await tap(page, 'Vannblære, B')
-    await expect(row(page, 'B')).toHaveText(`B ferdig«Vannblære» ${late.time} er ikke lagret. Fødselen er ferdig.Forkast`)
+    await expect(row(page, 'B')).toHaveText(`B ferdig ${ended.time}«Vannblære» ${late.time} er ikke lagret. Fødselen er ferdig ${ended.time}.Forkast`)
     await expect(row(page, 'B')).toBeFocused()
     await page.unroute(calls, onlyList)
     await showAgain(page)
@@ -245,6 +244,7 @@ test('a «ferdig» line that comes after the list pauses the taps, so none lands
   await settle(page)
   expect(posts, 'only the question about A').toHaveLength(1)
   await expect(names(page)).toHaveText(['B'])
+  await page.unrouteAll({ behavior: 'wait' })
 })
 
 test('a step that waited for contact says why it was refused, when the other phone ended the lambing meanwhile', async ({ page, browser, serve }) => {
@@ -310,11 +310,11 @@ test('an unsaved step stays when contact is lost between the list and the reason
   await page.unroute(calls, gone)
   const onlyList = (route: Route) => (route.request().method() === 'POST' ? route.abort() : route.continue())
   await page.route(calls, onlyList)
-  const unanswered = `A ferdig«Vannblære» ${waterBag.time} er ikke lagret. Fødselen er ferdig.Forkast`
+  const unanswered = `A ferdig ${ended.time}«Vannblære» ${waterBag.time} er ikke lagret. Fødselen er ferdig ${ended.time}.Forkast`
 
   await showAgain(page)
   await expect(row(page, 'A')).toHaveText(unanswered)
-  await expect(row(page, 'B')).toHaveText('B ferdig')
+  await expect(row(page, 'B')).toHaveText(`B ferdig ${endedB.time}`)
   await showAgain(page)
   await expect(row(page, 'A'), 'and at the next list too').toHaveText(unanswered)
   await expect(names(page)).toHaveText(['C'])
@@ -346,7 +346,7 @@ test('a step on its way stays when the list comes first, without its lambing, an
     await expect.poll(() => held.length).toBe(1)
     await showAgain(page)
   }
-  const unanswered = /^A ferdig«Vannblære» \d\d:\d\d er ikke lagret\. Fødselen er ferdig\.Forkast$/
+  const unanswered = new RegExp(`^A ferdig ${ended.time}«Vannblære» \\d\\d:\\d\\d er ikke lagret\\. Fødselen er ferdig ${ended.time}\\.Forkast$`)
   await page.route(calls, hold)
 
   await test.step('the line comes at once, with the step as not saved', async () => {
@@ -369,12 +369,12 @@ test('a step on its way stays when the list comes first, without its lambing, an
     await onlyDiscard(page, 'A')
   })
 
-  await test.step('a «Ferdig» on its way is the line without a message, and has the time with its answer', async () => {
+  await test.step('a «Ferdig» on its way is the line without a message', async () => {
     held = []
     const endedB = await tap(other, 'Ferdig, B', 1)
     await page.route(calls, hold)
     await tapThenList('Ferdig, B')
-    await expect(row(page, 'B')).toHaveText('B ferdig')
+    await expect(row(page, 'B')).toHaveText(`B ferdig ${endedB.time}`)
     await held[0].continue()
     await expect(row(page, 'B')).toHaveText(`B ferdig ${endedB.time}`)
     await expect(names(page)).toHaveText(['C'])
@@ -405,11 +405,12 @@ test('a step that was saved, but whose answer comes after the list, leaves its �
       }).toPass()
       const ended = await tap(other, `Ferdig, ${name}`)
       await showAgain(page)
-      await expect(row(page, name)).toHaveText(new RegExp(`^${name} ferdig«${step}» \\d\\d:\\d\\d er ikke lagret\\. Fødselen er ferdig\\.Forkast$`))
+      await expect(row(page, name), 'the list has the step').toHaveText(`${name} ferdig ${ended.time}`)
       answer()
+      await settle(page)
       await expect(row(page, name)).toHaveText(`${name} ferdig ${ended.time}`)
       await expect(row(page, name)).toBeFocused()
-      expect(posts, 'the tap, and the question about when it ended').toBe(2)
+      expect(posts, 'only the tap').toBe(1)
       await page.unroute(calls, late)
     })
   }

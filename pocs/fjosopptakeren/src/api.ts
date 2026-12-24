@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
+import { storeMark } from './db.server'
 import { numbers, type Numbers } from './numbers'
-import { askCamera, toTime } from './receiver.server'
+import { askCamera, farmCamera, toTime } from './receiver.server'
 import { isTen } from './times'
 
 export type Picture = { id: string; receivedAt: number }
@@ -51,5 +52,18 @@ export const week = createServerFn().handler((): Promise<Numbers | null> =>
     return first && numbers(stored, toTime(first), toTime(now))
   }),
 )
+
+export const KINDS = ['helped', 'lamb'] as const
+export type Kind = (typeof KINDS)[number]
+/** As the database holds it. `at` is the moment it is about. */
+export type Mark = { id: number; camera: string; kind: Kind; at: number; madeAt: number }
+
+/** Stores a mark on the farm's camera, and gives it as the database holds it. The same kind and moment again is the same mark. */
+export const saveMark = createServerFn({ method: 'POST' })
+  .validator(({ kind, at }: { kind: Kind; at: number }) => {
+    if (!KINDS.includes(kind) || !Number.isInteger(at) || at <= 0 || at >= Date.UTC(10_000, 0)) throw new Error('Not a mark')
+    return { kind, at }
+  })
+  .handler(({ data }): Promise<Mark> => storeMark(farmCamera(), data.kind, data.at))
 
 export const pictureUrl = (id: string) => `/bilde/${id}`

@@ -23,7 +23,7 @@ test('a picture the camera sends by FTP is on the phone when the page is opened,
 
   letThrough()
   await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
-  await expect(page.getByRole('status')).toHaveText('Venter')
+  await expect(chip(page)).toHaveText('Venter')
   await expect(page.getByText('Kameraet har ikke sendt noe ennå.')).toBeVisible()
   await expect(page.locator('.no-picture')).toBeVisible()
   await expect(page.getByRole('img')).toHaveCount(0)
@@ -63,7 +63,7 @@ test('for the first 5 seconds without the picture the page says that it is fetch
     await expect(page.locator('.no-picture')).toBeVisible()
     await expect(page.getByRole('img')).toHaveCount(0)
     await expect(page.getByText('Kom')).toHaveCount(0)
-    await expect(page.getByRole('status')).toBeEmpty()
+    await expect(chip(page)).toBeEmpty()
   }
 
   const asked = page.waitForRequest('**/bilde/**')
@@ -76,6 +76,8 @@ test('for the first 5 seconds without the picture the page says that it is fetch
   await expectFetching()
 })
 
+const chip = (page: Page) => page.getByRole('status').first() // the header's. The other is the bar over the marks
+const again = (page: Page) => page.getByRole('button', { name: /^Prøv/ })
 const age = (page: Page) => page.locator('.lv-num')
 /** A new picture has 15 seconds to show. */
 const inTime = { timeout: 15_000 }
@@ -86,7 +88,7 @@ test('the age goes on counting, and from 1 minute the page no longer says that t
   barn.age(52)
   await page.goto(barn.url)
   await expect(age(page)).toHaveText(/^5\d sek siden siste bilde$/)
-  await expect(page.getByRole('status')).toHaveText('Kameraet sender')
+  await expect(chip(page)).toHaveText('Kameraet sender')
   await expect(page.getByText('Grense 10 min')).toBeVisible()
   const counted = await page.evaluate(async () => {
     const seen = new Set<string>()
@@ -97,11 +99,11 @@ test('the age goes on counting, and from 1 minute the page no longer says that t
     return [...seen]
   })
   expect(counted.slice(-5), 'every second, though the page asks only every fifth').toEqual([56, 57, 58, 59].map((n) => `${n} sek siden siste bilde`).concat('1 min siden siste bilde'))
-  await expect(page.getByRole('status')).toHaveText('Venter')
+  await expect(chip(page)).toHaveText('Venter')
 
   barn.age(4 * 60 + 5)
   await expect(age(page)).toHaveText('4 min siden siste bilde', inTime)
-  await expect(page.getByRole('status')).toHaveText('Venter')
+  await expect(chip(page)).toHaveText('Venter')
   await expectGoodPage(page)
 
   barn.age((52 * 60 + 8) * 60 + 5)
@@ -247,20 +249,20 @@ test('at 10 minutes without a picture everything turns at once: the page can’t
   })
   await barn.upload(page, '#543')
   await expect(page.getByRole('heading', { name: 'Henter siste bilde' }), 'no amber once the receiver has a newer picture').toBeVisible(inTime)
-  await expect(page.getByRole('status')).toBeEmpty()
+  await expect(chip(page)).toBeEmpty()
   letThrough()
-  await expect(page.getByRole('status')).toHaveText('Kameraet sender', inTime)
+  await expect(chip(page)).toHaveText('Kameraet sender', inTime)
   await expect(page.locator('.lv-tag')).toHaveCount(0)
 })
 
 test('when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back', async ({ page, barn }) => {
   test.setTimeout(120_000)
-  const retry = page.getByRole('button')
+  const retry = again(page)
   barn.silence()
   await page.goto(barn.url)
   await expect(page.getByRole('heading', { name: 'Henter siste bilde' })).toBeVisible()
   await expect(noAnswer(page)).toBeVisible({ timeout: 5_500 })
-  await expect(page.getByRole('status')).toHaveText('Vet ikke')
+  await expect(chip(page)).toHaveText('Vet ikke')
   await expect(age(page)).toHaveText(/^\d sek uten svar$/)
   await expect(page.locator('.no-picture')).toBeVisible()
   await expect(page.getByText('Bilde')).toHaveCount(0)
@@ -273,7 +275,7 @@ test('when the receiver does not answer the page says so within 5 seconds, never
   await expect(page.getByRole('heading', { name: 'Fjøset' }), 'the focus is not lost with the button').toBeFocused()
 
   await barn.upload(page, '#345')
-  await expect(page.getByRole('status')).toHaveText('Kameraet sender', inTime)
+  await expect(chip(page)).toHaveText('Kameraet sender', inTime)
   barn.age(40)
   await expect(age(page)).toHaveText(/^4\d sek siden/, inTime)
   const at = (await barn.receivedAt()).toLocaleTimeString('en-GB', { timeZone: 'Europe/Oslo' })
@@ -292,10 +294,10 @@ test('when the receiver does not answer the page says so within 5 seconds, never
   await expect(age(page)).toHaveText('1 min siden siste bilde', inTime)
 
   barn.age(11 * 60) // old enough for amber, but only when the receiver says so
-  await expect(page.getByRole('status')).toHaveText('Ser ikke fjøset', inTime)
+  await expect(chip(page)).toHaveText('Ser ikke fjøset', inTime)
   barn.silence()
   await expect(noAnswer(page)).toBeVisible(inTime)
-  await expect(page.getByRole('status')).not.toHaveCSS('color', amber)
+  await expect(chip(page)).not.toHaveCSS('color', amber)
   await expect(age(page)).not.toHaveCSS('color', amber)
 
   barn.wake()
@@ -328,7 +330,7 @@ test('a question that fails at once leaves the page as it is for 5 seconds, and 
   expect(Date.now() - failed).toBeLessThan(6_000)
   expect((await seen()).map((screen) => screen.split(' | ')[0])).toEqual(['Kameraet sender', 'Vet ikke'])
 
-  const retry = page.getByRole('button')
+  const retry = again(page)
   await expect(retry).toHaveText('Prøv igjen')
   const [button, night] = [(await retry.boundingBox())!, (await page.getByRole('link', { name: 'Se natta' }).boundingBox())!]
   expect(button).toMatchObject({ x: 16, width: 390 - 2 * 16, height: 56 })
@@ -370,7 +372,7 @@ test('a download that stalls for 5 seconds is no answer either, with and without
   await expect(page.locator('.no-picture')).toBeVisible()
   await expectGoodPage(page)
   await page.unroute('**/bilde/**')
-  await expect(page.getByRole('status')).toHaveText('Kameraet sender', inTime)
+  await expect(chip(page)).toHaveText('Kameraet sender', inTime)
 
   const at = (await barn.receivedAt()).toLocaleTimeString('en-GB', { timeZone: 'Europe/Oslo' })
   await stall()
@@ -380,7 +382,7 @@ test('a download that stalls for 5 seconds is no answer either, with and without
   await page.waitForTimeout(6_000)
   await expect(noAnswer(page), 'the receiver’s answers do not hide that the picture never comes').toBeVisible()
   await page.unroute('**/bilde/**')
-  await expect(page.getByRole('status')).toHaveText('Kameraet sender', inTime)
+  await expect(chip(page)).toHaveText('Kameraet sender', inTime)
 })
 
 /** Makes the link so slow that a picture of this size takes this many seconds. */
@@ -394,7 +396,7 @@ test('a picture on its way over a slow link is contact, also after a question th
   test.setTimeout(90_000)
   await barn.upload(page, '#345')
   await page.goto(barn.url)
-  await expect(page.getByRole('status')).toHaveText('Kameraet sender')
+  await expect(chip(page)).toHaveText('Kameraet sender')
   const seen = await watch(page)
   const asked = page.waitForRequest('**/bilde/**')
   const second = await barn.upload(page, '#543')
@@ -428,7 +430,7 @@ test('an answer and a picture that each take 3 seconds are not a stall: the pict
   }
   await page.goto(barn.url)
   const seen = await watch(page)
-  await expect(page.getByRole('status')).toHaveText('Kameraet sender', { timeout: 10_000 })
+  await expect(chip(page)).toHaveText('Kameraet sender', { timeout: 10_000 })
   expect(downloads).toBe(1)
   expect((await seen()).join('\n')).not.toContain('Vet ikke')
 })
@@ -467,7 +469,7 @@ test('a picture that can’t be drawn goes on reading as no contact, and one the
   })
   await barn.upload(page, '#345')
   await page.goto(barn.url)
-  await expect(page.getByRole('status')).toHaveText('Kameraet sender')
+  await expect(chip(page)).toHaveText('Kameraet sender')
   await page.route('**/bilde/**', (route) => route.fulfill({ contentType: 'image/jpeg', body: 'not a picture' }))
   await barn.upload(page, '#543')
   await expect(age(page), 'each new try does not start the count over').toHaveText(/^1\d sek uten svar$/, { timeout: 25_000 })
@@ -475,7 +477,7 @@ test('a picture that can’t be drawn goes on reading as no contact, and one the
   await page.unroute('**/bilde/**')
   await page.evaluate(() => ((window as any).stuck_ = 1))
   await expect.poll(() => page.evaluate(() => (window as any).stuck_), inTime).toBe(0)
-  await expect(page.getByRole('status')).toHaveText('Kameraet sender', inTime)
+  await expect(chip(page)).toHaveText('Kameraet sender', inTime)
 })
 
 test('taken up after two hours the page fetches, over a dimmed picture, and does not say what it knew or count the sleep', async ({ page, barn }) => {
@@ -493,7 +495,7 @@ test('taken up after two hours the page fetches, over a dimmed picture, and does
   await barn.upload(page, '#345')
   barn.age(3 * 60 * 60)
   await page.goto(barn.url)
-  await expect(page.getByRole('status')).toHaveText('Ser ikke fjøset')
+  await expect(chip(page)).toHaveText('Ser ikke fjøset')
   let answer = () => {}
   const held = new Promise<void>((resolve) => (answer = resolve))
   await page.route('**/bilde/**', async (route) => {
@@ -512,8 +514,8 @@ test('taken up after two hours the page fetches, over a dimmed picture, and does
   const seen = await watch(page)
   await expect(page.getByRole('img', { name: 'Gammelt bilde fra fjøset' })).toHaveCSS('filter', 'brightness(0.38)')
   await expect(page.getByText(/^Gammelt bilde, /)).toBeVisible()
-  await expect(page.getByRole('status')).toBeEmpty()
-  await expect(page.getByRole('button')).toHaveCount(0)
+  await expect(chip(page)).toBeEmpty()
+  await expect(again(page)).toHaveCount(0)
   await expectGoodPage(page)
   await expect(age(page)).toHaveText('5 sek uten svar', inTime) // from the first question after the sleep
 
@@ -526,11 +528,11 @@ test('taken up after two hours the page fetches, over a dimmed picture, and does
   await expect(fetching).toBeVisible()
   expect((await seen()).map((screen) => screen.split(' | ').slice(0, 2).join())).toEqual([',Henter siste bilde', 'Vet ikke,N sek uten svar'])
   answer()
-  await expect(page.getByRole('status')).toHaveText('Kameraet sender', inTime)
+  await expect(chip(page)).toHaveText('Kameraet sender', inTime)
 
   await page.route('**/_serverFn/**', (route) => route.abort())
   await page.evaluate(() => ((window as any).slept_ = 0)) // a clock set back is no answer either
-  await expect(page.getByRole('status')).not.toHaveText('Kameraet sender', { timeout: 1_000 })
+  await expect(chip(page)).not.toHaveText('Kameraet sender', { timeout: 1_000 })
 })
 
 test('a slow answer does not make the picture older', async ({ page, barn }) => {
@@ -600,13 +602,13 @@ test('on a phone on its side the picture, the age and the facts are all on the s
   await barn.upload(page, '#345')
   await page.setViewportSize({ width: 844, height: 390 })
   await page.goto(barn.url)
-  for (const part of [page.getByRole('status'), page.getByRole('img'), age(page), page.getByText(/^Kom /), page.getByText('Grense 10 min')]) {
+  for (const part of [chip(page), page.getByRole('img'), age(page), page.getByText(/^Kom /), page.getByText('Grense 10 min')]) {
     await expect(part).toBeInViewport({ ratio: 1 })
   }
 
   barn.silence()
   for (const part of [noAnswer(page), age(page), page.getByRole('img')]) await expect(part).toBeInViewport({ ratio: 1, ...inTime })
-  const below = await page.getByRole('button').evaluate((button) => document.documentElement.scrollHeight - button.getBoundingClientRect().bottom - scrollY)
+  const below = await again(page).evaluate((button) => document.documentElement.scrollHeight - button.getBoundingClientRect().bottom - scrollY)
   expect(below, 'room for the focus ring under the button').toBeGreaterThanOrEqual(16)
   barn.wake()
 
@@ -623,7 +625,7 @@ async function places(page: Page) {
     const [night, numbers] = [(await page.getByRole('link', { name: 'Se natta' }).boundingBox())!, (await page.getByRole('link', { name: 'Tall for 7 dager' }).boundingBox())!]
     expect(night).toMatchObject({ x: 16, width: width - 2 * 16, height: 56 })
     expect(numbers).toMatchObject({ x: 0, width, height: 56 })
-    if (height === 844) expect(numbers.y).toBe(844 - 8 - 56)
+    if (height === 844) expect(numbers.y).toBe(844 - 168 - 56)
     found.push({ width, height, night: night.y, numbers: numbers.y })
   }
   return found

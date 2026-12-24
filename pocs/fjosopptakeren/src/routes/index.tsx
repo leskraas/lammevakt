@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useRef, type ReactNode } from 'react'
 import { barnIcon, chevronRight, dashedRing, icon } from '../icon'
+import { MarkButtons } from '../MarkButtons'
 import { Num } from '../parts'
 import { Retry } from '../Retry'
 import { ageAfterTime, clockTime, clockTimeWithSeconds, duration, MINUTE } from '../times'
@@ -9,7 +10,7 @@ import { useNewest } from '../useNewest'
 export const Route = createFileRoute('/')({ component: Barn })
 
 function Barn() {
-  const { picture, age, state, silentFor, ask } = useNewest()
+  const { picture, age, state, silentFor, ask, now } = useNewest()
   const title = useRef<HTMLHeadingElement>(null)
   const blind = state === 'blind'
   const old = blind || (picture !== null && state !== 'seeing' && age >= MINUTE)
@@ -63,6 +64,7 @@ function Barn() {
         {state === 'silent' && <Retry ask={ask} onGone={() => title.current?.focus()} />}
       </div>
       <Link to="/tall" className="lv-btn lv-bare lv-way">Tall for 7 dager{chevronRight}</Link>
+      <MarkButtons now={now} />
     </main>
   )
 }
