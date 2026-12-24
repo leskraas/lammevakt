@@ -34,7 +34,7 @@ const seriousIn = async (page: Page) => (await new AxeBuilder({ page }).analyze(
 const SEED = 'I gang:50,A:1700:1650:1640/1600,B:1723:1608:1586:1564/1540,C:1500/1470'
 
 test('«Ferdige» has the finished lambings, newest first, and each opens with every step, without a request', async ({ page, serve }) => {
-  const { url } = await serve(4189, { SEED })
+  const { url } = await serve(4202, { SEED })
   await openFarm(page, url)
   await expect(heading(page)).toHaveText('1 fødsel i gang')
   await page.route('**/*', gone) // the server is stopped, also for scripts

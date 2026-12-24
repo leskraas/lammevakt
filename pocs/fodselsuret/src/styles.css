@@ -130,6 +130,10 @@ main > .lv-facts { margin-top: 6px; }
   .lv-unsaved .lv-bare:only-child { align-self: flex-start; }
 }
 .lv-unsaved .lv-bare:only-child { margin-left: -8px; padding-left: 8px; } /* alone, its word lines up with the message, and pressed it stays off the frame */
+@media (max-width:190px) { /* 360 px with the text at 200 %: «Vannblære» needs the room */
+  .lv-unsaved { padding: 14px 6px; }
+  .lv-unsaved .lv-bare:only-child, .undo.lv-unsaved > .lv-bare { margin-left: -4px; padding-left: 4px; }
+}
 .finished { margin-bottom: 12px; padding: 0 16px; border-radius: 18px; color: var(--muted); }
 .finished > p { display: flex; align-items: center; min-height: 72px; padding: 12px 0; }
 .finished > .lv-unsaved { margin-bottom: 16px; color: var(--text); }
