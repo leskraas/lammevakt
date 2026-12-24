@@ -1,0 +1,203 @@
+waiting:klar 195x422: scrollWidth 195, lowest content 222 <= top of dock 342 (bar 0 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+waiting:klar 195x844: scrollWidth 195, lowest content 644 <= top of dock 764 (bar 0 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+waiting:klar 320x568: scrollWidth 320, lowest content 400 <= top of dock 488 (bar 0 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+waiting:klar 390x664: scrollWidth 390, lowest content 496 <= top of dock 584 (bar 0 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+waiting:klar 390x844: scrollWidth 390, lowest content 676 <= top of dock 764 (bar 0 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+waiting:klar 1440x900: scrollWidth 1440, lowest content 732 <= top of dock 820 (bar 0 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+waiting:klar 844x390: scrollWidth 844, lowest content 222 <= top of dock 310 (bar 0 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+waiting:lagrer 195x422: scrollWidth 195, lowest content 222 <= top of bar 265 (bar 77 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+waiting:lagrer 195x844: scrollWidth 195, lowest content 644 <= top of bar 687 (bar 77 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+waiting:lagrer 320x568: scrollWidth 320, lowest content 400 <= top of bar 432 (bar 56 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+waiting:lagrer 390x664: scrollWidth 390, lowest content 496 <= top of bar 528 (bar 56 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+waiting:lagrer 390x844: scrollWidth 390, lowest content 676 <= top of bar 708 (bar 56 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+waiting:lagrer 1440x900: scrollWidth 1440, lowest content 732 <= top of bar 764 (bar 56 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+waiting:lagrer 844x390: scrollWidth 844, lowest content 222 <= top of bar 254 (bar 56 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+buttons stand still waiting: no bar vs lagrer: true
+waiting:merket 195x422: scrollWidth 195, lowest content 222 <= top of bar 265 (bar 77 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+waiting:merket 195x844: scrollWidth 195, lowest content 644 <= top of bar 687 (bar 77 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+waiting:merket 320x568: scrollWidth 320, lowest content 400 <= top of bar 432 (bar 56 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+waiting:merket 390x664: scrollWidth 390, lowest content 496 <= top of bar 528 (bar 56 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+waiting:merket 390x844: scrollWidth 390, lowest content 676 <= top of bar 708 (bar 56 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+waiting:merket 1440x900: scrollWidth 1440, lowest content 732 <= top of bar 764 (bar 56 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+waiting:merket 844x390: scrollWidth 844, lowest content 222 <= top of bar 254 (bar 56 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+buttons stand still waiting: no bar vs merket: true
+waiting:ikke-lagret 195x422: scrollWidth 195, lowest content 222 <= top of bar 267 (bar 75 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+waiting:ikke-lagret 195x844: scrollWidth 195, lowest content 644 <= top of bar 689 (bar 75 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+waiting:ikke-lagret 320x568: scrollWidth 320, lowest content 400 <= top of bar 432 (bar 56 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+waiting:ikke-lagret 390x664: scrollWidth 390, lowest content 496 <= top of bar 528 (bar 56 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+waiting:ikke-lagret 390x844: scrollWidth 390, lowest content 676 <= top of bar 708 (bar 56 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+waiting:ikke-lagret 1440x900: scrollWidth 1440, lowest content 732 <= top of bar 764 (bar 56 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+waiting:ikke-lagret 844x390: scrollWidth 844, lowest content 222 <= top of bar 254 (bar 56 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+buttons stand still waiting: no bar vs Måtte hjelpe ikke lagret: true
+fresh:klar 195x422: scrollWidth 195, lowest content 222 <= top of dock 342 (bar 0 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+fresh:klar 195x844: scrollWidth 195, lowest content 644 <= top of dock 764 (bar 0 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+fresh:klar 320x568: scrollWidth 320, lowest content 400 <= top of dock 488 (bar 0 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+fresh:klar 390x664: scrollWidth 390, lowest content 496 <= top of dock 584 (bar 0 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+fresh:klar 390x844: scrollWidth 390, lowest content 676 <= top of dock 764 (bar 0 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+fresh:klar 1440x900: scrollWidth 1440, lowest content 732 <= top of dock 820 (bar 0 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+fresh:klar 844x390: scrollWidth 844, lowest content 222 <= top of dock 310 (bar 0 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+fresh:lagrer 195x422: scrollWidth 195, lowest content 222 <= top of bar 265 (bar 77 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+fresh:lagrer 195x844: scrollWidth 195, lowest content 644 <= top of bar 687 (bar 77 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+fresh:lagrer 320x568: scrollWidth 320, lowest content 400 <= top of bar 432 (bar 56 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+fresh:lagrer 390x664: scrollWidth 390, lowest content 496 <= top of bar 528 (bar 56 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+fresh:lagrer 390x844: scrollWidth 390, lowest content 676 <= top of bar 708 (bar 56 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+fresh:lagrer 1440x900: scrollWidth 1440, lowest content 732 <= top of bar 764 (bar 56 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+fresh:lagrer 844x390: scrollWidth 844, lowest content 222 <= top of bar 254 (bar 56 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+buttons stand still fresh: no bar vs lagrer: true
+fresh:merket 195x422: scrollWidth 195, lowest content 222 <= top of bar 265 (bar 77 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+fresh:merket 195x844: scrollWidth 195, lowest content 644 <= top of bar 687 (bar 77 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+fresh:merket 320x568: scrollWidth 320, lowest content 400 <= top of bar 432 (bar 56 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+fresh:merket 390x664: scrollWidth 390, lowest content 496 <= top of bar 528 (bar 56 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+fresh:merket 390x844: scrollWidth 390, lowest content 676 <= top of bar 708 (bar 56 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+fresh:merket 1440x900: scrollWidth 1440, lowest content 732 <= top of bar 764 (bar 56 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+fresh:merket 844x390: scrollWidth 844, lowest content 222 <= top of bar 254 (bar 56 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+buttons stand still fresh: no bar vs merket: true
+fresh:ikke-lagret 195x422: scrollWidth 195, lowest content 222 <= top of bar 267 (bar 75 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+fresh:ikke-lagret 195x844: scrollWidth 195, lowest content 644 <= top of bar 689 (bar 75 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+fresh:ikke-lagret 320x568: scrollWidth 320, lowest content 400 <= top of bar 432 (bar 56 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+fresh:ikke-lagret 390x664: scrollWidth 390, lowest content 496 <= top of bar 528 (bar 56 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+fresh:ikke-lagret 390x844: scrollWidth 390, lowest content 676 <= top of bar 708 (bar 56 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+fresh:ikke-lagret 1440x900: scrollWidth 1440, lowest content 732 <= top of bar 764 (bar 56 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+fresh:ikke-lagret 844x390: scrollWidth 844, lowest content 222 <= top of bar 254 (bar 56 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+buttons stand still fresh: no bar vs Måtte hjelpe ikke lagret: true
+4-min-old:klar 195x422: scrollWidth 195, lowest content 222 <= top of dock 342 (bar 0 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+4-min-old:klar 195x844: scrollWidth 195, lowest content 644 <= top of dock 764 (bar 0 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+4-min-old:klar 320x568: scrollWidth 320, lowest content 400 <= top of dock 488 (bar 0 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+4-min-old:klar 390x664: scrollWidth 390, lowest content 496 <= top of dock 584 (bar 0 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+4-min-old:klar 390x844: scrollWidth 390, lowest content 676 <= top of dock 764 (bar 0 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+4-min-old:klar 1440x900: scrollWidth 1440, lowest content 732 <= top of dock 820 (bar 0 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+4-min-old:klar 844x390: scrollWidth 844, lowest content 222 <= top of dock 310 (bar 0 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+4-min-old:lagrer 195x422: scrollWidth 195, lowest content 222 <= top of bar 265 (bar 77 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+4-min-old:lagrer 195x844: scrollWidth 195, lowest content 644 <= top of bar 687 (bar 77 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+4-min-old:lagrer 320x568: scrollWidth 320, lowest content 400 <= top of bar 432 (bar 56 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+4-min-old:lagrer 390x664: scrollWidth 390, lowest content 496 <= top of bar 528 (bar 56 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+4-min-old:lagrer 390x844: scrollWidth 390, lowest content 676 <= top of bar 708 (bar 56 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+4-min-old:lagrer 1440x900: scrollWidth 1440, lowest content 732 <= top of bar 764 (bar 56 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+4-min-old:lagrer 844x390: scrollWidth 844, lowest content 222 <= top of bar 254 (bar 56 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+buttons stand still 4-min-old: no bar vs lagrer: true
+4-min-old:merket 195x422: scrollWidth 195, lowest content 222 <= top of bar 265 (bar 77 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+4-min-old:merket 195x844: scrollWidth 195, lowest content 644 <= top of bar 687 (bar 77 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+4-min-old:merket 320x568: scrollWidth 320, lowest content 400 <= top of bar 432 (bar 56 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+4-min-old:merket 390x664: scrollWidth 390, lowest content 496 <= top of bar 528 (bar 56 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+4-min-old:merket 390x844: scrollWidth 390, lowest content 676 <= top of bar 708 (bar 56 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+4-min-old:merket 1440x900: scrollWidth 1440, lowest content 732 <= top of bar 764 (bar 56 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+4-min-old:merket 844x390: scrollWidth 844, lowest content 222 <= top of bar 254 (bar 56 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+buttons stand still 4-min-old: no bar vs merket: true
+4-min-old:ikke-lagret 195x422: scrollWidth 195, lowest content 222 <= top of bar 267 (bar 75 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+4-min-old:ikke-lagret 195x844: scrollWidth 195, lowest content 644 <= top of bar 689 (bar 75 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+4-min-old:ikke-lagret 320x568: scrollWidth 320, lowest content 400 <= top of bar 432 (bar 56 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+4-min-old:ikke-lagret 390x664: scrollWidth 390, lowest content 496 <= top of bar 528 (bar 56 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+4-min-old:ikke-lagret 390x844: scrollWidth 390, lowest content 676 <= top of bar 708 (bar 56 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+4-min-old:ikke-lagret 1440x900: scrollWidth 1440, lowest content 732 <= top of bar 764 (bar 56 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+4-min-old:ikke-lagret 844x390: scrollWidth 844, lowest content 222 <= top of bar 254 (bar 56 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+buttons stand still 4-min-old: no bar vs Måtte hjelpe ikke lagret: true
+blind:klar 195x422: scrollWidth 195, lowest content 222 <= top of dock 342 (bar 0 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+blind:klar 195x844: scrollWidth 195, lowest content 644 <= top of dock 764 (bar 0 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+blind:klar 320x568: scrollWidth 320, lowest content 400 <= top of dock 488 (bar 0 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+blind:klar 390x664: scrollWidth 390, lowest content 496 <= top of dock 584 (bar 0 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+blind:klar 390x844: scrollWidth 390, lowest content 676 <= top of dock 764 (bar 0 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+blind:klar 1440x900: scrollWidth 1440, lowest content 732 <= top of dock 820 (bar 0 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+blind:klar 844x390: scrollWidth 844, lowest content 222 <= top of dock 310 (bar 0 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+blind:lagrer 195x422: scrollWidth 195, lowest content 222 <= top of bar 265 (bar 77 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+blind:lagrer 195x844: scrollWidth 195, lowest content 644 <= top of bar 687 (bar 77 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+blind:lagrer 320x568: scrollWidth 320, lowest content 400 <= top of bar 432 (bar 56 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+blind:lagrer 390x664: scrollWidth 390, lowest content 496 <= top of bar 528 (bar 56 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+blind:lagrer 390x844: scrollWidth 390, lowest content 676 <= top of bar 708 (bar 56 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+blind:lagrer 1440x900: scrollWidth 1440, lowest content 732 <= top of bar 764 (bar 56 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+blind:lagrer 844x390: scrollWidth 844, lowest content 222 <= top of bar 254 (bar 56 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+buttons stand still blind: no bar vs lagrer: true
+blind:merket 195x422: scrollWidth 195, lowest content 222 <= top of bar 265 (bar 77 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+blind:merket 195x844: scrollWidth 195, lowest content 644 <= top of bar 687 (bar 77 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+blind:merket 320x568: scrollWidth 320, lowest content 400 <= top of bar 432 (bar 56 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+blind:merket 390x664: scrollWidth 390, lowest content 496 <= top of bar 528 (bar 56 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+blind:merket 390x844: scrollWidth 390, lowest content 676 <= top of bar 708 (bar 56 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+blind:merket 1440x900: scrollWidth 1440, lowest content 732 <= top of bar 764 (bar 56 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+blind:merket 844x390: scrollWidth 844, lowest content 222 <= top of bar 254 (bar 56 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+buttons stand still blind: no bar vs merket: true
+blind:ikke-lagret 195x422: scrollWidth 195, lowest content 222 <= top of bar 267 (bar 75 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+blind:ikke-lagret 195x844: scrollWidth 195, lowest content 644 <= top of bar 689 (bar 75 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+blind:ikke-lagret 320x568: scrollWidth 320, lowest content 400 <= top of bar 432 (bar 56 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+blind:ikke-lagret 390x664: scrollWidth 390, lowest content 496 <= top of bar 528 (bar 56 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+blind:ikke-lagret 390x844: scrollWidth 390, lowest content 676 <= top of bar 708 (bar 56 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+blind:ikke-lagret 1440x900: scrollWidth 1440, lowest content 732 <= top of bar 764 (bar 56 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+blind:ikke-lagret 844x390: scrollWidth 844, lowest content 222 <= top of bar 254 (bar 56 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+buttons stand still blind: no bar vs Måtte hjelpe ikke lagret: true
+52-hours:klar 195x422: scrollWidth 195, lowest content 222 <= top of dock 342 (bar 0 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+52-hours:klar 195x844: scrollWidth 195, lowest content 644 <= top of dock 764 (bar 0 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+52-hours:klar 320x568: scrollWidth 320, lowest content 400 <= top of dock 488 (bar 0 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+52-hours:klar 390x664: scrollWidth 390, lowest content 496 <= top of dock 584 (bar 0 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+52-hours:klar 390x844: scrollWidth 390, lowest content 676 <= top of dock 764 (bar 0 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+52-hours:klar 1440x900: scrollWidth 1440, lowest content 732 <= top of dock 820 (bar 0 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+52-hours:klar 844x390: scrollWidth 844, lowest content 222 <= top of dock 310 (bar 0 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+52-hours:lagrer 195x422: scrollWidth 195, lowest content 222 <= top of bar 265 (bar 77 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+52-hours:lagrer 195x844: scrollWidth 195, lowest content 644 <= top of bar 687 (bar 77 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+52-hours:lagrer 320x568: scrollWidth 320, lowest content 400 <= top of bar 432 (bar 56 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+52-hours:lagrer 390x664: scrollWidth 390, lowest content 496 <= top of bar 528 (bar 56 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+52-hours:lagrer 390x844: scrollWidth 390, lowest content 676 <= top of bar 708 (bar 56 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+52-hours:lagrer 1440x900: scrollWidth 1440, lowest content 732 <= top of bar 764 (bar 56 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+52-hours:lagrer 844x390: scrollWidth 844, lowest content 222 <= top of bar 254 (bar 56 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+buttons stand still 52-hours: no bar vs lagrer: true
+52-hours:merket 195x422: scrollWidth 195, lowest content 222 <= top of bar 265 (bar 77 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+52-hours:merket 195x844: scrollWidth 195, lowest content 644 <= top of bar 687 (bar 77 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+52-hours:merket 320x568: scrollWidth 320, lowest content 400 <= top of bar 432 (bar 56 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+52-hours:merket 390x664: scrollWidth 390, lowest content 496 <= top of bar 528 (bar 56 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+52-hours:merket 390x844: scrollWidth 390, lowest content 676 <= top of bar 708 (bar 56 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+52-hours:merket 1440x900: scrollWidth 1440, lowest content 732 <= top of bar 764 (bar 56 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+52-hours:merket 844x390: scrollWidth 844, lowest content 222 <= top of bar 254 (bar 56 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+buttons stand still 52-hours: no bar vs merket: true
+52-hours:ikke-lagret 195x422: scrollWidth 195, lowest content 222 <= top of bar 267 (bar 75 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+52-hours:ikke-lagret 195x844: scrollWidth 195, lowest content 644 <= top of bar 689 (bar 75 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+52-hours:ikke-lagret 320x568: scrollWidth 320, lowest content 400 <= top of bar 432 (bar 56 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+52-hours:ikke-lagret 390x664: scrollWidth 390, lowest content 496 <= top of bar 528 (bar 56 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+52-hours:ikke-lagret 390x844: scrollWidth 390, lowest content 676 <= top of bar 708 (bar 56 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+52-hours:ikke-lagret 1440x900: scrollWidth 1440, lowest content 732 <= top of bar 764 (bar 56 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+52-hours:ikke-lagret 844x390: scrollWidth 844, lowest content 222 <= top of bar 254 (bar 56 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+buttons stand still 52-hours: no bar vs Måtte hjelpe ikke lagret: true
+silent:klar 195x422: scrollWidth 195, lowest content 222 <= top of dock 342 (bar 0 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+silent:klar 195x844: scrollWidth 195, lowest content 644 <= top of dock 764 (bar 0 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+silent:klar 320x568: scrollWidth 320, lowest content 400 <= top of dock 488 (bar 0 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+silent:klar 390x664: scrollWidth 390, lowest content 496 <= top of dock 584 (bar 0 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+silent:klar 390x844: scrollWidth 390, lowest content 676 <= top of dock 764 (bar 0 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+silent:klar 1440x900: scrollWidth 1440, lowest content 732 <= top of dock 820 (bar 0 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+silent:klar 844x390: scrollWidth 844, lowest content 222 <= top of dock 310 (bar 0 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+silent:lagrer 195x422: scrollWidth 195, lowest content 222 <= top of bar 265 (bar 77 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+silent:lagrer 195x844: scrollWidth 195, lowest content 644 <= top of bar 687 (bar 77 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+silent:lagrer 320x568: scrollWidth 320, lowest content 400 <= top of bar 432 (bar 56 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+silent:lagrer 390x664: scrollWidth 390, lowest content 496 <= top of bar 528 (bar 56 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+silent:lagrer 390x844: scrollWidth 390, lowest content 676 <= top of bar 708 (bar 56 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+silent:lagrer 1440x900: scrollWidth 1440, lowest content 732 <= top of bar 764 (bar 56 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+silent:lagrer 844x390: scrollWidth 844, lowest content 222 <= top of bar 254 (bar 56 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+buttons stand still silent: no bar vs lagrer: true
+silent:merket 195x422: scrollWidth 195, lowest content 222 <= top of bar 265 (bar 77 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+silent:merket 195x844: scrollWidth 195, lowest content 644 <= top of bar 687 (bar 77 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+silent:merket 320x568: scrollWidth 320, lowest content 400 <= top of bar 432 (bar 56 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+silent:merket 390x664: scrollWidth 390, lowest content 496 <= top of bar 528 (bar 56 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+silent:merket 390x844: scrollWidth 390, lowest content 676 <= top of bar 708 (bar 56 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+silent:merket 1440x900: scrollWidth 1440, lowest content 732 <= top of bar 764 (bar 56 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+silent:merket 844x390: scrollWidth 844, lowest content 222 <= top of bar 254 (bar 56 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+buttons stand still silent: no bar vs merket: true
+silent:ikke-lagret 195x422: scrollWidth 195, lowest content 222 <= top of bar 267 (bar 75 high), buttons 16,354,72,56 | 96,354,83,56, text fits true, axe serious/critical 0
+silent:ikke-lagret 195x844: scrollWidth 195, lowest content 644 <= top of bar 689 (bar 75 high), buttons 16,776,72,56 | 96,776,83,56, text fits true, axe serious/critical 0
+silent:ikke-lagret 320x568: scrollWidth 320, lowest content 400 <= top of bar 432 (bar 56 high), buttons 16,500,130,56 | 154,500,150,56, text fits true, axe serious/critical 0
+silent:ikke-lagret 390x664: scrollWidth 390, lowest content 496 <= top of bar 528 (bar 56 high), buttons 16,596,163,56 | 187,596,187,56, text fits true, axe serious/critical 0
+silent:ikke-lagret 390x844: scrollWidth 390, lowest content 676 <= top of bar 708 (bar 56 high), buttons 16,776,163,56 | 187,776,187,56, text fits true, axe serious/critical 0
+silent:ikke-lagret 1440x900: scrollWidth 1440, lowest content 732 <= top of bar 764 (bar 56 high), buttons 436,832,260,56 | 704,832,300,56, text fits true, axe serious/critical 0
+silent:ikke-lagret 844x390: scrollWidth 844, lowest content 222 <= top of bar 254 (bar 56 high), buttons 138,322,260,56 | 406,322,300,56, text fits true, axe serious/critical 0
+buttons stand still silent: no bar vs Måtte hjelpe ikke lagret: true
+keyboard 390x844: tab order [Se natta, Tall for 7 dager, Måtte hjelpe, Lam født nå], focus under bar/buttons: none, focus ring solid 3px, Enter and Space stored: POSTs 2, bar "Lam født 17:15"
+   full order: Se natta > Tall for 7 dager > Måtte hjelpe > Lam født nå
+   shift+tab: Tall for 7 dager bottom 676, bar top 708
+   shift+tab: Se natta bottom 463, bar top 708
+keyboard 195x422: tab order [Se natta, Tall for 7 dager, Måtte hjelpe, Lam født nå], focus under bar/buttons: none, focus ring solid 3px, Enter and Space stored: POSTs 2, bar "Lam født 17:15"
+   full order: Se natta > Tall for 7 dager > Måtte hjelpe > Lam født nå
+   shift+tab: Tall for 7 dager bottom 222, bar top 265
+   shift+tab: Se natta bottom 78, bar top 265
+keyboard 1440x900: tab order [Se natta, Tall for 7 dager, Måtte hjelpe, Lam født nå], focus under bar/buttons: none, focus ring solid 3px, Enter and Space stored: POSTs 2, bar "Lam født 17:15"
+   full order: Se natta > Tall for 7 dager > Måtte hjelpe > Lam født nå
+   shift+tab: Tall for 7 dager bottom 732, bar top 764
+   shift+tab: Se natta bottom 568, bar top 764
+keyboard 320x568: tab order [Se natta, Tall for 7 dager, Måtte hjelpe, Lam født nå], focus under bar/buttons: none, focus ring solid 3px, Enter and Space stored: POSTs 2, bar "Lam født 17:15"
+   full order: Se natta > Tall for 7 dager > Måtte hjelpe > Lam født nå
+   shift+tab: Tall for 7 dager bottom 400, bar top 432
+   shift+tab: Se natta bottom 256, bar top 432
+checked 168 state/size pairs, 168 axe runs, failures 0

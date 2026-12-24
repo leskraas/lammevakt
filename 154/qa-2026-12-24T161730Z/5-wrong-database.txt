@@ -1,0 +1,55 @@
+## DATABASE_URL missing: «Fjøset» open 30 s: database requests 0, mark log lines 0; after «Natta», «Tall» (Fjøset / Regnet ut 17:11): 0
+   tap: "Lam født 17:11 er ikke lagret." after 80 ms; POSTs 1; picture still shown: true; secrets in log: none
+   log| ➜ Listening on: http://127.0.0.1:14700/
+   log| The mark is not stored: DATABASE_URL must be set to a postgres:// address
+## DATABASE_URL empty: «Fjøset» open 1 s: database requests 0, mark log lines 0; after «Natta», «Tall» (Fjøset / Regnet ut 17:12): 0
+   tap: "Lam født 17:12 er ikke lagret." after 103 ms; POSTs 1; picture still shown: true; secrets in log: none
+   log| ➜ Listening on: http://127.0.0.1:14701/
+   log| The mark is not stored: DATABASE_URL must be set to a postgres:// address
+## DATABASE_URL not an address: «Fjøset» open 1 s: database requests 0, mark log lines 0; after «Natta», «Tall» (Fjøset / Regnet ut 17:12): 0
+   tap: "Lam født 17:12 er ikke lagret." after 94 ms; POSTs 1; picture still shown: true; secrets in log: none
+   log| ➜ Listening on: http://127.0.0.1:14702/
+   log| The mark is not stored: DATABASE_URL must be set to a postgres:// address
+## DATABASE_URL wrong scheme: «Fjøset» open 1 s: database requests 0, mark log lines 0; after «Natta», «Tall» (Fjøset / Regnet ut 17:12): 0
+   tap: "Lam født 17:12 er ikke lagret." after 122 ms; POSTs 1; picture still shown: true; secrets in log: none
+   log| ➜ Listening on: http://127.0.0.1:14703/
+   log| The mark is not stored: DATABASE_URL must be set to a postgres:// address
+## DATABASE_URL quoted: «Fjøset» open 1 s: database requests 0, mark log lines 0; after «Natta», «Tall» (Fjøset / Regnet ut 17:12): 0
+   tap: "Lam født 17:12 er ikke lagret." after 87 ms; POSTs 1; picture still shown: true; secrets in log: none
+   log| ➜ Listening on: http://127.0.0.1:14704/
+   log| The mark is not stored: DATABASE_URL must be set to a postgres:// address
+## DATABASE_URL unknown host: «Fjøset» open 30 s: database requests 0, mark log lines 0; after «Natta», «Tall» (Fjøset / Regnet ut 17:12): 0
+   tap: "Lam født 17:12 er ikke lagret." after 136 ms; POSTs 1; picture still shown: true; secrets in log: none
+   log| ➜ Listening on: http://127.0.0.1:14705/
+   log| PROBE outbound request to the database https: <db host>
+   log| The mark is not stored: Error connecting to database ENOTFOUND
+## DATABASE_URL bad port: «Fjøset» open 1 s: database requests 0, mark log lines 0; after «Natta», «Tall» (Fjøset / Regnet ut 17:12): 0
+   tap: "Lam født 17:12 er ikke lagret." after 90 ms; POSTs 1; picture still shown: true; secrets in log: none
+   log| ➜ Listening on: http://127.0.0.1:14706/
+   log| The mark is not stored: DATABASE_URL must be set to a postgres:// address
+## DATABASE_URL no user: «Fjøset» open 1 s: database requests 0, mark log lines 0; after «Natta», «Tall» (Fjøset / Regnet ut 17:12): 0
+   tap: "Lam født 17:12 er ikke lagret." after 86 ms; POSTs 1; picture still shown: true; secrets in log: none
+   log| ➜ Listening on: http://127.0.0.1:14707/
+   log| The mark is not stored: Wrong URL scheme or missing user, host or database in connection parameters
+## DATABASE_URL no database: «Fjøset» open 1 s: database requests 0, mark log lines 0; after «Natta», «Tall» (Fjøset / Regnet ut 17:12): 0
+   tap: "Lam født 17:12 er ikke lagret." after 84 ms; POSTs 1; picture still shown: true; secrets in log: none
+   log| ➜ Listening on: http://127.0.0.1:14708/
+   log| The mark is not stored: Wrong URL scheme or missing user, host or database in connection parameters
+## DATABASE_URL space in host: «Fjøset» open 1 s: database requests 0, mark log lines 0; after «Natta», «Tall» (Fjøset / Regnet ut 17:13): 0
+   tap: "Lam født 17:13 er ikke lagret." after 87 ms; POSTs 1; picture still shown: true; secrets in log: none
+   log| ➜ Listening on: http://127.0.0.1:14709/
+   log| The mark is not stored: DATABASE_URL must be set to a postgres:// address
+## DATABASE_URL psql command: «Fjøset» open 1 s: database requests 0, mark log lines 0; after «Natta», «Tall» (Fjøset / Regnet ut 17:13): 0
+   tap: "Lam født 17:13 er ikke lagret." after 82 ms; POSTs 1; picture still shown: true; secrets in log: none
+   log| ➜ Listening on: http://127.0.0.1:14710/
+   log| The mark is not stored: DATABASE_URL must be set to a postgres:// address
+## DATABASE_URL nothing listens: «Fjøset» open 1 s: database requests 0, mark log lines 0; after «Natta», «Tall» (Fjøset / Regnet ut 17:13): 0
+   tap: "Lam født 17:13 er ikke lagret." after 132 ms; POSTs 1; picture still shown: true; secrets in log: none
+   log| ➜ Listening on: http://127.0.0.1:14711/
+   log| PROBE outbound request to the database https: api.localhost
+   log| The mark is not stored: Error connecting to database ENOTFOUND
+## DATABASE_URL database never answers: «Fjøset» open 1 s: database requests 0, mark log lines 0; after «Natta», «Tall» (Fjøset / Regnet ut 17:13): 0
+   tap: "Lam født 17:13 er ikke lagret." after 8397 ms; POSTs 1; picture still shown: true; secrets in log: none
+   log| ➜ Listening on: http://127.0.0.1:14712/
+   log| PROBE outbound request to the database https: <db host>
+   log| The mark is not stored: Error connecting to database TimeoutError

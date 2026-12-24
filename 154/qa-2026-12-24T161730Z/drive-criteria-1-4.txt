@@ -1,0 +1,30 @@
+C1 bar at once: Lam født 17:10
+
+Lagrer | checks: 0 | expected time 17:10
+C1 bar stored: Lam født 17:10 POSTs 1
+C1 answer: {"status":200,"mark":{"id":1,"camera":"cam-1","kind":"lamb","at":1798128625088,"madeAt":1798128628821}} | at - tap (ms): -471 | phone clock skew was -3 h
+C2 after a double tap on the same button: POSTs total 1 bar Lam født 17:10
+C2 tap 50 s later: POSTs 1 bar Lam født 17:10
+C2 double tap on the other button: POSTs 2 answer {"id":2,"camera":"cam-1","kind":"helped","at":1798128680905,"madeAt":1798128631419} bar Måtte hjelpe 17:11
+C2 after Natta and back: POSTs 2 bar Lam født 17:10
+C2 tap 65 s after the first: POSTs 3 answer {"id":3,"camera":"cam-1","kind":"lamb","at":1798128648913,"madeAt":1798128633014}
+C2 three slow taps while on its way: new POSTs 1
+C4 refused (HTTP 500): after 95 ms bar "Lam født 17:10 er ikke lagret.", checks 0, disabled lamb/helped false/false
+   new tap: same body sent: true, POSTs 2, answer {"id":5,"camera":"cam-1","kind":"lamb","at":1798128635098,"madeAt":1798128635697} 
+   the other button still works: Måtte hjelpe 17:10
+C4 network error: after 87 ms bar "Lam født 17:10 er ikke lagret.", checks 0, disabled lamb/helped false/false
+   new tap: same body sent: true, POSTs 2, answer {"id":7,"camera":"cam-1","kind":"lamb","at":1798128636086,"madeAt":1798128636713} 
+   the other button still works: Måtte hjelpe 17:10
+C4 no answer: after 10415 ms bar "Lam født 17:10 er ikke lagret.", checks 0, disabled lamb/helped false/false
+   new tap: same body sent: true, POSTs 2, answer {"id":9,"camera":"cam-1","kind":"lamb","at":1798128637083,"madeAt":1798128647813} 
+   the other button still works: Måtte hjelpe 17:11
+C4 stored but the answer lost: after 10420 ms bar "Lam født 17:10 er ikke lagret.", checks 0, disabled lamb/helped false/false
+   new tap: same body sent: true, POSTs 2, answer {"id":11,"camera":"cam-1","kind":"lamb","at":1798128648093,"madeAt":1798128648472} {"storedBefore":{"id":11,"camera":"cam-1","kind":"lamb","at":1798128648093,"madeAt":1798128648472}}
+   the other button still works: Måtte hjelpe 17:11
+C4 new tap 61 s after a failed one: same body false bar Måtte hjelpe 17:12
+C3 lamb at 584 ms: {"disabled":"true","color":"rgb(170, 179, 170)","background":"rgba(0, 0, 0, 0)","image":"none","shadow":"none","box":"{\"x\":186.78125,\"y\":776,\"width\":187.203125,\"height\":56,\"top\":776,\"right\":373.984375,\"bottom\":832,\"left\":186.78125}"}
+   first frame that looks different at 3103 ms, aria-disabled=false; tapped there
+   stored: Lam født 17:11 POSTs 1 (the tap before the script sent none) ready look {"disabled":"false","color":"rgb(17, 20, 18)","background":"rgba(219, 227, 217, 0.416)","image":"linear-gradient(rgb(228, 235, 226), rgb(214, 223, 212))","shadow":"rgb(244, 248, 243) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.5) 0px 1px 2px 0px, rgba(0, 0, 0, 0.8) 0px 8px 20px -8px","box":"{\"x\":186.78125,\"y\":776,\"width\":187.203125,\"height\":56,\"top\":776,\"right\":373.984375,\"bottom\":832,\"left\":186.78125}"}
+C3 helped at 589 ms: {"disabled":"true","color":"rgb(170, 179, 170)","background":"rgba(0, 0, 0, 0)","image":"none","shadow":"none","box":"{\"x\":16,\"y\":776,\"width\":162.78125,\"height\":56,\"top\":776,\"right\":178.78125,\"bottom\":832,\"left\":16}"}
+   first frame that looks different at 3105 ms, aria-disabled=false; tapped there
+   stored: Måtte hjelpe 17:11 POSTs 1 (the tap before the script sent none) ready look {"disabled":"false","color":"rgb(238, 241, 236)","background":"rgba(43, 51, 44, 0.416)","image":"none","shadow":"rgba(255, 255, 255, 0.06) 0px 1px 0px 0px inset","box":"{\"x\":16,\"y\":776,\"width\":162.78125,\"height\":56,\"top\":776,\"right\":178.78125,\"bottom\":832,\"left\":16}"}
