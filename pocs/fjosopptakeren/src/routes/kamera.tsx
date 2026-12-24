@@ -34,6 +34,7 @@ function Page() {
   const title = useRef<HTMLHeadingElement>(null)
   const time = (at: number) => clockTime(at, now() - at)
 
+  const isKnown = isRecent && state !== 'silent'
   let heading: string, fact = '', wrong = ''
   const last = said && lastOf(said)
   if (state === 'silent') heading = 'Får ikke kontakt med Lammevakt'
@@ -72,8 +73,8 @@ function Page() {
         </div>
         <ul className="lv-list">
           {/* A picture says that the camera has logged in, also when the receiver has started again and forgotten when. */}
-          <Row done={!!(said?.loggedInAt || said?.picture)} time={said?.loggedInAt && time(said.loggedInAt)}>Kameraet har logget inn</Row>
-          <Row done={!!said?.picture} time={said?.picture && time(said.picture.receivedAt)}>Bilde er kommet</Row>
+          <Row isKnown={isKnown} done={!!(said?.loggedInAt || said?.picture)} time={said?.loggedInAt && time(said.loggedInAt)}>Kameraet har logget inn</Row>
+          <Row isKnown={isKnown} done={!!said?.picture} time={said?.picture && time(said.picture.receivedAt)}>Bilde er kommet</Row>
         </ul>
         {wrong && <p className="wrong">{wrong}</p>}
         {state === 'silent' && <Retry ask={ask} onGone={() => title.current?.focus()} />}
@@ -82,9 +83,9 @@ function Page() {
   )
 }
 
-const Row = ({ done, time, children }: { done: boolean; time?: string | 0 | null; children: string }) => (
+const Row = ({ done, isKnown, time, children }: { done: boolean; isKnown: boolean; time?: string | 0 | null; children: string }) => (
   <li className={done ? 'row done' : 'row'}>
-    <span className="ring" role="img" aria-label={done ? 'Ferdig' : 'Ikke ennå'}>{done && check}</span>
+    <span className="ring" role="img" aria-label={done ? 'Ferdig' : isKnown ? 'Ikke ennå' : 'Vet ikke'}>{done && check}</span>
     <span>{children}</span>
     <span className="row-time">{time}</span>
   </li>
