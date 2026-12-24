@@ -1,6 +1,5 @@
-import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page, type Response, type Route } from '@playwright/test'
-import { asksFor, downloadsOf, expectGoodPage, forget, inMemory, picturesInMemory, takeUp, test, type Barn } from './barn'
+import { asksFor, downloadsOf, expectAccessible, expectGoodPage, forget, inMemory, picturesInMemory, takeUp, test, type Barn } from './barn'
 
 // 06:41 in Norway, and the phone may be set to anything.
 test.use({ timezoneId: 'Pacific/Auckland' })
@@ -334,7 +333,7 @@ test('on a phone on its side the picture fills the height, and all the rest is b
     expect((await part.boundingBox())!.x).toBeGreaterThanOrEqual(580)
   }
   expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])).toEqual([844, 390])
-  expect((await new AxeBuilder({ page }).analyze()).violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([])
+  await expectAccessible(page, 'on its side')
   await page.setViewportSize({ width: 412, height: 400 }) // split screen: too narrow for a column beside the picture
   expect(await page.getByRole('img').boundingBox()).toMatchObject({ x: 0, width: 412, height: 240 })
 })

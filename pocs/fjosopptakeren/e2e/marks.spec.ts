@@ -1,6 +1,5 @@
-import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Locator, type Page, type Response, type Route } from '@playwright/test'
-import { asksFor, expectGoodPage, test, type Barn } from './barn'
+import { asksFor, expectAccessible, expectGoodPage, test, type Barn } from './barn'
 
 test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to anything
 
@@ -9,6 +8,8 @@ const lamb = (page: Page) => page.getByRole('button', { name: 'Lam født nå' })
 const helped = (page: Page) => page.getByRole('button', { name: 'Måtte hjelpe' })
 const bar = (page: Page) => page.getByRole('status').last()
 const inTime = { timeout: 12_000 }
+/** The first mark of a test also starts the database, which can take seconds. */
+const expectStored = (page: Page) => expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible(inTime)
 
 /** What the server answers to each save, as the database holds it. */
 function savesOf(page: Page) {
@@ -48,14 +49,14 @@ test('one tap stores one mark at the time of the tap by the receiver’s clock, 
   const place = await words.boundingBox()
   await expectGoodPage(page)
   answer()
-  await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
+  await expectStored(page)
   await expect(bar(page)).toHaveText('Lam født 03:12')
   expect(await words.boundingBox(), 'the words have not moved').toMatchObject({ x: place!.x, y: place!.y })
   await expectGoodPage(page)
 
   await helped(page).tap()
   await expect(bar(page)).toHaveText('Måtte hjelpe 03:12')
-  await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
+  await expectStored(page)
   await later(page, 50_000)
   await lamb(page).tap()
   await expect(bar(page), 'the first time').toHaveText('Lam født 03:12')
@@ -87,7 +88,7 @@ for (const button of [lamb, helped]) {
       while (getComputedStyle(button).color === 'rgb(170, 179, 170)') await new Promise(requestAnimationFrame)
       ;(button as HTMLElement).click()
     })
-    await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
+    await expectStored(page)
   })
 }
 
@@ -114,7 +115,7 @@ test('a mark that is refused or gets no answer in 10 seconds says so, and a new 
   await later(page, 35_000) // with the 10 seconds above to 03:13, and still within 60 seconds of the first tap
   const saves = savesOf(page)
   await lamb(page).tap()
-  await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
+  await expectStored(page)
   await expect(bar(page)).toHaveText('Lam født 03:12')
   expect(await saves(), 'the mark that is there').toEqual([first])
 })
@@ -151,7 +152,7 @@ test('back from «Natta» a tap has the receiver’s time before the receiver ha
   await page.goBack()
   const saves = savesOf(page)
   await lamb(page).tap()
-  await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
+  await expectStored(page)
   expect(Math.abs((await saves())[0].at - Date.parse(NOW))).toBeLessThan(15_000)
 })
 
@@ -185,7 +186,7 @@ test('on a small phone, and with text at 200 %, the bar’s words stand clear of
     for (const line of before[i]) expect(line.right + 4 <= lagrer.x || line.bottom <= lagrer.y + 1, `clear of «Lagrer» at ${width} px`).toBe(true)
   }
   answer()
-  await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
+  await expectStored(page)
   expect(await places()).toEqual(before)
   for (const width of [351, 360]) {
     await page.setViewportSize({ width, height: 844 })
@@ -212,7 +213,7 @@ test('the server takes only the two kinds and a real time, and the camera from i
   await expect(bar(page)).toContainText('er ikke lagret.')
   const saves = savesOf(page)
   await send((body) => body.replace('["kind","at"],"v":[', '["camera","kind","at"],"v":[{"t":1,"s":"cam-9"},'))
-  await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
+  await expectStored(page)
   expect(await saves()).toMatchObject([{ id: 1, camera: 'cam-1', kind: 'helped' }])
 })
 
@@ -320,28 +321,27 @@ test('in the ten minutes a tap marks exactly the time of the picture, once for e
   await expect(born(page)).toHaveText('Lam født 02:24:16')
   await expect(helped(page)).toHaveText('Måtte hjelpe 02:24:16')
   await expect(page.locator('.lv-dock svg')).toHaveCount(0)
-  const stored = page.getByRole('img', { name: 'Lagret' })
   await born(page).dblclick()
-  await expect(stored).toBeVisible()
+  await expectStored(page)
   await expect(bar(page)).toHaveText('Lam født 02:24:16')
   await expectGoodPage(page)
   await later(page, 120_000) // the same picture is the same mark however long after
   await born(page).tap()
   await helped(page).tap()
   await expect(bar(page)).toHaveText('Måtte hjelpe 02:24:16')
-  await expect(stored).toBeVisible()
+  await expectStored(page)
   await next(page).tap()
   await expect(bar(page), 'it tells about the mark, not the picture').toHaveText('Måtte hjelpe 02:24:16')
   await born(page).tap() // at once, though the last one was seconds ago
   await expect(bar(page)).toHaveText('Lam født 02:24:31')
-  await expect(stored).toBeVisible()
+  await expectStored(page)
   const three = await saves()
   expect(three).toMatchObject([{ kind: 'lamb', at: FIRST + 15_000 }, { kind: 'helped', at: FIRST + 15_000 }, { kind: 'lamb', at: FIRST + 30_000 }])
 
   await page.reload()
   await next(page).tap()
   await born(page).tap()
-  await expect(stored).toBeVisible()
+  await expectStored(page)
   expect((await saves())[3], 'the mark that is there').toEqual(three[0])
 })
 
@@ -368,7 +368,7 @@ test('the time under the buttons, and the one stored, is the picture asked for w
   await expectGoodPage(page)
   await page.unroute('**/_serverFn/**')
   await helped(page).tap()
-  await expect(page.getByRole('img', { name: 'Lagret' })).toBeVisible()
+  await expectStored(page)
   expect(await saves()).toMatchObject([{ kind: 'lamb', at: FIRST + 45_000 }, { kind: 'helped', at: FIRST + 45_000 }])
 })
 
@@ -447,8 +447,8 @@ test('on a phone on its side both pages have the picture as high as the screen, 
     await expect(page.getByRole('img')).toBeVisible()
     expect(await page.locator('.lv-shot').boundingBox()).toEqual({ x: 0, y: 0, width: 580, height: 390 })
     await helped(page).tap()
-    await expect(page.getByRole('img', { name: 'Lagret' })).toBeVisible()
-    expect(await boxes(page.locator('.lv-dock button'))).toEqual([{ x: 596, y: 326, right: 700, bottom: 382 }, { x: 708, y: 326, right: 828, bottom: 382 }])
+    await expectStored(page)
+    await expect.poll(() => boxes(page.locator('.lv-dock button')), 'when the press is over').toEqual([{ x: 596, y: 326, right: 700, bottom: 382 }, { x: 708, y: 326, right: 828, bottom: 382 }])
     expect(await boxes(page.locator('.lv-undo')), 'over the foot of the picture').toEqual([{ x: 16, y: 326, right: 564, bottom: 382 }])
     await expect(page.locator('.lv-dock svg').first()).toBeHidden()
     for (const part of await page.locator('header, .words, .ten > *, main > a, .say a, .steps button').all()) {
@@ -457,7 +457,7 @@ test('on a phone on its side both pages have the picture as high as the screen, 
       expect(box.y + box.height).toBeLessThanOrEqual(318)
     }
     expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])).toEqual([844, 390])
-    expect((await new AxeBuilder({ page }).analyze()).violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([])
+    await expectAccessible(page, 'on its side')
 
     await page.setViewportSize({ width: 568, height: 320 }) // so low that the column scrolls: the picture stays
     await page.evaluate(() => scrollTo(0, 1e6))

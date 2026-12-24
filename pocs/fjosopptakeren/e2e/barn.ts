@@ -237,12 +237,17 @@ export const takeUp = (page: Page) => page.evaluate(async () => {
   }
 })
 
+/** axe finds nothing serious or critical, as the page stands. */
+export async function expectAccessible(page: Page, when: string) {
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical'), `axe ${when}`).toEqual([])
+}
+
 /** Holds on every state of the page. 195 px is a 390 px phone with everything at 200 %. */
 export async function expectGoodPage(page: Page) {
   for (const width of [1440, 195, 320, 390]) {
     await page.setViewportSize({ width, height: 844 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scrolling at ${width} px`).toBeLessThanOrEqual(width)
-    const { violations } = await new AxeBuilder({ page }).analyze()
-    expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical'), `axe at ${width} px`).toEqual([])
+    await expectAccessible(page, `at ${width} px`)
   }
 }
