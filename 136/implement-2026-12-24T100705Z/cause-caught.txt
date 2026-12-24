@@ -1,0 +1,13 @@
+SMALL 45 TWICE 20eda942 
+-- the count begins 544
+-- the count has begun 585
+-- Natta is opened 585
+627 ask 11777.19 20eda942 / 1601.082936 ["E:1555","T:1337","w:1287"]
+627 answer 11777.19 20eda942 200 1601.097119
+628 done 11777.19 20eda942 1601.098389
+884 ask 11777.41 20eda942 /natta 1601.369305 "other"
+953 answer 11777.41 20eda942 200 1601.428133
+953 done 11777.41 20eda942 1601.427094
+NEWEST 20eda942
+END
+  ✘  124 e2e/zz.spec.ts:18:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may (3.3s)

@@ -1,0 +1,29 @@
+# the test as it was on main, 6 s after the count begins
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may (11.4s)
+
+
+  1) e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may 
+
+    Error: each picture once
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 54
+    Received: 53
+
+      427 |     expect(downloads.length - small, `${visit} visit: the nine that Natta did not have`).toBe(9)
+      428 |   }
+    > 429 |   expect(new Set(downloads).size, 'each picture once').toBe(downloads.length)
+          |                                                        ^
+      430 | })
+      431 |
+      432 | test('a small picture still on its way when ten minutes are opened is not downloaded again on the way back', async ({ page, barn }) => {
+        at /tmp/claude-0/s/251985707670/scratchpad/run/wt/136-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:429:56
+
+    Error Context: test-results/ten-each-picture-is-downlo-c76b6-er-has-let-go-of-all-it-may/error-context.md
+
+  1 failed
+    e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may 
