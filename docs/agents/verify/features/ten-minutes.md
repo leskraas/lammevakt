@@ -13,7 +13,8 @@
   follow. With nothing newer, or nothing older in the last 24 hours by the receiver's clock, the button keeps its place and
   its word, has no surface and does nothing. Pictures that came after the list was fetched are not in it.
 - The slider reaches any picture in one drag, and with the arrow keys, Home and End. It says «02:24:01, bilde 17 av 40».
-  With one picture, or until the list is here, it is hidden and its room is empty.
+  With one picture, or until the list is here, it is hidden and its room is empty. While it has the focus, the time and the
+  count are not announced (`aria-live="off"`), since it says both.
 - The address is in UTC, so the 02:20 that comes twice in October has two. A reload opens the same ten minutes.
   An address that is no ten minutes (`…T00:25Z`, 30 February) is `404`, «Siden finnes ikke».
 - «Natta» at the top and the phone's own back go to the same place in the list, with the focus on the picture that

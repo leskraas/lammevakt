@@ -115,8 +115,12 @@ test('the slider reaches any picture in one drag and with the keyboard, and with
     await page.keyboard.press(key)
     await expect(count(page), key).toHaveText(`Bilde ${nth} av 40`)
   }
+  const live = page.locator('h1, [role=status]')
+  const says = (how: string) => expect.poll(() => live.evaluateAll((all) => all.map((one) => one.getAttribute('aria-live')))).toEqual([how, how])
+  await says('off') // the slider says it itself
   await next(page).tap()
   await expect(slider(page), 'it follows the buttons').toHaveAttribute('aria-valuetext', '02:20:31, bilde 3 av 40')
+  await says('polite')
   await expect(page).toHaveURL(`${barn.url}natta/2027-04-07T00:20Z`)
 })
 
