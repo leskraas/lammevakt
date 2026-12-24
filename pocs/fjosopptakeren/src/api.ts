@@ -13,13 +13,13 @@ type Told = { id: string; receivedAt: string }
 const toGap = ({ from, to }: { from: string; to: string | null }): Gap => ({ from: toTime(from), to: to === null ? null : toTime(to) })
 const toPicture = ({ id, receivedAt }: Told): Picture => ({ id, receivedAt: toTime(receivedAt) })
 
-/** The camera's newest picture, or null before the first, and what the receiver's own clock says now. */
-export type Newest = { picture: Picture | null; now: number }
+/** The camera's newest picture, or null before the first, and what the receiver's own clock says now. `isFirst`: the camera never sent one before it. */
+export type Newest = { picture: (Picture & { isFirst: boolean }) | null; now: number }
 
 const askNewest = () =>
   askCamera('newest', async (answer): Promise<Newest> => {
     const { picture } = await answer.json()
-    return { picture: picture && toPicture(picture), now: toTime(answer.headers.get('date')) }
+    return { picture: picture && { ...toPicture(picture), isFirst: picture.isFirst === true }, now: toTime(answer.headers.get('date')) }
   })
 
 export const newest = createServerFn().handler(askNewest)

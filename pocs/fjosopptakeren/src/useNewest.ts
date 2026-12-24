@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { pictureUrl, type Newest, type Picture } from './api'
+import { pictureUrl, type Newest } from './api'
 import { LIMIT, PATIENCE } from './times'
 
 const ASK_EVERY = 5_000
@@ -8,7 +8,8 @@ const RECENT = 12_000
 /** The receiver's clock minus the phone's, as last heard. It outlives the page, so a tap right after a visit to «Natta» has the receiver's time. */
 let ahead = 0
 
-type Shown = Picture & { src: string }
+type Told = NonNullable<Newest['picture']>
+type Shown = Told & { src: string }
 
 type Seen<T> = {
   picture: Shown | null
@@ -23,34 +24,34 @@ type Seen<T> = {
     | 'blind' // no picture for 10 minutes
   /** How long the receiver has not answered. */
   silentFor: number
+  /** `silent` because the questions get no answer, not only because a picture does not come through. */
+  noAnswer: boolean
   /** The last answer, also when it is old, and whether it is recent. It is here before the picture it tells about. */
   said: T | null
   isRecent: boolean
   /** When the page was opened, by the receiver's clock. */
   openedAt: number
-  /** The picture on the screen is the first one after the receiver had none. */
-  isFirst: boolean
 }
 
-/** Asks `question`, which tells of the newest picture, for as long as the page is open and the phone awake. `ask` asks at once, or joins the question on its way. `now` is the receiver's clock, and the phone's until it has answered. */
-export function useNewest<T extends Newest>(asks: (options: { signal: AbortSignal }) => Promise<T>) {
-  const [seen, setSeen] = useState<Seen<T>>({ picture: null, age: 0, state: 'fetching', silentFor: 0, said: null, isRecent: false, openedAt: Infinity, isFirst: false })
+/** Asks with `fetchNewest`, which tells of the newest picture, for as long as the page is open and the phone awake. `ask` asks at once, or joins the question on its way. `now` is the receiver's clock, and the phone's until it has answered. */
+export function useNewest<T extends Newest>(fetchNewest: (options: { signal: AbortSignal }) => Promise<T>) {
+  const [seen, setSeen] = useState<Seen<T>>({ picture: null, age: 0, state: 'fetching', silentFor: 0, noAnswer: false, said: null, isRecent: false, openedAt: Infinity })
   const askNow = useRef(async () => {})
   const clockNow = useRef(Date.now)
 
   useEffect(() => {
     // The phone's clock only measures how long ago something happened here. It goes on while the phone sleeps, unlike performance.now().
     let picture: Shown | null = null // the one on the screen
-    let found: Picture | null = null // the newest the receiver has told about
+    let found: Told | null = null // the newest the receiver has told about
     let said: T | null = null
     let saidAt = -Infinity
     const opened = Date.now()
     let openedAt = Infinity // until the receiver's clock is known
-    let hadNone = false
-    let first: string | undefined
     let asked = -Infinity
     let answered = -Infinity
     let failingSince: number | null = null // the first question without an answer, or the last byte of a download that stalled
+    let unansweredSince: number | null = null // the first question without an answer, whatever the downloads do
+    let hiddenAt = Infinity
     let question: AbortController | undefined // set until it is answered
     let asking: Promise<void> | undefined // the question and the download it led to
     let download: Promise<void> | undefined
@@ -65,7 +66,9 @@ export function useNewest<T extends Newest>(asks: (options: { signal: AbortSigna
       const age = picture ? now + ahead - picture.receivedAt : 0
       // Asleep nobody asks, and then nothing is known about the receiver.
       const silentFor = failingSince !== null && isRecent(asked) ? now - failingSince : 0
-      setSeen({ picture, age, state: silentFor >= PATIENCE ? 'silent' : isRecent(answered) ? known(age) : 'fetching', silentFor, said, isRecent: isRecent(saidAt), openedAt, isFirst: !!picture && picture.id === first })
+      const isSilent = silentFor >= PATIENCE
+      const noAnswer = isSilent && unansweredSince !== null && now - unansweredSince >= PATIENCE
+      setSeen({ picture, age, state: isSilent ? 'silent' : isRecent(answered) ? known(age) : 'fetching', silentFor, noAnswer, said, isRecent: isRecent(saidAt), openedAt })
     }
 
     function known(age: number) {
@@ -78,10 +81,14 @@ export function useNewest<T extends Newest>(asks: (options: { signal: AbortSigna
       if (isRecent(since)) failingSince ??= since // else the phone slept meanwhile
     }
 
+    function miss(since: number) {
+      if (isRecent(since)) unansweredSince ??= since
+      fail(since)
+    }
+
     function show(shown: Shown | null) {
       if (picture) URL.revokeObjectURL(picture.src)
       picture = shown
-      if (hadNone) first ??= shown?.id
     }
 
     /** Asks now, and again in 5 seconds. A question not answered by then is given up. */
@@ -89,9 +96,9 @@ export function useNewest<T extends Newest>(asks: (options: { signal: AbortSigna
       clearTimeout(next)
       next = setTimeout(() => document.hidden || ask(), ASK_EVERY) // wake() goes on from there
       if (!isRecent(asked)) {
-        failingSince = null
+        failingSince = unansweredSince = null
         stopDownload() // it fell asleep with the phone
-      } else if (question) fail(asked)
+      } else if (question) miss(asked)
       question?.abort()
       asked = Date.now()
       const mine = answer(asked, (question = new AbortController())).finally(() => {
@@ -104,17 +111,17 @@ export function useNewest<T extends Newest>(asks: (options: { signal: AbortSigna
 
     async function answer(since: number, mine: AbortController) {
       try {
-        const answer = await asks({ signal: mine.signal })
+        const told = await fetchNewest({ signal: mine.signal })
         if (question !== mine || !isRecent(since)) return
         question = undefined
+        unansweredSince = null
         const now = Date.now()
         // The receiver said its `now`, in whole seconds, at some moment between the two. What fits already stays, so the age does not jump.
-        ahead = Math.min(Math.max(ahead, answer.now - now), answer.now + 1_000 - since)
+        ahead = Math.min(Math.max(ahead, told.now - now), told.now + 1_000 - since)
         if (!said) openedAt = opened + ahead
-        said = answer
+        said = told
         saidAt = now
-        hadNone ||= !answer.picture
-        found = answer.picture
+        found = told.picture
         if (!found) show(null)
         else if (picture && upToDate()) picture = { ...found, src: picture.src }
         if (upToDate()) failingSince = null
@@ -123,7 +130,7 @@ export function useNewest<T extends Newest>(asks: (options: { signal: AbortSigna
       } catch {
         if (question !== mine) return
         question = undefined
-        fail(since)
+        miss(since)
         return look()
       }
       look()
@@ -142,7 +149,7 @@ export function useNewest<T extends Newest>(asks: (options: { signal: AbortSigna
     }
 
     /** Shows the picture once it can be drawn at once, so its time never stands under an empty box or another picture. */
-    async function fetchPicture(wanted: Picture, heard: number) {
+    async function fetchPicture(wanted: Told, heard: number) {
       const stop = new AbortController()
       stopDownload = () => stop.abort()
       let limit: ReturnType<typeof setTimeout> | undefined
@@ -187,7 +194,16 @@ export function useNewest<T extends Newest>(asks: (options: { signal: AbortSigna
     }
 
     function wake() {
-      if (!document.hidden) ask()
+      if (document.hidden) {
+        hiddenAt = Date.now()
+        return
+      }
+      if (Date.now() - hiddenAt >= ASK_EVERY) { // no question was asked meanwhile, so the silence was the phone's
+        failingSince = unansweredSince = null
+        question?.abort()
+        question = undefined
+      }
+      ask()
     }
 
     clockNow.current = () => Date.now() + ahead

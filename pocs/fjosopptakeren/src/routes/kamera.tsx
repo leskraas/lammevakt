@@ -11,7 +11,8 @@ export const Route = createFileRoute('/kamera')({ component: Page, head: () => (
 
 /** By the receiver's reason: what stands on top, before the time, and what went wrong. */
 const NOT_STORED: Record<string, [string, string]> = {
-  'not a whole JPEG': ['Fila var ikke et bilde', 'Det kom en fil fra kameraet, men den var ikke et helt bilde.'],
+  'not a whole JPEG': ['Fila var ikke et helt bilde', 'Det kom en fil fra kameraet, men den var ikke et bilde, eller bare en del av et.'],
+  'no data connection': ['Fila kom ikke fram', 'Kameraet prøvde å sende en fil, men den kom ikke fram til oss.'],
   'over 5 MB': ['Bildet var for stort', 'Det kom et bilde på over 5 MB. Så store bilder tar vi ikke imot.'],
   'could not be saved': ['Bildet ble ikke lagret', 'Det kom et bilde, men vi fikk ikke lagret det. Feilen er hos oss, ikke i kameraet.'],
   'more than 60 files in a minute': ['For mange bilder', 'Kameraet sendte mer enn 60 filer på ett minutt.'],
@@ -19,39 +20,44 @@ const NOT_STORED: Record<string, [string, string]> = {
 }
 const OTHER = ['Fila ble ikke lagret', 'Det kom en fil fra kameraet, men vi kunne ikke ta imot den.']
 
+type Last = { what: 'picture' | 'refused' | 'login'; at: number } | { what: 'file'; at: number; reason: string }
+
 /** What happened last. A picture that came with its login is the last of the two. */
-function lastOf({ picture, notStored, wrongPasswordAt, loggedInAt }: Reached) {
-  const all = [
-    { what: 'picture', at: picture?.receivedAt ?? 0 }, { what: 'file', at: notStored?.at ?? 0 },
-    { what: 'refused', at: wrongPasswordAt ?? 0 }, { what: 'login', at: loggedInAt ?? 0 },
-  ] as const
-  const last = all.reduce((a, b) => (b.at > a.at ? b : a))
-  return last.at ? last : null
+function lastOf({ picture, notStored, wrongPasswordAt, loggedInAt }: Reached): Last | null {
+  const all: Last[] = []
+  if (picture) all.push({ what: 'picture', at: picture.receivedAt })
+  if (notStored) all.push({ what: 'file', ...notStored })
+  if (wrongPasswordAt) all.push({ what: 'refused', at: wrongPasswordAt })
+  if (loggedInAt) all.push({ what: 'login', at: loggedInAt })
+  return all.reduce<Last | null>((a, b) => (a && a.at >= b.at ? a : b), null)
 }
 
 function Page() {
-  const { picture, age, state, said, isRecent, openedAt, isFirst, ask, now } = useNewest(reached)
+  const { picture, age, state, noAnswer, said, isRecent, openedAt, ask, now } = useNewest(reached)
   const title = useRef<HTMLHeadingElement>(null)
   const time = (at: number) => clockTime(at, now() - at)
 
-  const isKnown = isRecent && state !== 'silent'
+  const isKnown = isRecent && !noAnswer
   let heading: string, fact = '', wrong = ''
   const last = said && lastOf(said)
-  if (state === 'silent') heading = 'Får ikke kontakt med Lammevakt'
+  if (noAnswer) heading = 'Får ikke kontakt med Lammevakt'
   else if (!said || !isRecent) heading = 'Henter status'
   else if (!last) heading = 'Kameraet har ikke logget inn ennå'
   else if (last.what === 'refused') {
     heading = `Feil passord ${time(last.at)}`
     wrong = 'Kameraet prøvde å logge inn, men passordet var feil.'
   } else if (last.what === 'file') {
-    const [what, why] = NOT_STORED[said.notStored!.reason] ?? OTHER
+    const [what, why] = NOT_STORED[last.reason] ?? OTHER
     heading = `${what} ${time(last.at)}`
     wrong = why
   } else if (last.what === 'login') {
     heading = `Kameraet har logget inn ${time(last.at)}`
     fact = said.picture ? 'Venter på et nytt bilde' : 'Venter på det første bildet'
+  } else if (state === 'silent') { // answers come, and the picture they tell about does not
+    heading = 'Får ikke hentet bildet'
+    fact = `Kom ${clockTimeWithSeconds(last.at, now() - last.at)}`
   } else if (picture && picture.receivedAt >= openedAt) {
-    heading = isFirst ? 'Første bilde er kommet' : 'Nytt bilde er kommet'
+    heading = picture.isFirst ? 'Første bilde er kommet' : 'Nytt bilde er kommet'
     fact = `Kom ${clockTimeWithSeconds(picture.receivedAt, age)}`
   } else if (last.at >= openedAt) heading = 'Henter bildet'
   else {
@@ -73,17 +79,17 @@ function Page() {
         </div>
         <ul className="lv-list">
           {/* A picture says that the camera has logged in, also when the receiver has started again and forgotten when. */}
-          <Row isKnown={isKnown} done={!!(said?.loggedInAt || said?.picture)} time={said?.loggedInAt && time(said.loggedInAt)}>Kameraet har logget inn</Row>
-          <Row isKnown={isKnown} done={!!said?.picture} time={said?.picture && time(said.picture.receivedAt)}>Bilde er kommet</Row>
+          <Row isKnown={isKnown} done={!!(said?.loggedInAt || said?.picture)} time={said?.loggedInAt ? time(said.loggedInAt) : ''}>Kameraet har logget inn</Row>
+          <Row isKnown={isKnown} done={!!said?.picture} time={said?.picture ? time(said.picture.receivedAt) : ''}>Bilde er kommet</Row>
         </ul>
-        {wrong && <p className="wrong">{wrong}</p>}
-        {state === 'silent' && <Retry ask={ask} onGone={() => title.current?.focus()} />}
+        {wrong && <p className="lv-unsaved">{wrong}</p>}
+        {(noAnswer || (state === 'silent' && last?.what === 'picture')) && <Retry ask={ask} onGone={() => title.current?.focus()} />}
       </div>
     </main>
   )
 }
 
-const Row = ({ done, isKnown, time, children }: { done: boolean; isKnown: boolean; time?: string | 0 | null; children: string }) => (
+const Row = ({ done, isKnown, time, children }: { done: boolean; isKnown: boolean; time: string; children: string }) => (
   <li className={done ? 'row done' : 'row'}>
     <span className="ring" role="img" aria-label={done ? 'Ferdig' : isKnown ? 'Ikke ennå' : 'Vet ikke'}>{done && check}</span>
     <span>{children}</span>

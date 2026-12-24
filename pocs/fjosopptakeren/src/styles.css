@@ -75,6 +75,7 @@ html:has(.lv-marks) { scroll-padding-bottom: var(--marks); } /* what has the key
 .lv-dock { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); pointer-events: auto; }
 .lv-dock .lv-btn { padding: 0 8px; } /* «Måtte hjelpe» with its icon fits one line from 351 px */
 .lv-dock .lv-btn[aria-disabled=true] { background: none; color: var(--muted); cursor: default; } /* the script has not loaded */
+.lv-unsaved { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px dashed var(--edge); border-radius: 12px; font-size: 16px; }
 .lv-undo { display: flex; align-items: center; gap: 8px; min-height: 56px; margin: 0 16px; padding: 4px 18px 4px 16px; border-radius: 14px; background: var(--pressed); box-shadow: var(--shadow-lifted); pointer-events: auto; }
 .lv-undo p { flex: 1; min-width: 0; }
 .lv-undo-failed { border: 1px dashed var(--edge); font-size: 16px; }
@@ -183,14 +184,16 @@ main > .tall + .lv-way { margin-bottom: calc(16px + env(safe-area-inset-bottom))
 .setup-title { padding: 0 16px 12px; }
 .setup { padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); }
 .where { min-height: 76px; } /* two lines and the fact, so the list stands still */
-@media (max-width: 250px) { .where { min-height: 121px; } } /* text at 200 % */
+@media (max-width: 250px) { .where { min-height: 146px; } } /* text at 200 % */
 .setup .lv-list { margin: 8px 0 0; padding: 0 16px; list-style: none; }
 .row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 4px 0; color: var(--muted); }
 .row + .row { border-top: 1px solid var(--line); }
 .done { color: var(--text); }
 .ring { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 2px dashed var(--edge); border-radius: 50%; }
 .done .ring { border: 0; background: var(--fill); color: var(--on-fill); } .ring svg { width: 16px; height: 16px; stroke-width: 3; }
-.row-time { min-width: 42px; margin-left: auto; font-size: 15px; text-align: right; } /* room for the time from the start */
-@media (max-width: 250px) { .row { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 12px; } .row-time { grid-column: 2; min-height: 1.35em; margin: 0; text-align: left; } }
-.wrong { margin-top: 16px; padding: 14px; border: 1px dashed var(--edge); border-radius: 12px; font-size: 16px; }
+.row > :nth-child(2) { min-width: 0; }
+.row-time { flex: none; width: min-content; min-width: 42px; margin-left: auto; font-size: 15px; text-align: right; } /* room for the time from the start; one with its date takes two lines */
+@media (max-width: 359px) { .row { gap: 8px; } }
+@media (max-width: 250px) { .row { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 8px; } .setup .lv-list { padding: 0 12px; } .row-time { grid-column: 2; width: auto; min-height: 2.7em; margin: 0; text-align: left; } }
+.setup .lv-unsaved { margin-top: 16px; }
 .setup .lv-btn { margin-top: 16px; }
