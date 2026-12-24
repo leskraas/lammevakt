@@ -7,6 +7,7 @@ import { Num, Shot } from '../parts'
 import { Retry } from '../Retry'
 import { ageAfterTime, clockTime, clockTimeWithSeconds, duration, MINUTE } from '../times'
 import { useNewest } from '../useNewest'
+import { usePassOn } from '../usePassOn'
 
 export const Route = createFileRoute('/')({ component: Barn })
 
@@ -54,13 +55,19 @@ function Barn() {
           <p className="lv-facts"><span>{fact}</span><span className="lv-muted">{side}</span></p>
         </div>
         <Link className="lv-btn" to="/natta">Se natta</Link>
-        {state === 'waiting' && <Link className="lv-btn" to="/kamera">Koble til kamera</Link>}
+        {state === 'waiting' && <ConnectLink onGone={() => title.current?.focus()} />}
         {state === 'silent' && <Retry ask={ask} onGone={() => title.current?.focus()} />}
       </div>
       <Link to="/tall" className="lv-btn lv-bare lv-way">Tall for 7 dager{chevronRight}</Link>
       <MarkButtons now={now} />
     </main>
   )
+}
+
+function ConnectLink({ onGone }: { onGone: () => void }) {
+  const link = useRef<HTMLAnchorElement>(null)
+  usePassOn(link, onGone)
+  return <Link className="lv-btn" ref={link} to="/kamera">Koble til kamera</Link>
 }
 
 const ringWithDot = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" /></>)
