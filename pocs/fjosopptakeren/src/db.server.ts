@@ -61,7 +61,7 @@ const COLUMNS = `id, camera, kind, extract(epoch from at)::float8 * 1000 as at, 
 function logFailure(what: string, error: unknown) {
   // Only the start of the message, and the code: after a colon the driver quotes the address, the host or what the host said, and the causes name the host.
   const { message, sourceError } = error as Error & { sourceError?: { name: string; cause?: { code?: string } } }
-  console.error(what, message.split(': ')[0], sourceError?.cause?.code ?? sourceError?.name ?? '')
+  console.error(`${what}:`, message.split(': ')[0], sourceError?.cause?.code ?? sourceError?.name ?? '')
 }
 
 /** Shorter than the page's own, so that the log says why it got no answer. */
@@ -74,24 +74,35 @@ export async function listMarks(camera: string): Promise<Mark[]> {
     return (await query(`select ${COLUMNS} from mark where camera = $1 order by mark.at desc, id desc`, [camera], LIST_PATIENCE)) as Mark[]
   } catch (error) {
     if ((error as { code?: string }).code === '42P01') return [] // no table: nothing has been marked yet
-    logFailure('The marks are not read:', error)
+    logFailure('The marks are not read', error)
     throw new Error('Not read')
   }
 }
 
 /** Stores a mark, or finds the one that is there. */
 export async function storeMark(camera: string, kind: Kind, at: number): Promise<Mark> {
+  const [mark] = await change(
+    'The mark is not stored',
+    withTable(),
+    // The update changes nothing: it makes the statement return the mark that is there.
+    `insert into mark (camera, kind, at) values ($1, $2, $3) on conflict (camera, kind, at) do update set kind = excluded.kind
+     returning ${COLUMNS}`,
+    [camera, kind, new Date(at).toISOString()],
+  )
+  return mark as Mark
+}
+
+/** Removes one mark. One that is already gone is no error, so it is safe to send twice. */
+export async function dropMark(camera: string, id: number) {
+  await change('The mark is not removed', database(), 'delete from mark where id = $1 and camera = $2', [id, camera])
+}
+
+async function change(failure: string, connection: Promise<Query>, sql: string, params: unknown[]) {
   try {
-    const query = await withTable()
-    const [mark] = await query(
-      // The update changes nothing: it makes the statement return the mark that is there.
-      `insert into mark (camera, kind, at) values ($1, $2, $3) on conflict (camera, kind, at) do update set kind = excluded.kind
-       returning ${COLUMNS}`,
-      [camera, kind, new Date(at).toISOString()],
-    )
-    return mark as Mark
+    const query = await connection
+    return await query(sql, params)
   } catch (error) {
-    logFailure('The mark is not stored:', error)
-    throw new Error('Not stored')
+    logFailure(failure, error)
+    throw new Error(failure)
   }
 }

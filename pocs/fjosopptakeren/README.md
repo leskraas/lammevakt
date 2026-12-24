@@ -15,6 +15,7 @@ without a picture it says that it can't see the barn, and after 5 seconds withou
 
 «Måtte hjelpe» and «Lam født nå» at the bottom of «Fjøset» store a mark with one tap (`src/marks.ts`), in Neon through
 `src/db.server.ts`. The app makes its own table at the first mark, and «Fjøset» never asks the database, so that Neon can sleep.
+«Angre» in the bar takes the mark back, by its id.
 
 «Merkinger» opens the list of them, `/merkinger`, the newest moment first. It asks the database once, when it is opened, and waits first for a mark
 that is on its way.

@@ -395,7 +395,7 @@
 /* The two marks fixed at the bottom edge: lv-marks holds a role=status with the lv-undo, and then the lv-dock.
    The page ends with padding-bottom: var(--marks), room for them both. */
 :root { --marks: calc(168px + env(safe-area-inset-bottom)); }
-@media (max-width: 250px) { /* text at 200 %: the bar has three lines */
+@media (max-width: 319px) { /* the bar has two lines of words, and «Angre» below */
   :root { --marks: calc(200px + env(safe-area-inset-bottom)); }
 }
 html:has(.lv-marks) {
@@ -427,11 +427,18 @@ html:has(.lv-marks) {
   justify-content: flex-start;
   gap: 8px;
   margin: 0 16px;
-  padding-right: 18px;
 }
 .lv-marks .lv-undo p { /* so «Lagrer» stands at the right edge */
   flex: 1;
   min-width: 0;
+}
+.lv-marks .lv-undo > .lv-muted,
+.lv-marks .lv-undo > p:last-child { /* they end where the word in the button does */
+  padding-right: 14px;
+}
+.lv-marks .lv-undo .lv-btn { /* «Angre», «Prøv igjen», with lv-bare */
+  flex: none;
+  min-height: 48px;
 }
 .lv-marks .lv-undo-failed {
   font-size: 16px;
@@ -441,17 +448,19 @@ html:has(.lv-marks) {
   width: 20px;
   height: 20px;
 }
-@media (max-width: 319px) { /* «Lagrer» gets its own line, which keeps its room when it is stored, so the words stand still */
+@media (max-width: 319px) { /* «Lagrer» and the button get a line of their own, as high for both, so the words stand still */
   .lv-marks .lv-undo {
     flex-wrap: wrap;
     align-content: center;
+    justify-content: flex-end;
     gap: 0 8px;
   }
-  .lv-marks .lv-check + p + .lv-muted {
-    flex: 0 0 100%;
-    min-height: 1.35em;
-    padding-left: 28px;
-  }
+  .lv-marks .lv-undo p { flex-basis: 100%; }
+  .lv-marks .lv-check + p { flex-basis: calc(100% - 28px); }
+  .lv-marks .lv-undo > .lv-muted { line-height: 48px; }
+}
+@media (max-width: 250px) {
+  .lv-marks .lv-undo { padding-left: 10px; }
 }
 @media (max-width: 350px) {
   .lv-marks .lv-dock svg { display: none; }

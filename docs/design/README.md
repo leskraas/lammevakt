@@ -205,10 +205,12 @@ with the reason and only «Forkast».
 
 **Marks** (`lv-marks`, `lv-dock`, `lv-undo`). «Måtte hjelpe» and «Lam født nå» fixed at the bottom edge, 1 : 1.15, with
 the bar 12 px above them. The page keeps `--marks` free at its end, so no button moves with the bar. The bar says
-«Lam født 03:12» at once, with «Lagrer» in `muted` and room for the check (`lv-check`), then with the check. A mark that is
-not stored has no check, and a dashed edge: «Lam født 03:12 er ikke lagret.» Until a tap works the buttons have no surface
-and `muted` words. At 350 px and narrower the icons go, and under 320 px «Lagrer» stands on a line of its own under the words,
-which keeps its room when the check comes.
+«Lam født 03:12» at once, with «Lagrer» in `muted` and room for the check (`lv-check`), then with the check and «Angre» in
+the place of «Lagrer». A mark that is not stored has no check, and a dashed edge: «Lam født 03:12 er ikke lagret.» So has one that
+is not taken back: «Lam født 03:12 er ikke angret.», with «Prøv igjen». The button is `lv-btn lv-bare`, 48 px high, and has the
+`control` tone while it waits (`aria-busy`). Taken back, the bar goes. Until a tap works the buttons have no surface
+and `muted` words. At 350 px and narrower the icons go, and under 320 px «Lagrer» and the button stand to the right on a line of
+their own under the words, as high for both, so the words stand still.
 
 **Not saved** (`lv-unsaved`). A dashed frame: what was not saved, its time, and
 that no clock is running, or since when the old one runs. «Prøv igjen» keeps

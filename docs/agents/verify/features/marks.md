@@ -5,14 +5,20 @@
 ## Sub-features
 
 - One tap stores a mark with the camera, the kind and the time of the tap, by the receiver's clock once it has answered, else by the phone's.
-- The bar over the buttons, at once: «Lam født 03:12» with «Lagrer», then with a check named «Lagret» and the words in the same place. It stays
+- The bar over the buttons, at once: «Lam født 03:12» with «Lagrer», then with a check named «Lagret», the words in the same place and «Angre» where «Lagrer» stood. It stays
   until the next mark or until the page is left. Norwegian time.
 - A double tap, or the same button again within 60 seconds, is the same mark, also after a visit to «Natta»: while it is on its way the
   new tap waits for the same answer. A reload forgets it. The other button makes its own.
 - Refused, or no answer in 10 seconds: «Lam født 03:12 er ikke lagret.», dashed, never amber. The same button within 60 seconds of
   the first tap sends the same mark, with its first time. If it was stored after all, the answer is the mark that is there.
+- «Angre» takes the stored mark back. The button has the `control` tone and `aria-busy` while it waits, for at least 600 ms, and more taps
+  on it do nothing, so a double tap never reaches the link behind. Then the bar goes, nothing moves, and the focus is on the heading «Fjøset».
+- «Angre» refused, or no answer in 10 seconds: «Lam født 03:12 er ikke angret.», dashed, without the check, with «Prøv igjen» and the focus
+  still on the button. A mark that is already gone counts as taken back.
+- From the tap on «Angre» its mark no longer counts: the same button makes a new one, also within 60 seconds. An «Angre» that then fails
+  takes the bar from the new mark, which stays stored.
 - Until the script has loaded both buttons are `aria-disabled`, without a surface and with `muted` words.
-- The page keeps 168 px free at its end, 200 at 250 px and narrower. No button moves with the bar. The two are last in the tab order.
+- The page keeps 168 px free at its end, 200 under 320 px. No button moves with the bar. The two are last in the tab order, after the button in the bar.
 - With `DATABASE_URL` missing or wrong only marking and «Merkinger» fail, and the app's output says why.
 - «Merkinger», beside «Se natta» on «Fjøset», opens `/merkinger`: every mark, the newest moment first, under its date in Norway, each row
   64 px high with its icon and «Lam født 02:24».
@@ -21,8 +27,10 @@
 - Opened while a mark is on its way, it waits for that answer first, inside the same 5 seconds, so it never says «Ingen merkinger ennå» then.
   Once the list is there a screen reader hears «Merkingene er hentet». The server gives the database 4 seconds, so the app's output says why.
 
-Not here yet: «Angre», «Prøv igjen» in the bar, «Fjern» in the list, seconds for two marks of the same kind in the same minute, and a way from a row to its pictures (#19). The bar tells about one mark: one that is not stored
-takes it, and a new tap takes it back. On a phone on its side the buttons lie over the facts until the page is scrolled.
+Not here yet: «Prøv igjen» for a mark that is not stored, «Fjern» in the list, seconds for two marks of the same kind in the same minute, and a way
+from a row to its pictures (#19). The bar tells about one mark: one that is not stored takes it, and a new tap takes it back. So a mark that is not
+taken back leaves the bar, and is still stored, when another then fails to be stored (#149), or when the page is left before the answer (#151):
+then only «Merkinger» shows it. On a phone on its side the buttons lie over the facts until the page is scrolled.
 
 ## How to get to it
 
@@ -34,12 +42,15 @@ Launch as [newest-picture.md](newest-picture.md) says, with `DATABASE_URL=memory
 - What was stored is the answer to the POST to `/_serverFn/`: `id`, `camera`, `kind`, `at` and `madeAt`, the last two in ms, as names in `k` and values in `v`.
 - Hold or abort the POSTs with `page.route`, and let the GETs go on: those are the page's questions about pictures.
 - No answer that was stored all the same: `route.fetch()` without `fulfill`, then tap again. The `id` is the same.
+- `getByRole('status').last().getByRole('button')` is «Angre» or «Prøv igjen». Both send a POST to `/_serverFn/` with the mark's `id`.
+- Is a mark still there? Send its save once more with the same address, headers and body, from the page: the same `id` means yes, a new one
+  that it was gone. Each time stores the mark again, so do it last.
 - More than 60 seconds: move the phone's `Date.now` ahead. The script held back: `page.route('**/assets/*.js')`.
 - A wrong database: `DATABASE_URL=postgres://bruker:hemmelig@base.invalid/marks`, then search `$QA_DIR/app-log` for the host and the password.
 - Many marks, or old ones: catch one save, and send it again from the page with another kind and `at`, as `mark` in `e2e/merkinger.spec.ts` does.
 - The queries: `e2e/merkinger.spec.ts` starts the app with a stand-in for Neon that writes each one to the app's output.
 - `e2e/marks.spec.ts` and `e2e/merkinger.spec.ts` do all of this.
-- Evidence: the bar on its way, stored and not stored at 195, 320, 390 and 1440 px, the buttons before the script, the answers to the saves, and «Merkinger» asking, empty, without an answer and with 60 marks.
+- Evidence: the bar on its way, stored, not stored, being taken back and not taken back at 195, 320, 390 and 1440 px, the buttons before the script, the answers to the saves, and «Merkinger» asking, empty, without an answer and with 60 marks.
 
 ## Gotchas
 

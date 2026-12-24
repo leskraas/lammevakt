@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { saveMark, type Kind } from './api'
+import { removeMark, saveMark, type Kind } from './api'
+import { unhurried } from './Retry'
 import { MINUTE } from './times'
 
-/** How long a mark may wait for its answer before it counts as not stored. */
+/** How long a mark may wait for its answer before it counts as not stored, or not taken back. */
 const MARK_PATIENCE = 10_000
 
-export type Tapped = { kind: Kind; at: number; state: 'saving' | 'stored' | 'failed' }
+/** `kept`: «Angre» did not get through. `id`: once it is stored. `undoing`: it is being taken back. */
+export type Tapped = { kind: Kind; at: number; state: 'saving' | 'stored' | 'failed' | 'kept'; id?: number; undoing?: boolean }
 
 /** `tappedAt` is by the phone's own clock: what the receiver's says can jump at its first answer. `answered` ends when the last save of it has. */
 type Mark = Tapped & { tappedAt: number; answered: Promise<void> }
@@ -16,12 +18,15 @@ const last: { [kind in Kind]?: Mark } = {}
 async function save(mark: Mark) {
   mark.state = 'saving'
   try {
-    await saveMark({ data: { kind: mark.kind, at: mark.at }, signal: AbortSignal.timeout(MARK_PATIENCE) })
+    const { id } = await saveMark({ data: { kind: mark.kind, at: mark.at }, signal: AbortSignal.timeout(MARK_PATIENCE) })
+    mark.id = id
     mark.state = 'stored'
   } catch {
     mark.state = 'failed'
   }
 }
+
+const isSame = (one: Tapped | null, other: Tapped) => one?.kind === other.kind && one.at === other.at
 
 /** Ends when no mark is on its way to be stored, and fails when `signal` gives up the wait. */
 export const marksAnswered = (signal: AbortSignal) =>
@@ -30,7 +35,7 @@ export const marksAnswered = (signal: AbortSignal) =>
     new Promise<never>((_, giveUp) => signal.addEventListener('abort', giveUp)),
   ])
 
-/** Marks a moment with one tap. `bar`: the mark to tell about. `now`: the time a tap gets. */
+/** Marks a moment with one tap. `bar`: the mark to tell about. `undo`: takes that mark back. `now`: the time a tap gets. */
 export function useMarks(now: () => number) {
   const [bar, setBar] = useState<Tapped | null>(null)
 
@@ -43,8 +48,21 @@ export function useMarks(now: () => number) {
     setBar({ ...mark })
     await mark.answered
     // One that is not stored takes the bar, also from a later mark of the other kind.
-    setBar((shown) => (mark.state === 'failed' || (shown?.kind === kind && shown.at === mark.at) ? { ...mark } : shown))
+    setBar((shown) => (mark.state === 'failed' || isSame(shown, mark) ? { ...mark } : shown))
   }
 
-  return { bar, tap }
+  async function undo() {
+    if (!bar?.id || bar.undoing) return
+    const { kind, id } = bar
+    if (last[kind]?.id === id) delete last[kind] // it no longer counts, so a tap from now on is a new mark
+    setBar({ ...bar, undoing: true })
+    try {
+      await unhurried(removeMark({ data: id, signal: AbortSignal.timeout(MARK_PATIENCE) }))
+      setBar((shown) => (isSame(shown, bar) ? null : shown))
+    } catch {
+      setBar({ ...bar, state: 'kept' }) // also from a later mark, as one that is not stored
+    }
+  }
+
+  return { bar, tap, undo }
 }
