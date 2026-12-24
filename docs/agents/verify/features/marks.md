@@ -25,6 +25,7 @@
 - It says «Henter merkingene», then the list or «Ingen merkinger ennå» with where they come from. No answer in 5 seconds:
   «Får ikke kontakt med Lammevakt» and «Prøv igjen». Never amber. It asks when it is opened, and never again by itself.
 - Opened while a mark is on its way, it waits for that answer first, inside the same 5 seconds, so it never says «Ingen merkinger ennå» then.
+  An «Angre» on its way is waited for in the same way, so a mark being taken back is never listed as if it stays. One that did not get through is listed: it is still stored.
   Once the list is there a screen reader hears «Merkingene er hentet». The server gives the database 4 seconds, so the app's output says why.
 
 Not here yet: «Prøv igjen» for a mark that is not stored, «Fjern» in the list, seconds for two marks of the same kind in the same minute, and a way

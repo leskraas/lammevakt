@@ -118,6 +118,37 @@ test('a mark on its way is waited for, never called no marks, and one that takes
   await expect(rows(page)).toHaveCount(2)
 })
 
+for (const [end, left] of [['goes through', ['Måtte hjelpe']], ['is refused', ['Lam født', 'Måtte hjelpe']]] as const) {
+  test(`a mark that is being taken back is never in the list as if it stays, and when «Angre» ${end} the list is what is stored`, async ({ page, barn }) => {
+    const status = page.getByRole('status')
+    await page.goto(barn.url)
+    for (const button of ['Måtte hjelpe', 'Lam født nå']) {
+      await page.getByRole('button', { name: button }).tap()
+      await expect(status.last()).toHaveText(/Angre$/)
+    }
+    let answer = () => {}
+    const held = new Promise<void>((resolve) => (answer = resolve))
+    await page.route('**/_serverFn/**', async (route) => {
+      if (route.request().method() !== 'POST') return route.continue()
+      await held
+      await (end === 'goes through' ? route.continue() : route.abort())
+    })
+    await page.getByRole('button', { name: 'Angre' }).tap()
+    await page.getByRole('link', { name: 'Merkinger' }).tap()
+    await expect(page.getByRole('heading', { name: 'Merkinger' })).toBeVisible()
+    await page.waitForTimeout(1_000) // time enough for a list with it
+    await expect(status).toHaveText('Henter merkingene')
+    if (end === 'goes through') { // it takes over 5 seconds, and «Prøv igjen» waits for it too
+      await expect(status).toHaveText('Får ikke kontakt med Lammevakt', { timeout: 8_000 })
+      await page.getByRole('button', { name: 'Prøv igjen' }).tap()
+      await page.waitForTimeout(1_000)
+      await expect(rows(page)).toHaveCount(0)
+    }
+    answer()
+    await expect(rows(page)).toHaveText(left.map((said) => new RegExp(`^${said} \\d\\d:\\d\\d$`)))
+  })
+}
+
 test('while it asks the page is good at every width', async ({ page, barn }) => {
   await page.addInitScript(() => { // the 5 seconds never pass
     const real = setTimeout

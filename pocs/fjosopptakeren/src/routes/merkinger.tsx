@@ -9,7 +9,7 @@ import { dateOf, groupBy, inNorway, PATIENCE, timeOf } from '../times'
 
 export const Route = createFileRoute('/merkinger')({ component: Marks, head: () => ({ meta: [{ title: 'Merkinger, Fjøset' }] }) })
 
-/** Asks when it is opened and never again by itself, since a new row would move the others. A mark on its way is waited for, or it would be missing. */
+/** Asks when it is opened and never again by itself, since a new row would move the others. A mark on its way is waited for, or it would be missing, and so is «Angre», or its mark would look as if it stays. */
 function Marks() {
   const [said, setSaid] = useState<Mark[] | 'asking' | 'silent'>('asking')
   const title = useRef<HTMLHeadingElement>(null)
