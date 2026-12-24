@@ -12,14 +12,15 @@ export async function areAlertsOn() {
   return !!subscription && Notification.permission === 'granted' && localStorage.getItem(STORED) === subscription.endpoint
 }
 
-/** The phone's own question. It must be asked in the tap itself, or an iPhone refuses. */
-export const mayAlert = async () => 'Notification' in window && 'PushManager' in window && (await Notification.requestPermission()) === 'granted'
+const mayAlert = async () => 'Notification' in window && 'PushManager' in window && (await Notification.requestPermission()) === 'granted'
 
-/** Has the app store this phone, or throws. */
+/** Asks the phone, and has the app store it. False when the phone says no, and throws when it isn't stored. Call it in the tap itself, or an iPhone refuses to ask. */
 export async function turnOn() {
+  if (!(await mayAlert())) return false
   const signal = AbortSignal.timeout(ALERT_PATIENCE)
   const late = new Promise<never>((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)))
   await Promise.race([subscribe(signal), late]) // the phone's own steps can't be given up on the way
+  return true
 }
 
 async function subscribe(signal: AbortSignal) {

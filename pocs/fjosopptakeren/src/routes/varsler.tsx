@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
-import { areAlertsOn, mayAlert, turnOn } from '../alerts'
+import { areAlertsOn, turnOn } from '../alerts'
 import { bell, bellOff, chevronLeft } from '../icon'
 
 export const Route = createFileRoute('/varsler')({ component: Alerts, head: () => ({ meta: [{ title: 'Varsler' }] }) })
@@ -21,10 +21,9 @@ function Alerts() {
     setState('working')
     const shown = new Promise((done) => setTimeout(done, 600)) // long enough to be read
     try {
-      const allowed = await mayAlert()
-      if (allowed) await turnOn()
+      const turnedOn = await turnOn()
       await shown
-      setOn(allowed)
+      setOn(turnedOn)
       setState('idle')
     } catch {
       await shown
