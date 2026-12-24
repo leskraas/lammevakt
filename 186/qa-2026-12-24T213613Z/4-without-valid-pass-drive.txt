@@ -1,0 +1,18 @@
+--- none pass; address bar: http://203.0.113.5/kamera
+PAGE: Bilde fra kameraet | Kameraet på 192.168.1.50:88 svarer på passordet. Hentet 21:25:23. | Nytt bilde | Kopier svaret
+controls: [ 'Nytt bilde', 'Kopier svaret' ]
+camera commands: [ 'snapPicture2' ]
+/kamera/pass requests: 0
+axe none serious/critical: 0 
+--- garbage pass; address bar: http://203.0.113.5/kamera
+PAGE: Bilde fra kameraet | Kameraet på 192.168.1.50:88 svarer på passordet. Hentet 21:25:27. | Nytt bilde | Kopier svaret
+controls: [ 'Nytt bilde', 'Kopier svaret' ]
+camera commands: [ 'snapPicture2' ]
+/kamera/pass requests: 1
+axe garbage serious/critical: 0 
+--- expired pass; address bar: http://203.0.113.5/kamera
+PAGE: Bilde fra kameraet | Kameraet på 192.168.1.50:88 svarer på passordet. Hentet 21:34:53. | Nytt bilde | Kopier svaret
+controls: [ 'Nytt bilde', 'Kopier svaret' ]
+camera commands: [ 'snapPicture2' ]
+/kamera/pass requests: 1
+axe expired serious/critical: 0 

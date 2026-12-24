@@ -1,0 +1,6 @@
+Fjøset: _serverFn in 20 s: 4
+asleep 12 s: 0
+visible again, first second: 1
+/bilde downloads: 1
+axe Fjøset serious/critical: 0 
+console errors: 0

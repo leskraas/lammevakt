@@ -1,0 +1,34 @@
+(node:7392) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 4 workers
+
+(node:7415) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7408) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7421) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7409) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓  3 e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it (9.4s)
+(node:8072) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  4 e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it (9.9s)
+  ✓  1 e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it (10.3s)
+(node:8090) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8163) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓  2 e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it (15.0s)
+(node:8480) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓  6 e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it (9.2s)
+  ✓  7 e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it (9.8s)
+  ✓  5 e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it (14.4s)
+  ✓  8 e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it (9.4s)
+
+  8 passed (26.0s)

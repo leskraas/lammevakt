@@ -1,0 +1,47 @@
+axe app /kamera serious/critical: 0 
+APP: Fjøset | Koble til kamera | Kameraet har ikke logget inn ennå | Kameraet har logget inn | Bilde er kommet | Let etter kameraet
+serverFn POSTs for the tap: 1
+address bar after load: http://203.0.113.5/kamera history.length 4 hash ""
+pass length in tab storage 43
+axe helper start serious/critical: 0 
+axe picture+offer serious/critical: 0 
+BEFORE TAP: Bilde fra kameraet | Kameraet på 192.168.1.50:88 svarer på passordet. Hentet 21:20:36. | Innstillinger til kameraet | Kameraet har logget inn | Erstatter opplastingen kameraet har fra før. Vi kan ikke stille den tilbake. | Send bilder hit | Bruk en PC | Kopier svaret
+buttons visible: [ 'Send bilder hit', 'Bruk en PC', 'Kopier svaret' ]
+camera asked before tap: [ 'snapPicture2' ]
+AFTER TAP: Bilde fra kameraet | Kameraet på 192.168.1.50:88 svarer på passordet. Hentet 21:20:36. | Innstillinger til kameraet | Sendt | Kameraet har logget inn | Venter på at kameraet logger inn. | Venter | Bruk en PC | Kopier svaret
+said logged in 3.3 s after the tap
+axe logged in serious/critical: 0 
+LOGGED IN: Bilde fra kameraet | Kameraet på 192.168.1.50:88 svarer på passordet. Hentet 21:20:36. | Innstillinger til kameraet | Sendt | Kameraet har logget inn | 21:20 | Kameraet har logget inn | Bruk en PC | Kopier svaret
+ring labels: [ 'Vet ikke', 'Ferdig' ]
+camera got {"cmd":"snapPicture2","usr":"admin","pwd":"<camera password, matches>"} referer undefined
+camera got {"cmd":"setFtpConfig","usr":"admin","pwd":"<camera password, matches>","ftpAddr":"ftp://localhost/","ftpPort":"12693","mode":"0","userName":"cam-1","password":"<upload password>"} referer undefined
+camera got {"cmd":"testFtpServer","usr":"admin","pwd":"<camera password, matches>","ftpAddr":"ftp://localhost/","ftpPort":"12693","mode":"0","fptuserName":"cam-1","ftppassword":"<upload password>"} referer undefined
+COPIED:
+Koble til kamera
+Nettleser: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36
+Letingen tok: 1 sek
+Kamera: 192.168.1.50:88
+Bilde: ja
+Innlogging: ja, 0 sek etter trykket, etter testFtpServer
+holds camera password: false  button now: Kopiert
+fallback shown: true Fikk ikke kopiert. Teksten står her.
+axe copy fallback serious/critical: 0 
+requests total 284 ; to the camera 4 ; others holding the camera password: 0
+requests with the pass in the URL: 0 ; with it in a header: [ 'http://203.0.113.5/kamera/pass' ]
+camera requests holding the pass: 0
+receiver.log holds pass: false camera pwd: false upload pwd: false
+app.log holds pass: false camera pwd: false upload pwd: false
+receiver log tail:
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+2026-12-24 21:19:14,860 receiver ready ftp=127.0.0.1:12693 http=127.0.0.1:18693
+
+receiver newest picture: {"camera":"cam-1","picture":{"id":"b2104dc9a90b15296187a451add006d6","receivedAt":"2026-12-24T21:20:36.993Z","isFirst":true}}
+Bruk en PC visible after login: 1
+CONSOLE ERRORS: 253 [
+  (the rest: connection refused from addresses the search tried)
+]
+APP AFTER: Fjøset | Koble til kamera | Siste bilde kom 22:20 | Venter på et nytt bilde | Kameraet har logget inn | 22:20 | Bilde er kommet | 22:20 | Let etter kameraet
+app /kamera: _serverFn in 20 s: 4
+asleep 12 s: 0
+visible again, first second: 1
+whole picture downloads /bilde while app open: [ '/bilde/b2104dc9a90b15296187a451add006d6' ]

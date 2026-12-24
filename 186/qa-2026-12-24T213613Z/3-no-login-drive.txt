@@ -1,0 +1,17 @@
+a wrong-password login BEFORE the tap (must not count)
+copy fails first try, button: Kopier svaret | note: Fikk ikke kopiert. Teksten står her. | text: Letingen tok: 1 sek / Kamera: 192.168.1.50:88 / Bilde: ja / Innlogging: ikke prøvd
+15 s: Venter på at kameraet logger inn. / button Venter
+45 s: Venter på at kameraet logger inn. / button Venter
+58 s: Venter på at kameraet logger inn. / button Venter
+said after 60.1 s: Kameraet har ikke logget inn.
+button y before tap 406 after message 406
+axe no login serious/critical: 0 
+PAGE: Bilde fra kameraet | Kameraet på 192.168.1.50:88 svarer på passordet. Hentet 21:22:52. | Innstillinger til kameraet | Sendt | Kameraet har logget inn | Kameraet har ikke logget inn. | Send bilder hit | Bruk en PC | Kopier svaret | Fikk ikke kopiert. Teksten står her.
+visible controls: [ 'Send bilder hit', 'Bruk en PC', 'Kopier svaret' ] Bruk en PC href: http://127.0.0.1:4693/kamera/pc says class: lv-unsaved
+innlogging line: Innlogging: nei
+camera commands: [ 'snapPicture2', 'setFtpConfig', 'testFtpServer' ]
+Bruk en PC led to http://127.0.0.1:4693/kamera/pc | Siden finnes ikke
+back: http://203.0.113.5/kamera | visible heading: Koble til kamera | tab still has pass: true
+console errors other than the search probes: [
+  'Failed to load resource: the server responded with a status of 404 () @ http://127.0.0.1:4693/kamera/pc'
+]

@@ -1,0 +1,6 @@
+Koble til kamera
+Nettleser: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36
+Letingen tok: 1 sek
+Kamera: 192.168.1.50:88
+Bilde: ja
+Innlogging: ja, 0 sek etter trykket, etter testFtpServer

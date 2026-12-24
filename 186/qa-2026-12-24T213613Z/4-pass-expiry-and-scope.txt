@@ -1,0 +1,21 @@
+Pass given at 21:19:20 (value not shown, 43 characters)
+--- what the pass opens, and what it does not (status code per request, pass as Bearer)
+GET /kamera/pass -> 200
+keys of the answer: ['app', 'ftp', 'loggedInAt', 'now', 'wrongPasswordAt'] ftp: ['host', 'password', 'port', 'user']
+GET /cameras/cam-1/newest -> 401
+GET /cameras/cam-1/day -> 401
+GET /cameras/cam-1/week -> 401
+GET /cameras/cam-1/setup -> 401
+GET /cameras/cam-1/ten-minutes/2026-12-24T10:00Z -> 401
+GET /cameras/cam-1/pictures/00000000000000000000000000000000 -> 401
+POST /cameras/cam-1/pass -> 401
+POST /code/right -> 401
+GET /kamera/pass with the key -> 401
+GET /kamera/pass with nothing -> 401
+GET /kamera/pass with a made-up pass -> 401
+GET /kamera/pass 870 s after it was given -> 200
+GET /kamera/pass 895 s after it was given -> 200
+GET /kamera/pass 905 s after it was given -> 401
+GET /kamera/pass 930 s after it was given -> 401
+/tmp/claude-0/s/316859062567/scratchpad/s.BwmZ/qa186-run/receiver.log:0
+/tmp/claude-0/s/316859062567/scratchpad/s.BwmZ/qa186-run/app.log:0
