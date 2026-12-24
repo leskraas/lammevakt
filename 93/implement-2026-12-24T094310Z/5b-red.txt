@@ -1,0 +1,94 @@
+Broken on purpose: in src/styles.css, `.not-fetched p { color: var(--text); }` became `.not-fetched p { color: var(--line); }`
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/ten.spec.ts:384:1 › a picture that can’t be fetched has a dashed frame with «Prøv igjen», and the others can still be stepped to (2.3s)
+
+
+  1) e2e/ten.spec.ts:384:1 › a picture that can’t be fetched has a dashed frame with «Prøv igjen», and the others can still be stepped to 
+
+    Error: axe at 1440 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 58
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+    +     "help": "Elements must meet minimum color contrast ratio thresholds",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": Object {
+    +               "bgColor": "#111412",
+    +               "contrastRatio": 1.49,
+    +               "expectedContrastRatio": "4.5:1",
+    +               "fgColor": "#2f3630",
+    +               "fontSize": "11.3pt (15px)",
+    +               "fontWeight": "normal",
+    +               "messageKey": null,
+    +             },
+    +             "id": "color-contrast",
+    +             "impact": "serious",
+    +             "message": "Element has insufficient color contrast of 1.49 (foreground color: #2f3630, background color: #111412, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +             "relatedNodes": Array [
+    +               Object {
+    +                 "html": "<body>",
+    +                 "target": Array [
+    +                   "body",
+    +                 ],
+    +               },
+    +             ],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Element has insufficient color contrast of 1.49 (foreground color: #2f3630, background color: #111412, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +         "html": "<p>Får ikke hentet 02:20:46</p>",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           ".no-picture > p",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.color",
+    +       "wcag2aa",
+    +       "wcag143",
+    +       "TTv5",
+    +       "TT13.c",
+    +       "EN-301-549",
+    +       "EN-9.1.4.3",
+    +       "ACT",
+    +       "RGAAv4",
+    +       "RGAA-3.2.1",
+    +     ],
+    +   },
+    + ]
+
+       at barn.ts:245
+
+      243 |     expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scrolling at ${width} px`).toBeLessThanOrEqual(width)
+      244 |     const { violations } = await new AxeBuilder({ page }).analyze()
+    > 245 |     expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical'), `axe at ${width} px`).toEqual([])
+          |                                                                                                                    ^
+      246 |   }
+      247 | }
+      248 |
+        at expectGoodPage (/tmp/claude-0/s/646840295047/scratchpad/f/wt/93-implement/pocs/fjosopptakeren/e2e/barn.ts:245:116)
+        at /tmp/claude-0/s/646840295047/scratchpad/f/wt/93-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:400:3
+
+    Error Context: test-results/ten-a-picture-that-can’t-b-2f1f2-ers-can-still-be-stepped-to/error-context.md
+
+  1 failed
+    e2e/ten.spec.ts:384:1 › a picture that can’t be fetched has a dashed frame with «Prøv igjen», and the others can still be stepped to 

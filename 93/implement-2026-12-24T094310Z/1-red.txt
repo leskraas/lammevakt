@@ -1,0 +1,36 @@
+Broken on purpose: in src/usePicture.ts, `old: !!wanted && !image` became `old: false`
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/ten.spec.ts:360:1 › while a picture is slow the time, the count and the slider follow at once, and the old picture is dimmed with «Henter» on it (6.5s)
+
+
+  1) e2e/ten.spec.ts:360:1 › while a picture is slow the time, the count and the slider follow at once, and the old picture is dimmed with «Henter» on it 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Henter 02:24:46', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Henter 02:24:46', { exact: true }) with timeout 5000ms
+      - waiting for getByText('Henter 02:24:46', { exact: true })
+
+
+      372 |   await page.mouse.up()
+      373 |   const tag = page.getByText('Henter 02:24:46', { exact: true })
+    > 374 |   await expect(tag).toBeVisible()
+          |                     ^
+      375 |   await expect(picture(page), 'the name is of the picture, not of the time').toHaveAccessibleName(/^Bilde fra fjøset, 02:2[0-3]:\d\d$/)
+      376 |   await expect(page.locator('.drawn')).toHaveCSS('filter', 'brightness(0.38)')
+      377 |   await expectGoodPage(page)
+        at /tmp/claude-0/s/646840295047/scratchpad/f/wt/93-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:374:21
+
+    Error Context: test-results/ten-while-a-picture-is-slo-f6bad--dimmed-with-«Henter»-on-it/error-context.md
+
+  1 failed
+    e2e/ten.spec.ts:360:1 › while a picture is slow the time, the count and the slider follow at once, and the old picture is dimmed with «Henter» on it 

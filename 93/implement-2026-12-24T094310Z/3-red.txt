@@ -1,0 +1,39 @@
+Broken on purpose: in src/useTen.ts, `silent: open.silent,` became `silent: false,`
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/ten.spec.ts:220:1 › a list that has not come in 5 seconds says so where the count and the slider stand, nothing moves, and «Prøv igjen» brings it (7.7s)
+
+
+  1) e2e/ten.spec.ts:220:1 › a list that has not come in 5 seconds says so where the count and the slider stand, nothing moves, and «Prøv igjen» brings it 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Får ikke hentet bildene"
+    Received: " "
+    Timeout:  7000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 7000ms
+      - waiting for getByRole('status')
+        18 × locator resolved to <span role="status" aria-live="polite"> </span>
+           - unexpected value " "
+
+
+      242 |   const again = page.getByRole('button', { name: /^Prøv/ })
+      243 |   const failed = async (shown: string, range: string) => {
+    > 244 |     await expect(count(page)).toHaveText('Får ikke hentet bildene', { timeout: 7_000 })
+          |                               ^
+      245 |     for (const name of ['Forrige', 'Neste']) await expect(page.getByRole('button', { name })).toBeDisabled()
+      246 |     await expect(time(page)).toHaveText(shown)
+      247 |     await expect(page.getByText(range, { exact: true })).toBeVisible()
+        at failed (/tmp/claude-0/s/646840295047/scratchpad/f/wt/93-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:244:31)
+        at /tmp/claude-0/s/646840295047/scratchpad/f/wt/93-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:252:9
+
+    Error Context: test-results/ten-a-list-that-has-not-co-5f794--and-«Prøv-igjen»-brings-it/error-context.md
+
+  1 failed
+    e2e/ten.spec.ts:220:1 › a list that has not come in 5 seconds says so where the count and the slider stand, nothing moves, and «Prøv igjen» brings it 

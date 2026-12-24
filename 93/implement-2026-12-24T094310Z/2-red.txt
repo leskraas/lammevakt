@@ -1,0 +1,36 @@
+Broken on purpose: in src/usePicture.ts, `!image && !!settled?.failed` became `false && !!settled?.failed`
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/ten.spec.ts:384:1 › a picture that can’t be fetched has a dashed frame with «Prøv igjen», and the others can still be stepped to (6.9s)
+
+
+  1) e2e/ten.spec.ts:384:1 › a picture that can’t be fetched has a dashed frame with «Prøv igjen», and the others can still be stepped to 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Får ikke hentet 02:20:46', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Får ikke hentet 02:20:46', { exact: true }) with timeout 5000ms
+      - waiting for getByText('Får ikke hentet 02:20:46', { exact: true })
+
+
+      393 |   const words = page.getByText('Får ikke hentet 02:20:46', { exact: true })
+      394 |   const again = page.getByRole('button', { name: /^Prøv/ })
+    > 395 |   await expect(words).toBeVisible()
+          |                       ^
+      396 |   await expect(time(page)).toHaveText('02:20:46')
+      397 |   await expect(count(page)).toHaveText('Bilde 4 av 40')
+      398 |   await expect(picture(page)).toHaveCount(0)
+        at /tmp/claude-0/s/646840295047/scratchpad/f/wt/93-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:395:23
+
+    Error Context: test-results/ten-a-picture-that-can’t-b-2f1f2-ers-can-still-be-stepped-to/error-context.md
+
+  1 failed
+    e2e/ten.spec.ts:384:1 › a picture that can’t be fetched has a dashed frame with «Prøv igjen», and the others can still be stepped to 

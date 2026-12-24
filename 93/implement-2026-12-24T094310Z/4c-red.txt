@@ -1,0 +1,30 @@
+Broken on purpose: in src/held.ts, `=> holdAt(pictureUrl(id)).decode()` became `=> (giveUp(id), holdAt(pictureUrl(id)).decode())`
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/ten.spec.ts:443:1 › stepping forward on a normal link never shows «Henter», each picture comes once, and a drag fetches only where the finger rests (6.1s)
+
+
+  1) e2e/ten.spec.ts:443:1 › stepping forward on a normal link never shows «Henter», each picture comes once, and a drag fetches only where the finger rests 
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 14
+    Received length: 36
+    Received array:  ["/bilde/cd14bd1b9307224490524a56df029f13", "/bilde/c7e68b787595104e523a3abe2d614782", "/bilde/8994214e093b1d3a8f5a23df08f70f7f", "/bilde/c7e68b787595104e523a3abe2d614782", "/bilde/2909de8ec587ed9c9b90fc5c44731bf4", "/bilde/cd14bd1b9307224490524a56df029f13", "/bilde/2909de8ec587ed9c9b90fc5c44731bf4", "/bilde/c25c0d0662e6fe03a4b23069684a20fa", "/bilde/8994214e093b1d3a8f5a23df08f70f7f", "/bilde/c25c0d0662e6fe03a4b23069684a20fa", …]
+
+      459 |   }
+      460 |   expect(await page.evaluate(() => (window as any).said)).toEqual([])
+    > 461 |   expect(downloads).toHaveLength(14)
+          |                     ^
+      462 |
+      463 |   await drag(page, 12, 38)
+      464 |   await expect(picture(page)).toHaveAccessibleName('Bilde fra fjøset, 02:29:16')
+        at /tmp/claude-0/s/646840295047/scratchpad/f/wt/93-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:461:21
+
+    Error Context: test-results/ten-stepping-forward-on-a--d0199-only-where-the-finger-rests/error-context.md
+
+  1 failed
+    e2e/ten.spec.ts:443:1 › stepping forward on a normal link never shows «Henter», each picture comes once, and a drag fetches only where the finger rests 

@@ -1,0 +1,37 @@
+Broken on purpose: in src/useTen.ts, `near, silent` became `near: [], silent`
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/ten.spec.ts:443:1 › stepping forward on a normal link never shows «Henter», each picture comes once, and a drag fetches only where the finger rests (6.0s)
+
+
+  1) e2e/ten.spec.ts:443:1 › stepping forward on a normal link never shows «Henter», each picture comes once, and a drag fetches only where the finger rests 
+
+    Error: the first one and the next two
+
+    the first one and the next two
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 3
+    Received length: 1
+    Received array:  ["/bilde/a5bb8c6ae71a0c7efb8d914fedebc5af"]
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      447 |   await openForty(page, barn)
+      448 |   await network.send('Network.emulateNetworkConditions', { offline: false, latency: 50, downloadThroughput: 10_000_000 / 8, uploadThroughput: -1 })
+    > 449 |   await expect.poll(() => downloads, 'the first one and the next two').toHaveLength(3)
+          |                                                                        ^
+      450 |   await page.evaluate(() => {
+      451 |     const said = ((window as any).said = [] as string[])
+      452 |     new MutationObserver(() => document.querySelectorAll('.lv-tag').forEach((tag) => said.push(tag.textContent!))).observe(document.body, { subtree: true, childList: true, characterData: true })
+        at /tmp/claude-0/s/646840295047/scratchpad/f/wt/93-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:449:72
+
+    Error Context: test-results/ten-stepping-forward-on-a--d0199-only-where-the-finger-rests/error-context.md
+
+  1 failed
+    e2e/ten.spec.ts:443:1 › stepping forward on a normal link never shows «Henter», each picture comes once, and a drag fetches only where the finger rests 

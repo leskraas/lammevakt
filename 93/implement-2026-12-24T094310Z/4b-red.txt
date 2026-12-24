@@ -1,0 +1,32 @@
+Broken on purpose: in src/usePicture.ts, `dragged ? REST : 0` became `0`
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/ten.spec.ts:443:1 › stepping forward on a normal link never shows «Henter», each picture comes once, and a drag fetches only where the finger rests (8.1s)
+
+
+  1) e2e/ten.spec.ts:443:1 › stepping forward on a normal link never shows «Henter», each picture comes once, and a drag fetches only where the finger rests 
+
+    Error: the one under the finger, the next two and the previous one
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 18
+    Received length: 35
+    Received array:  ["/bilde/a6a1d772351a2be12c9234ee0e399418", "/bilde/7caad8ead8c95ad2e8b36341329e7936", "/bilde/abb5db0c6c5ab758b65a28a985528fc6", "/bilde/8f031d688fb3eb2ac4178debf4d2de61", "/bilde/101bcb7a11662f38bbe26687132f07c6", "/bilde/a3e66a27d974c49c92cc8cf029fbb604", "/bilde/c0d58cf268af78784589ddce84a03f2b", "/bilde/a69f1cfa5cf2a83898bb1d432ecd078e", "/bilde/1b7734b4ba7d911a756a7f009b30c85a", "/bilde/01c397ccfb4a78e71ce2c2da33e501b4", …]
+
+      466 |   await page.mouse.up()
+      467 |   expect(await page.evaluate(() => (window as any).said.length), 'the watch works').toBeGreaterThan(0)
+    > 468 |   expect(downloads, 'the one under the finger, the next two and the previous one').toHaveLength(18)
+          |                                                                                    ^
+      469 |   expect(new Set(downloads).size, 'each once').toBe(18)
+      470 | })
+      471 |
+        at /tmp/claude-0/s/646840295047/scratchpad/f/wt/93-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:468:84
+
+    Error Context: test-results/ten-stepping-forward-on-a--d0199-only-where-the-finger-rests/error-context.md
+
+  1 failed
+    e2e/ten.spec.ts:443:1 › stepping forward on a normal link never shows «Henter», each picture comes once, and a drag fetches only where the finger rests 

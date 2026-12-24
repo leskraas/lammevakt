@@ -1,0 +1,34 @@
+Broken on purpose: in src/styles.css, `.again { padding` became `.ten .lv-facts { min-width: 420px; } .again { padding`
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/ten.spec.ts:360:1 › while a picture is slow the time, the count and the slider follow at once, and the old picture is dimmed with «Henter» on it (1.8s)
+
+
+  1) e2e/ten.spec.ts:360:1 › while a picture is slow the time, the count and the slider follow at once, and the old picture is dimmed with «Henter» on it 
+
+    Error: no sideways scrolling at 195 px
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 195
+    Received:    436
+
+       at barn.ts:243
+
+      241 |   for (const width of [1440, 195, 320, 390]) {
+      242 |     await page.setViewportSize({ width, height: 844 })
+    > 243 |     expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scrolling at ${width} px`).toBeLessThanOrEqual(width)
+          |                                                                                                                     ^
+      244 |     const { violations } = await new AxeBuilder({ page }).analyze()
+      245 |     expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical'), `axe at ${width} px`).toEqual([])
+      246 |   }
+        at expectGoodPage (/tmp/claude-0/s/646840295047/scratchpad/f/wt/93-implement/pocs/fjosopptakeren/e2e/barn.ts:243:117)
+        at /tmp/claude-0/s/646840295047/scratchpad/f/wt/93-implement/pocs/fjosopptakeren/e2e/ten.spec.ts:377:3
+
+    Error Context: test-results/ten-while-a-picture-is-slo-f6bad--dimmed-with-«Henter»-on-it/error-context.md
+
+  1 failed
+    e2e/ten.spec.ts:360:1 › while a picture is slow the time, the count and the slider follow at once, and the old picture is dimmed with «Henter» on it 
