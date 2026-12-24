@@ -1,10 +1,10 @@
 import { neon } from '@neondatabase/serverless'
-import type { Kind, Mark } from './api'
+import type { Kind, Mark, Phone } from './api'
 
 type Query = (sql: string, params?: unknown[]) => Promise<Record<string, any>[]>
 
 // One statement behind a lock, so two servers starting at once can't collide.
-// A database that has the table keeps it as it is: a later change needs its own `alter`.
+// A database that has a table keeps it as it is: a later change needs its own `alter`.
 const SCHEMA = `do $$ begin
   perform pg_advisory_xact_lock(19);
   create table if not exists mark (
@@ -15,14 +15,21 @@ const SCHEMA = `do $$ begin
     made_at timestamptz not null default now(),
     unique (camera, kind, at) -- so a mark that is sent twice is one mark
   );
+  create table if not exists phone (
+    id int generated always as identity primary key,
+    endpoint text not null unique, -- the address its push service gave it
+    p256dh text not null,
+    auth text not null,
+    made_at timestamptz not null default now()
+  );
 end $$`
 
 let db: Promise<Query> | undefined
 
-/** Set up at the first mark, never by a page, so that Neon can sleep. */
+/** Set up at the first mark or phone, never by a page, so that Neon can sleep. */
 const database = () =>
   (db ??= connect().catch((error) => {
-    db = undefined // the next mark tries again
+    db = undefined // the next one tries again
     throw error
   }))
 
@@ -46,21 +53,35 @@ async function inMemory(): Promise<Query> {
   return async (sql, params) => (await local.query<Record<string, any>>(sql, params)).rows
 }
 
-/** Stores a mark, or finds the one that is there. Why it failed stays in the server's log, without the database's address. */
-export async function storeMark(camera: string, kind: Kind, at: number): Promise<Mark> {
+/** Runs a statement that stores one row, and gives the row. Why it failed stays in the server's log, without the database's address. */
+async function store<Row>(what: string, sql: string, params: unknown[]): Promise<Row> {
   try {
     const query = await database()
-    const [mark] = await query(
-      // The update changes nothing: it makes the statement return the mark that is there.
-      `insert into mark (camera, kind, at) values ($1, $2, $3) on conflict (camera, kind, at) do update set kind = excluded.kind
-       returning id, camera, kind, extract(epoch from at)::float8 * 1000 as at, extract(epoch from made_at)::float8 * 1000 as "madeAt"`,
-      [camera, kind, new Date(at).toISOString()],
-    )
-    return mark as Mark
+    const [row] = await query(sql, params)
+    return row as Row
   } catch (error) {
     // Only the start of the message, and the code: after a colon the driver quotes the address, the host or what the host said, and the causes name the host.
     const { message, sourceError } = error as Error & { sourceError?: { name: string; cause?: { code?: string } } }
-    console.error('The mark is not stored:', message.split(': ')[0], sourceError?.cause?.code ?? sourceError?.name ?? '')
+    console.error(`The ${what} is not stored:`, message.split(': ')[0], sourceError?.cause?.code ?? sourceError?.name ?? '')
     throw new Error('Not stored')
   }
 }
+
+/** Stores a mark, or finds the one that is there. */
+export const storeMark = (camera: string, kind: Kind, at: number) =>
+  store<Mark>(
+    'mark',
+    // The update changes nothing: it makes the statement return the mark that is there.
+    `insert into mark (camera, kind, at) values ($1, $2, $3) on conflict (camera, kind, at) do update set kind = excluded.kind
+     returning id, camera, kind, extract(epoch from at)::float8 * 1000 as at, extract(epoch from made_at)::float8 * 1000 as "madeAt"`,
+    [camera, kind, new Date(at).toISOString()],
+  )
+
+/** Stores a phone, or finds the one with that address and gives it the keys it has now. */
+export const storePhone = ({ endpoint, p256dh, auth }: Phone) =>
+  store<{ id: number }>(
+    'phone',
+    `insert into phone (endpoint, p256dh, auth) values ($1, $2, $3) on conflict (endpoint) do update set p256dh = excluded.p256dh, auth = excluded.auth
+     returning id`,
+    [endpoint, p256dh, auth],
+  )

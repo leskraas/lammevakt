@@ -177,3 +177,9 @@ h1:focus { outline: none; } /* the focus only rests here when the button that ha
   .lv-day .lv-four > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
   .lv-four dt { position: static; width: auto; height: auto; clip-path: none; color: var(--muted); font-size: 14px; }
 }
+
+/* «Varsler» */
+.alerts { padding: 8px 16px calc(24px + env(safe-area-inset-bottom)); }
+.alerts h1 { display: flex; align-items: center; gap: 10px; } .alerts h1 svg { flex: none; }
+.about { min-height: 124px; padding-bottom: 16px; } .about p { margin-top: 8px; } /* room for three lines, so the button stands 184 px down */
+.alerts [role=status] { min-height: 40px; padding-top: 9px; }

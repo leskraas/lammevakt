@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
+import { createECDH, randomBytes } from 'node:crypto'
 import { once } from 'node:events'
 import { linkSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type AddressInfo } from 'node:net'
@@ -11,6 +11,14 @@ import { expect, test as base, type Page } from '@playwright/test'
 
 export const KEY = 'made-up-key'
 export const CODE = 'lam-eksempel'
+
+/** A key pair for web push, made up on each run. */
+export function makeKeyPair() {
+  const pair = createECDH('prime256v1')
+  const publicKey = pair.generateKeys('base64url')
+  const short = pair.getPrivateKey() // without the zeros in front
+  return { public: publicKey, private: Buffer.concat([Buffer.alloc(32 - short.length), short]).toString('base64url') }
+}
 
 /** Runs the receiver with the clock a test has set, or the machine's own until then. */
 const RECEIVER = `
@@ -56,18 +64,19 @@ export type Barn = {
 }
 
 /** Runs the real receiver and the built app. The phone has given the farm's code, unless `letIn` is false. */
-export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; appKey: string; databaseUrl: string }>({
+export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; appKey: string; databaseUrl: string; keyPair: { public: string; private: string } }>({
   letIn: [true, { option: true }],
   farmCode: [` ${CODE}\n`, { option: true }],
   /** The receiver's key as the app has it. */
   appKey: [KEY, { option: true }],
   databaseUrl: ['memory', { option: true }],
-  barn: async ({ request, context, letIn, farmCode, appKey, databaseUrl }, use) => {
+  keyPair: [makeKeyPair(), { option: true }],
+  barn: async ({ request, context, letIn, farmCode, appKey, databaseUrl, keyPair }, use) => {
     const [app, http, ftp] = await freePorts(3)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
     writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
-    const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: appKey, FARM_CODE: farmCode, DATABASE_URL: databaseUrl, HOST: '127.0.0.1', PORT: String(app) }
+    const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: appKey, FARM_CODE: farmCode, DATABASE_URL: databaseUrl, VAPID_PUBLIC_KEY: keyPair.public, VAPID_PRIVATE_KEY: keyPair.private, HOST: '127.0.0.1', PORT: String(app) }
     // Its own process group, since uv starts the receiver as a child.
     const receiver = spawn('uv', ['run', '--frozen', 'python', '-c', RECEIVER, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
     let log = ''
