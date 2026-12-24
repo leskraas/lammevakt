@@ -67,6 +67,8 @@
   font-size: 48px;
   font-weight: 600;
   letter-spacing: -0.035em;
+}
+.lv-big > span { /* a number and its unit; a long time may break between the hours and the minutes */
   white-space: nowrap;
 }
 .lv-over {

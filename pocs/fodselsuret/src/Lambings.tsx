@@ -583,7 +583,7 @@ function Clock({ steps, now }: { steps: Step[]; now: number }) {
       <p className={past ? 'lv-num lv-over' : 'lv-num'}>
         <span className="lv-big">
           {duration(toLimit).map(([n, unit], i) => (
-            <Fragment key={unit}>{i > 0 && ' '}{n}<span className="lv-unit"> {unit}</span></Fragment>
+            <Fragment key={unit}>{i > 0 && ' '}<span>{n}<span className="lv-unit"> {unit}</span></span></Fragment>
           ))}
         </span>{' '}
         <span>{past ? 'over' : 'igjen til'} {limitName}</span>
