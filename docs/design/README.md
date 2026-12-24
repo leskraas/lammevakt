@@ -171,7 +171,14 @@ line, four numbers below. The headings stand once, and stay on top while the lis
 its own line, on the right. At 200 % text each number has its own line and heading. Amber only for a gap going on now,
 from 10 minutes.
 
-**Way-in link** (`lv-btn lv-bare lv-way`). A quiet door to another page, at the bottom of the screen: text on the left, an
+**Two ways in** (`lv-ways` with two `lv-btn lv-tall`). Two pages the farmer opens as often: ordinary buttons of the same width, side
+by side, 8 px between. At 250 px and narrower they stand one below the other.
+
+**Row in the list of marks** (`lv-markrow` in an `lv-list`). One mark: its kind's icon, 20 px, then «Lam født 02:24», 17/600. At least
+64 px high, with a `line` between rows from the icon to the right edge. One list per day, 10 px under its date.
+`screens.html` still draws the list as «Merker» under «Natta».
+
+**Way-in link** (`lv-btn lv-bare lv-way`). A quiet door to another page, last on the screen: text on the left, an
 arrow on the right, the full width, 56 high.
 
 **Back link** (`lv-btn lv-bare lv-back`). In the header: an arrow on the left and the name of the page it goes to.
@@ -223,7 +230,9 @@ button moves.
 **Tabs** (`lv-tabs`). Fjøset, Natta, Fødsler, Varsler. For the merged app only:
 a POC on its own has no tabs.
 
-Icons are 2 px strokes on a 24 px grid, always beside a word. The three sight
+Icons are 2 px strokes on a 24 px grid, always beside a word. Alerts on is a bell, alerts off a slashed bell, never amber:
+`M6 16v-5.5a6 6 0 0 1 12 0V16l1.8 2H4.2z M10 21.5h4` and
+`M9 5.3a6 6 0 0 1 9 5.2V14 M6 9.5V16l-1.8 2H17 M10 21.5h4 M3.5 4l17 17`. The three sight
 shapes are used for nothing else.
 
 ## Motion

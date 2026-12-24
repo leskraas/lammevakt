@@ -617,16 +617,24 @@ test('on a phone on its side the picture, the age and the facts are all on the s
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(422)
 })
 
-/** Where the two links stand on small and larger phones. The first two have the browser's bars: not everything fits, so the page scrolls. */
+/** Where the ways out of the page stand on small and larger phones, and with everything at 200 % (195). The first two have the browser's bars: not everything fits, so the page scrolls. */
 async function places(page: Page) {
   const found = []
-  for (const [width, height] of [[375, 553], [320, 568], [320, 844], [360, 844], [389, 844], [390, 844], [430, 844]]) {
+  for (const [width, height] of [[195, 422], [220, 844], [240, 844], [276, 844], [280, 844], [375, 553], [320, 568], [320, 844], [360, 844], [389, 844], [390, 664], [390, 844], [430, 844]]) {
     await page.setViewportSize({ width, height })
-    const [night, numbers] = [(await page.getByRole('link', { name: 'Se natta' }).boundingBox())!, (await page.getByRole('link', { name: 'Tall for 7 dager' }).boundingBox())!]
-    expect(night).toMatchObject({ x: 16, width: width - 2 * 16, height: 56 })
+    const [night, marks, numbers] = await Promise.all(['Se natta', 'Merkinger', 'Tall for 7 dager'].map(async (name) => (await page.getByRole('link', { name }).boundingBox())!))
+    const stacked = width <= 250
+    const half = stacked ? width - 2 * 16 : (width - 2 * 16 - 8) / 2
+    expect(night).toMatchObject({ x: 16, width: half, height: 56 })
+    expect(marks).toMatchObject({ x: stacked ? 16 : 16 + half + 8, width: half, height: 56 })
+    expect(marks.y - night.y).toBeCloseTo(stacked ? 64 : 0)
     expect(numbers).toMatchObject({ x: 0, width, height: 56 })
-    if (height === 844) expect(numbers.y).toBe(844 - 168 - 56)
-    found.push({ width, height, night: night.y, numbers: numbers.y })
+    if (width === 390) {
+      expect(night.y).toBeCloseTo(407, 0)
+      expect(numbers.y).toBeCloseTo(571, 0)
+      expect(marks.y + marks.height, 'above the two marks, without scrolling').toBeLessThanOrEqual(height - 80)
+    }
+    found.push({ width, height, night: night.y, marks: marks.y, numbers: numbers.y })
   }
   return found
 }
@@ -639,7 +647,7 @@ for (const [now, minutes, said] of [
   ['2026-09-30T18:09:30Z', 200 * 60 + 48, '200 t 48 min'],
   ['2026-11-10T18:09:30Z', 1008 * 60 + 48, '1008 t 48 min'],
 ] as const) {
-  test(`«Se natta» and «Tall for 7 dager» stand still with a new picture, one ${said} old and no answer, and «Prøv igjen» fits between`, async ({ page, barn }) => {
+  test(`«Se natta», «Merkinger» and «Tall for 7 dager» stand still with a new picture, one ${said} old and no answer, and «Prøv igjen» fits between`, async ({ page, barn }) => {
     test.setTimeout(60_000)
     barn.setClock(now)
     await barn.upload(page, '#345')

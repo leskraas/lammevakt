@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
-import { dropMark, storeMark } from './db.server'
+import { dropMark, listMarks, storeMark, storePhone } from './db.server'
+import { publicKey } from './keyPair.server'
 import { numbers, type Numbers } from './numbers'
 import { askCamera, farmCamera, helperPageUrl, toTime } from './receiver.server'
 import { isTen } from './times'
@@ -88,6 +89,9 @@ export const saveMark = createServerFn({ method: 'POST' })
   })
   .handler(({ data }): Promise<Mark> => storeMark(farmCamera(), data.kind, data.at))
 
+/** Every mark on the farm's camera, the newest moment first. */
+export const allMarks = createServerFn().handler((): Promise<Mark[]> => listMarks(farmCamera()))
+
 /** Takes back one mark on the farm's camera. One that is already gone counts as taken back. */
 export const removeMark = createServerFn({ method: 'POST' })
   .validator((id: number) => {
@@ -95,5 +99,28 @@ export const removeMark = createServerFn({ method: 'POST' })
     return id
   })
   .handler(({ data }) => dropMark(farmCamera(), data))
+
+/** What a phone needs to turn alerts on. */
+export const alertKey = createServerFn().handler(() => publicKey())
+
+/** A phone's push subscription: the address an alert to it goes to, and the phone's own keys for what is in it. */
+export type Phone = { endpoint: string; p256dh: string; auth: string }
+
+/** The push services are all on https:. The tests have their own on this machine. */
+function isPushAddress(address: string) {
+  if (address.length > 2_000 || !URL.canParse(address)) return false
+  const { protocol, hostname } = new URL(address)
+  return protocol === 'https:' || (protocol === 'http:' && hostname === '127.0.0.1')
+}
+
+/** Stores a phone that alerts go to. The same phone again is the same row. */
+export const savePhone = createServerFn({ method: 'POST' })
+  .validator(({ endpoint, p256dh, auth }: Phone) => {
+    // A list with one text in it passes the checks below.
+    if ([endpoint, p256dh, auth].some((part) => typeof part !== 'string')) throw new Error('Not a phone')
+    if (!isPushAddress(endpoint) || !/^[\w-]{87}$/.test(p256dh) || !/^[\w-]{22}$/.test(auth)) throw new Error('Not a phone')
+    return { endpoint, p256dh, auth }
+  })
+  .handler(({ data }): Promise<{ id: number }> => storePhone(data))
 
 export const pictureUrl = (id: string) => `/bilde/${id}`

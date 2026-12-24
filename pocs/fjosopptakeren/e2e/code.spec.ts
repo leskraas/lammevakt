@@ -58,7 +58,7 @@ test('without the code every address shows only the code page, and a picture or 
     await stranger.dispose()
   }
 
-  for (const path of ['', 'natta', 'tall', 'finnes-ikke?a=1', 'bilde']) {
+  for (const path of ['', 'natta', 'tall', 'merkinger', 'finnes-ikke?a=1', 'bilde']) {
     await page.goto(barn.url + path)
     await expect(field(page)).toBeVisible()
     expect(page.url()).toBe(barn.url + path)
@@ -250,7 +250,7 @@ test('while the code page is slow to come, a refused page shows nothing, and it 
 test('a phone that opens the app with a login from the old code is told that the code is changed', async ({ page, barn, context, browser }) => {
   await context.request.post(barn.url, { form: { code: CODE } })
   await barn.changeCode('ny-kode-2027')
-  for (const path of ['', 'natta', 'tall']) {
+  for (const path of ['', 'natta', 'tall', 'merkinger']) {
     await page.goto(barn.url + path)
     await expect(message(page)).toHaveText(CHANGED)
   }

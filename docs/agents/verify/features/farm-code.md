@@ -5,7 +5,7 @@
 ## Sub-features
 
 - Without the code every page address shows the code page at that same address. A picture, a data call and anything
-  that does not ask for HTML get an empty 401, a try of the code there too. Open are the icons, the manifest and the built files.
+  that does not ask for HTML get an empty 401, a try of the code there too. Open are the icons, the manifest, `sw.js` and the built files.
 - The right code opens the address asked for, with the focus on its `h1`, and lets the phone in for 400 days. A phone let in
   meanwhile, in another tab, gets the address whatever it types.
 - A try is answered without the page loading again: «Prøver» for at least 600 ms, and a second tap sends nothing. What was
@@ -17,7 +17,8 @@
   too when `FARM_CODE` is missing or not 10 to 200 characters, or `RECEIVER_KEY` is missing. Then only the app's output says why.
 - «Koden er byttet. Skriv den nye.», without an icon and with the focus on the `h1`, for a phone with a login that no longer fits. An open
   page gives way to it at its next question, at the same address: «Fjøset» within 6 seconds, «Natta» and «Tall for 7 dager» when the
-  phone is taken up again. Until then they keep what they show. A refused page is empty until the code page comes, also on a
+  phone is taken up again. Until then they keep what they show. «Merkinger» asks only when it is opened, so an open one keeps its list
+  until it is left or loaded again. A refused page is empty until the code page comes, also on a
   slow line. The old code is then «Feil kode».
 - For the home screen, on the code page and the pages behind it: the name «Fjøset», the barn icon, opens at `/` without browser bars.
 - Without the script the form still works, but the field is empty after a try.
