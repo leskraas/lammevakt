@@ -1,0 +1,156 @@
+c1 slider box: {"x":16,"y":376.015625,"width":358,"height":48}
+c2 first of 02:20: {"url":"/natta/2027-04-07T00:20Z","h1":"02:20:01","count":"Bilde 1 av 40","range":"02:20–02:30","buttons":["Til 02:19","Neste"],"off":["false","false"],"slider":"02:20:01, bilde 1 av 40","history":4}
+c2 last of 02:20: {"url":"/natta/2027-04-07T00:20Z","h1":"02:29:46","count":"Bilde 40 av 40","range":"02:20–02:30","buttons":["Forrige","Til 02:30"],"off":["false","false"],"slider":"02:29:46, bilde 40 av 40","history":4}
+c2 after Til 02:30: {"url":"/natta/2027-04-07T00:30Z","h1":"02:30:01","count":"Bilde 1 av 4","range":"02:30–02:40","buttons":["Til 02:29","Neste"],"off":["false","false"],"slider":"02:30:01, bilde 1 av 4","history":4}
+c1 one touch drag 1->40: {"url":"/natta/2027-04-07T00:20Z","h1":"02:29:46","count":"Bilde 40 av 40","range":"02:20–02:30","buttons":["Forrige","Til 02:30"],"off":["false","false"],"slider":"02:29:46, bilde 40 av 40","history":3}
+c2 back again: {"url":"/natta/2027-04-07T00:20Z","h1":"02:29:46","count":"Bilde 40 av 40","range":"02:20–02:30","buttons":["Forrige","Til 02:30"],"off":["false","false"],"slider":"02:29:46, bilde 40 av 40","history":4}
+c2 after Til 02:19: {"url":"/natta/2027-04-07T00:10Z","h1":"02:19:46","count":"Bilde 1 av 1","range":"02:10–02:20","buttons":["Til 00:19","Til 02:20"],"off":["false","false"],"slider":null,"history":4}
+c2 first of 00:10, gap before: {"url":"/natta/2027-04-06T22:10Z","h1":"00:18:12","count":"Bilde 1 av 8","range":"00:10–00:20","buttons":["Til 23:41","Neste"],"off":["false","false"],"slider":"00:18:12, bilde 1 av 8","history":4}
+c1 one touch drag 40->17: {"url":"/natta/2027-04-07T00:20Z","h1":"02:24:01","count":"Bilde 17 av 40","range":"02:20–02:30","buttons":["Forrige","Neste"],"off":["false","false"],"slider":"02:24:01, bilde 17 av 40","history":3}
+c3 oldest within 24h (an older one from 04:00 the day before exists): {"url":"/natta/2027-04-06T21:40Z","h1":"23:41:00","count":"Bilde 1 av 1","range":"23:40–23:50","buttons":["Forrige","Til 00:18"],"off":["true","false"],"slider":null,"history":4}
+c3 look off / on: [["rgba(46, 55, 47, 0.133)","rgb(170, 179, 170)","none","true"],["rgb(43, 51, 44)","rgb(238, 241, 236)","rgba(255, 255, 255, 0.06) 0px 1px 0px 0px inset","false"]]
+c1 one touch drag 17->1: {"url":"/natta/2027-04-07T00:20Z","h1":"02:20:01","count":"Bilde 1 av 40","range":"02:20–02:30","buttons":["Til 02:19","Neste"],"off":["false","false"],"slider":"02:20:01, bilde 1 av 40","history":3}
+c1 one touch drag 1->17: {"url":"/natta/2027-04-07T00:20Z","h1":"02:24:01","count":"Bilde 17 av 40","range":"02:20–02:30","buttons":["Forrige","Neste"],"off":["false","false"],"slider":"02:24:01, bilde 17 av 40","history":3}
+c1 distinct pictures in one mouse drag: 40
+c1 tab order: ["H1 02:20:01","INPUT Bilde","BUTTON Til 02:19","BUTTON Neste"]
+c1 focus: "INPUT Bilde"
+c1 key ArrowRight: ["02:20:16, bilde 2 av 40","Bilde 2 av 40"]
+c1 key ArrowRight: ["02:20:31, bilde 3 av 40","Bilde 3 av 40"]
+c1 key ArrowLeft: ["02:20:16, bilde 2 av 40","Bilde 2 av 40"]
+c1 key End: ["02:29:46, bilde 40 av 40","Bilde 40 av 40"]
+c1 key ArrowRight: ["02:29:46, bilde 40 av 40","Bilde 40 av 40"]
+c1 key Home: ["02:20:01, bilde 1 av 40","Bilde 1 av 40"]
+c1 key ArrowLeft: ["02:20:01, bilde 1 av 40","Bilde 1 av 40"]
+c1 16 x ArrowRight from 1: "02:24:01, bilde 17 av 40"
+c1 accessibility tree: "- main:\n  - link \"Natta\":\n    - /url: /natta\n  - img \"Bilde fra fjøset, 02:24:01\"\n  - heading \"02:24:01\" [level=1]\n  - paragraph:\n    - status: Bilde 17 av 40\n    - text: 02:20–02:30\n  - slider \"Bilde\": \"16\"\n  - button \"Forrige\"\n  - button \"Neste\""
+c1 one picture sliders: 0
+c1 boxes 40 pictures: {"shot":[0,52,390,219],"back":[8,2,86,48],"h1":[16,287,358,50],"slider":[16,376,358,48],"prev":[16,428,175,56],"next":[199,428,175,56]}
+c1 boxes 1 picture: {"shot":[0,52,390,219],"back":[8,2,86,48],"h1":[16,287,358,50],"slider":[16,376,358,48],"prev":[16,428,175,56],"next":[199,428,175,56]}
+axe one picture: []
+console errors so far: []
+c4 while waiting: {"url":"/natta/2027-04-07T00:20Z","h1":"02:20:01","count":"","range":"02:20–02:30","buttons":["Forrige","Neste"],"off":["false","false"],"slider":null,"history":4}
+c4 after two taps, still waiting: {"url":"/natta/2027-04-07T00:20Z","h1":"02:20:01","count":"","range":"02:20–02:30","buttons":["Forrige","Neste"],"off":["false","false"],"slider":null,"history":4}
+c4 arrived: {"url":"/natta/2027-04-07T00:20Z","h1":"02:20:31","count":"Bilde 3 av 40","range":"02:20–02:30","buttons":["Forrige","Neste"],"off":["false","false"],"slider":"02:20:31, bilde 3 av 40","history":4}
+c4 every heading|count shown (ms): [[0,"Natta|Henter natta"],[2029,"Natta|Siste døgn til 06:41 4 hull over 10 min"],[2410,"02:20:01|"],[4439,"02:20:31|Bilde 3 av 40"]]
+c4 by address, waiting: {"url":"/natta/2027-04-07T00:20Z","h1":"02:20:01","count":"","range":"02:20–02:30","buttons":["Forrige","Neste"],"off":["false","false"],"slider":null,"history":4}
+c4 by address arrived: {"url":"/natta/2027-04-07T00:20Z","h1":"02:20:31","count":"Bilde 3 av 40","range":"02:20–02:30","buttons":["Forrige","Neste"],"off":["false","false"],"slider":"02:20:31, bilde 3 av 40","history":4}
+c4 by address seen: [[0,"02:20:01|"],[1355,"02:20:31|Bilde 3 av 40"]]
+c4 going on, waiting: {"url":"/natta/2027-04-07T00:30Z","h1":"02:30:01","count":"","range":"02:30–02:40","buttons":["Forrige","Neste"],"off":["false","false"],"slider":null,"history":4}
+c4 going on arrived: {"url":"/natta/2027-04-07T00:30Z","h1":"02:30:31","count":"Bilde 3 av 4","range":"02:30–02:40","buttons":["Forrige","Neste"],"off":["false","false"],"slider":"02:30:31, bilde 3 av 4","history":4}
+c4 going on seen: [[0,"02:29:46|Bilde 40 av 40"],[1938,"02:30:01|"],[3954,"02:30:31|Bilde 3 av 4"]]
+axe after slow: []
+console errors so far: []
+c5 844x390 middle: {"sw":844,"sh":390,"cw":844,"out":[],"clipped":[],"boxes":{"shot":[0,0,580,390],"back":[588,2,86,48],"h1":[596,52,232,50],"slider":[596,141,232,48],"prev":[596,193,112,56],"next":[716,193,112,56]}}
+axe 844x390 middle: []
+c5 844x390 first: {"sw":844,"sh":390,"cw":844,"out":[],"clipped":[],"boxes":{"shot":[0,0,580,390],"back":[588,2,86,48],"h1":[596,52,232,50],"slider":[596,141,232,48],"prev":[596,193,112,56],"next":[716,193,112,56]}}
+axe 844x390 first: []
+c5 844x390 last: {"sw":844,"sh":390,"cw":844,"out":[],"clipped":[],"boxes":{"shot":[0,0,580,390],"back":[588,2,86,48],"h1":[596,52,232,50],"slider":[596,141,232,48],"prev":[596,193,112,56],"next":[716,193,112,56]}}
+axe 844x390 last: []
+c5 844x390 gap: {"sw":844,"sh":390,"cw":844,"out":[],"clipped":[],"boxes":{"shot":[0,0,580,390],"back":[588,2,86,48],"h1":[596,52,232,50],"slider":[596,141,232,48],"prev":[596,193,112,56],"next":[716,193,112,56]}}
+axe 844x390 gap: []
+c5 844x390 one: {"sw":844,"sh":390,"cw":844,"out":[],"clipped":[],"boxes":{"shot":[0,0,580,390],"back":[588,2,86,48],"h1":[596,52,232,50],"slider":[596,141,232,48],"prev":[596,193,112,56],"next":[716,193,112,56]}}
+axe 844x390 one: []
+c5 844x390 newest: {"sw":844,"sh":390,"cw":844,"out":[],"clipped":[],"boxes":{"shot":[0,0,580,390],"back":[588,2,86,48],"h1":[596,52,232,50],"slider":[596,141,232,48],"prev":[596,193,112,56],"next":[716,193,112,56]}}
+axe 844x390 newest: []
+c5 667x375 middle: {"sw":667,"sh":375,"cw":667,"out":[],"clipped":[],"boxes":{"shot":[0,0,403,375],"back":[411,2,86,48],"h1":[419,52,232,50],"slider":[419,141,232,48],"prev":[419,193,112,56],"next":[539,193,112,56]}}
+axe 667x375 middle: []
+c5 667x375 first: {"sw":667,"sh":375,"cw":667,"out":[],"clipped":[],"boxes":{"shot":[0,0,403,375],"back":[411,2,86,48],"h1":[419,52,232,50],"slider":[419,141,232,48],"prev":[419,193,112,56],"next":[539,193,112,56]}}
+axe 667x375 first: []
+c5 667x375 last: {"sw":667,"sh":375,"cw":667,"out":[],"clipped":[],"boxes":{"shot":[0,0,403,375],"back":[411,2,86,48],"h1":[419,52,232,50],"slider":[419,141,232,48],"prev":[419,193,112,56],"next":[539,193,112,56]}}
+axe 667x375 last: []
+c5 667x375 gap: {"sw":667,"sh":375,"cw":667,"out":[],"clipped":[],"boxes":{"shot":[0,0,403,375],"back":[411,2,86,48],"h1":[419,52,232,50],"slider":[419,141,232,48],"prev":[419,193,112,56],"next":[539,193,112,56]}}
+axe 667x375 gap: []
+c5 667x375 one: {"sw":667,"sh":375,"cw":667,"out":[],"clipped":[],"boxes":{"shot":[0,0,403,375],"back":[411,2,86,48],"h1":[419,52,232,50],"slider":[419,141,232,48],"prev":[419,193,112,56],"next":[539,193,112,56]}}
+axe 667x375 one: []
+c5 667x375 newest: {"sw":667,"sh":375,"cw":667,"out":[],"clipped":[],"boxes":{"shot":[0,0,403,375],"back":[411,2,86,48],"h1":[419,52,232,50],"slider":[419,141,232,48],"prev":[419,193,112,56],"next":[539,193,112,56]}}
+axe 667x375 newest: []
+c5 195x844 middle: {"sw":195,"sh":844,"cw":195,"out":[],"clipped":[],"boxes":{"shot":[0,52,195,110],"back":[8,2,86,48],"h1":[16,178,163,41],"slider":[16,277,163,48],"prev":[16,329,78,56],"next":[102,329,78,56]}}
+axe 195x844 middle: []
+c5 195x844 first: {"sw":195,"sh":844,"cw":195,"out":[],"clipped":[],"boxes":{"shot":[0,52,195,110],"back":[8,2,86,48],"h1":[16,178,163,41],"slider":[16,277,163,48],"prev":[16,329,78,56],"next":[102,329,78,56]}}
+axe 195x844 first: []
+c5 195x844 last: {"sw":195,"sh":844,"cw":195,"out":[],"clipped":[],"boxes":{"shot":[0,52,195,110],"back":[8,2,86,48],"h1":[16,178,163,41],"slider":[16,277,163,48],"prev":[16,329,78,56],"next":[102,329,78,56]}}
+axe 195x844 last: []
+c5 195x844 gap: {"sw":195,"sh":844,"cw":195,"out":[],"clipped":[],"boxes":{"shot":[0,52,195,110],"back":[8,2,86,48],"h1":[16,178,163,41],"slider":[16,277,163,48],"prev":[16,329,78,56],"next":[102,329,78,56]}}
+axe 195x844 gap: []
+c5 195x844 one: {"sw":195,"sh":844,"cw":195,"out":[],"clipped":[],"boxes":{"shot":[0,52,195,110],"back":[8,2,86,48],"h1":[16,178,163,41],"slider":[16,277,163,48],"prev":[16,329,78,56],"next":[102,329,78,56]}}
+axe 195x844 one: []
+c5 195x844 newest: {"sw":195,"sh":844,"cw":195,"out":[],"clipped":[],"boxes":{"shot":[0,52,195,110],"back":[8,2,86,48],"h1":[16,178,163,41],"slider":[16,277,163,48],"prev":[16,329,78,56],"next":[102,329,78,56]}}
+axe 195x844 newest: []
+c5 320x640 middle: {"sw":320,"sh":640,"cw":320,"out":[],"clipped":[],"boxes":{"shot":[0,52,320,180],"back":[8,2,86,48],"h1":[16,248,288,50],"slider":[16,337,288,48],"prev":[16,389,140,56],"next":[164,389,140,56]}}
+axe 320x640 middle: []
+c5 320x640 first: {"sw":320,"sh":640,"cw":320,"out":[],"clipped":[],"boxes":{"shot":[0,52,320,180],"back":[8,2,86,48],"h1":[16,248,288,50],"slider":[16,337,288,48],"prev":[16,389,140,56],"next":[164,389,140,56]}}
+axe 320x640 first: []
+c5 320x640 last: {"sw":320,"sh":640,"cw":320,"out":[],"clipped":[],"boxes":{"shot":[0,52,320,180],"back":[8,2,86,48],"h1":[16,248,288,50],"slider":[16,337,288,48],"prev":[16,389,140,56],"next":[164,389,140,56]}}
+axe 320x640 last: []
+c5 320x640 gap: {"sw":320,"sh":640,"cw":320,"out":[],"clipped":[],"boxes":{"shot":[0,52,320,180],"back":[8,2,86,48],"h1":[16,248,288,50],"slider":[16,337,288,48],"prev":[16,389,140,56],"next":[164,389,140,56]}}
+axe 320x640 gap: []
+c5 320x640 one: {"sw":320,"sh":640,"cw":320,"out":[],"clipped":[],"boxes":{"shot":[0,52,320,180],"back":[8,2,86,48],"h1":[16,248,288,50],"slider":[16,337,288,48],"prev":[16,389,140,56],"next":[164,389,140,56]}}
+axe 320x640 one: []
+c5 320x640 newest: {"sw":320,"sh":640,"cw":320,"out":[],"clipped":[],"boxes":{"shot":[0,52,320,180],"back":[8,2,86,48],"h1":[16,248,288,50],"slider":[16,337,288,48],"prev":[16,389,140,56],"next":[164,389,140,56]}}
+axe 320x640 newest: []
+c5 390x844 middle: {"sw":390,"sh":844,"cw":390,"out":[],"clipped":[],"boxes":{"shot":[0,52,390,219],"back":[8,2,86,48],"h1":[16,287,358,50],"slider":[16,376,358,48],"prev":[16,428,175,56],"next":[199,428,175,56]}}
+axe 390x844 middle: []
+c5 390x844 first: {"sw":390,"sh":844,"cw":390,"out":[],"clipped":[],"boxes":{"shot":[0,52,390,219],"back":[8,2,86,48],"h1":[16,287,358,50],"slider":[16,376,358,48],"prev":[16,428,175,56],"next":[199,428,175,56]}}
+axe 390x844 first: []
+c5 390x844 last: {"sw":390,"sh":844,"cw":390,"out":[],"clipped":[],"boxes":{"shot":[0,52,390,219],"back":[8,2,86,48],"h1":[16,287,358,50],"slider":[16,376,358,48],"prev":[16,428,175,56],"next":[199,428,175,56]}}
+axe 390x844 last: []
+c5 390x844 gap: {"sw":390,"sh":844,"cw":390,"out":[],"clipped":[],"boxes":{"shot":[0,52,390,219],"back":[8,2,86,48],"h1":[16,287,358,50],"slider":[16,376,358,48],"prev":[16,428,175,56],"next":[199,428,175,56]}}
+axe 390x844 gap: []
+c5 390x844 one: {"sw":390,"sh":844,"cw":390,"out":[],"clipped":[],"boxes":{"shot":[0,52,390,219],"back":[8,2,86,48],"h1":[16,287,358,50],"slider":[16,376,358,48],"prev":[16,428,175,56],"next":[199,428,175,56]}}
+axe 390x844 one: []
+c5 390x844 newest: {"sw":390,"sh":844,"cw":390,"out":[],"clipped":[],"boxes":{"shot":[0,52,390,219],"back":[8,2,86,48],"h1":[16,287,358,50],"slider":[16,376,358,48],"prev":[16,428,175,56],"next":[199,428,175,56]}}
+axe 390x844 newest: []
+c5 1440x900 middle: {"sw":1440,"sh":900,"cw":1440,"out":[],"clipped":[],"boxes":{"shot":[420,52,600,338],"back":[428,2,86,48],"h1":[436,406,568,50],"slider":[436,494,568,48],"prev":[436,546,280,56],"next":[724,546,280,56]}}
+axe 1440x900 middle: []
+c5 1440x900 first: {"sw":1440,"sh":900,"cw":1440,"out":[],"clipped":[],"boxes":{"shot":[420,52,600,338],"back":[428,2,86,48],"h1":[436,406,568,50],"slider":[436,494,568,48],"prev":[436,546,280,56],"next":[724,546,280,56]}}
+axe 1440x900 first: []
+c5 1440x900 last: {"sw":1440,"sh":900,"cw":1440,"out":[],"clipped":[],"boxes":{"shot":[420,52,600,338],"back":[428,2,86,48],"h1":[436,406,568,50],"slider":[436,494,568,48],"prev":[436,546,280,56],"next":[724,546,280,56]}}
+axe 1440x900 last: []
+console errors so far: []
+c5 1440x900 gap: {"sw":1440,"sh":900,"cw":1440,"out":[],"clipped":[],"boxes":{"shot":[420,52,600,338],"back":[428,2,86,48],"h1":[436,406,568,50],"slider":[436,494,568,48],"prev":[436,546,280,56],"next":[724,546,280,56]}}
+axe 1440x900 gap: []
+c5 1440x900 one: {"sw":1440,"sh":900,"cw":1440,"out":[],"clipped":[],"boxes":{"shot":[420,52,600,338],"back":[428,2,86,48],"h1":[436,406,568,50],"slider":[436,494,568,48],"prev":[436,546,280,56],"next":[724,546,280,56]}}
+axe 1440x900 one: []
+c5 1440x900 newest: {"sw":1440,"sh":900,"cw":1440,"out":[],"clipped":[],"boxes":{"shot":[420,52,600,338],"back":[428,2,86,48],"h1":[436,406,568,50],"slider":[436,494,568,48],"prev":[436,546,280,56],"next":[724,546,280,56]}}
+axe 1440x900 newest: []
+m15 css: ["48px","12px","4px"]
+m20 targets: [48,48,56,56]
+m20 transitions: "background-color 0.12s ease-out, transform 0.12s cubic-bezier(0.23, 1, 0.32, 1)"
+m20 transitions reduced: "none"
+console errors so far: []
+m20 in Los Angeles: {"url":"/natta/2027-04-07T00:20Z","h1":"02:20:01","count":"Bilde 1 av 40","range":"02:20–02:30","buttons":["Til 02:19","Neste"],"off":["false","false"],"slider":"02:20:01, bilde 1 av 40","history":3}
+console errors so far: []
+budget Fjøset questions in 20.5 s open: 5
+budget Natta open: questions, bytes, small pictures, cells: [1,[19250],23,0]
+budget ten open: questions: 1
+console errors so far: []
+c2 first of 02:20: {"url":"/natta/2027-04-07T00:20Z","h1":"02:20:01","count":"Bilde 1 av 40","range":"02:20–02:30","buttons":["Til 02:19","Neste"],"off":["false","false"],"slider":"02:20:01, bilde 1 av 40","history":4}
+c2 last of 02:20: {"url":"/natta/2027-04-07T00:20Z","h1":"02:29:46","count":"Bilde 40 av 40","range":"02:20–02:30","buttons":["Forrige","Til 02:30"],"off":["false","false"],"slider":"02:29:46, bilde 40 av 40","history":4}
+c2 after Til 02:30: {"url":"/natta/2027-04-07T00:30Z","h1":"02:30:01","count":"Bilde 1 av 4","range":"02:30–02:40","buttons":["Til 02:29","Neste"],"off":["false","false"],"slider":"02:30:01, bilde 1 av 4","history":4}
+c2 back again: {"url":"/natta/2027-04-07T00:20Z","h1":"02:29:46","count":"Bilde 40 av 40","range":"02:20–02:30","buttons":["Forrige","Til 02:30"],"off":["false","false"],"slider":"02:29:46, bilde 40 av 40","history":4}
+c2 after Til 02:19: {"url":"/natta/2027-04-07T00:10Z","h1":"02:19:46","count":"Bilde 1 av 1","range":"02:10–02:20","buttons":["Til 00:19","Til 02:20"],"off":["false","false"],"slider":null,"history":4}
+c2 first of 00:10, gap before: {"url":"/natta/2027-04-06T22:10Z","h1":"00:18:12","count":"Bilde 1 av 8","range":"00:10–00:20","buttons":["Til 23:41","Neste"],"off":["false","false"],"slider":"00:18:12, bilde 1 av 8","history":4}
+c3 oldest within 24h (an older one from 04:00 the day before exists): {"url":"/natta/2027-04-06T21:40Z","h1":"23:41:00","count":"Bilde 1 av 1","range":"23:40–23:50","buttons":["Forrige","Til 00:18"],"off":["true","false"],"slider":null,"history":4}
+c3 look off / on: [["rgba(46, 55, 47, 0)","rgb(170, 179, 170)","none","true"],["rgb(43, 51, 44)","rgb(238, 241, 236)","rgba(255, 255, 255, 0.06) 0px 1px 0px 0px inset","false"]]
+c3 after tapping off Forrige: {"url":"/natta/2027-04-06T21:40Z","h1":"23:41:00","count":"Bilde 1 av 1","range":"23:40–23:50","buttons":["Forrige","Til 00:18"],"off":["true","false"],"slider":null,"history":4,"requests":0,"same":true}
+axe oldest: []
+c2 questions while going on: 4
+c2 one tap on Natta leads to: "/natta"
+c2 questions incl. way back: 4
+c2 one browser back leads to: "/natta"
+c3 newest: {"url":"/natta/2027-04-07T04:40Z","h1":"06:41:16","count":"Bilde 6 av 6","range":"06:40–06:41","buttons":["Forrige","Neste"],"off":["false","true"],"slider":"06:41:16, bilde 6 av 6","history":4}
+c3 after tapping off Neste: {"url":"/natta/2027-04-07T04:40Z","h1":"06:41:16","count":"Bilde 6 av 6","range":"06:40–06:41","buttons":["Forrige","Neste"],"off":["false","true"],"slider":"06:41:16, bilde 6 av 6","history":4,"requests":0,"same":true}
+axe newest: []
+console errors so far: []
+budget Fjøset questions in 20.5 s open: 5
+budget Natta open: questions, bytes, small pictures, cells: [1,[19250],23,0]
+budget ten open: questions: 1
+budget ten stays open 12 s: questions total: 1
+budget after drag: questions: 1
+budget on and back: questions (1 to open, +1 on, +0/1 back): 2
+budget way back: questions total: 2
+budget downloads: total, duplicates: [74,0]
+console errors so far: []
+axe waiting 390x844: [] scroll [390,844]
+axe waiting 844x390: [] scroll [844,390]
+axe waiting 195x844: [] scroll [195,844]
