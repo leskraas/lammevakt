@@ -105,7 +105,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
       if (letIn) await context.request.post(url, { form: { code: CODE } })
       await use({
         url,
-        receiver: env.RECEIVER_URL,
+        receiver: receiverUrl,
         log: () => log,
         async receivedAt() {
           const answer = await request.get(`${receiverUrl}/cameras/cam-1/newest`, { headers: { authorization: `Bearer ${KEY}` } })
