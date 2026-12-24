@@ -177,7 +177,7 @@ class ReceiverTest(unittest.TestCase):
     def test_4_without_the_key_every_address_gives_the_same_401(self):
         self.start()
         paths = ("/", "/cameras/cam-1/newest", "/cameras/cam-9/newest", "/cameras/cam-1/day", "/cameras/cam-1/week",
-                 "/cameras/cam-1/pictures/a", "/code/right", "/code/wrong")
+                 "/cameras/cam-1/pictures/a", "/code/right", "/code/wrong", "/kamera.html", "/kamera/")
         wrong = (None, "", "Bearer", "Bearer wrong", KEY)
         answers = {self.ask(path, sent, method)
                    for path in paths for sent in wrong for method in ("GET", "POST")}
@@ -632,6 +632,17 @@ class ReceiverTest(unittest.TestCase):
         for wrong in ("2027-04-07T00:25Z", "2027-02-30T00:20Z", "2027-04-07T24:00Z", "2027-04-07T00:60Z",
                       "2027-04-07T00:20", "2027-04-07T00:20:00Z", "0000-01-01T00:00Z", "02:20", ""):
             self.assertEqual(ten(wrong), (404, {"error": "unknown address"}), wrong)
+
+    def test_30_only_the_page_that_finds_the_camera_is_open_and_it_loads_nothing_from_elsewhere(self):
+        self.start()
+        for path, kind in (("/kamera", "text/html"), ("/kamera.js", "text/javascript"), ("/kamera.css", "text/css")):
+            status, headers, _ = self.ask(path, None)
+            headers = dict(headers)
+            self.assertEqual((status, headers["Content-Type"]), (200, f"{kind}; charset=utf-8"))
+            self.assertEqual((headers["Cache-Control"], headers["Referrer-Policy"]), ("no-store", "no-referrer"))
+            for rule in ("default-src 'none'", "script-src 'self'", "img-src http:", "connect-src http:", "form-action 'none'"):
+                self.assertIn(rule, headers["Content-Security-Policy"])
+            self.assertEqual(self.ask(path, None, "POST")[0], 401)
 
 
 if __name__ == "__main__":

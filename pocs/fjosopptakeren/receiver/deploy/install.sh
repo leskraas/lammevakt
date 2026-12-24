@@ -61,18 +61,31 @@ grep -q "^passive_address = \"$address\"" "$settings" || stop "write passive_add
 chown root:fjosopptakeren "$settings"
 chmod 640 "$settings"
 
-# HTTPS for the app: Caddy gets the certificate, renews it, and sends port 80 to 443.
+# HTTPS for the app: Caddy gets the certificate, renews it, and sends port 80 to 443. Only the page that finds the
+# camera is on plain HTTP, at the address and not the name, which a phone may turn into HTTPS (ADR 0007).
 cat > /etc/caddy/Caddyfile <<EOF
 {
 	servers {
 		protocols h1 h2
 	}
 }
-$host {
+(receiver) {
 	reverse_proxy 127.0.0.1:$http_port {
 		transport http {
 			response_header_timeout 10s
 		}
+	}
+}
+$host {
+	import receiver
+}
+http://$address {
+	@kamera path /kamera /kamera.js /kamera.css
+	handle @kamera {
+		import receiver
+	}
+	handle {
+		redir https://$host{uri} 308
 	}
 }
 EOF
@@ -118,6 +131,7 @@ for _ in $(seq 40); do
   if (exec 3<>/dev/tcp/127.0.0.1/21) 2>/dev/null; then
     echo "The receiver is running. The key and the passwords are in $settings"
     echo "The camera is told to send its pictures to $address, the address of $host."
+    echo "The page that finds the camera from the farmer's phone is http://$address/kamera"
     echo "Is that not this machine's public address? Wait until the name gives it, and run this again."
     exit 0
   fi

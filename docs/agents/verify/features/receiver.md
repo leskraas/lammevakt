@@ -14,7 +14,7 @@
   minute or at once) or aimed outside its folder is not stored, and the log says why.
 - An unknown camera gets its own answer.
 - Counts wrong farm codes: the tenth within 10 minutes, and every try for 10 minutes after it, is refused.
-- Nothing without the app's key.
+- Nothing without the app's key, but for the page that finds the camera ([camera-page.md](camera-page.md)).
 - The receiver does not start with wrong settings.
 
 ## How to get to it
