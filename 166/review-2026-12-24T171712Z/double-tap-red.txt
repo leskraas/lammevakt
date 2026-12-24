@@ -1,0 +1,36 @@
+
+Running 1 test using 1 worker
+
+
+  ✘  1 e2e/marks.spec.ts:193:1 › the second tap of a double tap on «Angre» does nothing, also when the answer came between them (8.3s)
+
+
+  1) e2e/marks.spec.ts:193:1 › the second tap of a double tap on «Angre» does nothing, also when the answer came between them 
+
+    Error: expect(locator).toBeEmpty() failed
+
+    Locator: getByRole('status').last()
+    Expected: empty
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeEmpty" getByRole('status').last() with timeout 5000ms
+      - waiting for getByRole('status').last()
+        - locator resolved to <div role="status" class="number-row">…</div>
+        - unexpected value "notEmpty"
+
+
+      210 |   await page.waitForTimeout(100)
+      211 |   await page.touchscreen.tap(x, y)
+    > 212 |   await expect(bar(page)).toBeEmpty()
+          |                           ^
+      213 |   await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeFocused()
+      214 |   expect(new URL(page.url()).pathname).toBe('/')
+      215 | })
+        at /tmp/claude-0/s/503712622659/scratchpad/run/wt/166-review/pocs/fjosopptakeren/e2e/marks.spec.ts:212:27
+
+    Error Context: test-results/marks-the-second-tap-of-a--e343a-he-answer-came-between-them/error-context.md
+
+  1 failed
+    e2e/marks.spec.ts:193:1 › the second tap of a double tap on «Angre» does nothing, also when the answer came between them 
