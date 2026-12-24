@@ -483,9 +483,10 @@ class ReceiverTest(unittest.TestCase):
         self.start(
             "import time; from receiver.store import Store\n"
             "def slow(ask): return lambda *of: time.sleep(0.3) or ask(*of)\n"
-            "Store.newest, Store.day, Store.week = slow(Store.newest), slow(Store.day), slow(Store.week)"
+            "Store.newest, Store.day, Store.week, Store.ten_minutes ="
+            " map(slow, (Store.newest, Store.day, Store.week, Store.ten_minutes))"
         )
-        for hung_up, asked in enumerate(("newest", "day", "week"), 1):
+        for hung_up, asked in enumerate(("newest", "day", "week", "ten-minutes/2027-04-07T00:20Z"), 1):
             with socket.create_connection(("127.0.0.1", self.port)) as app:
                 app.sendall(f"GET /cameras/cam-1/{asked} HTTP/1.0\r\nAuthorization: Bearer {KEY}\r\n\r\n".encode())
                 time.sleep(0.1)  # the receiver has read the question
@@ -590,6 +591,31 @@ class ReceiverTest(unittest.TestCase):
                       ("04-05T20:10:00.000Z", "04-06T07:55:00.000Z")],
             "cam-2": [("04-05T00:33:12.000Z", None)],
         })
+
+    def test_29_ten_minutes_are_all_their_pictures_in_the_order_received(self):
+        self.start(
+            "import datetime, receiver.store; receiver.store.datetime = type('Stopped', (),"
+            " {'now': lambda zone: datetime.datetime(2027, 4, 7, 4, 41, 20, tzinfo=zone)})"
+        )
+
+        def ten(at, camera="cam-1"):
+            status, _, body = self.ask(f"/cameras/{camera}/ten-minutes/{at}")
+            return status, json.loads(body)
+
+        times = ("2027-04-06T04:40:00.000Z", "2027-04-06T04:49:59.999Z",  # the day starts between them
+                 "2027-04-07T00:19:59.999Z", "2027-04-07T00:20:01.000Z", "2027-04-07T00:20:00.000Z",
+                 "2027-04-07T00:20:01.000Z", "2027-04-07T00:29:59.999Z", "2027-04-07T00:30:00.000Z")
+        with closing(sqlite3.connect(self.folder / "data/pictures.db")) as db, db:
+            add = "INSERT INTO pictures (camera, id, received_at, camera_file_name) VALUES (?, ?, ?, '')"
+            db.executemany(add, [("cam-1", f"id-{i}", at) for i, at in enumerate(times)])
+            db.execute(add, ("cam-2", "other", "2027-04-07T00:25:00.000Z"))
+        for at, inside in (("2027-04-07T00:20Z", (3, 4, 5, 6)), ("2027-04-06T04:40Z", (0, 1)), ("9999-12-31T23:50Z", ())):
+            pictures = [{"id": f"id-{i}", "receivedAt": times[i]} for i in inside]
+            self.assertEqual(ten(at), (200, {"camera": "cam-1", "now": "2027-04-07T04:41:20.000Z", "pictures": pictures}))
+        self.assertEqual([one["id"] for one in ten("2027-04-07T00:20Z", "cam-2")[1]["pictures"]], ["other"])
+        for wrong in ("2027-04-07T00:25Z", "2027-02-30T00:20Z", "2027-04-07T24:00Z", "2027-04-07T00:60Z",
+                      "2027-04-07T00:20", "2027-04-07T00:20:00Z", "0000-01-01T00:00Z", "02:20", ""):
+            self.assertEqual(ten(wrong), (404, {"error": "unknown address"}), wrong)
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@ import json
 import logging
 import re
 import sqlite3
+from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .store import as_text
@@ -11,6 +12,16 @@ from .tries import CodeTries
 
 def _picture(row):
     return {"id": row[0], "receivedAt": row[1]}
+
+
+def _ten_minutes(text):
+    """When the ten minutes start, from an address such as 2027-04-07T00:20Z, or None."""
+    if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d0Z", text):
+        return None
+    try:
+        return datetime.strptime(text, "%Y-%m-%dT%H:%MZ").replace(tzinfo=UTC)
+    except ValueError:
+        return None
 
 
 def web_server(settings, store):
@@ -30,10 +41,11 @@ def web_server(settings, store):
             return False
 
         def do_GET(self):
-            match = re.fullmatch(r"/cameras/([^/]+)/(newest|day|week|pictures/([^/]+))", self.path)
-            if not match:
+            match = re.fullmatch(r"/cameras/([^/]+)/(newest|day|week|(pictures|ten-minutes)/([^/]+))", self.path)
+            start = _ten_minutes(match[4]) if match and match[3] == "ten-minutes" else None
+            if not match or (match[3] == "ten-minutes" and not start):
                 return self._json(404, {"error": "unknown address"})
-            camera, asked, id = match.groups()
+            camera, asked, of, id = match.groups()
             if camera not in settings.cameras:
                 return self._json(404, {"error": "unknown camera"})
             try:
@@ -43,6 +55,8 @@ def web_server(settings, store):
                     found = store.day(camera)
                 elif asked == "week":
                     found = store.week(camera)
+                elif of == "ten-minutes":
+                    found = store.ten_minutes(camera, start)
                 else:
                     found = store.read(camera, id)
             except (OSError, sqlite3.Error):
@@ -58,6 +72,9 @@ def web_server(settings, store):
             if asked == "week":
                 now, first, pictures = found
                 return self._json(200, {"now": now, "first": first, "pictures": pictures})
+            if of == "ten-minutes":
+                now, pictures = found
+                return self._json(200, {"camera": camera, "now": now, "pictures": [_picture(row) for row in pictures]})
             if found is None:
                 return self._json(404, {"error": "unknown picture"})
             self._answer(200, "image/jpeg", found)

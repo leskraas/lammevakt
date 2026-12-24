@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { week } from '../api'
-import { icon } from '../icon'
+import { chevronLeft } from '../icon'
 import type { Day, Gap, Night, Numbers } from '../numbers'
 import { Num } from '../parts'
 import { Retry } from '../Retry'
@@ -41,7 +41,7 @@ function Page() {
   return (
     <main>
       <header className="lv-top">
-        <Link to="/" className="lv-btn lv-bare lv-back">{icon(20, 2, <path d="M15 5l-7 7 7 7" />)}Fjøset</Link>
+        <Link to="/" className="lv-btn lv-bare lv-back">{chevronLeft}Fjøset</Link>
         {n && <span className="lv-muted lv-small">Regnet ut {timeOf(n.now)}</span>}
       </header>
       <div className="tall">

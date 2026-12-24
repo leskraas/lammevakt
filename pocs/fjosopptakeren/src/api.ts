@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { numbers, type Numbers } from './numbers'
 import { askCamera, toTime } from './receiver.server'
+import { isTen } from './times'
 
 export type Picture = { id: string; receivedAt: number }
 /** The last picture before more than 10 minutes without any, and the first after, or null while it goes on. */
@@ -26,6 +27,19 @@ export const day = createServerFn().handler((): Promise<{ now: number; before: b
     return { now: toTime(now), before, pictures: pictures.map(toPicture), gaps: gaps.map(toGap) }
   }),
 )
+
+/** Every picture in ten minutes, such as 2027-04-07T00:20Z, in the order received. */
+export const tenMinutes = createServerFn()
+  .validator((ten: string) => {
+    if (!isTen(ten)) throw new Error('Not ten minutes')
+    return ten
+  })
+  .handler(({ data }): Promise<{ now: number; pictures: Picture[] }> =>
+    askCamera(`ten-minutes/${data}`, async (answer) => {
+      const { now, pictures } = await answer.json()
+      return { now: toTime(now), pictures: pictures.map(toPicture) }
+    }),
+  )
 
 /** The numbers for the last 7 days, or null before the first picture. The pictures they are worked out from stay on the server. */
 export const week = createServerFn().handler((): Promise<Numbers | null> =>

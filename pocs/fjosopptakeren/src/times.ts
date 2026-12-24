@@ -1,5 +1,6 @@
 export const MINUTE = 60_000
 export const HOUR = 60 * MINUTE
+export const TEN = 10 * MINUTE
 /** Without a picture this long, the page can't see the barn. */
 export const LIMIT = 10 * MINUTE
 /** A time longer ago than this has its date. */
@@ -26,7 +27,15 @@ const hour = inOslo({ hour: '2-digit' })
 export const dateOf = (at: number) => date.format(at).replace(' ', '\u00a0')
 export const hourOf = (at: number) => hour.format(at)
 export const timeOf = (at: number) => minutes.format(at)
+export const timeWithSecondsOf = (at: number) => seconds.format(at)
 export const dateAndTimeOf = (at: number) => `${dateOf(at)} ${timeOf(at)}`
+
+/** The address of the ten minutes a time is in: «2027-04-07T00:20Z». In UTC, since 02:20 comes twice when the clocks go back. */
+export const tenOf = (at: number) => `${new Date(Math.floor(at / TEN) * TEN).toISOString().slice(0, 16)}Z`
+export function isTen(text: string) {
+  const at = Date.parse(text)
+  return !Number.isNaN(at) && tenOf(at) === text && text >= '0001' // the receiver has no year 0
+}
 
 /** Norwegian time, whatever the phone is set to, with the date when it is long ago. */
 const when = (clock: Intl.DateTimeFormat) => (at: number, age: number) =>

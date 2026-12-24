@@ -1,10 +1,11 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { useEffect, useRef, useState } from 'react'
+import { createFileRoute, Link, Outlet, useLocation, useParams, useRouter } from '@tanstack/react-router'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { pictureUrl, type Gap, type Picture } from '../api'
 import { DayLine } from '../dayLine'
-import { icon } from '../icon'
+import { hold, letGo } from '../held'
+import { chevronLeft } from '../icon'
 import { Retry } from '../Retry'
-import { dateAndTimeOf, dateOf, duration, HOUR, hourOf, timeOf } from '../times'
+import { dateAndTimeOf, dateOf, duration, HOUR, hourOf, tenOf, timeOf } from '../times'
 import { useNight } from '../useNight'
 
 export const Route = createFileRoute('/natta')({
@@ -12,9 +13,36 @@ export const Route = createFileRoute('/natta')({
   component: Night,
 })
 
+/** Stays while one of its ten minutes is open, so that going back asks for nothing, and no picture is downloaded twice. */
 function Night() {
-  const { seen, silent, ask } = useNight()
+  const { ten } = useParams({ strict: false })
+  const { tapped } = useLocation().state
+  const router = useRouter()
+  const opened = useRef<{ ten: string; top?: number }>(undefined)
+  const { seen, silent, ask } = useNight(!ten)
   const title = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => letGo, [])
+
+  useLayoutEffect(() => {
+    if (ten) opened.current = { ten, top: tapped?.top }
+    else if (seen && opened.current) {
+      const { ten, top } = opened.current
+      opened.current = undefined // once: a newer day must not move the farmer back
+      const picture = document.getElementById(ten)
+      const target = picture ?? title.current! // it can have left the day
+      const place = () => {
+        if (picture && top !== undefined) scrollBy(0, picture.getBoundingClientRect().top - top) // where it stood when it was tapped, also in a newer day
+        else target.scrollIntoView({ block: 'center' })
+      }
+      target.focus({ preventScroll: true })
+      place()
+      return router.subscribe('onRendered', place) // after the router, which scrolls to the old number: another place in a newer day
+    }
+  }, [ten, seen])
+
+  if (ten) return <Outlet />
+
   const nothingYet = seen && !seen.before && !seen.pictures.length
   const count = seen && `${seen.gaps.length || 'Ingen'} hull over 10 min`
 
@@ -22,7 +50,7 @@ function Night() {
     <main>
       <header className="lv-top">
         <Link className="lv-btn lv-bare lv-back" to="/">
-          {icon(20, 2, <path d="M15 5l-7 7 7 7" />)}
+          {chevronLeft}
           Fjøset
         </Link>
       </header>
@@ -84,10 +112,12 @@ function Hour({ rows, now }: { rows: Row[]; now: number }) {
 }
 
 /** Fetched when it is less than 300 px from the screen. `loading="lazy"` fetches more than half of the day at once. */
-function SmallPicture({ picture: { id, receivedAt }, dayTo }: { picture: Picture; dayTo: number }) {
+function SmallPicture({ picture, dayTo }: { picture: Picture; dayTo: number }) {
+  const { id, receivedAt } = picture
+  const [ten, time] = [tenOf(receivedAt), timeOf(receivedAt)]
   const cell = useRef<HTMLLIElement>(null)
   const [near, setNear] = useState(false)
-  const [failedIn, setFailedIn] = useState<number>() // the day it failed in: the next one tries it again
+  const [failedIn, setFailedIn] = useState<number>() // the day it failed in: the next one tries it again, and so does the way back from ten minutes
   const failed = failedIn === dayTo
 
   useEffect(() => {
@@ -106,13 +136,15 @@ function SmallPicture({ picture: { id, receivedAt }, dayTo }: { picture: Picture
   }
 
   return (
-    <li className="lv-cell" ref={cell}>
-      {near && !failed ? (
-        <img className="lv-thumb lv-whole" src={pictureUrl(id)} alt={`Bilde fra fjøset, ${timeOf(receivedAt)}`} onError={fail} />
-      ) : (
-        <span className={failed ? 'lv-thumb lv-whole lv-missing' : 'lv-thumb lv-whole'} />
-      )}
-      {timeOf(receivedAt)}
+    <li ref={cell}>
+      <Link className="lv-cell" id={ten} to="/natta/$ten" params={{ ten }} state={() => ({ tapped: { picture, now: dayTo, top: cell.current?.getBoundingClientRect().top } })} aria-label={`Bilder fra ${time}`}>
+        {near && !failed ? (
+          <img className="lv-thumb lv-whole" src={pictureUrl(id)} alt={`Bilde fra fjøset, ${time}`} ref={hold} onError={fail} />
+        ) : (
+          <span className={failed ? 'lv-thumb lv-whole lv-missing' : 'lv-thumb lv-whole'} />
+        )}
+        {time}
+      </Link>
     </li>
   )
 }

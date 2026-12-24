@@ -1,21 +1,11 @@
 import { expect, type Page, type Route } from '@playwright/test'
-import { expectGoodPage, takeUp, test } from './barn'
+import { asksFor, expectGoodPage, takeUp, test } from './barn'
 
 // 06:41 in Norway, and the phone may be set to anything.
 test.use({ timezoneId: 'Pacific/Auckland' })
 const CLOCK = '2027-04-07T04:41:20Z'
 const NOW = Date.parse(CLOCK)
 test.beforeEach(({ barn }) => barn.setClock(CLOCK))
-
-/** The paths the page asks for from now on that start with this, in order. */
-function asksFor(page: Page, start: string) {
-  const paths: string[] = []
-  page.on('request', (request) => {
-    const { pathname } = new URL(request.url())
-    if (pathname.startsWith(start)) paths.push(pathname)
-  })
-  return paths
-}
 
 test('«Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time', async ({ page, barn }) => {
   await page.goto(barn.url)
@@ -245,6 +235,9 @@ test('a small picture that can’t be fetched becomes a dashed box with its time
   await expect(page.locator('.lv-missing').first()).toHaveCSS('border', '1px dashed rgb(115, 125, 116)')
   expect(await boxes()).toEqual(before)
   await expectGoodPage(page)
+
+  await page.getByRole('link', { name: 'Bilder fra 06:10', exact: true }).locator('.lv-missing').tap()
+  await expect(page, 'a dashed box still opens its ten minutes').toHaveURL(`${barn.url}natta/2027-04-07T04:10Z`)
 })
 
 test('between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place', async ({ page, barn }) => {

@@ -139,6 +139,19 @@ class Store:
         ]
         return as_text(datetime.now(UTC)), first, pictures
 
+    def ten_minutes(self, camera, start):
+        """What the clock says, and the id and the time of every picture in the ten minutes from
+        `start`, in the order received."""
+        now = datetime.now(UTC)
+        last = start + timedelta(minutes=10, milliseconds=-1)  # times are in whole milliseconds
+        with closing(self._db()) as db:
+            pictures = db.execute(
+                "SELECT id, received_at FROM pictures WHERE camera = ? AND received_at BETWEEN ? AND ?"
+                " ORDER BY number",
+                (camera, as_text(start), as_text(last)),
+            ).fetchall()
+        return as_text(now), pictures
+
     def read(self, camera, id):
         """The picture's bytes, or None when this camera has no such picture."""
         with closing(self._db()) as db:
