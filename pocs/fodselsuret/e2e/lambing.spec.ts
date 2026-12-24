@@ -75,8 +75,8 @@ test('the farmer starts lambings, sees their clocks and ends them, on two phones
     const list = requests.at(-1)!
     const start = saves().find((request) => request.postData()?.includes('Binge 3'))!
     const finish = saves().at(-1)!
-    // «Ferdig» for the lambing that is still going on, which is number 2
-    const sent = [[list], [start], [finish, finish.postData()!.replace('"s":1}', '"s":2}')]] as [Request, string?][]
+    // «Ferdig» with a new key, for the lambing that is still going on, which is number 2
+    const sent = [[list], [start], [finish, finish.postData()!.replace(/[0-9a-f-]{36}/, crypto.randomUUID()).replace(/("k":\["id".*?"s":)\d+/, '$12')]] as [Request, string?][]
     const ask = async (request: Request, data = request.postData() ?? undefined, cookie = '') => {
       const { cookie: _, 'content-length': __, ...headers } = await request.allHeaders()
       const phone = await playwright.request.newContext()

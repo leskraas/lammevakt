@@ -8,9 +8,12 @@ export type Actor = 'farm' | 'camera'
 /** The last step of a lambing. For a refused one it is the reason. */
 export type LastStep = { id: number; kind: Step['kind'] | 'finished'; at: number }
 
+/** Why an action can never be saved: the step that came last, or that the start of the lambing is undone. `at` is when that step was. */
+export type Reason = LastStep | { kind: 'undone'; at: number }
+
 /** A rule said no, so sending the same again at once changes nothing. `last` is there when it never will. */
 export class Refused extends Error {
-  constructor(message: string, readonly last?: LastStep) {
+  constructor(message: string, readonly last?: Reason) {
     super(message)
   }
 }
@@ -52,8 +55,8 @@ const notAfter = (one: string, other: string) => `date_trunc('minute', ${one}::t
 
 const ONGOING = `last.kind <> 'finished'`
 
-/** A step after the start and before the end, with a key from the phone: sent twice, it is one step. */
-const lambingStep = (kind: Exclude<Step['kind'], 'started'>, rule: string) =>
+/** A step after the start, with a key from the phone: sent twice, it is one step. */
+const lambingStep = (kind: Exclude<LastStep['kind'], 'started'>, rule: string) =>
   action<{ id: number; key: string; at: number }>({
     actors: ['farm'],
     check: ({ id, key, at }) => {
@@ -64,7 +67,7 @@ const lambingStep = (kind: Exclude<Step['kind'], 'started'>, rule: string) =>
     },
     locks: ({ id }) => id,
     rule,
-    // Not before the step before it, by the minute.
+    // Not before the step before it, by the minute: for a «Ferdig», the other phone's newer step may have started a clock.
     change: `change as (insert into step (lambing_id, kind, key, at)
       select $2::int, '${kind}', $3::uuid, $4::timestamptz
       from ${LAST} where ${rule} and ${notAfter('last.at', '$4')} and ${notAfter('$4', '$1')}
@@ -96,24 +99,11 @@ const actions = {
   water_bag: lambingStep('water_bag', `last.kind = 'started'`),
   // One for each lamb.
   lamb: lambingStep('lamb', ONGOING),
-  finish: action<{ id: number; at: number }>({
-    actors: ['farm'],
-    check: ({ id, at }) => {
-      checkId(id)
-      checkTime(at)
-      return { id, at }
-    },
-    locks: ({ id }) => id,
-    rule: ONGOING,
-    // Not before the step before it, by the minute: the other phone's newer step may have started a clock.
-    // The first one saved counts, when both phones finish it.
-    change: `change as (insert into step (lambing_id, kind, at)
-      select $2::int, 'finished', $3::timestamptz
-      from ${LAST} where ${ONGOING} and ${notAfter('last.at', '$3')} and ${notAfter('$3', '$1')}
-      on conflict do nothing returning lambing_id)`,
-    values: ({ id, at }) => [id, new Date(at).toISOString()],
-    saved: ({ id }) => [`select id from step where lambing_id = $1 and kind = 'finished'`, [id]],
-  }),
+  // The first one saved counts, when both phones finish it.
+  finish: {
+    ...lambingStep('finished', ONGOING),
+    saved: ({ id, key }) => [`select id from step where lambing_id = $1 and kind = 'finished' union all select id from undone_step where key = $2 and lambing_id = $1`, [id, key]],
+  } satisfies Action<{ id: number; key: string; at: number }>,
   /** Takes back one step, named by its id, and only while it is the last. Sent twice, it is one undo. */
   undo: action<{ id: number; step: number }>({
     actors: ['farm'],
@@ -128,6 +118,13 @@ const actions = {
     values: ({ id, step }) => [id, step],
     saved: ({ id, step }) => ['select id from undone_step where id = $1 and lambing_id = $2', [step, id]],
   }),
+}
+
+/** When the start of this lambing was, if it is taken back. That is for good: no step was left, and none can come after. */
+async function undoneStart(id: number) {
+  const { query } = await database()
+  const [start] = await query(`select 'undone' as kind, extract(epoch from at)::float8 * 1000 as at from undone_step where lambing_id = $1 and kind = 'started'`, [id])
+  return start as Reason | undefined
 }
 
 type Actions = typeof actions
@@ -152,6 +149,6 @@ export async function runAction<Name extends keyof Actions>(name: Name, actor: A
     ? [[`select id, kind, extract(epoch from at)::float8 * 1000 as at from ${LAST} where not (${rule}) or ${notAfter('$3', '$1')}`, [params[0], locks(checked), 'at' in checked ? new Date(checked.at).toISOString() : params[0]]]]
     : []
   const [found, [lastStep] = []] = (await (await database()).transaction([...lock, save, saved(checked), ...last])).slice(lock.length + 1)
-  if (!found.length) throw new Refused(`${name} was refused${locks ? ` for lambing ${locks(checked)}` : ''}`, lastStep as LastStep | undefined)
+  if (!found.length) throw new Refused(`${name} was refused${locks ? ` for lambing ${locks(checked)}` : ''}`, (lastStep as LastStep | undefined) ?? (locks && (await undoneStart(locks(checked)))))
   return lastStep as LastStep | undefined
 }

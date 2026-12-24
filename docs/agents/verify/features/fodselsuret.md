@@ -21,6 +21,8 @@ end it, take back the last step, and see what was not saved.
   start, or a reload, never by itself.
 - «er ikke angret» in the bar, dashed: with «Prøv igjen» without an answer, or with the reason and only «Forkast» when the
   other phone has logged a newer step.
+- A step on a lambing whose start the other phone undid: the name without «ferdig», and ««Fødsel i gang» 03:12 er angret.» as the
+  reason. «Forkast» takes the lambing away.
 - «Ingen kontakt siden 03:12» above the start field, from the first request that fails until one is answered.
 - «Ingen kontakt.» with «Prøv igjen», when the server can't answer as the page opens.
 
@@ -80,18 +82,21 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   Two lambs saved with one «Prøv igjen» share the bar: «A: Lam født 03:12 og 03:14». «Angre» takes the last one, and the bar
   stays with the first. A refused bar stays at the next step too, above that step's own bar, until «Forkast» or a reload.
   For a refusal: «Vannblære» on one phone, «Lam født» on the other, then «Angre» on the first.
+  When the other phone then takes its own step back, the bar, or a refused step, has «Prøv igjen» once the page is shown again.
+- When every answer to an undo is lost, the bar says «er ikke angret» until the page is shown again and the list tells. For an
+  undone start the page asks once more by itself, since that lambing is in no list.
 - An undo is a POST with the lambing's id and the step's own id, which the list has. Replayed, it takes back nothing more.
-  Replaying the start or step that was undone doesn't bring it back, but a «Ferdig» has no key: replaying it ends the lambing again.
+  Replaying the start, step or «Ferdig» that was undone doesn't bring it back.
 - To lose only the answer, `route.fetch()` and then `route.abort()`.
 - A second phone, or a phone without the code, is a new browser context.
 - The list's own request is the GET to `/_serverFn/` right after the right code, and each time the page is shown
   again. Replay the list's request with its headers but no cookie, or a made-up one: the answer is the same as
   for nobody, and differs from the farm's. A start, a step, a «Ferdig» and an undo are POSTs; without the code they answer 401.
-- A start, a «Vannblære», a «Lam født» and a «Ferdig» carry the time of the tap, in ms, and all but «Ferdig» count by a key the phone made:
+- A start, a «Vannblære», a «Lam født» and a «Ferdig» carry the time of the tap, in ms, and a key the phone made:
   replaying a start with the farm's cookie gives the same lambing, not a new one, and a «Lam født» the same lamb. The list has each step's key.
   The server refuses a time in the future, a step or a «Ferdig» before the last step, both by the whole minute, a second
   «Vannblære» with another key, a «Vannblære» after a lamb, and any step on a finished lambing. It still answers 200, with the list and `refused` in the
-  body. `last` in it is the lambing's last step and its time. It is missing for a time in the future on an ongoing lambing,
+  body. `last` in `refused` is the lambing's last step and its time, or `undone` and the time of the start that was taken back. It is missing for a time in the future on an ongoing lambing,
   but not for a «Vannblære» after a lamb.
   `water_bag was refused` stands in the server's output, and never in the answer or on the page.
   The page then shows «er ikke lagret», without «Ingen kontakt», and with «Prøv igjen» only when there is no `last`.
@@ -116,4 +121,4 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Every address but `/` leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4159.
+- `pnpm check` uses the ports 4112 to 4165.

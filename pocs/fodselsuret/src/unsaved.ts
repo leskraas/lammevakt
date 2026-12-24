@@ -1,10 +1,10 @@
-import type { LastStep } from './actions.server'
+import type { Reason } from './actions.server'
 import type { Lambing } from './db.server'
 import { store } from './store'
 
 export type StepTap = 'water_bag' | 'lamb' | 'finish'
-/** A tap with its own key and time, so sending it again is the same change. `refused` is why it can never be saved: the last step of its lambing. */
-export type Tap = { key: string; at: number; refused?: LastStep } & ({ kind: 'start'; name: string } | { kind: StepTap; id: number })
+/** A tap with its own key and time, so sending it again is the same change. `refused` is why it can never be saved. */
+export type Tap = { key: string; at: number; refused?: Reason } & ({ kind: 'start'; name: string } | { kind: StepTap; id: number })
 
 export const TAP_NAMES = { start: 'Fødsel i gang', water_bag: 'Vannblære', lamb: 'Lam født', finish: 'Ferdig' }
 export const STEP_NAMES = { started: TAP_NAMES.start, water_bag: TAP_NAMES.water_bag, lamb: TAP_NAMES.lamb, finished: TAP_NAMES.finish }
@@ -24,13 +24,12 @@ export const keep = (more: Tap[]) => taps.set([...taps.get().filter(({ key }) =>
 export const drop = (gone: Tap[]) => taps.set(taps.get().filter(({ key }) => !gone.some((tap) => tap.key === key)))
 
 /**
- * Whether the server's list lacks what the tap would change. A water bag another phone logged is there too, but a lamb is
- * another lamb. A lambing that is gone is finished, and the list can't say whether its step was saved first.
+ * What the tap became in the server's list, or nothing. A water bag another phone logged counts too, but a lamb is
+ * another lamb. A lambing that is gone is finished or its start undone, and the list can't say whether its step was saved first.
  */
-export function isMissing(tap: Tap, lambings: Pick<Lambing, 'id' | 'key' | 'steps'>[]) {
-  if (tap.kind === 'start') return !lambings.some(({ key }) => key === tap.key)
-  const lambing = lambings.find(({ id }) => id === tap.id)
-  return !lambing?.steps.some(({ kind, key }) => (tap.kind === 'lamb' ? key === tap.key : kind === tap.kind))
+export function savedStep(tap: Tap, lambings: Lambing[]) {
+  if (tap.kind === 'start') return lambings.find(({ key }) => key === tap.key)?.steps[0]
+  return lambings.find(({ id }) => id === tap.id)?.steps.find(({ kind, key }) => (tap.kind === 'lamb' ? key === tap.key : kind === tap.kind))
 }
 
 /** A lambing's unsaved steps in the order they are sent: «Ferdig» last, since nothing can be logged after it. */

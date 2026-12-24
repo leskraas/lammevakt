@@ -27,7 +27,7 @@ test('a start and a «Ferdig» each leave one log row: action, actor, lambing an
   const from = Date.now()
   const before = (await log()).length
   const { id } = await begin('Søye 1')
-  await runAction('finish', 'farm', { id, at: Date.now() })
+  await runAction('finish', 'farm', { id, key: randomUUID(), at: Date.now() })
   const rows = (await log()).slice(before)
   expect(rows).toEqual([
     { action: 'start', actor: 'farm', lambing_id: id, at: expect.any(Date) },
@@ -45,8 +45,8 @@ test('the same start or «Ferdig» sent twice is one change and one log row', as
   await runAction('start', 'farm', { key, name: 'Søye 2', at: Date.now() })
   expect(await logged()).toEqual([])
   expect((await names()).filter((name) => name === 'Søye 2')).toHaveLength(1)
-  await runAction('finish', 'farm', { id, at: Date.now() })
-  await runAction('finish', 'farm', { id, at: Date.now() })
+  await runAction('finish', 'farm', { id, key: randomUUID(), at: Date.now() })
+  await runAction('finish', 'farm', { id, key: randomUUID(), at: Date.now() })
   expect(await logged()).toHaveLength(1)
 })
 
@@ -55,7 +55,7 @@ test('when the log row cannot be written, the lambing is as it was', async () =>
   const { query } = await database()
   await query('alter table action_log add constraint broken check (false) not valid') // for new rows only
   try {
-    await expect(runAction('finish', 'farm', { id, at: Date.now() })).rejects.toThrow(/broken/)
+    await expect(runAction('finish', 'farm', { id, key: randomUUID(), at: Date.now() })).rejects.toThrow(/broken/)
     await expect(runAction('start', 'farm', { key: randomUUID(), name: 'Søye 4', at: Date.now() })).rejects.toThrow(/broken/)
   } finally {
     await query('alter table action_log drop constraint broken')
@@ -67,7 +67,7 @@ test('when the log row cannot be written, the lambing is as it was', async () =>
 
 test('an actor the action does not allow is refused: nothing changes and nothing is logged', async () => {
   const { id, logged } = await begin('Søye 5')
-  await expect(runAction('finish', 'camera', { id, at: Date.now() })).rejects.toThrow('camera may not run finish')
+  await expect(runAction('finish', 'camera', { id, key: randomUUID(), at: Date.now() })).rejects.toThrow('camera may not run finish')
   await expect(runAction('start', 'camera', { key: randomUUID(), name: 'Søye 6', at: Date.now() })).rejects.toThrow('camera may not run start')
   expect(await names()).toContain('Søye 5')
   expect(await names()).not.toContain('Søye 6')
@@ -80,8 +80,8 @@ test('input an action does not take is refused: nothing changes and nothing is l
   await expect(runAction('start', 'farm', { key: randomUUID(), name: tooLong, at: Date.now() })).rejects.toThrow('Expected a name')
   await expect(runAction('start', 'farm', { key: 'short', name: 'Søye 8', at: Date.now() })).rejects.toThrow('Expected a UUID')
   await expect(runAction('start', 'farm', { key: randomUUID(), name: 'Søye 8', at: NaN })).rejects.toThrow('Expected a time')
-  await expect(runAction('finish', 'farm', { id: id + 0.5, at: Date.now() })).rejects.toThrow('Expected a lambing id')
-  await expect(runAction('finish', 'farm', { id, at: NaN })).rejects.toThrow('Expected a time')
+  await expect(runAction('finish', 'farm', { id: id + 0.5, key: randomUUID(), at: Date.now() })).rejects.toThrow('Expected a lambing id')
+  await expect(runAction('finish', 'farm', { id, key: randomUUID(), at: NaN })).rejects.toThrow('Expected a time')
   expect(await names()).toContain('Søye 7')
   expect(await names()).not.toContain(tooLong)
   expect(await names()).not.toContain('Søye 8')
@@ -100,7 +100,7 @@ test('a «Vannblære» is one step with the time of the tap, and one log row, ho
   expect(rows[0].at.getTime()).toBeGreaterThanOrEqual(from)
 
   await expect(runAction('water_bag', 'farm', { ...tap, key: randomUUID() }), 'another tap').rejects.toThrow(`water_bag was refused for lambing ${id}`)
-  await runAction('finish', 'farm', { id, at: Date.now() })
+  await runAction('finish', 'farm', { id, key: randomUUID(), at: Date.now() })
   await runAction('water_bag', 'farm', tap) // the answer was lost, and the other phone was quicker with «Ferdig»
   expect(await logged()).toHaveLength(2)
 })
@@ -138,7 +138,7 @@ test('a «Vannblære» that breaks a rule is refused: nothing changes and nothin
 
 test('a finished lambing takes no «Vannblære»', async () => {
   const { id, logged } = await begin('Søye 11')
-  await runAction('finish', 'farm', { id, at: Date.now() })
+  await runAction('finish', 'farm', { id, key: randomUUID(), at: Date.now() })
   await expect(runAction('water_bag', 'farm', { id, key: randomUUID(), at: Date.now() })).rejects.toThrow('water_bag was refused')
   expect(await logged()).toHaveLength(1)
 })
@@ -153,14 +153,14 @@ test('a start and a «Ferdig» are saved with the time of the tap, which is neve
   const logged = (await log()).length
 
   await expect(runAction('start', 'farm', { key: randomUUID(), name: 'Søye 13', at: Date.now() + minute })).rejects.toThrow('start was refused')
-  await expect(runAction('finish', 'farm', { id: lambing.id, at: Date.now() + minute })).rejects.toThrow(`finish was refused for lambing ${lambing.id}`)
-  await expect(runAction('finish', 'farm', { id: lambing.id, at: at - minute }), 'before the start').rejects.toThrow('finish was refused')
+  await expect(runAction('finish', 'farm', { id: lambing.id, key: randomUUID(), at: Date.now() + minute })).rejects.toThrow(`finish was refused for lambing ${lambing.id}`)
+  await expect(runAction('finish', 'farm', { id: lambing.id, key: randomUUID(), at: at - minute }), 'before the start').rejects.toThrow('finish was refused')
   expect(await names()).toContain('Søye 12')
   expect(await names()).not.toContain('Søye 13')
   expect(await log()).toHaveLength(logged)
 
-  await runAction('finish', 'farm', { id: lambing.id, at: at + minute })
-  expect(await runAction('finish', 'farm', { id: lambing.id, at: at + 2 * minute }), 'the first one counts').toMatchObject({ kind: 'finished', at: at + minute })
+  await runAction('finish', 'farm', { id: lambing.id, key: randomUUID(), at: at + minute })
+  expect(await runAction('finish', 'farm', { id: lambing.id, key: randomUUID(), at: at + 2 * minute }), 'the first one counts').toMatchObject({ kind: 'finished', at: at + minute })
 })
 
 test('a refused step says which step came last, and changes nothing', async () => {
@@ -270,15 +270,19 @@ test('an undone «Ferdig» puts the lambing back, and an undone start takes it o
   const { key, id, logged } = await begin('Søye 19')
   const before = await steps(id)
   for (const _ of [1, 2]) {
-    const { id: step } = (await runAction('finish', 'farm', { id, at: Date.now() }))!
+    const finish = { id, key: randomUUID(), at: Date.now() }
+    const { id: step } = (await runAction('finish', 'farm', finish))!
     expect(await names()).not.toContain('Søye 19')
     await runAction('undo', 'farm', { id, step })
+    expect(await runAction('finish', 'farm', finish), 'the same «Ferdig» sent again').toMatchObject({ kind: 'started' })
     expect(await steps(id)).toEqual(before)
   }
   await runAction('undo', 'farm', { id, step: await lastId(id) })
   expect(await names()).not.toContain('Søye 19')
   await runAction('start', 'farm', { key, name: 'Søye 19', at: Date.now() })
   expect(await names(), 'the same start sent again').not.toContain('Søye 19')
+  for (const name of ['water_bag', 'lamb', 'finish'] as const)
+    await expect(runAction(name, 'farm', { id, key: randomUUID(), at: Date.now() }), name).rejects.toMatchObject({ last: { kind: 'undone', at: before![0].at } })
   expect((await logged()).map(({ action }) => action)).toEqual(['finish', 'undo', 'finish', 'undo', 'undo'])
 })
 

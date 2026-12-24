@@ -6,6 +6,7 @@ type Query = (sql: string, params?: unknown[]) => Promise<Record<string, any>[]>
 export type Statement = [sql: string, params: unknown[]]
 /** `transaction` saves every statement or none, and gives the rows of each. Each one sees what others saved before it began. */
 type Database = { query: Query; transaction: (statements: Statement[]) => Promise<unknown[][]> }
+/** The `id`s are the server's. */
 export type Lambing = { id: number; key: string; name: string; steps: (Step & { id: number })[] }
 
 // One statement behind a lock, so two servers starting at once can't collide.
