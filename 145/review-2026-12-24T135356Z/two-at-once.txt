@@ -1,0 +1,4 @@
+head 313a385334f467635689652032f973a6691af2b7; pnpm exec playwright test page large-text --workers=2, twice, one second apart
+round 1: first exit 0,  13 passed (1.2m) ; second exit 0,  13 passed (1.2m) 
+round 2: first exit 0,  13 passed (1.1m) ; second exit 0,  13 passed (1.1m) 
+round 3: first exit 0,  13 passed (1.1m) ; second exit 0,  13 passed (1.1m) 
