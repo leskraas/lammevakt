@@ -18,8 +18,12 @@
   const known = { took: '', answered: [], picture: 'ikke prøvd', login: 'ikke prøvd' }
 
   // From the app, after the `#`, which no server is sent. Out of the address before anyone sees it.
-  const pass = location.hash.slice(1)
+  let pass = location.hash.slice(1)
   if (pass) history.replaceState(null, '', location.pathname)
+  try { // in this tab only: a phone drops a page it is away from, and the way back from «Bruk en PC» loads it again
+    if (pass) sessionStorage.setItem('pass', pass)
+    else pass = sessionStorage.getItem('pass')
+  } catch {} // the farmer has turned it off
 
   function show(step) {
     for (const section of document.querySelectorAll('section')) section.hidden = section.id !== step
