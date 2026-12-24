@@ -222,6 +222,7 @@ class ReceiverTest(unittest.TestCase):
         for data in (first, second):
             self.upload(ftp, "a.jpg", data)
             ids.append(self.newest()["id"])
+            self.assertEqual(self.newest()["isFirst"], data == first)
         self.upload(self.camera("cam-2"), "a.jpg", jpeg(b"other"))
         self.assertEqual(self.newest()["id"], ids[1])
         # The name was used twice, and both pictures can be opened.
@@ -403,12 +404,12 @@ class ReceiverTest(unittest.TestCase):
         ftp.sendcmd("PASV")
         self.assertEqual(ftp.sendcmd("STOR a.jpg")[:3], "150")
         self.upload(ftp, "a.jpg", PICTURE)  # the camera tries again in the same login
-        self.assert_not_stored("not a whole JPEG")
+        self.assert_not_stored("no data connection")
         ftp.sendcmd("PASV")
         ftp.sendcmd("STOR a.jpg")
         ftp.close()
         time.sleep(0.2)
-        self.assert_not_stored("not a whole JPEG", "not a whole JPEG")
+        self.assert_not_stored("no data connection", "no data connection")
         self.assertEqual(self.files_on_disk(), 1)
 
     def test_20_only_5_uploads_at_once_from_one_account(self):
@@ -443,7 +444,7 @@ class ReceiverTest(unittest.TestCase):
         for ftp in logins:
             self.assert_refused("421", ftp.voidresp)
         self.upload(self.camera(), "a.jpg", PICTURE)
-        self.assert_not_stored(*["not a whole JPEG"] * 5)
+        self.assert_not_stored(*["no data connection"] * 5)
         self.upload(logins[0], "a.jpg", PICTURE)  # and the login still works
 
     def test_22_a_login_after_an_active_mode_upload_goes_on_whatever_the_old_one_does(self):
