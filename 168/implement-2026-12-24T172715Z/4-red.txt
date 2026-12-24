@@ -1,0 +1,36 @@
+Broken on purpose: src/keyPair.server.ts: «pair.getPublicKey('base64url') !== publicKey» -> «false»
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/varsler.spec.ts:164:5 › two keys that do not belong together › only turning alerts on fails, and the log says why without a secret (12.6s)
+
+
+  1) e2e/varsler.spec.ts:164:5 › two keys that do not belong together › only turning alerts on fails, and the log says why without a secret 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Ikke slått på. Får ikke kontakt med Lammevakt."
+    Received: ""
+    Timeout:  12000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 12000ms
+      - waiting for getByRole('status')
+        28 × locator resolved to <p role="status" class="lv-small"></p>
+           - unexpected value ""
+
+
+      165 |       await openAlerts(page, barn.url)
+      166 |       await button(page).tap()
+    > 167 |       await expect(page.getByRole('status')).toHaveText(NO_CONTACT, { timeout: 12_000 })
+          |                                              ^
+      168 |       await expect(off(page)).toBeVisible()
+      169 |       await expect(button(page)).toHaveText('Slå på varsler')
+      170 |       expect(barn.log()).toContain(why)
+        at /tmp/claude-0/s/351848795199/scratchpad/wt/168-implement/pocs/fjosopptakeren/e2e/varsler.spec.ts:167:46
+
+    Error Context: test-results/varsler-two-keys-that-do-n-e40a5-g-says-why-without-a-secret/error-context.md
+
+  1 failed
+    e2e/varsler.spec.ts:164:5 › two keys that do not belong together › only turning alerts on fails, and the log says why without a secret 

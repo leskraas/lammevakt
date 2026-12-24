@@ -1,0 +1,32 @@
+Broken on purpose: src/styles.css: «.alerts { padding» -> «.alerts { min-width: 380px; padding»
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/varsler.spec.ts:44:1 › one tap turns alerts on, and they are on after a reload; two phones are two (1.5s)
+
+
+  1) e2e/varsler.spec.ts:44:1 › one tap turns alerts on, and they are on after a reload; two phones are two 
+
+    Error: no sideways scrolling at 195 px
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 195
+    Received:    380
+
+       at barn.ts:253
+
+      251 |   for (const width of [1440, 195, 320, 390]) {
+      252 |     await page.setViewportSize({ width, height: 844 })
+    > 253 |     expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scrolling at ${width} px`).toBeLessThanOrEqual(width)
+          |                                                                                                                     ^
+      254 |     const { violations } = await new AxeBuilder({ page }).analyze()
+      255 |     expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical'), `axe at ${width} px`).toEqual([])
+      256 |   }
+        at expectGoodPage (/tmp/claude-0/s/351848795199/scratchpad/wt/168-implement/pocs/fjosopptakeren/e2e/barn.ts:253:117)
+        at /tmp/claude-0/s/351848795199/scratchpad/wt/168-implement/pocs/fjosopptakeren/e2e/varsler.spec.ts:52:3
+
+    Error Context: test-results/varsler-one-tap-turns-aler-3ada3-a-reload-two-phones-are-two/error-context.md
+
+  1 failed
+    e2e/varsler.spec.ts:44:1 › one tap turns alerts on, and they are on after a reload; two phones are two 

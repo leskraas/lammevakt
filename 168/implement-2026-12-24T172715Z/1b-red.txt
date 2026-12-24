@@ -1,0 +1,45 @@
+Broken on purpose: src/db.server.ts: «on conflict (endpoint) do update set p256dh = excluded.p256dh, auth = <redacted>» -> «»
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/varsler.spec.ts:100:1 › refused, or no answer in 10 seconds, says so, and the same button then stores the same phone (13.3s)
+
+
+  1) e2e/varsler.spec.ts:100:1 › refused, or no answer in 10 seconds, says so, and the same button then stores the same phone 
+
+    TypeError: Cannot read properties of null (reading '1')
+
+      40 |   return () => Promise.all(rows)
+      41 | }
+    > 42 | const rowIn = (answer: string) => answer.match(/"k":\["id"\],"v":\[\{"t":0,"s":(\d+)\}/)![1]
+         |                                                                                         ^
+      43 |
+      44 | test('one tap turns alerts on, and they are on after a reload; two phones are two', async ({ page, barn, browser, keyPair, request }) => {
+      45 |   const answers: Promise<string>[] = []
+        at rowIn (/tmp/claude-0/s/351848795199/scratchpad/wt/168-implement/pocs/fjosopptakeren/e2e/varsler.spec.ts:42:89)
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Varsler er på' })
+    Expected: visible
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Varsler er på' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Varsler er på' })
+      - Test ended.
+
+
+      124 |   const rows = rowsOf(page)
+      125 |   await button(page).tap()
+    > 126 |   await expect(on(page)).toBeVisible()
+          |                          ^
+      127 |   expect(await rows()).toEqual([first])
+      128 | })
+      129 |
+        at /tmp/claude-0/s/351848795199/scratchpad/wt/168-implement/pocs/fjosopptakeren/e2e/varsler.spec.ts:126:26
+
+    Error Context: test-results/varsler-refused-or-no-answ-965dc--then-stores-the-same-phone/error-context.md
+
+  1 failed
+    e2e/varsler.spec.ts:100:1 › refused, or no answer in 10 seconds, says so, and the same button then stores the same phone 

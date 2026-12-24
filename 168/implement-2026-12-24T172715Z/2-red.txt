@@ -1,0 +1,36 @@
+Broken on purpose: src/alerts.ts: «ALERT_PATIENCE = 10_000» -> «ALERT_PATIENCE = 60_000»
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/varsler.spec.ts:100:1 › refused, or no answer in 10 seconds, says so, and the same button then stores the same phone (14.8s)
+
+
+  1) e2e/varsler.spec.ts:100:1 › refused, or no answer in 10 seconds, says so, and the same button then stores the same phone 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Ikke slått på. Får ikke kontakt med Lammevakt."
+    Received: ""
+    Timeout:  12000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 12000ms
+      - waiting for getByRole('status')
+        28 × locator resolved to <p role="status" class="lv-small"></p>
+           - unexpected value ""
+
+
+      116 |   await button(page).tap()
+      117 |   await expect(page.getByRole('status')).toHaveText('')
+    > 118 |   await expect(page.getByRole('status')).toHaveText(NO_CONTACT, { timeout: 12_000 })
+          |                                          ^
+      119 |   expect(Date.now() - tapped).toBeGreaterThan(9_500)
+      120 |   await page.reload()
+      121 |   await expect(off(page), 'the phone has a subscription, but no word from the app').toBeVisible()
+        at /tmp/claude-0/s/351848795199/scratchpad/wt/168-implement/pocs/fjosopptakeren/e2e/varsler.spec.ts:118:42
+
+    Error Context: test-results/varsler-refused-or-no-answ-965dc--then-stores-the-same-phone/error-context.md
+
+  1 failed
+    e2e/varsler.spec.ts:100:1 › refused, or no answer in 10 seconds, says so, and the same button then stores the same phone 

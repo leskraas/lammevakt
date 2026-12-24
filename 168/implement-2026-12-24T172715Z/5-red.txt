@@ -1,0 +1,38 @@
+Broken on purpose: src/api.ts: «!isPushAddress(endpoint) || » -> «»
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/varsler.spec.ts:139:1 › only a push address is stored (5.6s)
+
+
+  1) e2e/varsler.spec.ts:139:1 › only a push address is stored ─────────────────────────────────────
+
+    Error: http://push.example/a
+
+    expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Ikke slått på. Får ikke kontakt med Lammevakt."
+    Received: ""
+    Timeout:  5000ms
+
+    Call log:
+      - http://push.example/a getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <p role="status" class="lv-small"></p>
+           - unexpected value ""
+
+
+      146 |   for (const address of ['http://push.example/a', 'http://127.0.0.1.push.example/a', 'http://localhost/a', 'file:///a', 'a']) {
+      147 |     await tryAddress(address)
+    > 148 |     await expect(page.getByRole('status'), address).toHaveText(NO_CONTACT)
+          |                                                     ^
+      149 |   }
+      150 |   await tryAddress('http://127.0.0.1:1/a')
+      151 |   await expect(on(page)).toBeVisible()
+        at /tmp/claude-0/s/351848795199/scratchpad/wt/168-implement/pocs/fjosopptakeren/e2e/varsler.spec.ts:148:53
+
+    Error Context: test-results/varsler-only-a-push-address-is-stored/error-context.md
+
+  1 failed
+    e2e/varsler.spec.ts:139:1 › only a push address is stored ──────────────────────────────────────

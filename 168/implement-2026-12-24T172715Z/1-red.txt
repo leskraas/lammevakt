@@ -1,0 +1,35 @@
+Broken on purpose: src/alerts.ts: «  localStorage.setItem(STORED, endpoint!)
+» -> «»
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/varsler.spec.ts:44:1 › one tap turns alerts on, and they are on after a reload; two phones are two (11.6s)
+
+
+  1) e2e/varsler.spec.ts:44:1 › one tap turns alerts on, and they are on after a reload; two phones are two 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator: getByRole('heading', { name: 'Varsler er på' })
+    Expected: focused
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Varsler er på' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Varsler er på' })
+
+
+      71 |   await expectGoodPage(page)
+      72 |   await page.reload()
+    > 73 |   await expect(on(page)).toBeFocused()
+         |                          ^
+      74 |   expect(await rows()).toEqual(['1'])
+      75 |
+      76 |   const other = await browser.newContext()
+        at /tmp/claude-0/s/351848795199/scratchpad/wt/168-implement/pocs/fjosopptakeren/e2e/varsler.spec.ts:73:26
+
+    Error Context: test-results/varsler-one-tap-turns-aler-3ada3-a-reload-two-phones-are-two/error-context.md
+
+  1 failed
+    e2e/varsler.spec.ts:44:1 › one tap turns alerts on, and they are on after a reload; two phones are two 

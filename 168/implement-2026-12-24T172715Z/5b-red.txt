@@ -1,0 +1,29 @@
+Broken on purpose: src/db.server.ts: «message.split(': ')[0]» -> «message, params»
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/varsler.spec.ts:164:5 › the database out of reach › only turning alerts on fails, and the log says why without a secret (1.4s)
+
+
+  1) e2e/varsler.spec.ts:164:5 › the database out of reach › only turning alerts on fails, and the log says why without a secret 
+
+    Error: the log has a secret
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      169 |       await expect(button(page)).toHaveText('Slå på varsler')
+      170 |       expect(barn.log()).toContain(why)
+    > 171 |       for (const secret of [pair.public, pair.private, another.private, 'push.example', 'hemmelig', 'base.invalid']) expect(barn.log().includes(secret), 'the log has a secret').toBe(false)
+          |                                                                                                                                                                                  ^
+      172 |       for (const path of ['', 'natta', 'tall']) {
+      173 |         await page.goto(barn.url + path)
+      174 |         await expect(page.getByText('Venter på det første bildet')).toBeVisible()
+        at /tmp/claude-0/s/351848795199/scratchpad/wt/168-implement/pocs/fjosopptakeren/e2e/varsler.spec.ts:171:178
+
+    Error Context: test-results/varsler-the-database-out-o-4da02-g-says-why-without-a-secret/error-context.md
+
+  1 failed
+    e2e/varsler.spec.ts:164:5 › the database out of reach › only turning alerts on fails, and the log says why without a secret 
