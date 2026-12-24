@@ -44,9 +44,5 @@ type UndoProps = { isBusy: boolean; about: string; onTap: () => void; onGone: ()
 
 function UndoButton({ isBusy, about, onTap, onGone, children }: UndoProps) {
   const button = useGoingButton(onGone)
-  const tap = () => {
-    button.current?.focus() // Safari does not focus a button that is tapped
-    onTap()
-  }
-  return <button className="lv-btn lv-bare" ref={button} type="button" aria-busy={isBusy} aria-describedby={about} onClick={tap}>{children}</button>
+  return <button className="lv-btn lv-bare" ref={button} type="button" aria-busy={isBusy} aria-describedby={about} onClick={onTap}>{children}</button>
 }

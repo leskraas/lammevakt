@@ -9,7 +9,8 @@ export function useGoingButton(onGone: () => void) {
 
   // Cleaned up while the button is still on the page, so the focus can move on instead of being lost.
   useLayoutEffect(() => {
-    const mine = button.current
+    const mine = button.current!
+    mine.addEventListener('click', () => mine.focus()) // Safari does not focus a button that is tapped
     return () => {
       if (document.activeElement === mine) onGone()
     }
@@ -23,7 +24,6 @@ export function Retry({ ask, onGone, about }: { ask: () => Promise<void>; onGone
   const button = useGoingButton(onGone)
 
   async function retry() {
-    button.current?.focus() // Safari does not focus a button that is tapped
     if (busy) return
     setBusy(true)
     await unhurried(ask())

@@ -321,6 +321,15 @@ test('a tap on the other button while «Angre» is on its way keeps the bar when
   expect((await resend(page, sent[0])).id, 'the first mark was gone').not.toBe(first.id)
 })
 
+test('in a browser that does not focus a tapped button, as Safari, the focus still ends on the heading', async ({ page, barn }) => {
+  await open(page, barn.url)
+  await lamb(page).tap()
+  await angre(page).evaluate((button) => button.addEventListener('mousedown', (event) => event.preventDefault()))
+  await angre(page).tap()
+  await expect(bar(page)).toBeEmpty()
+  await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeFocused()
+})
+
 test('back from «Natta» a tap has the receiver’s time before the receiver has answered again', async ({ page, barn }) => {
   barn.setClock(NOW)
   await open(page, barn.url)
