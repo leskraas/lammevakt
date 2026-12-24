@@ -31,7 +31,7 @@ within 15 seconds. `login`, `ftp`, `jpeg` and the files are in [receiver.md](rec
   newest-picture.md says. It never says then that the camera has not logged in or sent. The time the phone slept does not count.
 - How often it asks: the [budgets](../README.md#budgets).
 - The account's password: search every answer the browser gets for `qa-password`.
-- `pocs/fjosopptakeren/e2e/kamera.spec.ts` does all of this but `login cam-9:x`, the upload without a data connection and the two limits.
+- `pocs/fjosopptakeren/e2e/connect-camera.spec.ts` does all of this but `login cam-9:x`, the upload without a data connection and the two limits.
 
 ## Gotchas
 

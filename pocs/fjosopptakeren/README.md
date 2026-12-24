@@ -15,6 +15,7 @@ without a picture it says that it can't see the barn, and after 5 seconds withou
 
 «Måtte hjelpe» and «Lam født nå» at the bottom of «Fjøset» store a mark with one tap (`src/marks.ts`), in Neon through
 `src/db.server.ts`. The app makes its own table at the first mark, and no page asks the database, so that Neon can sleep.
+«Angre» in the bar takes the mark back, by its id.
 
 «Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first,
 with each gap of more than 10 minutes where it was, and a line over the whole day.
@@ -145,7 +146,7 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 | `404 {"error": "unknown address"}` | no such address, or not a real ten minutes |
 | `404 {"error": "unknown picture"}` | this camera has no picture with that id |
 | `404 {"error": "unknown camera"}` | no account has that name |
-| `401 {"error": "key missing or wrong"}` | the same on every address |
+| `401 {"error": "key missing or wrong"}` | the same on every address but `/kamera`, `/kamera.js` and `/kamera.css` |
 | `500 {"error": "the pictures can't be read"}` | the disk or the index failed; the log says how |
 
 After a try of the farm's code the app sends `POST /code/right` or `POST /code/wrong`, never the code itself:
@@ -155,6 +156,22 @@ After a try of the farm's code the app sends `POST /code/right` or `POST /code/w
 | `200 {"answer": "in", "until": null}` | let the phone in |
 | `200 {"answer": "wrong", "until": null}` | it was wrong, and has been counted |
 | `200 {"answer": "refused", "until": "2027-04-07T01:22:20.000Z"}` | too many wrong ones: no code is taken before `until` |
+
+### Try the camera from the phone
+
+`/kamera` is a trial page, open to anyone (ADR 0007): the phone in the barn finds the camera, takes its password and shows its
+picture. It changes nothing on the camera. Not tried on an iPhone or a real camera yet: that is what it is for.
+
+1. Update the receiver ([receiver/deploy/README.md](receiver/deploy/README.md), step 2). `install.sh` ends with the page's address,
+   `http://<the machine's IP address>/kamera`. Use that, not the host name: over HTTPS the page can't reach the camera.
+2. In the barn, with the iPhone on the barn's Wi-Fi, open it in Safari and tap «Let etter kameraet». Keep the screen awake. If the
+   phone asked for leave to search the network, search once more before you believe «Fant ikke noe kamera».
+3. Take a screenshot when the search is over (the address, and how long it took) and one at the end (whether a picture came), and
+   note the iPhone's iOS version. Keep a screenshot with the barn's picture on the phone, never in the repo or an issue: say only
+   whether the picture came.
+
+The password goes only to the camera's address on the page, unencrypted. The picture's address, with the password in it, may stay
+in the browser's cache until that is cleared (Settings, Safari). It is not in the history. Say no if Safari offers to save the password.
 
 ### What it does not store
 

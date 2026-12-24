@@ -11,9 +11,10 @@ phone viewport with Playwright, and what counts as evidence.
   «Lam født nå» and «Måtte hjelpe»: [features/marks.md](features/marks.md).
   It opens with the farm's code: [features/farm-code.md](features/farm-code.md).
   Every picture from ten minutes: [features/ten-minutes.md](features/ten-minutes.md).
-- `pocs/fjosopptakeren`, the receiver, has no screen. Drive it over FTP and HTTP:
+- `pocs/fjosopptakeren`, the receiver, has no screen but the one below. Drive it over FTP and HTTP:
   [features/receiver.md](features/receiver.md). The sections below are its own.
   Putting it online has its own: [features/receiver-online.md](features/receiver-online.md).
+- `pocs/fjosopptakeren`, the page «Koble til kamera» on the receiver, with a stand-in camera: [features/camera-page.md](features/camera-page.md).
 - `pocs/fodselsuret`: drive it on a phone viewport with Playwright: [features/fodselsuret.md](features/fodselsuret.md).
 - `pocs/nytt-lam` has only commands so far, no screen. Never give `--real`, it spends the owner's money:
   [features/nytt-lam-picture-test.md](features/nytt-lam-picture-test.md).
@@ -63,6 +64,7 @@ For «Fjøset», «Koble til kamera», «Natta» with its ten minutes, and «Tal
 | --- | --- |
 | Questions to `/_serverFn/` while «Fjøset» or «Koble til kamera» is open | 1 every 5 seconds, 0 while the phone is asleep, 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» unless one is on its way |
 | Saves (POST to `/_serverFn/`) for each mark on «Fjøset», and questions to the database from an open page | 1, and 1 more for each new tap on one that is not stored; 0 |
+| What takes a mark back (POST to `/_serverFn/`) | 1 for each tap on «Angre» or its «Prøv igjen», unless one is on its way |
 | Questions to `/_serverFn/` when «Natta» is opened, and the size of the answer | 1, under 20 kB for a day without gaps; under 35 kB with 144 gaps, the most a day can have |
 | Questions to `/_serverFn/` when ten minutes are opened from «Natta», for each ten minutes gone on into, for ones that are over gone back into, and on the way back to «Natta» | 1, 1, 0, 0 |
 | Questions to `/_serverFn/` while «Natta», or ten minutes opened from it, stays open | 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» |

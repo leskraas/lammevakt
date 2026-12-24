@@ -1,255 +1,135 @@
-import { expect, type Page } from '@playwright/test'
-import { asksFor, downloadsOf, expectGoodPage, KEY, test, type Barn } from './barn'
+import { once } from 'node:events'
+import { createServer, type AddressInfo } from 'node:net'
+import { chromium, expect, type Page } from '@playwright/test'
+import { expectGoodPage, test } from './barn'
+import { startCamera } from './camera'
 
-test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to anything
+const PASSWORD = 'p&ss ord+ø%#1'
+/** Where the phone meets the receiver: an address and not a name, and not 127.0.0.1, where a browser allows a page more. */
+const PAGE = 'http://203.0.113.5/kamera'
 
-const inTime = { timeout: 15_000 }
-const status = (page: Page) => page.getByRole('status')
-/** The two rows as they read: the ring, the words and the time. */
-const rows = (page: Page) => page.locator('.setup li').evaluateAll((all) => all.map((row) => [row.querySelector('[role=img]')!.getAttribute('aria-label'), ...[...row.children].slice(1).map((part) => part.textContent)].join(' | ')))
-/** Where the picture and the rows stand on a phone, a small one and one with the text at 200 %. */
-async function tops(page: Page) {
-  const found: number[] = []
-  for (const width of [195, 320, 390]) {
-    await page.setViewportSize({ width, height: 844 })
-    found.push(...await page.locator('.setup li, .lv-shot').evaluateAll((all) => all.flatMap((part) => [part.getBoundingClientRect().top, part.getBoundingClientRect().height])))
-  }
-  return found
-}
-/** The receiver's clock stands still, so a time is what the test set. */
-const at = (time: string) => `2027-04-07T${time}+02:00`
-
-/** Sleeps or wakes the phone. */
-const hide = (page: Page, hidden: boolean) => page.evaluate((hidden) => {
-  Object.defineProperty(document, 'hidden', { value: hidden, configurable: true })
-  document.dispatchEvent(new Event('visibilitychange'))
-}, hidden)
-
-async function open(page: Page, barn: Barn) {
-  await page.goto(`${barn.url}kamera`)
-  await expect(status(page)).not.toHaveText('Henter status')
+/** The page on a phone where these addresses lead to these ports on this machine, and all others to `rest`. */
+async function open(ports: Record<string, number>, rest: number) {
+  const rules = [...Object.entries(ports).map(([address, port]) => `MAP ${address} 127.0.0.1:${port}`), `MAP * 127.0.0.1:${rest}`]
+  const browser = await chromium.launch({ args: ['--no-proxy-server', `--host-resolver-rules=${rules.join(',')}`] })
+  const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage()
+  await page.addInitScript(() => Reflect.deleteProperty(AbortSignal, 'timeout')) // an iPhone that stops at iOS 15 has none
+  const asked: string[] = []
+  page.on('request', (request) => asked.push(request.url()))
+  await page.goto(PAGE)
+  return { browser, page, asked }
 }
 
-test('from «Fjøset» to the first picture: the page says by itself each thing that happens, and nothing moves', async ({ page, barn }) => {
-  test.setTimeout(180_000)
-  const answers: Promise<string>[] = []
-  page.on('response', (answer) => answers.push(answer.text().catch(() => '')))
-  barn.setClock(at('14:10'))
-  await page.goto(barn.url)
-  await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
-  await page.getByRole('link', { name: 'Koble til kamera' }).tap()
-  await expect(page.getByRole('heading', { name: 'Koble til kamera', level: 1 })).toBeFocused()
-  await expect(status(page)).toHaveText('Kameraet har ikke logget inn ennå')
-  expect(await rows(page)).toEqual(['Ikke ennå | Kameraet har logget inn | ', 'Ikke ennå | Bilde er kommet | '])
-  await expect(page.locator('.no-picture')).toBeVisible()
-  await expectGoodPage(page)
-  const before = await tops(page)
-  expect((await page.locator('.setup li').first().boundingBox())!.height).toBeGreaterThanOrEqual(56)
+const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, exact: true })).toBeFocused()
+const tap = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).tap()
 
-  const picture = await barn.draw(page, '#345')
-  const happens = async (time: string, what: () => void, says: string, why?: string) => {
-    barn.setClock(at(time))
-    what()
-    await expect(status(page)).toHaveText(says, inTime)
-    await expect(page.locator('.lv-unsaved')).toHaveText(why ? [why] : [])
-    expect(await tops(page), says).toEqual(before)
+test('the phone finds the camera by itself, and with the password its picture shows; the password goes nowhere else', async ({ barn }) => {
+  const camera = await startCamera(PASSWORD)
+  const receiver = Number(new URL(barn.receiver).port)
+  const { browser, page, asked } = await open({ '203.0.113.5:80': receiver, '192.168.8.50:88': camera.port }, 1)
+  const snapshots = () => camera.asked.filter(({ url }) => url.includes('snapPicture2'))
+  try {
+    expect(await page.evaluate(() => isSecureContext), 'as on the farmer’s phone').toBe(false)
+    await expectGoodPage(page)
+    await tap(page, 'Let etter kameraet')
+    await heading(page, 'Fant kameraet')
+    await expect(page.getByText(/^192\.168\.8\.50:88\. Letingen tok \d+ sek\.$/)).toBeVisible()
+    await expectGoodPage(page)
+
+    await tap(page, 'Fortsett')
+    await heading(page, 'Passordet til kameraet')
+    await expect(page.getByText('Passordet sendes bare til kameraet på 192.168.8.50:88. Siden og kameraet er uten kryptering.')).toBeVisible()
+    await tap(page, 'Vis bilde')
+    await expect(page.getByText('Ingen bilde. Feil passord, eller kameraet svarer ikke på dette.')).toBeVisible()
+    expect(snapshots(), 'a camera may have an empty password').toHaveLength(1)
+    await page.getByLabel('Passord', { exact: true }).fill('feil')
+    await tap(page, 'Vis bilde')
+    await expect.poll(() => snapshots().length).toBe(2)
+    await expect(page.getByText('Ingen bilde. Feil passord, eller kameraet svarer ikke på dette.')).toBeVisible()
+    await page.getByText('Annet brukernavn').tap()
+    await page.getByLabel('Brukernavn').fill('') // stands for admin, as the field did
+    await expectGoodPage(page)
+
+    await page.getByLabel('Passord', { exact: true }).fill(PASSWORD)
+    await tap(page, 'Vis bilde')
+    await heading(page, 'Bilde fra kameraet')
+    expect(snapshots()).toHaveLength(3)
+    await expect(page.getByText(/^Kameraet på 192\.168\.8\.50:88 svarer på passordet\. Hentet \d\d:\d\d:\d\d\.$/)).toBeVisible()
+    await expectGoodPage(page)
+    expect(await page.getByRole('img', { name: 'Bilde fra kameraet' }).boundingBox(), 'edge to edge, and whole').toMatchObject({ x: 0, y: 16, width: 390, height: 292.5 })
+    await tap(page, 'Nytt bilde')
+    await expect.poll(() => snapshots().length).toBe(4)
+    await expect(page.getByRole('button', { name: 'Nytt bilde', exact: true })).toBeVisible()
+
+    const withPassword = asked.filter((url) => decodeURIComponent(url).includes(PASSWORD))
+    expect(withPassword).toHaveLength(2)
+    for (const url of withPassword) expect(url).toMatch(/^http:\/\/192\.168\.8\.50:88\/cgi-bin\/CGIProxy\.fcgi\?cmd=snapPicture2&usr=admin&pwd=/)
+    for (const url of asked) expect(new URL(url).hostname, 'nobody but us and the barn’s network').toMatch(/^(203\.0\.113\.5|192\.168\.\d+\.\d+|10\.0\.0\.\d+)$/)
+    expect(camera.asked.filter(({ referer }) => referer)).toEqual([])
+    expect(page.url()).toBe(PAGE)
+    expect(await page.evaluate(async () => [history.length, localStorage.length, sessionStorage.length, document.cookie, (await indexedDB.databases()).length])).toEqual([2, 0, 0, '', 0])
+
+    await page.route(/snapPicture2/, (route) => route.abort())
+    await tap(page, 'Nytt bilde')
+    await expect(page.getByText('Får ikke hentet nytt bilde.')).toBeVisible()
+    await expect(page.getByRole('img', { name: 'Bilde fra kameraet' }), 'the last picture stays').toBeVisible()
+    await expectGoodPage(page)
+  } finally {
+    await browser.close()
+    camera.stop()
   }
-  await happens('14:12', () => barn.logIn('mistyped'), 'Feil passord 14:12', 'Kameraet prøvde å logge inn, men passordet var feil.')
-  await expect(page.locator('.lv-unsaved')).toHaveCSS('border-style', 'dashed')
-  expect(await rows(page)).toEqual(['Ikke ennå | Kameraet har logget inn | ', 'Ikke ennå | Bilde er kommet | '])
-  await expectGoodPage(page)
-  await happens('14:20', () => barn.logIn(), 'Kameraet har logget inn 14:20')
-  await expect(page.getByText('Venter på det første bildet')).toBeVisible()
-  expect(await rows(page)).toEqual(['Ferdig | Kameraet har logget inn | 14:20', 'Ikke ennå | Bilde er kommet | '])
-  await expectGoodPage(page)
-  await happens('14:21', () => barn.send(Buffer.from('a test')), 'Fila var ikke et helt bilde 14:21', 'Det kom en fil fra kameraet, men den var ikke et bilde, eller bare en del av et.')
-  await happens('14:22', () => barn.send(Buffer.alloc(5_000_001)), 'Bildet var for stort 14:22', 'Det kom et bilde på over 5 MB. Så store bilder tar vi ikke imot.')
-  await happens('14:23', () => barn.sendToFullDisk(picture), 'Bildet ble ikke lagret 14:23', 'Det kom et bilde, men vi fikk ikke lagret det. Feilen er hos oss, ikke i kameraet.')
-  await expectGoodPage(page)
-
-  await happens('14:24', () => barn.send(picture), 'Første bilde er kommet')
-  await expect(page.getByText('Kom 14:24:00', { exact: true })).toBeVisible()
-  await expect(page.locator('.lv-img')).toHaveCSS('object-fit', 'contain') // 4:3 in the 16:9 box, whole
-  await expect(page.locator('.lv-img')).toHaveJSProperty('naturalHeight', 960)
-  expect(await rows(page)).toEqual(['Ferdig | Kameraet har logget inn | 14:24', 'Ferdig | Bilde er kommet | 14:24'])
-  await expectGoodPage(page)
-  await happens('14:25', () => barn.send(picture), 'Nytt bilde er kommet')
-
-  const all = (await Promise.all(answers)).join()
-  expect(all).toContain('loggedInAt')
-  for (const secret of [KEY, 'made-up']) expect(all.includes(secret), 'a secret was sent to the browser').toBe(false)
 })
 
-test('from «Tall for 7 dager» with a camera that sends: the picture from before is not called new, and the next one is', async ({ page, barn }) => {
-  barn.uploadAt(at('13:00'), 100)
-  barn.setClock(at('14:10'))
-  barn.fill(await barn.draw(page, '#345'), [Date.parse(at('13:50'))])
-  await page.goto(`${barn.url}tall`)
-  await page.getByRole('link', { name: 'Koble til kamera' }).tap()
-  await expect(page.getByText('Gammelt bilde, 13:50')).toBeVisible()
-  await expect(status(page)).toHaveText('Siste bilde kom 13:50') // also once the picture is drawn
-  await expectGoodPage(page)
-
-  barn.setClock(at('14:20'))
-  const sent = await barn.upload(page, '#543')
-  await expect(status(page)).toHaveText('Nytt bilde er kommet', inTime)
-  await expect(page.locator('.lv-tag')).toHaveCount(0)
-  expect(await page.locator('.lv-img').evaluate(async (img: HTMLImageElement) => (await (await fetch(img.src)).arrayBuffer()).byteLength)).toBe(sent.length)
-
-  await page.getByRole('link', { name: 'Fjøset' }).tap()
-  await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeFocused()
-  await expect(page.getByRole('link', { name: 'Koble til kamera' })).toHaveCount(0)
-})
-
-test('without an answer for 5 seconds the page says that it gets no contact, never that the camera is not sending', async ({ page, barn }) => {
-  await open(page, barn)
-  await expect(status(page)).toHaveText('Kameraet har ikke logget inn ennå')
-  barn.silence()
-  await expect(status(page)).toHaveText('Får ikke kontakt med Lammevakt', inTime)
-  expect(await rows(page)).toEqual(['Vet ikke | Kameraet har logget inn | ', 'Vet ikke | Bilde er kommet | '])
-  await expect(page.locator('main')).not.toContainText(/ikke (logget|sendt)|Venter/)
-  await expectGoodPage(page)
-  const retry = page.getByRole('button', { name: 'Prøv igjen' })
-  await retry.focus()
-  await retry.tap()
-  await expect(retry).toHaveText('Prøv igjen')
-  barn.wake()
-  await expect(status(page)).toHaveText('Kameraet har ikke logget inn ennå', inTime)
-  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
-})
-
-test('a picture that does not come through is not taken for a receiver that is silent, and hides nothing newer', async ({ page, barn }) => {
-  test.setTimeout(90_000)
-  barn.setClock(at('14:10'))
-  await open(page, barn)
-  await page.route('**/bilde/**', () => {}) // no byte comes
-  barn.setClock(at('14:20'))
-  await barn.upload(page, '#345')
-  await expect(status(page)).toHaveText('Henter bildet', inTime)
-  await expect(status(page)).toHaveText('Får ikke hentet bildet', inTime)
-  await expect(page.getByText('Kom 14:20:00', { exact: true })).toBeVisible()
-  expect(await rows(page)).toEqual(['Ferdig | Kameraet har logget inn | 14:20', 'Ferdig | Bilde er kommet | 14:20'])
-  const retry = page.getByRole('button', { name: 'Prøv igjen' })
-  await expect(retry).toBeVisible()
-  await expectGoodPage(page)
-
-  barn.setClock(at('14:21'))
-  barn.logIn('mistyped')
-  await expect(status(page)).toHaveText('Feil passord 14:21', inTime)
-  await expect(retry).toHaveCount(0)
-  await page.waitForTimeout(6_000)
-  await expect(status(page)).toHaveText('Feil passord 14:21')
-  barn.silence()
-  await expect(status(page)).toHaveText('Får ikke kontakt med Lammevakt', inTime)
-  await expect(page.locator('.setup li [aria-label="Vet ikke"], .setup li.done')).toHaveCount(2)
-  barn.wake()
-  await expect(status(page)).toHaveText('Feil passord 14:21', inTime)
-})
-
-test('the camera’s first picture ever is called the first, also when it came before the page had heard anything', async ({ page, barn }) => {
-  barn.setClock(at('14:10'))
-  let answer = () => {}
-  const held = new Promise<void>((resolve) => (answer = resolve))
-  await page.route('**/_serverFn/**', async (route) => {
-    await held
-    await route.continue()
-  })
-  await page.goto(`${barn.url}kamera`)
-  const picture = await barn.draw(page, '#345')
-  barn.send(picture)
-  answer()
-  await expect(status(page)).toHaveText('Første bilde er kommet', inTime)
-})
-
-test('the last of several pictures that came while the phone slept is not called the first', async ({ page, barn }) => {
-  barn.setClock(at('14:10'))
-  await open(page, barn)
-  const picture = await barn.draw(page, '#345')
-  await hide(page, true)
-  for (const time of ['14:12', '14:13']) {
-    barn.setClock(at(time))
-    barn.send(picture)
+test('when nothing answers it says so within 60 seconds, and finds the cameras from the router’s number; only the one picked gets the password', async ({ barn }) => {
+  test.setTimeout(100_000)
+  const silent = createServer(() => {}).listen(0, '127.0.0.1') // takes the call and says nothing, as slow as an address nobody has
+  await once(silent, 'listening')
+  const [mine, other] = [await startCamera(PASSWORD), await startCamera(PASSWORD)]
+  const receiver = Number(new URL(barn.receiver).port)
+  const { browser, page, asked } = await open({ '203.0.113.5:80': receiver, '192.168.50.20:88': mine.port, '192.168.50.7:88': other.port, '192.168.50.20:8088': mine.port }, (silent.address() as AddressInfo).port)
+  const type = async (address: string) => {
+    await page.getByLabel('Ruter eller kamera').fill(address)
+    await tap(page, 'Let igjen')
   }
-  await hide(page, false)
-  await expect(status(page)).toHaveText('Nytt bilde er kommet', inTime)
-})
+  try {
+    await tap(page, 'Let etter kameraet')
+    await heading(page, 'Leter i fjøset')
+    await expect(page.getByRole('heading', { name: 'Fant ikke noe kamera' })).toBeFocused({ timeout: 60_000 })
+    await expectGoodPage(page)
 
-test('the time the phone slept does not count as silence, also after a lost question', async ({ page, barn }) => {
-  test.setTimeout(60_000)
-  await open(page, barn)
-  await page.route('**/_serverFn/**', (route) => route.abort())
-  await page.waitForRequest('**/_serverFn/**')
-  await page.waitForTimeout(300)
-  await hide(page, true)
-  await page.unroute('**/_serverFn/**')
-  await page.route('**/_serverFn/**', () => {}) // the answer is on its way
-  await page.waitForTimeout(8_000)
-  await hide(page, false)
-  for (let i = 0; i < 8; i++) {
-    await page.waitForTimeout(500)
-    await expect(status(page)).not.toHaveText('Får ikke kontakt med Lammevakt', { timeout: 1 })
-  }
-  await expect(status(page)).toHaveText('Får ikke kontakt med Lammevakt', { timeout: 3_000 })
-})
-
-test('times with a date fit in the rows, and nothing moves when a picture comes', async ({ page, barn }) => {
-  barn.setClock('2027-09-23T22:58:00+02:00') // the longest month
-  barn.logIn()
-  barn.fill(await barn.draw(page, '#345'), [Date.parse('2027-09-23T22:59:00+02:00')])
-  barn.setClock('2027-09-25T14:20:00+02:00')
-  await open(page, barn)
-  await expect(status(page)).toHaveText('Siste bilde kom 23. september 22:59')
-  const fits = () => page.locator('.setup li').evaluateAll((all) => all.every((row) => row.scrollWidth <= row.clientWidth))
-  const before = await tops(page)
-  for (const width of [195, 320, 390]) {
-    await page.setViewportSize({ width, height: 844 })
-    expect(await fits(), `${width} px`).toBe(true)
-  }
-  await barn.upload(page, '#543')
-  await expect(status(page)).toHaveText('Nytt bilde er kommet', inTime)
-  expect(await tops(page)).toEqual(before)
-  barn.setClock('2027-09-27T14:20:00+02:00')
-  barn.logIn()
-  barn.setClock('2027-09-29T14:20:00+02:00')
-  await expect(status(page)).toHaveText('Kameraet har logget inn 27. september 14:20', inTime)
-  expect(await tops(page)).toEqual(before)
-})
-
-test('the open page asks one question every 5 seconds, none while the phone is asleep, and one at once when it is taken up, and fetches a picture once', async ({ page, barn }) => {
-  test.setTimeout(60_000)
-  await barn.upload(page, '#345')
-  const questions = asksFor(page, '/_serverFn/')
-  const downloads = await downloadsOf(page)
-  await open(page, barn)
-  await page.waitForTimeout(10_500)
-  expect(questions).toHaveLength(3)
-  await hide(page, true)
-  await page.waitForTimeout(11_000)
-  expect(questions).toHaveLength(3)
-  await hide(page, false)
-  await expect.poll(() => questions.length, { timeout: 1_000 }).toBe(4)
-  await page.waitForTimeout(5_500)
-  expect(questions).toHaveLength(5)
-  expect(downloads, 'one picture is fetched once').toHaveLength(1)
-})
-
-test('«Koble til kamera» on «Fjøset» takes room that is empty, so «Se natta» and «Tall for 7 dager» stand still', async ({ page, barn }) => {
-  await page.goto(barn.url)
-  const link = page.getByRole('link', { name: 'Koble til kamera' })
-  const places = async () => {
-    const found = []
-    for (const [width, height] of [[195, 844], [320, 568], [320, 844], [390, 844]]) {
-      await page.setViewportSize({ width, height })
-      for (const name of ['Se natta', 'Tall for 7 dager']) found.push((await page.getByRole('link', { name }).boundingBox())!.y)
+    const before = asked.length
+    for (const wrong of ['192.168.50', '192.186.50.20:88', '172.32.0.1', '192.168.50.256', '192.168.50.20:0']) {
+      await type(wrong)
+      await expect(page.getByLabel('Ruter eller kamera'), wrong).toHaveAttribute('aria-invalid', 'true')
+      await expect(page.getByText('Skriv fire tall med punktum mellom, som 192.168.50.1. På nettet i fjøset begynner de med 192.168, 172 eller 10.')).toBeVisible()
     }
-    return found
+    expect(asked.slice(before), 'nothing is asked, least of all on the internet').toEqual([])
+    await expectGoodPage(page)
+    await type('https://192.168.050.020:08088') // a browser reads 020 as 16
+    await heading(page, 'Fant kameraet')
+    await expect(page.getByText(/^192\.168\.50\.20:8088\. /)).toBeVisible()
+    expect(asked.slice(before)).toEqual(['http://192.168.50.20:8088/'])
+    await tap(page, 'Skriv adressen')
+    await type('192.168.50.1')
+    await expect(page.getByRole('heading', { name: 'Flere svarte' })).toBeFocused({ timeout: 10_000 })
+    await expectGoodPage(page)
+    await expect(page.locator('#several').getByRole('button')).toHaveText(['192.168.50.7:88', '192.168.50.20:88'])
+    await tap(page, '192.168.50.20:88')
+    await page.getByLabel('Passord', { exact: true }).fill(PASSWORD)
+    await page.route(/snapPicture2/, () => {}) // a slow camera
+    await tap(page, 'Vis bilde')
+    await tap(page, 'Annet kamera')
+    await heading(page, 'Flere svarte')
+    await page.unroute(/snapPicture2/)
+    await tap(page, '192.168.50.20:88')
+    await expect(page.getByLabel('Passord', { exact: true })).toHaveValue('')
+    await page.getByLabel('Passord', { exact: true }).fill(PASSWORD)
+    await tap(page, 'Vis bilde')
+    await heading(page, 'Bilde fra kameraet')
+    expect(other.asked.map(({ url }) => url)).toEqual(['/'])
+  } finally {
+    await browser.close()
+    for (const { stop } of [mine, other]) stop()
+    silent.close()
   }
-  await expect(link).toBeVisible()
-  await link.focus()
-  const waiting = await places()
-  expect(await link.boundingBox()).toMatchObject({ x: 16, width: 390 - 2 * 16, height: 56 })
-  await barn.upload(page, '#345')
-  await expect(link).toHaveCount(0, inTime)
-  await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeFocused()
-  expect(await places()).toEqual(waiting)
 })

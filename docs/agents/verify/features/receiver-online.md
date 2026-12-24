@@ -13,7 +13,7 @@ pocs/fjosopptakeren/receiver/deploy/try-in-container.sh
 
 It installs on a clean Ubuntu 24.04 with systemd and prints one `ok` line for
 each thing it saw from a second container: a picture by FTP and host name that
-comes back over HTTPS, port 80 that only points to HTTPS, the ports that are open
+comes back over HTTPS, port 80 that only points to HTTPS, but for `/kamera` at the machine's address, the ports that are open
 and closed, `install.sh` run again, the receiver killed, Caddy killed, the
 receiver hanging, the machine restarted, an account added and its password changed. The first `FAIL` stops it.
 
