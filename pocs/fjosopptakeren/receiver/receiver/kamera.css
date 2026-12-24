@@ -36,6 +36,21 @@ h1:focus { outline: none; } /* it gets the focus so that a screen reader says wh
 #rings circle { fill: none; stroke: var(--track); stroke-width: 2; }
 .rings path { stroke: var(--text); stroke-width: 3; }
 .rings .dot { fill: var(--bg); stroke: var(--text); stroke-width: 12; }
+.lv-list { margin: 16px 0 0; padding: 0 16px; border-radius: 18px; background: #1a1f1b; list-style: none; }
+.row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 4px 0; color: var(--muted); }
+.row + .row { border-top: 1px solid #2f3630; }
+.row > :nth-child(2) { min-width: 0; }
+.row-time { flex: none; min-width: 42px; margin-left: auto; font-size: 15px; text-align: right; }
+.ring { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 2px dashed var(--edge); border-radius: 50%; }
+.ring svg { display: none; width: 16px; height: 16px; fill: none; stroke: var(--on-fill); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.done { color: var(--text); }
+.done .ring { border: 0; background: var(--fill); }
+.done svg { display: block; }
+.says { min-height: 108px; margin-bottom: 12px; } /* the longest words in their frame, so the buttons stand still */
+@media (max-width: 250px) { .says { min-height: 180px; } .row { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 8px; } .lv-list { padding: 0 12px; } .row-time { grid-column: 2; min-height: 1.35em; margin: 0; text-align: left; } } /* text at 200 % */
+.gone { visibility: hidden; } /* it keeps its room, so nothing moves */
+#pc { margin-top: 4px; text-decoration: none; }
+#text { height: auto; padding: 14px; resize: none; }
 #several { display: grid; gap: 8px; margin-top: 20px; }
 summary { list-style: none; }
 details label { margin: 8px 0; }

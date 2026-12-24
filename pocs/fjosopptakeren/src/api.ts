@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { dropMark, storeMark } from './db.server'
 import { numbers, type Numbers } from './numbers'
-import { askCamera, farmCamera, toTime } from './receiver.server'
+import { askCamera, farmCamera, helperPageUrl, toTime } from './receiver.server'
 import { isTen } from './times'
 
 export type Picture = { id: string; receivedAt: number }
@@ -39,6 +39,9 @@ export const reached = createServerFn().handler(async (): Promise<Reached> => {
   })])
   return { ...seen, ...setup }
 })
+
+/** The address of the page that finds the camera and sets it up. Each has a pass of its own, for 15 minutes. */
+export const helperPage = createServerFn({ method: 'POST' }).handler(helperPageUrl)
 
 /** The first picture in each ten minutes of the 24 hours up to `now`, by the receiver's clock, newest first. `before`: a picture came earlier than that. `gaps`: newest first, and the oldest can have begun earlier. */
 export const day = createServerFn().handler((): Promise<{ now: number; before: boolean; pictures: Picture[]; gaps: Gap[] }> =>

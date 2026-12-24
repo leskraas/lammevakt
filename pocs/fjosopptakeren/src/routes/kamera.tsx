@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useRef } from 'react'
-import { reached, type Reached } from '../api'
+import { useRef, useState } from 'react'
+import { helperPage, reached, type Reached } from '../api'
 import { check, chevronLeft } from '../icon'
 import { Shot } from '../parts'
 import { Retry } from '../Retry'
@@ -66,7 +66,7 @@ function Page() {
   }
 
   return (
-    <main>
+    <main className="connect">
       <header className="lv-top">
         <Link to="/" className="lv-btn lv-bare lv-back">{chevronLeft}Fjøset</Link>
       </header>
@@ -84,8 +84,30 @@ function Page() {
         </ul>
         {wrong && <p className="lv-unsaved">{wrong}</p>}
         {(noAnswer || (state === 'silent' && last?.what === 'picture')) && <Retry ask={ask} onGone={() => title.current?.focus()} />}
+        <Search />
       </div>
     </main>
+  )
+}
+
+/** The way to the page that finds the camera. The phone must leave the app for it: a page on HTTPS may not call the camera (ADR 0007). */
+function Search() {
+  const [state, setState] = useState<'ready' | 'busy' | 'failed'>('ready')
+  async function open() {
+    if (state === 'busy') return
+    setState('busy')
+    try {
+      location.assign(await helperPage())
+      setState('ready') // for the way back
+    } catch {
+      setState('failed')
+    }
+  }
+  return (
+    <div className="ways">
+      {state === 'failed' && <p className="lv-unsaved" role="alert">Får ikke åpnet siden som leter.</p>}
+      <button className="lv-btn lv-main" type="button" aria-disabled={state === 'busy'} onClick={open}>{state === 'busy' ? 'Åpner' : 'Let etter kameraet'}</button>
+    </div>
   )
 }
 

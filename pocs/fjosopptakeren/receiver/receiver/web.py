@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from .passes import Passes
 from .store import as_text
 from .tries import CodeTries
 
@@ -16,6 +17,7 @@ OPEN = {path: (content_type, (Path(__file__).parent / file).read_bytes()) for pa
     ("/kamera.js", "text/javascript; charset=utf-8", "kamera.js"),
     ("/kamera.css", "text/css; charset=utf-8", "kamera.css"),
 )}
+PASS = "/kamera/pass"  # opens with a pass, and never with the key
 OPEN_HEADERS = {
     "Cache-Control": "no-store",
     "Referrer-Policy": "no-referrer",
@@ -42,6 +44,8 @@ def _ten_minutes(text):
 
 def web_server(settings, store, progress):
     tries = CodeTries()
+    passes = Passes()
+    accounts = {camera: {"port": settings.ftp_address[1], "user": camera, "password": password} for camera, password in settings.cameras.items()}
 
     class Handler(BaseHTTPRequestHandler):
         timeout = 10
@@ -50,7 +54,7 @@ def web_server(settings, store, progress):
             # Checked here, before the method and the address are looked at.
             if not super().parse_request():
                 return False
-            if self.command == "GET" and self.path in OPEN:
+            if self.command == "GET" and (self.path in OPEN or self.path == PASS):
                 return True
             sent = self.headers.get("Authorization", "").encode("latin-1", "replace")
             if hmac.compare_digest(sent, f"Bearer {settings.key}".encode()):
@@ -61,6 +65,8 @@ def web_server(settings, store, progress):
         def do_GET(self):
             if self.path in OPEN:
                 return self._answer(200, *OPEN[self.path], OPEN_HEADERS)
+            if self.path == PASS:
+                return self._setup_for_pass()
             match = re.fullmatch(r"/cameras/([^/]+)/(newest|day|week|setup|(pictures|ten-minutes)/([^/]+))", self.path)
             start = _ten_minutes(match[4]) if match and match[3] == "ten-minutes" else None
             if not match or (match[3] == "ten-minutes" and not start):
@@ -69,8 +75,7 @@ def web_server(settings, store, progress):
             if camera not in settings.cameras:
                 return self._json(404, {"error": "unknown camera"})
             if asked == "setup":
-                account = {"port": settings.ftp_address[1], "user": camera, "password": settings.cameras[camera]}
-                return self._json(200, {"camera": camera, "ftp": account, **progress.of(camera)})
+                return self._json(200, {"camera": camera, "ftp": accounts[camera], **progress.of(camera)})
             try:
                 if asked == "newest":
                     found = store.newest(camera)
@@ -102,7 +107,28 @@ def web_server(settings, store, progress):
                 return self._json(404, {"error": "unknown picture"})
             self._answer(200, "image/jpeg", found)
 
+        def _setup_for_pass(self):
+            """The account that can only upload, and whether it has logged in. Never a picture, nor when one came."""
+            given = passes.opens(self.headers.get("Authorization", "").removeprefix("Bearer "))
+            if not given:
+                return self._json(401, {"error": "pass missing or out of time"}, OPEN_HEADERS)
+            camera, told = given
+            reached = progress.of(camera)
+            self._json(200, {"now": as_text(datetime.now(UTC)), "app": told["app"], "ftp": {"host": told["host"], **accounts[camera]},
+                             "loggedInAt": reached["loggedInAt"], "wrongPasswordAt": reached["wrongPasswordAt"]}, OPEN_HEADERS)
+
+        def _give_pass(self, camera):
+            """The app tells its own address, and the receiver's host name, which only the app knows."""
+            if camera not in settings.cameras:
+                return self._json(404, {"error": "unknown camera"})
+            if not settings.passive_address:
+                return self._json(409, {"error": "passive_address is not set"})
+            told = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            self._json(200, {"address": settings.passive_address, "pass": passes.give((camera, told))})
+
         def do_POST(self):
+            if asked := re.fullmatch(r"/cameras/([^/]+)/pass", self.path):
+                return self._give_pass(asked[1])
             # The app has compared the code: only what it found comes here, never the code.
             match = re.fullmatch(r"/code/(right|wrong)", self.path)
             if not match:
@@ -110,8 +136,8 @@ def web_server(settings, store, progress):
             answer, until = tries.take(match[1] == "right")
             self._json(200, {"answer": answer, "until": until and as_text(until)})
 
-        def _json(self, status, body):
-            self._answer(status, "application/json", json.dumps(body).encode())
+        def _json(self, status, body, headers=None):
+            self._answer(status, "application/json", json.dumps(body).encode(), headers)
 
         def _answer(self, status, content_type, data, headers=None):
             self.send_response(status)

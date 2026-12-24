@@ -21,6 +21,8 @@ within 15 seconds. `login`, `ftp`, `jpeg` and the files are in [receiver.md](rec
 | upload a picture a browser can draw, the camera's first ever | «Første bilde er kommet» and «Kom 14:20:08» | |
 | upload another | «Nytt bilde er kommet» | |
 
+- «Let etter kameraet» at the bottom asks for a pass and opens the receiver's page ([camera-page.md](camera-page.md)). When it gets none, it
+  says «Får ikke åpnet siden som leter.»: the receiver does not answer, is older, or has no `passive_address`.
 - The two rows, `.setup li`, have a ring named «Ikke ennå», «Ferdig», or «Vet ikke» without an answer, and the time of the last one. Neither they nor the
   picture's place ever move.
 - A picture from before the page was opened is shown too, under «Siste bilde kom 13:50», and «Gammelt bilde, 13:50» from

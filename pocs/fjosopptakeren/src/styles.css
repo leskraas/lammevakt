@@ -189,6 +189,8 @@ main > .tall + .lv-way { margin-bottom: calc(16px + env(safe-area-inset-bottom))
 /* «Koble til kamera» */
 .setup-title { padding: 0 16px 12px; }
 .setup { padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); }
+.connect { min-height: 100dvh; display: flex; flex-direction: column; } .connect .lv-shot { flex: none; }
+.connect .setup { flex: 1; display: flex; flex-direction: column; } .ways { margin-top: auto; } /* at the bottom, so what comes above does not move it */
 .where { min-height: 76px; } /* two lines and the fact, so the list stands still */
 @media (max-width: 250px) { .where { min-height: 146px; } } /* text at 200 % */
 .setup .lv-list { margin: 8px 0 0; padding: 0 16px; list-style: none; }
