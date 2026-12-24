@@ -1,0 +1,154 @@
+--- C1 list before 2 fødsler i gang | Binge 3 | startet 01:50 | Ferdig | 6 min | igjen til 30 min | 24 min siden vannblære | Grense 30 min | Vannblære | 02:48 | Lam født | Endre | Søye 2388 | startet 00:40 | Ferdig | 12 min | igjen til 1 time | 48 min siden siste lam | Grense 1 time | Vannblære | 01:55 | Lam født | 1 lam, 02:24 | Endre
+after tap 1 «Endre» {
+  h1: 'Binge 3',
+  clock: 'I gang | Binge 3 | 6 min | igjen til 30 min | 24 min siden vannblære | Grense 30 min | ',
+  steps: [ '01:50 Fødsel i gang', '02:48 Vannblære' ],
+  form: {
+    value: '02:48',
+    invalid: 'false',
+    text: '−5 min | −1 min | Mellom 01:50 og 03:12 | Lagre tid',
+    mainDisabled: 'false'
+  },
+  unsaved: [],
+  focus: 'H1',
+  overflow: 0
+}
+after tap 2 «−5 min» {
+  h1: 'Binge 3',
+  clock: 'I gang | Binge 3 | 6 min | igjen til 30 min | 24 min siden vannblære | Grense 30 min | ',
+  steps: [ '01:50 Fødsel i gang', '02:48 Vannblære' ],
+  form: {
+    value: '02:43',
+    invalid: 'false',
+    text: '−5 min | −1 min | Mellom 01:50 og 03:12 | Lagre tid',
+    mainDisabled: 'false'
+  },
+  unsaved: [],
+  focus: 'BUTTON',
+  overflow: 0
+} POSTs so far 0
+after tap 3 «Lagre tid» {
+  h1: 'Binge 3',
+  clock: 'I gang | Binge 3 | 1 min | igjen til 30 min | 29 min siden vannblære | Grense 30 min | ',
+  steps: [ '01:50 Fødsel i gang', '02:43 Vannblære' ],
+  form: null,
+  unsaved: [],
+  focus: 'Endre tid, Vannblære',
+  overflow: 0
+} POSTs 1 {"t":{"t":10,"i":0,"p":{"k":["data"],"v":[{"t":10,"i":1,"p":{"k":["id","step","at"],"v":[{"t":0,"s":1},{"t":0,"s":2},{"t":0,"s":1798076580000}]},"o":0}]},"o":0},"f":127,"m":[]}
+phone 1 after reload {
+  h1: 'Binge 3',
+  clock: 'I gang | Binge 3 | 1 min | igjen til 30 min | 29 min siden vannblære | Grense 30 min | ',
+  steps: [ '01:50 Fødsel i gang', '02:43 Vannblære' ],
+  form: {
+    value: '02:43',
+    invalid: 'false',
+    text: '−5 min | −1 min | Mellom 01:50 og 03:12 | Lagre tid',
+    mainDisabled: 'false'
+  },
+  unsaved: [],
+  focus: 'H1',
+  overflow: 0
+}
+phone 2 after reload {
+  h1: 'Binge 3',
+  clock: 'I gang | Binge 3 | 1 min | igjen til 30 min | 29 min siden vannblære | Grense 30 min | ',
+  steps: [ '01:50 Fødsel i gang', '02:43 Vannblære' ],
+  form: {
+    value: '02:43',
+    invalid: 'false',
+    text: '−5 min | −1 min | Mellom 01:50 og 03:12 | Lagre tid',
+    mainDisabled: 'false'
+  },
+  unsaved: [],
+  focus: 'H1',
+  overflow: 0
+}
+--- C2 every step of Søye 2388
+picker <input class="lv-field" aria-label="Ny tid for «Lam født, lam 1»" aria-invalid="false" aria-describedby="_r_1_" type="time" value="02:24">
+set Fødsel i gang = 00:30: form before: −5 min | −1 min | Senest 01:55 | Lagre tid -> steps 00:30 Fødsel i gang / 01:55 Vannblære / 02:24 Lam født, lam 1 focus Endre tid, Fødsel i gang
+set Fødsel i gang = 01:55: form before: −5 min | −1 min | Senest 01:55 | Lagre tid -> steps 01:55 Fødsel i gang / 01:55 Vannblære / 02:24 Lam født, lam 1 focus Endre tid, Fødsel i gang
+set Vannblære = 01:55: form before: −5 min | −1 min | Mellom 01:55 og 02:24 | Lagre tid -> steps 01:55 Fødsel i gang / 01:55 Vannblære / 02:24 Lam født, lam 1 focus Endre tid, Vannblære
+set Vannblære = 02:24: form before: −5 min | −1 min | Mellom 01:55 og 02:24 | Lagre tid -> steps 01:55 Fødsel i gang / 02:24 Vannblære / 02:24 Lam født, lam 1 focus Endre tid, Vannblære
+set Vannblære = 02:00: form before: −5 min | −1 min | Mellom 01:55 og 02:24 | Lagre tid -> steps 01:55 Fødsel i gang / 02:00 Vannblære / 02:24 Lam født, lam 1 focus Endre tid, Vannblære
+set Lam født, lam 1 = 02:00: form before: −5 min | −1 min | Mellom 02:00 og 03:12 | Lagre tid -> steps 01:55 Fødsel i gang / 02:00 Vannblære / 02:00 Lam født, lam 1 focus Endre tid, Lam født, lam 1
+set Lam født, lam 1 = 03:12: form before: −5 min | −1 min | Mellom 02:00 og 03:12 | Lagre tid -> steps 01:55 Fødsel i gang / 02:00 Vannblære / 03:12 Lam født, lam 1 focus Endre tid, Lam født, lam 1
+after reload {
+  h1: 'Søye 2388',
+  clock: 'I gang | Søye 2388 | 1 t | igjen til 1 time | 0 min siden siste lam | Grense 1 time | ',
+  steps: [ '01:55 Fødsel i gang', '02:00 Vannblære', '03:12 Lam født, lam 1' ],
+  form: {
+    value: '03:12',
+    invalid: 'false',
+    text: '−5 min | −1 min | Mellom 02:00 og 03:12 | Lagre tid',
+    mainDisabled: 'false'
+  },
+  unsaved: [],
+  focus: 'H1',
+  overflow: 0
+}
+--- C2 across midnight, clock 00:10
+before {
+  h1: 'Binge 3',
+  clock: 'I gang | Binge 3 | 25 min | igjen til 30 min | 5 min siden vannblære | Grense 30 min | ',
+  steps: [ '23:30 Fødsel i gang', '00:05 Vannblære' ],
+  form: {
+    value: '00:05',
+    invalid: 'false',
+    text: '−5 min | −1 min | Mellom 23:30 og 00:10 | Lagre tid',
+    mainDisabled: 'false'
+  },
+  unsaved: [],
+  focus: 'H1',
+  overflow: 0
+}
+filled 23:55 {
+  h1: 'Binge 3',
+  clock: 'I gang | Binge 3 | 25 min | igjen til 30 min | 5 min siden vannblære | Grense 30 min | ',
+  steps: [ '23:30 Fødsel i gang', '00:05 Vannblære' ],
+  form: {
+    value: '23:55',
+    invalid: 'false',
+    text: '−5 min | −1 min | Mellom 23:30 og 00:10 | Lagre tid',
+    mainDisabled: 'false'
+  },
+  unsaved: [],
+  focus: 'Ny tid for «Vannblære»',
+  overflow: 0
+}
+after save and reload {
+  h1: 'Binge 3',
+  clock: 'I gang | Binge 3 | 15 min | igjen til 30 min | 15 min siden vannblære | Grense 30 min | ',
+  steps: [ '23:30 Fødsel i gang', '23:55 Vannblære' ],
+  form: {
+    value: '23:55',
+    invalid: 'false',
+    text: '−5 min | −1 min | Mellom 23:30 og 00:10 | Lagre tid',
+    mainDisabled: 'false'
+  },
+  unsaved: [],
+  focus: 'H1',
+  overflow: 0
+}
+start to 00:01 (after water bag 23:55) {
+  value: '00:01',
+  invalid: 'true',
+  text: '−5 min | −1 min | Må være senest 23:55. | Lagre tid',
+  mainDisabled: 'true'
+}
+start to 23:56 {
+  value: '23:56',
+  invalid: 'true',
+  text: '−5 min | −1 min | Må være senest 23:55. | Lagre tid',
+  mainDisabled: 'true'
+}
+start set 23:55 {
+  h1: 'Binge 3',
+  clock: 'I gang | Binge 3 | 15 min | igjen til 30 min | 15 min siden vannblære | Grense 30 min | ',
+  steps: [ '23:55 Fødsel i gang', '23:55 Vannblære' ],
+  form: null,
+  unsaved: [],
+  focus: 'Endre tid, Fødsel i gang',
+  overflow: 0
+}
+console errors []

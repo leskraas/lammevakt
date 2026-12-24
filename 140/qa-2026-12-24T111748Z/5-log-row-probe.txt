@@ -1,0 +1,25 @@
+
+Running 1 test using 1 worker
+
+start 
+  steps [{"id":1,"kind":"started","at":"2026-12-24T09:49:12.651Z"},{"id":2,"kind":"water_bag","at":"2026-12-24T10:47:12.651Z"}] 
+  action_log []
+actor camera -> threw: camera may not run set_time
+  after 
+  steps [{"id":1,"kind":"started","at":"2026-12-24T09:49:12.651Z"},{"id":2,"kind":"water_bag","at":"2026-12-24T10:47:12.651Z"}] 
+  action_log []
+log row cannot be written -> threw: new row for relation "action_log" violates check constraint "broken"
+  after 
+  steps [{"id":1,"kind":"started","at":"2026-12-24T09:49:12.651Z"},{"id":2,"kind":"water_bag","at":"2026-12-24T10:47:12.651Z"}] 
+  action_log []
+farm, 5 min earlier -> ok
+  after 
+  steps [{"id":1,"kind":"started","at":"2026-12-24T09:49:12.651Z"},{"id":2,"kind":"water_bag","at":"2026-12-24T10:42:12.651Z"}] 
+  action_log [{"action":"set_time","actor":"farm","lambing_id":1,"at":"2026-12-24T11:11:12.668Z"}]
+same again -> ok
+  after 
+  steps [{"id":1,"kind":"started","at":"2026-12-24T09:49:12.651Z"},{"id":2,"kind":"water_bag","at":"2026-12-24T10:42:12.651Z"}] 
+  action_log [{"action":"set_time","actor":"farm","lambing_id":1,"at":"2026-12-24T11:11:12.668Z"}]
+  ✓  1 e2e/zz-qa-probe.spec.ts:7:1 › qa probe: set_time rows (1.5s)
+
+  1 passed (2.0s)

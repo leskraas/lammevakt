@@ -1,0 +1,22 @@
+[
+  'start: Søye 2388',
+  'Endre tid, Fødsel i gang',
+  'Endre tid, Vannblære',
+  'Lukk, Lam født, lam 1',
+  '−5 min',
+  '[Enter]',
+  '−1 min',
+  'Ny tid for «Lam født, lam 1»',
+  'Ny tid for «Lam født, lam 1»',
+  'Ny tid for «Lam født, lam 1»',
+  'Lagre tid'
+]
+{
+  h1: 'Søye 2388',
+  clock: 'I gang | Søye 2388 | 7 min | igjen til 1 time | 53 min siden siste lam | Grense 1 time | ',
+  steps: [ '00:40 Fødsel i gang', '01:55 Vannblære', '02:19 Lam født, lam 1' ],
+  form: null,
+  unsaved: [],
+  focus: 'Endre tid, Lam født, lam 1',
+  overflow: 0
+}

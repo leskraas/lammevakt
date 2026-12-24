@@ -1,0 +1,131 @@
+axe edit mobile serious/critical: [] all: []
+mobile {
+  buttons: [
+    '−5 min 81x48 16px bg=rgb(43, 51, 44) border=0px none',
+    '−1 min 77x48 16px bg=rgb(43, 51, 44) border=0px none',
+    'Lagre tid 326x56 17px bg=rgb(219, 227, 217) border=0px none'
+  ],
+  field: [ '02:43 152x48 17px bg=rgb(17, 20, 18) border=1px solid' ],
+  range: [
+    'Mellom 01:50 og 03:12 326x20 15px bg=rgba(0, 0, 0, 0) border=0px none'
+  ],
+  frame: [],
+  rows: [
+    'Endre tid 96x48 16px bg=rgba(0, 0, 0, 0) border=0px none',
+    'Lukk 65x48 16px bg=rgba(0, 0, 0, 0) border=0px none'
+  ],
+  light: 1
+}
+axe saved mobile serious/critical: [] all: []
+axe out-of-range mobile serious/critical: [] all: []
+mobile {
+  buttons: [
+    '−5 min 81x48 16px bg=rgb(43, 51, 44) border=0px none',
+    '−1 min 77x48 16px bg=rgb(43, 51, 44) border=0px none',
+    'Lagre tid 326x56 17px bg=rgb(58, 68, 59) border=0px none'
+  ],
+  field: [ '01:54 152x48 17px bg=rgb(17, 20, 18) border=2px solid' ],
+  range: [ 'undefined 326x20 15px bg=rgba(0, 0, 0, 0) border=0px none' ],
+  frame: [],
+  rows: [
+    'Endre tid 96x48 16px bg=rgba(0, 0, 0, 0) border=0px none',
+    'Endre tid 96x48 16px bg=rgba(0, 0, 0, 0) border=0px none',
+    'Lukk 65x48 16px bg=rgba(0, 0, 0, 0) border=0px none'
+  ],
+  light: 1
+}
+axe unsaved mobile serious/critical: [] all: []
+mobile {
+  buttons: [
+    '−5 min 81x48 16px bg=rgb(43, 51, 44) border=0px none',
+    '−1 min 77x48 16px bg=rgb(43, 51, 44) border=0px none',
+    'Prøv igjen 326x56 17px bg=rgb(219, 227, 217) border=0px none'
+  ],
+  field: [ '02:43 152x48 17px bg=rgb(17, 20, 18) border=1px solid' ],
+  range: [ 'undefined 326x20 15px bg=rgba(0, 0, 0, 0) border=0px none' ],
+  frame: [
+    '«Vannblære» 02:43 er ikke lagret. Tiden er fortsatt 02:48. 326x73 16px bg=rgba(0, 0, 0, 0) border=1px dashed'
+  ],
+  rows: [
+    'Endre tid 96x48 16px bg=rgba(0, 0, 0, 0) border=0px none',
+    'Lukk 65x48 16px bg=rgba(0, 0, 0, 0) border=0px none'
+  ],
+  light: 1
+} [
+  '«Vannblære» 02:43 er ikke lagret. Tiden er fortsatt 02:48.',
+  '«Vannblære» 02:48 er ikke angret. | Prøv igjen'
+]
+axe edit desktop serious/critical: [] all: []
+desktop {
+  buttons: [
+    '−5 min 81x48 16px bg=rgb(43, 51, 44) border=0px none',
+    '−1 min 77x48 16px bg=rgb(43, 51, 44) border=0px none',
+    'Lagre tid 536x56 17px bg=rgb(219, 227, 217) border=0px none'
+  ],
+  field: [ '02:43 362x48 17px bg=rgb(17, 20, 18) border=1px solid' ],
+  range: [
+    'Mellom 01:50 og 03:12 536x20 15px bg=rgba(0, 0, 0, 0) border=0px none'
+  ],
+  frame: [],
+  rows: [
+    'Endre tid 96x48 16px bg=rgba(0, 0, 0, 0) border=0px none',
+    'Lukk 65x48 16px bg=rgba(0, 0, 0, 0) border=0px none'
+  ],
+  light: 1
+}
+axe saved desktop serious/critical: [] all: []
+axe out-of-range desktop serious/critical: [] all: []
+desktop {
+  buttons: [
+    '−5 min 81x48 16px bg=rgb(43, 51, 44) border=0px none',
+    '−1 min 77x48 16px bg=rgb(43, 51, 44) border=0px none',
+    'Lagre tid 536x56 17px bg=rgb(58, 68, 59) border=0px none'
+  ],
+  field: [ '01:54 362x48 17px bg=rgb(17, 20, 18) border=2px solid' ],
+  range: [ 'undefined 536x20 15px bg=rgba(0, 0, 0, 0) border=0px none' ],
+  frame: [],
+  rows: [
+    'Endre tid 96x48 16px bg=rgba(0, 0, 0, 0) border=0px none',
+    'Endre tid 96x48 16px bg=rgba(0, 0, 0, 0) border=0px none',
+    'Lukk 65x48 16px bg=rgba(0, 0, 0, 0) border=0px none'
+  ],
+  light: 1
+}
+axe unsaved desktop serious/critical: [] all: []
+desktop {
+  buttons: [
+    '−5 min 81x48 16px bg=rgb(43, 51, 44) border=0px none',
+    '−1 min 77x48 16px bg=rgb(43, 51, 44) border=0px none',
+    'Prøv igjen 536x56 17px bg=rgb(219, 227, 217) border=0px none'
+  ],
+  field: [ '02:43 362x48 17px bg=rgb(17, 20, 18) border=1px solid' ],
+  range: [ 'undefined 536x20 15px bg=rgba(0, 0, 0, 0) border=0px none' ],
+  frame: [
+    '«Vannblære» 02:43 er ikke lagret. Tiden er fortsatt 02:48. 536x52 16px bg=rgba(0, 0, 0, 0) border=1px dashed'
+  ],
+  rows: [
+    'Endre tid 96x48 16px bg=rgba(0, 0, 0, 0) border=0px none',
+    'Lukk 65x48 16px bg=rgba(0, 0, 0, 0) border=0px none'
+  ],
+  light: 1
+} [
+  '«Vannblære» 02:43 er ikke lagret. Tiden er fortsatt 02:48.',
+  '«Vannblære» 02:48 er ikke angret. | Prøv igjen'
+]
+set time after the other phone ended it {
+  h1: '1 fødsel i gang',
+  clock: '1 fødsel i gang | Binge 3 ferdig 03:12 | «Vannblære» 02:43 er ikke lagret. Fødselen er ferdig 03:12. | Forkast | Søye 2388 | startet 00:40 | Ferdig | 12 min | igjen til 1 time | 48 min siden siste lam | Grense 1 time | Vannblære | 01:55 | Lam født | 1 lam, 02:24 | Endre | Fødsel i gang',
+  steps: [],
+  form: null,
+  unsaved: [
+    '«Vannblære» 02:43 er ikke lagret. Fødselen er ferdig 03:12. | Forkast'
+  ],
+  focus: 'LI',
+  overflow: 0
+} 1 fødsel i gang | Binge 3 ferdig 03:12 | «Vannblære» 02:43 er ikke lagret. Fødselen er ferdig 03:12. | Forkast | Søye 2388 | startet 00:40 | Ferdig | 12 min | igjen til 1 time | 48 min siden siste lam | Grense 1 time | Vannblære | 01:55 | Lam født | 1 lam, 02:24 | Endre
+axe refused, ended serious/critical: [] all: [ 'region:moderate' ]
+width 195 overflow 0
+axe 195 serious/critical: [] all: []
+width 390 overflow 0
+width 1440 overflow 0
+console errors [ 'Failed to load resource: net::ERR_CONNECTION_REFUSED' ]

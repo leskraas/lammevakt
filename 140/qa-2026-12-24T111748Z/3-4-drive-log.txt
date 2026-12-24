@@ -1,0 +1,147 @@
+--- C3 form: outside the range
+01:54 {
+  value: '01:54',
+  invalid: 'true',
+  text: '−5 min | −1 min | Må være mellom 01:55 og 03:12. | Lagre tid',
+  mainDisabled: 'true'
+} POSTs sent by «Lagre tid»: 0 2px rgb(238, 241, 236)
+03:20 {
+  value: '03:20',
+  invalid: 'true',
+  text: '−5 min | −1 min | Må være mellom 01:55 og 03:12. | Lagre tid',
+  mainDisabled: 'true'
+} POSTs sent by «Lagre tid»: 0 2px rgb(238, 241, 236)
+Enter in the field: POSTs 1
+--- C3 server: replay of a real set_time request
+captured request: id 2 step 5 at 02:20 cookie <redacted>
+before the step before (01:54) (at 01:54): HTTP 200, answer: refused
+   before: 00:40 Fødsel i gang / 01:55 Vannblære / 02:20 Lam født, lam 1
+   after:  00:40 Fødsel i gang / 01:55 Vannblære / 02:20 Lam født, lam 1
+in the future (03:20) (at 03:20): HTTP 200, answer: refused
+   before: 00:40 Fødsel i gang / 01:55 Vannblære / 02:20 Lam født, lam 1
+   after:  00:40 Fødsel i gang / 01:55 Vannblære / 02:20 Lam født, lam 1
+far in the future (+1 day) (at 02:20): HTTP 200, answer: refused
+   before: 00:40 Fødsel i gang / 01:55 Vannblære / 02:20 Lam født, lam 1
+   after:  00:40 Fødsel i gang / 01:55 Vannblære / 02:20 Lam født, lam 1
+start after the water bag (02:30) (at 02:30, step 3): HTTP 200, answer: refused
+   before: 00:40 Fødsel i gang / 01:55 Vannblære / 02:20 Lam født, lam 1
+   after:  00:40 Fødsel i gang / 01:55 Vannblære / 02:20 Lam født, lam 1
+water bag after the lamb (02:25) (at 02:25, step 4): HTTP 200, answer: refused
+   before: 00:40 Fødsel i gang / 01:55 Vannblære / 02:20 Lam født, lam 1
+   after:  00:40 Fødsel i gang / 01:55 Vannblære / 02:20 Lam født, lam 1
+no cookie, a good time (02:22) (at 02:22): HTTP 401, answer: {"t":10,"i":0,"p":{"k":["error"],"v":[{"t":25,"i":1,"s":{"message":{"t":1,"s":"N
+   before: 00:40 Fødsel i gang / 01:55 Vannblære / 02:20 Lam født, lam 1
+   after:  00:40 Fødsel i gang / 01:55 Vannblære / 02:20 Lam født, lam 1
+control: a good time (02:22) (at 02:22): HTTP 200, answer: saved (not refused)
+   before: 00:40 Fødsel i gang / 01:55 Vannblære / 02:20 Lam født, lam 1
+   after:  00:40 Fødsel i gang / 01:55 Vannblære / 02:22 Lam født, lam 1
+server output lines about refusals: [
+  'Refused [Error]: set_time was refused for lambing 2',
+  'Refused [Error]: set_time was refused for lambing 2',
+  'Refused [Error]: set_time was refused for lambing 2',
+  'Refused [Error]: set_time was refused for lambing 2',
+  'Refused [Error]: set_time was refused for lambing 2'
+]
+--- C3 UI: the other phone moved the steps (M13)
+phone 1 after refused save {
+  h1: 'Binge 3',
+  clock: 'I gang | Binge 3 | 6 min | igjen til 30 min | 24 min siden vannblære | Grense 30 min | «Vannblære» 02:43 er ikke lagret. Må være mellom 02:45 og 03:12. | Forkast | ',
+  steps: [ '02:45 Fødsel i gang', '02:48 Vannblære' ],
+  form: null,
+  unsaved: [
+    '«Vannblære» 02:43 er ikke lagret. Må være mellom 02:45 og 03:12. | Forkast'
+  ],
+  focus: 'Endre tid, Vannblære',
+  overflow: 0
+}
+phone 1 after reload [ '02:45 Fødsel i gang', '02:48 Vannblære' ]
+--- C4 server stopped
+proxy down, direct fetch: ECONNREFUSED
+message after ms 77
+stopped {
+  h1: 'Binge 3',
+  clock: 'I gang | Binge 3 | 6 min | igjen til 30 min | 24 min siden vannblære | Grense 30 min | ',
+  steps: [ '01:50 Fødsel i gang', '02:48 Vannblære' ],
+  form: {
+    value: '02:43',
+    invalid: 'false',
+    text: '−5 min | −1 min | «Vannblære» 02:43 er ikke lagret. Tiden er fortsatt 02:48. | Prøv igjen',
+    mainDisabled: 'false'
+  },
+  unsaved: [ '«Vannblære» 02:43 er ikke lagret. Tiden er fortsatt 02:48.' ],
+  focus: 'BUTTON',
+  overflow: 0
+} button Prøv igjen
+«Prøv igjen» while still stopped {
+  h1: 'Binge 3',
+  clock: 'I gang | Binge 3 | 6 min | igjen til 30 min | 24 min siden vannblære | Grense 30 min | ',
+  steps: [ '01:50 Fødsel i gang', '02:48 Vannblære' ],
+  form: {
+    value: '02:43',
+    invalid: 'false',
+    text: '−5 min | −1 min | «Vannblære» 02:43 er ikke lagret. Tiden er fortsatt 02:48. | Prøv igjen',
+    mainDisabled: 'false'
+  },
+  unsaved: [ '«Vannblære» 02:43 er ikke lagret. Tiden er fortsatt 02:48.' ],
+  focus: 'BUTTON',
+  overflow: 0
+} button Prøv igjen
+form closed {
+  h1: 'Binge 3',
+  clock: 'I gang | Binge 3 | 6 min | igjen til 30 min | 24 min siden vannblære | Grense 30 min | «Vannblære» 02:43 er ikke lagret. Tiden er fortsatt 02:48. | Prøv igjen | Forkast | ',
+  steps: [ '01:50 Fødsel i gang', '02:48 Vannblære' ],
+  form: null,
+  unsaved: [
+    '«Vannblære» 02:43 er ikke lagret. Tiden er fortsatt 02:48. | Prøv igjen | Forkast'
+  ],
+  focus: 'Endre tid, Vannblære',
+  overflow: 0
+}
+form opened again {
+  value: '02:43',
+  invalid: 'false',
+  text: '−5 min | −1 min | «Vannblære» 02:43 er ikke lagret. Tiden er fortsatt 02:48. | Prøv igjen',
+  mainDisabled: 'false'
+}
+server back, «Prøv igjen» {
+  h1: 'Binge 3',
+  clock: 'I gang | Binge 3 | 1 min | igjen til 30 min | 29 min siden vannblære | Grense 30 min | ',
+  steps: [ '01:50 Fødsel i gang', '02:43 Vannblære' ],
+  form: null,
+  unsaved: [],
+  focus: 'Endre tid, Vannblære',
+  overflow: 0
+}
+after reload [ '01:50 Fødsel i gang', '02:43 Vannblære' ]
+--- C4 server process frozen (hangs, no answer)
+message after ms 12410 {
+  value: '02:38',
+  invalid: 'false',
+  text: '−5 min | −1 min | «Vannblære» 02:38 er ikke lagret. Tiden er fortsatt 02:43. | Prøv igjen',
+  mainDisabled: 'true'
+}
+after SIGCONT {
+  h1: 'Binge 3',
+  clock: 'I gang | Binge 3 | 4 min | over 30 min | 34 min siden vannblære | Grense 30 min | ',
+  steps: [ '01:50 Fødsel i gang', '02:38 Vannblære' ],
+  form: null,
+  unsaved: [],
+  focus: 'Endre tid, Vannblære',
+  overflow: 0
+}
+--- C4 server process killed (really stopped)
+killed {
+  h1: 'Binge 3',
+  clock: 'I gang | Binge 3 | 6 min | igjen til 30 min | 24 min siden vannblære | Grense 30 min | ',
+  steps: [ '01:50 Fødsel i gang', '02:48 Vannblære' ],
+  form: {
+    value: '02:43',
+    invalid: 'false',
+    text: '−5 min | −1 min | «Vannblære» 02:43 er ikke lagret. Tiden er fortsatt 02:48. | Prøv igjen',
+    mainDisabled: 'false'
+  },
+  unsaved: [ '«Vannblære» 02:43 er ikke lagret. Tiden er fortsatt 02:48.' ],
+  focus: 'BUTTON',
+  overflow: 0
+} button Prøv igjen
+console errors 9 [ 'Failed to load resource: net::ERR_CONNECTION_REFUSED' ]

@@ -1,0 +1,16 @@
+
+Running 11 tests using 1 worker
+
+  ✓   1 e2e/time.spec.ts:43:1 › a late tap is put right in three taps, and the clock follows, also after a reload on a second phone (4.6s)
+  ✓   2 e2e/time.spec.ts:70:1 › any step can be set with the time picker, one form at a time, and a time outside the range is not saved (7.3s)
+  ✓   3 e2e/time.spec.ts:110:1 › the server refuses a time outside the range or in the future, and moves nothing (3.9s)
+  ✓   4 e2e/time.spec.ts:129:1 › with the server stopped the form stays open with the new time, until «Prøv igjen» (6.2s)
+  ✓   5 e2e/time.spec.ts:158:1 › a time the server refuses after a step on the other phone stays with the reason until «Forkast» (8.8s)
+  ✓   6 e2e/time.spec.ts:195:1 › after a new time the undo bar in the list has it too, and takes back the step (6.2s)
+  ✓   7 e2e/time.spec.ts:215:1 › an older refusal follows a new time: a step that fits now can be tried again, and the others name the right time (13.0s)
+  ✓   8 e2e/time.spec.ts:277:1 › a slow save leaves the focus in the form that was opened since (5.8s)
+  ✓   9 e2e/time.spec.ts:296:1 › a refused time comes into view and names its lamb, also from the form of the last step (5.7s)
+  ✓  10 e2e/time.spec.ts:315:1 › only «Prøv igjen» sends a time that is not saved, and then the focus is on «Endre tid» (6.3s)
+  ✓  11 e2e/time.spec.ts:339:1 › the light button stays where it is, whatever the form says above it (4.2s)
+
+  11 passed (1.2m)

@@ -1,0 +1,28 @@
+
+Running 23 tests using 2 workers
+
+  ✓   1 e2e/clock.spec.ts:10:1 › the last step logged decides the clock, when it runs from and when its limit is reached (10ms)
+  ✓   3 e2e/clock.spec.ts:18:1 › the water bag clock counts to 30 minutes, then past it, and its limit line is full at 45 (4ms)
+  ✓   4 e2e/clock.spec.ts:27:1 › the clock between lambs counts to 1 hour from the last lamb, then past it, and its limit line is full at 1 h 30 min (15ms)
+  ✓   5 e2e/clock.spec.ts:37:1 › a step can be set from the step before it to the one after it, or to now, by the minute and across midnight (4ms)
+  ✓   6 e2e/clock.spec.ts:54:1 › the nearest time is right in the nights the summer time begins and ends (5ms)
+  ✓   2 e2e/actions.spec.ts:26:1 › a start and a «Ferdig» each leave one log row: action, actor, lambing and time (1.4s)
+  ✓   7 e2e/actions.spec.ts:43:1 › the same start or «Ferdig» sent twice is one change and one log row (16ms)
+  ✓   8 e2e/actions.spec.ts:53:1 › when the log row cannot be written, the lambing is as it was (69ms)
+  ✓   9 e2e/actions.spec.ts:68:1 › an actor the action does not allow is refused: nothing changes and nothing is logged (13ms)
+  ✓  10 e2e/actions.spec.ts:77:1 › input an action does not take is refused: nothing changes and nothing is logged (9ms)
+  ✓  11 e2e/actions.spec.ts:91:1 › a «Vannblære» is one step with the time of the tap, and one log row, however often it is sent (18ms)
+  ✓  12 e2e/actions.spec.ts:108:1 › a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged (25ms)
+  ✓  13 e2e/actions.spec.ts:139:1 › a finished lambing takes no «Vannblære» (7ms)
+  ✓  14 e2e/actions.spec.ts:146:1 › a start and a «Ferdig» are saved with the time of the tap, which is never in the future (19ms)
+  ✓  15 e2e/actions.spec.ts:166:1 › a refused step says which step came last, and changes nothing (22ms)
+  ✓  16 e2e/actions.spec.ts:194:1 › each «Lam født» is one more step, with one log row, however often it is sent (10ms)
+  ✓  17 e2e/actions.spec.ts:207:1 › a «Lam født» without its log row, or by an actor it does not allow, changes nothing (8ms)
+  ✓  18 e2e/actions.spec.ts:222:1 › after a lamb no «Vannblære» is saved, whatever its time, and no step from before the lamb (25ms)
+  ✓  19 e2e/actions.spec.ts:244:1 › an undo takes back the last step with one log row, however often it is sent, and the rows from before stay (23ms)
+  ✓  20 e2e/actions.spec.ts:269:1 › an undone «Ferdig» puts the lambing back, and an undone start takes it out for good (33ms)
+  ✓  21 e2e/actions.spec.ts:289:1 › an undo that is refused, or has no log row, changes nothing (19ms)
+  ✓  22 e2e/actions.spec.ts:328:1 › a new time for a step is saved once with one log row, across midnight, and the steps keep their order (25ms)
+  ✓  23 e2e/actions.spec.ts:347:1 › a new time that breaks a rule, or has no log row, changes nothing (41ms)
+
+  23 passed (2.4s)

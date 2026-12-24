@@ -1,0 +1,31 @@
+list -> lambing page: _serverFn requests 0 field 02:48 nb-NO
+−5 and −1: requests 0
+«Lagre tid», server stopped: requests 3 [ 'POST', 'POST', 'GET' ]
+after «Forkast» of the unsaved time: focus H1 []
+form after «Forkast» {
+  value: '02:48',
+  invalid: 'false',
+  text: '−5 min | −1 min | Mellom 01:50 og 03:12 | Lagre tid',
+  mainDisabled: 'false'
+}
+«Prøv igjen» in the message, form closed: requests 1 {
+  h1: 'Binge 3',
+  clock: 'I gang | Binge 3 | 1 min | igjen til 30 min | 29 min siden vannblære | Grense 30 min | ',
+  steps: [ '01:50 Fødsel i gang', '02:43 Vannblære' ],
+  form: null,
+  unsaved: [],
+  focus: 'Endre tid, Vannblære',
+  overflow: 0
+}
+refused: requests 1 [
+  '«Vannblære» 02:00 er ikke lagret. Må være mellom 02:42 og 03:12. | Forkast'
+]
+after «Forkast» of the refused time {
+  h1: 'Binge 3',
+  clock: 'I gang | Binge 3 | 1 min | igjen til 30 min | 29 min siden vannblære | Grense 30 min | ',
+  steps: [ '02:42 Fødsel i gang', '02:43 Vannblære' ],
+  form: null,
+  unsaved: [],
+  focus: 'H1',
+  overflow: 0
+}
