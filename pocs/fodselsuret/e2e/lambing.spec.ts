@@ -6,7 +6,7 @@ const names = (page: Page) => page.getByRole('heading', { level: 2 })
 const count = (page: Page) => page.getByRole('heading', { level: 1 })
 
 test('the farmer starts lambings, sees their clocks and ends them, on two phones', async ({ page, browser, playwright, serve }) => {
-  const { url } = await serve(4115, { SEED: 'Søye 2417:130' })
+  const { url } = await serve({ SEED: 'Søye 2417:130' })
   const requests: Request[] = []
   page.on('request', (request) => request.url().includes('/_serverFn/') && requests.push(request))
   const saves = () => requests.filter((request) => request.method() === 'POST')

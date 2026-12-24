@@ -35,7 +35,7 @@ async function focusIsInView(page: Page, what = page.locator(':focus')) {
 }
 
 test('«Angre» takes back each kind of step, and the clock from before runs again, on both phones', async ({ page, browser, serve }) => {
-  const { url } = await serve(4153, { SEED: 'Søye 2417:50,B:90:20' })
+  const { url } = await serve({ SEED: 'Søye 2417:50,B:90:20' })
   await openFarm(page, url)
   await expect(names(page)).toHaveText(['B', 'Søye 2417'])
   const ewe = row(page, 'Søye 2417')
@@ -82,7 +82,7 @@ test('«Angre» takes back each kind of step, and the clock from before runs aga
 
 test('the bar lies 12 px above the start bar, has no timeout, and goes at the next tap or a reload', async ({ page, serve }) => {
   const long = 'Søye 2417 i bingen innerst til venstre'
-  await openFarm(page, (await serve(4154, { SEED: `A:50,B:40,${long}:30` })).url)
+  await openFarm(page, (await serve({ SEED: `A:50,B:40,${long}:30` })).url)
   await expect(names(page)).toHaveCount(3)
   await tap(page, `Vannblære, ${long}`)
   await expect(bar(page)).toBeVisible()
@@ -120,7 +120,7 @@ test('the bar lies 12 px above the start bar, has no timeout, and goes at the ne
 
 test('with the text at 200 % a step and its time still share a line, and the bar leaves room for the list', async ({ page, serve }) => {
   await page.setViewportSize({ width: 195, height: 422 })
-  await openFarm(page, (await serve(4159)).url)
+  await openFarm(page, (await serve()).url)
   await page.getByLabel('Søye eller binge').fill('Søye 2417 i bingen innerst')
   await tap(page, 'Fødsel i gang')
   await expect(bar(page)).toBeVisible()
@@ -129,7 +129,7 @@ test('with the text at 200 % a step and its time still share a line, and the bar
 })
 
 test('two lambs saved together share the bar, and «Angre» takes back only the last', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4155, { SEED: 'A:50:20' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:50:20' })).url)
   await expect(names(page)).toHaveText(['A'])
   await page.route(calls, gone)
   await tap(page, 'Lam født, A')
@@ -147,7 +147,7 @@ test('two lambs saved together share the bar, and «Angre» takes back only the 
 })
 
 test('without an answer the step stays and the bar says so, until «Prøv igjen» takes it back once', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4156, { SEED: 'A:50' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:50' })).url)
   await expect(names(page)).toHaveText(['A'])
   await tap(page, 'Vannblære, A')
   await expect(bar(page)).toHaveCSS('border-style', 'none')
@@ -171,7 +171,7 @@ test('without an answer the step stays and the bar says so, until «Prøv igjen�
 })
 
 test('an undo after a newer step on the other phone is refused with the reason, until «Forkast»', async ({ page, browser, serve }) => {
-  const { url } = await serve(4157, { SEED: 'A:50,B:40' })
+  const { url } = await serve({ SEED: 'A:50,B:40' })
   await openFarm(page, url)
   await expect(names(page)).toHaveText(['A', 'B'])
   await tap(page, 'Vannblære, A')
@@ -201,7 +201,7 @@ test('an undo after a newer step on the other phone is refused with the reason, 
 })
 
 test('a «Ferdig» or «Lam født» undone on one phone lets the other try its refused step again', async ({ page, browser, serve }) => {
-  const { url } = await serve(4158, { SEED: 'A:50,B:40' })
+  const { url } = await serve({ SEED: 'A:50,B:40' })
   await openFarm(page, url)
   await expect(names(page)).toHaveText(['A', 'B'])
   const other = await openOther(browser, url)
@@ -223,7 +223,7 @@ test('a «Ferdig» or «Lam født» undone on one phone lets the other try its r
 })
 
 test('a step on a lambing whose start the other phone undid says so, and never that it is «ferdig»', async ({ page, browser, serve }) => {
-  const { url } = await serve(4160, { SEED: 'A:50' })
+  const { url } = await serve({ SEED: 'A:50' })
   await openFarm(page, url)
   await expect(names(page)).toHaveText(['A'])
   for (const step of ['Vannblære', 'Ferdig'])
@@ -252,7 +252,7 @@ test('a step on a lambing whose start the other phone undid says so, and never t
 })
 
 test('a step waiting for contact when the other phone undid the start gets that reason', async ({ page, browser, serve }) => {
-  const { url } = await serve(4161, { SEED: 'A:50' })
+  const { url } = await serve({ SEED: 'A:50' })
   await openFarm(page, url)
   await expect(names(page)).toHaveText(['A'])
   await page.getByLabel('Søye eller binge').fill('C')
@@ -268,7 +268,7 @@ test('a step waiting for contact when the other phone undid the start gets that 
 })
 
 test('the bar follows the list: an undo that was saved without an answer is no longer «ikke angret»', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4162, { SEED: 'A:50' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:50' })).url)
   await expect(names(page)).toHaveText(['A'])
 
   await test.step('the list comes later', async () => {
@@ -296,7 +296,7 @@ test('the bar follows the list: an undo that was saved without an answer is no l
 })
 
 test('a refused undo can be tried again when the other phone takes its «Ferdig» back', async ({ page, browser, serve }) => {
-  const { url } = await serve(4163, { SEED: 'A:50' })
+  const { url } = await serve({ SEED: 'A:50' })
   await openFarm(page, url)
   await expect(names(page)).toHaveText(['A'])
   await tap(page, 'Vannblære, A')
@@ -313,7 +313,7 @@ test('a refused undo can be tried again when the other phone takes its «Ferdig�
 })
 
 test('a step that is found to be saved after all gets its bar too', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4164, { SEED: 'A:50' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:50' })).url)
   await expect(names(page)).toHaveText(['A'])
 
   await test.step('by the list', async () => {
@@ -341,7 +341,7 @@ test('a step that is found to be saved after all gets its bar too', async ({ pag
 })
 
 test('without the code an undo is refused, and changes nothing', async ({ page, playwright, serve }) => {
-  await openFarm(page, (await serve(4165, { SEED: 'A:50' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:50' })).url)
   await expect(names(page)).toHaveText(['A'])
   await tap(page, 'Vannblære, A')
   await page.route(calls, gone)
