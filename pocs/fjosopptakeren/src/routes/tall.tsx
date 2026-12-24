@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { week } from '../api'
-import { chevronLeft } from '../icon'
+import { chevronLeft, chevronRight } from '../icon'
 import type { Day, Gap, Night, Numbers } from '../numbers'
 import { Num } from '../parts'
 import { Retry } from '../Retry'
@@ -52,6 +52,7 @@ function Page() {
         {said === null && <><Headline>Venter på det første bildet</Headline><p className="lv-facts">Kameraet har ikke sendt noe ennå.</p></>}
         {n && <Week {...n} />}
       </div>
+      {(n || said === null) && <Link to="/kamera" className="lv-btn lv-bare lv-way">Koble til kamera{chevronRight}</Link>}
     </main>
   )
 }

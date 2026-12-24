@@ -39,7 +39,7 @@ for command in "DELE a.jpg" "RNFR a.jpg" "APPE a.jpg" STOU "REST 3"; do
 done
 ```
 
-After an upload `newest` gives `{"id": "...", "receivedAt": "...Z"}`, and
+After an upload `newest` gives `{"id": "...", "receivedAt": "...Z", "isFirst": true}` for the camera's first ever, and
 `curl -s -H "Authorization: Bearer $KEY"
 "http://127.0.0.1:$PORT/cameras/cam-1/pictures/<id>" | cmp - "$QA_DIR/a.jpg"`
 prints nothing. The same id under `cam-2` is `404 {"error": "unknown picture"}`.

@@ -2,7 +2,7 @@
    them again: .lv-top and .lv-h2 may wrap, for text at 200 %, .lv-big between the hours and the minutes, .lv-shot has no black behind it and does not slide
    under the header, so the whole picture shows, .lv-tag sits 12 px down for the same reason, .lv-heads sticks below the status bar, and .lv-btn has a busy look
    and is always full width and 56 px high, which .lv-back and the bar take back. .lv-cell is a link that answers a press, and
-   .lv-list is only the kind with a day block's headings. */
+   .lv-list has a day block's headings, or the two rows of «Koble til kamera». */
 :root {
   color-scheme: dark;
   --bg: #111412; --raised: #1a1f1b; --control: #2b332c; --pressed: #3a443b; --line: #2f3630; --track: #39413a; --edge: #737d74; --muted: #aab3aa; --run: #c3ccc2; --text: #eef1ec; --past: #ffb43d; --fill: #dbe3d9; --on-fill: #111412;
@@ -75,6 +75,7 @@ html:has(.lv-marks) { scroll-padding-bottom: var(--marks); } /* what has the key
 .lv-dock { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); pointer-events: auto; }
 .lv-dock .lv-btn { padding: 0 8px; } /* «Måtte hjelpe» with its icon fits one line from 351 px */
 .lv-dock .lv-btn[aria-disabled=true] { background: none; color: var(--muted); cursor: default; } /* the script has not loaded */
+.lv-unsaved { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px dashed var(--edge); border-radius: 12px; font-size: 16px; }
 .lv-undo { display: flex; align-items: center; gap: 8px; min-height: 56px; margin: 0 16px; padding: 4px 4px 4px 16px; border-radius: 14px; background: var(--pressed); box-shadow: var(--shadow-lifted); pointer-events: auto; }
 .lv-undo p { flex: 1; min-width: 0; }
 .lv-undo > .lv-muted, .lv-undo > p:last-child { padding-right: 14px; } /* they end where the word in the button does */
@@ -158,6 +159,7 @@ h1:focus { outline: none; } /* the focus only rests here when the button that ha
 /* «Tall for 7 dager» */
 .tall { padding: 0 16px calc(28px + env(safe-area-inset-bottom)); }
 .tall .number-row { margin-top: 12px; } .tall > .lv-btn { margin-top: 20px; } .tall .lv-h3 { margin-top: 28px; } .note { margin-top: 2px; }
+main > .tall + .lv-way { margin-bottom: calc(16px + env(safe-area-inset-bottom)); }
 .tall .lv-list { margin: 10px 0 0; list-style: none; container-type: inline-size; font-size: 16px; }
 .lv-heads { position: sticky; top: env(safe-area-inset-top); z-index: 1; padding: 11px 0 8px; background: var(--raised); color: var(--muted); font-size: 14px; line-height: 1.25; }
 .lv-day { padding: 11px 0; border-top: 1px solid var(--line); }
@@ -189,3 +191,21 @@ h1:focus { outline: none; } /* the focus only rests here when the button that ha
 .alerts h1 { display: flex; align-items: center; gap: 10px; } .alerts h1 svg { flex: none; }
 .about { min-height: 124px; padding-bottom: 16px; } .about p { margin-top: 8px; } /* room for three lines, so the button stands 184 px down */
 .alerts [role=status] { min-height: 40px; padding-top: 9px; }
+
+/* «Koble til kamera» */
+.setup-title { padding: 0 16px 12px; }
+.setup { padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); }
+.where { min-height: 76px; } /* two lines and the fact, so the list stands still */
+@media (max-width: 250px) { .where { min-height: 146px; } } /* text at 200 % */
+.setup .lv-list { margin: 8px 0 0; padding: 0 16px; list-style: none; }
+.row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 4px 0; color: var(--muted); }
+.row + .row { border-top: 1px solid var(--line); }
+.done { color: var(--text); }
+.ring { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 2px dashed var(--edge); border-radius: 50%; }
+.done .ring { border: 0; background: var(--fill); color: var(--on-fill); } .ring svg { width: 16px; height: 16px; stroke-width: 3; }
+.row > :nth-child(2) { min-width: 0; }
+.row-time { flex: none; width: min-content; min-width: 42px; margin-left: auto; font-size: 15px; text-align: right; } /* room for the time from the start; one with its date takes two lines */
+@media (max-width: 359px) { .row { gap: 8px; } }
+@media (max-width: 250px) { .row { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 8px; } .setup .lv-list { padding: 0 12px; } .row-time { grid-column: 2; width: auto; min-height: 2.7em; margin: 0; text-align: left; } }
+.setup .lv-unsaved { margin-top: 16px; }
+.setup .lv-btn { margin-top: 16px; }
