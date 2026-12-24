@@ -44,7 +44,7 @@ end it, take back the last step, see what was not saved, and open one lambing's 
   at 300 px and narrower, a step's time field below «−5 min» and «−1 min» at 350 px and narrower, and «Vannblære» above «Lam født» and the name above «Ferdig» at 250 px and narrower. «Endre» stands
   below the two steps at 300 px and narrower. A long time breaks between the hours and the minutes when it has no room: «1 t»
   above «30 min». Nothing runs outside its card, and the page is no wider than the phone. A 390 px phone with the text at 200 %
-  is 195 px.
+  is 195 px. At 190 px and narrower the dashed frame has less room at its sides, so «Vannblære» keeps off its line.
 - «Ingen kontakt.» with «Prøv igjen», when the server can't answer as the page opens.
 
 ## How to get to it
