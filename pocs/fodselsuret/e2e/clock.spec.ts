@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { reading, runningClock, type Step } from '../src/clock'
+import { allowedTimes, isAllowed, nearestTime, rangeText, reading, runningClock, type Step } from '../src/clock'
 
 // Which clock runs, without a browser. The limits are Nortura's: GLOSSARY.md.
 
@@ -32,4 +32,28 @@ test('the clock between lambs counts to 1 hour from the last lamb, then past it,
   expect(reading(steps, at('03:12'))).toMatchObject({ toLimit: 12, past: false, toLimitShare: 0.8, fact: '48 min siden siste lam' })
   expect(reading(steps, at('03:24'))).toMatchObject({ toLimit: 0, past: true, pastShare: 0 })
   expect(reading(steps, at('03:54'))).toMatchObject({ toLimit: 30, past: true, pastShare: 1 })
+})
+
+test('a step can be set from the step before it to the one after it, or to now, by the minute and across midnight', () => {
+  const oslo = (time: string) => Date.parse(`2027-04-${time}+02:00`)
+  const steps: Step[] = [{ kind: 'started', at: oslo('05T23:50:40') }, { kind: 'water_bag', at: oslo('06T00:10:20') }, { kind: 'lamb', at: oslo('06T00:30:00') }]
+  const now = oslo('06T00:45:10')
+  const [first, middle, last] = steps.map((step) => allowedTimes(steps, step, now))
+  expect([first, middle, last].map((range) => rangeText(range, now))).toEqual(['senest 00:10', 'mellom 23:50 og 00:30', 'mellom 00:10 og 00:45'])
+  const allowed = (range: typeof first, ...times: string[]) => times.map((time) => isAllowed(oslo(time), range))
+  expect(allowed(first, '05T12:00:00', '06T00:10:59', '06T00:11:00')).toEqual([true, true, false])
+  expect(allowed(middle, '05T23:49:59', '05T23:50:00', '06T00:30:59', '06T00:31:00')).toEqual([false, true, true, false])
+  expect(allowed(last, '06T00:09:59', '06T00:10:00', '06T00:45:59', '06T00:46:00')).toEqual([false, true, true, false])
+
+  expect(nearestTime(oslo('06T00:10:20'), '23:55')).toBe(oslo('05T23:55:00'))
+  expect(nearestTime(oslo('05T23:50:40'), '00:05')).toBe(oslo('06T00:05:00'))
+  expect(nearestTime(oslo('06T00:10:20'), '00:10')).toBe(oslo('06T00:10:00'))
+  expect(nearestTime(oslo('06T00:10:20'), ''), 'an empty field').toBeUndefined()
+})
+
+test('the nearest time is right in the nights the summer time begins and ends', () => {
+  const begins = Date.parse('2027-03-28T03:10:00+02:00')
+  expect(nearestTime(begins, '01:50')).toBe(Date.parse('2027-03-28T01:50:00+01:00'))
+  expect(nearestTime(begins, '02:30'), 'an hour that is skipped').toBeUndefined()
+  expect(nearestTime(Date.parse('2027-10-31T03:10:00+01:00'), '01:50')).toBe(Date.parse('2027-10-31T01:50:00+02:00'))
 })

@@ -14,6 +14,33 @@ export function runningClock(steps: Step[]) {
   return { ...CLOCKS[kind], kind, since: at, limitAt: at + CLOCKS[kind].limit * 60_000 }
 }
 
+export const MINUTE = 60_000
+/** Times are compared by the whole minute, here and on the server. */
+const minuteOf = (at: number) => Math.floor(at / MINUTE)
+export const sameMinute = (one: number, other: number) => minuteOf(one) === minuteOf(other)
+
+/** Where a step's time can be set. The first step has no `from`. */
+type Range = { from?: number; to: number }
+
+/** From the step logged before it to the one logged after it, or to now. `set_time` in `actions.server.ts` has the same rule, on the steps as they are when it saves. */
+export function allowedTimes(steps: Step[], step: Step, now: number): Range {
+  const i = steps.indexOf(step)
+  return { from: steps[i - 1]?.at, to: Math.min(steps[i + 1]?.at ?? now, now) }
+}
+export const isAllowed = (at: number, { from = -Infinity, to }: Range) => minuteOf(from) <= minuteOf(at) && minuteOf(at) <= minuteOf(to)
+export const rangeText = ({ from, to }: Range, now: number) => (from === undefined ? `senest ${startTime(to, now)}` : `mellom ${startTime(from, now)} og ${startTime(to, now)}`)
+
+/** The time nearest `own` when the clock in the barn shows `clock`, such as 23:55. None for an empty field, or an hour the summer time skips. */
+export function nearestTime(own: number, clock: string) {
+  const minutes = (text: string) => Number(text.slice(0, 2)) * 60 + Number(text.slice(3))
+  const from = minuteOf(own) * MINUTE
+  const shift = minutes(clock) - minutes(clockTime(own))
+  return [-1440, 0, 1440]
+    .flatMap((day) => [-60, 0, 60].map((hour) => from + (shift + day + hour) * MINUTE)) // an hour off when the summer time begins or ends between them
+    .filter((at) => clockTime(at) === clock && Math.abs(at - from) <= 13 * 60 * MINUTE) // never the day before or after instead
+    .sort((a, b) => Math.abs(a - from) - Math.abs(b - from))[0] as number | undefined
+}
+
 const DAY_LIMIT = 20 * 60 // minutes: older than this, a time needs its date
 
 /** What the running clock shows. Whole minutes, so the words, the number and the colour turn together. */

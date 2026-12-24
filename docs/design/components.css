@@ -504,6 +504,15 @@
   overflow: hidden;
   box-shadow: var(--shadow-surface);
 }
+/* Time form, under a step in an lv-list: two buttons, an input type="time", a div with the allowed range or what replaces it, and an lv-main. */
+.lv-time { flex: 1 0 100%; display: grid; grid-template-columns: auto auto minmax(0,1fr); gap: 8px; padding: 6px 0 10px; }
+.lv-time > .lv-field { height: 48px; -webkit-appearance: none; appearance: none; text-align: left; }
+.lv-time > .lv-field::-webkit-calendar-picker-indicator { display: none; }
+.lv-time > .lv-field::-webkit-date-and-time-value { text-align: left; }
+.lv-time > .lv-field[aria-invalid=true] { padding: 0 13px; border: 2px solid var(--text); }
+.lv-time > div, .lv-time > .lv-main { grid-column: 1 / -1; }
+.lv-time > div { min-height: 23px; } /* the range and what replaces it take the same room */
+.lv-time:has([aria-invalid=true]) > .lv-main { background: var(--pressed); box-shadow: none; color: var(--text); cursor: default; transform: none; }
 .lv-cap {
   display: flex;
   align-items: baseline;

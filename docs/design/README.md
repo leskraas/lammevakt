@@ -179,6 +179,12 @@ A logged step keeps its place, without a surface, with a check and the time.
 When larger text leaves no room side by side, the two steps stand above each other, the start field above its button,
 the name above «Ferdig», and «Prøv igjen» above «Forkast» in a dashed frame.
 
+**Time form** (`lv-time`). Under a step in the list of steps: «−5 min», «−1 min» and the phone's own time picker on one
+line, 48 high, then the allowed range in `muted`, then «Lagre tid» as the light button. The two buttons change only the
+field. A time outside the range gets a 2 px `text` edge, an icon and «Må være mellom 01:55 og 03:12.» in the range's
+place, and «Lagre tid» in `pressed`. A time that did not get through has a dashed frame there, and «Prøv igjen». With
+larger text the picker stands below the two buttons.
+
 **Undo bar** (`lv-undo`). Says what was saved and when, only after the server
 answered, in a fixed place above the buttons. No «er du sikker?». An undo that
 did not get through, or that the server refused, makes it dashed and without

@@ -1,13 +1,19 @@
 import type { Reason } from './actions.server'
+import { sameMinute, type Step } from './clock'
 import type { Lambing } from './db.server'
 import { store } from './store'
 
 export type StepTap = 'water_bag' | 'lamb' | 'finish'
 /** A tap with its own key and time, so sending it again is the same change. `refused` is why it can never be saved. */
-export type Tap = { key: string; at: number; refused?: Reason } & ({ kind: 'start'; name: string } | { kind: StepTap; id: number })
+export type Tap = { key: string; at: number; refused?: Reason } & ({ kind: 'start'; name: string } | { kind: StepTap; id: number } | NewTime)
+/** A new time, `at`, for a step that is there. Its key names the step, so a later one takes its place. */
+type NewTime = { kind: 'time'; id: number; step: number; of: Step['kind'] }
+export type TimeTap = Extract<Tap, NewTime>
 
 export const TAP_NAMES = { start: 'Fødsel i gang', water_bag: 'Vannblære', lamb: 'Lam født', finish: 'Ferdig' }
 export const STEP_NAMES = { started: TAP_NAMES.start, water_bag: TAP_NAMES.water_bag, lamb: TAP_NAMES.lamb, finished: TAP_NAMES.finish }
+
+export const nameOf = (tap: Tap) => (tap.kind === 'time' ? STEP_NAMES[tap.of] : TAP_NAMES[tap.kind])
 
 /** Every lambing as it was last listed, with its end once an answer says when. Like the taps, it outlives the list. */
 export const seen = new Map<number, Lambing & { finishedAt?: number }>()
@@ -29,7 +35,9 @@ export const drop = (gone: Tap[]) => taps.set(taps.get().filter(({ key }) => !go
  */
 export function savedStep(tap: Tap, lambings: Lambing[]) {
   if (tap.kind === 'start') return lambings.find(({ key }) => key === tap.key)?.steps[0]
-  return lambings.find(({ id }) => id === tap.id)?.steps.find(({ kind, key }) => (tap.kind === 'lamb' ? key === tap.key : kind === tap.kind))
+  const steps = lambings.find(({ id }) => id === tap.id)?.steps
+  if (tap.kind === 'time') return steps?.find(({ id, at }) => id === tap.step && sameMinute(at, tap.at))
+  return steps?.find(({ kind, key }) => (tap.kind === 'lamb' ? key === tap.key : kind === tap.kind))
 }
 
 /** A lambing's unsaved steps in the order they are sent: «Ferdig» last, since nothing can be logged after it. */

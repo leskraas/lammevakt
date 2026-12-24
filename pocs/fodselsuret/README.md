@@ -32,6 +32,12 @@ gone from its lambing is undone, whatever was answered. An undo the server refus
 the bar is gone. `src/Lambings.tsx` draws both the list and the page (`src/LambingPage.tsx`) from the same state, and the
 routes under `src/routes/_farm.tsx` only hold the addresses, so moving between them asks the server nothing.
 
+Each step there has «Endre tid», and the last step's form is open from the start (`src/TimeForm.tsx`). A step can be set from the
+step before it to the step after it, or to now, by the whole minute. The page works that out in `src/clock.ts` (`allowedTimes`,
+`nearestTime`), and the action `set_time` checks it again against the steps as they are when it saves. A new time that isn't
+saved lives with the other taps in `src/unsaved.ts`: it stays in its form with «Prøv igjen», or as a message when the form is
+closed. Once the steps no longer allow it, it has the allowed times and only «Forkast».
+
 Every change goes through `runAction` in `src/actions.server.ts` and leaves a row in the table `action_log`: the
 action, who acted, the lambing and the time (ADR 0005). No screen shows the log.
 
