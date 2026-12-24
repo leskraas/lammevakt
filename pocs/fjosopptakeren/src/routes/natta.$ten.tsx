@@ -22,10 +22,10 @@ export const Route = createFileRoute('/natta/$ten')({
 })
 
 function TenMinutes() {
-  const { tapped } = useLocation().state
+  const { tapped, __TSR_index: place } = useLocation().state
   const { history } = useRouter()
   const navigate = Route.useNavigate()
-  const { ten, picture, now, list, silent, step, show } = useTen(Route.useParams().ten, tapped, (ten) => {
+  const { ten, picture, now, pictures, at, show, back, on } = useTen(Route.useParams().ten, place, tapped, (ten) => {
     navigate({ to: '/natta/$ten', params: { ten }, replace: true, state: true, resetScroll: false }) // Natta is still one step back
   })
   const title = useRef<HTMLHeadingElement>(null)
@@ -33,11 +33,9 @@ function TenMinutes() {
 
   useLayoutEffect(() => title.current?.focus({ preventScroll: true }), [])
 
-  const pictures = list?.pictures ?? []
-  const at = pictures.findIndex(({ id }) => id === picture?.id)
   const start = Date.parse(ten)
-  const button = (by: number, beyond?: Picture | null) => ({ 'aria-disabled': silent || !(!list || pictures[at + by] || beyond), onClick: () => step(by) }) // until the list is here the taps are kept, so it looks ready
-  const name = (by: number, inside: string, beyond?: Picture | null) => (pictures[at + by] || !beyond ? inside : `Til ${timeOf(beyond.receivedAt)}`)
+  const button = ({ off, press }: typeof on) => ({ 'aria-disabled': off, onClick: press })
+  const name = ({ beyond }: typeof on, inside: string) => (beyond ? `Til ${timeOf(beyond.receivedAt)}` : inside)
 
   return (
     <main className="ten-page">
@@ -66,8 +64,8 @@ function TenMinutes() {
             style={{ '--at': at / (pictures.length - 1) } as React.CSSProperties} onChange={(event) => show(pictures[event.target.valueAsNumber])} />
         ) : <div className="lv-slider" />}
         <div className="steps">
-          <button className="lv-btn" type="button" {...button(-1, list?.before)}>{chevronLeft}{name(-1, 'Forrige', list?.before)}</button>
-          <button className="lv-btn" type="button" {...button(1, list?.after)}>{name(1, 'Neste', list?.after)}{chevronRight}</button>
+          <button className="lv-btn" type="button" {...button(back)}>{chevronLeft}{name(back, 'Forrige')}</button>
+          <button className="lv-btn" type="button" {...button(on)}>{name(on, 'Neste')}{chevronRight}</button>
         </div>
       </div>
     </main>

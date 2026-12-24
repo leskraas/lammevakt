@@ -61,7 +61,7 @@ For «Fjøset», «Natta» with its ten minutes, and «Tall for 7 dager», set f
 | --- | --- |
 | Questions to `/_serverFn/` while «Fjøset» is open | 1 every 5 seconds, 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» unless one is on its way |
 | Questions to `/_serverFn/` when «Natta» is opened, and the size of the answer | 1, under 20 kB for a day without gaps; under 35 kB with 144 gaps, the most a day can have |
-| Questions to `/_serverFn/` when ten minutes are opened from «Natta», for each ten minutes gone on into, and on the way back | 1, 1, then 0 |
+| Questions to `/_serverFn/` when ten minutes are opened from «Natta», for each ten minutes gone on into, for ones that are over gone back into, and on the way back to «Natta» | 1, 1, 0, 0 |
 | Questions to `/_serverFn/` while «Natta», or ten minutes opened from it, stays open | 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» |
 | Small pictures (`/bilde/<id>`) fetched when «Natta» is opened at 390 × 844 with 17,280 pictures | 30 of 145 |
 | Questions to `/_serverFn/` from «Tall for 7 dager» | 1 when opened, 1 when it becomes visible again and 1 for each tap on «Prøv igjen», and only the last one still waits |

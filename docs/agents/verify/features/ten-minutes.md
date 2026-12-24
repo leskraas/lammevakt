@@ -22,7 +22,8 @@
 - A picture that has come is not downloaded again before Natta is left: not on the way back, nor on a step back, nor when the
   ten minutes are opened again.
 - Until the list is here the count is empty, and taps on «Forrige» and «Neste» are kept and taken when it comes, also on into
-  other ten minutes. A picture on its way leaves the box empty.
+  other ten minutes. A list that has not come in 5 seconds counts as failed. A picture on its way leaves the box empty.
+- The list of ten minutes that are over is kept until the page is left, so going back into them asks for nothing.
 
 Not built yet (#93): saying that a list or a picture failed (the buttons only look off when a list does), and fetching only the
 picture where the finger rests in a drag. Ten minutes without pictures show only «02:00–02:10» and where the buttons lead.
@@ -39,6 +40,6 @@ Launch as [newest-picture.md](newest-picture.md) says and fill a day as [natta.m
 - A slow list: hold `/_serverFn/` for 2 seconds with `page.route`, and tap «Neste» twice.
 - For the hour that comes twice, stop the receiver's clock as `setClock` in `e2e/barn.ts` does.
 - Evidence: screenshots at 195, 320, 390 and 1440 px, and the questions to `/_serverFn/`: 1 to open, 0 on the way back,
-  and 1 for each ten minutes gone on into.
+  and 1 for each ten minutes gone on into, but 0 for ones that are over and were open already.
 - Count downloads without `page.route`, which turns the browser's cache off, and let the browser forget first, with
   `HeapProfiler.collectGarbage` as `forget` in `e2e/barn.ts` does. A way back within seconds hides a second download.

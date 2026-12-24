@@ -161,7 +161,12 @@ test('the buttons go on into the ten minutes before and after, also across a gap
   await previous(page).tap()
   await shows('2027-04-06T21:40Z', '23:41:00', 'Bilde 1 av 1', '23:40–23:50', ['Forrige', 'Til 02:19'])
   await off(previous(page))
-  expect(asked, 'one question for each ten minutes').toHaveLength(4)
+  expect(asked, '02:20 was here already, and 02:30 can have grown').toHaveLength(3)
+  for (let i = 0; i < 2; i++) await next(page).tap()
+  await shows('2027-04-07T00:20Z', '02:20:01', 'Bilde 1 av 2', '02:20–02:30', ['Til 02:19', 'Neste'])
+  for (let i = 0; i < 2; i++) await previous(page).tap()
+  await shows('2027-04-06T21:40Z', '23:41:00', 'Bilde 1 av 1', '23:40–23:50', ['Forrige', 'Til 02:19'])
+  expect(asked, 'ten minutes that are over are asked for once').toHaveLength(3)
 
   await page.reload()
   await shows('2027-04-06T21:40Z', '23:41:00', 'Bilde 1 av 1', '23:40–23:50', ['Forrige', 'Til 02:19'])
@@ -173,7 +178,7 @@ test('the buttons go on into the ten minutes before and after, also across a gap
 test('taps while the list is on its way are kept, and taken when it comes, also on into other ten minutes', async ({ page, barn }) => {
   await page.goto(barn.url)
   const start = Date.parse('2027-04-07T00:20:01Z')
-  barn.fill(await barn.draw(page, '#345'), Array.from({ length: 12 }, (_, i) => start + i * 150_000)) // four in each
+  barn.fill(await barn.draw(page, '#345'), Array.from({ length: 16 }, (_, i) => start + (i - 4) * 150_000)) // four in each
   await page.goto(`${barn.url}natta`)
   await expect(cell(page, '02:20')).toBeVisible()
   await page.route('**/_serverFn/**', async (route) => {
@@ -199,12 +204,66 @@ test('taps while the list is on its way are kept, and taken when it comes, also 
   await expect(count(page)).toHaveText('Bilde 2 av 4')
   await expect(time(page)).toHaveText('02:42:31')
 
-  await previous(page).tap()
-  await previous(page).tap() // «Til 02:37»
-  await twoTaps(previous(page), '02:37:31')
+  for (let i = 0; i < 9; i++) await previous(page).tap() // back through 02:30, which is here already
+  await expect(time(page)).toHaveText('02:20:01')
+  await previous(page).tap() // «Til 02:17»
+  await twoTaps(previous(page), '02:17:31')
   await page.goBack()
   await page.waitForTimeout(2_500)
   await expect(page, 'a list that comes after the farmer has left moves nothing').toHaveURL(`${barn.url}natta`)
+})
+
+test('a list that has not come in 5 seconds turns the buttons off, and the taps kept until then are dropped', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  barn.fill(await barn.draw(page, '#345'), ['2027-04-07T00:20:01Z', '2027-04-07T00:20:16Z'].map(Date.parse))
+  await page.goto(`${barn.url}natta`)
+  await expect(cell(page, '02:20')).toBeVisible()
+  await page.route('**/_serverFn/**', () => {}) // never answered
+  await cell(page, '02:20').tap()
+  await next(page).tap()
+  await expect(next(page)).toBeEnabled()
+  for (const button of [previous(page), next(page)]) await expect(button).toBeDisabled({ timeout: 7_000 })
+  await expect(time(page)).toHaveText('02:20:01')
+  await expect(count(page)).toHaveText(/^\s*$/)
+})
+
+test('a button into other ten minutes opens the nearest end of them, also when two pictures were numbered in the other order', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  barn.fill(await barn.draw(page, '#345'), ['2027-04-07T00:19:00.000Z', '2027-04-07T00:19:59.020Z', '2027-04-07T00:19:59.000Z',
+    '2027-04-07T00:20:01.020Z', '2027-04-07T00:20:01.000Z', '2027-04-07T00:21:00.000Z'].map(Date.parse))
+  await page.goto(`${barn.url}natta/2027-04-07T00:10Z`)
+  for (let i = 2; i <= 3; i++) {
+    await next(page).tap()
+    await expect(count(page)).toHaveText(`Bilde ${i} av 3`)
+  }
+  await next(page).tap()
+  await expect(page).toHaveURL(`${barn.url}natta/2027-04-07T00:20Z`)
+  await expect(count(page)).toHaveText('Bilde 1 av 3')
+  await page.reload()
+  await expect(count(page)).toHaveText('Bilde 1 av 3')
+  await previous(page).tap()
+  await expect(page).toHaveURL(`${barn.url}natta/2027-04-07T00:10Z`)
+  await expect(count(page)).toHaveText('Bilde 3 av 3')
+})
+
+test('a jump in the history between two ten minutes shows the ones in the address', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  barn.fill(await barn.draw(page, '#345'), ['2027-04-07T00:20:01Z', '2027-04-07T00:21:01Z', '2027-04-07T01:00:01Z', '2027-04-07T01:10:01Z'].map(Date.parse))
+  await page.goto(`${barn.url}natta/2027-04-07T00:20Z`)
+  await expect(count(page)).toHaveText('Bilde 1 av 2')
+  await page.getByRole('link', { name: 'Natta', exact: true }).tap()
+  await cell(page, '03:00').tap()
+  await next(page).tap() // «Til 03:10»: the same place in the history
+  await expect(page).toHaveURL(`${barn.url}natta/2027-04-07T01:10Z`)
+  await expect(count(page)).toHaveText('Bilde 1 av 1')
+  await page.evaluate(() => history.go(-2))
+  await expect(page).toHaveURL(`${barn.url}natta/2027-04-07T00:20Z`)
+  await expect(time(page)).toHaveText('02:20:01')
+  await expect(count(page)).toHaveText('Bilde 1 av 2')
+  await page.evaluate(() => history.go(2))
+  await expect(page).toHaveURL(`${barn.url}natta/2027-04-07T01:10Z`)
+  await expect(time(page)).toHaveText('03:10:01')
+  await expect(count(page)).toHaveText('Bilde 1 av 1')
 })
 
 test('on a phone on its side the picture fills the height, and all the rest is beside it without scrolling', async ({ page, barn }) => {
