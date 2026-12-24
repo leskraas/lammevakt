@@ -1,9 +1,10 @@
 import { createFileRoute, Link, notFound, useLocation, useRouter } from '@tanstack/react-router'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { pictureUrl, tenMinutes, type Picture } from '../api'
+import { pictureUrl, type Picture } from '../api'
 import { hold } from '../held'
 import { chevronLeft, chevronRight } from '../icon'
 import { isTen, TEN, timeOf, timeWithSecondsOf } from '../times'
+import { useTen } from '../useTen'
 
 /** What Natta knows when a picture is tapped. It stays with the place in the history, also through a reload. */
 declare module '@tanstack/react-router' {
@@ -17,42 +18,28 @@ export const Route = createFileRoute('/natta/$ten')({
     if (!isTen(params.ten)) throw notFound()
   },
   head: ({ params }) => ({ meta: [{ title: `${isTen(params.ten) ? `Bilder fra ${timeOf(Date.parse(params.ten))}` : 'Siden finnes ikke'}, Fjøset` }] }),
-  remountDeps: ({ params }) => params,
   component: TenMinutes,
 })
 
 function TenMinutes() {
-  const { ten } = Route.useParams()
-  const { tapped } = useLocation().state
+  const { tapped, __TSR_index: place } = useLocation().state
   const { history } = useRouter()
-  const [pictures, setPictures] = useState<Picture[]>([])
-  const [picture, setPicture] = useState<Picture>()
-  const [now, setNow] = useState<number>()
+  const navigate = Route.useNavigate()
+  const { ten, picture, now, pictures, at, show, back, on } = useTen(Route.useParams().ten, place, tapped, (ten) => {
+    navigate({ to: '/natta/$ten', params: { ten }, replace: true, state: true, resetScroll: false }) // Natta is still one step back
+  })
   const title = useRef<HTMLHeadingElement>(null)
   const left = useRef(false)
+  const [sliding, setSliding] = useState(false) // the slider has the focus and says the time and the place itself, so nothing else says them again
 
-  // Not while rendering: the server does not know what was tapped.
-  useLayoutEffect(() => {
-    setPicture(tapped?.picture)
-    setNow(tapped?.now)
-    title.current?.focus({ preventScroll: true })
-    tenMinutes({ data: ten }).then((told) => {
-      setPictures(told.pictures)
-      setPicture(told.pictures.find(({ id }) => id === tapped?.picture.id) ?? told.pictures[0])
-      setNow(told.now)
-    }, () => {}) // without an answer the count stays empty (#18 has the rest)
-  }, [])
+  useLayoutEffect(() => title.current?.focus({ preventScroll: true }), [])
 
-  // By the id, never the time: two pictures can have the same.
-  const at = pictures.findIndex(({ id }) => id === picture?.id)
-  const step = (by: number) => ({
-    'aria-disabled': !pictures[at + by],
-    onClick: () => pictures[at + by] && setPicture(pictures[at + by]),
-  })
   const start = Date.parse(ten)
+  const button = ({ off, press }: typeof on) => ({ 'aria-disabled': off, onClick: () => { setSliding(false); press() } }) // a tap can leave the focus on the slider
+  const name = ({ beyond }: typeof on, inside: string) => (beyond ? `Til ${timeOf(beyond.receivedAt)}` : inside)
 
   return (
-    <main>
+    <main className="ten-page">
       <header className="lv-top">
         <Link className="lv-btn lv-bare lv-back" to="/natta" resetScroll={false} onClick={(event) => {
           if (!tapped || event.metaKey || event.ctrlKey || event.shiftKey) return
@@ -68,14 +55,18 @@ function TenMinutes() {
         {picture && <img className="lv-img" key={picture.id} decoding="sync" src={pictureUrl(picture.id)} alt={`Bilde fra fjøset, ${timeWithSecondsOf(picture.receivedAt)}`} ref={hold} />}
       </div>
       <div className="ten">
-        <h1 className="lv-big" ref={title} tabIndex={-1} aria-live="polite">{picture ? timeWithSecondsOf(picture.receivedAt) : '\u00a0'}</h1>
+        <h1 className="lv-big" ref={title} tabIndex={-1} aria-live={sliding ? 'off' : 'polite'}>{picture ? timeWithSecondsOf(picture.receivedAt) : '\u00a0'}</h1>
         <p className="lv-facts lv-muted">
-          <span role="status">{at < 0 ? '\u00a0' : `Bilde ${at + 1} av ${pictures.length}`}</span>
+          <span role="status" aria-live={sliding ? 'off' : 'polite'}>{at < 0 ? '\u00a0' : `Bilde ${at + 1} av ${pictures.length}`}</span>
           <span>{now && `${timeOf(start)}–${timeOf(now > start ? Math.min(start + TEN, now) : start + TEN)}`}</span>
         </p>
+        {picture && pictures.length > 1 ? (
+          <input className="lv-slider" type="range" aria-label="Bilde" aria-valuetext={`${timeWithSecondsOf(picture.receivedAt)}, bilde ${at + 1} av ${pictures.length}`} min={0} max={pictures.length - 1} value={at}
+            style={{ '--at': at / (pictures.length - 1) } as React.CSSProperties} onFocus={() => setSliding(true)} onBlur={() => setSliding(false)} onChange={(event) => show(pictures[event.target.valueAsNumber])} />
+        ) : <div className="lv-slider" />}
         <div className="steps">
-          <button className="lv-btn" type="button" {...step(-1)}>{chevronLeft}Forrige</button>
-          <button className="lv-btn" type="button" {...step(1)}>Neste{chevronRight}</button>
+          <button className="lv-btn" type="button" {...button(back)}>{chevronLeft}{name(back, 'Forrige')}</button>
+          <button className="lv-btn" type="button" {...button(on)}>{name(on, 'Neste')}{chevronRight}</button>
         </div>
       </div>
     </main>

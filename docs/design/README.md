@@ -152,6 +152,11 @@ bars, since the ewe may be at the edge. One that can't be fetched is a dashed bo
 with its time. A gap over 10 minutes is a dashed cell with its length,
 start and end. One going on now stands on top with an amber frame and «06:03–nå» (`lv-gap lv-gapnow`).
 
+**Slider** (`lv-slider`). Through the pictures of ten minutes, one step for each. A native range input, 48 px high, so
+the arrow keys, Home and End work: a 10 px track, `run` up to the thumb and `track` after it, and a 28 px thumb in
+`text`. It says the time and the place, «02:24:01, bilde 17 av 40». With one picture it is hidden and keeps its room.
+`screens.html` still draws a strip of small pictures instead.
+
 **Lambing** (`lv-lamb`, `lv-steps`). Always name, number, facts, line, steps.
 Sorted by the limit that comes first; passing time alone never reorders the
 list. «Ferdig» sits by the name, far from the steps. A long name wraps. On
