@@ -1,0 +1,14 @@
+      5     Error: element(s) not found
+      5     Error: expect(locator).toBeVisible() failed
+      4     Error: expect(locator).toHaveText(expected) failed
+      1     e2e/marks.spec.ts:107:1 › a mark that is refused or gets no answer in 10 seconds says so, and a new tap sends the same one 
+      1     e2e/marks.spec.ts:136:3 › a new tap after a visit to «Natta», while the mark is still on its way, hears that it is stored 
+      1     e2e/marks.spec.ts:158:1 › «Angre» takes the stored mark back: the bar goes, nothing moves, and the focus is on the heading 
+      1     e2e/marks.spec.ts:217:1 › «Angre» refused or without an answer in 10 seconds says so, and «Prøv igjen» takes back that mark alone, also when it is already gone 
+      1     e2e/marks.spec.ts:256:3 › a tap on the same button while «Angre» is on its way makes a new mark that stays stored when «Angre» is refused 
+      1     e2e/marks.spec.ts:333:1 › back from «Natta» a tap has the receiver’s time before the receiver has answered again 
+      1     e2e/marks.spec.ts:346:1 › on a small phone, and with text at 200 %, the bar’s words stand clear of «Lagrer» and still when it goes 
+      1     e2e/marks.spec.ts:389:1 › the server takes only the two kinds and a real time, and the camera from its own settings 
+      1     e2e/marks.spec.ts:47:1 › one tap stores one mark at the time of the tap by the receiver’s clock, and a new tap within 60 seconds is the same one 
+      1   15 passed (56.3s)
+      1   9 failed
