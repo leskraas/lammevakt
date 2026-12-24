@@ -89,6 +89,34 @@ test('it says that it asks, that there are none, and after 5 seconds that no ans
   await expect(page.getByRole('heading', { name: 'Merkinger' })).toBeFocused()
 })
 
+test('a mark on its way is waited for, never called no marks, and one that takes over 5 seconds is no answer', async ({ page, barn }) => {
+  const status = page.getByRole('status')
+  let store = () => {}
+  await page.route('**/_serverFn/**', async (route) => {
+    if (route.request().method() === 'POST') await new Promise<void>((resolve) => (store = resolve))
+    await route.continue()
+  })
+  const markAndOpen = async (button: string) => {
+    await page.getByRole('button', { name: button }).tap()
+    await expect(status.last()).toContainText('Lagrer')
+    await page.getByRole('link', { name: 'Merkinger' }).tap()
+    await expect(page.getByRole('heading', { name: 'Merkinger' })).toBeVisible()
+  }
+  await page.goto(barn.url)
+  await markAndOpen('Lam født nå')
+  await page.waitForTimeout(1_000) // time enough for a list without it
+  await expect(status).toHaveText('Henter merkingene')
+  store()
+  await expect(rows(page)).toHaveText([/^Lam født \d\d:\d\d$/])
+
+  await page.getByRole('link', { name: 'Fjøset' }).tap()
+  await markAndOpen('Måtte hjelpe')
+  await expect(status).toHaveText('Får ikke kontakt med Lammevakt', { timeout: 8_000 })
+  store()
+  await page.getByRole('button', { name: 'Prøv igjen' }).tap()
+  await expect(rows(page)).toHaveCount(2)
+})
+
 test('while it asks the page is good at every width', async ({ page, barn }) => {
   await page.addInitScript(() => { // the 5 seconds never pass
     const real = setTimeout

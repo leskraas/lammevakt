@@ -23,6 +23,13 @@ async function save(mark: Mark) {
   }
 }
 
+/** Ends when no mark is on its way to be stored, and fails when `signal` gives up the wait. */
+export const marksAnswered = (signal: AbortSignal) =>
+  Promise.race([
+    Promise.all(Object.values(last).map(({ answered }) => answered)),
+    new Promise<never>((_, giveUp) => signal.addEventListener('abort', giveUp)),
+  ])
+
 /** Marks a moment with one tap. `bar`: the mark to tell about. `now`: the time a tap gets. */
 export function useMarks(now: () => number) {
   const [bar, setBar] = useState<Tapped | null>(null)

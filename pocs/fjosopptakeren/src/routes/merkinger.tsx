@@ -3,21 +3,23 @@ import { useEffect, useRef, useState } from 'react'
 import { allMarks, type Mark } from '../api'
 import { chevronLeft } from '../icon'
 import { WORDS } from '../MarkButtons'
+import { marksAnswered } from '../marks'
 import { Retry } from '../Retry'
 import { dateOf, inNorway, PATIENCE, timeOf } from '../times'
 
 export const Route = createFileRoute('/merkinger')({ component: Marks, head: () => ({ meta: [{ title: 'Merkinger, Fjøset' }] }) })
 
-/** Asks when it is opened and never again by itself, since a new row would move the others. */
+/** Asks when it is opened and never again by itself, since a new row would move the others. A mark on its way is waited for, or it would be missing. */
 function Marks() {
   const [said, setSaid] = useState<Mark[] | 'asking' | 'silent'>('asking')
   const title = useRef<HTMLHeadingElement>(null)
   const question = useRef<AbortController>(null)
 
   async function ask() {
+    question.current?.abort() // so they never pile up on a slow line
     const mine = (question.current = new AbortController())
     const limit = setTimeout(() => mine.abort(), PATIENCE)
-    const answer = await allMarks({ signal: mine.signal }).catch(() => 'silent' as const)
+    const answer = await marksAnswered(mine.signal).then(() => allMarks({ signal: mine.signal })).catch(() => 'silent' as const)
     clearTimeout(limit)
     if (mine === question.current) setSaid(answer)
   }

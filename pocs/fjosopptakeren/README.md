@@ -16,7 +16,8 @@ without a picture it says that it can't see the barn, and after 5 seconds withou
 «Måtte hjelpe» and «Lam født nå» at the bottom of «Fjøset» store a mark with one tap (`src/marks.ts`), in Neon through
 `src/db.server.ts`. The app makes its own table at the first mark, and «Fjøset» never asks the database, so that Neon can sleep.
 
-«Merkinger» opens the list of them, `/merkinger`, the newest moment first. It asks the database once, when it is opened.
+«Merkinger» opens the list of them, `/merkinger`, the newest moment first. It asks the database once, when it is opened, and waits first for a mark
+that is on its way.
 
 «Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first,
 with each gap of more than 10 minutes where it was, and a line over the whole day.
