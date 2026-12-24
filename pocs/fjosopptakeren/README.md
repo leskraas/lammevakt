@@ -38,6 +38,11 @@ the picture. «Fjøset» has the way there until the first picture comes, and «
 with `/setup`: update the receiver first. «Let etter kameraet» there opens the receiver's own page, which finds the camera and
 sends it our account ([below](#set-up-the-camera-from-the-phone)).
 
+«Bruk en PC» at the bottom of it opens `/kamera/pc`: on a phone the address to type on the PC, and how far the camera has come; with a
+mouse the steps of [kameraoppsett.md](kameraoppsett.md) one at a time, for FoscamVMS, with «Kopier» for each value. The words are in
+`src/routes/kamera_.pc.tsx`: change both when a step changes. The server name is the host in `RECEIVER_URL`; the rest of the account comes
+from the receiver, only when the FTP step opens.
+
 With the receiver running (below), and its key in `$KEY`:
 
 ```bash
@@ -113,7 +118,7 @@ Open the page in Safari and type the code there first, then add it to the home s
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
 uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
-`docs/agents/verify/features/newest-picture.md`, and `connect-camera.md`, `natta.md`, `ten-minutes.md`, `marks.md` and `alerts.md` beside it.
+`docs/agents/verify/features/newest-picture.md`, and `connect-camera.md`, `pc-way.md`, `natta.md`, `ten-minutes.md`, `marks.md` and `alerts.md` beside it.
 
 ## The receiver
 

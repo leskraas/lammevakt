@@ -1,7 +1,7 @@
 # Koble til kamera: how far the camera has come
 
 `pocs/fjosopptakeren/src/routes/kamera.tsx`, at `/kamera`, from «Fjøset» while it says «Venter på det første bildet», and
-from the bottom of «Tall for 7 dager». Launch as [newest-picture.md](newest-picture.md) says, with a receiver that has
+from the bottom of «Tall for 7 dager». The status is `src/Live.tsx`, which «Bruk en PC» shows too. «Bruk en PC» at the bottom of it: [pc-way.md](pc-way.md). Launch as [newest-picture.md](newest-picture.md) says, with a receiver that has
 just started: a restart forgets logins and refused files, not pictures.
 
 The newest of login, wrong password, refused file and picture decides the heading, `getByRole('status')`. The page follows
@@ -24,7 +24,7 @@ within 15 seconds. `login`, `ftp`, `jpeg` and the files are in [receiver.md](rec
 - «Let etter kameraet» at the bottom asks for a pass and opens the receiver's page ([camera-page.md](camera-page.md)). When it gets none, it
   says «Får ikke åpnet siden som leter.»: the receiver does not answer, is older, or has no `passive_address`.
 - The two rows, `.setup li`, have a ring named «Ikke ennå», «Ferdig», or «Vet ikke» without an answer, and the time of the last one. Neither they nor the
-  picture's place ever move.
+  picture's place ever move, nor «Bruk en PC» at the bottom when a message comes above it.
 - A picture from before the page was opened is shown too, under «Siste bilde kom 13:50», and «Gammelt bilde, 13:50» from
   10 minutes. It is never called new.
 - «Henter bildet» while a new picture is on its way, with the row already done. After 5 seconds without any of it, or when it

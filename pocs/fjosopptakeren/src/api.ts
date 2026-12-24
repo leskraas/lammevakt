@@ -1,8 +1,9 @@
 import { createServerFn } from '@tanstack/react-start'
+import { setResponseHeader } from '@tanstack/react-start/server'
 import { dropMark, listMarks, storeMark, storePhone } from './db.server'
 import { publicKey } from './keyPair.server'
 import { numbers, type Numbers } from './numbers'
-import { askCamera, farmCamera, helperPageUrl, toTime } from './receiver.server'
+import { askCamera, farmCamera, helperPageUrl, receiverHost, toTime } from './receiver.server'
 import { isTen } from './times'
 
 export type Picture = { id: string; receivedAt: number }
@@ -28,7 +29,7 @@ export const newest = createServerFn().handler(askNewest)
 /** How far the camera has come: the last time of each, or null when it has not happened since the receiver started. `reason` is the word in the receiver's log. */
 export type Reached = Newest & { loggedInAt: number | null; wrongPasswordAt: number | null; notStored: { at: number; reason: string } | null }
 
-/** The receiver's answer also holds the account's password, which goes no further than here. */
+/** The receiver's answer also holds the account's password, which goes no further than here: only `account` gives it. */
 export const reached = createServerFn().handler(async (): Promise<Reached> => {
   const [seen, setup] = await Promise.all([askNewest(), askCamera('setup', async (answer) => {
     const { loggedInAt, wrongPasswordAt, notStored } = await answer.json()
@@ -43,6 +44,17 @@ export const reached = createServerFn().handler(async (): Promise<Reached> => {
 
 /** The address of the page that finds the camera and sets it up. Each has a pass of its own, for 15 minutes. */
 export const helperPage = createServerFn({ method: 'POST' }).handler(helperPageUrl)
+
+export type Account = { server: string; port: number; user: string; password: string }
+
+/** What the camera needs to send its pictures to us. The account can only upload. */
+export const account = createServerFn().handler((): Promise<Account> => {
+  setResponseHeader('cache-control', 'no-store')
+  return askCamera('setup', async (answer) => {
+    const { ftp: { port, user, password } } = await answer.json()
+    return { server: `ftp://${receiverHost()}`, port, user, password }
+  })
+})
 
 /** The first picture in each ten minutes of the 24 hours up to `now`, by the receiver's clock, newest first. `before`: a picture came earlier than that. `gaps`: newest first, and the oldest can have begun earlier. */
 export const day = createServerFn().handler((): Promise<{ now: number; before: boolean; pictures: Picture[]; gaps: Gap[] }> =>

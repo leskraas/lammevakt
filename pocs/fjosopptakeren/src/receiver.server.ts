@@ -28,6 +28,9 @@ export async function askReceiver<T>(path: string, read: (answer: Response) => P
   }
 }
 
+/** The machine's name, which the camera uploads to as well. */
+export const receiverHost = () => new URL(process.env.RECEIVER_URL ?? '').hostname
+
 export const farmCamera = () => process.env.CAMERA ?? 'cam-1'
 
 /** Asks about the farm's camera. */
