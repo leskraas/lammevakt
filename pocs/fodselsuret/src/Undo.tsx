@@ -22,6 +22,12 @@ const undos = store<Undo[]>([])
 export const allUndos = undos.get
 export const useUndos = undos.use
 export const openUndo = () => undos.get().find((undo) => !isRefused(undo))
+/** What a lambing's page can take back: the undo that failed, else the last step, which is the bar's when the bar has it. */
+export function undoOf({ id, name, steps }: Lambing, all: Undo[]): Undo {
+  const own = all.filter((undo) => undo.id === id)
+  const last = steps.at(-1)!
+  return own.find(({ failed }) => failed) ?? own.find((undo) => undo.steps.at(-1)!.id === last.id) ?? { id, name, steps: [last] }
+}
 export const discardUndo = (gone: Undo) => undos.set(undos.get().filter((undo) => undo !== gone))
 /** Puts this in the bar's place, or nothing. */
 const setBar = (bar?: Undo) => undos.set([...undos.get().filter(isRefused), ...(bar ? [bar] : [])])
