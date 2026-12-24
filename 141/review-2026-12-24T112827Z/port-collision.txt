@@ -1,0 +1,27 @@
+$ pnpm exec playwright test page --workers=2   # origin/main 172141c, started twice, 1 s apart, on one machine
+  ✓   1 e2e/page.spec.ts:34:1 › «Endre» opens the page with every step, and both ways back lead to the same lambing, without a request (6.3s)
+  ✓   2 e2e/page.spec.ts:81:1 › after an undo on the page both ways back lead to the lambing where it stands now (6.7s)
+  ✘   3 e2e/page.spec.ts:96:1 › a step with a date keeps to the list, also with the text at 200 % (4.9s)
+  ✘   4 e2e/page.spec.ts:107:1 › a reload keeps the page, and an address that is no ongoing lambing leads to the list (5.3s)
+  ✓   5 e2e/page.spec.ts:124:1 › the page opens and closes while a step waits for a server that hangs (4.6s)
+  ✓   6 e2e/page.spec.ts:143:1 › an undo on its way shows on its own lambing only (6.2s)
+  ✘   7 e2e/page.spec.ts:168:1 › a step not saved can be tried again or discarded on the page (5.3s)
+  ✘   8 e2e/page.spec.ts:193:1 › the page takes back step after step, also after a reload, and the start leads to the list (7.8s)
+  ✘   9 e2e/page.spec.ts:216:1 › with the server stopped an undo on the page changes nothing and says so, until «Prøv igjen» (5.1s)
+  ✘  10 e2e/page.spec.ts:236:1 › an undo on the page after a newer step on the other phone is refused with the reason (4.8s)
+    Error: our server is up
+    Received: "no answer"
+    Error: expect(locator).toHaveText(expected) failed
+    Received: "Fødselsuret"
+    Error: expect(locator).toBeVisible() failed
+    Error: element(s) not found
+    Error: expect(locator).toBeVisible() failed
+    Error: element(s) not found
+    Error: our server is up
+    Received: "no answer"
+    Error: our server is up
+    Received: 1
+  6 failed
+  4 passed (1.0m)
+
+# the same command alone: 10 passed (56.0s)
