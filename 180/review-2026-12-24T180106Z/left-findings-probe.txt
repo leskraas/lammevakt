@@ -1,0 +1,14 @@
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 2 workers
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+(Use `node --trace-warnings ...` to show where the warning was created)
+abort Ikke slått på. Får ikke kontakt med Lammevakt. | log: ""
+  ✓  2 e2e/zz.spec.ts:4:51 › abort (1.5s)
+newpair Varsler er på | buttons: 0
+  ✓  1 e2e/zz.spec.ts:4:51 › newpair (3.1s)
+focus Fjøset | status: ""
+  ✓  3 e2e/zz.spec.ts:4:51 › focus (3.2s)
+
+  3 passed (5.8s)
