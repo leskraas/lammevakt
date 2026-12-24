@@ -1,0 +1,21 @@
+
+Running 16 tests using 1 worker
+
+  ✓   1 e2e/actions.spec.ts:26:1 › a start and a «Ferdig» each leave one log row: action, actor, lambing and time (1.7s)
+  ✓   2 e2e/actions.spec.ts:43:1 › the same start or «Ferdig» sent twice is one change and one log row (16ms)
+  ✓   3 e2e/actions.spec.ts:53:1 › when the log row cannot be written, the lambing is as it was (68ms)
+  ✓   4 e2e/actions.spec.ts:68:1 › an actor the action does not allow is refused: nothing changes and nothing is logged (14ms)
+  ✓   5 e2e/actions.spec.ts:77:1 › input an action does not take is refused: nothing changes and nothing is logged (23ms)
+  ✓   6 e2e/actions.spec.ts:91:1 › a «Vannblære» is one step with the time of the tap, and one log row, however often it is sent (16ms)
+  ✓   7 e2e/actions.spec.ts:108:1 › a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged (26ms)
+  ✓   8 e2e/actions.spec.ts:139:1 › a finished lambing takes no «Vannblære» (9ms)
+  ✓   9 e2e/actions.spec.ts:146:1 › a start and a «Ferdig» are saved with the time of the tap, which is never in the future (21ms)
+  ✓  10 e2e/actions.spec.ts:166:1 › a refused step says which step came last, and changes nothing (29ms)
+  ✓  11 e2e/actions.spec.ts:194:1 › each «Lam født» is one more step, with one log row, however often it is sent (12ms)
+  ✓  12 e2e/actions.spec.ts:207:1 › a «Lam født» without its log row, or by an actor it does not allow, changes nothing (9ms)
+  ✓  13 e2e/actions.spec.ts:222:1 › after a lamb no «Vannblære» is saved, whatever its time, and no step from before the lamb (29ms)
+  ✓  14 e2e/actions.spec.ts:244:1 › an undo takes back the last step with one log row, however often it is sent, and the rows from before stay (22ms)
+  ✓  15 e2e/actions.spec.ts:269:1 › an undone «Ferdig» puts the lambing back, and an undone start takes it out for good (33ms)
+  ✓  16 e2e/actions.spec.ts:289:1 › an undo that is refused, or has no log row, changes nothing (22ms)
+
+  16 passed (2.7s)

@@ -1,0 +1,10 @@
+card before undo: A startet 02:22 Ferdig 1 t igjen til 1 time 0 min siden siste lam Grense 1 time Vannblære 03:12 Lam født 1 lam, 03:12
+card after one undo: A startet 02:22 Ferdig 30 min igjen til 30 min 0 min siden vannblære Grense 30 min Vannblære 03:12 Lam født
+same undo replayed with the farm cookie (<redacted>): 200, 200
+card after two replays: A startet 02:22 Ferdig 30 min igjen til 30 min 0 min siden vannblære Grense 30 min Vannblære 03:12 Lam født
+replayed with no cookie: <redacted>
+replayed with a made-up cookie: <redacted>
+server output (tail): pad/s/wt/126-qa/pocs/fodselsuret/.output/server/_ssr/api-Bp4JPm3w.mjs:228:19
+    at handleServerAction (file:///tmp/claude-0/s/853716247968/scratchpad/s/wt/126-qa/pocs/fodselsuret/.output/server/_ssr/ssr.mjs:7321:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
