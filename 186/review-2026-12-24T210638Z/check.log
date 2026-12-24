@@ -1,0 +1,354 @@
+== pocs/fjosopptakeren
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +128
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 128, reused 128, downloaded 0, added 128, done
+
+dependencies:
++ @neondatabase/serverless 1.2.2
++ @tanstack/react-router 1.171.0
++ @tanstack/react-start 1.170.1
++ react 19.3.1
++ react-dom 19.3.1
+
+devDependencies:
++ @axe-core/playwright 4.14.1
++ @electric-sql/pglite 0.6.3
++ @playwright/test 1.63.0
++ @types/node 22.20.8
++ @types/react 19.3.4
++ @types/react-dom 19.3.0
++ @vitejs/plugin-react 6.3.1
++ nitro 3.0.261211-rc
++ typescript 7.0.2
++ vite 8.4.4
+
+Done in 799ms using pnpm v10.28.0
+
+> fjosopptakeren@ check /tmp/claude-0/s/316859062567/scratchpad/s.BwmZ/wt/186-review2/pocs/fjosopptakeren
+> vite build && tsc && pnpm test
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 188 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/public/assets/styles-BLVGjukh.css       14.99 kB │ gzip:   4.15 kB
+.output/public/assets/held-Bee08gj_.js           0.78 kB │ gzip:   0.44 kB
+.output/public/assets/parts-BKtmUiGZ.js          0.86 kB │ gzip:   0.48 kB
+.output/public/assets/merkinger-Bpdy6N4S.js      1.84 kB │ gzip:   0.89 kB
+.output/public/assets/varsler-BOXQ_Pmg.js        2.37 kB │ gzip:   1.17 kB
+.output/public/assets/MarkButtons-Ds0oOQKy.js    2.49 kB │ gzip:   1.23 kB
+.output/public/assets/useNewest-DyBhE2Ua.js      2.58 kB │ gzip:   1.30 kB
+.output/public/assets/routes-BZ9gY86J.js         2.67 kB │ gzip:   1.12 kB
+.output/public/assets/kamera-M19vlo7K.js         3.87 kB │ gzip:   1.70 kB
+.output/public/assets/natta-N6rwmoRU.js          5.28 kB │ gzip:   2.36 kB
+.output/public/assets/tall-Dsrj44wm.js           5.52 kB │ gzip:   2.15 kB
+.output/public/assets/natta._ten-DeCSOsEJ.js     5.89 kB │ gzip:   2.61 kB
+.output/public/assets/Retry-B6imZCA8.js          7.10 kB │ gzip:   3.42 kB
+.output/public/assets/index-mHqFb5pN.js        352.97 kB │ gzip: 114.07 kB
+
+✓ built in 741ms
+vite v8.4.4 building ssr environment for production...
+transforming...
+✓ 163 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/nitro-service.json                               0.02 kB │ gzip:  0.04 kB
+node_modules/.nitro/vite/services/ssr/assets/styles-BLVGjukh.css                      14.99 kB │ gzip:  4.15 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-BPz3IOq1.js         0.26 kB │ gzip:  0.17 kB
+node_modules/.nitro/vite/services/ssr/assets/head-CmN2h8Va.js                          0.88 kB │ gzip:  0.43 kB
+node_modules/.nitro/vite/services/ssr/assets/parts-nPi6BZ4b.js                         1.48 kB │ gzip:  0.69 kB
+node_modules/.nitro/vite/services/ssr/assets/icon-C5td-RKT.js                          2.27 kB │ gzip:  0.90 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-DAsIhwDa.js    2.41 kB │ gzip:  0.63 kB
+node_modules/.nitro/vite/services/ssr/assets/held-BQ2DOCj2.js                          2.59 kB │ gzip:  1.16 kB
+node_modules/.nitro/vite/services/ssr/assets/merkinger-DTtMXlIF.js                     3.50 kB │ gzip:  1.39 kB
+node_modules/.nitro/vite/services/ssr/assets/varsler-ueTbhIio.js                       3.94 kB │ gzip:  1.67 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-T0VepBE5.js                        4.73 kB │ gzip:  1.51 kB
+node_modules/.nitro/vite/services/ssr/assets/MarkButtons-lCvUMYXW.js                   5.24 kB │ gzip:  2.14 kB
+node_modules/.nitro/vite/services/ssr/assets/receiver.server-NwZkc1_B.js               6.13 kB │ gzip:  2.72 kB
+node_modules/.nitro/vite/services/ssr/assets/useNewest-D_frIoUy.js                     6.28 kB │ gzip:  2.28 kB
+node_modules/.nitro/vite/services/ssr/assets/kamera-pM7ygKCr.js                        6.41 kB │ gzip:  2.32 kB
+node_modules/.nitro/vite/services/ssr/assets/Retry-9Ev-J6Qm.js                         6.61 kB │ gzip:  3.02 kB
+node_modules/.nitro/vite/services/ssr/assets/router-BH3S5CAZ.js                        6.82 kB │ gzip:  2.47 kB
+node_modules/.nitro/vite/services/ssr/assets/tall-BuQw1e6v.js                          9.29 kB │ gzip:  2.97 kB
+node_modules/.nitro/vite/services/ssr/assets/natta-c1_Ohi08.js                        10.20 kB │ gzip:  3.74 kB
+node_modules/.nitro/vite/services/ssr/assets/start-DsAM6Dup.js                        11.22 kB │ gzip:  4.39 kB
+node_modules/.nitro/vite/services/ssr/assets/natta._ten-DoQl6jYB.js                   12.86 kB │ gzip:  4.46 kB
+node_modules/.nitro/vite/services/ssr/assets/api-H-dDdgzF.js                          15.46 kB │ gzip:  5.53 kB
+node_modules/.nitro/vite/services/ssr/index.js                                       311.48 kB │ gzip: 77.17 kB
+
+✓ built in 513ms
+
+[nitro] o Building [Nitro] (preset: node-server, compatibility: 2026-12-24)
+[nitro] √ Generated public .output/public
+vite v8.4.4 building nitro environment for production...
+transforming...
+✓ 217 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/server/_ssr/empty-plugin-adapters-BPz3IOq1.mjs    0.21 kB │ gzip:   0.15 kB
+.output/server/_libs/tanstack__react-router.mjs           0.93 kB │ gzip:   0.48 kB
+.output/server/_ssr/head-CmN2h8Va.mjs                     0.93 kB │ gzip:   0.47 kB
+.output/server/_chunks/ssr-renderer.mjs                   1.07 kB │ gzip:   0.54 kB
+.output/server/_runtime.mjs                               1.28 kB │ gzip:   0.60 kB
+.output/server/_ssr/parts-nPi6BZ4b.mjs                    1.90 kB │ gzip:   0.80 kB
+.output/server/_tanstack-start-manifest_v-DAsIhwDa.mjs    2.47 kB │ gzip:   0.66 kB
+.output/server/_ssr/held-BQ2DOCj2.mjs                     2.64 kB │ gzip:   1.19 kB
+.output/server/_ssr/icon-C5td-RKT.mjs                     2.84 kB │ gzip:   0.99 kB
+.output/server/_ssr/merkinger-DTtMXlIF.mjs                4.08 kB │ gzip:   1.47 kB
+.output/server/_ssr/varsler-ueTbhIio.mjs                  4.35 kB │ gzip:   1.74 kB
+.output/server/_ssr/MarkButtons-lCvUMYXW.mjs              5.63 kB │ gzip:   2.22 kB
+.output/server/_ssr/routes-T0VepBE5.mjs                   5.73 kB │ gzip:   1.60 kB
+.output/server/_libs/@tanstack/react-router+[2...].mjs    5.92 kB │ gzip:   2.18 kB
+.output/server/_ssr/receiver.server-NwZkc1_B.mjs          6.08 kB │ gzip:   2.70 kB
+.output/server/_ssr/useNewest-D_frIoUy.mjs                6.51 kB │ gzip:   2.38 kB
+.output/server/_ssr/Retry-9Ev-J6Qm.mjs                    6.72 kB │ gzip:   3.05 kB
+.output/server/_ssr/router-BH3S5CAZ.mjs                   6.96 kB │ gzip:   2.48 kB
+.output/server/_ssr/kamera-pM7ygKCr.mjs                   7.08 kB │ gzip:   2.40 kB
+.output/server/_ssr/tall-BuQw1e6v.mjs                    10.92 kB │ gzip:   3.07 kB
+.output/server/_ssr/natta-c1_Ohi08.mjs                   11.43 kB │ gzip:   3.84 kB
+.output/server/_libs/tanstack__history.mjs               11.58 kB │ gzip:   3.45 kB
+.output/server/_ssr/start-DsAM6Dup.mjs                   11.92 kB │ gzip:   4.41 kB
+.output/server/_ssr/natta._ten-DoQl6jYB.mjs              13.81 kB │ gzip:   4.55 kB
+.output/server/_ssr/api-H-dDdgzF.mjs                     15.31 kB │ gzip:   5.48 kB
+.output/server/index.mjs                                 27.47 kB │ gzip:   8.86 kB
+.output/server/_libs/@tanstack/react-router+[3...].mjs   32.59 kB │ gzip:   7.87 kB
+.output/server/_libs/h3+rou3+srvx.mjs                    89.13 kB │ gzip:  23.42 kB
+.output/server/_libs/neondatabase__serverless.mjs       185.46 kB │ gzip:  52.44 kB
+.output/server/_ssr/ssr.mjs                             303.87 kB │ gzip:  76.00 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs   675.49 kB │ gzip: 142.39 kB
+
+✓ built in 313ms
+[nitro] i Generated .output/nitro.json
+
+[nitro] √ You can preview this build using npx vite preview
+
+> fjosopptakeren@ test /tmp/claude-0/s/316859062567/scratchpad/s.BwmZ/wt/186-review2/pocs/fjosopptakeren
+> cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t . && cd .. && playwright test
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+Installed 3 packages in 2ms
+..................................
+----------------------------------------------------------------------
+Ran 34 tests in 19.667s
+
+OK
+(node:3625) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 154 tests using 2 workers
+
+(node:3643) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3641) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓    2 e2e/code.spec.ts:29:1 › without the code every address shows only the code page, and a picture or a data call gives nothing (1.5s)
+  ✓    1 e2e/code.spec.ts:77:1 › a phone let in meanwhile, in another tab, gets the page whatever it types (2.6s)
+  ✓    3 e2e/code.spec.ts:87:1 › the right code opens the page asked for, once per phone for over 90 days, and is found nowhere (3.2s)
+  ✓    4 e2e/code.spec.ts:122:1 › a wrong code says so without the page loading again, and lets nobody in (3.4s)
+
+  ✓    5 e2e/code.spec.ts:151:3 › at 03:12:20 › the tenth wrong code is refused until a time, and then the right one is too, but a phone let in notices nothing (6.8s)
+
+  ✓    6 e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it (9.7s)
+  ✓    8 e2e/code.spec.ts:250:1 › a phone that opens the app with a login from the old code is told that the code is changed (1.3s)
+  ✓    9 e2e/code.spec.ts:266:1 › the code page and the page behind it have the name, the icon and the way to open for the home screen (931ms)
+  ✓   10 e2e/code.spec.ts:303:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.1s)
+  ✓   11 e2e/code.spec.ts:334:1 › the form works without the script too, and never puts the code in an address (945ms)
+  ✓   12 e2e/code.spec.ts:348:1 › a browser that refuses to store anything gets in too (2.0s)
+  ✓   13 e2e/code.spec.ts:357:1 › the opened page leaves the focus where the farmer has moved it meanwhile (1.6s)
+  ✓   14 e2e/code.spec.ts:372:3 › without the receiver’s key › the door stays shut, also for a login made without it, and only the log says why (1.6s)
+  ✓   15 e2e/code.spec.ts:390:5 › with a FARM_CODE of 0 characters › the door stays shut, and only the log says why (2.2s)
+  ✓   16 e2e/code.spec.ts:390:5 › with a FARM_CODE of 8 characters › the door stays shut, and only the log says why (2.2s)
+  ✓   17 e2e/code.spec.ts:390:5 › with a FARM_CODE of 208 characters › the door stays shut, and only the log says why (2.2s)
+  ✓   18 e2e/code.spec.ts:405:1 › «Åpne» is where the sketch has it, also on a phone on its side (732ms)
+  ✓    7 e2e/code.spec.ts:222:1 › while the code page is slow to come, a refused page shows nothing, and it asks for it again when that came to nothing (41.6s)
+
+  ✓   20 e2e/connect-camera.spec.ts:83:1 › from «Tall for 7 dager» with a camera that sends: the picture from before is not called new, and the next one is (6.2s)
+  ✓   21 e2e/connect-camera.spec.ts:104:1 › without an answer for 5 seconds the page says that it gets no contact, never that the camera is not sending (22.2s)
+
+  ✓   19 e2e/connect-camera.spec.ts:33:1 › from «Fjøset» to the first picture: the page says by itself each thing that happens, and nothing moves (36.2s)
+  ✓   23 e2e/connect-camera.spec.ts:151:1 › the camera’s first picture ever is called the first, also when it came before the page had heard anything (546ms)
+  ✓   24 e2e/connect-camera.spec.ts:166:1 › the last of several pictures that came while the phone slept is not called the first (854ms)
+  ✓   25 e2e/connect-camera.spec.ts:179:1 › the time the phone slept does not count as silence, also after a lost question (19.4s)
+
+  ✓   22 e2e/connect-camera.spec.ts:123:1 › a picture that does not come through is not taken for a receiver that is silent, and hides nothing newer (31.2s)
+
+  ✓   26 e2e/connect-camera.spec.ts:197:1 › times with a date fit in the rows, and nothing moves when a picture comes (11.2s)
+
+  ✓   28 e2e/connect-camera.spec.ts:238:1 › «Koble til kamera» on «Fjøset» takes room that is empty, so «Se natta» and «Tall for 7 dager» stand still (5.8s)
+  ✓   29 e2e/kamera.spec.ts:26:1 › the phone finds the camera by itself, and with the password its picture shows; the password goes nowhere else (8.2s)
+  ✓   27 e2e/connect-camera.spec.ts:220:1 › the open page asks one question every 5 seconds, none while the phone is asleep, and one at once when it is taken up, and fetches a picture once (27.8s)
+  ✓   31 e2e/kamera.spec.ts:194:1 › one tap sends the camera our account, and the page says when it has logged in; the pass is seen nowhere (8.3s)
+  ✓   30 e2e/kamera.spec.ts:83:1 › when nothing answers it says so within 60 seconds, and finds the cameras from the router’s number; only the one picked gets the password (50.5s)
+  ✓   33 e2e/kamera.spec.ts:284:1 › without a valid pass the picture shows as before, and the camera is sent nothing, also when the time runs out before the tap (3.7s)
+  ✓   34 e2e/kamera.spec.ts:312:1 › going back while our server is slow leaves the first camera for good (2.9s)
+  ✓   35 e2e/kamera.spec.ts:340:1 › without our server the picture does not wait, nothing moves when it is back, and the pass outlives a new load (4.5s)
+  ✓   36 e2e/kamera.spec.ts:380:1 › without our server the page stops asking when the pass is out of time (1.8s)
+  ✓   37 e2e/marks.spec.ts:47:1 › one tap stores one mark at the time of the tap by the receiver’s clock, and a new tap within 60 seconds is the same one (6.6s)
+  ✓   38 e2e/marks.spec.ts:86:3 › with the script held back 3 seconds «Lam født nå» never looks ready before a tap on it is stored (6.0s)
+  ✓   39 e2e/marks.spec.ts:86:3 › with the script held back 3 seconds «Måtte hjelpe» never looks ready before a tap on it is stored (6.0s)
+  ✓   40 e2e/marks.spec.ts:107:1 › a mark that is refused or gets no answer in 10 seconds says so, and a new tap sends the same one (14.2s)
+  ✓   41 e2e/marks.spec.ts:136:3 › a new tap after a visit to «Natta», while the mark is still on its way, hears that it is stored (3.3s)
+  ✓   42 e2e/marks.spec.ts:136:3 › a new tap after a visit to «Natta», while the mark is still on its way, hears that it is refused (1.0s)
+  ✓   32 e2e/kamera.spec.ts:234:1 › 60 seconds without a login it says so, «Feil passord» only when the receiver saw one, and a late login still counts (1.4m)
+
+  ✓   44 e2e/marks.spec.ts:193:1 › the second tap of a double tap on «Angre» does nothing, also when the answer came between them (4.3s)
+  ✓   43 e2e/marks.spec.ts:158:1 › «Angre» takes the stored mark back: the bar goes, nothing moves, and the focus is on the heading (6.9s)
+  ✓   46 e2e/marks.spec.ts:255:1 › «Angre» on a mark that went with the whole database counts as taken back (5.9s)
+  ✓   47 e2e/marks.spec.ts:266:3 › a tap on the same button while «Angre» is on its way makes a new mark that stays stored when «Angre» goes through (4.4s)
+  ✓   48 e2e/marks.spec.ts:266:3 › a tap on the same button while «Angre» is on its way makes a new mark that stays stored when «Angre» is refused (4.4s)
+  ✓   45 e2e/marks.spec.ts:217:1 › «Angre» refused or without an answer in 10 seconds says so, and «Prøv igjen» takes back that mark alone, also when it is already gone (17.1s)
+  ✓   49 e2e/marks.spec.ts:309:1 › a tap on the other button while «Angre» is on its way keeps the bar when «Angre» goes through (3.7s)
+  ✓   50 e2e/marks.spec.ts:334:1 › in a browser that does not focus a tapped button, as Safari, the focus still ends on the heading (4.1s)
+  ✓   51 e2e/marks.spec.ts:343:1 › back from «Natta» a tap has the receiver’s time before the receiver has answered again (3.4s)
+  ✓   52 e2e/marks.spec.ts:356:1 › on a small phone, and with text at 200 %, the bar’s words stand clear of «Lagrer» and still when it goes (3.6s)
+  ✓   53 e2e/marks.spec.ts:399:1 › the server takes only the two kinds and a real time, and the camera from its own settings (4.0s)
+
+  ✓   54 e2e/marks.spec.ts:417:1 › the server takes back a mark by a real id only (6.8s)
+
+  ✓   55 e2e/marks.spec.ts:449:5 › DATABASE_URL missing › only the marks fail, the log says why without the address, and «Fjøset» never asks the database (7.2s)
+
+  ✓   56 e2e/marks.spec.ts:449:5 › DATABASE_URL malformed › only the marks fail, the log says why without the address, and «Fjøset» never asks the database (7.1s)
+
+  ✓   57 e2e/marks.spec.ts:449:5 › DATABASE_URL mistyped, which the driver refuses › only the marks fail, the log says why without the address, and «Fjøset» never asks the database (7.2s)
+
+  ✓   58 e2e/marks.spec.ts:449:5 › DATABASE_URL out of reach › only the marks fail, the log says why without the address, and «Fjøset» never asks the database (7.2s)
+  ✓   59 e2e/marks.spec.ts:449:5 › DATABASE_URL an address the driver can’t ask › only the marks fail, the log says why without the address, and «Fjøset» never asks the database (7.1s)
+  ✓   60 e2e/marks.spec.ts:476:1 › no button moves with the bar, nothing ends under it or the buttons, and the keyboard reaches them last (4.5s)
+  ✓   61 e2e/marks.spec.ts:524:1 › «Angre» and «Prøv igjen» are 48 px high and reached with the keyboard, and nothing ends under the bar with them (5.5s)
+  ✓   62 e2e/merkinger.spec.ts:39:1 › from «Fjøset» to every mark, newest moment first, under its date in Norway (3.2s)
+  ✓   64 e2e/merkinger.spec.ts:102:1 › a mark on its way is waited for, never called no marks, and one that takes over 5 seconds is no answer (11.2s)
+  ✓   63 e2e/merkinger.spec.ts:68:1 › it says that it asks, that there are none, and after 5 seconds that no answer comes, and «Prøv igjen» brings the list (12.3s)
+  ✓   66 e2e/merkinger.spec.ts:133:3 › a mark that is being taken back is never in the list as if it stays, and when «Angre» is refused the list is what is stored (5.1s)
+  ✓   67 e2e/merkinger.spec.ts:165:1 › while it asks the page is good at every width (2.0s)
+
+  ✓   65 e2e/merkinger.spec.ts:133:3 › a mark that is being taken back is never in the list as if it stays, and when «Angre» goes through the list is what is stored (10.2s)
+  ✓   69 e2e/merkinger.spec.ts:207:5 › a Neon database with a mark › gets one question when the page is opened, also from a server that has just started (823ms)
+  ✓   70 e2e/merkinger.spec.ts:207:5 › a Neon database before its table is made › gets one question when the page is opened, also from a server that has just started (772ms)
+  ✓   68 e2e/merkinger.spec.ts:176:1 › with 60 marks it asks once, fetches no pictures, and is good at every width (7.0s)
+  ✓   71 e2e/merkinger.spec.ts:222:3 › a Neon database that takes the question and says nothing › is given up by the server before the page gives up, so the log says why (5.1s)
+  ✓   72 e2e/natta.spec.ts:10:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time (2.8s)
+  ✓   74 e2e/natta.spec.ts:80:1 › a stretch of more than 10 minutes without pictures is a row between its pictures, counted, and at its place on the line (1.1s)
+  ✓   73 e2e/natta.spec.ts:41:1 › the page says that it fetches, that the camera has sent nothing, and when the first picture of a new camera came (3.7s)
+  ✓   76 e2e/natta.spec.ts:121:1 › after 52 hours without a picture that one gap is the whole day (2.4s)
+  ✓   77 e2e/natta.spec.ts:132:1 › a gap that has just begun is an open frame that ends where the line does (957ms)
+  ✓   75 e2e/natta.spec.ts:104:1 › a gap going on now stands on top in amber, and one from before the day keeps its length and has its date (6.6s)
+  ✓   79 e2e/natta.spec.ts:166:1 › the most gaps a day can have are asked for once, in under 35 kB (924ms)
+  ✓   78 e2e/natta.spec.ts:145:1 › 28 gaps, the longest texts and pictures alone between two gaps fit on every width (4.4s)
+  ✓   80 e2e/natta.spec.ts:176:1 › a day of 17,280 pictures is asked for once, in under 20 kB, only the small pictures near the screen are fetched, and nothing moves when they come (3.5s)
+  ✓   81 e2e/natta.spec.ts:216:1 › a small picture that can’t be fetched becomes a dashed box with its time, and nothing around it moves (2.4s)
+  ✓   83 e2e/natta.spec.ts:283:1 › without an answer in 5 seconds the page says so, never in amber, and «Prøv igjen» asks again and moves the focus to «Natta» (8.9s)
+  ✓   82 e2e/natta.spec.ts:243:1 › between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place (10.7s)
+  ✓   84 e2e/natta.spec.ts:310:1 › taken up again while it asks, the page does not say that no answer came (1.7s)
+  ✓   85 e2e/natta.spec.ts:321:1 › a new day tries only the failed pictures near the screen again (3.3s)
+
+  ✓   87 e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came (5.4s)
+
+  ✓   88 e2e/newest.spec.ts:53:1 › for the first 5 seconds without the picture the page says that it is fetching, never a time over an empty box (1.5s)
+
+  ✓   86 e2e/natta.spec.ts:348:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays (16.7s)
+
+  ✓   90 e2e/newest.spec.ts:123:1 › a new picture takes the old one’s place by itself, together with its time and age (8.0s)
+
+  ✓   89 e2e/newest.spec.ts:85:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends (25.9s)
+
+  ✓   91 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (32.0s)
+
+  ✓   92 e2e/newest.spec.ts:213:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when (26.0s)
+
+  ✓   94 e2e/newest.spec.ts:311:1 › a question that fails at once leaves the page as it is for 5 seconds, and «Prøv igjen» asks at once (17.0s)
+
+  ✓   95 e2e/newest.spec.ts:364:1 › a download that stalls for 5 seconds is no answer either, with and without an earlier picture, and is started again (31.1s)
+
+  ✓   93 e2e/newest.spec.ts:258:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back (57.3s)
+
+  ✓   97 e2e/newest.spec.ts:421:1 › an answer and a picture that each take 3 seconds are not a stall: the picture is fetched once and shown (7.1s)
+
+  ✓   98 e2e/newest.spec.ts:438:1 › a download that stops halfway is no answer, counted from the last that came (9.3s)
+
+  ✓   99 e2e/newest.spec.ts:462:1 › a picture that can’t be drawn goes on reading as no contact, and one the browser never finishes drawing is fetched again (21.1s)
+
+  ✓   96 e2e/newest.spec.ts:395:1 › a picture on its way over a slow link is contact, also after a question that failed (55.1s)
+
+  ✓  100 e2e/newest.spec.ts:483:1 › taken up after two hours the page fetches, over a dimmed picture, and does not say what it knew or count the sleep (17.3s)
+  ✓  101 e2e/newest.spec.ts:538:1 › a slow answer does not make the picture older (5.1s)
+
+  ✓  102 e2e/newest.spec.ts:552:1 › a phone whose clock is an hour wrong shows the same age (1.6s)
+
+  ✓  104 e2e/newest.spec.ts:601:1 › on a phone on its side the picture, the age and the facts are all on the screen (10.9s)
+
+  ✓  103 e2e/newest.spec.ts:568:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again (22.5s)
+
+  ✓  105 e2e/newest.spec.ts:650:3 › «Se natta», «Merkinger» and «Tall for 7 dager» stand still with a new picture, one 38 min old and no answer, and «Prøv igjen» fits between (16.3s)
+
+  ✓  106 e2e/newest.spec.ts:650:3 › «Se natta», «Merkinger» and «Tall for 7 dager» stand still with a new picture, one 52 t 48 min old and no answer, and «Prøv igjen» fits between (16.4s)
+
+  ✓  107 e2e/newest.spec.ts:650:3 › «Se natta», «Merkinger» and «Tall for 7 dager» stand still with a new picture, one 120 t 48 min old and no answer, and «Prøv igjen» fits between (16.3s)
+
+  ✓  108 e2e/newest.spec.ts:650:3 › «Se natta», «Merkinger» and «Tall for 7 dager» stand still with a new picture, one 200 t 48 min old and no answer, and «Prøv igjen» fits between (16.3s)
+
+  ✓  110 e2e/newest.spec.ts:668:1 › leaving Fjøset lets its picture go, so a night of going back and forth does not fill the phone (890ms)
+  ✓  111 e2e/newest.spec.ts:678:1 › a wrong address answers in Norwegian (2.0s)
+  ✓  109 e2e/newest.spec.ts:650:3 › «Se natta», «Merkinger» and «Tall for 7 dager» stand still with a new picture, one 1008 t 48 min old and no answer, and «Prøv igjen» fits between (16.3s)
+
+  ✓  112 e2e/receiver.spec.ts:9:1 › whatever goes wrong with the receiver, the caller hears only "No answer" and the log says why, without the key (5.1s)
+  ✓  113 e2e/tall.spec.ts:13:1 › the known set: from «Fjøset» to the numbers, and each one is what the uploaded pictures give by hand (2.9s)
+
+  ✓  115 e2e/tall.spec.ts:71:1 › in the home-screen app the page’s own ground stays behind the status bar, and the headings stick below it (1.1s)
+  ✓  114 e2e/tall.spec.ts:42:1 › a silent camera: days without pictures say so, gaps stand whole over midnight, and from 22 the new night counts (3.3s)
+
+  ✓  117 e2e/tall.spec.ts:124:1 › a tap on the link when the phone has lost its line still opens the page, which says so (1.4s)
+  ✓  118 e2e/tall.spec.ts:133:1 › one question when it is opened, taken up and for each tap, one at a time, in one status, on a page with its own name (2.5s)
+
+  ✓  119 e2e/tall.spec.ts:166:1 › the clocks go forward: that night is 7 hours and that day 23 (894ms)
+  ✓  116 e2e/tall.spec.ts:93:1 › before there are numbers the page says why, and it asks again when it is taken up (9.3s)
+  ✓  121 e2e/ten.spec.ts:89:1 › the slider reaches any picture in one drag and with the keyboard, and with one picture it is hidden and nothing moves (1.6s)
+  ✓  120 e2e/ten.spec.ts:26:1 › a tap on a picture in Natta opens its ten minutes on that picture, and «Forrige» and «Neste» step through every one (5.0s)
+  ✓  122 e2e/ten.spec.ts:127:1 › the buttons go on into the ten minutes before and after, also across a gap, and «Natta» is still one step back (2.5s)
+  ✓  124 e2e/ten.spec.ts:220:1 › a list that has not come in 5 seconds says so where the count and the slider stand, nothing moves, and «Prøv igjen» brings it (9.4s)
+  ✓  125 e2e/ten.spec.ts:281:1 › a button into other ten minutes opens the nearest end of them, also when two pictures were numbered in the other order (1.9s)
+  ✓  126 e2e/ten.spec.ts:300:1 › a jump in the history between two ten minutes shows the ones in the address (1.2s)
+  ✓  123 e2e/ten.spec.ts:182:1 › taps while the list is on its way are kept, and taken when it comes, also on into other ten minutes (15.1s)
+  ✓  128 e2e/ten.spec.ts:360:1 › while a picture is slow the time, the count and the slider follow at once, and the old picture is dimmed with «Henter» on it (3.4s)
+  ✓  127 e2e/ten.spec.ts:320:1 › on a phone on its side the picture fills the height, and all the rest is beside it without scrolling (4.3s)
+  ✓  129 e2e/ten.spec.ts:384:1 › a picture that can’t be fetched has a dashed frame with «Prøv igjen», and the others can still be stepped to (5.0s)
+  ✓  131 e2e/ten.spec.ts:455:1 › on a slow link the picture wanted does not wait for those passed by or fetched ahead (7.8s)
+  ✓  132 e2e/ten.spec.ts:472:1 › opened by its address without contact the page says which ten minutes it can’t show, in a dashed frame (2.3s)
+  ✓  133 e2e/ten.spec.ts:482:1 › stepping forward on a normal link never shows «Henter», each picture comes once, and a drag fetches only where the finger rests (8.5s)
+  ✓  130 e2e/ten.spec.ts:435:1 › a picture that stands still counts as not fetched after 20 seconds, and is shown all the same if it comes (23.4s)
+  ✓  134 e2e/ten.spec.ts:514:3 › the night the clocks go back › ten minutes that have not started are whole, and the ones that run end now (948ms)
+  ✓  135 e2e/ten.spec.ts:521:3 › the night the clocks go back › each 02:20 has its own address, a reload opens the same one, and another address is no page (1.9s)
+  ✓  136 e2e/ten.spec.ts:543:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again (3.5s)
+  ✓  137 e2e/ten.spec.ts:594:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may (4.4s)
+  ✓  139 e2e/ten.spec.ts:655:1 › the page for ten minutes does not stay in the phone when it is left, though its pictures do (1.1s)
+  ✓  140 e2e/ten.spec.ts:668:1 › leaving Natta lets go of its pictures, small and large, so they do not stay in the phone (1.4s)
+  ✓  138 e2e/ten.spec.ts:630:1 › a small picture still on its way when ten minutes are opened is not downloaded again on the way back (5.6s)
+  ✓  141 e2e/ten.spec.ts:683:1 › the phone taken up on ten minutes asks for the day then, so going back asks for nothing and the farmer is not moved again (3.0s)
+  ✓  143 e2e/ten.spec.ts:748:1 › Natta opened again after a question without an answer asks again (1.0s)
+  ✓  142 e2e/ten.spec.ts:713:1 › back in a newer day the opened picture stands where it stood, with the focus. Has it left the day, the focus is on «Natta» (3.9s)
+  ✓  145 e2e/ten.spec.ts:802:1 › a press on a picture in Natta answers with its tone, also with reduced motion (938ms)
+(node:14676) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  144 e2e/ten.spec.ts:772:1 › the walk from Natta and back works with the keyboard alone, at every width (4.0s)
+(node:14865) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  146 e2e/varsler.spec.ts:45:1 › one tap turns alerts on, and they are on after a reload; two phones are two (9.1s)
+  ✓  148 e2e/varsler.spec.ts:134:1 › a subscription from an earlier key pair gives way to a new one (3.1s)
+  ✓  147 e2e/varsler.spec.ts:104:1 › refused, or no answer in 10 seconds, says so, and the same button then stores the same phone (14.6s)
+  ✓  150 e2e/varsler.spec.ts:173:5 › the key pair missing › only turning alerts on fails, and the log says why without a secret (1.9s)
+  ✓  151 e2e/varsler.spec.ts:173:5 › only the public key › only turning alerts on fails, and the log says why without a secret (2.1s)
+  ✓  149 e2e/varsler.spec.ts:143:1 › only a push address is stored (8.7s)
+  ✓  152 e2e/varsler.spec.ts:173:5 › only the private key › only turning alerts on fails, and the log says why without a secret (1.9s)
+  ✓  153 e2e/varsler.spec.ts:173:5 › two keys that do not belong together › only turning alerts on fails, and the log says why without a secret (1.9s)
+  ✓  154 e2e/varsler.spec.ts:173:5 › the database out of reach › only turning alerts on fails, and the log says why without a secret (2.0s)
+
+  154 passed (11.2m)
+
+real	11m39.636s
+user	4m49.566s
+sys	0m56.790s
