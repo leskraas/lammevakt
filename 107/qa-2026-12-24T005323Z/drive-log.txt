@@ -1,0 +1,45 @@
+demo day, ten minutes 2026-12-23T19:50Z pictures 40 two at 20:55:12
+M6 cell {"name":"Bilder fra 20:50","box":{"x":16,"y":372.53125,"width":114,"height":99.890625}}
+opened {"path":"/natta/2026-12-23T19:50Z","h1":"20:50:12","count":"Bilde 1 av 40","range":"20:50–21:00","src":"/bilde/550df11a729195f487037060bb724948","history":3,"y":0,"focus":"20:50:12"} tapped picture shown: true
+4 speed: questions on open ["2026-12-23T19:50Z"] pictures downloaded on open 0
+first {"path":"/natta/2026-12-23T19:50Z","h1":"20:50:12","count":"Bilde 1 av 40","range":"20:50–21:00","src":"/bilde/550df11a729195f487037060bb724948","history":3,"y":0,"focus":"20:50:12"} Forrige aria-disabled true
+dead Forrige stays put true
+forward right 40 of 40 Neste aria-disabled true
+dead Neste stays put true
+backward right 39 of 39 history length 3 before tap 2
+asks during steps 0
+3 back by «Natta»: y 658 -> 658 focus 2026-12-23T19:50Z path /natta questions 0 downloads 0
+3 back by phone back: y 658 -> 658 focus 2026-12-23T19:50Z path /natta questions 0
+2 reload {"path":"/natta/2026-12-23T19:50Z","h1":"20:50:12","count":"Bilde 1 av 40","range":"20:50–21:00","src":"/bilde/550df11a729195f487037060bb724948","history":3,"y":0,"focus":"20:50:12"}
+3 back after reload: y 658 -> 658 focus 2026-12-23T19:50Z questions 1
+budget Natta open: questions in 8 s 0 ; taken up 1
+console errors []
+3 from the oldest: y 6022 -> 6022 focus is it true
+2 wrong 2027-04-07T00:25Z app 401 receiver 404
+2 wrong 2027-02-30T00:20Z app 401 receiver 404
+2 wrong 2027-04-07T24:00Z app 401 receiver 404
+2 wrong 2027-04-07T00:20 app 401 receiver 404
+2 wrong 2027-04-07T02:20+02:00 app 401 receiver 404
+2 wrong 02:20 app 401 receiver 404
+2 wrong abc app 401 receiver 404
+2 wrong 2027-04-07T00:20:00Z app 401 receiver 404
+5 keyboard walk ["Fjøset","Bilder fra 23:50","Bilder fra 23:40","Bilder fra 23:30","Enter -> h1 23:30:12","Forrige","Neste","Enter on Neste -> Bilde 2 av 40","Forrige","Enter on Forrige -> Bilde 1 av 40","Natta","back, focus on opened: true"]
+5 natta 195 scrollWidth 195 axe serious/critical 0
+5 natta 320 scrollWidth 320 axe serious/critical 0
+5 natta 390 scrollWidth 390 axe serious/critical 0
+5 natta 1440 scrollWidth 1440 axe serious/critical 0
+5 ten 195 scrollWidth 195 axe serious/critical 0
+5 ten 320 scrollWidth 320 axe serious/critical 0
+5 ten 390 scrollWidth 390 axe serious/critical 0
+5 ten 1440 scrollWidth 1440 axe serious/critical 0
+M15 [["lv-btn lv-bare lv-back active",8,2,86,48,"16px","600","rgb(238, 241, 236)","0px","7px"],["lv-shot",0,52,390,219,"17px","400","rgb(238, 241, 236)","0px","normal"],["lv-big",16,287,358,50,"48px","600","rgb(238, 241, 236)","0px","normal"],["lv-facts lv-muted",16,344,358,20,"15px","400","rgb(170, 179, 170)","6px","0px 16px"],["SPAN",16,344,103,20,"15px","400","rgb(170, 179, 170)","0px","normal"],["SPAN",281,344,93,20,"15px","400","rgb(170, 179, 170)","0px","normal"],["steps",16,428,358,56,"17px","400","rgb(238, 241, 236)","64px","8px"],["lv-btn",16,428,175,56,"16px","600","rgb(238, 241, 236)","0px","0px 7px"],["lv-btn",199,428,175,56,"16px","600","rgb(238, 241, 236)","0px","0px 7px"]]
+M20 h1 on an Auckland phone 20:54:12 Oslo 20:54:12
+M20 press ["matrix(0.98, 0, 0, 0.98, 0, 0)","0.12s, 0.12s"]
+M20 press, reduced motion ["none","0s"]
+newest {"path":"/natta/2026-12-23T22:50Z","h1":"23:50:57","count":"Bilde 4 av 4","range":"23:50–23:51","src":"/bilde/e08c46d945bbef2afdc15e35f11fe1d2","history":9,"y":0,"focus":"Neste"}
+M16 dead button ["rgba(43, 51, 44, 0.78)","none","rgb(170, 179, 170)",175,56]
+one picture {"path":"/natta/2026-12-23T19:50Z","h1":"20:54:01","count":"Bilde 1 av 1","range":"20:50–21:00","src":"/bilde/f43cb741926f802dd075c263a1143d71","history":10,"y":0,"focus":"20:54:01"}
+budget Natta opened: questions 1 bytes [19250] small pictures 24 of 145
+budget ten minutes: questions 1 bytes [15891] pictures in them 120 ; back 0 ; downloads 63 repeated 0
+budget Fjøset: questions in 20 s 4 ; on visible 1
+2 links named 02:20 []

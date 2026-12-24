@@ -1,0 +1,12 @@
+M16 Neste dead ["true","rgba(0, 0, 0, 0)","none","rgb(170, 179, 170)",175,56] Forrige live ["false","rgb(43, 51, 44)","rgba(255, 255, 255, 0.06) 0px 1px 0px 0px inset","rgb(238, 241, 236)",175,56]
+2 wrong 2027-04-07T00:25Z app 404 «Siden finnes ikke» shown
+2 wrong 2027-02-30T00:20Z app 404 «Siden finnes ikke» shown
+2 wrong 2027-04-07T24:00Z app 404 «Siden finnes ikke» shown
+2 wrong 2027-04-07T00:20 app 404 «Siden finnes ikke» shown
+2 wrong 2027-04-07T02:20+02:00 app 404 «Siden finnes ikke» shown
+2 wrong 02:20 app 404 «Siden finnes ikke» shown
+2 wrong abc app 404 «Siden finnes ikke» shown
+2 wrong 2027-04-07T00:20:00Z app 404 «Siden finnes ikke» shown
+2 links named 02:21 ["/natta/2026-10-25T01:20Z","/natta/2026-10-25T00:20Z"]
+2 clocks back /natta/2026-10-25T01:20Z 02:21:00 02:20–02:30 | after reload /natta/2026-10-25T01:20Z 02:21:00 same picture true
+2 clocks back /natta/2026-10-25T00:20Z 02:21:00 02:20–02:30 | after reload /natta/2026-10-25T00:20Z 02:21:00 same picture true

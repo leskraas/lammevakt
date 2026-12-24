@@ -1,0 +1,1 @@
+newest, settled {"path":"/natta/2026-12-23T22:50Z","h1":"23:52:32","count":"Bilde 11 av 11","range":"23:50–23:52","src":"/bilde/5fc83ba8baf8aeeabd900553510934fa","history":3,"y":0,"focus":"Neste"} rgba(0, 0, 0, 0)
