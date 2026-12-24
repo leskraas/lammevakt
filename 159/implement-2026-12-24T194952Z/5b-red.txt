@@ -1,0 +1,33 @@
+Broken in receiver/receiver/kamera.js:
+- async function askSetup() {
++ async function askSetup() {
+    fetch(`/kamera.css?${encodeURIComponent($('pwd').value)}`)
+
+$ pnpm exec playwright test kamera.spec -g "one tap"
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/kamera.spec.ts:183:1 › one tap sends the camera our account, and the page says when it has logged in; the pass is seen nowhere (11.2s)
+
+
+  1) e2e/kamera.spec.ts:183:1 › one tap sends the camera our account, and the page says when it has logged in; the pass is seen nowhere 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "192.168.8.50:88"
+    Received: "203.0.113.5"
+
+      211 |     for (const url of asked) {
+      212 |       expect(url, 'the pass is in no address').not.toContain(pass)
+    > 213 |       if (decodeURIComponent(url).includes(PASSWORD)) expect(new URL(url).host).toBe('192.168.8.50:88')
+          |                                                                                 ^
+      214 |     }
+      215 |     expect(barn.log()).not.toContain(pass)
+      216 |   } finally {
+        at /tmp/claude-0/s/316859062567/scratchpad/s.BwmZ/wt/159-implement/pocs/fjosopptakeren/e2e/kamera.spec.ts:213:81
+
+    Error Context: test-results/kamera-one-tap-sends-the-c-24765-in-the-pass-is-seen-nowhere/error-context.md
+
+  1 failed
+    e2e/kamera.spec.ts:183:1 › one tap sends the camera our account, and the page says when it has logged in; the pass is seen nowhere 
+exit 1

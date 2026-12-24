@@ -1,0 +1,21 @@
+Broken in receiver/receiver/passes.py:
+- what if time.monotonic() < until else None
++ what
+
+$ cd receiver && uv run --frozen python -m unittest tests.test_receiver.ReceiverTest.test_34_a_pass_lasts_15_minutes
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+F
+======================================================================
+FAIL: test_34_a_pass_lasts_15_minutes (tests.test_receiver.ReceiverTest.test_34_a_pass_lasts_15_minutes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/316859062567/scratchpad/s.BwmZ/wt/159-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 755, in test_34_a_pass_lasts_15_minutes
+    self.assertIsNone(passes.opens(name))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'cam-1' is not None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=1)
+exit 1

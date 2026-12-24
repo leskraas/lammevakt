@@ -1,0 +1,43 @@
+Broken in receiver/receiver/kamera.js:
+- ftppassword: password
++ ftppassword: ''
+
+$ pnpm exec playwright test kamera.spec -g "one tap"
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/kamera.spec.ts:183:1 › one tap sends the camera our account, and the page says when it has logged in; the pass is seen nowhere (18.2s)
+
+
+  1) e2e/kamera.spec.ts:183:1 › one tap sends the camera our account, and the page says when it has logged in; the pass is seen nowhere 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('#says')
+    Expected: "Kameraet har logget inn"
+    Received: "Venter på at kameraet logger inn."
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveText" locator('#says') with timeout 15000ms
+      - waiting for locator('#says')
+        - locator resolved to <p id="says">Erstatter opplastingen kameraet har fra før. Vi k…</p>
+        - unexpected value "Erstatter opplastingen kameraet har fra før. Vi kan ikke stille den tilbake."
+        33 × locator resolved to <p id="says">Venter på at kameraet logger inn.</p>
+           - unexpected value "Venter på at kameraet logger inn."
+
+
+      194 |
+      195 |     await tap(page, 'Send bilder hit')
+    > 196 |     await expect(status(page)).toHaveText('Kameraet har logget inn', { timeout: 15_000 })
+          |                                ^
+      197 |     await expect(loggedIn(page).getByRole('img', { name: 'Ferdig' })).toBeVisible()
+      198 |     await expect(loggedIn(page)).toHaveText(/\d\d:\d\d$/)
+      199 |     await expect(page.getByRole('listitem').filter({ hasText: 'Sendt' }).getByRole('img', { name: 'Vet ikke' }), 'sent is not done').toBeVisible()
+        at /tmp/claude-0/s/316859062567/scratchpad/s.BwmZ/wt/159-implement/pocs/fjosopptakeren/e2e/kamera.spec.ts:196:32
+
+    Error Context: test-results/kamera-one-tap-sends-the-c-24765-in-the-pass-is-seen-nowhere/error-context.md
+
+  1 failed
+    e2e/kamera.spec.ts:183:1 › one tap sends the camera our account, and the page says when it has logged in; the pass is seen nowhere 
+exit 1

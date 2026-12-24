@@ -1,0 +1,32 @@
+Broken in receiver/receiver/kamera.js:
+- if (pass) history.replaceState(null, '', location.pathname)
++ 
+
+$ pnpm exec playwright test kamera.spec -g "one tap"
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/kamera.spec.ts:183:1 › one tap sends the camera our account, and the page says when it has logged in; the pass is seen nowhere (1.1s)
+
+
+  1) e2e/kamera.spec.ts:183:1 › one tap sends the camera our account, and the page says when it has logged in; the pass is seen nowhere 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "http://203.0.113.5/kamera"
+    Received: "http://203.0.113.5/kamera#laMMn9uZnyb4qCIiV4tjxkCVs5pVA7w_WTOsKMh_bM8"
+
+      185 |   const { browser, page, asked, pass } = await openFromApp(barn, camera)
+      186 |   try {
+    > 187 |     expect(page.url()).toBe(PAGE)
+          |                        ^
+      188 |     expect(await page.evaluate(() => document.documentElement.outerHTML + location.href)).not.toContain(pass)
+      189 |     await toPicture(page)
+      190 |     await expect(status(page)).toHaveText('Erstatter opplastingen kameraet har fra før. Vi kan ikke stille den tilbake.')
+        at /tmp/claude-0/s/316859062567/scratchpad/s.BwmZ/wt/159-implement/pocs/fjosopptakeren/e2e/kamera.spec.ts:187:24
+
+    Error Context: test-results/kamera-one-tap-sends-the-c-24765-in-the-pass-is-seen-nowhere/error-context.md
+
+  1 failed
+    e2e/kamera.spec.ts:183:1 › one tap sends the camera our account, and the page says when it has logged in; the pass is seen nowhere 
+exit 1

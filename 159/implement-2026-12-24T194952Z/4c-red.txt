@@ -1,0 +1,39 @@
+Broken in receiver/receiver/kamera.js:
+- if (setup !== null) offer(setup)
++ offer(setup)
+
+$ pnpm exec playwright test kamera.spec -g "without a valid pass"
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/kamera.spec.ts:267:1 › without a valid pass the picture shows as before, and the camera is sent nothing, also when the time runs out before the tap (8.2s)
+
+
+  1) e2e/kamera.spec.ts:267:1 › without a valid pass the picture shows as before, and the camera is sent nothing, also when the time runs out before the tap 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: 'Nytt bilde' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: 'Nytt bilde' }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Nytt bilde' })
+
+
+      280 |     expect(page.url()).toBe(PAGE)
+      281 |     await toPicture(page)
+    > 282 |     await expect(page.getByRole('button', { name: 'Nytt bilde' })).toBeVisible()
+          |                                                                    ^
+      283 |     await expect(page.getByRole('button', { name: 'Send bilder hit' })).toHaveCount(0)
+      284 |     await expect(page.getByRole('link', { name: 'Bruk en PC' })).toHaveCount(0)
+      285 |     expect(commands(camera)).toEqual([])
+        at /tmp/claude-0/s/316859062567/scratchpad/s.BwmZ/wt/159-implement/pocs/fjosopptakeren/e2e/kamera.spec.ts:282:68
+
+    Error Context: test-results/kamera-without-a-valid-pas-67243-ime-runs-out-before-the-tap/error-context.md
+
+  1 failed
+    e2e/kamera.spec.ts:267:1 › without a valid pass the picture shows as before, and the camera is sent nothing, also when the time runs out before the tap 
+exit 1

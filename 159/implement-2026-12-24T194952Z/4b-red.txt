@@ -1,0 +1,23 @@
+Broken in receiver/receiver/web.py:
+- sent = self.headers.get("Authorization", "").encode("latin-1", "replace")
++ sent = self.headers.get("Authorization", "").encode("latin-1", "replace")
+            if passes.opens(sent.decode("latin-1").removeprefix("Bearer ")):
+                return True
+
+$ cd receiver && uv run --frozen python -m unittest tests.test_receiver.ReceiverTest.test_33_a_pass_opens_only_the_upload_account_and_its_logins_and_is_in_no_log
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+F
+======================================================================
+FAIL: test_33_a_pass_opens_only_the_upload_account_and_its_logins_and_is_in_no_log (tests.test_receiver.ReceiverTest.test_33_a_pass_opens_only_the_upload_account_and_its_logins_and_is_in_no_log)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/316859062567/scratchpad/s.BwmZ/wt/159-implement/pocs/fjosopptakeren/receiver/tests/test_receiver.py", line 740, in test_33_a_pass_opens_only_the_upload_account_and_its_logins_and_is_in_no_log
+    self.assertEqual(self.ask(path, name, method)[0], 401, path)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 200 != 401 : /cameras/cam-1/pictures/bc48b7f13021a9e5d5d1bb79add43bab
+
+----------------------------------------------------------------------
+Ran 1 test in 0.182s
+
+FAILED (failures=1)
+exit 1

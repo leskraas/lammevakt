@@ -1,0 +1,43 @@
+Broken in receiver/receiver/kamera.js:
+- now.wrongPasswordAt !== before.wrongPasswordAt
++ true
+
+$ pnpm exec playwright test kamera.spec -g "60 seconds without a login"
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/kamera.spec.ts:222:1 › 60 seconds without a login it says so, «Feil passord» only when the receiver saw one, and a late login still counts (1.2m)
+
+
+  1) e2e/kamera.spec.ts:222:1 › 60 seconds without a login it says so, «Feil passord» only when the receiver saw one, and a late login still counts 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('#says')
+    Expected: "Kameraet har ikke logget inn."
+    Received: "Kameraet har ikke logget inn. Feil passord: Lammevakt godtok ikke det kameraet brukte."
+    Timeout:  70000ms
+
+    Call log:
+      - Expect "toHaveText" locator('#says') with timeout 70000ms
+      - waiting for locator('#says')
+        123 × locator resolved to <p id="says">Venter på at kameraet logger inn.</p>
+            - unexpected value "Venter på at kameraet logger inn."
+        20 × locator resolved to <p id="says" class="lv-unsaved">Kameraet har ikke logget inn. Feil passord: Lamme…</p>
+           - unexpected value "Kameraet har ikke logget inn. Feil passord: Lammevakt godtok ikke det kameraet brukte."
+
+
+      239 |     const tapped = Date.now()
+      240 |     await expect(status(page)).toHaveText('Venter på at kameraet logger inn.')
+    > 241 |     await expect(status(page)).toHaveText('Kameraet har ikke logget inn.', { timeout: 70_000 })
+          |                                ^
+      242 |     expect(Date.now() - tapped).toBeGreaterThan(58_000)
+      243 |     expect(Date.now() - tapped).toBeLessThan(63_000)
+      244 |     expect(commands(camera).map(({ cmd }) => cmd)).toEqual(['setFtpConfig', 'testFtpServer'])
+        at /tmp/claude-0/s/316859062567/scratchpad/s.BwmZ/wt/159-implement/pocs/fjosopptakeren/e2e/kamera.spec.ts:241:32
+
+    Error Context: test-results/kamera-60-seconds-without--ed168-d-a-late-login-still-counts/error-context.md
+
+  1 failed
+    e2e/kamera.spec.ts:222:1 › 60 seconds without a login it says so, «Feil passord» only when the receiver saw one, and a late login still counts 
+exit 1

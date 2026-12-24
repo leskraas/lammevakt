@@ -1,0 +1,37 @@
+Broken in receiver/receiver/kamera.js:
+- `Nettleser: ${navigator.userAgent}`
++ `Nettleser: ${$('pwd').value}`
+
+$ pnpm exec playwright test kamera.spec -g "one tap"
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/kamera.spec.ts:183:1 › one tap sends the camera our account, and the page says when it has logged in; the pass is seen nowhere (8.9s)
+
+
+  1) e2e/kamera.spec.ts:183:1 › one tap sends the camera our account, and the page says when it has logged in; the pass is seen nowhere 
+
+    Error: expect(received).toMatch(expected)
+
+    Expected pattern: /^Koble til kamera\nNettleser: Mozilla.*Chrome\/\d+.*\nLetingen tok: \d+ sek\nKamera: 192\.168\.8\.50:88\nBilde: ja\nInnlogging: ja, \d sek etter trykket, etter testFtpServer$/
+    Received string:  "Koble til kamera
+    Nettleser: p&ss ord+ø%#1
+    Letingen tok: 1 sek
+    Kamera: 192.168.8.50:88
+    Bilde: ja
+    Innlogging: ja, 0 sek etter trykket, etter testFtpServer"
+
+      208 |
+      209 |     const text = await copied(page)
+    > 210 |     expect(text).toMatch(/^Koble til kamera\nNettleser: Mozilla.*Chrome\/\d+.*\nLetingen tok: \d+ sek\nKamera: 192\.168\.8\.50:88\nBilde: ja\nInnlogging: ja, \d sek etter trykket, etter testFtpServer$/)
+          |                  ^
+      211 |     for (const url of asked) {
+      212 |       expect(url, 'the pass is in no address').not.toContain(pass)
+      213 |       if (decodeURIComponent(url).includes(PASSWORD)) expect(new URL(url).host).toBe('192.168.8.50:88')
+        at /tmp/claude-0/s/316859062567/scratchpad/s.BwmZ/wt/159-implement/pocs/fjosopptakeren/e2e/kamera.spec.ts:210:18
+
+    Error Context: test-results/kamera-one-tap-sends-the-c-24765-in-the-pass-is-seen-nowhere/error-context.md
+
+  1 failed
+    e2e/kamera.spec.ts:183:1 › one tap sends the camera our account, and the page says when it has logged in; the pass is seen nowhere 
+exit 1
