@@ -13,13 +13,32 @@ type Told = { id: string; receivedAt: string }
 const toGap = ({ from, to }: { from: string; to: string | null }): Gap => ({ from: toTime(from), to: to === null ? null : toTime(to) })
 const toPicture = ({ id, receivedAt }: Told): Picture => ({ id, receivedAt: toTime(receivedAt) })
 
-/** The camera's newest picture, or null before the first, and what the receiver's own clock says now. */
-export const newest = createServerFn().handler((): Promise<{ picture: Picture | null; now: number }> =>
-  askCamera('newest', async (answer) => {
+/** The camera's newest picture, or null before the first, and what the receiver's own clock says now. `isFirst`: the camera never sent one before it. */
+export type Newest = { picture: (Picture & { isFirst: boolean }) | null; now: number }
+
+const askNewest = () =>
+  askCamera('newest', async (answer): Promise<Newest> => {
     const { picture } = await answer.json()
-    return { picture: picture && toPicture(picture), now: toTime(answer.headers.get('date')) }
-  }),
-)
+    return { picture: picture && { ...toPicture(picture), isFirst: picture.isFirst === true }, now: toTime(answer.headers.get('date')) }
+  })
+
+export const newest = createServerFn().handler(askNewest)
+
+/** How far the camera has come: the last time of each, or null when it has not happened since the receiver started. `reason` is the word in the receiver's log. */
+export type Reached = Newest & { loggedInAt: number | null; wrongPasswordAt: number | null; notStored: { at: number; reason: string } | null }
+
+/** The receiver's answer also holds the account's password, which goes no further than here. */
+export const reached = createServerFn().handler(async (): Promise<Reached> => {
+  const [seen, setup] = await Promise.all([askNewest(), askCamera('setup', async (answer) => {
+    const { loggedInAt, wrongPasswordAt, notStored } = await answer.json()
+    return {
+      loggedInAt: loggedInAt && toTime(loggedInAt),
+      wrongPasswordAt: wrongPasswordAt && toTime(wrongPasswordAt),
+      notStored: notStored && { at: toTime(notStored.at), reason: String(notStored.reason) },
+    }
+  })])
+  return { ...seen, ...setup }
+})
 
 /** The first picture in each ten minutes of the 24 hours up to `now`, by the receiver's clock, newest first. `before`: a picture came earlier than that. `gaps`: newest first, and the oldest can have begun earlier. */
 export const day = createServerFn().handler((): Promise<{ now: number; before: boolean; pictures: Picture[]; gaps: Gap[] }> =>

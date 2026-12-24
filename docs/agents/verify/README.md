@@ -7,6 +7,7 @@ phone viewport with Playwright, and what counts as evidence.
   with Playwright, with a receiver behind it: [features/newest-picture.md](features/newest-picture.md).
   Its page «Natta», the last day: [features/natta.md](features/natta.md).
   Its page «Tall for 7 dager»: [features/numbers.md](features/numbers.md).
+  Its page «Koble til kamera»: [features/connect-camera.md](features/connect-camera.md).
   «Lam født nå» and «Måtte hjelpe»: [features/marks.md](features/marks.md).
   It opens with the farm's code: [features/farm-code.md](features/farm-code.md).
   Every picture from ten minutes: [features/ten-minutes.md](features/ten-minutes.md).
@@ -57,11 +58,11 @@ sample images to a local receiver.
 
 ## Budgets
 
-For «Fjøset», «Natta» with its ten minutes, and «Tall for 7 dager», set from what they do on 2026-12-23. `pnpm --dir pocs/fjosopptakeren test` measures them all.
+For «Fjøset», «Koble til kamera», «Natta» with its ten minutes, and «Tall for 7 dager», set from what they do on 2026-12-23, and «Koble til kamera» on 2026-12-24. `pnpm --dir pocs/fjosopptakeren test` measures them all.
 
 | What | Limit |
 | --- | --- |
-| Questions to `/_serverFn/` while «Fjøset» is open | 1 every 5 seconds, 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» unless one is on its way |
+| Questions to `/_serverFn/` while «Fjøset» or «Koble til kamera» is open | 1 every 5 seconds, 0 while the phone is asleep, 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» unless one is on its way |
 | Saves (POST to `/_serverFn/`) for each mark on «Fjøset», and questions to the database from an open page | 1, and 1 more for each new tap on one that is not stored; 0 |
 | What takes a mark back (POST to `/_serverFn/`) | 1 for each tap on «Angre» or its «Prøv igjen», unless one is on its way |
 | Questions to `/_serverFn/` when «Natta» is opened, and the size of the answer | 1, under 20 kB for a day without gaps; under 35 kB with 144 gaps, the most a day can have |
@@ -70,7 +71,7 @@ For «Fjøset», «Natta» with its ten minutes, and «Tall for 7 dager», set f
 | Small pictures (`/bilde/<id>`) fetched when «Natta» is opened at 390 × 844 with 17,280 pictures | 30 of 145 |
 | Questions to `/_serverFn/` from «Tall for 7 dager» | 1 when opened, 1 when it becomes visible again and 1 for each tap on «Prøv igjen», and only the last one still waits |
 | Pictures fetched when ten minutes are opened by their address, for each step on inside them, for the step into the next, and in a drag for each place the finger rests | at most 4 (that one, the next two and the previous one), 1, 2 and 4 |
-| Whole downloads of one picture (`/bilde/<id>`) while «Fjøset» is open, and from when «Natta» is opened until it is left, ten minutes included, counted apart. One given up on the way does not count | 1, 1 |
+| Whole downloads of one picture (`/bilde/<id>`) while «Fjøset» or «Koble til kamera» is open, and from when «Natta» is opened until it is left, ten minutes included, counted apart. One given up on the way does not count | 1, 1 |
 | Requests for a picture that can't be fetched | 1 ahead, 1 each time it is stepped to, and 1 for each tap on «Prøv igjen» |
 | axe findings, `serious` or `critical`, in any state | 0 |
 

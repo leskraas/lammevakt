@@ -97,13 +97,15 @@ class Store:
             raise
 
     def newest(self, camera):
-        """The id and the time of the picture received last, or None."""
+        """The id and the time of the picture received last, and whether it is
+        the camera's first ever, or None."""
         with closing(self._db()) as db:
-            return db.execute(
+            found = db.execute(
                 "SELECT id, received_at FROM pictures WHERE camera = ?"
-                " ORDER BY number DESC LIMIT 1",
+                " ORDER BY number DESC LIMIT 2",
                 (camera,),
-            ).fetchone()
+            ).fetchall()
+        return (*found[0], len(found) == 1) if found else None
 
     def day(self, camera):
         now = datetime.now(UTC)

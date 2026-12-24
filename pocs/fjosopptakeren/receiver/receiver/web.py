@@ -87,7 +87,7 @@ def web_server(settings, store, progress):
                 return self._json(500, {"error": "the pictures can't be read"})
             # Sent out here: an app that has hung up is an OSError too, and says nothing about the disk.
             if asked == "newest":
-                return self._json(200, {"camera": camera, "picture": found and _picture(found)})
+                return self._json(200, {"camera": camera, "picture": found and {**_picture(found), "isFirst": found[2]}})
             if asked == "day":
                 day = {"now": found.now, "before": found.before, "pictures": [_picture(row) for row in found.pictures],
                        "gaps": [{"from": a, "to": b} for a, b in found.gaps]}

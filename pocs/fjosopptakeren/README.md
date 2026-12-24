@@ -27,6 +27,10 @@ A picture or a list that is slow or does not come says so, with «Prøv igjen».
 «Tall for 7 dager», behind the link at the bottom, has the numbers the verdict needs, worked out in `src/numbers.ts`.
 How to drive it by hand: `docs/agents/verify/features/numbers.md`.
 
+«Koble til kamera», `/kamera`, says how far the camera has come: its last login, a wrong password, a file we could not use, or
+the picture. «Fjøset» has the way there until the first picture comes, and «Tall for 7 dager» after that. It needs a receiver
+with `/setup`: update the receiver first.
+
 With the receiver running (below), and its key in `$KEY`:
 
 ```bash
@@ -89,7 +93,7 @@ Open the page in Safari and type the code there first, then add it to the home s
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
 uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
-`docs/agents/verify/features/newest-picture.md`, and `natta.md`, `ten-minutes.md` and `marks.md` beside it.
+`docs/agents/verify/features/newest-picture.md`, and `connect-camera.md`, `natta.md`, `ten-minutes.md` and `marks.md` beside it.
 
 ## The receiver
 
@@ -134,7 +138,7 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 | Answer | Means |
 | --- | --- |
 | `200 {"camera": "cam-1", "picture": null}` | the camera has sent nothing yet |
-| `200 {"camera": "cam-1", "picture": {"id": "…", "receivedAt": "2026-12-22T09:46:20.303Z"}}` | the picture received last; its bytes are at `/cameras/cam-1/pictures/<id>` |
+| `200 {"camera": "cam-1", "picture": {"id": "…", "receivedAt": "2026-12-22T09:46:20.303Z", "isFirst": false}}` | the picture received last, and whether it is the camera's first ever; its bytes are at `/cameras/cam-1/pictures/<id>` |
 | `200 {"camera": "cam-1", "now": "…", "before": true, "pictures": [{"id": "…", "receivedAt": "…"}, …], "gaps": [{"from": "…", "to": "…"}, …]}` | from `/cameras/cam-1/day`: the first picture of each ten minutes in the 24 hours up to `now`, the receiver's clock, newest first; `before` says whether any picture came earlier; `gaps` has the times of the last picture before and the first after each stretch of more than 10 minutes without any, newest first, with `"to": null` while it goes on |
 | `200 {"camera": "cam-1", "now": "…", "pictures": [{…}, …], "before": {…}, "after": {…}}` | from `/cameras/cam-1/ten-minutes/2027-04-07T00:20Z`, in UTC: every picture in the ten minutes in the order received; `before` and `after` are the pictures on each side, also across a gap, or `null` when there is none, and `before` also when it is from before the last 24 hours |
 | `200 {"now": "…", "first": "…", "pictures": [["2026-12-22T09:46:20.303Z", 350000], …]}` | from `/cameras/cam-1/week`: the clock, when the first picture ever came, and the time and bytes of each from the last 8 days, after the last one before them, which has `null` for its bytes |
@@ -181,7 +185,8 @@ none, unless the account already has 5 open; the camera hears `550`:
 
 | Reason | Means | The camera hears |
 | --- | --- | --- |
-| `not a whole JPEG` | another kind of file, or a picture cut off on the way; from every upload, the data connection never opens: check `passive_address` and the firewall | `226`, so the camera's own test passes; `421` when it was quiet for 1–2 minutes or its data connection did not open in 30 seconds |
+| `not a whole JPEG` | another kind of file, or a picture cut off on the way | `226`, so the camera's own test passes; `421` when it was quiet for 1–2 minutes |
+| `no data connection` | the camera asked to send a file, and nothing came; from every upload: check `passive_address` and the firewall | `421` when the data connection did not open in 30 seconds |
 | `over 5 MB` | more than 5,000,000 bytes; choose a smaller picture in the camera | `552` |
 | `more than 60 files in a minute` | the account sent 60 in the last 60 seconds, stored or not; choose a longer interval | `450` |
 | `more than 5 uploads at once` | the account has 5 uploads open, and each is kept in memory until it ends; after a lost connection they are given up in 1–2 minutes | `450` |
