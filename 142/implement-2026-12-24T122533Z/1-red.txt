@@ -1,0 +1,50 @@
+
+Running 3 tests using 1 worker
+
+  ✓  1 e2e/serve.spec.ts:8:1 › a test opens the list, which starts the database (2.4s)
+  ✓  2 e2e/serve.spec.ts:15:1 › its server is gone when the next test starts (2ms)
+  ✘  3 e2e/serve.spec.ts:19:1 › two servers at once each show their own list (5.0s)
+
+
+  1) e2e/serve.spec.ts:19:1 › two servers at once each show their own list ─────────────────────────
+
+    Error: our server is up
+
+    our server is up
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /Listening on: (\S+)\n/
+    Received string:  "[nitro] Failed to start server: Error: listen EADDRINUSE: address already in use 127.0.0.1:4137
+        at Server.setupListenHandle [as _listen2] (node:net:1941:16)
+        at listenInCluster (node:net:1998:12)
+        at node:net:2207:7
+        at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+      code: 'EADDRINUSE',
+      errno: -98,
+      syscall: 'listen',
+      address: '127.0.0.1',
+      port: 4137
+    }
+    "
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+       at serve.ts:24
+
+      22 |       for (const out of [server.stdout, server.stderr]) out.on('data', (text) => (log += text))
+      23 |       const address = /Listening on: (\S+)\n/
+    > 24 |       await expect.poll(() => log, { message: 'our server is up' }).toMatch(address)
+         |                                                                     ^
+      25 |       const url = log.match(address)![1]
+      26 |       await request.get(url) // FIRST
+      27 |       return { url, pid: server.pid!, log: () => log }
+        at serve (/tmp/claude-0/s/791467681949/scratchpad/run/wt/142-implement/pocs/fodselsuret/e2e/serve.ts:24:69)
+        at /tmp/claude-0/s/791467681949/scratchpad/run/wt/142-implement/pocs/fodselsuret/e2e/serve.spec.ts:21:63
+
+    Error Context: test-results/serve-two-servers-at-once-each-show-their-own-list/error-context.md
+
+  1 failed
+    e2e/serve.spec.ts:19:1 › two servers at once each show their own list ──────────────────────────
+  2 passed (8.0s)

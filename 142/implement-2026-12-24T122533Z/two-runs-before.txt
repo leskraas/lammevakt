@@ -1,0 +1,6 @@
+round 1, first run: exit 1  3 failed 7 passed (54.1s) 
+round 1, second run: exit 1  3 failed 7 passed (52.1s) 
+round 2, first run: exit 1  1 failed 9 passed (55.3s) 
+round 2, second run: exit 1  7 failed 3 passed (55.3s) 
+round 3, first run: exit 1  5 failed 5 passed (1.1m) 
+round 3, second run: exit 1  1 failed 9 passed (55.6s) 
