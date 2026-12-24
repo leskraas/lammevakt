@@ -6,7 +6,7 @@ import { clockTime, duration, reading, runningClock, startTime, type Step } from
 import { CHECK, Icon } from './Icon'
 import { LambingPage, useLeave } from './LambingPage'
 import { NAME_LENGTH } from './name'
-import { allUndos, clearBar, discardUndo, isRefused, offerLateUndo, offerUndo, openUndo, placeUndos, settleUndo, type Undo, UndoBar, useUndos } from './Undo'
+import { allUndos, clearBar, discardUndo, isRefused, offerLateUndo, offerUndo, openUndo, placeUndos, settleUndo, type Undo, UndoBar, undoOf, useUndos } from './Undo'
 import { drop, keep, savedStep, seen, sending, STEP_NAMES, type StepTap, stepsOf, TAP_NAMES, type Tap, unsavedTaps, useUnsavedTaps } from './unsaved'
 
 type List = NonNullable<Awaited<ReturnType<typeof list>>>
@@ -396,17 +396,10 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
 
   function onBar(bar: Undo) {
     if (isSaving.current || Date.now() < quietUntil.current) return
-    if (!isRefused(bar)) return startTransition(() => alone('undo', () => takeBack(bar)))
+    if (!isRefused(bar)) return startTransition(() => alone(`undo-${bar.id}`, () => takeBack(bar)))
     focusLambing(bar.id)
     quietUntil.current = Date.now() + QUIET
     discardUndo(bar)
-  }
-
-  /** Takes back the last step from the lambing's page. The bar in the list is the same undo, when it has that step. */
-  function onUndo({ id, name, steps }: Lambing) {
-    const last = steps.at(-1)!
-    const bar = openUndo()
-    onBar(bar?.id === id && bar.steps.at(-1)!.id === last.id ? bar : { id, name, steps: [last] })
   }
 
   /** One frame for what can be tried again, and one for each reason it can't. A finished lambing has only the one. */
@@ -424,14 +417,15 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   }
 
   const goesOn = ({ steps }: Lambing) => `Klokka går fortsatt fra ${startTime(runningClock(steps).since, now)}.`
+  const isUndoing = (one: Undo) => !isRefused(one) && saving === `undo-${one.id}`
   const whyNot = ({ failed }: Undo) => failed && failed !== 'unanswered' && <Why last={failed} now={now} />
 
   if (opened) {
-    const failed = bars.find(({ id, failed }) => id === opened.id && failed)
+    const last = undoOf(opened, bars)
     return (
       <LambingPage
-        lambing={opened} name={named(opened)} now={now} failed={failed} reason={failed && whyNot(failed)}
-        waits={saving !== null} busy={saving === 'undo'} onUndo={() => (failed ? onBar(failed) : onUndo(opened))}
+        lambing={opened} name={named(opened)} now={now} undo={last} reason={whyNot(last)}
+        waits={saving !== null} busy={isUndoing(last)} onUndo={() => onBar(last)}
       >
         <Clock steps={opened.steps} now={now} />
         {frames(stepsOf(opened.id, unsaved), opened, goesOn(opened))}
@@ -500,7 +494,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
           {bars.map((bar) => (
             <UndoBar
               key={isRefused(bar) ? bar.steps[0].id : 'bar'} undo={bar} name={named(bar)} now={now} reason={whyNot(bar)}
-              waits={saving !== null} busy={!isRefused(bar) && saving === 'undo'} onTap={() => onBar(bar)}
+              waits={saving !== null} busy={isUndoing(bar)} onTap={() => onBar(bar)}
             />
           ))}
         </div>

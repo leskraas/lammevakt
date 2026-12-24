@@ -16,8 +16,9 @@ type Props = {
   lambing: Lambing
   name: string
   now: number
-  /** An undo that failed. It takes the button's place. */
-  failed?: Undo
+  /** What «Angre» takes back. One that failed says so in the button's place. */
+  undo: Undo
+  /** Why the server refused it. */
   reason?: ReactNode
   waits: boolean
   busy: boolean
@@ -27,12 +28,12 @@ type Props = {
 }
 
 /** One lambing: its clock, each step with its time, and «Angre» for the last one. */
-export function LambingPage({ lambing: { steps }, name, now, failed, reason, waits, busy, onUndo, children }: Props) {
+export function LambingPage({ lambing: { steps }, name, now, undo, reason, waits, busy, onUndo, children }: Props) {
   const leave = useLeave()
   const hasLeft = useRef(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const message = useId()
-  const last = (failed?.steps ?? steps).at(-1)!
+  const last = undo.steps.at(-1)!
   const lastStep = <span className="whole">«{STEP_NAMES[last.kind]}» {startTime(last.at, now)}</span>
   const lambs = steps.filter(({ kind }) => kind === 'lamb')
 
@@ -67,10 +68,10 @@ export function LambingPage({ lambing: { steps }, name, now, failed, reason, wai
         ))}
       </ul>
       {/* The same button all the time, so it keeps the focus. */}
-      <div className={failed ? 'undo lv-unsaved' : 'undo'}>
-        {failed && <p id={message} role="alert">{lastStep} er ikke angret.{reason && <> {reason}</>}</p>}
-        <button type="button" className={failed && isRefused(failed) ? 'lv-btn lv-bare' : 'lv-btn'} aria-describedby={failed && message} aria-disabled={waits} aria-busy={busy} onClick={onUndo}>
-          {!failed ? <span>Angre {lastStep}</span> : isRefused(failed) ? 'Forkast' : 'Prøv igjen'}
+      <div className={undo.failed ? 'undo lv-unsaved' : 'undo'}>
+        {undo.failed && <p id={message} role="alert">{lastStep} er ikke angret.{reason && <> {reason}</>}</p>}
+        <button type="button" className={isRefused(undo) ? 'lv-btn lv-bare' : 'lv-btn'} aria-describedby={undo.failed && message} aria-disabled={waits} aria-busy={busy} onClick={onUndo}>
+          {!undo.failed ? <span>Angre {lastStep}</span> : isRefused(undo) ? 'Forkast' : 'Prøv igjen'}
         </button>
       </div>
     </main>

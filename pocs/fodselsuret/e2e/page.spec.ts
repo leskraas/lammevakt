@@ -129,6 +129,31 @@ test('the page opens and closes while a step waits for a server that hangs', asy
   await expect(row(page, 'A')).toContainText('0 min siden vannblære')
 })
 
+test('an undo on its way shows on its own lambing only', async ({ page, serve }) => {
+  await openFarm(page, (await serve(4174, { SEED: 'A:80:20,B:50' })).url)
+  await tap(page, 'Lam født, B')
+  await openPage(page, 'A')
+  let answer = () => {}
+  const held = new Promise<void>((resolve) => (answer = resolve))
+  await page.route(calls, async (route) => {
+    await held
+    await route.continue()
+  })
+  await settle(page)
+  const undo = page.locator('.undo').getByRole('button')
+  await undo.tap()
+  await expect(undo).toHaveAttribute('aria-busy', 'true')
+  await link(page, 'I gang').tap()
+  const bar = button(page, 'Angre, B')
+  await expect(bar).toBeDisabled()
+  await expect(bar).toHaveAttribute('aria-busy', 'false')
+  await openPage(page, 'B')
+  await expect(undo).toBeDisabled()
+  await expect(undo).toHaveAttribute('aria-busy', 'false')
+  answer()
+  await expect(undo).toBeEnabled()
+})
+
 test('the page takes back step after step, also after a reload, and the start leads to the list', async ({ page, serve }) => {
   const { url } = await serve(4169, { SEED: 'A:80:50,B:40' })
   await openFarm(page, url)
