@@ -1,7 +1,7 @@
-import { execFileSync, spawn } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
+import { execFileSync, spawn, spawnSync } from 'node:child_process'
+import { createECDH, randomBytes } from 'node:crypto'
 import { once } from 'node:events'
-import { linkSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { linkSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -12,16 +12,24 @@ import { expect, test as base, type Page } from '@playwright/test'
 export const KEY = 'made-up-key'
 export const CODE = 'lam-eksempel'
 
+/** A key pair for web push, made up on each run. */
+export function makeKeyPair() {
+  const pair = createECDH('prime256v1')
+  const publicKey = pair.generateKeys('base64url')
+  const short = pair.getPrivateKey() // without the zeros in front
+  return { public: publicKey, private: Buffer.concat([Buffer.alloc(32 - short.length), short]).toString('base64url') }
+}
+
 /** Runs the receiver with the clock a test has set, or the machine's own until then. */
 const RECEIVER = `
-import sys, http.server, receiver.store, receiver.tries
+import sys, http.server, receiver.progress, receiver.store, receiver.tries
 from pathlib import Path
 class Clock(receiver.store.datetime):
     @classmethod
     def now(cls, tz=None):
         said = Path(sys.argv[1] + ".clock")
         return cls.fromisoformat(said.read_text()) if said.exists() else super().now(tz)
-receiver.store.datetime = receiver.tries.datetime = Clock
+receiver.progress.datetime = receiver.store.datetime = receiver.tries.datetime = Clock
 said_at = http.server.BaseHTTPRequestHandler.date_time_string
 http.server.BaseHTTPRequestHandler.date_time_string = lambda self, at=None: said_at(self, at or Clock.now().timestamp())
 from receiver.__main__ import main
@@ -46,7 +54,13 @@ export type Barn = {
   fill: (picture: Buffer, times: number[]) => void
   /** Uploads bytes with the parts of a JPEG as the camera does, this many kB, at this time by the receiver's clock. */
   uploadAt: (time: string, kB: number) => void
-  /** Stops the receiver's clock at this time, for its answers, the pictures, «Natta», the numbers and the count of codes. */
+  /** Logs in as the camera, and sends nothing. A wrong password is answered after 3 seconds. */
+  logIn: (password?: string) => void
+  /** Uploads these bytes as the camera does, also when the receiver refuses them. */
+  send: (file: Buffer) => void
+  /** Makes the receiver's disk fail for one upload. */
+  sendToFullDisk: (file: Buffer) => void
+  /** Stops the receiver's clock at this time, for its answers, the logins, the pictures, «Natta», the numbers and the count of codes. */
   setClock: (time: string) => void
   /** Makes the newest picture this many seconds old by the receiver's clock. */
   age: (seconds: number) => void
@@ -58,18 +72,19 @@ export type Barn = {
 }
 
 /** Runs the real receiver and the built app. The phone has given the farm's code, unless `letIn` is false. */
-export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; appKey: string; databaseUrl: string }>({
+export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; appKey: string; databaseUrl: string; keyPair: { public: string; private: string } }>({
   letIn: [true, { option: true }],
   farmCode: [` ${CODE}\n`, { option: true }],
   /** The receiver's key as the app has it. */
   appKey: [KEY, { option: true }],
   databaseUrl: ['memory', { option: true }],
-  barn: async ({ request, context, letIn, farmCode, appKey, databaseUrl }, use) => {
+  keyPair: [makeKeyPair(), { option: true }],
+  barn: async ({ request, context, letIn, farmCode, appKey, databaseUrl, keyPair }, use) => {
     const [app, http, ftp] = await freePorts(3)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
     writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
-    const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: appKey, FARM_CODE: farmCode, DATABASE_URL: databaseUrl, HOST: '127.0.0.1', PORT: String(app) }
+    const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: appKey, FARM_CODE: farmCode, DATABASE_URL: databaseUrl, VAPID_PUBLIC_KEY: keyPair.public, VAPID_PRIVATE_KEY: keyPair.private, HOST: '127.0.0.1', PORT: String(app) }
     // Its own process group, since uv starts the receiver as a child.
     const receiver = spawn('uv', ['run', '--frozen', 'python', '-c', RECEIVER, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
     let log = ''
@@ -79,7 +94,9 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
       return started
     }
     let server = startApp()
-    const send = (picture: Buffer) => execFileSync('curl', ['-sS', '-T', '-', '--user', 'cam-1:made-up', `ftp://127.0.0.1:${ftp}/snap.jpg`], { input: picture })
+    const asCamera = (password: string) => ['-sS', '--user', `cam-1:${password}`, `ftp://127.0.0.1:${ftp}/snap.jpg`]
+    const send = (picture: Buffer) => execFileSync('curl', [...asCamera('made-up'), '-T', '-'], { input: picture })
+    const sendAny = (file: Buffer) => void spawnSync('curl', [...asCamera('made-up'), '-T', '-'], { input: file })
     /** Waits while the receiver reads, for the page may be asking it. */
     const openIndex = () => {
       const db = new DatabaseSync(join(folder, 'data/pictures.db'))
@@ -142,6 +159,14 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
         uploadAt(time, kB) {
           setClock(time)
           send(Buffer.concat([Buffer.from('ffd8ffda0002', 'hex'), Buffer.alloc(kB * 1000 - 8), Buffer.from('ffd9', 'hex')]))
+        },
+        logIn: (password = 'made-up') => void spawnSync('curl', [...asCamera(password), '-Q', 'PWD']),
+        send: sendAny,
+        sendToFullDisk(file) {
+          const disk = join(folder, 'data/pictures/cam-1')
+          renameSync(disk, `${disk}-away`)
+          sendAny(file)
+          renameSync(`${disk}-away`, disk)
         },
         setClock,
         age(seconds) {

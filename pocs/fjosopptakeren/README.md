@@ -14,8 +14,11 @@ came and how old it is by the receiver's clock. While it is open it asks the rec
 without a picture it says that it can't see the barn, and after 5 seconds without an answer that it gets none.
 
 «Måtte hjelpe» and «Lam født nå» at the bottom of «Fjøset» store a mark with one tap (`src/marks.ts`), in Neon through
-`src/db.server.ts`. In the ten minutes «Måtte hjelpe» and «Lam født» do the same for exactly the time of the picture shown. The app makes its own table at the first mark, and no page asks the database, so that Neon can sleep.
+`src/db.server.ts`. In the ten minutes «Måtte hjelpe» and «Lam født» do the same for exactly the time of the picture shown. The app makes its own tables the first time it stores something, and no page asks the database, so that Neon can sleep.
 «Angre» in the bar takes the mark back, by its id.
+
+«Varsler», `/varsler`, turns alerts on for the phone: one tap stores its push subscription in the same database (`src/alerts.ts`).
+No alert is sent yet, and no page links to it (#20). It needs the key pair under «Put it online», also with `pnpm dev`.
 
 «Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first,
 with each gap of more than 10 minutes where it was, and a line over the whole day.
@@ -26,6 +29,10 @@ A picture or a list that is slow or does not come says so, with «Prøv igjen».
 
 «Tall for 7 dager», behind the link at the bottom, has the numbers the verdict needs, worked out in `src/numbers.ts`.
 How to drive it by hand: `docs/agents/verify/features/numbers.md`.
+
+«Koble til kamera», `/kamera`, says how far the camera has come: its last login, a wrong password, a file we could not use, or
+the picture. «Fjøset» has the way there until the first picture comes, and «Tall for 7 dager» after that. It needs a receiver
+with `/setup`: update the receiver first.
 
 With the receiver running (below), and its key in `$KEY`:
 
@@ -66,6 +73,17 @@ For the owner, in this order:
    | `RECEIVER_KEY` | the key from the receiver's settings |
    | `CAMERA` | only when it is not `cam-1` |
    | `DATABASE_URL` | the address of a Neon database that nothing else uses, `postgres://…`. For production only |
+   | `VAPID_PUBLIC_KEY` | the public key of the pair for alerts. Not secret: each phone gets it. For production only |
+   | `VAPID_PRIVATE_KEY` | the private key of the same pair. **Secret**: enter it here and nowhere else. For production only |
+
+   Make the pair on your own machine, once, and copy each key into its setting:
+
+   ```bash
+   npx web-push@4.0.0 generate-vapid-keys
+   ```
+
+   A new pair ends every phone's subscription, so each phone must then turn alerts on again.
+   A phone that had them on does not notice yet: «Varsler» still says «Varsler er på», without a button (#20).
 
 3. **Put the app online**: deploy `main`, and type the code. What it says when a setting is wrong:
 
@@ -75,6 +93,7 @@ For the owner, in this order:
    | «Feil kode. Prøv igjen.» for the right code | `FARM_CODE` is mistyped. The log says nothing |
    | «Får ikke kontakt med Lammevakt» on «Fjøset», behind the code | `CAMERA` is wrong, when it is there from the start. The log says why |
    | «Lam født 03:12 er ikke lagret.» for every mark | `DATABASE_URL` is missing or wrong. All else works. The log says why, without the address |
+   | «Ikke slått på. Får ikke kontakt med Lammevakt.» on «Varsler» | `VAPID_PUBLIC_KEY` or `VAPID_PRIVATE_KEY` is missing or wrong, or they are not from the same pair, or `DATABASE_URL` is wrong. All else works. The log says which, without the keys. When the log says nothing, the phone could not subscribe or could not reach the app |
 
 The code must be hard to guess: Fødselsuret opens with the same one, and each app allows ten wrong tries per 10 minutes. The app only checks that it has
 10 to 200 characters. For a new code, small letters, digits and single hyphens are easy to type on a phone. Change it in
@@ -89,7 +108,7 @@ Open the page in Safari and type the code there first, then add it to the home s
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
 uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
-`docs/agents/verify/features/newest-picture.md`, and `natta.md`, `ten-minutes.md` and `marks.md` beside it.
+`docs/agents/verify/features/newest-picture.md`, and `connect-camera.md`, `natta.md`, `ten-minutes.md`, `marks.md` and `alerts.md` beside it.
 
 ## The receiver
 
@@ -134,7 +153,7 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 | Answer | Means |
 | --- | --- |
 | `200 {"camera": "cam-1", "picture": null}` | the camera has sent nothing yet |
-| `200 {"camera": "cam-1", "picture": {"id": "…", "receivedAt": "2026-12-22T09:46:20.303Z"}}` | the picture received last; its bytes are at `/cameras/cam-1/pictures/<id>` |
+| `200 {"camera": "cam-1", "picture": {"id": "…", "receivedAt": "2026-12-22T09:46:20.303Z", "isFirst": false}}` | the picture received last, and whether it is the camera's first ever; its bytes are at `/cameras/cam-1/pictures/<id>` |
 | `200 {"camera": "cam-1", "now": "…", "before": true, "pictures": [{"id": "…", "receivedAt": "…"}, …], "gaps": [{"from": "…", "to": "…"}, …]}` | from `/cameras/cam-1/day`: the first picture of each ten minutes in the 24 hours up to `now`, the receiver's clock, newest first; `before` says whether any picture came earlier; `gaps` has the times of the last picture before and the first after each stretch of more than 10 minutes without any, newest first, with `"to": null` while it goes on |
 | `200 {"camera": "cam-1", "now": "…", "pictures": [{…}, …], "before": {…}, "after": {…}}` | from `/cameras/cam-1/ten-minutes/2027-04-07T00:20Z`, in UTC: every picture in the ten minutes in the order received; `before` and `after` are the pictures on each side, also across a gap, or `null` when there is none, and `before` also when it is from before the last 24 hours |
 | `200 {"now": "…", "first": "…", "pictures": [["2026-12-22T09:46:20.303Z", 350000], …]}` | from `/cameras/cam-1/week`: the clock, when the first picture ever came, and the time and bytes of each from the last 8 days, after the last one before them, which has `null` for its bytes |
@@ -181,7 +200,8 @@ none, unless the account already has 5 open; the camera hears `550`:
 
 | Reason | Means | The camera hears |
 | --- | --- | --- |
-| `not a whole JPEG` | another kind of file, or a picture cut off on the way; from every upload, the data connection never opens: check `passive_address` and the firewall | `226`, so the camera's own test passes; `421` when it was quiet for 1–2 minutes or its data connection did not open in 30 seconds |
+| `not a whole JPEG` | another kind of file, or a picture cut off on the way | `226`, so the camera's own test passes; `421` when it was quiet for 1–2 minutes |
+| `no data connection` | the camera asked to send a file, and nothing came; from every upload: check `passive_address` and the firewall | `421` when the data connection did not open in 30 seconds |
 | `over 5 MB` | more than 5,000,000 bytes; choose a smaller picture in the camera | `552` |
 | `more than 60 files in a minute` | the account sent 60 in the last 60 seconds, stored or not; choose a longer interval | `450` |
 | `more than 5 uploads at once` | the account has 5 uploads open, and each is kept in memory until it ends; after a lost connection they are given up in 1–2 minutes | `450` |

@@ -7,6 +7,7 @@
 - «Dag for dag» and «Natt for natt» are the two `.lv-list`, each row a `.lv-day`. Read `h3`, `p` and the `dd`s: `innerText`
   also has the hidden `dt`s.
 - Amber only for a gap going on now, from 10 minutes, and for «Ingen bilder siden …» on today.
+- «Koble til kamera» at the bottom, once there is an answer, opens [its page](connect-camera.md).
 - «Henter tallene», «Venter på det første bildet», «Ingen natt er målt ennå», and «Får ikke kontakt med Lammevakt» after
   5 seconds with the receiver stopped. How often it asks: the [budgets](../README.md#budgets).
 
