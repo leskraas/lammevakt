@@ -65,7 +65,8 @@ For «Fjøset», «Natta» with its ten minutes, and «Tall for 7 dager», set f
 | Questions to `/_serverFn/` while «Natta», or ten minutes opened from it, stays open | 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» |
 | Small pictures (`/bilde/<id>`) fetched when «Natta» is opened at 390 × 844 with 17,280 pictures | 30 of 145 |
 | Questions to `/_serverFn/` from «Tall for 7 dager» | 1 when opened, 1 when it becomes visible again and 1 for each tap on «Prøv igjen», and only the last one still waits |
-| Downloads of one picture (`/bilde/<id>`) | 1 |
+| Pictures fetched when ten minutes are opened by their address, for each step on, and in a drag for each place the finger rests | 3, 1, and at most 4: that one, the next two and the previous one |
+| Downloads of one picture (`/bilde/<id>`), also in ten minutes | 1, and 1 for each tap on «Prøv igjen» |
 | axe findings, `serious` or `critical`, in any state | 0 |
 
 ## Cleanup

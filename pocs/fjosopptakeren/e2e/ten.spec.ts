@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
-import { expect, type Page, type Response } from '@playwright/test'
-import { asksFor, downloadsOf, expectGoodPage, forget, picturesInMemory, takeUp, test } from './barn'
+import { expect, type Page, type Response, type Route } from '@playwright/test'
+import { asksFor, downloadsOf, expectGoodPage, forget, picturesInMemory, takeUp, test, type Barn } from './barn'
 
 // 06:41 in Norway, and the phone may be set to anything.
 test.use({ timezoneId: 'Pacific/Auckland' })
@@ -217,18 +217,65 @@ test('taps while the list is on its way are kept, and taken when it comes, also 
   await expect(page, 'a list that comes after the farmer has left moves nothing').toHaveURL(`${barn.url}natta`)
 })
 
-test('a list that has not come in 5 seconds turns the buttons off, and the taps kept until then are dropped', async ({ page, barn }) => {
+test('a list that has not come in 5 seconds says so where the count and the slider stand, nothing moves, and «Prøv igjen» brings it', async ({ page, barn }) => {
   await page.goto(barn.url)
-  barn.fill(await barn.draw(page, '#345'), ['2027-04-07T00:20:01Z', '2027-04-07T00:20:16Z'].map(Date.parse))
+  barn.fill(await barn.draw(page, '#345'), ['2027-04-07T00:20:01Z', '2027-04-07T00:20:16Z', '2027-04-07T00:30:01Z', '2027-04-07T00:30:16Z'].map(Date.parse))
   await page.goto(`${barn.url}natta`)
   await expect(cell(page, '02:20')).toBeVisible()
-  await page.route('**/_serverFn/**', () => {}) // never answered
+  const never = () => {} // never answered
+  await page.route('**/_serverFn/**', never)
   await cell(page, '02:20').tap()
   await next(page).tap()
+  const places = async () => {
+    const all = []
+    for (const [width, height] of [[195, 844], [264, 844], [300, 844], [320, 844], [390, 844], [844, 390]]) {
+      await page.setViewportSize({ width, height })
+      all.push([width, await page.locator('.lv-shot, h1, .lv-facts, .steps').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().toJSON()))])
+    }
+    await page.setViewportSize({ width: 390, height: 844 })
+    return all
+  }
+  await expect(page.getByRole('button')).toHaveText(['Forrige', 'Neste'])
+  const before = await places()
   await expect(next(page)).toBeEnabled()
-  for (const button of [previous(page), next(page)]) await expect(button).toBeDisabled({ timeout: 7_000 })
-  await expect(time(page)).toHaveText('02:20:01')
-  await expect(count(page)).toHaveText(/^\s*$/)
+
+  const again = page.getByRole('button', { name: /^Prøv/ })
+  const failed = async (shown: string, range: string) => {
+    await expect(count(page)).toHaveText('Får ikke hentet bildene', { timeout: 7_000 })
+    for (const name of ['Forrige', 'Neste']) await expect(page.getByRole('button', { name })).toBeDisabled()
+    await expect(time(page)).toHaveText(shown)
+    await expect(page.getByText(range, { exact: true })).toBeVisible()
+    await expect(page.getByRole('img')).toHaveAccessibleName(`Bilde fra fjøset, ${shown}`)
+    await expect(slider(page)).toHaveCount(0)
+    expect(await again.boundingBox()).toMatchObject({ width: 358, height: 56 })
+  }
+  await failed('02:20:01', '02:20–02:30')
+  expect(await places(), 'nothing moves').toEqual(before)
+  await expectGoodPage(page)
+
+  await page.unroute('**/_serverFn/**', never)
+  const refused = (route: Route) => route.fulfill({ status: 502 })
+  await page.route('**/_serverFn/**', refused)
+  await again.tap()
+  await expect(again).toHaveText('Prøver')
+  await failed('02:20:01', '02:20–02:30')
+  await expect(again).toHaveText('Prøv igjen')
+  await page.unroute('**/_serverFn/**', refused)
+  await again.tap()
+  await expect(count(page), 'the tap kept before it failed is dropped').toHaveText('Bilde 1 av 2')
+  await expect(time(page), 'the button is gone').toBeFocused()
+  await expect(slider(page)).toHaveAttribute('aria-valuetext', '02:20:01, bilde 1 av 2')
+  await next(page).tap()
+  await expect(count(page)).toHaveText('Bilde 2 av 2')
+
+  await page.route('**/_serverFn/**', refused) // the same when the farmer goes on into the next
+  await next(page).tap()
+  await failed('02:30:01', '02:30–02:40')
+  await page.unroute('**/_serverFn/**', refused)
+  await again.tap()
+  await expect(count(page)).toHaveText('Bilde 1 av 2')
+  await previous(page).tap()
+  await expect(time(page)).toHaveText('02:20:16')
 })
 
 test('a button into other ten minutes opens the nearest end of them, also when two pictures were numbered in the other order', async ({ page, barn }) => {
@@ -291,22 +338,135 @@ test('on a phone on its side the picture fills the height, and all the rest is b
   expect(await page.getByRole('img').boundingBox()).toMatchObject({ x: 0, width: 412, height: 240 })
 })
 
-test('a picture on its way leaves its box empty, never the last one under a new time', async ({ page, barn }) => {
+/** Forty pictures from 02:20:01, 15 seconds apart, opened on the first by the address, with the first three here. */
+async function openForty(page: Page, barn: Barn) {
   await page.goto(barn.url)
-  barn.fill(await barn.draw(page, '#345'), [NOW - 20_000, NOW - 10_000])
-  await page.goto(`${barn.url}natta/2027-04-07T04:40Z`)
-  await expect(page.getByRole('img')).toHaveJSProperty('naturalHeight', 960)
-  await page.route('**/bilde/**', () => {})
+  const start = Date.parse('2027-04-07T00:20:01Z')
+  barn.fill(await barn.draw(page, '#345'), Array.from({ length: 40 }, (_, i) => start + i * 15_000))
+  await page.goto(`${barn.url}natta/2027-04-07T00:20Z`)
+  await expect(count(page)).toHaveText('Bilde 1 av 40')
+  await page.waitForLoadState('networkidle')
+}
+const picture = (page: Page) => page.getByRole('img')
+/** Puts the finger on the slider and moves it to a picture, past the ones between. The finger stays on it. */
+async function drag(page: Page, from: number, to: number) {
+  const { x, y, width } = (await slider(page).boundingBox())!
+  const thumb = (nth: number) => x + 14 + (width - 28) * ((nth - 1) / 39)
+  await page.mouse.move(thumb(from), y + 24)
+  await page.mouse.down()
+  await page.mouse.move(thumb(to), y + 24, { steps: 20 })
+}
+
+test('while a picture is slow the time, the count and the slider follow at once, and the old picture is dimmed with «Henter» on it', async ({ page, barn }) => {
+  await openForty(page, barn)
+  let letThrough = () => {}
+  const held = new Promise<void>((resolve) => (letThrough = resolve))
+  await page.route('**/bilde/**', async (route) => {
+    await held
+    await route.continue()
+  })
+  await drag(page, 1, 20)
+  await expect(count(page)).toHaveText('Bilde 20 av 40')
+  await expect(time(page)).toHaveText('02:24:46')
+  await expect(slider(page)).toHaveAttribute('aria-valuetext', '02:24:46, bilde 20 av 40')
+  await page.mouse.up()
+  const tag = page.getByText('Henter 02:24:46', { exact: true })
+  await expect(tag).toBeVisible()
+  await expect(picture(page), 'the name is of the picture, not of the time').toHaveAccessibleName(/^Bilde fra fjøset, 02:2[0-3]:\d\d$/)
+  await expect(page.locator('.drawn')).toHaveCSS('filter', 'brightness(0.38)')
+  await expectGoodPage(page)
+  letThrough()
+  await expect(picture(page)).toHaveAccessibleName('Bilde fra fjøset, 02:24:46')
+  await expect(tag).toHaveCount(0)
+  await expect(page.locator('.drawn')).toHaveCSS('filter', 'none')
+})
+
+test('a picture that can’t be fetched has a dashed frame with «Prøv igjen», and the others can still be stepped to', async ({ page, barn }) => {
+  await openForty(page, barn)
+  let broken = ''
+  let answers = false
+  await page.route('**/bilde/**', (route) => {
+    broken ||= route.request().url() // the first one asked for: the one after those that are here
+    return route.request().url() === broken && !answers ? route.fulfill({ status: 502 }) : route.continue()
+  })
+  for (let i = 0; i < 3; i++) await next(page).tap() // the first three are here
+  const words = page.getByText('Får ikke hentet 02:20:46', { exact: true })
+  const again = page.getByRole('button', { name: /^Prøv/ })
+  await expect(words).toBeVisible()
+  await expect(time(page)).toHaveText('02:20:46')
+  await expect(count(page)).toHaveText('Bilde 4 av 40')
+  await expect(picture(page)).toHaveCount(0)
+  await expect(page.locator('.lv-tag')).toHaveCount(0)
+  await expectGoodPage(page)
+  for (const [width, height] of [[195, 844], [320, 844], [390, 844], [844, 390], [500, 280]]) {
+    await page.setViewportSize({ width, height })
+    const frame = (await page.locator('.no-picture').boundingBox())!
+    for (const part of [words, again]) {
+      const box = (await part.boundingBox())!
+      expect(box.y, `inside the frame at ${width} px`).toBeGreaterThan(frame.y)
+      expect(box.y + box.height, `inside the frame at ${width} px`).toBeLessThan(frame.y + frame.height)
+    }
+    expect((await again.boundingBox())!.height).toBe(56)
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+
   await next(page).tap()
-  await expect(time(page)).toHaveText('06:41:10')
-  const box = (await page.getByRole('img').boundingBox())!
-  const onScreen = await page.screenshot({ clip: { x: box.x + box.width / 2, y: box.y + box.height / 2, width: 1, height: 1 } })
-  const colour = await page.evaluate(async (png) => {
-    const pen = document.createElement('canvas').getContext('2d')!
-    pen.drawImage(await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob()), 0, 0)
-    return [...pen.getImageData(0, 0, 1, 1).data]
-  }, onScreen.toString('base64'))
-  expect(colour, 'the page’s own black').toEqual([0x11, 0x14, 0x12, 255])
+  await expect(picture(page)).toHaveAccessibleName('Bilde fra fjøset, 02:21:01')
+  await previous(page).tap()
+  await expect(words).toBeVisible()
+  await again.tap()
+  await expect(again).toHaveText('Prøver')
+  await expect(again).toHaveText('Prøv igjen')
+  answers = true
+  await again.tap()
+  await expect(picture(page)).toHaveAccessibleName('Bilde fra fjøset, 02:20:46')
+  await expect(words).toHaveCount(0)
+  await expect(time(page), 'the button is gone').toBeFocused()
+})
+
+test('a picture that stands still counts as not fetched after 20 seconds, and is shown all the same if it comes', async ({ page, barn }) => {
+  test.setTimeout(60_000)
+  await openForty(page, barn)
+  let letThrough = () => {}
+  const held = new Promise<void>((resolve) => (letThrough = resolve))
+  await page.route('**/bilde/**', async (route) => {
+    await held
+    await route.continue()
+  })
+  for (let i = 0; i < 3; i++) await next(page).tap()
+  await expect(page.getByText('Henter 02:20:46', { exact: true })).toBeVisible()
+  await expect(page.getByText('Får ikke hentet 02:20:46', { exact: true })).toBeVisible({ timeout: 22_000 })
+  letThrough()
+  await expect(picture(page)).toHaveAccessibleName('Bilde fra fjøset, 02:20:46')
+})
+
+test('stepping forward on a normal link never shows «Henter», each picture comes once, and a drag fetches only where the finger rests', async ({ page, barn }) => {
+  const downloads = await downloadsOf(page)
+  const network = await page.context().newCDPSession(page)
+  await network.send('Network.enable')
+  await openForty(page, barn)
+  await network.send('Network.emulateNetworkConditions', { offline: false, latency: 50, downloadThroughput: 10_000_000 / 8, uploadThroughput: -1 })
+  await expect.poll(() => downloads, 'the first one and the next two').toHaveLength(3)
+  await page.evaluate(() => {
+    const said = ((window as any).said = [] as string[])
+    new MutationObserver(() => document.querySelectorAll('.lv-tag').forEach((tag) => said.push(tag.textContent!))).observe(document.body, { subtree: true, childList: true, characterData: true })
+  })
+  for (let i = 2; i <= 12; i++) {
+    await next(page).tap()
+    await expect(count(page)).toHaveText(`Bilde ${i} av 40`)
+    await expect(picture(page)).toHaveJSProperty('naturalHeight', 960)
+    await page.waitForTimeout(400) // a look at each
+  }
+  expect(await page.evaluate(() => (window as any).said)).toEqual([])
+  expect(downloads).toHaveLength(14)
+
+  await drag(page, 12, 38)
+  await expect(picture(page)).toHaveAccessibleName('Bilde fra fjøset, 02:29:16')
+  await page.waitForTimeout(1_500) // for any it should not have asked for
+  await page.mouse.up()
+  expect(await page.evaluate(() => (window as any).said.length), 'the watch works').toBeGreaterThan(0)
+  expect(downloads, 'the one under the finger, the next two and the previous one').toHaveLength(18)
+  expect(new Set(downloads).size, 'each once').toBe(18)
 })
 
 test.describe('the night the clocks go back', () => {
@@ -423,7 +583,7 @@ test('each picture is downloaded once, on the way back to Natta and through ten 
     await expect(cell(page, '02:20')).toBeFocused()
     await drawn()
     await page.waitForLoadState('networkidle')
-    expect(downloads.length - small, `${visit} visit: the nine that Natta did not have`).toBe(9)
+    expect(downloads.length - small, `${visit} visit: the nine that Natta did not have, and the one before them`).toBe(10)
   }
   expect(new Set(downloads).size, 'each picture once').toBe(downloads.length)
 })

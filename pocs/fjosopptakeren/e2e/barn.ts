@@ -27,7 +27,7 @@ http.server.BaseHTTPRequestHandler.date_time_string = lambda self, at=None: said
 from receiver.__main__ import main
 main()`
 
-type Barn = {
+export type Barn = {
   url: string
   /** What the app has written to its output. */
   log: () => string
