@@ -1,0 +1,44 @@
+$ git diff (the code broken on purpose)
+diff --git a/pocs/fodselsuret/src/TimeForm.tsx b/pocs/fodselsuret/src/TimeForm.tsx
+index 4bd1d28..83f9ea4 100644
+--- a/pocs/fodselsuret/src/TimeForm.tsx
++++ b/pocs/fodselsuret/src/TimeForm.tsx
+@@ -25 +25 @@ export function TimeForm({ steps, step, now, unsaved, waits, busy, onSave }: Pro
+-  const isOutside = at === undefined || !isAllowed(at, range)
++  const isOutside = at === undefined
+$ playwright test time.spec.ts:66
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/time.spec.ts:66:1 › any step can be set with the time picker, one form at a time, and a time outside the range is not saved (8.3s)
+
+
+  1) e2e/time.spec.ts:66:1 › any step can be set with the time picker, one form at a time, and a time outside the range is not saved 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('.lv-time [role=status]')
+    Expected: "Må være mellom 09:42 og 10:42."
+    Received: "Mellom 09:42 og 10:42"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" locator('.lv-time [role=status]') with timeout 5000ms
+      - waiting for locator('.lv-time [role=status]')
+        14 × locator resolved to <div id="_r_3_" role="status">…</div>
+           - unexpected value "Mellom 09:42 og 10:42"
+
+
+      84 |   for (const outside of [plus(start, -1), plus(lamb, 1), '']) {
+      85 |     await field(page).fill(outside)
+    > 86 |     await expect(hint).toHaveText(`Må være mellom ${start} og ${lamb}.`)
+         |                        ^
+      87 |     await expect(field(page)).toHaveCSS('border', '2px solid rgb(238, 241, 236)')
+      88 |     await expect(button(page, 'Lagre tid')).toHaveCSS('background-color', 'rgb(58, 68, 59)')
+      89 |     expect((await hint.boundingBox())!.y).toBe(place)
+        at /tmp/claude-0/s/066926390621/scratchpad/f/wt/57-implement/pocs/fodselsuret/e2e/time.spec.ts:86:24
+
+    Error Context: test-results/time-any-step-can-be-set-w-35629-side-the-range-is-not-saved/error-context.md
+
+  1 failed
+    e2e/time.spec.ts:66:1 › any step can be set with the time picker, one form at a time, and a time outside the range is not saved 

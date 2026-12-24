@@ -1,0 +1,77 @@
+$ git diff (the code broken on purpose)
+diff --git a/pocs/fodselsuret/src/clock.ts b/pocs/fodselsuret/src/clock.ts
+index d76f976..df0ca3d 100644
+--- a/pocs/fodselsuret/src/clock.ts
++++ b/pocs/fodselsuret/src/clock.ts
+@@ -28 +28 @@ export function allowedTimes(steps: Step[], step: Step, now: number): Range {
+-  return { from: steps[i - 1]?.at, to: Math.min(steps[i + 1]?.at ?? now, now) }
++  return { from: steps[i - 1]?.at, to: now }
+$ playwright test time.spec.ts:66 clock
+
+Running 6 tests using 2 workers
+
+  ✓  1 e2e/clock.spec.ts:10:1 › the last step logged decides the clock, when it runs from and when its limit is reached (7ms)
+  ✓  2 e2e/clock.spec.ts:18:1 › the water bag clock counts to 30 minutes, then past it, and its limit line is full at 45 (5ms)
+  ✓  4 e2e/clock.spec.ts:27:1 › the clock between lambs counts to 1 hour from the last lamb, then past it, and its limit line is full at 1 h 30 min (3ms)
+  ✘  5 e2e/clock.spec.ts:37:1 › a step can be set from the step before it to the one after it, or to now, by the minute and across midnight (4ms)
+  ✓  6 e2e/clock.spec.ts:54:1 › the nearest time is right in the nights the summer time begins and ends (9ms)
+  ✘  3 e2e/time.spec.ts:66:1 › any step can be set with the time picker, one form at a time, and a time outside the range is not saved (8.2s)
+
+
+  1) e2e/clock.spec.ts:37:1 › a step can be set from the step before it to the one after it, or to now, by the minute and across midnight 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "senest 00:10",
+    -   "mellom 23:50 og 00:30",
+    +   "senest 00:45",
+    +   "mellom 23:50 og 00:45",
+        "mellom 00:10 og 00:45",
+      ]
+
+      40 |   const now = oslo('06T00:45:10')
+      41 |   const [first, middle, last] = steps.map((step) => allowedTimes(steps, step, now))
+    > 42 |   expect([first, middle, last].map((range) => rangeText(range, now))).toEqual(['senest 00:10', 'mellom 23:50 og 00:30', 'mellom 00:10 og 00:45'])
+         |                                                                       ^
+      43 |   const allowed = (range: typeof first, ...times: string[]) => times.map((time) => isAllowed(oslo(time), range))
+      44 |   expect(allowed(first, '05T12:00:00', '06T00:10:59', '06T00:11:00')).toEqual([true, true, false])
+      45 |   expect(allowed(middle, '05T23:49:59', '05T23:50:00', '06T00:30:59', '06T00:31:00')).toEqual([false, true, true, false])
+        at /tmp/claude-0/s/066926390621/scratchpad/f/wt/57-implement/pocs/fodselsuret/e2e/clock.spec.ts:42:71
+
+    Error Context: test-results/clock-a-step-can-be-set-fr-cfe21--minute-and-across-midnight/error-context.md
+
+  2) e2e/time.spec.ts:66:1 › any step can be set with the time picker, one form at a time, and a time outside the range is not saved 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('.lv-time [role=status]')
+    Expected: "Senest 10:12"
+    Received: "Senest 11:02"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" locator('.lv-time [role=status]') with timeout 5000ms
+      - waiting for locator('.lv-time [role=status]')
+        14 × locator resolved to <div id="_r_2_" role="status">…</div>
+           - unexpected value "Senest 11:02"
+
+
+      73 |   await button(page, 'Endre tid, Fødsel i gang').tap()
+      74 |   await expect(field(page)).toHaveCount(1)
+    > 75 |   await expect(hint).toHaveText(`Senest ${waterBag}`)
+         |                      ^
+      76 |   await button(page, 'Lukk, Fødsel i gang').tap()
+      77 |   await expect(field(page)).toHaveCount(0)
+      78 |
+        at /tmp/claude-0/s/066926390621/scratchpad/f/wt/57-implement/pocs/fodselsuret/e2e/time.spec.ts:75:22
+
+    Error Context: test-results/time-any-step-can-be-set-w-35629-side-the-range-is-not-saved/error-context.md
+
+  2 failed
+    e2e/clock.spec.ts:37:1 › a step can be set from the step before it to the one after it, or to now, by the minute and across midnight 
+    e2e/time.spec.ts:66:1 › any step can be set with the time picker, one form at a time, and a time outside the range is not saved 
+  4 passed (9.0s)

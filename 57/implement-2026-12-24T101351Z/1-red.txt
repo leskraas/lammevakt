@@ -1,0 +1,35 @@
+$ git diff (the code broken on purpose)
+diff --git a/pocs/fodselsuret/src/actions.server.ts b/pocs/fodselsuret/src/actions.server.ts
+index 6b0f16c..e52dbc4 100644
+--- a/pocs/fodselsuret/src/actions.server.ts
++++ b/pocs/fodselsuret/src/actions.server.ts
+@@ -136 +136 @@ const actions = {
+-    change: `change as (update step set at = $4::timestamptz
++    change: `change as (update step set at = at
+$ playwright test time.spec.ts:39
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/time.spec.ts:39:1 › a late tap is put right in three taps, and the clock follows, also after a reload on a second phone (4.3s)
+
+
+  1) e2e/time.spec.ts:39:1 › a late tap is put right in three taps, and the clock follows, also after a reload on a second phone 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "10:32"
+    Received: "10:37"
+
+      52 |   await expect(field(page)).toHaveCount(0)
+      53 |   await expect(button(page, 'Endre tid, Vannblære')).toBeFocused()
+    > 54 |   expect(await timeOf(page, 'Vannblære')).toBe(after)
+         |                                           ^
+      55 |   await expect(page.getByText(/^(29|30) min siden vannblære$/)).toBeVisible()
+      56 |   await expect(button(page, `Angre «Vannblære» ${after}`)).toBeVisible()
+      57 |
+        at /tmp/claude-0/s/066926390621/scratchpad/f/wt/57-implement/pocs/fodselsuret/e2e/time.spec.ts:54:43
+
+    Error Context: test-results/time-a-late-tap-is-put-rig-3aea9--a-reload-on-a-second-phone/error-context.md
+
+  1 failed
+    e2e/time.spec.ts:39:1 › a late tap is put right in three taps, and the clock follows, also after a reload on a second phone 

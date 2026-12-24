@@ -1,0 +1,43 @@
+$ git diff (the code broken on purpose)
+diff --git a/pocs/fodselsuret/src/Undo.tsx b/pocs/fodselsuret/src/Undo.tsx
+index ebb1a7b..e6fa1f5 100644
+--- a/pocs/fodselsuret/src/Undo.tsx
++++ b/pocs/fodselsuret/src/Undo.tsx
+@@ -69 +69 @@ export function placeUndos(lambings: Lambing[]) {
+-    } else if (moved.some(({ at }, i) => at !== left[i].at)) undos.set(undos.get().map((one) => (one === undo ? { ...undo, steps: moved } : one)))
++    } else if (false && moved.some(({ at }, i) => at !== left[i].at)) undos.set(undos.get().map((one) => (one === undo ? { ...undo, steps: moved } : one)))
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/time.spec.ts:190:1 › after a new time the undo bar in the list has it too, and takes back the step (10.4s)
+
+
+  1) e2e/time.spec.ts:190:1 › after a new time the undo bar in the list has it too, and takes back the step 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.lv-undo')
+    Expected substring: "A: Vannblære 11:04"
+    Received string:    "A: Vannblære 11:09Angre"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('.lv-undo') with timeout 5000ms
+      - waiting for locator('.lv-undo')
+        14 × locator resolved to <div class="lv-undo" data-lambing="1">…</div>
+           - unexpected value "A: Vannblære 11:09Angre"
+
+
+      202 |   await settle(page)
+      203 |   await page.getByRole('link', { name: 'I gang' }).tap()
+    > 204 |   await expect(bar).toContainText(`A: Vannblære ${after}`)
+          |                     ^
+      205 |   await settle(page)
+      206 |   await button(page, 'Angre, A').tap()
+      207 |   await expect(page.getByText(/^Pressveer i 1 t 2\d min$/)).toBeVisible()
+        at /tmp/claude-0/s/066926390621/scratchpad/f/wt/57-implement/pocs/fodselsuret/e2e/time.spec.ts:204:21
+
+    Error Context: test-results/time-after-a-new-time-the--236b1-too-and-takes-back-the-step/error-context.md
+
+  1 failed
+    e2e/time.spec.ts:190:1 › after a new time the undo bar in the list has it too, and takes back the step 

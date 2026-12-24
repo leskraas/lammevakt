@@ -1,0 +1,82 @@
+$ git diff (the code broken on purpose)
+diff --git a/pocs/fodselsuret/src/actions.server.ts b/pocs/fodselsuret/src/actions.server.ts
+index 6b0f16c..a4a62bb 100644
+--- a/pocs/fodselsuret/src/actions.server.ts
++++ b/pocs/fodselsuret/src/actions.server.ts
+@@ -140 +140 @@ const actions = {
+-          and case when other.id < $3::int then not ${notAfter('other.at', '$4')} when other.id > $3::int then not ${notAfter('$4', 'other.at')} end)
++          and case when other.id < $3::int then not ${notAfter('other.at', '$4')} end and false)
+$ playwright test time.spec.ts:105 actions
+
+Running 19 tests using 2 workers
+
+  ✓   1 e2e/actions.spec.ts:26:1 › a start and a «Ferdig» each leave one log row: action, actor, lambing and time (1.7s)
+  ✓   3 e2e/actions.spec.ts:43:1 › the same start or «Ferdig» sent twice is one change and one log row (38ms)
+  ✓   4 e2e/actions.spec.ts:53:1 › when the log row cannot be written, the lambing is as it was (80ms)
+  ✓   5 e2e/actions.spec.ts:68:1 › an actor the action does not allow is refused: nothing changes and nothing is logged (40ms)
+  ✓   6 e2e/actions.spec.ts:77:1 › input an action does not take is refused: nothing changes and nothing is logged (44ms)
+  ✓   7 e2e/actions.spec.ts:91:1 › a «Vannblære» is one step with the time of the tap, and one log row, however often it is sent (42ms)
+  ✓   8 e2e/actions.spec.ts:108:1 › a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged (47ms)
+  ✓   9 e2e/actions.spec.ts:139:1 › a finished lambing takes no «Vannblære» (8ms)
+  ✓  10 e2e/actions.spec.ts:146:1 › a start and a «Ferdig» are saved with the time of the tap, which is never in the future (20ms)
+  ✓  11 e2e/actions.spec.ts:166:1 › a refused step says which step came last, and changes nothing (28ms)
+  ✓  12 e2e/actions.spec.ts:194:1 › each «Lam født» is one more step, with one log row, however often it is sent (15ms)
+  ✓  13 e2e/actions.spec.ts:207:1 › a «Lam født» without its log row, or by an actor it does not allow, changes nothing (26ms)
+  ✓  14 e2e/actions.spec.ts:222:1 › after a lamb no «Vannblære» is saved, whatever its time, and no step from before the lamb (54ms)
+  ✓  15 e2e/actions.spec.ts:244:1 › an undo takes back the last step with one log row, however often it is sent, and the rows from before stay (31ms)
+  ✓  16 e2e/actions.spec.ts:269:1 › an undone «Ferdig» puts the lambing back, and an undone start takes it out for good (38ms)
+  ✓  17 e2e/actions.spec.ts:289:1 › an undo that is refused, or has no log row, changes nothing (27ms)
+  ✓  18 e2e/actions.spec.ts:328:1 › a new time for a step is saved once with one log row, across midnight, and the steps keep their order (32ms)
+  ✘  19 e2e/actions.spec.ts:347:1 › a new time that breaks a rule, or has no log row, changes nothing (24ms)
+  ✘   2 e2e/time.spec.ts:105:1 › the server refuses a time outside the range or in the future, and moves nothing (4.6s)
+
+
+  1) e2e/actions.spec.ts:347:1 › a new time that breaks a rule, or has no log row, changes nothing ─
+
+    Error: {"at":1775425799000}
+
+    expect(received).rejects.toBeInstanceOf()
+
+    Received promise resolved instead of rejected
+    Resolved to value: {"at": 1775428205000, "id": 47, "kind": "lamb"}
+
+      351 |   const at = Date.parse('2026-04-05T22:15:00Z')
+      352 |   const good = { id, step: ids[1], at }
+    > 353 |   const refused = (change: Partial<Input<'set_time'>>) => expect(runAction('set_time', 'farm', { ...good, ...change }), JSON.stringify(change)).rejects.toBeInstanceOf(Refused)
+          |                                                                                                                                                         ^
+      354 |
+      355 |   await expect(runAction('set_time', 'camera', good)).rejects.toThrow('camera may not run set_time')
+      356 |   await expect(runAction('set_time', 'farm', { ...good, step: 0.5 })).rejects.toThrow('Expected a step id')
+        at refused (/tmp/claude-0/s/066926390621/scratchpad/f/wt/57-implement/pocs/fodselsuret/e2e/actions.spec.ts:353:153)
+        at /tmp/claude-0/s/066926390621/scratchpad/f/wt/57-implement/pocs/fodselsuret/e2e/actions.spec.ts:359:9
+
+    Error Context: test-results/actions-a-new-time-that-br-2f6ec--no-log-row-changes-nothing/error-context.md
+
+  2) e2e/time.spec.ts:105:1 › the server refuses a time outside the range or in the future, and moves nothing 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        "09:42",
+    -   "10:37",
+    +   "09:07",
+      ]
+
+      119 |   }
+      120 |   await page.reload()
+    > 121 |   expect(await page.locator('.lv-list b').allInnerTexts()).toEqual([before[0], plus(before[1], -1)])
+          |                                                            ^
+      122 | })
+      123 |
+      124 | test('with the server stopped the form stays open with the new time, until «Prøv igjen»', async ({ page, serve }) => {
+        at /tmp/claude-0/s/066926390621/scratchpad/f/wt/57-implement/pocs/fodselsuret/e2e/time.spec.ts:121:60
+
+    Error Context: test-results/time-the-server-refuses-a--15ba4-he-future-and-moves-nothing/error-context.md
+
+  2 failed
+    e2e/actions.spec.ts:347:1 › a new time that breaks a rule, or has no log row, changes nothing ──
+    e2e/time.spec.ts:105:1 › the server refuses a time outside the range or in the future, and moves nothing 
+  17 passed (5.4s)

@@ -1,0 +1,44 @@
+$ git diff (the code broken on purpose)
+diff --git a/pocs/fodselsuret/src/LambingPage.tsx b/pocs/fodselsuret/src/LambingPage.tsx
+index 69c15b5..debf897 100644
+--- a/pocs/fodselsuret/src/LambingPage.tsx
++++ b/pocs/fodselsuret/src/LambingPage.tsx
+@@ -13 +13 @@ export function canRetry(tap: TimeTap, steps: Lambing['steps'], now: number) {
+-  return !!step && isAllowed(tap.at, allowedTimes(steps, step, now))
++  return !!step
+$ playwright test time.spec.ts:153
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/time.spec.ts:153:1 › a time the server refuses after a step on the other phone stays with the reason until «Forkast» (10.7s)
+
+
+  1) e2e/time.spec.ts:153:1 › a time the server refuses after a step on the other phone stays with the reason until «Forkast» 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.lv-unsaved')
+    Expected pattern: /^«Vannblære» 10:33 er ikke lagret\. Må være mellom 10:36 og \d\d:\d\d\.Forkast$/
+    Received string:  "«Vannblære» 10:33 er ikke lagret. Tiden er fortsatt 10:38.Prøv igjenForkast"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveText" locator('.lv-unsaved') with timeout 5000ms
+      - waiting for locator('.lv-unsaved')
+        14 × locator resolved to <div class="lv-unsaved">…</div>
+           - unexpected value "«Vannblære» 10:33 er ikke lagret. Tiden er fortsatt 10:38.Prøv igjenForkast"
+
+
+      166 |   await save(page)
+      167 |   await expect(field(page)).toHaveCount(0)
+    > 168 |   await expect(frame(page)).toHaveText(new RegExp(`^«Vannblære» ${plus(waterBag, -5)} er ikke lagret\\. Må være mellom ${plus(waterBag, -2)} og \\d\\d:\\d\\d\\.Forkast$`))
+          |                             ^
+      169 |   expect(await timeOf(page, 'Vannblære')).toBe(waterBag)
+      170 |   expect(start).not.toBe(await timeOf(page, 'Fødsel i gang'))
+      171 |   await settle(page)
+        at /tmp/claude-0/s/066926390621/scratchpad/f/wt/57-implement/pocs/fodselsuret/e2e/time.spec.ts:168:29
+
+    Error Context: test-results/time-a-time-the-server-ref-de324--the-reason-until-«Forkast»/error-context.md
+
+  1 failed
+    e2e/time.spec.ts:153:1 › a time the server refuses after a step on the other phone stays with the reason until «Forkast» 
