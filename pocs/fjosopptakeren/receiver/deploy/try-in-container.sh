@@ -76,7 +76,9 @@ ok "a picture sent by FTP from outside comes back over HTTPS"
 code=$(outside curl -s -m 10 -o /dev/null -w '%{http_code} %{redirect_url}' "http://$host/cameras/cam-1/newest")
 [ "$code" = "308 https://$host/cameras/cam-1/newest" ] || fail "port 80 answered $code"
 address=$(outside getent ahostsv4 "$host" | awk 'NR == 1 { print $1 }')
-outside curl -sS -m 10 "http://$address/kamera" | cmp - receiver/kamera.html || fail "/kamera at the address"
+for file in kamera.html kamera.js kamera.css; do
+  outside curl -sS -m 10 "http://$address/${file%.html}" | cmp - "receiver/$file" || fail "/${file%.html} at the address"
+done
 for path in /cameras/cam-1/newest /kamera/x; do
   code=$(outside curl -s -m 10 -o /dev/null -w '%{http_code} %{redirect_url}' "http://$address$path")
   [ "$code" = "308 https://$host$path" ] || fail "port 80 at the address answered $code for $path"

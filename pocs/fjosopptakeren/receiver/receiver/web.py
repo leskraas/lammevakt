@@ -110,11 +110,11 @@ def web_server(settings, store):
         def _json(self, status, body):
             self._answer(status, "application/json", json.dumps(body).encode())
 
-        def _answer(self, status, content_type, data, headers={}):
+        def _answer(self, status, content_type, data, headers=None):
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
-            for name, value in headers.items():
+            for name, value in (headers or {}).items():
                 self.send_header(name, value)
             self.end_headers()
             self.wfile.write(data)
