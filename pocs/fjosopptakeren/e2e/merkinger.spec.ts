@@ -20,6 +20,14 @@ async function mark(page: Page, barn: Barn, marks: Made[]) {
   expect(answers).toEqual(marks.map(() => 200))
 }
 
+/** The database in memory takes 2 seconds to start, and over 5 on a busy machine. Before a test that holds the page to its 5 seconds. */
+async function startDatabase(page: Page, barn: Barn) {
+  await expect(async () => {
+    await page.goto(`${barn.url}merkinger`)
+    await expect(page.getByText('Ingen merkinger ennå')).toBeVisible({ timeout: 6_000 })
+  }).toPass({ timeout: 30_000 })
+}
+
 /** 60 marks, 97 minutes apart, two lambs for each time the farmer had to help. */
 const sixty = Array.from({ length: 60 }, (_, i): Made => [i % 3 ? 'lamb' : 'helped', new Date(Date.parse('2027-04-07T01:03Z') - i * 97 * 60_000).toISOString()])
 
@@ -59,6 +67,7 @@ test('from «Fjøset» to every mark, newest moment first, under its date in Nor
 
 test('it says that it asks, that there are none, and after 5 seconds that no answer comes, and «Prøv igjen» brings the list', async ({ page, barn }) => {
   test.setTimeout(60_000)
+  await startDatabase(page, barn)
   const status = page.getByRole('status')
   let answer = () => {}
   await page.route('**/_serverFn/**', async (route) => {
@@ -91,6 +100,8 @@ test('it says that it asks, that there are none, and after 5 seconds that no ans
 })
 
 test('a mark on its way is waited for, never called no marks, and one that takes over 5 seconds is no answer', async ({ page, barn }) => {
+  test.setTimeout(60_000)
+  await startDatabase(page, barn)
   const status = page.getByRole('status')
   let store = () => {}
   await page.route('**/_serverFn/**', async (route) => {
@@ -120,6 +131,8 @@ test('a mark on its way is waited for, never called no marks, and one that takes
 
 for (const [end, left] of [['goes through', ['Måtte hjelpe']], ['is refused', ['Lam født', 'Måtte hjelpe']]] as const) {
   test(`a mark that is being taken back is never in the list as if it stays, and when «Angre» ${end} the list is what is stored`, async ({ page, barn }) => {
+    test.setTimeout(60_000)
+    await startDatabase(page, barn)
     const status = page.getByRole('status')
     await page.goto(barn.url)
     for (const button of ['Måtte hjelpe', 'Lam født nå']) {
