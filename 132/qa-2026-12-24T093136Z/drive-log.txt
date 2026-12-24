@@ -1,0 +1,103 @@
+=== 1 and 3: page, way there and back, requests
+mobile Søye 2417 {"path":"/fodsel/1","h1":"Søye 2417","steps":["08:18 Fødsel i gang"],"undo":"Angre «Fødsel i gang» 08:18","unsaved":[],"focus":"H1 Søye 2417"}
+ list clock: 10 min | over 2 timer | Pressveer i 2 t 10 min | Grense 2–3 timer 
+ page clock: 10 min | over 2 timer | Pressveer i 2 t 10 min | Grense 2–3 timer
+ sizes {"back":["16px","600",8,2,92,48],"h1":["24px","600",16,52,358,30],"h2":["17px","600",16,217,358,23],"time":["17px","600",32,266,52,23],"name":["17px","400",100,266,107,23],"undo":["16px","600",16,328,358,48],"list":["17px","400",16,248,358,60],"rows":[60],"sw":390}
+ back: path / top 309 -> 309 focus LI#lambing-1 Søye 2417 startet 08:18Ferdig1
+mobile Binge 3 {"path":"/fodsel/2","h1":"Binge 3","steps":["09:06 Fødsel i gang","10:04 Vannblære"],"undo":"Angre «Vannblære» 10:04","unsaved":[],"focus":"H1 Binge 3"}
+ list clock: 6 min | igjen til 30 min | 24 min siden vannblære | Grense 30 min 
+ page clock: 6 min | igjen til 30 min | 24 min siden vannblære | Grense 30 min
+axe page mobile []
+ sizes {"back":["16px","600",8,2,92,48],"h1":["24px","600",16,52,358,30],"h2":["17px","600",16,217,358,23],"time":["17px","600",32,266,52,23],"name":["17px","400",100,266,107,23],"undo":["16px","600",16,389,358,48],"list":["17px","400",16,248,358,121],"rows":[60,61],"sw":390}
+ back: path / top 157 -> 157 focus LI#lambing-2 Binge 3 startet 09:06Ferdig6 m
+mobile Søye 2388 {"path":"/fodsel/3","h1":"Søye 2388","steps":["07:56 Fødsel i gang","09:11 Vannblære","09:40 Lam født, lam 1"],"undo":"Angre «Lam født» 09:40","unsaved":[],"focus":"H1 Søye 2388"}
+ list clock: 12 min | igjen til 1 time | 48 min siden siste lam | Grense 1 time 
+ page clock: 12 min | igjen til 1 time | 48 min siden siste lam | Grense 1 time
+ sizes {"back":["16px","600",8,2,92,48],"h1":["24px","600",16,52,358,30],"h2":["17px","600",16,217,358,23],"time":["17px","600",32,266,52,23],"name":["17px","400",100,266,107,23],"undo":["16px","600",16,450,358,48],"list":["17px","400",16,248,358,182],"rows":[60,61,61],"sw":390}
+ back: path / top 414 -> 414 focus LI#lambing-3 Søye 2388 startet 07:56Ferdig1
+mobile Trillingsøya {"path":"/fodsel/4","h1":"Trillingsøya","steps":["05:28 Fødsel i gang","06:06 Vannblære","06:58 Lam født, lam 1","07:40 Lam født, lam 2","08:27 Lam født, lam 3","09:13 Lam født, lam 4"],"undo":"Angre «Lam født» 09:13","unsaved":[],"focus":"H1 Trillingsøya"}
+ list clock: 15 min | over 1 time | 1 t 15 min siden siste lam | Grense 1 time 
+ page clock: 15 min | over 1 time | 1 t 15 min siden siste lam | Grense 1 time
+ sizes {"back":["16px","600",8,2,92,48],"h1":["24px","600",16,52,358,30],"h2":["17px","600",16,217,358,23],"time":["17px","600",32,266,52,23],"name":["17px","400",100,266,107,23],"undo":["16px","600",16,633,358,48],"list":["17px","400",16,248,358,365],"rows":[60,61,61,61,61,61],"sw":390}
+ back: path / top 52 -> 52 focus LI#lambing-4 Trillingsøya startet 05:28Ferd
+requests while moving mobile 0 []
+step buttons [["Vannblære ",32,129,56],["Lam født ",169,129,56],["Endre",305,67,56]]
+reload on page {"path":"/fodsel/2","h1":"Binge 3","steps":["09:06 Fødsel i gang","10:04 Vannblære"],"undo":"Angre «Vannblære» 10:04","unsaved":[],"focus":"H1 Binge 3"}
+I gang after reload -> /
+phone back after direct load -> http://127.0.0.1:4301/
+address fodsel/9999 -> /
+address fodsel/abc -> /
+address noe -> /
+no code on lambing address: 1 names leaked: false
+desktop Søye 2417 {"path":"/fodsel/1","h1":"Søye 2417","steps":["08:18 Fødsel i gang"],"undo":"Angre «Fødsel i gang» 08:18","unsaved":[],"focus":"H1 Søye 2417"}
+ list clock: 10 min | over 2 timer | Pressveer i 2 t 10 min | Grense 2–3 timer 
+ page clock: 10 min | over 2 timer | Pressveer i 2 t 10 min | Grense 2–3 timer
+ back: path / top 309 -> 309 focus LI#lambing-1 Søye 2417 startet 08:18Ferdig1
+desktop Binge 3 {"path":"/fodsel/2","h1":"Binge 3","steps":["09:06 Fødsel i gang","10:04 Vannblære"],"undo":"Angre «Vannblære» 10:04","unsaved":[],"focus":"H1 Binge 3"}
+ list clock: 6 min | igjen til 30 min | 24 min siden vannblære | Grense 30 min 
+ page clock: 6 min | igjen til 30 min | 24 min siden vannblære | Grense 30 min
+axe page desktop []
+ back: path / top 543 -> 543 focus LI#lambing-2 Binge 3 startet 09:06Ferdig6 m
+desktop Søye 2388 {"path":"/fodsel/3","h1":"Søye 2388","steps":["07:56 Fødsel i gang","09:11 Vannblære","09:40 Lam født, lam 1"],"undo":"Angre «Lam født» 09:40","unsaved":[],"focus":"H1 Søye 2388"}
+ list clock: 12 min | igjen til 1 time | 48 min siden siste lam | Grense 1 time 
+ page clock: 12 min | igjen til 1 time | 48 min siden siste lam | Grense 1 time
+ back: path / top 459 -> 459 focus LI#lambing-3 Søye 2388 startet 07:56Ferdig1
+desktop Trillingsøya {"path":"/fodsel/4","h1":"Trillingsøya","steps":["05:28 Fødsel i gang","06:06 Vannblære","06:58 Lam født, lam 1","07:40 Lam født, lam 2","08:27 Lam født, lam 3","09:13 Lam født, lam 4"],"undo":"Angre «Lam født» 09:13","unsaved":[],"focus":"H1 Trillingsøya"}
+ list clock: 15 min | over 1 time | 1 t 15 min siden siste lam | Grense 1 time 
+ page clock: 15 min | over 1 time | 1 t 15 min siden siste lam | Grense 1 time
+ back: path / top 52 -> 52 focus LI#lambing-4 Trillingsøya startet 05:28Ferd
+requests while moving desktop 0 []
+step buttons [["Vannblære ",452,234,56],["Lam født ",694,234,56],["Endre",935,67,56]]
+=== 2: undo after reload
+after vannblære: 30 min | igjen til 30 min | 0 min siden vannblære | Grense 30 min | bar: Søye 2417: Vannblære 10:29 Angre
+bar after reload: 0
+{"path":"/fodsel/1","h1":"Søye 2417","steps":["08:19 Fødsel i gang","10:29 Vannblære"],"undo":"Angre «Vannblære» 10:29","unsaved":[],"focus":"H1 Søye 2417"}
+after undo {"path":"/fodsel/1","h1":"Søye 2417","steps":["08:19 Fødsel i gang"],"undo":"Angre «Fødsel i gang» 08:19","unsaved":[],"focus":"BUTTON Angre «Fødsel i gang» 08:19"} 
+ clock 10 min | over 2 timer | Pressveer i 2 t 10 min | Grense 2–3 timer 
+ was   10 min | over 2 timer | Pressveer i 2 t 10 min | Grense 2–3 timer
+list clock 10 min | over 2 timer | Pressveer i 2 t 10 min | Grense 2–3 timer vannblære disabled false
+   Angre «Lam født» 09:14 | clock: 15 min | over 1 time | 1 t 15 min siden siste lam | Grense 1 time
+   Angre «Lam født» 08:28 | clock: 1 t 1 min | over 1 time | 2 t 1 min siden siste lam | Grense 1 time
+   Angre «Lam født» 07:41 | clock: 1 t 48 min | over 1 time | 2 t 48 min siden siste lam | Grense 1 time
+   Angre «Lam født» 06:59 | clock: 2 t 30 min | over 1 time | 3 t 30 min siden siste lam | Grense 1 time
+   Angre «Vannblære» 06:07 | clock: 3 t 52 min | over 30 min | 4 t 22 min siden vannblære | Grense 30 min
+   Angre «Fødsel i gang» 05:29 | clock: over 2 timer | Pressveer i 5 t | Grense 2–3 timer
+after undoing start {"path":"/","h1":"3 fødsler i gang","cards":0,"focus":"H1 3 fødsler i gang"}
+after reload cards 0
+forward -> /
+=== 4 refused undo (M13)
+{"path":"/fodsel/2","h1":"Binge 3","steps":["09:07 Fødsel i gang","10:05 Vannblære","10:29 Lam født, lam 1"],"undo":"«Vannblære» 10:05 er ikke angret. Siste steg er «Lam født» 10:29. Forkast","unsaved":["«Vannblære» 10:05 er ikke angret. Siste steg er «Lam født» 10:29. Forkast"],"focus":"BUTTON Forkast"}
+axe refused []
+after Forkast {"path":"/fodsel/2","h1":"Binge 3","steps":["09:07 Fødsel i gang","10:05 Vannblære","10:29 Lam født, lam 1"],"undo":"Angre «Lam født» 10:29","unsaved":[],"focus":"H1 Binge 3"}
+=== 3 and 4: server process stopped
+list unsaved: «Vannblære» 10:29 er ikke lagret. Klokka går fortsatt fra 08:19. Prøv igjen Forkast
+page {"path":"/fodsel/1","h1":"Søye 2417","steps":["08:19 Fødsel i gang"],"undo":"Angre «Fødsel i gang» 08:19","unsaved":["«Vannblære» 10:29 er ikke lagret. Klokka går fortsatt fra 08:19. Prøv igjen Forkast"],"focus":"H1 Søye 2417"}
+list still unsaved: 1
+requests while moving with server stopped 0 []
+undo stopped: before {"path":"/fodsel/2","h1":"Binge 3","steps":["09:07 Fødsel i gang","10:05 Vannblære"],"undo":"Angre «Vannblære» 10:05","unsaved":[],"focus":"H1 Binge 3"} 
+ after {"path":"/fodsel/2","h1":"Binge 3","steps":["09:07 Fødsel i gang","10:05 Vannblære"],"undo":"«Vannblære» 10:05 er ikke angret. Prøv igjen","unsaved":["«Vannblære» 10:05 er ikke angret. Prøv igjen"],"focus":"BUTTON Prøv igjen"}
+axe undo unsaved mobile []
+after retry, still stopped {"path":"/fodsel/2","h1":"Binge 3","steps":["09:07 Fødsel i gang","10:05 Vannblære"],"undo":"«Vannblære» 10:05 er ikke angret. Prøv igjen","unsaved":["«Vannblære» 10:05 er ikke angret. Prøv igjen"],"focus":"BUTTON Prøv igjen"}
+list bar: [ 'Binge 3: Vannblære 10:05 er ikke angret.\n\nPrøv igjen' ]
+page again {"path":"/fodsel/2","h1":"Binge 3","steps":["09:07 Fødsel i gang","10:05 Vannblære"],"undo":"«Vannblære» 10:05 er ikke angret. Prøv igjen","unsaved":["«Vannblære» 10:05 er ikke angret. Prøv igjen"],"focus":"H1 Binge 3"}
+2417 again {"path":"/fodsel/1","h1":"Søye 2417","steps":["08:19 Fødsel i gang"],"undo":"Angre «Fødsel i gang» 08:19","unsaved":["«Vannblære» 10:29 er ikke lagret. Klokka går fortsatt fra 08:19. Prøv igjen Forkast"],"focus":"H1 Søye 2417"}
+list unsaved: «Vannblære» 10:30 er ikke lagret. Klokka går fortsatt fra 08:20. Prøv igjen Forkast
+page {"path":"/fodsel/1","h1":"Søye 2417","steps":["08:20 Fødsel i gang"],"undo":"Angre «Fødsel i gang» 08:20","unsaved":["«Vannblære» 10:30 er ikke lagret. Klokka går fortsatt fra 08:20. Prøv igjen Forkast"],"focus":"H1 Søye 2417"}
+list still unsaved: 1
+requests while moving with server stopped 0 []
+undo stopped: before {"path":"/fodsel/2","h1":"Binge 3","steps":["09:08 Fødsel i gang","10:06 Vannblære"],"undo":"Angre «Vannblære» 10:06","unsaved":[],"focus":"H1 Binge 3"} 
+ after {"path":"/fodsel/2","h1":"Binge 3","steps":["09:08 Fødsel i gang","10:06 Vannblære"],"undo":"«Vannblære» 10:06 er ikke angret. Prøv igjen","unsaved":["«Vannblære» 10:06 er ikke angret. Prøv igjen"],"focus":"BUTTON Prøv igjen"}
+axe undo unsaved desktop []
+after retry, still stopped {"path":"/fodsel/2","h1":"Binge 3","steps":["09:08 Fødsel i gang","10:06 Vannblære"],"undo":"«Vannblære» 10:06 er ikke angret. Prøv igjen","unsaved":["«Vannblære» 10:06 er ikke angret. Prøv igjen"],"focus":"BUTTON Prøv igjen"}
+list bar: [ 'Binge 3: Vannblære 10:06 er ikke angret.\n\nPrøv igjen' ]
+page again {"path":"/fodsel/2","h1":"Binge 3","steps":["09:08 Fødsel i gang","10:06 Vannblære"],"undo":"«Vannblære» 10:06 er ikke angret. Prøv igjen","unsaved":["«Vannblære» 10:06 er ikke angret. Prøv igjen"],"focus":"H1 Binge 3"}
+2417 again {"path":"/fodsel/1","h1":"Søye 2417","steps":["08:20 Fødsel i gang"],"undo":"Angre «Fødsel i gang» 08:20","unsaved":["«Vannblære» 10:30 er ikke lagret. Klokka går fortsatt fra 08:20. Prøv igjen Forkast"],"focus":"H1 Søye 2417"}
+=== retry succeeds once contact returns; lost undo of a start
+retried {"path":"/fodsel/2","h1":"Binge 3","steps":["09:08 Fødsel i gang"],"undo":"Angre «Fødsel i gang» 09:08","unsaved":[],"focus":"BUTTON Angre «Fødsel i gang» 09:08"}
+=== keyboard, narrow, long name
+kb open H1 Søye 2388
+walk ["A I gang","BODY addEventListener(\"submit\",func","BUTTON Angre «Lam født» 09:42","BODY addEventListener(\"submit\",func","A I gang","BUTTON Angre «Lam født» 09:42"]
+kb undo {"path":"/fodsel/3","h1":"Søye 2388","steps":["07:58 Fødsel i gang","09:13 Vannblære"],"undo":"Angre «Vannblære» 09:13","unsaved":[],"focus":"BUTTON Angre «Vannblære» 09:13"}
+kb back LI#lambing-3 Søye 2388 startet 07:58Ferdig4
+195 scrollWidth 195 {"path":"/fodsel/5","h1":"Søye2417medetveldiglangtnavnSøye2417mede","steps":["10:30 Fødsel i gang"],"undo":"Angre «Fødsel i gang» 10:30","unsaved":[],"focus":"H1 Søye2417medetveldiglangtnavnSø"}
+console/page errors ["Failed to load resource: net::ERR_CONNECTION_REFUSED","Failed to load resource: net::ERR_FAILED"]
