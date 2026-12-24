@@ -1,0 +1,81 @@
+import { expect, type Page } from '@playwright/test'
+import { forget, test } from './barn'
+
+test.use({ timezoneId: 'Europe/Oslo' })
+const CLOCK = '2027-04-07T04:41:20Z'
+const NOW = Date.parse(CLOCK)
+const OUT = process.env.OUT!
+
+/** Every picture request sent over the line, with the window it was sent in. */
+async function count(page: Page) {
+  const rows: { window: string; id: string; done: boolean }[] = []
+  const state = { window: 'Fjøset 1' }
+  const net = await page.context().newCDPSession(page)
+  const open = new Map<string, (typeof rows)[number]>()
+  net.on('Network.requestWillBeSent', ({ requestId, request }) => {
+    const { pathname } = new URL(request.url)
+    if (pathname.startsWith('/bilde/')) open.set(requestId, { window: state.window, id: pathname.slice(7, 15), done: false })
+  })
+  net.on('Network.requestServedFromCache', ({ requestId }) => open.delete(requestId))
+  net.on('Network.loadingFinished', ({ requestId }) => { const r = open.get(requestId); if (r) rows.push({ ...r, done: true }) })
+  await net.send('Network.enable')
+  return { rows, state, net }
+}
+const full = (page: Page) => expect.poll(() => page.locator('img').evaluateAll((a) => a.length > 0 && a.every((i) => (i as HTMLImageElement).naturalHeight === 960)), { timeout: 30_000 }).toBe(true)
+
+for (const slow of [false, true]) {
+  test(`real path, ${slow ? 'slow line' : 'fast line'}`, async ({ page, barn }) => {
+    test.setTimeout(90_000)
+    barn.setClock(CLOCK)
+    const picture = await barn.draw(page, '#345')
+    barn.fill(picture, Array.from({ length: 60 }, (_, i) => NOW - (60 - i) * 60_000))
+    const { rows, state, net } = await count(page)
+    await page.goto(barn.url)
+    await full(page)
+    // two more pictures come while Fjøset is open, and it asks several times
+    for (const ago of [20_000, 5_000]) {
+      barn.fill(picture, [NOW - ago])
+      await page.waitForTimeout(5_600)
+      await forget(page)
+    }
+    await page.waitForTimeout(11_000)
+    await full(page)
+    await page.screenshot({ path: `${OUT}/2-fjoset-${slow ? 'slow' : 'fast'}.png` })
+    if (slow) {
+      await net.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: picture.length / 2, uploadThroughput: -1 })
+      const sent = page.waitForRequest('**/bilde/**')
+      barn.fill(picture, [NOW - 1_000])
+      await sent // Fjøset's download is on its way when Natta is opened
+    }
+    for (const visit of [1, 2]) {
+      state.window = `Natta ${visit}`
+      await page.getByRole('link', { name: 'Se natta' }).tap()
+      await expect(page.getByRole('link', { name: 'Bilder fra 06:40' })).toBeVisible()
+      await full(page)
+      await page.waitForLoadState('networkidle')
+      await page.screenshot({ path: `${OUT}/2-natta-${slow ? 'slow' : 'fast'}-${visit}.png` })
+      await page.getByRole('link', { name: 'Bilder fra 06:40' }).tap()
+      await expect(page.getByRole('status')).toHaveText(/Bilde 1 av/)
+      await full(page)
+      await forget(page)
+      await page.goBack()
+      await expect(page.getByRole('link', { name: 'Bilder fra 06:40' })).toBeFocused()
+      await full(page)
+      await page.getByRole('link', { name: 'Bilder fra 06:40' }).tap()
+      await full(page)
+      await page.screenshot({ path: `${OUT}/2-ten-${slow ? 'slow' : 'fast'}-${visit}.png` })
+      await page.goBack()
+      await page.waitForLoadState('networkidle')
+      state.window = `Fjøset ${visit + 1}`
+      await page.getByRole('link', { name: 'Fjøset' }).tap()
+      await full(page)
+      await page.waitForLoadState('networkidle')
+    }
+    const windows = [...new Set(rows.map((r) => r.window))]
+    for (const w of windows) {
+      const of = rows.filter((r) => r.window === w)
+      const per = Math.max(...Object.values(of.reduce<Record<string, number>>((m, r) => ((m[r.id] = (m[r.id] ?? 0) + 1), m), {})))
+      console.log(`${slow ? 'slow' : 'fast'} | ${w} | ${of.length} downloads | ${new Set(of.map((r) => r.id)).size} pictures | most of one: ${per}`)
+    }
+  })
+}

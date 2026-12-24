@@ -1,0 +1,23 @@
+# head fd23b7e with the same 6 s wait
+diff --git a/pocs/fjosopptakeren/e2e/ten.spec.ts b/pocs/fjosopptakeren/e2e/ten.spec.ts
+index 8673e6f..0611875 100644
+--- a/pocs/fjosopptakeren/e2e/ten.spec.ts
++++ b/pocs/fjosopptakeren/e2e/ten.spec.ts
+@@ -396,6 +396,7 @@ test('each picture is downloaded once, on the way back to Natta and through ten
+   // «Fjøset» is never opened here: it downloads the newest picture for itself, now and then after the count has begun.
+   barn.fill(await barn.draw(page, '#345'), Array.from({ length: 1_440 }, (_, i) => NOW - (1_440 - i) * 60_000))
+   const downloads = await downloadsOf(page)
++  await page.waitForTimeout(6_000) // QA probe
+   const drawn = () => expect.poll(() => page.locator('img').evaluateAll((all) => all.length > 0 && all.every((img) => (img as HTMLImageElement).naturalHeight === 960))).toBe(true)
+   await page.goto(`${barn.url}natta`)
+   await cell(page, '02:20').evaluate((link) => link.scrollIntoView({ block: 'center' }))
+(node:9070) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:9086) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may
+  1 passed (14.7s)

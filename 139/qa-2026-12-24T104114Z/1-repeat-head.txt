@@ -1,0 +1,48 @@
+== head round 1
+
+[29/32] e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may
+(node:32591) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[30/32] e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may
+(node:622) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31/32] e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may
+(node:722) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[32/32] e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may
+  32 passed (39.0s)
+== head round 2
+
+[29/32] e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may
+(node:5088) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[30/32] e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may
+(node:5303) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31/32] e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may
+(node:5191) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[32/32] e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may
+  32 passed (34.4s)
+== head round 3
+
+[29/32] e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may
+(node:10278) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[30/32] e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may
+(node:10291) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31/32] e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may
+(node:10651) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[32/32] e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may
+  32 passed (36.2s)

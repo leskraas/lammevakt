@@ -1,0 +1,56 @@
+# main 627b215, ten.spec.ts with one added line: a 6 s wait between the start of the count and opening Natta
+diff --git a/pocs/fjosopptakeren/e2e/ten.spec.ts b/pocs/fjosopptakeren/e2e/ten.spec.ts
+index 7432d03..99a5b5c 100644
+--- a/pocs/fjosopptakeren/e2e/ten.spec.ts
++++ b/pocs/fjosopptakeren/e2e/ten.spec.ts
+@@ -396,6 +396,7 @@ test('each picture is downloaded once, on the way back to Natta and through ten
+   await page.goto(barn.url)
+   barn.fill(await barn.draw(page, '#345'), Array.from({ length: 1_440 }, (_, i) => NOW - (1_440 - i) * 60_000))
+   const downloads = await downloadsOf(page)
++  await page.waitForTimeout(6_000) // QA probe: «Fjøset» asks once more after the count has begun
+   const drawn = () => expect.poll(() => page.locator('img').evaluateAll((all) => all.length > 0 && all.every((img) => (img as HTMLImageElement).naturalHeight === 960))).toBe(true)
+   await page.goto(`${barn.url}natta`)
+   await cell(page, '02:20').evaluate((link) => link.scrollIntoView({ block: 'center' }))
+@@ -425,6 +426,7 @@ test('each picture is downloaded once, on the way back to Natta and through ten
+     await page.waitForLoadState('networkidle')
+     expect(downloads.length - small, `${visit} visit: the nine that Natta did not have`).toBe(9)
+   }
++  console.log('downloads before the count of Natta: newest twice =', downloads.filter((p) => p === downloads[0]).length, 'first is', downloads.indexOf(downloads[0]))
+   expect(new Set(downloads).size, 'each picture once').toBe(downloads.length)
+ })
+ 
+(node:8877) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:8893) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may
+e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may
+downloads before the count of Natta: newest twice = 2 first is 0
+
+  1) e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may 
+
+    Error: each picture once
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 54
+    Received: 53
+
+      428 |   }
+      429 |   console.log('downloads before the count of Natta: newest twice =', downloads.filter((p) => p === downloads[0]).length, 'first is', downloads.indexOf(downloads[0]))
+    > 430 |   expect(new Set(downloads).size, 'each picture once').toBe(downloads.length)
+          |                                                        ^
+      431 | })
+      432 |
+      433 | test('a small picture still on its way when ten minutes are opened is not downloaded again on the way back', async ({ page, barn }) => {
+        at /tmp/claude-0/s/251985707670/scratchpad/run/wt/139-qa-main/pocs/fjosopptakeren/e2e/ten.spec.ts:430:56
+
+    Error Context: test-results/ten-each-picture-is-downlo-c76b6-er-has-let-go-of-all-it-may/error-context.md
+
+
+  1 failed
+    e2e/ten.spec.ts:395:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may 

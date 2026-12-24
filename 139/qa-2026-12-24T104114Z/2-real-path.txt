@@ -1,0 +1,25 @@
+
+Running 2 tests using 1 worker
+
+
+[1/2] e2e/zz-qa.spec.ts:27:3 › real path, fast line
+e2e/zz-qa.spec.ts:27:3 › real path, fast line
+fast | Fjøset 1 | 3 downloads | 3 pictures | most of one: 1
+
+fast | Natta 1 | 7 downloads | 7 pictures | most of one: 1
+
+fast | Fjøset 2 | 1 downloads | 1 pictures | most of one: 1
+
+fast | Fjøset 3 | 1 downloads | 1 pictures | most of one: 1
+
+[2/2] e2e/zz-qa.spec.ts:27:3 › real path, slow line
+e2e/zz-qa.spec.ts:27:3 › real path, slow line
+slow | Fjøset 1 | 3 downloads | 3 pictures | most of one: 1
+
+slow | Natta 1 | 7 downloads | 7 pictures | most of one: 1
+
+slow | Fjøset 2 | 1 downloads | 1 pictures | most of one: 1
+
+slow | Fjøset 3 | 1 downloads | 1 pictures | most of one: 1
+
+  2 passed (1.2m)
