@@ -230,7 +230,9 @@ button moves.
 **Tabs** (`lv-tabs`). Fjøset, Natta, Fødsler, Varsler. For the merged app only:
 a POC on its own has no tabs.
 
-Icons are 2 px strokes on a 24 px grid, always beside a word. The three sight
+Icons are 2 px strokes on a 24 px grid, always beside a word. Alerts on is a bell, alerts off a slashed bell, never amber:
+`M6 16v-5.5a6 6 0 0 1 12 0V16l1.8 2H4.2z M10 21.5h4` and
+`M9 5.3a6 6 0 0 1 9 5.2V14 M6 9.5V16l-1.8 2H17 M10 21.5h4 M3.5 4l17 17`. The three sight
 shapes are used for nothing else.
 
 ## Motion

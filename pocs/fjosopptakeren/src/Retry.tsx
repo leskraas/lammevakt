@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { usePassOn } from './usePassOn'
 
 /** `work`, but no sooner than 600 ms after the tap: long enough to be read, and the second tap of a double tap still meets the button, not what lies behind it. */
 export const unhurried = <T,>(work: Promise<T>) => Promise.allSettled([work, new Promise((done) => setTimeout(done, 600))]).then(() => work)
@@ -7,13 +8,10 @@ export const unhurried = <T,>(work: Promise<T>) => Promise.allSettled([work, new
 export function useGoingButton(onGone: () => void) {
   const button = useRef<HTMLButtonElement>(null)
 
-  // Cleaned up while the button is still on the page, so the focus can move on instead of being lost.
+  usePassOn(button, onGone)
   useLayoutEffect(() => {
     const mine = button.current!
     mine.addEventListener('click', () => mine.focus()) // Safari does not focus a button that is tapped
-    return () => {
-      if (document.activeElement === mine) onGone()
-    }
   }, [])
   return button
 }

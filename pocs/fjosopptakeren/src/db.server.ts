@@ -1,11 +1,11 @@
 import { neon } from '@neondatabase/serverless'
-import type { Kind, Mark } from './api'
+import type { Kind, Mark, Phone } from './api'
 
 /** `patience`: how long the database may take, in ms, when it is not as long as for a mark. */
 type Query = (sql: string, params?: unknown[], patience?: number) => Promise<Record<string, any>[]>
 
 // One statement behind a lock, so two servers starting at once can't collide.
-// A database that has the table keeps it as it is: a later change needs its own `alter`.
+// A database that has a table keeps it as it is: a later change needs its own `alter`.
 const SCHEMA = `do $$ begin
   perform pg_advisory_xact_lock(19);
   create table if not exists mark (
@@ -15,6 +15,13 @@ const SCHEMA = `do $$ begin
     at timestamptz not null, -- the moment it is about
     made_at timestamptz not null default now(),
     unique (camera, kind, at) -- so a mark that is sent twice is one mark
+  );
+  create table if not exists phone (
+    id int generated always as identity primary key,
+    endpoint text not null unique, -- the address its push service gave it
+    p256dh text not null,
+    auth text not null,
+    made_at timestamptz not null default now()
   );
 end $$`
 
@@ -28,13 +35,13 @@ const database = () =>
     throw error
   }))
 
-/** The database with its table, which the first mark sets up. Never a page: it would wake Neon, or ask twice. */
+/** The database with its tables, which the first mark or phone sets up. Never a page: it would wake Neon, or ask twice. */
 const withTable = () =>
   (ready ??= database().then(async (query) => {
     await query(SCHEMA)
     return query
   }).catch((error) => {
-    ready = undefined // the next mark tries again
+    ready = undefined // the next one tries again
     throw error
   }))
 
@@ -98,6 +105,18 @@ export async function storeMark(camera: string, kind: Kind, at: number): Promise
 /** Removes one mark. One that is already gone is no error, so it is safe to send twice. */
 export async function dropMark(camera: string, id: number) {
   await change('The mark is not removed', database(), 'delete from mark where id = $1 and camera = $2', [id, camera], hasNoTable)
+}
+
+/** Stores a phone, or finds the one with that address and gives it the keys it has now. */
+export async function storePhone({ endpoint, p256dh, auth }: Phone) {
+  const [phone] = await change(
+    'The phone is not stored',
+    withTable(),
+    `insert into phone (endpoint, p256dh, auth) values ($1, $2, $3) on conflict (endpoint) do update set p256dh = excluded.p256dh, auth = excluded.auth
+     returning id`,
+    [endpoint, p256dh, auth],
+  )
+  return phone as { id: number }
 }
 
 /** `isDone`: says of an error that there was nothing to change. */

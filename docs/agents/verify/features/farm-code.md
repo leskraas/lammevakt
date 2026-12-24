@@ -5,7 +5,7 @@
 ## Sub-features
 
 - Without the code every page address shows the code page at that same address. A picture, a data call and anything
-  that does not ask for HTML get an empty 401, a try of the code there too. Open are the icons, the manifest and the built files.
+  that does not ask for HTML get an empty 401, a try of the code there too. Open are the icons, the manifest, `sw.js` and the built files.
 - The right code opens the address asked for, with the focus on its `h1`, and lets the phone in for 400 days. A phone let in
   meanwhile, in another tab, gets the address whatever it types.
 - A try is answered without the page loading again: «Prøver» for at least 600 ms, and a second tap sends nothing. What was

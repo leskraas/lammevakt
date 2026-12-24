@@ -502,15 +502,15 @@ test('no button moves with the bar, nothing ends under it or the buttons, and th
     // Every stop on the way with the keyboard, on a page that has to scroll.
     await page.getByRole('heading', { name: 'Fjøset' }).focus()
     const stops: string[] = []
-    for (const name of ['Se natta', 'Merkinger', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå']) {
+    for (const name of ['Se natta', 'Merkinger', 'Koble til kamera', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå']) {
       await page.keyboard.press('Tab')
       stops.push(await page.evaluate(() => document.activeElement!.textContent!))
-      if (stops.length <= 3) {
+      if (stops.length <= 4) {
         const box = await boxOf(name)
         expect(box.y + box.height, `${name} at ${width} px`).toBeLessThanOrEqual(said.y)
       }
     }
-    expect(stops).toEqual(['Se natta', 'Merkinger', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå'])
+    expect(stops).toEqual(['Se natta', 'Merkinger', 'Koble til kamera', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå'])
     await page.evaluate(() => scrollTo(0, 1e6))
     const end = await boxOf('Tall for 7 dager')
     expect(end.y + end.height, `the end of the page at ${width} px`).toBeLessThanOrEqual(said.y)

@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
-import { dropMark, listMarks, storeMark } from './db.server'
+import { dropMark, listMarks, storeMark, storePhone } from './db.server'
+import { publicKey } from './keyPair.server'
 import { numbers, type Numbers } from './numbers'
 import { askCamera, farmCamera, toTime } from './receiver.server'
 import { isTen } from './times'
@@ -13,13 +14,32 @@ type Told = { id: string; receivedAt: string }
 const toGap = ({ from, to }: { from: string; to: string | null }): Gap => ({ from: toTime(from), to: to === null ? null : toTime(to) })
 const toPicture = ({ id, receivedAt }: Told): Picture => ({ id, receivedAt: toTime(receivedAt) })
 
-/** The camera's newest picture, or null before the first, and what the receiver's own clock says now. */
-export const newest = createServerFn().handler((): Promise<{ picture: Picture | null; now: number }> =>
-  askCamera('newest', async (answer) => {
+/** The camera's newest picture, or null before the first, and what the receiver's own clock says now. `isFirst`: the camera never sent one before it. */
+export type Newest = { picture: (Picture & { isFirst: boolean }) | null; now: number }
+
+const askNewest = () =>
+  askCamera('newest', async (answer): Promise<Newest> => {
     const { picture } = await answer.json()
-    return { picture: picture && toPicture(picture), now: toTime(answer.headers.get('date')) }
-  }),
-)
+    return { picture: picture && { ...toPicture(picture), isFirst: picture.isFirst === true }, now: toTime(answer.headers.get('date')) }
+  })
+
+export const newest = createServerFn().handler(askNewest)
+
+/** How far the camera has come: the last time of each, or null when it has not happened since the receiver started. `reason` is the word in the receiver's log. */
+export type Reached = Newest & { loggedInAt: number | null; wrongPasswordAt: number | null; notStored: { at: number; reason: string } | null }
+
+/** The receiver's answer also holds the account's password, which goes no further than here. */
+export const reached = createServerFn().handler(async (): Promise<Reached> => {
+  const [seen, setup] = await Promise.all([askNewest(), askCamera('setup', async (answer) => {
+    const { loggedInAt, wrongPasswordAt, notStored } = await answer.json()
+    return {
+      loggedInAt: loggedInAt && toTime(loggedInAt),
+      wrongPasswordAt: wrongPasswordAt && toTime(wrongPasswordAt),
+      notStored: notStored && { at: toTime(notStored.at), reason: String(notStored.reason) },
+    }
+  })])
+  return { ...seen, ...setup }
+})
 
 /** The first picture in each ten minutes of the 24 hours up to `now`, by the receiver's clock, newest first. `before`: a picture came earlier than that. `gaps`: newest first, and the oldest can have begun earlier. */
 export const day = createServerFn().handler((): Promise<{ now: number; before: boolean; pictures: Picture[]; gaps: Gap[] }> =>
@@ -76,5 +96,28 @@ export const removeMark = createServerFn({ method: 'POST' })
     return id
   })
   .handler(({ data }) => dropMark(farmCamera(), data))
+
+/** What a phone needs to turn alerts on. */
+export const alertKey = createServerFn().handler(() => publicKey())
+
+/** A phone's push subscription: the address an alert to it goes to, and the phone's own keys for what is in it. */
+export type Phone = { endpoint: string; p256dh: string; auth: string }
+
+/** The push services are all on https:. The tests have their own on this machine. */
+function isPushAddress(address: string) {
+  if (address.length > 2_000 || !URL.canParse(address)) return false
+  const { protocol, hostname } = new URL(address)
+  return protocol === 'https:' || (protocol === 'http:' && hostname === '127.0.0.1')
+}
+
+/** Stores a phone that alerts go to. The same phone again is the same row. */
+export const savePhone = createServerFn({ method: 'POST' })
+  .validator(({ endpoint, p256dh, auth }: Phone) => {
+    // A list with one text in it passes the checks below.
+    if ([endpoint, p256dh, auth].some((part) => typeof part !== 'string')) throw new Error('Not a phone')
+    if (!isPushAddress(endpoint) || !/^[\w-]{87}$/.test(p256dh) || !/^[\w-]{22}$/.test(auth)) throw new Error('Not a phone')
+    return { endpoint, p256dh, auth }
+  })
+  .handler(({ data }): Promise<{ id: number }> => storePhone(data))
 
 export const pictureUrl = (id: string) => `/bilde/${id}`

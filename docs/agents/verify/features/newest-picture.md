@@ -26,7 +26,8 @@
   need, since there the longest words take one line more, under 320 px 40, at 276 px and narrower 90, and at 219 px and narrower 110.
 - «Tall for 7 dager», right after the room for «Prøv igjen», 571 px from the top at 390 px, opens [the numbers](numbers.md). It is last on
   the page, so a short screen has to scroll to it from under [the two marks](marks.md).
-- «Venter på det første bildet» before the camera has sent anything.
+- «Venter på det første bildet» before the camera has sent anything. Then, and only then, «Koble til kamera» stands where
+  «Prøv igjen» would, and opens [its page](connect-camera.md).
 
 ## How to get to it
 
@@ -47,8 +48,8 @@ It shows the camera `cam-1`; `CAMERA=cam-2` in front shows another.
 
 - The picture is `getByRole('img', { name: /bilde fra fjøset/ })`, «Siste» or «Gammelt» in front, the sentence under it an `h2`. With a
   picture the age stands there instead, `.lv-num`. The header's state is `getByRole('status').first()`; the last one is the bar over the marks. The buttons are the two marks and
-  «Prøv igjen», «Prøver» while it asks: «Se natta», «Merkinger» and «Tall for 7 dager» are links. The picture's `src` is a `blob:` address: read its bytes with `fetch` in the page.
-- The page asks with a GET to `/_serverFn/` when it is opened, every 5 seconds, and at once on `visibilitychange`.
+  «Prøv igjen», «Prøver» while it asks: «Se natta», «Merkinger», «Koble til kamera» and «Tall for 7 dager» are links. The picture's `src` is a `blob:` address: read its bytes with `fetch` in the page.
+- The page asks with a GET to `/_serverFn/` when it is opened, every 5 seconds while `document.hidden` is false, and at once on `visibilitychange`.
   Hold those requests, or the ones to `/bilde/`, with `page.route` to see «Henter siste bilde» for 5 seconds and then
   «Får ikke kontakt med Lammevakt». `page.route`
   turns the browser's cache off, so count downloads without it, and make the link slow with
