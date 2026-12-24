@@ -193,6 +193,7 @@ main > .tall + .lv-way { margin-bottom: calc(16px + env(safe-area-inset-bottom))
 @media (max-width: 250px) { .where { min-height: 146px; } } /* text at 200 % */
 .sees { min-height: 71px; } /* the longest words, one line and two, so nothing below moves */
 @media (max-width: 359px) { .sees { min-height: 96px; } }
+@media (max-width: 300px) { .sees { min-height: 119px; } } /* text at 150 % */
 @media (max-width: 250px) { .sees { min-height: 166px; } } /* text at 200 % */
 .setup .lv-list { margin: 16px 0 0; padding: 0 16px; list-style: none; }
 .row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 4px 0; color: var(--muted); }

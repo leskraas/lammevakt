@@ -11,10 +11,10 @@ const picture = (page: Page) => page.getByRole('img', { name: /bilde fra fjøset
 const notRight = (page: Page) => page.getByRole('button', { name: 'Stemmer ikke' })
 const done = (page: Page) => page.getByRole('link', { name: 'Ferdig' })
 
-/** Where all that is below the words stands, on a phone, a small one and one with the text at 200 %. */
+/** Where all that is below the words stands, on a phone, a small one, and one with the text at 150 and 200 %. */
 async function tops(page: Page) {
   const found: number[] = []
-  for (const width of [195, 320, 390]) {
+  for (const width of [195, 260, 320, 390]) {
     await page.setViewportSize({ width, height: 844 })
     found.push(...await page.locator('.setup li, .setup .lv-main').evaluateAll((all) => all.map((part) => part.getBoundingClientRect().top)))
   }
