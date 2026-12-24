@@ -1,0 +1,10 @@
+«Fjøset» open 20.5 s: {"serverFn":4,"pictures":0,"databaseQueries":0}
+tap «Merkinger» (60 marks), then 12 s open: rows 60 shown after ms 84
+GET /_serverFn/7e0d60e91620d9486e61ce593fb60f81c9df38a7c7a69f0bff0bbccfb4f8b677
+queries: [
+  'ASKED select id, camera, kind, extract(epoch from at)::float8 * 1000 as at, extract(epoch from made_at)::float8 * 1000 as "madeAt" from mark where camera = $1 order by mark.at desc, id desc'
+]
+{"serverFn":1,"pictures":0,"databaseQueries":1}
+taken up again: {"serverFn":0,"pictures":0,"databaseQueries":1}
+opened by address: {"serverFn":1,"pictures":0,"databaseQueries":1}
+errors []

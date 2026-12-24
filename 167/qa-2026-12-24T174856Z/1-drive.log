@@ -1,0 +1,10 @@
+bar: Lam født 18:45
+oslo now 24.12.2026, 18:45:04
+page after real tap: Fjøset | Merkinger | Merkingene er hentet | 24. desember | Lam født 18:45 | url http://127.0.0.1:14367/merkinger
+seven: Fjøset | Merkinger | Merkingene er hentet | 7. april | Lam født 02:24 | Måtte hjelpe 02:21 | 6. april | Lam født 23:58 | Lam født 14:10 | Måtte hjelpe 13:52 | Lam født 13:48 | 5. april | Lam født 21:12
+{"h1":[[16,52,358,27.5],"22px/600"],"h2":[[[16,107.5,358,24.7],"19px/600"],[[16,299.2,358,24.7],"19px/600"],[[16,620.9,358,24.7],"19px/600"]],"ol":[[16,142.2,358,129],[16,333.9,358,259],[16,655.6,358,64]],"li":[[[30,142.2,344,64],"17px/600","rgb(238, 241, 236)","0px"],[[30,206.2,344,65],"17px/600","rgb(47, 54, 48)","1px"],[[30,333.9,344,64],"17px/600","rgb(238, 241, 236)","0px"]],"svg":[30,164.2,20,20],"span":[62,162.7,125.8,22.9],"back":[8,2,91.8,48],"imgs":0,"lists":3}
+tab stops [ 'Se natta', 'Merkinger', 'Tall for 7 dager' ]
+enter -> http://127.0.0.1:14367/merkinger focus Merkinger
+back link focus Fjøset
+back -> http://127.0.0.1:14367/
+errors [ 'Failed to load resource: net::ERR_FAILED' ]

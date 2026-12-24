@@ -1,0 +1,57 @@
+asking: Henter merkingene
+empty: Ingen merkinger ennå | «Lam født nå» og «Måtte hjelpe» på Fjøset kommer hit.
+silent after ms 5342 : Får ikke kontakt med Lammevakt | button: [ 'Prøv igjen' ] {"x":16,"y":144.1875,"width":358,"height":56}
+colors: [ 'rgb(238, 241, 236)' ]
+retry pressed, still held: Får ikke kontakt med Lammevakt [ 'Prøver' ]
+after retry: [ 'Lam født 02:24' ] buttons 0 focus Merkinger
+aborted question: Får ikke kontakt med Lammevakt
+390x664 fresh | status Kameraet sender | {"Se natta":[16,406.8,175,56],"Merkinger":[199,406.8,175,56],"Tall for 7 dager":[0,570.8,390,56]} | marks button y 596 | ways uncovered true,true | scrollY 0
+390x664 old | status Ser ikke fjøset | {"Se natta":[16,406.8,175,56],"Merkinger":[199,406.8,175,56],"Tall for 7 dager":[0,570.8,390,56]} | marks button y 596 | ways uncovered true,true | scrollY 0
+390x664 before answer | status  | {"Se natta":[16,406.8,175,56],"Merkinger":[199,406.8,175,56],"Tall for 7 dager":[0,570.8,390,56]} | marks button y 596 | ways uncovered true,true | scrollY 0
+390x664 no answer | status Vet ikke | {"Se natta":[16,406.8,175,56],"Merkinger":[199,406.8,175,56],"Tall for 7 dager":[0,570.8,390,56]} | marks button y 596 | ways uncovered true,true | scrollY 0
+390x844 fresh | status Kameraet sender | {"Se natta":[16,406.8,175,56],"Merkinger":[199,406.8,175,56],"Tall for 7 dager":[0,570.8,390,56]} | marks button y 776 | ways uncovered true,true | scrollY 0
+390x844 old | status Ser ikke fjøset | {"Se natta":[16,406.8,175,56],"Merkinger":[199,406.8,175,56],"Tall for 7 dager":[0,570.8,390,56]} | marks button y 776 | ways uncovered true,true | scrollY 0
+390x844 before answer | status  | {"Se natta":[16,406.8,175,56],"Merkinger":[199,406.8,175,56],"Tall for 7 dager":[0,570.8,390,56]} | marks button y 776 | ways uncovered true,true | scrollY 0
+390x844 no answer | status Vet ikke | {"Se natta":[16,406.8,175,56],"Merkinger":[199,406.8,175,56],"Tall for 7 dager":[0,570.8,390,56]} | marks button y 776 | ways uncovered true,true | scrollY 0
+390x664 with the bar | status Kameraet sender | {"Se natta":[16,406.8,175,56],"Merkinger":[199,406.8,175,56],"Tall for 7 dager":[0,570.8,390,56]} | marks button y 596.5230712890625 | ways uncovered true,true | scrollY 0
+rows 60 days 5
+end bottom [ 844, -3196.8125, 3468, 4312 ]
+reopened scrollY 0
+--- widths
+{"state":"asking","w":195,"overflow":0,"axe":[]}
+{"state":"asking","w":320,"overflow":0,"axe":[]}
+{"state":"asking","w":390,"overflow":0,"axe":[]}
+{"state":"asking","w":1440,"overflow":0,"axe":[]}
+{"state":"empty","w":195,"overflow":0,"axe":[]}
+{"state":"empty","w":320,"overflow":0,"axe":[]}
+{"state":"empty","w":390,"overflow":0,"axe":[]}
+{"state":"empty","w":1440,"overflow":0,"axe":[]}
+{"state":"silent","w":195,"overflow":0,"axe":[]}
+{"state":"silent","w":320,"overflow":0,"axe":[]}
+{"state":"silent","w":390,"overflow":0,"axe":[]}
+{"state":"silent","w":1440,"overflow":0,"axe":[]}
+{"state":"fjoset no answer","w":195,"overflow":0,"axe":[]}
+{"state":"fjoset no answer","w":320,"overflow":0,"axe":[]}
+{"state":"fjoset no answer","w":390,"overflow":0,"axe":[]}
+{"state":"fjoset no answer","w":1440,"overflow":0,"axe":[]}
+{"state":"fjoset old picture","w":195,"overflow":0,"axe":[]}
+{"state":"fjoset old picture","w":320,"overflow":0,"axe":[]}
+{"state":"fjoset old picture","w":390,"overflow":0,"axe":[]}
+{"state":"fjoset old picture","w":1440,"overflow":0,"axe":[]}
+{"state":"fjoset fresh","w":195,"overflow":0,"axe":[]}
+{"state":"fjoset fresh","w":320,"overflow":0,"axe":[]}
+{"state":"fjoset fresh","w":390,"overflow":0,"axe":[]}
+{"state":"fjoset fresh","w":1440,"overflow":0,"axe":[]}
+{"state":"fjoset with bar","w":195,"overflow":0,"axe":[]}
+{"state":"fjoset with bar","w":320,"overflow":0,"axe":[]}
+{"state":"fjoset with bar","w":390,"overflow":0,"axe":[]}
+{"state":"fjoset with bar","w":1440,"overflow":0,"axe":[]}
+{"state":"60 marks","w":195,"overflow":0,"axe":[]}
+{"state":"60 marks","w":320,"overflow":0,"axe":[]}
+{"state":"60 marks","w":390,"overflow":0,"axe":[]}
+{"state":"60 marks","w":1440,"overflow":0,"axe":[]}
+errors [
+  'Failed to load resource: net::ERR_FAILED',
+  'Failed to load resource: net::ERR_FAILED',
+  'Failed to load resource: net::ERR_FAILED'
+]
