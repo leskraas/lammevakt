@@ -1,0 +1,66 @@
+web-push 4.0.0, node v22.24.0. Keys made for this run and never printed.
+
+## A local push service over http, answering 201, 410, 503
+# sendNotification
+key lengths 87 43
+failed EPROTO
+failed EPROTO
+failed EPROTO
+mismatched pair accepted locally true
+# generateRequestDetails + fetch
+key lengths 87 43
+got POST aes128gcm auth scheme vapid bytes 110
+fetch 201
+got POST aes128gcm auth scheme vapid bytes 110
+fetch 410
+got POST aes128gcm auth scheme vapid bytes 110
+fetch 503
+mismatched pair accepted locally true
+
+## A phone in Playwright 1.63.0
+headless shell permission denied
+ subscribe: AbortError: Registration failed - permission denied
+ CDP push: page got [] shown []
+chromium permission granted
+ subscribe: AbortError: Registration failed - permission denied
+ CDP push: page got [{"t":"Prøvevarsel","b":"hei"}] shown [ 'Prøvevarsel/hei' ]
+
+## The scripts
+--- push.mjs
+import http from 'node:http'; import {createECDH,randomBytes} from 'node:crypto'; import * as webpush from 'web-push'
+const k=webpush.generateVAPIDKeys(); console.log('key lengths',k.publicKey.length,k.privateKey.length)
+const e=createECDH('prime256v1'); e.generateKeys()
+let n=0; const s=http.createServer((q,r)=>{let b=0;q.on('data',d=>b+=d.length).on('end',()=>{console.log('got',q.method,q.headers['content-encoding'],'auth scheme',(q.headers.authorization||'').split(' ')[0],'bytes',b);r.statusCode=[201,410,503][n++];r.end()})}).listen(0,'127.0.0.1')
+await new Promise(r=>s.on('listening',r))
+const sub={endpoint:`http://127.0.0.1:${s.address().port}/x`,keys:{p256dh:e.getPublicKey('base64url'),auth:randomBytes(16).toString('base64url')}}
+for(let i=0;i<3;i++) await webpush.sendNotification(sub,'{"a":1}',{vapidDetails:{subject:'https://example.com',...k},timeout:3000}).then(r=>console.log('ok',r.statusCode),x=>console.log('failed',x.statusCode??x.code??x.message))
+// wrong pair
+const o=webpush.generateVAPIDKeys(); try{const h=webpush.getVapidHeaders('https://push.example','https://example.com',k.publicKey,o.privateKey,'aes128gcm');console.log('mismatched pair accepted locally',!!h.Authorization)}catch(x){console.log('mismatch throws',x.message.slice(0,60))}
+s.close()
+--- push2.mjs
+import http from 'node:http'; import {createECDH,randomBytes} from 'node:crypto'; import * as webpush from 'web-push'
+const k=webpush.generateVAPIDKeys(); console.log('key lengths',k.publicKey.length,k.privateKey.length)
+const e=createECDH('prime256v1'); e.generateKeys()
+let n=0; const s=http.createServer((q,r)=>{let b=0;q.on('data',d=>b+=d.length).on('end',()=>{console.log('got',q.method,q.headers['content-encoding'],'auth scheme',(q.headers.authorization||'').split(' ')[0],'bytes',b);r.statusCode=[201,410,503][n++];r.end()})}).listen(0,'127.0.0.1')
+await new Promise(r=>s.on('listening',r))
+const sub={endpoint:`http://127.0.0.1:${s.address().port}/x`,keys:{p256dh:e.getPublicKey('base64url'),auth:randomBytes(16).toString('base64url')}}
+for(let i=0;i<3;i++){const {endpoint,method,headers,body}=webpush.generateRequestDetails(sub,'{"a":1}',{vapidDetails:{subject:'https://example.com',...k},TTL:600,urgency:'high'});const r=await fetch(endpoint,{method,headers,body,signal:<redacted>(3000)});console.log('fetch',r.status)}
+// wrong pair
+const o=webpush.generateVAPIDKeys(); try{const h=webpush.getVapidHeaders('https://push.example','https://example.com',k.publicKey,o.privateKey,'aes128gcm');console.log('mismatched pair accepted locally',!!h.Authorization)}catch(x){console.log('mismatch throws',x.message.slice(0,60))}
+s.close()
+--- chrome.mjs
+import http from 'node:http'; import {chromium} from 'playwright'; import * as webpush from 'web-push'
+const s=http.createServer((q,r)=>{ if(q.url==='/sw.js'){r.setHeader('content-type','text/javascript');return r.end(`self.addEventListener('install',()=>skipWaiting());self.addEventListener('activate',e=>e.waitUntil(clients.claim()));self.addEventListener('push',e=>e.waitUntil((async()=>{const d=e.data.json();await registration.showNotification(d.t,{body:d.b,tag:'x',renotify:true});for(const c of await clients.matchAll())c.postMessage(d)})()))`)} r.setHeader('content-type','text/html');r.end('<title>x</title>')}).listen(0,'127.0.0.1')
+await new Promise(r=>s.on('listening',r)); const url=`http://127.0.0.1:${s.address().port}/`
+for (const channel of [undefined,'chromium']) { try {
+const b=await chromium.launch({channel,executablePath:channel?'/opt/pw-browsers/chromium-1243/'+(await import('node:fs')).readdirSync('/opt/pw-browsers/chromium-1243').find(x=>x.startsWith('chrome'))+'/chrome':undefined}); const c=await b.newContext(); await c.grantPermissions(['notifications'],{origin:url}); const p=await c.newPage()
+const cdp=await c.newCDPSession(p); let id; cdp.on('ServiceWorker.workerRegistrationUpdated',e=>{id=e.registrations[0]?.registrationId??id}); await cdp.send('ServiceWorker.enable')
+await p.goto(url); await p.evaluate(async()=>{await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;window.got=[];navigator.serviceWorker.onmessage=e=>got.push(e.data)})
+console.log(channel??'headless shell','permission',await p.evaluate(()=>Notification.permission))
+console.log(' subscribe:',await p.evaluate(async k=>{const r=await navigator.serviceWorker.ready;return Promise.race([r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k}).then(s=>'ok '+new URL(s.endpoint).host,e=>e.name+': '+e.message),new Promise(r=>setTimeout(r,8000,'no answer in 8 s'))])},webpush.generateVAPIDKeys().publicKey))
+await p.waitForTimeout(500)
+await cdp.send('ServiceWorker.deliverPushMessage',{origin:url.slice(0,-1),registrationId:id,data:'{"t":"Prøvevarsel","b":"hei"}'})
+await p.waitForTimeout(800)
+console.log(' CDP push: page got',JSON.stringify(await p.evaluate(()=>got)),'shown',await p.evaluate(async()=>(await (await navigator.serviceWorker.ready).getNotifications()).map(n=>n.title+'/'+n.body)))
+await b.close() } catch(e){console.log(channel??'headless shell','error',e.message.slice(0,300))} }
+s.close()
