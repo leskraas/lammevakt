@@ -1,0 +1,6 @@
+main 180 [{"name":"Binge 3","cardRight":164,"textRight":148,"text":"Ferdig"},{"name":"Søye 2417 i bingen","cardRight":164,"textRight":188,"text":"min"}]
+main 195 [{"name":"Binge 3","cardRight":179,"textRight":163,"text":"Ferdig"},{"name":"Søye 2417 i bingen","cardRight":179,"textRight":188,"text":"min"}]
+main 250 [{"name":"Binge 3","cardRight":234,"textRight":218,"text":"Ferdig"},{"name":"Søye 2417 i bingen","cardRight":234,"textRight":218,"text":"Ferdig"}]
+head 180 [{"name":"Binge 3","cardRight":164,"textRight":148,"text":"Ferdig"},{"name":"Søye 2417 i bingen","cardRight":164,"textRight":188,"text":"min"}]
+head 195 [{"name":"Binge 3","cardRight":179,"textRight":163,"text":"Ferdig"},{"name":"Søye 2417 i bingen","cardRight":179,"textRight":188,"text":"min"}]
+head 250 [{"name":"Binge 3","cardRight":234,"textRight":218,"text":"Ferdig"},{"name":"Søye 2417 i bingen","cardRight":234,"textRight":218,"text":"Ferdig"}]
