@@ -118,6 +118,29 @@ test('a mark that is refused or gets no answer in 10 seconds says so, and a new 
   expect(await saves(), 'the mark that is there').toEqual([first])
 })
 
+for (const [end, said] of [['stored', /^Lam født \d\d:\d\d$/], ['refused', /^Lam født \d\d:\d\d er ikke lagret\.$/]] as const) {
+  test(`a new tap after a visit to «Natta», while the mark is still on its way, hears that it is ${end}`, async ({ page, barn }) => {
+    await open(page, barn.url)
+    let sent = 0
+    let answer = () => {}
+    const held = new Promise<void>((resolve) => (answer = resolve))
+    await onSave(page, async (route) => {
+      sent++
+      await held
+      await (end === 'stored' ? route.continue() : route.abort())
+    })
+    await lamb(page).tap()
+    await page.getByRole('link', { name: 'Se natta' }).tap()
+    await expect(page.getByRole('heading', { name: 'Natta', exact: true })).toBeVisible()
+    await page.goBack()
+    await lamb(page).tap()
+    await expect(bar(page)).toHaveText(/^Lam født \d\d:\d\dLagrer$/)
+    answer()
+    await expect(bar(page)).toHaveText(said)
+    expect(sent).toBe(1)
+  })
+}
+
 test('the server takes only the two kinds and a real time, and the camera from its own settings', async ({ page, barn }) => {
   await open(page, barn.url)
   const send = async (change: (body: string) => string) => {

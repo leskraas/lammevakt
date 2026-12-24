@@ -7,7 +7,8 @@
 - One tap stores a mark with the camera, the kind and the time of the tap, by the receiver's clock once it has answered, else by the phone's.
 - The bar over the buttons, at once: «Lam født 03:12» with «Lagrer», then with a check named «Lagret» and the words in the same place. It stays
   until the next mark or until the page is left. Norwegian time.
-- A double tap, or the same button again within 60 seconds, is the same mark, also after a visit to «Natta». A reload forgets it. The other button makes its own.
+- A double tap, or the same button again within 60 seconds, is the same mark, also after a visit to «Natta»: while it is on its way the
+  new tap waits for the same answer. A reload forgets it. The other button makes its own.
 - Refused, or no answer in 10 seconds: «Lam født 03:12 er ikke lagret.», dashed, never amber. The same button within 60 seconds of
   the first tap sends the same mark, with its first time. If it was stored after all, the answer is the mark that is there.
 - Until the script has loaded both buttons are `aria-disabled`, without a surface and with `muted` words.
