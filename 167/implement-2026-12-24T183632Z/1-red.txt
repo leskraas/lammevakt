@@ -1,0 +1,70 @@
+(node:18558) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 2 workers
+
+(node:18574) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18575) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/merkinger.spec.ts:122:3 › a mark that is being taken back is never in the list as if it stays, and when «Angre» goes through the list is what is stored (9.5s)
+  ✘  2 e2e/merkinger.spec.ts:122:3 › a mark that is being taken back is never in the list as if it stays, and when «Angre» is refused the list is what is stored (9.4s)
+
+
+  1) e2e/merkinger.spec.ts:122:3 › a mark that is being taken back is never in the list as if it stays, and when «Angre» goes through the list is what is stored 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Henter merkingene"
+    Received: "Merkingene er hentet"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <div role="status">…</div>
+           - unexpected value "Merkingene er hentet"
+
+
+      138 |     await expect(page.getByRole('heading', { name: 'Merkinger' })).toBeVisible()
+      139 |     await page.waitForTimeout(1_000) // time enough for a list with it
+    > 140 |     await expect(status).toHaveText('Henter merkingene')
+          |                          ^
+      141 |     if (end === 'goes through') { // it takes over 5 seconds, and «Prøv igjen» waits for it too
+      142 |       await expect(status).toHaveText('Får ikke kontakt med Lammevakt', { timeout: 8_000 })
+      143 |       await page.getByRole('button', { name: 'Prøv igjen' }).tap()
+        at /tmp/claude-0/s/808122774724/scratchpad/factory/wt/150-implement/pocs/fjosopptakeren/e2e/merkinger.spec.ts:140:26
+
+    Error Context: test-results/merkinger-a-mark-that-is-b-324b8--the-list-is-what-is-stored/error-context.md
+
+  2) e2e/merkinger.spec.ts:122:3 › a mark that is being taken back is never in the list as if it stays, and when «Angre» is refused the list is what is stored 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Henter merkingene"
+    Received: "Merkingene er hentet"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status') with timeout 5000ms
+      - waiting for getByRole('status')
+        14 × locator resolved to <div role="status">…</div>
+           - unexpected value "Merkingene er hentet"
+
+
+      138 |     await expect(page.getByRole('heading', { name: 'Merkinger' })).toBeVisible()
+      139 |     await page.waitForTimeout(1_000) // time enough for a list with it
+    > 140 |     await expect(status).toHaveText('Henter merkingene')
+          |                          ^
+      141 |     if (end === 'goes through') { // it takes over 5 seconds, and «Prøv igjen» waits for it too
+      142 |       await expect(status).toHaveText('Får ikke kontakt med Lammevakt', { timeout: 8_000 })
+      143 |       await page.getByRole('button', { name: 'Prøv igjen' }).tap()
+        at /tmp/claude-0/s/808122774724/scratchpad/factory/wt/150-implement/pocs/fjosopptakeren/e2e/merkinger.spec.ts:140:26
+
+    Error Context: test-results/merkinger-a-mark-that-is-b-07dbc--the-list-is-what-is-stored/error-context.md
+
+  2 failed
+    e2e/merkinger.spec.ts:122:3 › a mark that is being taken back is never in the list as if it stays, and when «Angre» goes through the list is what is stored 
+    e2e/merkinger.spec.ts:122:3 › a mark that is being taken back is never in the list as if it stays, and when «Angre» is refused the list is what is stored 
