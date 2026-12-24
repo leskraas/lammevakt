@@ -1,0 +1,12 @@
+fetch         getFtpConfig   right password: blocked                            wrong password: blocked
+fetch         snapPicture2   right password: blocked                            wrong password: blocked
+fetch no-cors getFtpConfig   right password: opaque status=0 body=""            wrong password: opaque status=0 body=""
+fetch no-cors snapPicture2   right password: opaque status=0 body=""            wrong password: opaque status=0 body=""
+img           getFtpConfig   right password: error                              wrong password: error
+img           snapPicture2   right password: load                               wrong password: error
+script        getFtpConfig   right password: load                               wrong password: load
+script        snapPicture2   right password: error                              wrong password: load
+link          getFtpConfig   right password: load                               wrong password: load
+link          snapPicture2   right password: load                               wrong password: load
+iframe        getFtpConfig   right password: load                               wrong password: load
+iframe        snapPicture2   right password: load                               wrong password: load
