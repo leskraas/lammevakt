@@ -9,6 +9,7 @@
   const COMMAND_PATIENCE = 20_000 // the camera may try our server before it answers
   const LOGIN_PATIENCE = 60_000
   const ASK_EVERY = 3_000
+  const PASS_LASTS = 15 * 60_000 // at the most: it was given before the page was opened
 
   const $ = (id) => document.getElementById(id)
   const form = (step) => $(step).querySelector('form')
@@ -149,7 +150,7 @@
 
   /** What the pass opens: our account, and when the camera last logged in. Null when the pass is missing or out of time, undefined without an answer. */
   async function askSetup() {
-    if (!pass) return null
+    if (!pass || performance.now() > PASS_LASTS) return null
     try {
       const answer = await ask('/kamera/pass', 5_000, { headers: { Authorization: `Bearer ${pass}` } })
       if (answer.ok) return await answer.json()
@@ -160,7 +161,7 @@
   function offer(setup) {
     $('again').hidden = true // one light button
     $('offer').hidden = $('reached').hidden = false
-    $('pc').hidden = !setup
+    $('pc').classList.toggle('gone', !setup) // it keeps its room, so the button above stands still when an answer comes
     if (setup) $('pc').href = `${setup.app}/kamera/pc`
   }
 
@@ -170,35 +171,53 @@
   }
   const OUT_OF_TIME = 'Tiden er ute. Åpne siden på nytt fra «Koble til kamera» i appen.'
 
-  /** Sends the camera our account. Only the receiver can tell whether it took it, by seeing it log in. */
+  /** Before the button goes away, or the focus would be nowhere. */
+  function moveFocus() {
+    if (document.activeElement === $('send')) $('picture').querySelector('h1').focus({ preventScroll: true })
+  }
+  function sendButton(words, busy) {
+    $('send').textContent = words
+    if (busy) $('send').setAttribute('aria-disabled', true)
+    else $('send').removeAttribute('aria-disabled')
+  }
+
   let round = 0
+  let over = false // it has logged in, or the pass is out of time
+  /** Then the page is as without a pass. */
+  function outOfTime() {
+    over = true
+    say(OUT_OF_TIME, true)
+    moveFocus()
+    $('again').hidden = false
+    $('send').replaceWith($('again')) // in its room, so nothing moves
+  }
+
+  /** Sends the camera our account. Only the receiver can tell whether it took it, by seeing it log in. */
   async function sendHere() {
     if ($('send').getAttribute('aria-disabled')) return
-    const mine = ++round // the last one may still be waiting for its login
-    const ready = () => {
-      $('send').textContent = 'Send bilder hit'
-      $('send').removeAttribute('aria-disabled')
-    }
-    $('send').textContent = 'Sender'
-    $('send').setAttribute('aria-disabled', true)
+    sendButton('Sender', true)
     const before = await askSetup()
-    if (!before) {
-      say(before === null ? OUT_OF_TIME : 'Får ikke kontakt med Lammevakt. Ingenting er sendt til kameraet.', true)
-      $('send').classList.toggle('gone', before === null)
-      return ready()
+    if (over) return
+    if (before === null) return outOfTime()
+    if (!before) { // the last tap goes on listening for its login
+      say(`Får ikke kontakt med Lammevakt. Ingenting ${round ? 'nytt ' : ''}er sendt til kameraet.`, true)
+      return sendButton('Send bilder hit', false)
     }
+    const mine = ++round
     offer(before)
     say('Venter på at kameraet logger inn.', false)
+    sendButton('Venter', true)
     known.login = 'ikke ennå'
     const from = performance.now()
     const sent = [] // each command, and how long after the tap
     sendCommands(before.ftp, (cmd) => sent.push([cmd, performance.now() - from]))
 
+    let said
     while (true) {
       const left = from + LOGIN_PATIENCE - performance.now()
       await new Promise((done) => setTimeout(done, left > 0 ? Math.min(ASK_EVERY, left) : ASK_EVERY))
       const now = await askSetup()
-      if (mine !== round) return
+      if (over || mine !== round) return
       if (now && now.loggedInAt !== before.loggedInAt) {
         const after = Date.parse(now.loggedInAt) - Date.parse(before.now)
         const [cmd] = sent.filter(([, at]) => at <= after).pop() ?? sent[0]
@@ -206,30 +225,39 @@
         $('logged-in').classList.add('done')
         $('logged-in').querySelector('.ring').setAttribute('aria-label', 'Ferdig')
         $('logged-in').querySelector('.row-time').textContent = new Date(now.loggedInAt).toLocaleTimeString('nb', { hour: '2-digit', minute: '2-digit' })
+        over = true
+        moveFocus()
         $('send').classList.add('gone')
         return say('Kameraet har logget inn', false)
       }
       if (now !== null && performance.now() - from < LOGIN_PATIENCE) continue
       const refused = now && now.wrongPasswordAt !== before.wrongPasswordAt
       known.login = !now ? 'vet ikke' : refused ? 'nei, feil passord' : 'nei'
-      say(now === null ? OUT_OF_TIME
-        : !now ? 'Får ikke kontakt med Lammevakt, så vi vet ikke om kameraet har logget inn.'
+      if (now === null) return outOfTime()
+      const words = !now ? 'Får ikke kontakt med Lammevakt, så vi vet ikke om kameraet har logget inn.'
         : refused ? 'Kameraet har ikke logget inn. Feil passord: Lammevakt godtok ikke det kameraet brukte.'
-        : 'Kameraet har ikke logget inn.', true)
-      ready()
-      if (now === null) return $('send').classList.add('gone')
+        : 'Kameraet har ikke logget inn.'
+      if (words !== said) say(words, true) // else what a new tap has said stays
+      said = words
+      if ($('send').textContent === 'Venter') sendButton('Send bilder hit', false) // not while a new tap is on its way
     }
   }
 
-  /** From Foscam's guide of 2013, one at a time. «Sendt» says only that the camera answered something. */
+  /** From Foscam's guide of 2013, one at a time. «Sendt» says that one has gone out, not that the camera took it. */
   async function sendCommands({ host, port, user, password }, note) {
     const to = { ftpAddr: `ftp://${host}/`, ftpPort: port, mode: 0 } // PASV
+    const word = $('sent').querySelector('.row-time')
+    word.textContent = ''
+    let out = false
     for (const [cmd, account] of [
       ['setFtpConfig', { userName: user, password }],
       ['testFtpServer', { fptuserName: user, ftppassword: password }], // spelled so in one copy of the guide
     ]) {
       note(cmd)
-      if (await answers(command(cmd, { ...to, ...account }), COMMAND_PATIENCE)) $('sent').querySelector('.row-time').textContent = 'Sendt'
+      word.textContent = 'Sendt'
+      const failed = await ask(command(cmd, { ...to, ...account }), COMMAND_PATIENCE, { mode: 'no-cors' }).then(() => false, ({ name }) => name !== 'AbortError')
+      out ||= !failed // one the camera never answered went out too
+      if (!out) word.textContent = ''
     }
   }
 
