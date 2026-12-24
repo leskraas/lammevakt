@@ -20,6 +20,7 @@
 - «Natta» at the top and the phone's own back go to the same place in the list, with the focus on the picture that
   was tapped, also after a reload or when the farmer has gone on into other ten minutes. Steps are not in the history.
 - On a phone on its side (at most 500 px high and at least 560 wide) the picture fills the height, with the rest in a 264 px column on its right. On a lower screen the column scrolls and the picture stays.
+  Under 360 px high the frame of a picture that can't be fetched ends above the bar, so its «Prøv igjen» can be reached.
 - «Måtte hjelpe» and «Lam født» at the bottom edge mark the picture shown: [marks.md](marks.md).
 - A picture that has come is not downloaded again before Natta is left: not on the way back, nor on a step back, nor when the
   ten minutes are opened again. The next two and the previous one are fetched ahead, one at a time

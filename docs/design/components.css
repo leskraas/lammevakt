@@ -390,6 +390,9 @@
 @media (max-width: 319px) { /* the bar has two lines of words, and «Angre» below */
   :root { --marks: calc(200px + env(safe-area-inset-bottom)); }
 }
+@media (max-width: 219px) { /* three lines with seconds: «Måtte hjelpe 02:24:01 er ikke angret.» */
+  :root { --marks: calc(224px + env(safe-area-inset-bottom)); }
+}
 html:has(.lv-marks) {
   scroll-padding-bottom: var(--marks);
 }
@@ -441,7 +444,7 @@ html:has(.lv-marks) {
 }
 .lv-marks .lv-undo > .lv-muted,
 .lv-marks .lv-undo .lv-btn { /* as wide as each other, so the words wrap the same before and after */
-  min-width: 4.75rem;
+  min-width: 76px;
 }
 .lv-marks .lv-undo > .lv-muted { text-align: right; }
 .lv-marks .lv-undo-failed {

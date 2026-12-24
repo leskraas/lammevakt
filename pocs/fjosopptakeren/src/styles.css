@@ -70,6 +70,7 @@
 /* The two marks at the bottom edge, and the bar above them. A page with them keeps `--marks` free at its end, so the bar can come and go. */
 :root { --marks: calc(168px + env(safe-area-inset-bottom)); }
 @media (max-width: 319px) { :root { --marks: calc(200px + env(safe-area-inset-bottom)); } } /* the bar has two lines of words, and «Angre» below */
+@media (max-width: 219px) { :root { --marks: calc(224px + env(safe-area-inset-bottom)); } } /* three lines with seconds: «Måtte hjelpe 02:24:01 er ikke angret.» */
 html:has(.lv-marks) { scroll-padding-bottom: var(--marks); } /* what has the keyboard's focus never ends under them */
 .lv-marks { position: fixed; inset: auto 0 0; max-width: 600px; margin: 0 auto; pointer-events: none; } /* the page can be tapped beside the bar */
 .lv-dock { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); pointer-events: auto; }
@@ -80,7 +81,7 @@ html:has(.lv-marks) { scroll-padding-bottom: var(--marks); } /* what has the key
 .lv-undo p { flex: 1; min-width: 0; }
 .lv-undo > .lv-muted, .lv-undo > p:last-child { padding-right: 14px; } /* they end where the word in the button does */
 .lv-undo .lv-btn { flex: none; width: auto; min-height: 48px; }
-.lv-undo > .lv-muted, .lv-undo .lv-btn { min-width: 4.75rem; text-align: right; } .lv-undo .lv-btn { text-align: center; } /* as wide as each other, so the words wrap the same before and after */
+.lv-undo > .lv-muted, .lv-undo .lv-btn { min-width: 76px; } .lv-undo > .lv-muted { text-align: right; } /* as wide as each other, so the words wrap the same before and after */
 .lv-undo .lv-btn:active, .lv-undo .lv-btn[aria-busy=true] { background: var(--control); } /* the bar has the tone of a pressed button */
 .lv-undo-failed { border: 1px dashed var(--edge); font-size: 16px; }
 .lv-check { flex: none; width: 20px; height: 20px; }
@@ -164,6 +165,7 @@ h1:focus { outline: none; } /* the focus only rests here when the button that ha
   .barn .say { min-height: 0; padding: 8px 16px 0; display: flex; flex-wrap: wrap; gap: 8px; } .barn .words { flex: 0 0 100%; min-height: 137.4px; } /* the number on two lines and three lines of facts (70.4 + 6 + 61) */
   .barn .say .lv-btn { flex: 0 0 calc(50% - 4px); margin: 0; padding: 0 4px; } /* «Prøv igjen» has its place beside «Se natta», so nothing moves */
 }
+@media (orientation: landscape) and (max-height: 359px) and (min-width: 560px) { .ten-page .not-fetched { bottom: 92px; } } /* so low that the bar would cover «Prøv igjen» in the middle of the picture */
 
 /* «Tall for 7 dager» */
 .tall { padding: 0 16px calc(28px + env(safe-area-inset-bottom)); }

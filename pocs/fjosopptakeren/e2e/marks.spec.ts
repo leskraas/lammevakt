@@ -16,7 +16,7 @@ const expectStored = (page: Page) => expect(bar(page).getByRole('img', { name: '
 /** What the server answers to each save, as the database holds it. */
 function savesOf(page: Page) {
   const saves: Promise<Record<string, any>>[] = []
-  page.on('response', (answer) => answer.request().method() === 'POST' && saves.push(markIn(answer)))
+  page.on('response', (answer) => answer.request().method() === 'POST' && saves.push(markIn(answer).catch(() => ({})))) // the last answer can come when the test is over
   return async () => (await Promise.all(saves)).filter(({ id }) => id) // not what took a mark back
 }
 async function markIn(answer: Pick<Response, 'text'>): Promise<Record<string, any>> {
@@ -653,6 +653,7 @@ test('the time under the buttons, and the one stored, is the picture asked for w
   for (let i = 0; i < 3; i++) await next(page).tap() // the first three are here
   await expect(page.getByText('Henter 02:24:46', { exact: true })).toBeVisible()
   await born(page).tap()
+  await expectStored(page)
   await expect(bar(page)).toHaveText('Lam født 02:24:46Angre')
   await expectGoodPage(page)
   fail()
@@ -731,6 +732,42 @@ test('in the ten minutes nothing moves with the bar, and nothing ends under it o
     const end = (await page.locator('.steps').boundingBox())!
     expect(end.y + end.height, `the end of the page at ${width} px`).toBeLessThanOrEqual(top)
     await page.evaluate(() => scrollTo(0, 0))
+  }
+
+  await page.unroute('**/_serverFn/**')
+  await helped(page).tap()
+  await expectStored(page)
+  await onSave(page, (route) => route.abort())
+  await angre(page).tap()
+  await expect(bar(page)).toHaveText('Måtte hjelpe 02:24:01 er ikke angret.Prøv igjen') // the highest bar
+  for (const [i, [width, height]] of sizes.entries()) {
+    await page.setViewportSize({ width, height })
+    await expect.poll(() => boxes(parts), `${width} px, not taken back`).toEqual(before[i])
+    await page.evaluate(() => scrollTo(0, 1e6))
+    const top = await page.locator(width === 844 || width === 568 ? '.lv-dock' : '.lv-undo').evaluate((one) => one.getBoundingClientRect().top)
+    const end = (await page.locator('.steps').boundingBox())!
+    expect(end.y + end.height, `the end of the page at ${width} px, not taken back`).toBeLessThanOrEqual(top)
+    await expectAccessible(page, `not taken back, at ${width} px`)
+    await page.evaluate(() => scrollTo(0, 0))
+  }
+})
+
+test('on a low screen on its side the bar is clear of «Prøv igjen» on a picture that can’t be fetched', async ({ page, barn }) => {
+  await openTen(page, barn)
+  await page.waitForLoadState('networkidle')
+  await helped(page).tap()
+  await expectStored(page)
+  await onSave(page, (route) => route.abort())
+  await angre(page).tap()
+  await expect(again(page)).toBeVisible()
+  await page.route('**/bilde/**', (route) => route.fulfill({ status: 502 }))
+  for (let i = 0; i < 3; i++) await next(page).tap() // the first three are here
+  await expect(page.getByText('Får ikke hentet 02:24:46', { exact: true })).toBeVisible()
+  for (const [width, height] of [[568, 232], [560, 280], [640, 264], [568, 320], [844, 390]]) {
+    await page.setViewportSize({ width, height })
+    const button = (await page.locator('.not-fetched button').boundingBox())!
+    const said = (await page.locator('.lv-undo').boundingBox())!
+    expect(button.y + button.height, `${width} × ${height}`).toBeLessThanOrEqual(said.y)
   }
 })
 

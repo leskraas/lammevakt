@@ -19,7 +19,7 @@ On «Fjøset», and in the ten minutes, where they mark the picture shown.
 - From the tap on «Angre» its mark no longer counts: the same button makes a new one, also within 60 seconds. An «Angre» that then fails
   takes the bar from the new mark, which stays stored.
 - Until the script has loaded both buttons are `aria-disabled`, without a surface and with `muted` words.
-- The page keeps 168 px free at its end, 200 under 320 px. No button moves with the bar. The two are last in the tab order, after the button in the bar.
+- The page keeps 168 px free at its end, 200 under 320 px and 224 under 220 px. No button moves with the bar. The two are last in the tab order, after the button in the bar.
 - In the [ten minutes](ten-minutes.md) the buttons are «Måtte hjelpe» and «Lam født», without icons, with the time of the picture asked for
   under each, «02:24:15», also while it is on its way or can't be fetched. The mark gets exactly that time, to the ms, and the bar has the seconds:
   «Lam født 02:24:15». The bar stays when the farmer steps on to another picture.
