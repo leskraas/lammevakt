@@ -1,0 +1,217 @@
+== pocs/fodselsuret
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +128
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 128, reused 128, downloaded 0, added 128, done
+
+dependencies:
++ @neondatabase/serverless 1.2.2
++ @tanstack/react-router 1.171.0
++ @tanstack/react-start 1.170.1
++ react 19.3.1
++ react-dom 19.3.1
+
+devDependencies:
++ @axe-core/playwright 4.14.1
++ @electric-sql/pglite 0.6.3
++ @playwright/test 1.63.0
++ @types/node 22.20.8
++ @types/react 19.3.4
++ @types/react-dom 19.3.0
++ @vitejs/plugin-react 6.3.1
++ nitro 3.0.261211-rc
++ typescript 7.0.2
++ vite 8.4.4
+
+Done in 824ms using pnpm v10.28.0
+
+> fodselsuret@ check /tmp/claude-0/s/320602528442/scratchpad/factory.stNO/wt/141-review/pocs/fodselsuret
+> vite build && tsc && playwright test
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 178 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/public/assets/styles-BzTlQsNX.css   10.61 kB │ gzip:   3.09 kB
+.output/public/assets/_farm-IRr-Pzsd.js     28.65 kB │ gzip:  10.02 kB
+.output/public/assets/index-CSoHi_7w.js    353.78 kB │ gzip: 114.56 kB
+
+✓ built in 510ms
+vite v8.4.4 building ssr environment for production...
+transforming...
+✓ 149 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/nitro-service.json                               0.02 kB │ gzip:  0.04 kB
+node_modules/.nitro/vite/services/ssr/assets/styles-BzTlQsNX.css                      10.61 kB │ gzip:  3.09 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-BPz3IOq1.js         0.26 kB │ gzip:  0.17 kB
+node_modules/.nitro/vite/services/ssr/assets/start-BV2Yfwre.js                         0.26 kB │ gzip:  0.19 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-CZbKUro8.js    0.67 kB │ gzip:  0.35 kB
+node_modules/.nitro/vite/services/ssr/assets/farm.server-BlOIFJ4-.js                   7.67 kB │ gzip:  3.09 kB
+node_modules/.nitro/vite/services/ssr/assets/router-D_jT78YL.js                        7.85 kB │ gzip:  3.21 kB
+node_modules/.nitro/vite/services/ssr/assets/api-BIi8tdDw.js                          12.34 kB │ gzip:  4.06 kB
+node_modules/.nitro/vite/services/ssr/assets/_farm-CCyDmGaK.js                        58.31 kB │ gzip: 16.59 kB
+node_modules/.nitro/vite/services/ssr/index.js                                       309.51 kB │ gzip: 76.50 kB
+
+✓ built in 291ms
+
+[nitro] o Building [Nitro] (preset: node-server, compatibility: 2026-12-24)
+[nitro] √ Generated public .output/public
+vite v8.4.4 building nitro environment for production...
+transforming...
+✓ 204 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/server/_ssr/start-BV2Yfwre.mjs                    0.12 kB │ gzip:   0.11 kB
+.output/server/_ssr/empty-plugin-adapters-BPz3IOq1.mjs    0.21 kB │ gzip:   0.15 kB
+.output/server/_tanstack-start-manifest_v-CZbKUro8.mjs    0.72 kB │ gzip:   0.39 kB
+.output/server/_chunks/ssr-renderer.mjs                   1.07 kB │ gzip:   0.54 kB
+.output/server/_runtime.mjs                               1.28 kB │ gzip:   0.60 kB
+.output/server/_ssr/farm.server-BlOIFJ4-.mjs              7.69 kB │ gzip:   3.12 kB
+.output/server/_ssr/router-D_jT78YL.mjs                   7.77 kB │ gzip:   3.12 kB
+.output/server/_libs/tanstack__history.mjs               11.58 kB │ gzip:   3.45 kB
+.output/server/_ssr/api-BIi8tdDw.mjs                     12.21 kB │ gzip:   4.01 kB
+.output/server/index.mjs                                 23.47 kB │ gzip:   7.65 kB
+.output/server/_libs/@tanstack/react-router+[2...].mjs   38.02 kB │ gzip:   9.60 kB
+.output/server/_farm-CCyDmGaK.mjs                        62.06 kB │ gzip:  16.74 kB
+.output/server/_libs/h3+rou3+srvx.mjs                    89.13 kB │ gzip:  23.42 kB
+.output/server/_libs/neondatabase__serverless.mjs       185.46 kB │ gzip:  52.44 kB
+.output/server/_ssr/ssr.mjs                             301.92 kB │ gzip:  75.33 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs   675.79 kB │ gzip: 142.45 kB
+
+✓ built in 354ms
+[nitro] i Generated .output/nitro.json
+
+[nitro] √ You can preview this build using npx vite preview
+
+Running 119 tests using 2 workers
+
+  ✓    2 e2e/actions.spec.ts:26:1 › a start and a «Ferdig» each leave one log row: action, actor, lambing and time (2.6s)
+  ✓    3 e2e/actions.spec.ts:43:1 › the same start or «Ferdig» sent twice is one change and one log row (91ms)
+  ✓    4 e2e/actions.spec.ts:53:1 › when the log row cannot be written, the lambing is as it was (139ms)
+  ✓    5 e2e/actions.spec.ts:68:1 › an actor the action does not allow is refused: nothing changes and nothing is logged (40ms)
+  ✓    6 e2e/actions.spec.ts:77:1 › input an action does not take is refused: nothing changes and nothing is logged (15ms)
+  ✓    7 e2e/actions.spec.ts:91:1 › a «Vannblære» is one step with the time of the tap, and one log row, however often it is sent (23ms)
+  ✓    8 e2e/actions.spec.ts:108:1 › a «Vannblære» that breaks a rule is refused: nothing changes and nothing is logged (29ms)
+  ✓    9 e2e/actions.spec.ts:139:1 › a finished lambing takes no «Vannblære» (13ms)
+  ✓   10 e2e/actions.spec.ts:146:1 › a start and a «Ferdig» are saved with the time of the tap, which is never in the future (28ms)
+  ✓   11 e2e/actions.spec.ts:166:1 › a refused step says which step came last, and changes nothing (67ms)
+  ✓   12 e2e/actions.spec.ts:194:1 › each «Lam født» is one more step, with one log row, however often it is sent (18ms)
+  ✓   13 e2e/actions.spec.ts:207:1 › a «Lam født» without its log row, or by an actor it does not allow, changes nothing (18ms)
+  ✓   14 e2e/actions.spec.ts:222:1 › after a lamb no «Vannblære» is saved, whatever its time, and no step from before the lamb (48ms)
+  ✓   15 e2e/actions.spec.ts:244:1 › an undo takes back the last step with one log row, however often it is sent, and the rows from before stay (38ms)
+  ✓   16 e2e/actions.spec.ts:269:1 › an undone «Ferdig» puts the lambing back, and an undone start takes it out for good (56ms)
+  ✓   17 e2e/actions.spec.ts:289:1 › an undo that is refused, or has no log row, changes nothing (32ms)
+  ✓   18 e2e/actions.spec.ts:328:1 › a new time for a step is saved once with one log row, across midnight, and the steps keep their order (54ms)
+  ✓   19 e2e/actions.spec.ts:347:1 › a new time that breaks a rule, or has no log row, changes nothing (71ms)
+  ✓   20 e2e/clock.spec.ts:10:1 › the last step logged decides the clock, when it runs from and when its limit is reached (2ms)
+  ✓   21 e2e/clock.spec.ts:18:1 › the water bag clock counts to 30 minutes, then past it, and its limit line is full at 45 (4ms)
+  ✓   22 e2e/clock.spec.ts:27:1 › the clock between lambs counts to 1 hour from the last lamb, then past it, and its limit line is full at 1 h 30 min (3ms)
+  ✓   23 e2e/clock.spec.ts:37:1 › a step can be set from the step before it to the one after it, or to now, by the minute and across midnight (6ms)
+  ✓   24 e2e/clock.spec.ts:54:1 › the nearest time is right in the nights the summer time begins and ends (2ms)
+  ✓    1 e2e/answers.spec.ts:12:1 › a start whose answer is lost is one lambing, not two (8.8s)
+  ✓   25 e2e/ended.spec.ts:36:1 › «Ferdige» has the finished lambings, newest first, and each opens with every step, without a request (7.5s)
+  ✓   26 e2e/answers.spec.ts:65:1 › «Ferdig» shows when it can be used, and survives a lost answer (7.3s)
+  ✓   27 e2e/ended.spec.ts:75:1 › «Ferdige» is there with nothing finished, and the «ferdig» line opens the lambing (7.1s)
+  ✓   28 e2e/answers.spec.ts:134:1 › a slow answer never turns the clock back (3.3s)
+  ✓   30 e2e/answers.spec.ts:156:1 › the start bar never covers what has the focus (4.2s)
+  ✓   29 e2e/ended.spec.ts:97:1 › «Angre «Ferdig»» on an old lambing puts it back with its clock, on both phones (5.8s)
+  ✓   31 e2e/lamb.spec.ts:24:1 › one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones (8.2s)
+  ✓   32 e2e/ended.spec.ts:117:1 › an undo of «Ferdig» that fails says so on the page, and one the other phone already made counts as done (8.7s)
+  ✓   34 e2e/ended.spec.ts:138:1 › without the code no answer has a finished lambing (3.4s)
+  ✓   33 e2e/lamb.spec.ts:95:1 › two lambs that are not saved share the message, and «Prøv igjen» saves both, in order (5.4s)
+  ✓   35 e2e/ended.spec.ts:151:1 › the header and «Ferdige» keep inside the phone, also with the text at 200 % (6.8s)
+  ✓   36 e2e/lamb.spec.ts:127:1 › a lamb whose answer is lost is one lamb, also when it is sent again with its twin (7.1s)
+  ✓   37 e2e/ended.spec.ts:174:1 › a step that was saved before the other phone tapped «Ferdig» is not called unsaved, though only the list gets through (6.0s)
+  ✓   38 e2e/lamb.spec.ts:159:1 › a step the other phone was before with a lamb or «Ferdig» has the reason and only «Forkast» (7.2s)
+  ✓   39 e2e/ended.spec.ts:194:1 › nor is one whose answer is still on its way, or whose every answer was lost until the list came (5.8s)
+  ✓   40 e2e/lamb.spec.ts:200:1 › the focus is not dropped when a lamb turns out to be saved and an older step is refused (5.1s)
+  ✓   41 e2e/ended.spec.ts:221:1 › a «Ferdig» that was undone is not called «ikke angret» when the other phone has tapped a new one (5.7s)
+  ✓   42 e2e/lambing.spec.ts:8:1 › the farmer starts lambings, sees their clocks and ends them, on two phones (5.2s)
+  ✓   44 e2e/large-text.spec.ts:19:1 › with the text at 200 % the start field shows a whole name, every button holds its words, and nothing runs outside its card (4.7s)
+  ✓   43 e2e/ended.spec.ts:237:1 › a double tap on a back link goes back once (6.5s)
+  ✓   45 e2e/large-text.spec.ts:54:1 › with the text at 200 % a name beside «Ferdig» keeps its words whole (3.5s)
+  ✓   46 e2e/ended.spec.ts:253:1 › a lambing that ended two days later has both dates, and a time keeps to its own line (4.7s)
+  ✓   48 e2e/ended.spec.ts:266:1 › a lambing opens from «Ferdige» without the list in between (3.8s)
+  ✓   47 e2e/large-text.spec.ts:91:1 › with the text at 200 % a lone «Forkast» lines up with its message, and pressed it stays off the dashed frame (8.9s)
+  ✓   50 e2e/light-button.spec.ts:12:3 › the light button of the design system never lets the dark page through, and shows that it is pressed (568ms)
+  ✓   51 e2e/light-button.spec.ts:12:3 › the light button of this app never lets the dark page through, and shows that it is pressed (591ms)
+  ✓   49 e2e/ended.spec.ts:283:1 › a row does not fade with reduced motion, and shows the focus only to the keyboard (6.0s)
+  ✓   52 e2e/open.spec.ts:5:1 › the farm's code opens the app once per phone, and nothing else does (4.4s)
+  ✓   54 e2e/open.spec.ts:80:1 › when the server fails, the page says so and only the log says why (830ms)
+  ✓   55 e2e/open.spec.ts:111:1 › when the database fails, the page says so and only the log says why (716ms)
+  ✓   56 e2e/open.spec.ts:128:1 › a database address pasted with something around it never reaches the log (359ms)
+  ✓   57 e2e/open.spec.ts:136:1 › without a database address, no login says whether a code is right (314ms)
+  ✓   53 e2e/page.spec.ts:34:1 › «Endre» opens the page with every step, and both ways back lead to the same lambing, without a request (7.7s)
+  ✓   58 e2e/refused.spec.ts:47:1 › a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast» (7.2s)
+  ✓   59 e2e/page.spec.ts:81:1 › after an undo on the page both ways back lead to the lambing where it stands now (7.6s)
+  ✓   61 e2e/page.spec.ts:96:1 › a step with a date keeps to the list, also with the text at 200 % (3.8s)
+  ✓   60 e2e/refused.spec.ts:95:1 › a «Ferdig» from before the other phone's «Vannblære» is refused, and says so until «Forkast» (9.9s)
+  ✓   62 e2e/page.spec.ts:107:1 › a reload keeps the page, and an address that is no lambing leads to the list (3.3s)
+  ✓   64 e2e/page.spec.ts:124:1 › the page opens and closes while a step waits for a server that hangs (5.2s)
+  ✓   65 e2e/page.spec.ts:143:1 › an undo on its way shows on its own lambing only (6.3s)
+  ✓   63 e2e/refused.spec.ts:138:1 › a refused «Ferdig» is discarded without a change, and one on a finished lambing is no refusal (12.4s)
+  ✓   66 e2e/page.spec.ts:168:1 › a step not saved can be tried again or discarded on the page (9.3s)
+  ✓   67 e2e/refused.spec.ts:174:1 › a refused step never leaves the screen when only the list gets through, and has the time from the list (10.3s)
+  ✓   68 e2e/page.spec.ts:193:1 › the page takes back step after step, also after a reload, and the start leads to the list (8.2s)
+  ✓   69 e2e/refused.spec.ts:204:1 › a step whose answers were all lost is saved after all, also when the lambing was ended after it (7.1s)
+  ✓   70 e2e/page.spec.ts:216:1 › with the server stopped an undo on the page changes nothing and says so, until «Prøv igjen» (7.3s)
+  ✓   71 e2e/refused.spec.ts:223:1 › a «ferdig» line that comes after the list pauses the taps, so none lands on another lambing (7.1s)
+  ✓   72 e2e/page.spec.ts:236:1 › an undo on the page after a newer step on the other phone is refused with the reason (9.2s)
+  ✓   73 e2e/refused.spec.ts:250:1 › a step that waited for contact says why it was refused, when the other phone ended the lambing meanwhile (11.8s)
+  ✓   74 e2e/serve.spec.ts:9:3 › one test after another › a test opens the list, which starts the database (4.1s)
+  ✓   76 e2e/serve.spec.ts:16:3 › one test after another › its server is gone when the next test starts (9ms)
+  ✓   75 e2e/refused.spec.ts:288:1 › a waiting step that was saved before the lambing ended gets no message (10.4s)
+  ✓   77 e2e/serve.spec.ts:21:1 › two servers at once each show their own list (10.4s)
+  ✓   79 e2e/time.spec.ts:42:1 › a late tap is put right in three taps, and the clock follows, also after a reload on a second phone (7.2s)
+  ✓   78 e2e/refused.spec.ts:303:1 › an unsaved step stays when contact is lost between the list and the reason, also through the code screen (10.7s)
+  ✓   80 e2e/time.spec.ts:68:1 › any step can be set with the time picker, one form at a time, and a time outside the range is not saved (9.0s)
+  ✓   81 e2e/refused.spec.ts:337:1 › a step on its way stays when the list comes first, without its lambing, and contact is then lost (9.9s)
+  ✓   82 e2e/time.spec.ts:108:1 › the server refuses a time outside the range or in the future, and moves nothing (4.9s)
+  ✓   84 e2e/time.spec.ts:127:1 › with the server stopped the form stays open with the new time, until «Prøv igjen» (8.3s)
+  ✓   83 e2e/refused.spec.ts:384:1 › a step that was saved, but whose answer comes after the list, leaves its «ferdig» line with the time (11.5s)
+  ✓   86 e2e/refused.spec.ts:419:1 › a list that comes while another step fails gets the reason too (6.7s)
+  ✓   85 e2e/time.spec.ts:156:1 › a time the server refuses after a step on the other phone stays with the reason until «Forkast» (12.1s)
+  ✓   87 e2e/refused.spec.ts:433:1 › a «Lam født» that waited for contact says why it was refused, but not one that had been saved (8.7s)
+  ✓   88 e2e/time.spec.ts:201:1 › after a new time the undo bar in the list has it too, and takes back the step (7.1s)
+  ✓   89 e2e/tries.spec.ts:9:1 › ten wrong codes shut the door for everyone but the phones already in (4.4s)
+farm codes refused for 10 minutes, after 10 wrong ones
+farm codes refused for 10 minutes, after 10 wrong ones
+  ✓   91 e2e/tries.spec.ts:67:1 › the tenth wrong code within 10 minutes is refused, and so is all else for 10 minutes (2.6s)
+  ✓   90 e2e/time.spec.ts:221:1 › an older refusal follows a new time: a step that fits now can be tried again, and the others name the right time (14.9s)
+  ✓   92 e2e/undo.spec.ts:30:1 › «Angre» takes back each kind of step, and the clock from before runs again, on both phones (10.0s)
+  ✓   93 e2e/time.spec.ts:282:1 › a slow save leaves the focus in the form that was opened since (7.7s)
+  ✓   94 e2e/undo.spec.ts:76:1 › the bar lies 12 px above the start bar, has no timeout, and goes at the next tap or a reload (7.6s)
+  ✓   96 e2e/undo.spec.ts:114:1 › with the text at 200 % a step and its time still share a line, and the bar leaves room for the list (5.0s)
+  ✓   95 e2e/time.spec.ts:301:1 › a refused time comes into view and names its lamb, also from the form of the last step (9.8s)
+  ✓   97 e2e/undo.spec.ts:124:1 › two lambs saved together share the bar, and «Angre» takes back only the last (7.9s)
+  ✓   98 e2e/time.spec.ts:334:1 › only «Prøv igjen» sends a time that is not saved, and then the focus is on «Endre tid» (7.9s)
+  ✓   99 e2e/undo.spec.ts:142:1 › without an answer the step stays and the bar says so, until «Prøv igjen» takes it back once (6.1s)
+  ✓  100 e2e/time.spec.ts:358:1 › the light button stays where it is, whatever the form says above it (7.6s)
+  ✓  101 e2e/undo.spec.ts:166:1 › an undo after a newer step on the other phone is refused with the reason, until «Forkast» (10.4s)
+  ✓  102 e2e/unsaved.spec.ts:33:1 › a step that is not saved says so and the old clock runs on, until «Prøv igjen» saves it with its first time (7.8s)
+  ✓  103 e2e/undo.spec.ts:196:1 › a «Ferdig» or «Lam født» undone on one phone lets the other try its refused step again (11.1s)
+  ✓  104 e2e/unsaved.spec.ts:77:1 › «Prøv igjen» saves the change with the time of the first tap, and «Forkast» changes nothing (9.0s)
+  ✓  106 e2e/unsaved.spec.ts:125:1 › a start that is not saved is a card without a clock, in view, and another can be started (6.7s)
+  ✓  107 e2e/unsaved.spec.ts:169:1 › «Ingen kontakt» stands from the first request that fails until one is answered, and moves no button (3.1s)
+  ✓  105 e2e/undo.spec.ts:218:1 › a step on a lambing whose start the other phone undid says so, and never that it is «ferdig» (12.4s)
+  ✓  108 e2e/unsaved.spec.ts:205:1 › the message comes when the first try gets no answer, not when the last one gives up (4.3s)
+  ✓  109 e2e/undo.spec.ts:247:1 › a step waiting for contact when the other phone undid the start gets that reason (7.0s)
+  ✓  110 e2e/unsaved.spec.ts:225:1 › a message that is in view does not scroll the list, also when the top of its lambing is not (6.0s)
+  ✓  112 e2e/unsaved.spec.ts:246:1 › a step the server refuses gets the same message, and is no lost contact (4.3s)
+  ✓  111 e2e/undo.spec.ts:263:1 › the bar follows the list: an undo that was saved without an answer is no longer «ikke angret» (7.0s)
+  ✓  113 e2e/water-bag.spec.ts:11:1 › one tap on «Vannblære» puts the 30-minute clock in the place of the straining clock (7.1s)
+  ✓  114 e2e/undo.spec.ts:291:1 › a refused undo can be tried again when the other phone takes its «Ferdig» back (8.4s)
+  ✓  115 e2e/water-bag.spec.ts:113:1 › a logged «Vannblære» and «Lam født» say their time and their lambing, and axe finds nothing serious in the list (4.0s)
+  ✓  117 e2e/water-bag.spec.ts:123:1 › a «Vannblære» that is not saved leaves the clock running, and one whose answer is lost is one step (4.9s)
+  ✓  116 e2e/undo.spec.ts:308:1 › a step that is found to be saved after all gets its bar too (8.1s)
+  ✓  119 e2e/undo.spec.ts:336:1 › without the code an undo is refused, and changes nothing (6.2s)
+  ✓  118 e2e/water-bag.spec.ts:143:1 › a lambing that moves out of view after a tap is brought back, also when another phone was first or no answer came (8.3s)
+
+  119 passed (5.5m)
+
+real	5m33.679s
+user	7m39.631s
+sys	0m53.035s
