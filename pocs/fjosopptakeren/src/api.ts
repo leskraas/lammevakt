@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
-import { storeMark } from './db.server'
+import { dropMark, storeMark } from './db.server'
 import { numbers, type Numbers } from './numbers'
 import { askCamera, farmCamera, toTime } from './receiver.server'
 import { isTen } from './times'
@@ -65,5 +65,13 @@ export const saveMark = createServerFn({ method: 'POST' })
     return { kind, at }
   })
   .handler(({ data }): Promise<Mark> => storeMark(farmCamera(), data.kind, data.at))
+
+/** Takes back one mark on the farm's camera. One that is already gone counts as taken back. */
+export const removeMark = createServerFn({ method: 'POST' })
+  .validator((id: number) => {
+    if (!Number.isInteger(id) || id < 1 || id >= 2 ** 31) throw new Error('Not a mark')
+    return id
+  })
+  .handler(({ data }) => dropMark(farmCamera(), data))
 
 export const pictureUrl = (id: string) => `/bilde/${id}`

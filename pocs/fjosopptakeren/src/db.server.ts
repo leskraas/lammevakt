@@ -46,21 +46,32 @@ async function inMemory(): Promise<Query> {
   return async (sql, params) => (await local.query<Record<string, any>>(sql, params)).rows
 }
 
-/** Stores a mark, or finds the one that is there. Why it failed stays in the server's log, without the database's address. */
+/** Stores a mark, or finds the one that is there. */
 export async function storeMark(camera: string, kind: Kind, at: number): Promise<Mark> {
+  const [mark] = await ask(
+    'The mark is not stored',
+    // The update changes nothing: it makes the statement return the mark that is there.
+    `insert into mark (camera, kind, at) values ($1, $2, $3) on conflict (camera, kind, at) do update set kind = excluded.kind
+     returning id, camera, kind, extract(epoch from at)::float8 * 1000 as at, extract(epoch from made_at)::float8 * 1000 as "madeAt"`,
+    [camera, kind, new Date(at).toISOString()],
+  )
+  return mark as Mark
+}
+
+/** Removes one mark. One that is already gone is no error, so it is safe to send twice. */
+export async function dropMark(camera: string, id: number) {
+  await ask('The mark is not removed', 'delete from mark where id = $1 and camera = $2', [id, camera])
+}
+
+/** Why it failed stays in the server's log, after `failure` and without the database's address. */
+async function ask(failure: string, sql: string, params: unknown[]) {
   try {
     const query = await database()
-    const [mark] = await query(
-      // The update changes nothing: it makes the statement return the mark that is there.
-      `insert into mark (camera, kind, at) values ($1, $2, $3) on conflict (camera, kind, at) do update set kind = excluded.kind
-       returning id, camera, kind, extract(epoch from at)::float8 * 1000 as at, extract(epoch from made_at)::float8 * 1000 as "madeAt"`,
-      [camera, kind, new Date(at).toISOString()],
-    )
-    return mark as Mark
+    return await query(sql, params)
   } catch (error) {
     // Only the start of the message, and the code: after a colon the driver quotes the address, the host or what the host said, and the causes name the host.
     const { message, sourceError } = error as Error & { sourceError?: { name: string; cause?: { code?: string } } }
-    console.error('The mark is not stored:', message.split(': ')[0], sourceError?.cause?.code ?? sourceError?.name ?? '')
-    throw new Error('Not stored')
+    console.error(`${failure}:`, message.split(': ')[0], sourceError?.cause?.code ?? sourceError?.name ?? '')
+    throw new Error(failure)
   }
 }

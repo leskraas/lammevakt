@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<title>Koble til kamera</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#111412">
+<link rel="stylesheet" href="/kamera.css">
+<script src="/kamera.js" defer></script>
+</head>
+<body>
+<main>
+<section id="start">
+  <h1 class="lv-h1" tabindex="-1">Koble til kamera</h1>
+  <p class="lv-muted">Telefonen må være på nettet i fjøset.</p>
+  <svg class="rings" viewBox="0 0 390 340" aria-hidden="true"><g id="rings"><circle cx="195" cy="170" r="60"/><circle cx="195" cy="170" r="108"/><circle cx="195" cy="170" r="156"/><rect x="182" y="146" width="26" height="48" rx="6"/></g></svg>
+  <div class="dock"><button class="lv-btn lv-main" id="search">Let etter kameraet</button></div>
+</section>
+<section id="searching" hidden>
+  <h1 class="lv-h1" tabindex="-1">Leter i fjøset</h1>
+  <p class="lv-muted">Det tar opptil et minutt.</p>
+  <svg class="rings" viewBox="0 0 390 340" aria-hidden="true"><use href="#rings"/></svg>
+</section>
+<section id="found" hidden>
+  <h1 class="lv-h1" tabindex="-1"></h1>
+  <p class="lv-muted"></p>
+  <svg class="rings" viewBox="0 0 390 340" aria-hidden="true"><use href="#rings"/><path d="M208 160L282 92"/><circle class="dot" cx="300" cy="78" r="24"/></svg>
+  <div id="several"></div>
+  <div class="dock"><button class="lv-btn lv-main" id="go-on">Fortsett</button><button class="lv-btn lv-bare" id="write">Skriv adressen</button></div>
+</section>
+<section id="address" hidden>
+  <h1 class="lv-h1" tabindex="-1"></h1>
+  <p class="lv-muted">Telefonen må være på nettet i fjøset.</p>
+  <form novalidate>
+    <p id="hint">Skriv tallet ved «Ruter» i Wi-Fi-innstillingene på iPhone, eller adressen til kameraet.</p>
+    <label for="typed">Ruter eller kamera</label>
+    <input class="lv-field" id="typed" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-describedby="example">
+    <p class="lv-muted" id="example" role="status">For eksempel 192.168.50.1 eller 192.168.50.20:88</p>
+    <div class="dock"><button class="lv-btn lv-main">Let igjen</button></div>
+  </form>
+</section>
+<section id="password" hidden>
+  <h1 class="lv-h1" tabindex="-1">Passordet til kameraet</h1>
+  <p class="lv-muted">Det samme som i Foscam-appen.</p>
+  <form novalidate>
+    <label for="pwd">Passord</label>
+    <input class="lv-field" id="pwd" type="password" autocomplete="off" enterkeyhint="go" aria-describedby="plain">
+    <p class="lv-muted" id="plain">Passordet sendes bare til kameraet<span class="at"></span>. Siden og kameraet er uten kryptering.</p>
+    <details>
+      <summary class="lv-btn lv-bare">Annet brukernavn</summary>
+      <label for="usr">Brukernavn</label>
+      <input class="lv-field" id="usr" value="admin" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    </details>
+    <div role="status"><p class="lv-unsaved" id="none" hidden>Ingen bilde. Feil passord, eller kameraet svarer ikke på dette.</p></div>
+    <div class="dock"><button class="lv-btn lv-main">Vis bilde</button><button class="lv-btn lv-bare" id="back" type="button">Annet kamera</button></div>
+  </form>
+</section>
+<section id="picture" hidden>
+  <div class="lv-shot"></div>
+  <h1 class="lv-h1" tabindex="-1">Bilde fra kameraet</h1>
+  <p class="lv-muted">Kameraet<span class="at"></span> svarer på passordet. Hentet <span id="when"></span>.</p>
+  <div role="status"><p class="lv-unsaved" id="no-new" hidden>Får ikke hentet nytt bilde.</p></div>
+  <div class="dock"><button class="lv-btn lv-main" id="again">Nytt bilde</button></div>
+</section>
+</main>
+</body>
+</html>

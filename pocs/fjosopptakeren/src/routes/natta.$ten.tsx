@@ -90,7 +90,7 @@ function TenMinutes() {
           <button className="lv-btn" type="button" {...button(on)}>{name(on, 'Neste')}{chevronRight}</button>
         </div>
       </div>
-      <MarkButtons picture={picture} />
+      <MarkButtons picture={picture} onUndone={toTitle} />
     </main>
   )
 }
