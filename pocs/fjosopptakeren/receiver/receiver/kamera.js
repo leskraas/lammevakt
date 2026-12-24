@@ -99,12 +99,14 @@
     $('none').hidden = true
     for (const at of document.querySelectorAll('.at')) at.textContent = ` på ${camera}`
     show('password')
+    setupAsked = askSetup() // now, so that the picture need not wait for it
   }
 
   const command = (cmd, values = {}) => `http://${camera}/cgi-bin/CGIProxy.fcgi?${Object.entries({ cmd, usr: $('usr').value.trim() || 'admin', pwd: $('pwd').value, ...values })
     .map(([name, value]) => `${name}=${encodeURIComponent(value)}`).join('&')}`
 
   let asking = false
+  let setupAsked // the answer that comes with the picture
   let giveUp = () => {} // the picture that is asked for
   async function askPicture(button) {
     if (asking) return
@@ -114,15 +116,19 @@
     button.setAttribute('aria-disabled', true)
     $('none').hidden = $('no-new').hidden = true
     const img = Object.assign(new Image(), { alt: 'Bilde fra kameraet' })
+    // Going back ends all of it, our server's answer too, or this picture would come under the next camera's address.
+    let setup
     const came = await new Promise((done) => {
       giveUp = done
-      img.onload = () => done(true)
+      img.onload = async () => {
+        setup = button === $('again') ? null : await setupAsked
+        done(true)
+      }
       img.onerror = () => done(false)
       setTimeout(done, PICTURE_PATIENCE, false)
       // `t` makes each tap a new question: the browser would show the same address again without asking.
       img.src = command('snapPicture2', { t: Date.now() })
     })
-    const setup = came && button !== $('again') ? await askSetup() : null
     if (!came) img.removeAttribute('src') // stops one that is still on its way
     asking = false
     button.textContent = words
