@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 
-/** «Prøv igjen». It goes away when an answer comes, and `onGone` then moves the focus on, if it was on the button. `about`: the id of the words that say what is missing, when there can be two. */
-export function Retry({ ask, onGone, about }: { ask: () => Promise<void>; onGone: () => void; about?: string }) {
-  const [busy, setBusy] = useState(false)
+/** For a button that goes away: `onGone` then moves the focus on, if it was on the button. */
+export function useGoingButton(onGone: () => void) {
   const button = useRef<HTMLButtonElement>(null)
 
   // Cleaned up while the button is still on the page, so the focus can move on instead of being lost.
@@ -12,6 +11,13 @@ export function Retry({ ask, onGone, about }: { ask: () => Promise<void>; onGone
       if (document.activeElement === mine) onGone()
     }
   }, [])
+  return button
+}
+
+/** «Prøv igjen». It goes away when an answer comes, and `onGone` then moves the focus on, if it was on the button. `about`: the id of the words that say what is missing, when there can be two. */
+export function Retry({ ask, onGone, about }: { ask: () => Promise<void>; onGone: () => void; about?: string }) {
+  const [busy, setBusy] = useState(false)
+  const button = useGoingButton(onGone)
 
   async function retry() {
     button.current?.focus() // Safari does not focus a button that is tapped

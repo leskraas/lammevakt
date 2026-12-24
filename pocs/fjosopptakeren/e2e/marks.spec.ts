@@ -1,4 +1,4 @@
-import { expect, type Page, type Response, type Route } from '@playwright/test'
+import { expect, type Page, type Request, type Response, type Route } from '@playwright/test'
 import { asksFor, expectGoodPage, test } from './barn'
 
 test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to anything
@@ -7,22 +7,36 @@ const NOW = '2027-04-07T01:12:20Z' // 03:12:20 in Norway
 const lamb = (page: Page) => page.getByRole('button', { name: 'Lam født nå' })
 const helped = (page: Page) => page.getByRole('button', { name: 'Måtte hjelpe' })
 const bar = (page: Page) => page.getByRole('status').last()
+const angre = (page: Page) => bar(page).getByRole('button', { name: 'Angre' })
+const again = (page: Page) => bar(page).getByRole('button', { name: 'Prøv igjen' })
 const inTime = { timeout: 12_000 }
 
 /** What the server answers to each save, as the database holds it. */
 function savesOf(page: Page) {
   const saves: Promise<Record<string, any>>[] = []
   page.on('response', (answer) => answer.request().method() === 'POST' && saves.push(markIn(answer)))
-  return async () => Promise.all(saves)
+  return async () => (await Promise.all(saves)).filter(({ id }) => id) // not what took a mark back
 }
-async function markIn(answer: Pick<Response, 'text'>) {
-  const sent = (await answer.text()).match(/"k":(\["id".*?\]),"v":(\[.*?\])\}/)!
+async function markIn(answer: Pick<Response, 'text'>): Promise<Record<string, any>> {
+  const sent = (await answer.text()).match(/"k":(\["id".*?\]),"v":(\[.*?\])\}/)
+  if (!sent) return {}
   const values = JSON.parse(sent[2]) as { s: unknown }[]
   return Object.fromEntries((JSON.parse(sent[1]) as string[]).map((name, i) => [name, values[i].s]))
 }
 /** Does this to the saves alone: the page's questions are GETs. */
 const onSave = (page: Page, act: (route: Route) => Promise<unknown> | void) =>
   page.route('**/_serverFn/**', (route) => (route.request().method() === 'POST' ? act(route) : route.continue()))
+/** Every POST the page sends from now on: the saves, and what takes a mark back. */
+function sentOf(page: Page) {
+  const sent: Request[] = []
+  page.on('request', (request) => request.method() === 'POST' && sent.push(request))
+  return sent
+}
+/** Sends a save once more, and gives the mark the database then holds: the same id when it was still there, a new one when it was gone. */
+async function resend(page: Page, save: Request) {
+  const text = await page.evaluate(async ([url, headers, body]) => (await fetch(url, { method: 'POST', headers, body })).text(), [save.url(), save.headers(), save.postData()!] as const)
+  return markIn({ text: async () => text })
+}
 /** The phone's clock goes on this far. */
 const later = (page: Page, ms: number) => page.evaluate((ms) => { const right = Date.now; Date.now = () => right() + ms }, ms)
 const open = async (page: Page, url: string) => {
@@ -48,16 +62,16 @@ test('one tap stores one mark at the time of the tap by the receiver’s clock, 
   await expectGoodPage(page)
   answer()
   await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
-  await expect(bar(page)).toHaveText('Lam født 03:12')
+  await expect(bar(page)).toHaveText('Lam født 03:12Angre')
   expect(await words.boundingBox(), 'the words have not moved').toMatchObject({ x: place!.x, y: place!.y })
   await expectGoodPage(page)
 
   await helped(page).tap()
-  await expect(bar(page)).toHaveText('Måtte hjelpe 03:12')
+  await expect(bar(page)).toHaveText('Måtte hjelpe 03:12Angre')
   await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
   await later(page, 50_000)
   await lamb(page).tap()
-  await expect(bar(page), 'the first time').toHaveText('Lam født 03:12')
+  await expect(bar(page), 'the first time').toHaveText('Lam født 03:12Angre')
   const both = await saves()
   expect(both).toMatchObject([{ id: 1, camera: 'cam-1', kind: 'lamb' }, { camera: 'cam-1', kind: 'helped' }])
   for (const { at } of both) expect(Math.abs(at - Date.parse(NOW))).toBeLessThan(15_000)
@@ -114,11 +128,11 @@ test('a mark that is refused or gets no answer in 10 seconds says so, and a new 
   const saves = savesOf(page)
   await lamb(page).tap()
   await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
-  await expect(bar(page)).toHaveText('Lam født 03:12')
+  await expect(bar(page)).toHaveText('Lam født 03:12Angre')
   expect(await saves(), 'the mark that is there').toEqual([first])
 })
 
-for (const [end, said] of [['stored', /^Lam født \d\d:\d\d$/], ['refused', /^Lam født \d\d:\d\d er ikke lagret\.$/]] as const) {
+for (const [end, said] of [['stored', /^Lam født \d\d:\d\dAngre$/], ['refused', /^Lam født \d\d:\d\d er ikke lagret\.$/]] as const) {
   test(`a new tap after a visit to «Natta», while the mark is still on its way, hears that it is ${end}`, async ({ page, barn }) => {
     await open(page, barn.url)
     let sent = 0
@@ -138,6 +152,122 @@ for (const [end, said] of [['stored', /^Lam født \d\d:\d\d$/], ['refused', /^La
     answer()
     await expect(bar(page)).toHaveText(said)
     expect(sent).toBe(1)
+  })
+}
+
+test('«Angre» takes the stored mark back: the bar goes, nothing moves, and the focus is on the heading', async ({ page, barn }) => {
+  barn.setClock(NOW)
+  await open(page, barn.url)
+  const sent = sentOf(page)
+  const saves = savesOf(page)
+  await lamb(page).tap()
+  await expect(bar(page)).toHaveText('Lam født 03:12Angre')
+  await expectGoodPage(page)
+  await page.setViewportSize({ width: 390, height: 500 })
+  await page.evaluate(() => scrollTo(0, 1e6))
+  const places = () => page.locator('.barn a, .lv-dock button').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().y))
+  const before = await places()
+  let answer = () => {}
+  const held = new Promise<void>((resolve) => (answer = resolve))
+  await onSave(page, async (route) => {
+    await held
+    await route.continue()
+  })
+  await angre(page).dblclick()
+  await expect(angre(page)).toHaveAttribute('aria-busy', 'true')
+  await page.mouse.move(0, 0)
+  await expect(angre(page)).toHaveCSS('background-color', 'rgb(43, 51, 44)') // the `control` tone
+  await expectGoodPage(page)
+  await page.setViewportSize({ width: 390, height: 500 })
+  await page.evaluate(() => scrollTo(0, 1e6))
+  answer()
+  await expect(bar(page)).toBeEmpty()
+  await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeFocused()
+  expect(await places()).toEqual(before)
+  expect(sent.length, 'one save, and one «Angre» for the two taps').toBe(2)
+  await page.unroute('**/_serverFn/**')
+  const [{ id }] = await saves()
+  expect((await resend(page, sent[0])).id, 'the mark was gone').not.toBe(id)
+})
+
+test('«Angre» refused or without an answer in 10 seconds says so, and «Prøv igjen» takes back that mark alone, also when it is already gone', async ({ page, barn }) => {
+  test.setTimeout(60_000)
+  barn.setClock(NOW)
+  await open(page, barn.url)
+  const sent = sentOf(page)
+  const saves = savesOf(page)
+  await helped(page).tap()
+  await expect(angre(page)).toBeVisible()
+  await lamb(page).tap()
+  await expect(bar(page)).toHaveText('Lam født 03:12Angre')
+  const [other, mine] = await saves()
+
+  await onSave(page, (route) => route.abort())
+  await angre(page).tap()
+  await expect(bar(page)).toHaveText('Lam født 03:12 er ikke angret.Prøv igjen')
+  await expect(again(page), 'the focus stays on the button').toBeFocused()
+  await expect(bar(page).locator('.lv-undo')).toHaveCSS('border-style', 'dashed')
+  await expect(bar(page).getByRole('img')).toHaveCount(0)
+  await expectGoodPage(page)
+
+  await page.unroute('**/_serverFn/**')
+  await onSave(page, async (route) => void (await route.fetch())) // taken back, but the phone never hears it
+  const tapped = Date.now()
+  await again(page).tap()
+  await expect(again(page)).toHaveAttribute('aria-busy', 'true')
+  await expectGoodPage(page)
+  await expect(again(page)).toHaveAttribute('aria-busy', 'false', inTime)
+  expect(Date.now() - tapped).toBeGreaterThan(9_500)
+  await expect(bar(page)).toHaveText('Lam født 03:12 er ikke angret.Prøv igjen')
+
+  await page.unroute('**/_serverFn/**')
+  await page.keyboard.press('Enter')
+  await expect(bar(page)).toBeEmpty()
+  await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeFocused()
+  expect((await resend(page, sent[0])).id, 'the other mark is still there').toBe(other.id)
+  expect((await resend(page, sent[1])).id, 'the mark was gone').not.toBe(mine.id)
+})
+
+for (const end of ['goes through', 'is refused'] as const) {
+  test(`a tap on the same button while «Angre» is on its way makes a new mark that stays stored when «Angre» ${end}`, async ({ page, barn }) => {
+    await open(page, barn.url)
+    const sent = sentOf(page)
+    const saves = savesOf(page)
+    await lamb(page).tap()
+    await expect(angre(page)).toBeVisible()
+    let answer = () => {}
+    const held = new Promise<void>((resolve) => (answer = resolve))
+    await onSave(page, async (route) => {
+      if (route.request() !== sent[1]) return route.continue()
+      await held
+      await (end === 'goes through' ? route.continue() : route.abort())
+    })
+    await angre(page).tap()
+    await lamb(page).tap()
+    await expect(angre(page)).toHaveAttribute('aria-busy', 'false')
+    expect(sent.length).toBe(3)
+    const undone = sent[1].response()
+    answer()
+    if (end === 'goes through') {
+      await (await undone)!.finished()
+      await expect(bar(page), 'the bar is the new mark’s').toHaveText(/^Lam født \d\d:\d\dAngre$/)
+    } else {
+      await expect(bar(page)).toHaveText(/er ikke angret\.Prøv igjen$/)
+      await again(page).tap()
+      await expect(bar(page)).toBeEmpty()
+    }
+    const [first, second] = await saves()
+    expect(second.id).not.toBe(first.id)
+    expect((await resend(page, sent[2])).id, 'the new mark is still there').toBe(second.id)
+    if (end === 'is refused') return
+    await angre(page).tap()
+    await expect(bar(page)).toBeEmpty()
+    const before = sent.length
+    await lamb(page).tap() // right after
+    await expect(angre(page)).toBeVisible()
+    const third = (await saves()).at(-1)!
+    expect(third.id).not.toBe(second.id)
+    expect((await resend(page, sent[before])).id).toBe(third.id)
   })
 }
 
@@ -202,7 +332,7 @@ test('the server takes only the two kinds and a real time, and the camera from i
   const send = async (change: (body: string) => string) => {
     await onSave(page, (route) => route.continue({ postData: change(route.request().postData()!) }))
     await helped(page).tap()
-    await expect(bar(page)).toHaveText(/\d$|lagret\.$/)
+    await expect(bar(page)).toHaveText(/Angre$|lagret\.$/)
     await page.unroute('**/_serverFn/**')
   }
   await send((body) => body.replace('"helped"', '"other"'))
@@ -292,5 +422,28 @@ test('no button moves with the bar, nothing ends under it or the buttons, and th
   }
   await page.unroute('**/_serverFn/**')
   await page.keyboard.press('Enter')
-  await expect(bar(page)).toHaveText(/^Lam født \d\d:\d\d$/)
+  await expect(bar(page)).toHaveText(/^Lam født \d\d:\d\dAngre$/)
+})
+
+test('«Angre» and «Prøv igjen» are 48 px high and reached with the keyboard, and nothing ends under the bar with them', async ({ page, barn }) => {
+  await open(page, barn.url)
+  await helped(page).tap() // the longest words
+  await expect(angre(page)).toBeVisible()
+  await onSave(page, (route) => route.abort())
+  for (const button of [angre(page), again(page)]) {
+    for (const [width, height] of [[195, 422], [251, 568], [319, 568], [320, 568], [390, 664], [1440, 900]]) {
+      await page.setViewportSize({ width, height })
+      expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(48)
+      const said = (await page.locator('.lv-undo').boundingBox())!
+      expect(said.y + said.height).toBeCloseTo(height - 80)
+      await page.evaluate(() => scrollTo(0, 1e6))
+      const end = (await page.getByRole('link', { name: 'Tall for 7 dager' }).boundingBox())!
+      expect(end.y + end.height, `the end of the page at ${width} px`).toBeLessThanOrEqual(said.y)
+    }
+    await page.getByRole('link', { name: 'Tall for 7 dager' }).focus()
+    await page.keyboard.press('Tab')
+    await expect(button).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(again(page)).toHaveAttribute('aria-busy', 'false')
+  }
 })
