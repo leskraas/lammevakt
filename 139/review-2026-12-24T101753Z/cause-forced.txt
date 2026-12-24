@@ -1,0 +1,11 @@
+(node:12605) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:12621) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+total 24 different 23 newest downloaded 2
+  ✓  1 e2e/zz-probe.spec.ts:6:1 › probe (1.3s)
+
+  1 passed (2.1s)
