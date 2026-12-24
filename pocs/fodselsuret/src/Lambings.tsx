@@ -190,8 +190,9 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     quietUntil.current = Date.now() + QUIET // a second tap may land on something new
     if (opened) return void scrollTo(0, 0) // newer browsers give a promise, which is no cleanup
     const row = document.getElementById(rowOf(id!))
-    if (row && leftAt.current?.id === id) scrollBy(0, row.getBoundingClientRect().top - leftAt.current!.top)
-    else row?.scrollIntoView({ block: 'center' })
+    if (!row) scrollTo(0, 0)
+    else if (leftAt.current?.id === id) scrollBy(0, row.getBoundingClientRect().top - leftAt.current!.top)
+    else row.scrollIntoView({ block: 'center' })
     focusLambing(id!)
   }, [opened?.id])
 

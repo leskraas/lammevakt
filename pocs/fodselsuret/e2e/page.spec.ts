@@ -78,6 +78,21 @@ test('«Endre» opens the page with every step, and both ways back lead to the s
   expect(asked).toEqual([])
 })
 
+test('after an undo on the page both ways back lead to the lambing where it stands now', async ({ page, serve }) => {
+  await openFarm(page, (await serve(4172, { SEED: 'A:110,B:100,C:90,D:80,E:70,F:20:5,G:20:4' })).url)
+  await expect(names(page)).toHaveText(['A', 'B', 'F', 'G', 'C', 'D', 'E'])
+  for (const [name, back] of [['F', () => link(page, 'I gang').tap()], ['G', () => page.goBack()]] as const) {
+    await openPage(page, name)
+    await tap(page, says('Angre «Vannblære» TIME'))
+    await expect(steps(page)).toHaveCount(1)
+    await back()
+    await expect(row(page, name)).toBeFocused()
+    await settle(page) // the browser may scroll once more
+    await expect(row(page, name)).toBeInViewport({ ratio: 1 })
+  }
+  await expect(names(page)).toHaveText(['A', 'B', 'C', 'D', 'E', 'F', 'G'])
+})
+
 test('a reload keeps the page, and an address that is no ongoing lambing leads to the list', async ({ page, serve }) => {
   const { url } = await serve(4167, { SEED: 'A:50,B:40' })
   await openFarm(page, `${url}fodsel/2`)
