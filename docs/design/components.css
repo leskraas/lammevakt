@@ -369,6 +369,13 @@
   background: var(--pressed);
   box-shadow: var(--shadow-lifted);
 }
+.lv-undo-failed { /* with lv-undo, without the check: the step was not taken back */
+  border: 1px dashed var(--edge);
+}
+.lv-undo .lv-btn:active:not([aria-disabled=true]),
+.lv-undo .lv-btn[aria-busy=true] { /* the bar has the tone of a pressed button */
+  background: var(--control);
+}
 .lv-grid {
   display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr));

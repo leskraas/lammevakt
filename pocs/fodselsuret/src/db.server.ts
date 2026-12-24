@@ -6,7 +6,8 @@ type Query = (sql: string, params?: unknown[]) => Promise<Record<string, any>[]>
 export type Statement = [sql: string, params: unknown[]]
 /** `transaction` saves every statement or none, and gives the rows of each. Each one sees what others saved before it began. */
 type Database = { query: Query; transaction: (statements: Statement[]) => Promise<unknown[][]> }
-export type Lambing = { id: number; key: string; name: string; steps: Step[] }
+/** The `id`s are the server's. */
+export type Lambing = { id: number; key: string; name: string; steps: (Step & { id: number })[] }
 
 // One statement behind a lock, so two servers starting at once can't collide.
 // Each step is its own row. Kinds that may repeat stay out of the index.
@@ -34,6 +35,13 @@ const SCHEMA = `do $$ begin
     actor text not null,
     lambing_id int not null references lambing,
     at timestamptz not null -- when the action ran
+  );
+  create table if not exists undone_step ( -- moved here from step, so a step that is sent again stays undone. Only ever added to
+    id int primary key, -- the one it had in step
+    lambing_id int not null references lambing,
+    kind text not null,
+    at timestamptz not null,
+    key uuid
   );
   create table if not exists code_tries ( -- one row, for the whole farm
     farm boolean primary key default true check (farm),
@@ -108,7 +116,7 @@ export async function ongoing() {
   const { query } = await database()
   const now = Date.now() // before the list is read, so a later answer is never taken for an older one
   const lambings = (await query(
-    `select l.id, l.key, l.name, json_agg(json_strip_nulls(json_build_object('kind', s.kind, 'at', extract(epoch from s.at)::float8 * 1000, 'key', s.key)) order by s.id) as steps
+    `select l.id, l.key, l.name, json_agg(json_strip_nulls(json_build_object('id', s.id, 'kind', s.kind, 'at', extract(epoch from s.at)::float8 * 1000, 'key', s.key)) order by s.id) as steps
      from lambing l join step s on s.lambing_id = l.id
      group by l.id having not bool_or(s.kind = 'finished')`,
   )) as Lambing[]

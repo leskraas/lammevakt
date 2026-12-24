@@ -17,8 +17,15 @@ live in `src/unsaved.ts`, outside the list, until the page is reloaded. After a 
 by itself while the lambing goes on.
 
 A step the server refuses for good comes back with the lambing's last step as the reason, and the page puts it into words.
-It stays until «Forkast». When a lambing with an unsaved step is gone from the list, the page sends the step once more by
-itself: a finished lambing takes no more steps, so only the answer is new, with the time and the reason.
+It stays until «Forkast», or can be tried again once the step it was refused for is undone. When a lambing with an unsaved
+step is gone from the list, it is finished or its start is undone, and the page sends the step once more by itself to learn
+which. Such a lambing takes no more steps, so only the answer is new, unless the other phone undoes «Ferdig» just then: the
+step is then saved, with its first time.
+
+After each change a bar names what was saved, with «Angre», which takes back that step and only while it is the last one. The
+bar goes at the next tap on a step or a start. An undone step moves from the table `step` to `undone_step`, so the
+same tap sent again never brings it back, a «Ferdig» neither. The bar follows the list: a step that is gone from its lambing is
+undone, whatever was answered. An undo the server refuses stays with its reason until «Forkast» (`src/Undo.tsx`).
 
 Every change goes through `runAction` in `src/actions.server.ts` and leaves a row in the table `action_log`: the
 action, who acted, the lambing and the time (ADR 0005). No screen shows the log.
