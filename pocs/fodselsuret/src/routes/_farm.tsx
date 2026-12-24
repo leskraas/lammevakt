@@ -7,9 +7,8 @@ import { Lambings } from '../Lambings'
 import { NoContact } from '../NoContact'
 import type { Said } from '../tries.server'
 
-/** The code screen, or the lambings: the list and each one's page have their own address under this one, and share what it has. */
+/** The code screen, or the lambings: the list and each one's page have their own address under this one. It stays while they change, so moving between them asks for nothing. */
 export const Route = createFileRoute('/_farm')({
-  staleTime: Infinity, // moving between them asks for nothing; `Lambings` keeps itself up to date
   loader: async () => {
     const opened = await list(inTime())
     return opened && { ...opened, arrivedAt: import.meta.env.SSR ? undefined : Date.now() }
