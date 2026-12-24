@@ -1,5 +1,20 @@
-import { expect } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { openFarm, test } from './serve'
+
+/** Each piece of text in a dashed frame that runs past the frame's own padding. */
+const pastThePadding = (page: Page) => page.locator('.lv-unsaved').evaluateAll((frames) => frames.flatMap((frame) => {
+  const { borderRightWidth, paddingRight } = getComputedStyle(frame)
+  const end = frame.getBoundingClientRect().right - parseFloat(borderRightWidth) - parseFloat(paddingRight)
+  const texts = document.createTreeWalker(frame, NodeFilter.SHOW_TEXT)
+  const past: string[] = []
+  while (texts.nextNode()) {
+    const range = document.createRange()
+    range.selectNodeContents(texts.currentNode)
+    const right = Math.max(...[...range.getClientRects()].map((line) => line.right))
+    if (right > end) past.push(`${texts.currentNode.textContent}: ${right} past ${end}`)
+  }
+  return past
+}))
 
 test('with the text at 200 % the start field shows a whole name, every button holds its words, and nothing runs outside its card', async ({ page, serve }) => {
   await openFarm(page, (await serve(4166, { SEED: 'Søye 2417 i bingen:50:24,Binge 3:82::60:10,Søye 2388:30' })).url)
@@ -28,6 +43,7 @@ test('with the text at 200 % the start field shows a whole name, every button ho
       ].map((it) => it.textContent)
     }))
     expect(outside, `past the card or the dashed frame at ${width} px`).toEqual([])
+    expect(await pastThePadding(page), `the message keeps off the dashed frame at ${width} px`).toEqual([])
     expect(await page.evaluate(() => document.documentElement.scrollWidth), 'the page is no wider than the phone').toBe(width)
     await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
     const [last, bottom] = await Promise.all([page.getByRole('listitem').last().boundingBox(), page.locator('.bottom').boundingBox()])
@@ -53,5 +69,32 @@ test('with the text at 200 % a name beside «Ferdig» keeps its words whole', as
         })
       }))
     expect(split, `at ${width} px`).toEqual([])
+  }
+})
+
+test('with the text at 200 % a lone «Forkast» lines up with its message, and pressed it stays off the dashed frame', async ({ page, browser, serve }) => {
+  const { url } = await serve(4189, { SEED: 'A:50' })
+  const other = await (await browser.newContext({ hasTouch: true })).newPage()
+  for (const phone of [page, other]) {
+    await openFarm(phone, url)
+    await expect(phone.getByRole('heading', { level: 2 })).toHaveText(['A'])
+    await phone.waitForTimeout(700) // taps wait 600 ms after the list changes
+  }
+  await other.getByRole('button', { name: 'Ferdig, A' }).tap()
+  await expect(other.getByText(/^A ferdig/)).toBeVisible()
+  await page.getByRole('button', { name: 'Vannblære, A' }).tap()
+  await expect(page.locator('.lv-unsaved').getByRole('button')).toHaveText(['Forkast'])
+
+  for (const width of [180, 195, 390]) {
+    await page.setViewportSize({ width, height: 422 })
+    expect(await pastThePadding(page), `the message keeps off the dashed frame at ${width} px`).toEqual([])
+    const left = await page.locator('.lv-unsaved').evaluate((frame) => {
+      const word = document.createRange()
+      word.selectNodeContents(frame.querySelector('button')!)
+      const from = (it: Element | Range) => it.getBoundingClientRect().left - frame.getBoundingClientRect().left
+      return { message: from(frame.querySelector('p')!), word: from(word), button: from(frame.querySelector('button')!) }
+    })
+    expect(left.word, `lined up at ${width} px`).toBeCloseTo(left.message, 0)
+    expect(left.button, `off the frame at ${width} px`).toBeGreaterThanOrEqual(3) // the frame's line is 1 px
   }
 })
