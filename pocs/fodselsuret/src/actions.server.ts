@@ -45,13 +45,17 @@ function checkKey(key: string) {
 function checkId(id: number) {
   if (!Number.isInteger(id)) throw new Error('Expected a lambing id')
 }
+function checkStep(step: number) {
+  if (!Number.isInteger(step)) throw new Error('Expected a step id')
+}
 function checkTime(at: number) {
   if (!Number.isFinite(at)) throw new Error('Expected a time')
 }
 
 const LAST = '(select id, kind, at from step where lambing_id = $2::int order by id desc limit 1) last'
+const minute = (at: string) => `date_trunc('minute', ${at}::timestamptz)`
 /** Two times compared by the minute. */
-const notAfter = (one: string, other: string) => `date_trunc('minute', ${one}::timestamptz) <= date_trunc('minute', ${other}::timestamptz)`
+const notAfter = (one: string, other: string) => `${minute(one)} <= ${minute(other)}`
 
 const ONGOING = `last.kind <> 'finished'`
 
@@ -109,7 +113,7 @@ const actions = {
     actors: ['farm'],
     check: ({ id, step }) => {
       checkId(id)
-      if (!Number.isInteger(step)) throw new Error('Expected a step id')
+      checkStep(step)
       return { id, step }
     },
     locks: ({ id }) => id,
@@ -117,6 +121,26 @@ const actions = {
       moved as (insert into undone_step (id, lambing_id, kind, at, key) select id, lambing_id, kind, at, key from change)`,
     values: ({ id, step }) => [id, step],
     saved: ({ id, step }) => ['select id from undone_step where id = $1 and lambing_id = $2', [step, id]],
+  }),
+  /** Sets the time of one step, named by its id, and never past the steps logged before and after it. The same minute again is no change. */
+  set_time: action<{ id: number; step: number; at: number }>({
+    actors: ['farm'],
+    check: ({ id, step, at }) => {
+      checkId(id)
+      checkStep(step)
+      checkTime(at)
+      return { id, step, at }
+    },
+    locks: ({ id }) => id,
+    rule: ONGOING,
+    change: `change as (update step set at = $4::timestamptz
+      where id = $3::int and lambing_id = $2::int and ${minute('at')} <> ${minute('$4')} and ${notAfter('$4', '$1')}
+        and exists (select from ${LAST} where ${ONGOING})
+        and not exists (select from step other where other.lambing_id = $2::int
+          and case when other.id < $3::int then not ${notAfter('other.at', '$4')} when other.id > $3::int then not ${notAfter('$4', 'other.at')} end)
+      returning lambing_id)`,
+    values: ({ id, step, at }) => [id, step, new Date(at).toISOString()],
+    saved: ({ id, step, at }) => [`select id from step where id = $1 and lambing_id = $2 and ${minute('at')} = ${minute('$3')}`, [step, id, new Date(at).toISOString()]],
   }),
 }
 

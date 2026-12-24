@@ -1,7 +1,7 @@
 # Fødselsuret
 
 `pocs/fodselsuret/`: open the app with the farm's code, start a lambing, see its clock, log «Vannblære» and «Lam født»,
-end it, take back the last step, see what was not saved, and open one lambing's page with its steps.
+end it, take back the last step, see what was not saved, and open one lambing's page with its steps, where each step's time can be set.
 
 ## Sub-features
 
@@ -28,9 +28,20 @@ end it, take back the last step, see what was not saved, and open one lambing's 
   same lambing. Undoing «Fødsel i gang» there leads to the list too.
 - On that page: a step that is not saved has the same message as in the list, under the clock. An undo that failed takes the
   button's place, dashed: ««Vannblære» 03:12 er ikke angret.» with «Prøv igjen», or with the reason and only «Forkast».
+- «Endre tid» on each step there, with the last step's form open from the start: «−5 min», «−1 min», the phone's own time picker,
+  «Mellom 01:50 og 03:12» (the first step: «Senest 02:48»), and «Lagre tid». One form at a time; its row says «Lukk». The two
+  buttons change only the field. Saved, the form closes, the clock follows and «Endre tid» has the focus.
+- A time outside the range: a 2 px edge on the field, «Må være mellom 01:55 og 03:12.» in the range's place, and a dark «Lagre tid»
+  that does nothing. «Lagre tid» never moves, whatever stands above it.
+- A time without an answer: the form keeps it, with ««Vannblære» 02:43 er ikke lagret. Tiden er fortsatt 02:48.» and «Prøv igjen».
+  With the form closed, and in the list, the same message has «Prøv igjen» and «Forkast». No other button sends that time. A lamb's
+  message has its number: ««Lam født, lam 4» 10:49 er ikke lagret.»
+- A time the server refuses, since the steps changed on the other phone: the form closes, and the message under the clock says
+  ««Vannblære» 02:43 er ikke lagret. Må være mellom 02:50 og 03:12.», or «Fødselen er ferdig 03:10.» in the list, with only «Forkast». It is
+  scrolled into view.
 - «Ingen kontakt siden 03:12» above the start field, from the first request that fails until one is answered.
 - With larger text the pairs stack: the start field above «Fødsel i gang», and «Prøv igjen» above «Forkast» in the dashed frame,
-  at 300 px and narrower, and «Vannblære» above «Lam født» and the name above «Ferdig» at 250 px and narrower. «Endre» stands
+  at 300 px and narrower, a step's time field below «−5 min» and «−1 min» at 350 px and narrower, and «Vannblære» above «Lam født» and the name above «Ferdig» at 250 px and narrower. «Endre» stands
   below the two steps at 300 px and narrower. A long time breaks between the hours and the minutes when it has no room: «1 t»
   above «30 min». Nothing runs outside its card, and the page is no wider than the phone. A 390 px phone with the text at 200 %
   is 195 px.
@@ -96,6 +107,12 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Link «Endre, <name>». On the page the name is the `h1` and has the focus, the steps are the `listitem`s in `.lv-list`, and the
   undo, or its failure, is in `.undo`. Its buttons have no name of a ewe: «Angre «Vannblære» 02:48», «Prøv igjen», «Forkast».
   Back in the list the lambing has the focus and is where it was on the screen. The bar in the list and the page show the same undo.
+- Buttons «Endre tid, Vannblære» and «Lukk, Vannblære», with «Lam født, lam 1» for a lamb. The form is `.lv-time`; its field is
+  `input[type=time]`, labelled «Ny tid for «Vannblære»», and takes `fill('02:43')`. Its buttons have no name of a step. «Lagre tid»
+  is `aria-disabled` for a time outside the range: tap it with `force`. The field shows AM and PM when the browser's own language does.
+- A new time is a POST with the lambing's id, the step's own id and `at` in ms. Replay it with another `at`: outside the range or in
+  the future it answers 200 with `refused` in the body, and the times after a reload are as before. The same minute again changes nothing.
+- For a refused time, use two phones: set «Fødsel i gang» later on one, then «Vannblære» to before it on the other. `e2e/time.spec.ts` does it.
 - To count requests while moving, abort `**/*` after the list has come: nothing is asked for, not even a script, and unsaved
   steps are on both. `e2e/page.spec.ts` does it.
 - When every answer to an undo is lost, the bar says «er ikke angret» until the page is shown again and the list tells. For an
@@ -106,7 +123,7 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - A second phone, or a phone without the code, is a new browser context.
 - The list's own request is the GET to `/_serverFn/` right after the right code, and each time the page is shown
   again. Replay the list's request with its headers but no cookie, or a made-up one: the answer is the same as
-  for nobody, and differs from the farm's. A start, a step, a «Ferdig» and an undo are POSTs; without the code they answer 401.
+  for nobody, and differs from the farm's. A start, a step, a «Ferdig», an undo and a new time are POSTs; without the code they answer 401.
 - A start, a «Vannblære», a «Lam født» and a «Ferdig» carry the time of the tap, in ms, and a key the phone made:
   replaying a start with the farm's cookie gives the same lambing, not a new one, and a «Lam født» the same lamb. The list has each step's key.
   The server refuses a time in the future, a step or a «Ferdig» before the last step, both by the whole minute, a second
@@ -119,7 +136,7 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - The log of changes (`action_log`) has no screen and no request, and lives in the server's memory.
   `pnpm --dir pocs/fodselsuret exec playwright test e2e/actions.spec.ts` runs the actions and reads it, without a
   browser or a build: one row per change, none for a repeat or a refused actor, and no change without its row.
-- `e2e/clock.spec.ts`, run the same way, tests which clock runs and when its limit is reached.
+- `e2e/clock.spec.ts`, run the same way, tests which clock runs, when its limit is reached, and which times a step can have, also across midnight.
 - `pocs/fodselsuret/e2e/water-bag.spec.ts` runs axe on the list with a logged «Vannblære»: no `serious` or `critical` finding.
 - `pocs/fodselsuret/e2e/` does all of this.
 - Evidence: screenshots at 195, 390 and 1440 px, and the answers to the replayed requests.
@@ -128,7 +145,8 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 
 - Use a phone context (`isMobile`, `hasTouch`, 390 × 844) before calling `tap()`.
 - Every button in the list, the undo bar and a lambing's page, and «Endre», ignores taps for 600 ms after the list changes, a message
-  comes, or the page is opened or left: wait before tapping.
+  comes, or the page is opened or left: wait before tapping. «Lagre tid» and «Angre» also wait 600 ms after a form is opened or closed;
+  «Endre tid», «Lukk», «−5 min» and «−1 min» never wait.
 - A page clock that runs ahead (`page.clock.fastForward`) makes every tap, a start too, a time in the future: reload
   first. Even 700 ms is refused when it crosses into the next minute: wait with `page.waitForTimeout` instead.
 - The other phone's changes show after a reload or when the page is shown again, not live.
@@ -137,4 +155,4 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Every address but `/` and `/fodsel/<id>` of an ongoing lambing leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4177.
+- `pnpm check` uses the ports 4112 to 4188.

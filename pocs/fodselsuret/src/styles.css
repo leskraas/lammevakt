@@ -49,6 +49,16 @@
 .lv-undo-failed { border: 1px dashed var(--edge); }
 .lv-steps { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: 8px; margin-top: 16px; }
 .lv-list { background: var(--raised); border-radius: 18px; padding: 0 16px; overflow: hidden; box-shadow: var(--shadow-surface); }
+.lv-time { flex: 1 0 100%; display: grid; grid-template-columns: auto auto minmax(0,1fr); gap: 8px; padding: 6px 0 10px; }
+.lv-time > .lv-field { height: 48px; -webkit-appearance: none; appearance: none; text-align: left; }
+.lv-time > .lv-field::-webkit-calendar-picker-indicator { display: none; }
+.lv-time > .lv-field::-webkit-date-and-time-value { text-align: left; }
+.lv-time > .lv-field[aria-invalid=true] { padding: 0 13px; border: 2px solid var(--text); }
+.lv-time > div, .lv-time > .lv-main { grid-column: 1 / -1; }
+.lv-time > div, .lv-time [role=status] { display: grid; } /* the range and what replaces it lie in one place, with room for the tallest */
+.lv-time > div > *, .lv-time [role=status] > * { grid-area: 1 / 1; align-self: start; min-width: 0; }
+.lv-off { visibility: hidden; }
+.lv-time:has([aria-invalid=true]) > .lv-main { background: var(--pressed); box-shadow: none; color: var(--text); cursor: default; transform: none; }
 @media (hover:hover) and (pointer:fine) { .lv-btn:hover { background: #333c34; } .lv-main:hover { background: #eef4ec; } }
 .lv-btn:active { background: var(--pressed); transform: scale(.98); }
 .lv-main:active { background: #b9c4b7; box-shadow: none; }
@@ -84,8 +94,12 @@ main > .lv-muted { margin-top: 15px; }
 .page > .lv-unsaved { margin-top: 16px; }
 .lv-list li { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 16px; min-height: 60px; padding: 6px 0; }
 .lv-list li + li { border-top: 1px solid var(--line); min-height: 61px; }
+.lv-list p:not(form *) { display: flex; flex: 1; flex-wrap: wrap; gap: 0 16px; }
+.lv-list li > .lv-bare { margin: 0 -14px 0 auto; }
 .lv-list b { min-width: 52px; font-weight: 600; } /* wider with a date, and then the step may go below */
 @media (max-width:300px) { .lv-steps { grid-template-columns: repeat(2, minmax(0,1fr)); } .edit { grid-column: 1 / -1; justify-self: end; } } /* no room for «Endre» beside the steps */
+@media (max-width:350px) { .lv-time { grid-template-columns: repeat(2, minmax(0,1fr)); } .lv-time > .lv-field { grid-column: 1 / -1; } } /* the time below the two buttons, or a 12-hour clock would lose its AM or PM */
+@media (max-width:300px) { .lv-time > .lv-btn { padding: 0 4px; } .lv-list li > p { flex-basis: 100%; } } /* larger text */
 .page > .undo { margin-top: 20px; }
 .undo > .lv-btn { width: 100%; }
 .undo.lv-unsaved > .lv-btn { width: auto; align-self: start; }
