@@ -268,3 +268,20 @@ test('a lambing that ended two days later has both dates, and a time keeps to it
   await open(page, /^A /, 'A')
   await expect(page.locator('.lv-facts')).toHaveText(says('DATE–DATE'))
 })
+
+test('a lambing opens from «Ferdige» without the list in between', async ({ page, serve }) => {
+  await openFarm(page, `${(await serve(4189, { SEED })).url}ferdige`)
+  await expect(rows(page)).toHaveCount(3)
+  await page.evaluate(() => {
+    const shown: string[] = []
+    Object.assign(window, { shown })
+    new MutationObserver(() => {
+      const text = document.querySelector('h1')?.textContent
+      if (text && text !== shown.at(-1)) shown.push(text)
+    }).observe(document.body, { childList: true, subtree: true, characterData: true })
+  })
+  await open(page, /^B /, 'B')
+  await link(page, 'Ferdige').tap()
+  await expect(row(page, 'B')).toBeFocused()
+  expect(await page.evaluate(() => (window as unknown as { shown: string[] }).shown)).toEqual(['B', 'Ferdige'])
+})

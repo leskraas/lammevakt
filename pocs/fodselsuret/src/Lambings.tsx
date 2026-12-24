@@ -1,4 +1,4 @@
-import { Link, useLocation, useParams, useRouter } from '@tanstack/react-router'
+import { Link, useMatches, useParams, useRouter } from '@tanstack/react-router'
 import { Fragment, type ReactNode, startTransition, useEffect, useId, useLayoutEffect, useOptimistic, useRef, useState } from 'react'
 import type { Reason } from './actions.server'
 import { finish, inTime, lamb, list, start, undo, waterBag } from './api'
@@ -34,7 +34,8 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   const router = useRouter()
   const leave = useLeave()
   const { id: address } = useParams({ strict: false })
-  const place: Place = useLocation().pathname === '/ferdige' ? '/ferdige' : '/' // where a link to a lambing's page is
+  // Where a link to a lambing's page is. From the matched route, as the address above: `useLocation` changes before it.
+  const place: Place = useMatches({ select: (all) => all.at(-1)?.routeId === '/_farm/ferdige' }) ? '/ferdige' : '/'
   const [lambings, setLambings] = useState(first.lambings)
   const [ended, setEnded] = useState(first.ended) // every finished one
   const [finished, setFinished] = useState<Finished[]>([]) // here, since the last start, or with an unsaved step
