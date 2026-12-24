@@ -1,0 +1,40 @@
+Broken on purpose:
+--- a/pocs/fodselsuret/src/Lambings.tsx
++++ b/pocs/fodselsuret/src/Lambings.tsx
+-    const failed = bars.find(({ id, failed }) => id === opened.id && failed)
++    const failed = bars.find(() => false)
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/page.spec.ts:140:1 › with the server stopped an undo on the page changes nothing and says so, until «Prøv igjen» (10.0s)
+
+
+  1) e2e/page.spec.ts:140:1 › with the server stopped an undo on the page changes nothing and says so, until «Prøv igjen» 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.undo')
+    Expected pattern: /^«Vannblære» \d\d:\d\d er ikke angret.Prøv igjen$/
+    Received string:  "Angre «Vannblære» 08:39"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveText" locator('.undo') with timeout 5000ms
+      - waiting for locator('.undo')
+        14 × locator resolved to <div class="undo">…</div>
+           - unexpected value "Angre «Vannblære» 08:39"
+
+
+      144 |   await tap(page, says('Angre «Vannblære» TIME'))
+      145 |   const frame = page.locator('.undo')
+    > 146 |   await expect(frame).toHaveText(says('«Vannblære» TIME er ikke angret.Prøv igjen'))
+          |                       ^
+      147 |   await expect(frame).toHaveCSS('border', '1px dashed rgb(115, 125, 116)')
+      148 |   await expect(page.getByText('20 min siden vannblære')).toBeVisible()
+      149 |   await expect(steps(page)).toHaveCount(2)
+        at /tmp/claude-0/s/769060995533/scratchpad/run.h4h7/wt/56-implement/pocs/fodselsuret/e2e/page.spec.ts:146:23
+
+    Error Context: test-results/page-with-the-server-stopp-47489--says-so-until-«Prøv-igjen»/error-context.md
+
+  1 failed
+    e2e/page.spec.ts:140:1 › with the server stopped an undo on the page changes nothing and says so, until «Prøv igjen» 

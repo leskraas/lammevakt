@@ -1,0 +1,38 @@
+Broken on purpose:
+--- a/pocs/fodselsuret/src/Lambings.tsx
++++ b/pocs/fodselsuret/src/Lambings.tsx
+-        {frames(stepsOf(opened.id, unsaved), opened, goesOn(opened))}
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/page.spec.ts:34:1 › «Endre» opens the page with every step, and both ways back lead to the same lambing, without a request (11.1s)
+
+
+  1) e2e/page.spec.ts:34:1 › «Endre» opens the page with every step, and both ways back lead to the same lambing, without a request › the list is where it was, and the unsaved tap is on both 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.lv-unsaved')
+    Expected pattern: /^«Vannblære» \d\d:\d\d er ikke lagret. Klokka går fortsatt fra \d\d:\d\d.Prøv igjenForkast$/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" locator('.lv-unsaved') with timeout 5000ms
+      - waiting for locator('.lv-unsaved')
+
+
+      68 |       expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0)
+      69 |       await openPage(page, 'C')
+    > 70 |       await expect(page.locator('.lv-unsaved')).toContainText(says('«Vannblære» TIME er ikke lagret. Klokka går fortsatt fra TIME.Prøv igjenForkast'))
+         |                                                 ^
+      71 |       await back()
+      72 |       await expect(page).toHaveURL(url)
+      73 |       await expect(row(page, 'C')).toBeFocused()
+        at /tmp/claude-0/s/769060995533/scratchpad/run.h4h7/wt/56-implement/pocs/fodselsuret/e2e/page.spec.ts:70:49
+        at /tmp/claude-0/s/769060995533/scratchpad/run.h4h7/wt/56-implement/pocs/fodselsuret/e2e/page.spec.ts:64:3
+
+    Error Context: test-results/page-«Endre»-opens-the-pag-4c71e-e-lambing-without-a-request/error-context.md
+
+  1 failed
+    e2e/page.spec.ts:34:1 › «Endre» opens the page with every step, and both ways back lead to the same lambing, without a request 

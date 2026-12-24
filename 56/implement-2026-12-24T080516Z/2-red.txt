@@ -1,0 +1,38 @@
+Broken on purpose:
+--- a/pocs/fodselsuret/src/Lambings.tsx
++++ b/pocs/fodselsuret/src/Lambings.tsx
+-    onBar(bar?.id === id && bar.steps.at(-1)!.id === last.id ? bar : { id, name, steps: [last] })
++    onBar(bar?.id === id && bar.steps.at(-1)!.id === last.id ? bar : bar!)
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/page.spec.ts:117:1 › the page takes back step after step, also after a reload, and the start leads to the list (9.8s)
+
+
+  1) e2e/page.spec.ts:117:1 › the page takes back step after step, also after a reload, and the start leads to the list 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('50 min siden vannblære')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('50 min siden vannblære') with timeout 5000ms
+      - waiting for getByText('50 min siden vannblære')
+
+
+      124 |   await page.reload()
+      125 |   await tap(page, says('Angre «Lam født» TIME'))
+    > 126 |   await expect(page.getByText('50 min siden vannblære')).toBeVisible()
+          |                                                          ^
+      127 |   await expect(steps(page)).toHaveText([says('TIME Fødsel i gang'), says('TIME Vannblære')])
+      128 |   await tap(page, says('Angre «Vannblære» TIME'))
+      129 |   await expect(page.getByText('Pressveer i 1 t 20 min')).toBeVisible()
+        at /tmp/claude-0/s/769060995533/scratchpad/run.h4h7/wt/56-implement/pocs/fodselsuret/e2e/page.spec.ts:126:58
+
+    Error Context: test-results/page-the-page-takes-back-s-5e7ba-the-start-leads-to-the-list/error-context.md
+
+  1 failed
+    e2e/page.spec.ts:117:1 › the page takes back step after step, also after a reload, and the start leads to the list 

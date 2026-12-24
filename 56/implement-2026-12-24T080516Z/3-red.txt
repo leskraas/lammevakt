@@ -1,0 +1,39 @@
+Broken on purpose:
+--- a/pocs/fodselsuret/src/routes/_farm.fodsel.$id.tsx
++++ b/pocs/fodselsuret/src/routes/_farm.fodsel.$id.tsx
++import { inTime, list } from '../api'
+-export const Route = createFileRoute('/_farm/fodsel/$id')({})
++export const Route = createFileRoute('/_farm/fodsel/$id')({ loader: () => list(inTime()) })
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/page.spec.ts:34:1 › «Endre» opens the page with every step, and both ways back lead to the same lambing, without a request (6.8s)
+
+
+  1) e2e/page.spec.ts:34:1 › «Endre» opens the page with every step, and both ways back lead to the same lambing, without a request 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "http://127.0.0.1:4166/_serverFn/5d790bba986c23ffda5d4e57b8d793afcbdc1a8935405f3712266fdfa293f9f4",
+    +   "http://127.0.0.1:4166/_serverFn/5d790bba986c23ffda5d4e57b8d793afcbdc1a8935405f3712266fdfa293f9f4",
+    +   "http://127.0.0.1:4166/_serverFn/5d790bba986c23ffda5d4e57b8d793afcbdc1a8935405f3712266fdfa293f9f4",
+    + ]
+
+      76 |     }
+      77 |   })
+    > 78 |   expect(asked).toEqual([])
+         |                 ^
+      79 | })
+      80 |
+      81 | test('a reload keeps the page, and an address that is no ongoing lambing leads to the list', async ({ page, serve }) => {
+        at /tmp/claude-0/s/769060995533/scratchpad/run.h4h7/wt/56-implement/pocs/fodselsuret/e2e/page.spec.ts:78:17
+
+    Error Context: test-results/page-«Endre»-opens-the-pag-4c71e-e-lambing-without-a-request/error-context.md
+
+  1 failed
+    e2e/page.spec.ts:34:1 › «Endre» opens the page with every step, and both ways back lead to the same lambing, without a request 
