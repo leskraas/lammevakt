@@ -7,7 +7,7 @@ just started: a restart forgets logins and refused files, not pictures.
 The newest of login, wrong password, refused file and picture decides the heading, `getByRole('status')`. The page follows
 within 15 seconds. `login`, `ftp`, `jpeg` and the files are in [receiver.md](receiver.md):
 
-| Do | The heading, with the time | Under the list, in a dashed frame (`.wrong`) |
+| Do | The heading, with the time | Under the list, in a dashed frame (`.lv-unsaved`) |
 | --- | --- | --- |
 | nothing | «Kameraet har ikke logget inn ennå» | |
 | `login cam-9:x` | the same: a mistyped user name looks like no login | |
