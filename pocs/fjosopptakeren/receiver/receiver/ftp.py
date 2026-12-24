@@ -180,7 +180,8 @@ def ftp_server(settings, store, progress):
             progress.wrong_password(username)  # the password that was tried goes no further
 
         def log_not_stored(self, camera, reason):
-            """Every file that is not stored passes here."""
+            """Every file that is not stored passes here, except a second upload
+            started while one is under way (see NameOnlyFolders.open)."""
             logging.warning("picture not stored camera=%s reason=%s", camera, reason)
             progress.not_stored(camera, reason)
 
