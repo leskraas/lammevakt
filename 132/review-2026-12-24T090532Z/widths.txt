@@ -1,0 +1,30 @@
+list, every width 170-420 px: 170: outside lv-unsaved: «Vannblære» 10:04
+  171: outside lv-unsaved: «Vannblære» 10:04
+  172: outside lv-unsaved: «Vannblære» 10:04
+  173: outside lv-unsaved: «Vannblære» 10:04
+  174: outside lv-unsaved: «Vannblære» 10:04
+  175: outside lv-unsaved: «Vannblære» 10:04
+  176: outside lv-unsaved: «Vannblære» 10:04
+  177: outside lv-unsaved: «Vannblære» 10:04
+  178: outside lv-unsaved: «Vannblære» 10:04
+  195: again x47 y810 w101 | drop x47 y866 w101 | water x32 y438 w131 | lamb x32 y502 w131 | edit x110 y566 w67
+  260: again x47 y495 w166 | drop x47 y551 w166 | water x32 y273 w94 | lamb x134 y273 w94 | edit x175 y337 w67
+  300: again x47 y495 w206 | drop x47 y551 w206 | water x32 y273 w114 | lamb x154 y273 w114 | edit x215 y337 w67
+  301: again x47 y431 w104 | drop x159 y431 w85 | water x32 y273 w84 | lamb x124 y273 w84 | edit x216 y273 w67
+  390: again x47 y361 w104 | drop x159 y361 w85 | water x32 y225 w129 | lamb x169 y225 w129 | edit x305 y225 w67
+page-step, every width 170-420 px: nothing cut, nothing outside, page no wider than the phone
+  195: again x31 y399 w133 | drop x31 y455 w133
+  260: again x31 y335 w198 | drop x31 y391 w198
+  300: again x31 y335 w238 | drop x31 y391 w238
+  301: again x31 y335 w104 | drop x143 y335 w85
+  390: again x31 y273 w104 | drop x143 y273 w85
+page-both, every width 170-420 px: nothing cut, nothing outside, page no wider than the phone
+  195: again x31 y399 w133 | drop x31 y455 w133
+  260: again x31 y335 w198 | drop x31 y391 w198
+  300: again x31 y335 w238 | drop x31 y391 w238
+  301: again x31 y335 w104 | drop x143 y335 w85
+  390: again x31 y273 w104 | drop x143 y273 w85
+page with a long time, 170-420 px (only faults and three samples are listed):
+  180: «1 t 30 min» on 2 line(s)
+  195: «1 t 30 min» on 1 line(s)
+  390: «1 t 30 min» on 1 line(s)
