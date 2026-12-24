@@ -1,5 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 
+/** `work`, but no sooner than 600 ms after the tap: long enough to be read, and the second tap of a double tap still meets the button, not what lies behind it. */
+export const unhurried = <T,>(work: Promise<T>) => Promise.allSettled([work, new Promise((done) => setTimeout(done, 600))]).then(() => work)
+
 /** For a button that goes away: `onGone` then moves the focus on, if it was on the button. */
 export function useGoingButton(onGone: () => void) {
   const button = useRef<HTMLButtonElement>(null)
@@ -23,7 +26,7 @@ export function Retry({ ask, onGone, about }: { ask: () => Promise<void>; onGone
     button.current?.focus() // Safari does not focus a button that is tapped
     if (busy) return
     setBusy(true)
-    await Promise.all([ask(), new Promise((done) => setTimeout(done, 600))]) // long enough to be read
+    await unhurried(ask())
     setBusy(false)
   }
   return <button className="lv-btn" ref={button} type="button" aria-disabled={busy} aria-describedby={about} onClick={retry}>{busy ? 'Prøver' : 'Prøv igjen'}</button>

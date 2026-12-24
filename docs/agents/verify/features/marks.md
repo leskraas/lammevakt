@@ -11,8 +11,8 @@
   new tap waits for the same answer. A reload forgets it. The other button makes its own.
 - Refused, or no answer in 10 seconds: «Lam født 03:12 er ikke lagret.», dashed, never amber. The same button within 60 seconds of
   the first tap sends the same mark, with its first time. If it was stored after all, the answer is the mark that is there.
-- «Angre» takes the stored mark back. The button has the `control` tone and `aria-busy` while it waits, and more taps on it do nothing. Then
-  the bar goes, nothing moves, and the focus is on the heading «Fjøset».
+- «Angre» takes the stored mark back. The button has the `control` tone and `aria-busy` while it waits, for at least 600 ms, and more taps
+  on it do nothing, so a double tap never reaches the link behind. Then the bar goes, nothing moves, and the focus is on the heading «Fjøset».
 - «Angre» refused, or no answer in 10 seconds: «Lam født 03:12 er ikke angret.», dashed, without the check, with «Prøv igjen» and the focus
   still on the button. A mark that is already gone counts as taken back.
 - From the tap on «Angre» its mark no longer counts: the same button makes a new one, also within 60 seconds. An «Angre» that then fails
@@ -22,7 +22,8 @@
 - With `DATABASE_URL` missing or wrong only marking fails, and the app's output says why.
 
 Not here yet: «Prøv igjen» for a mark that is not stored, and the list of marks (#19). The bar tells about one mark: one that is not stored
-takes it, and a new tap takes it back. On a phone on its side the buttons lie over the facts until the page is scrolled.
+takes it, and a new tap takes it back. So a mark that is not taken back is out of sight, and still stored, when another then fails to be stored
+(#149), or when the page is left before the answer (#151). On a phone on its side the buttons lie over the facts until the page is scrolled.
 
 ## How to get to it
 

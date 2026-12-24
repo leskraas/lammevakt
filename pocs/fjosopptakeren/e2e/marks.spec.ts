@@ -190,6 +190,30 @@ test('«Angre» takes the stored mark back: the bar goes, nothing moves, and the
   expect((await resend(page, sent[0])).id, 'the mark was gone').not.toBe(id)
 })
 
+test('the second tap of a double tap on «Angre» does nothing, also when the answer came between them', async ({ page, barn }) => {
+  await barn.upload(page, '#345')
+  await page.setViewportSize({ width: 375, height: 667 })
+  await page.goto(barn.url)
+  await expect(page.getByText('Kameraet sender')).toBeVisible()
+  await lamb(page).tap()
+  const box = (await angre(page).boundingBox())!
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  const behind = async () => {
+    const link = (await page.getByRole('link', { name: 'Tall for 7 dager' }).boundingBox())!
+    return link.y + link.height / 2 - y
+  }
+  await page.evaluate((far) => scrollBy(0, far), await behind())
+  expect(Math.abs(await behind()), 'a link lies behind the button').toBeLessThan(2)
+  const undone = page.waitForResponse((answer) => answer.request().method() === 'POST')
+  await page.touchscreen.tap(x, y)
+  await (await undone).finished()
+  await page.waitForTimeout(100)
+  await page.touchscreen.tap(x, y)
+  await expect(bar(page)).toBeEmpty()
+  await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeFocused()
+  expect(new URL(page.url()).pathname).toBe('/')
+})
+
 test('«Angre» refused or without an answer in 10 seconds says so, and «Prøv igjen» takes back that mark alone, also when it is already gone', async ({ page, barn }) => {
   test.setTimeout(60_000)
   barn.setClock(NOW)

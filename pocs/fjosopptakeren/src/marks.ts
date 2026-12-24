@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { removeMark, saveMark, type Kind } from './api'
+import { unhurried } from './Retry'
 import { MINUTE } from './times'
 
 /** How long a mark may wait for its answer before it counts as not stored, or not taken back. */
@@ -49,7 +50,7 @@ export function useMarks(now: () => number) {
     if (last[kind]?.id === id) delete last[kind] // it no longer counts, so a tap from now on is a new mark
     setBar({ ...bar, undoing: true })
     try {
-      await removeMark({ data: id, signal: AbortSignal.timeout(MARK_PATIENCE) })
+      await unhurried(removeMark({ data: id, signal: AbortSignal.timeout(MARK_PATIENCE) }))
       setBar((shown) => (isSame(shown, bar) ? null : shown))
     } catch {
       setBar({ ...bar, state: 'kept' }) // also from a later mark, as one that is not stored
