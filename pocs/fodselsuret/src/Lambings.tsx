@@ -53,7 +53,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   const nextStartFrom = useRef(0)
   const answeredAt = useRef(0) // by the phone's clock
   const opened = lambings.find(({ id }) => String(id) === address)
-  const wasOpened = useRef(opened?.scrollIntoView({ block: 'nearest' }))
+  const wasOpened = useRef(opened?.id)
   const leftAt = useRef<{ id: number; top: number }>(undefined) // where on the screen a lambing was when its page was opened
 
   const serverTime = () => Date.now() + phoneIsBehind.current
@@ -143,7 +143,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
     const bar = focused?.closest<HTMLElement>('.lv-undo')
     if (bar && allUndos() !== undosBefore) focusLambing(Number(bar.dataset.lambing))
     const row = focused?.closest<HTMLElement>('.lv-lamb')
-    const tap = unsavedTaps().find((tap) => rowOfTap(tap) === row?.scrollIntoView({ block: 'nearest' }))
+    const tap = unsavedTaps().find((tap) => rowOfTap(tap) === row?.id)
     const noneToRetry = !unsavedTaps().some((tap) => rowOfTap(tap) === row?.id && !tap.refused) // «Prøv igjen» goes, but not a refused step's frame
     const started = next?.lambings.find(({ key }) => row?.id === `start-${key}`)
     if (started) setChanged({ row: rowOf(started.id), by: 'start' })
