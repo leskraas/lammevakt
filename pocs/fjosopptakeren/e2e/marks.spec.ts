@@ -1,5 +1,5 @@
 import { expect, type Page, type Request, type Response, type Route } from '@playwright/test'
-import { asksFor, expectGoodPage, test } from './barn'
+import { asksFor, CODE, expectGoodPage, test } from './barn'
 
 test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to anything
 
@@ -250,6 +250,16 @@ test('«Angre» refused or without an answer in 10 seconds says so, and «Prøv 
   await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeFocused()
   expect((await resend(page, sent[0])).id, 'the other mark is still there').toBe(other.id)
   expect((await resend(page, sent[1])).id, 'the mark was gone').not.toBe(mine.id)
+})
+
+test('«Angre» on a mark that went with the whole database counts as taken back', async ({ page, barn }) => {
+  await open(page, barn.url)
+  await lamb(page).tap()
+  await expect(angre(page)).toBeVisible(inTime)
+  await barn.changeCode(CODE) // the same code: the app starts again, without a table
+  await angre(page).tap()
+  await expect(bar(page)).toBeEmpty(inTime)
+  expect(barn.log()).not.toContain('not removed')
 })
 
 for (const end of ['goes through', 'is refused'] as const) {

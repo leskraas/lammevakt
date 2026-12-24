@@ -64,6 +64,9 @@ function logFailure(what: string, error: unknown) {
   console.error(`${what}:`, message.split(': ')[0], sourceError?.cause?.code ?? sourceError?.name ?? '')
 }
 
+/** The first mark makes the table, so without it nothing is marked. */
+const hasNoTable = (error: unknown) => (error as { code?: string }).code === '42P01'
+
 /** Shorter than the page's own, so that the log says why it got no answer. */
 const LIST_PATIENCE = 4_000
 
@@ -73,7 +76,7 @@ export async function listMarks(camera: string): Promise<Mark[]> {
     const query = await database()
     return (await query(`select ${COLUMNS} from mark where camera = $1 order by mark.at desc, id desc`, [camera], LIST_PATIENCE)) as Mark[]
   } catch (error) {
-    if ((error as { code?: string }).code === '42P01') return [] // no table: nothing has been marked yet
+    if (hasNoTable(error)) return []
     logFailure('The marks are not read', error)
     throw new Error('Not read')
   }
@@ -94,14 +97,16 @@ export async function storeMark(camera: string, kind: Kind, at: number): Promise
 
 /** Removes one mark. One that is already gone is no error, so it is safe to send twice. */
 export async function dropMark(camera: string, id: number) {
-  await change('The mark is not removed', database(), 'delete from mark where id = $1 and camera = $2', [id, camera])
+  await change('The mark is not removed', database(), 'delete from mark where id = $1 and camera = $2', [id, camera], hasNoTable)
 }
 
-async function change(failure: string, connection: Promise<Query>, sql: string, params: unknown[]) {
+/** `isDone`: says of an error that there was nothing to change. */
+async function change(failure: string, connection: Promise<Query>, sql: string, params: unknown[], isDone = (_error: unknown) => false) {
   try {
     const query = await connection
     return await query(sql, params)
   } catch (error) {
+    if (isDone(error)) return []
     logFailure(failure, error)
     throw new Error(failure)
   }
