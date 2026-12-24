@@ -31,6 +31,7 @@ OTHER_PASSWORD = "another-made-up-one"  # cam-2's
 GOOD = f'key = "{KEY}"\n[cameras]\ncam-1 = "{PASSWORD}"\n'
 QUIET_AFTER_1_S = "import receiver.ftp; receiver.ftp.Upload.timeout = 1"
 NO_CONNECTION_AFTER_1_S = "import receiver.ftp; receiver.ftp.PassiveDTP.timeout = 1"
+REFUSED_AFTER_200_MS = "import receiver.ftp; receiver.ftp.FTPHandler.auth_failed_timeout = 0.2"  # not 3 seconds
 FULL_AFTER_50_KB = "import resource; resource.setrlimit(resource.RLIMIT_FSIZE, (50_000, 50_000))"
 CLOCK_STOPPED = (
     "import datetime, receiver.store; receiver.store.datetime = type('Stopped', (datetime.datetime,),"
@@ -652,7 +653,7 @@ class ReceiverTest(unittest.TestCase):
                 ftp.putcmd(f"PASS {password}")
             else:
                 self.assert_refused("530", ftp.sendcmd, f"PASS {password}")
-        time.sleep(4 if hang_up else 0.2)  # pyftpdlib waits 3 seconds before it refuses
+        time.sleep(0.5 if hang_up else 0.2)  # past REFUSED_AFTER_200_MS, when the answer is not read
 
     def test_30_the_setup_says_what_the_camera_needs_and_how_far_it_has_come(self):
         self.start()
@@ -681,7 +682,7 @@ class ReceiverTest(unittest.TestCase):
         self.assertEqual(self.setup("cam-2"), {"camera": "cam-2", **nothing, "ftp": account})
 
     def test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing(self):
-        self.start()
+        self.start(REFUSED_AFTER_200_MS)
         before, tried = self.setup(), "a-password-somebody-tried"
         for name in ("cam-9", "anonymous", PASSWORD, "CAM-1"):
             self.refused_login(name, tried)
