@@ -1,0 +1,5 @@
+private network namespace; a stranger's server holds ports 4100-4199 and answers 200; playwright test page serve --workers=2
+=== origin/main bf4781b: exit 1
+      1 11 failed
+=== head 313a385: exit 0
+      1 13 passed (1.0m)

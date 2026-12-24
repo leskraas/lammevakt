@@ -1,0 +1,143 @@
+
+> fjosopptakeren@ test /tmp/claude-0/s/791467681949/scratchpad/run/wt/145-qa/pocs/fjosopptakeren
+> cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t . && cd .. && playwright test
+
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+.............................
+----------------------------------------------------------------------
+Ran 29 tests in 16.108s
+
+OK
+(node:18091) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 92 tests using 2 workers
+
+(node:18107) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18109) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓   1 e2e/code.spec.ts:29:1 › without the code every address shows only the code page, and a picture or a data call gives nothing (1.4s)
+  ✓   2 e2e/code.spec.ts:77:1 › a phone let in meanwhile, in another tab, gets the page whatever it types (2.6s)
+  ✓   3 e2e/code.spec.ts:87:1 › the right code opens the page asked for, once per phone for over 90 days, and is found nowhere (3.1s)
+  ✓   4 e2e/code.spec.ts:122:1 › a wrong code says so without the page loading again, and lets nobody in (3.4s)
+
+  ✓   5 e2e/code.spec.ts:151:3 › at 03:12:20 › the tenth wrong code is refused until a time, and then the right one is too, but a phone let in notices nothing (6.8s)
+
+  ✓   6 e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it (14.4s)
+  ✓   8 e2e/code.spec.ts:250:1 › a phone that opens the app with a login from the old code is told that the code is changed (1.3s)
+  ✓   9 e2e/code.spec.ts:266:1 › the code page and the page behind it have the name, the icon and the way to open for the home screen (931ms)
+  ✓  10 e2e/code.spec.ts:303:1 › without an answer the door stays shut within 7 seconds, and what was typed is still there (16.1s)
+  ✓  11 e2e/code.spec.ts:334:1 › the form works without the script too, and never puts the code in an address (904ms)
+  ✓  12 e2e/code.spec.ts:348:1 › a browser that refuses to store anything gets in too (2.0s)
+  ✓  13 e2e/code.spec.ts:357:1 › the opened page leaves the focus where the farmer has moved it meanwhile (1.7s)
+  ✓  14 e2e/code.spec.ts:372:3 › without the receiver’s key › the door stays shut, also for a login made without it, and only the log says why (1.6s)
+  ✓  15 e2e/code.spec.ts:390:5 › with a FARM_CODE of 0 characters › the door stays shut, and only the log says why (2.2s)
+  ✓   7 e2e/code.spec.ts:222:1 › while the code page is slow to come, a refused page shows nothing, and it asks for it again when that came to nothing (36.2s)
+  ✓  16 e2e/code.spec.ts:390:5 › with a FARM_CODE of 8 characters › the door stays shut, and only the log says why (2.4s)
+  ✓  17 e2e/code.spec.ts:390:5 › with a FARM_CODE of 208 characters › the door stays shut, and only the log says why (2.5s)
+  ✓  18 e2e/code.spec.ts:405:1 › «Åpne» is where the sketch has it, also on a phone on its side (719ms)
+  ✓  19 e2e/natta.spec.ts:10:1 › «Se natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time (3.6s)
+  ✓  21 e2e/natta.spec.ts:80:1 › a stretch of more than 10 minutes without pictures is a row between its pictures, counted, and at its place on the line (1.4s)
+  ✓  20 e2e/natta.spec.ts:41:1 › the page says that it fetches, that the camera has sent nothing, and when the first picture of a new camera came (4.7s)
+  ✓  23 e2e/natta.spec.ts:121:1 › after 52 hours without a picture that one gap is the whole day (2.7s)
+  ✓  24 e2e/natta.spec.ts:132:1 › a gap that has just begun is an open frame that ends where the line does (1.4s)
+  ✓  22 e2e/natta.spec.ts:104:1 › a gap going on now stands on top in amber, and one from before the day keeps its length and has its date (7.4s)
+  ✓  26 e2e/natta.spec.ts:166:1 › the most gaps a day can have are asked for once, in under 35 kB (891ms)
+  ✓  25 e2e/natta.spec.ts:145:1 › 28 gaps, the longest texts and pictures alone between two gaps fit on every width (4.9s)
+  ✓  28 e2e/natta.spec.ts:216:1 › a small picture that can’t be fetched becomes a dashed box with its time, and nothing around it moves (2.8s)
+  ✓  27 e2e/natta.spec.ts:176:1 › a day of 17,280 pictures is asked for once, in under 20 kB, only the small pictures near the screen are fetched, and nothing moves when they come (3.7s)
+  ✓  30 e2e/natta.spec.ts:283:1 › without an answer in 5 seconds the page says so, never in amber, and «Prøv igjen» asks again and moves the focus to «Natta» (9.2s)
+  ✓  31 e2e/natta.spec.ts:310:1 › taken up again while it asks, the page does not say that no answer came (1.7s)
+  ✓  29 e2e/natta.spec.ts:243:1 › between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place (11.1s)
+  ✓  32 e2e/natta.spec.ts:321:1 › a new day tries only the failed pictures near the screen again (3.2s)
+
+  ✓  34 e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came (4.9s)
+
+  ✓  35 e2e/newest.spec.ts:53:1 › for the first 5 seconds without the picture the page says that it is fetching, never a time over an empty box (1.4s)
+
+  ✓  33 e2e/natta.spec.ts:348:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays (16.5s)
+
+  ✓  37 e2e/newest.spec.ts:121:1 › a new picture takes the old one’s place by itself, together with its time and age (8.1s)
+
+  ✓  36 e2e/newest.spec.ts:83:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends (26.1s)
+
+  ✓  38 e2e/newest.spec.ts:155:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (32.0s)
+
+  ✓  39 e2e/newest.spec.ts:211:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when (26.0s)
+
+  ✓  41 e2e/newest.spec.ts:309:1 › a question that fails at once leaves the page as it is for 5 seconds, and «Prøv igjen» asks at once (17.0s)
+
+  ✓  42 e2e/newest.spec.ts:362:1 › a download that stalls for 5 seconds is no answer either, with and without an earlier picture, and is started again (31.2s)
+
+  ✓  40 e2e/newest.spec.ts:256:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back (57.1s)
+
+  ✓  44 e2e/newest.spec.ts:419:1 › an answer and a picture that each take 3 seconds are not a stall: the picture is fetched once and shown (6.9s)
+
+  ✓  45 e2e/newest.spec.ts:436:1 › a download that stops halfway is no answer, counted from the last that came (8.9s)
+
+  ✓  46 e2e/newest.spec.ts:460:1 › a picture that can’t be drawn goes on reading as no contact, and one the browser never finishes drawing is fetched again (21.2s)
+
+  ✓  43 e2e/newest.spec.ts:393:1 › a picture on its way over a slow link is contact, also after a question that failed (54.7s)
+
+  ✓  47 e2e/newest.spec.ts:481:1 › taken up after two hours the page fetches, over a dimmed picture, and does not say what it knew or count the sleep (17.6s)
+
+  ✓  48 e2e/newest.spec.ts:536:1 › a slow answer does not make the picture older (5.2s)
+  ✓  49 e2e/newest.spec.ts:550:1 › a phone whose clock is an hour wrong shows the same age (1.5s)
+
+  ✓  51 e2e/newest.spec.ts:599:1 › on a phone on its side the picture, the age and the facts are all on the screen (10.9s)
+
+  ✓  50 e2e/newest.spec.ts:566:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again (23.4s)
+
+  ✓  52 e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 38 min old and no answer, and «Prøv igjen» fits between (16.2s)
+
+  ✓  53 e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 52 t 48 min old and no answer, and «Prøv igjen» fits between (16.1s)
+
+  ✓  54 e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 120 t 48 min old and no answer, and «Prøv igjen» fits between (16.1s)
+
+  ✓  55 e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 200 t 48 min old and no answer, and «Prøv igjen» fits between (16.1s)
+
+  ✓  57 e2e/newest.spec.ts:658:1 › leaving Fjøset lets its picture go, so a night of going back and forth does not fill the phone (634ms)
+  ✓  58 e2e/newest.spec.ts:668:1 › a wrong address answers in Norwegian (2.0s)
+  ✓  56 e2e/newest.spec.ts:640:3 › «Se natta» and «Tall for 7 dager» stand still with a new picture, one 1008 t 48 min old and no answer, and «Prøv igjen» fits between (16.2s)
+
+  ✓  60 e2e/tall.spec.ts:13:1 › the known set: from «Fjøset» to the numbers, and each one is what the uploaded pictures give by hand (3.1s)
+  ✓  59 e2e/receiver.spec.ts:9:1 › whatever goes wrong with the receiver, the caller hears only "No answer" and the log says why, without the key (5.1s)
+
+  ✓  62 e2e/tall.spec.ts:71:1 › in the home-screen app the page’s own ground stays behind the status bar, and the headings stick below it (982ms)
+  ✓  61 e2e/tall.spec.ts:42:1 › a silent camera: days without pictures say so, gaps stand whole over midnight, and from 22 the new night counts (3.2s)
+
+  ✓  64 e2e/tall.spec.ts:124:1 › a tap on the link when the phone has lost its line still opens the page, which says so (1.3s)
+  ✓  65 e2e/tall.spec.ts:133:1 › one question when it is opened, taken up and for each tap, one at a time, in one status, on a page with its own name (2.5s)
+
+  ✓  66 e2e/tall.spec.ts:166:1 › the clocks go forward: that night is 7 hours and that day 23 (848ms)
+  ✓  63 e2e/tall.spec.ts:93:1 › before there are numbers the page says why, and it asks again when it is taken up (9.7s)
+  ✓  67 e2e/ten.spec.ts:26:1 › a tap on a picture in Natta opens its ten minutes on that picture, and «Forrige» and «Neste» step through every one (4.2s)
+  ✓  68 e2e/ten.spec.ts:89:1 › the slider reaches any picture in one drag and with the keyboard, and with one picture it is hidden and nothing moves (1.8s)
+  ✓  69 e2e/ten.spec.ts:127:1 › the buttons go on into the ten minutes before and after, also across a gap, and «Natta» is still one step back (2.6s)
+  ✓  71 e2e/ten.spec.ts:220:1 › a list that has not come in 5 seconds says so where the count and the slider stand, nothing moves, and «Prøv igjen» brings it (9.2s)
+  ✓  72 e2e/ten.spec.ts:281:1 › a button into other ten minutes opens the nearest end of them, also when two pictures were numbered in the other order (1.3s)
+  ✓  73 e2e/ten.spec.ts:300:1 › a jump in the history between two ten minutes shows the ones in the address (1.2s)
+  ✓  70 e2e/ten.spec.ts:182:1 › taps while the list is on its way are kept, and taken when it comes, also on into other ten minutes (15.1s)
+  ✓  74 e2e/ten.spec.ts:320:1 › on a phone on its side the picture fills the height, and all the rest is beside it without scrolling (4.3s)
+  ✓  75 e2e/ten.spec.ts:360:1 › while a picture is slow the time, the count and the slider follow at once, and the old picture is dimmed with «Henter» on it (3.5s)
+  ✓  76 e2e/ten.spec.ts:384:1 › a picture that can’t be fetched has a dashed frame with «Prøv igjen», and the others can still be stepped to (5.3s)
+  ✓  78 e2e/ten.spec.ts:455:1 › on a slow link the picture wanted does not wait for those passed by or fetched ahead (8.1s)
+  ✓  79 e2e/ten.spec.ts:472:1 › opened by its address without contact the page says which ten minutes it can’t show, in a dashed frame (2.4s)
+  ✓  77 e2e/ten.spec.ts:435:1 › a picture that stands still counts as not fetched after 20 seconds, and is shown all the same if it comes (22.8s)
+  ✓  80 e2e/ten.spec.ts:482:1 › stepping forward on a normal link never shows «Henter», each picture comes once, and a drag fetches only where the finger rests (8.6s)
+  ✓  81 e2e/ten.spec.ts:514:3 › the night the clocks go back › ten minutes that have not started are whole, and the ones that run end now (994ms)
+  ✓  82 e2e/ten.spec.ts:521:3 › the night the clocks go back › each 02:20 has its own address, a reload opens the same one, and another address is no page (2.0s)
+  ✓  83 e2e/ten.spec.ts:543:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again (3.9s)
+  ✓  84 e2e/ten.spec.ts:594:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may (4.7s)
+  ✓  86 e2e/ten.spec.ts:655:1 › the page for ten minutes does not stay in the phone when it is left, though its pictures do (1.2s)
+  ✓  87 e2e/ten.spec.ts:668:1 › leaving Natta lets go of its pictures, small and large, so they do not stay in the phone (1.6s)
+  ✓  85 e2e/ten.spec.ts:630:1 › a small picture still on its way when ten minutes are opened is not downloaded again on the way back (5.7s)
+  ✓  88 e2e/ten.spec.ts:683:1 › the phone taken up on ten minutes asks for the day then, so going back asks for nothing and the farmer is not moved again (3.0s)
+  ✓  90 e2e/ten.spec.ts:748:1 › Natta opened again after a question without an answer asks again (1.0s)
+  ✓  89 e2e/ten.spec.ts:713:1 › back in a newer day the opened picture stands where it stood, with the focus. Has it left the day, the focus is on «Natta» (4.0s)
+  ✓  92 e2e/ten.spec.ts:802:1 › a press on a picture in Natta answers with its tone, also with reduced motion (987ms)
+  ✓  91 e2e/ten.spec.ts:772:1 › the walk from Natta and back works with the keyboard alone, at every width (3.9s)
+
+  92 passed (6.4m)

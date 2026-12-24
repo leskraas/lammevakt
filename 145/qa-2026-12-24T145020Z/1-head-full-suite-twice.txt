@@ -1,0 +1,17 @@
+two copies of the whole suite, started 1 s apart, in two checkouts
+=== full suite, run a: exit 0
+
+Running 106 tests using 2 workers
+
+farm codes refused for 10 minutes, after 10 wrong ones
+farm codes refused for 10 minutes, after 10 wrong ones
+
+  106 passed (5.1m)
+=== full suite, run b: exit 0
+
+Running 106 tests using 2 workers
+
+farm codes refused for 10 minutes, after 10 wrong ones
+farm codes refused for 10 minutes, after 10 wrong ones
+
+  106 passed (5.1m)

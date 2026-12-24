@@ -1,0 +1,2 @@
+server A http://127.0.0.1:33981/ lambings after reload: ["Ny A","Søye A"] console errors: 0
+server B http://127.0.0.1:36271/ lambings after reload: ["Ny B","Søye B"] console errors: 0
