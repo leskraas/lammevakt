@@ -72,6 +72,7 @@ main { max-width: 600px; margin: 0 auto; padding: 0 16px calc(max(var(--dock) + 
 main > .lv-muted { margin-top: 15px; }
 .head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .head > div { display: flex; flex-wrap: wrap; align-items: baseline; align-content: start; gap: 0 10px; min-width: 0; min-height: 48px; padding-top: 11px; }
+@media (max-width:250px) { .head { flex-wrap: wrap; justify-content: flex-end; gap: 0; } .head > div { flex-basis: 100%; } } /* a phone with the text at 200 %: «Ferdig» below, so the name has the whole width */
 .lv-lamb:focus { outline: none; }
 .head .lv-btn { flex: none; align-self: start; margin-right: -14px; }
 .not-started h2 { padding: 6px 0 12px; }
