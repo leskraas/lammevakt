@@ -28,6 +28,24 @@ async function save(mark: Mark) {
 
 const isSame = (one: Tapped | null, other: Tapped) => one?.kind === other.kind && one.at === other.at
 
+/** The marks being taken back. They outlive the page too, and `last` no longer has them. */
+const goingBack = new Set<Promise<unknown>>()
+
+function takeBack(id: number) {
+  const answer = removeMark({ data: id, signal: AbortSignal.timeout(MARK_PATIENCE) })
+  goingBack.add(answer)
+  const done = () => goingBack.delete(answer)
+  answer.then(done, done)
+  return answer
+}
+
+/** Ends when no mark is on its way to be stored or taken back, whatever the answers were, and fails when `signal` gives up the wait. */
+export const marksAnswered = (signal: AbortSignal) =>
+  Promise.race([
+    Promise.allSettled([...Object.values(last).map(({ answered }) => answered), ...goingBack]),
+    new Promise<never>((_, giveUp) => signal.addEventListener('abort', giveUp)),
+  ])
+
 /** Marks a moment with one tap. `bar`: the mark to tell about. `undo`: takes that mark back. `now`: the time a tap gets. */
 export function useMarks(now: () => number) {
   const [bar, setBar] = useState<Tapped | null>(null)
@@ -50,7 +68,7 @@ export function useMarks(now: () => number) {
     if (last[kind]?.id === id) delete last[kind] // it no longer counts, so a tap from now on is a new mark
     setBar({ ...bar, undoing: true })
     try {
-      await unhurried(removeMark({ data: id, signal: AbortSignal.timeout(MARK_PATIENCE) }))
+      await unhurried(takeBack(id))
       setBar((shown) => (isSame(shown, bar) ? null : shown))
     } catch {
       setBar({ ...bar, state: 'kept' }) // also from a later mark, as one that is not stored

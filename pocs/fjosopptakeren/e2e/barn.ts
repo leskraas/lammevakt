@@ -72,19 +72,23 @@ export type Barn = {
 }
 
 /** Runs the real receiver and the built app. The phone has given the farm's code, unless `letIn` is false. */
-export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; appKey: string; databaseUrl: string; keyPair: { public: string; private: string } }>({
+export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; appKey: string; databaseUrl: string; preload: string; keyPair: { public: string; private: string } }>({
   letIn: [true, { option: true }],
   farmCode: [` ${CODE}\n`, { option: true }],
   /** The receiver's key as the app has it. */
   appKey: [KEY, { option: true }],
   databaseUrl: ['memory', { option: true }],
+  /** JavaScript the app's server runs before the app. */
+  preload: ['', { option: true }],
   keyPair: [makeKeyPair(), { option: true }],
-  barn: async ({ request, context, letIn, farmCode, appKey, databaseUrl, keyPair }, use) => {
+  barn: async ({ request, context, letIn, farmCode, appKey, databaseUrl, preload, keyPair }, use) => {
     const [app, http, ftp] = await freePorts(3)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
     writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
-    const env = { ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: appKey, FARM_CODE: farmCode, DATABASE_URL: databaseUrl, VAPID_PUBLIC_KEY: keyPair.public, VAPID_PRIVATE_KEY: keyPair.private, HOST: '127.0.0.1', PORT: String(app) }
+    const receiverUrl = `http://127.0.0.1:${http}`
+    const env: NodeJS.ProcessEnv = { ...process.env, RECEIVER_URL: receiverUrl, RECEIVER_KEY: appKey, FARM_CODE: farmCode, DATABASE_URL: databaseUrl, VAPID_PUBLIC_KEY: keyPair.public, VAPID_PRIVATE_KEY: keyPair.private, HOST: '127.0.0.1', PORT: String(app) }
+    if (preload) env.NODE_OPTIONS = `--import data:text/javascript,${encodeURIComponent(preload)}`
     // Its own process group, since uv starts the receiver as a child.
     const receiver = spawn('uv', ['run', '--frozen', 'python', '-c', RECEIVER, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
     let log = ''
@@ -112,16 +116,16 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
     const shut = (address: string) =>
       expect.poll(() => request.get(address).then((answer) => answer.status(), () => 0), { message: address, timeout: 20_000 }).toBe(401)
     try {
-      await shut(env.RECEIVER_URL)
+      await shut(receiverUrl)
       await shut(url)
       expect([receiver.exitCode, server.exitCode], 'both are ours, not another run’s').toEqual([null, null])
       if (letIn) await context.request.post(url, { form: { code: CODE } })
       await use({
         url,
-        receiver: env.RECEIVER_URL,
+        receiver: receiverUrl,
         log: () => log,
         async receivedAt() {
-          const answer = await request.get(`${env.RECEIVER_URL}/cameras/cam-1/newest`, { headers: { authorization: `Bearer ${KEY}` } })
+          const answer = await request.get(`${receiverUrl}/cameras/cam-1/newest`, { headers: { authorization: `Bearer ${KEY}` } })
           return new Date((await answer.json()).picture.receivedAt)
         },
         async draw(page, colour, height = 960) {
