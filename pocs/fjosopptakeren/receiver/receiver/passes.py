@@ -1,7 +1,16 @@
 import secrets
 import time
+from typing import NamedTuple
 
 LASTS = 15 * 60  # seconds
+
+
+class Setup(NamedTuple):
+    """What a pass is for."""
+
+    camera: str
+    host: str  # the receiver's name, for the camera
+    app: str  # the app's address, for the page
 
 
 class Passes:
@@ -11,15 +20,16 @@ class Passes:
     def __init__(self):
         self._given = {}
 
-    def give(self, what):
+    def give(self, setup):
+        """A new pass. It is a secret: never log it."""
         now = time.monotonic()
-        for old in [name for name, (until, _) in list(self._given.items()) if until <= now]:
+        for old in [given for given, (until, _) in list(self._given.items()) if until <= now]:
             self._given.pop(old, None)
-        name = secrets.token_urlsafe(32)
-        self._given[name] = now + LASTS, what
-        return name
+        new = secrets.token_urlsafe(32)
+        self._given[new] = now + LASTS, setup
+        return new
 
-    def opens(self, name):
-        """What it was given for, or None when it is unknown or its time is out."""
-        until, what = self._given.get(name, (0, None))
-        return what if time.monotonic() < until else None
+    def opens(self, given):
+        """The setup it was given for, or None when it is unknown or its time is out."""
+        until, setup = self._given.get(given, (0, None))
+        return setup if time.monotonic() < until else None

@@ -152,7 +152,7 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 | `500 {"error": "the pictures can't be read"}` | the disk or the index failed; the log says how |
 
 `POST /cameras/cam-1/pass` with `{"host": "<the receiver's name>", "app": "<the app's address>"}` gives `{"address": "…", "pass": "…"}`,
-or `409` without a `passive_address`. For 15 minutes, or until a restart, the pass opens `GET /kamera/pass`: the upload account and its logins.
+`400` without both of them, or `409` without a `passive_address`. For 15 minutes, or until a restart, the pass opens `GET /kamera/pass`: the upload account and its logins.
 
 After a try of the farm's code the app sends `POST /code/right` or `POST /code/wrong`, never the code itself:
 

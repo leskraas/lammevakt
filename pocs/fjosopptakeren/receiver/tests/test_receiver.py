@@ -742,6 +742,8 @@ class ReceiverTest(unittest.TestCase):
         for wrong in (None, "", "Bearer ", "Bearer wrong", f"Bearer {KEY}"):
             self.assertEqual(self.ask("/kamera/pass", wrong)[0], 401, wrong)
         self.assertEqual(self.ask("/cameras/cam-9/pass", method="POST", body=b"{}")[0], 404)
+        for wrong in (None, b"", b"{", b"{}", b"[]", b'{"host": "", "app": "a"}', b'{"host": "a", "app": 1}'):
+            self.assertEqual(self.ask("/cameras/cam-1/pass", method="POST", body=wrong)[0], 400, wrong)
         self.assertNotIn(answer["pass"], self.log())
 
     def test_34_a_pass_lasts_15_minutes(self):

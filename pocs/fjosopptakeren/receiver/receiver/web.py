@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from .passes import Passes
+from .passes import Passes, Setup
 from .store import as_text
 from .tries import CodeTries
 
@@ -109,12 +109,11 @@ def web_server(settings, store, progress):
 
         def _setup_for_pass(self):
             """The account that can only upload, and whether it has logged in. Never a picture, nor when one came."""
-            given = passes.opens(self.headers.get("Authorization", "").removeprefix("Bearer "))
-            if not given:
+            setup = passes.opens(self.headers.get("Authorization", "").removeprefix("Bearer "))
+            if not setup:
                 return self._json(401, {"error": "pass missing or out of time"}, OPEN_HEADERS)
-            camera, told = given
-            reached = progress.of(camera)
-            self._json(200, {"now": as_text(datetime.now(UTC)), "app": told["app"], "ftp": {"host": told["host"], **accounts[camera]},
+            reached = progress.of(setup.camera)
+            self._json(200, {"now": as_text(datetime.now(UTC)), "app": setup.app, "ftp": {"host": setup.host, **accounts[setup.camera]},
                              "loggedInAt": reached["loggedInAt"], "wrongPasswordAt": reached["wrongPasswordAt"]}, OPEN_HEADERS)
 
         def _give_pass(self, camera):
@@ -123,8 +122,14 @@ def web_server(settings, store, progress):
                 return self._json(404, {"error": "unknown camera"})
             if not settings.passive_address:
                 return self._json(409, {"error": "passive_address is not set"})
-            told = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-            self._json(200, {"address": settings.passive_address, "pass": passes.give((camera, told))})
+            try:
+                told = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                setup = Setup(camera, told["host"], told["app"])
+            except (KeyError, TypeError, ValueError):
+                setup = None
+            if not setup or not all(isinstance(part, str) and part for part in setup):
+                return self._json(400, {"error": "host and app are missing"})
+            self._json(200, {"address": settings.passive_address, "pass": passes.give(setup)})
 
         def do_POST(self):
             if asked := re.fullmatch(r"/cameras/([^/]+)/pass", self.path):
