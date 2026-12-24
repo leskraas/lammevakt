@@ -182,8 +182,9 @@ the name above «Ferdig», and «Prøv igjen» above «Forkast» in a dashed fra
 **Time form** (`lv-time`). Under a step in the list of steps: «−5 min», «−1 min» and the phone's own time picker on one
 line, 48 high, then the allowed range in `muted`, then «Lagre tid» as the light button. The two buttons change only the
 field. A time outside the range gets a 2 px `text` edge, an icon and «Må være mellom 01:55 og 03:12.» in the range's
-place, and «Lagre tid» in `pressed`. A time that did not get through has a dashed frame there, and «Prøv igjen». With
-larger text the picker stands below the two buttons.
+place, and «Lagre tid» in `pressed`. A time that did not get through has a dashed frame there, also while the field is
+changed again, and «Prøv igjen». The place has room for the tallest of them (`lv-off` hides the others), so «Lagre tid»
+never moves. At 350 px and narrower, and with larger text, the picker stands below the two buttons.
 
 **Undo bar** (`lv-undo`). Says what was saved and when, only after the server
 answered, in a fixed place above the buttons. No «er du sikker?». An undo that

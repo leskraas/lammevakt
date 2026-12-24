@@ -32,14 +32,16 @@ end it, take back the last step, see what was not saved, and open one lambing's 
   «Mellom 01:50 og 03:12» (the first step: «Senest 02:48»), and «Lagre tid». One form at a time; its row says «Lukk». The two
   buttons change only the field. Saved, the form closes, the clock follows and «Endre tid» has the focus.
 - A time outside the range: a 2 px edge on the field, «Må være mellom 01:55 og 03:12.» in the range's place, and a dark «Lagre tid»
-  that does nothing.
+  that does nothing. «Lagre tid» never moves, whatever stands above it.
 - A time without an answer: the form keeps it, with ««Vannblære» 02:43 er ikke lagret. Tiden er fortsatt 02:48.» and «Prøv igjen».
-  With the form closed, and in the list, the same message has «Prøv igjen» and «Forkast».
+  With the form closed, and in the list, the same message has «Prøv igjen» and «Forkast». No other button sends that time. A lamb's
+  message has its number: ««Lam født, lam 4» 10:49 er ikke lagret.»
 - A time the server refuses, since the steps changed on the other phone: the form closes, and the message under the clock says
-  ««Vannblære» 02:43 er ikke lagret. Må være mellom 02:50 og 03:12.», or «Fødselen er ferdig 03:10.» in the list, with only «Forkast».
+  ««Vannblære» 02:43 er ikke lagret. Må være mellom 02:50 og 03:12.», or «Fødselen er ferdig 03:10.» in the list, with only «Forkast». It is
+  scrolled into view.
 - «Ingen kontakt siden 03:12» above the start field, from the first request that fails until one is answered.
 - With larger text the pairs stack: the start field above «Fødsel i gang», and «Prøv igjen» above «Forkast» in the dashed frame,
-  at 300 px and narrower, and «Vannblære» above «Lam født» and the name above «Ferdig» at 250 px and narrower. «Endre» stands
+  at 300 px and narrower, a step's time field below «−5 min» and «−1 min» at 350 px and narrower, and «Vannblære» above «Lam født» and the name above «Ferdig» at 250 px and narrower. «Endre» stands
   below the two steps at 300 px and narrower. A long time breaks between the hours and the minutes when it has no room: «1 t»
   above «30 min». Nothing runs outside its card, and the page is no wider than the phone. A 390 px phone with the text at 200 %
   is 195 px.

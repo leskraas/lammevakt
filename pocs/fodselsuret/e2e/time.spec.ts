@@ -12,7 +12,10 @@ const field = (page: Page) => page.locator('input[type=time]')
 const rows = (page: Page) => page.locator('.lv-list').getByRole('listitem')
 const settle = (page: Page) => page.waitForTimeout(700) // «Lagre tid» waits 600 ms after something moved
 const ago = (minutes: number) => clockTime(Date.now() - minutes * MINUTE)
+const range = (page: Page) => page.locator('.lv-time > div > p')
+const told = (page: Page) => page.locator('.lv-time [role=status]') // read aloud when it comes
 const lightButton = (page: Page) => page.locator('.lv-time .lv-main')
+const top = async (page: Page) => (await lightButton(page).boundingBox())!.y
 const frame = (page: Page) => page.locator('.lv-unsaved')
 
 /** What the page says the time of a step is, so a test that crosses a minute still holds. */
@@ -68,26 +71,27 @@ test('any step can be set with the time picker, one form at a time, and a time o
   await openFarm(page, (await serve(4179, { SEED: 'A:80:50:20' })).url)
   await openPage(page, 'A')
   const [start, waterBag, lamb] = await Promise.all(['Fødsel i gang', 'Vannblære', 'Lam født'].map((step) => timeOf(page, step)))
-  const hint = page.locator('.lv-time [role=status]')
-  await expect(hint).toHaveText(new RegExp(`^Mellom ${waterBag} og (${ago(0)}|${ago(-1)})$`))
+  await expect(range(page)).toHaveText(new RegExp(`^Mellom ${waterBag} og (${ago(0)}|${ago(-1)})$`))
 
   await button(page, 'Endre tid, Fødsel i gang').tap()
   await expect(field(page)).toHaveCount(1)
-  await expect(hint).toHaveText(`Senest ${waterBag}`)
+  await expect(range(page)).toHaveText(`Senest ${waterBag}`)
   await button(page, 'Lukk, Fødsel i gang').tap()
   await expect(field(page)).toHaveCount(0)
 
   await button(page, 'Endre tid, Vannblære').tap()
-  await expect(hint).toHaveText(`Mellom ${start} og ${lamb}`)
+  await expect(range(page)).toHaveText(`Mellom ${start} og ${lamb}`)
   const sent: string[] = []
   page.on('request', (request) => request.method() === 'POST' && sent.push(request.url()))
-  const place = (await hint.boundingBox())!.y
+  const place = (await range(page).boundingBox())!.y
+  await expect(told(page).locator('p:visible'), 'the range changes with the clock, and is not read aloud').toHaveCount(0)
   for (const outside of [plus(start, -1), plus(lamb, 1), '']) {
     await field(page).fill(outside)
-    await expect(hint).toHaveText(`Må være mellom ${start} og ${lamb}.`)
+    await expect(told(page).locator('.said')).toBeVisible()
+    await expect(told(page)).toHaveText(`Må være mellom ${start} og ${lamb}.`)
     await expect(field(page)).toHaveCSS('border', '2px solid rgb(238, 241, 236)')
     await expect(button(page, 'Lagre tid')).toHaveCSS('background-color', 'rgb(58, 68, 59)')
-    expect((await hint.boundingBox())!.y).toBe(place)
+    expect((await told(page).boundingBox())!.y).toBe(place)
     await settle(page)
     await button(page, 'Lagre tid').tap({ force: true }) // Playwright waits for a button that is not `aria-disabled`
     await expect(field(page)).toHaveValue(outside)
@@ -330,4 +334,35 @@ test('only «Prøv igjen» sends a time that is not saved, and then the focus is
   await expect(frame(page)).toHaveCount(0)
   await expect(button(page, 'Endre tid, Vannblære')).toBeFocused()
   expect(await timeOf(page, 'Vannblære')).toBe(plus(before, -5))
+})
+
+test('the light button stays where it is, whatever the form says above it', async ({ page, serve }) => {
+  await openFarm(page, (await serve(4186, { SEED: 'A:80:50:20' })).url)
+  await openPage(page, 'A')
+  const outside = plus(await timeOf(page, 'Fødsel i gang'), -10)
+  await button(page, 'Endre tid, Vannblære').tap()
+  const before = await field(page).inputValue()
+  for (const width of [195, 320, 340, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    await field(page).fill(before)
+    const place = await top(page)
+    expect.soft((await field(page).boundingBox())!.width, `room for AM and PM at ${width} px`).toBeGreaterThan(110)
+    await field(page).fill(outside)
+    await expect(told(page).locator('.said')).toBeVisible()
+    expect.soft(await top(page), `at ${width} px`).toBe(place)
+  }
+  await field(page).fill(before)
+  await page.route(calls, gone)
+  await button(page, '−5 min').tap()
+  await save(page)
+  await expect(frame(page)).toBeVisible()
+  const place = await top(page)
+  await button(page, '−1 min').tap()
+  await expect(frame(page), 'it is still not saved').toBeVisible()
+  await expect(lightButton(page)).toHaveText('Lagre tid')
+  expect(await top(page)).toBe(place)
+  await field(page).fill(outside)
+  await expect(told(page).locator('.said')).toBeVisible()
+  await expect(frame(page)).toBeHidden()
+  expect(await top(page)).toBe(place)
 })

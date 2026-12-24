@@ -365,7 +365,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
 
   const save = (what: string, taps: Tap[]) =>
     alone(what, () => {
-      if (taps.some(logsStep)) clearBar() // it is about the step before
+      clearBar() // it is about the step before
       return send(taps)
     })
 
