@@ -40,7 +40,7 @@ async function save(page: Page, name = 'Lagre tid') {
 }
 
 test('a late tap is put right in three taps, and the clock follows, also after a reload on a second phone', async ({ page, browser, serve }) => {
-  const { url } = await serve(4178, { SEED: 'A:80:24' })
+  const { url } = await serve({ SEED: 'A:80:24' })
   await openFarm(page, url)
   await openPage(page, 'A') // 1: «Endre»
   const before = await timeOf(page, 'Vannblære')
@@ -66,7 +66,7 @@ test('a late tap is put right in three taps, and the clock follows, also after a
 })
 
 test('any step can be set with the time picker, one form at a time, and a time outside the range is not saved', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4179, { SEED: 'A:80:50:20' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:80:50:20' })).url)
   await openPage(page, 'A')
   const [start, waterBag, lamb] = await Promise.all(['Fødsel i gang', 'Vannblære', 'Lam født'].map((step) => timeOf(page, step)))
   await expect(range(page)).toHaveText(new RegExp(`^Mellom ${waterBag} og (${ago(0)}|${ago(-1)})$`))
@@ -106,7 +106,7 @@ test('any step can be set with the time picker, one form at a time, and a time o
 })
 
 test('the server refuses a time outside the range or in the future, and moves nothing', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4180, { SEED: 'A:80:24' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:80:24' })).url)
   await openPage(page, 'A')
   const before = await page.locator('.lv-list b').allInnerTexts()
   const sent = page.waitForRequest((request) => request.method() === 'POST')
@@ -125,7 +125,7 @@ test('the server refuses a time outside the range or in the future, and moves no
 })
 
 test('with the server stopped the form stays open with the new time, until «Prøv igjen»', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4181, { SEED: 'A:80:24' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:80:24' })).url)
   await openPage(page, 'A')
   const before = await timeOf(page, 'Vannblære')
   const after = plus(before, -5)
@@ -154,7 +154,7 @@ test('with the server stopped the form stays open with the new time, until «Pr�
 })
 
 test('a time the server refuses after a step on the other phone stays with the reason until «Forkast»', async ({ page, browser, serve }) => {
-  const { url } = await serve(4182, { SEED: 'A:80:24,B:60:20' })
+  const { url } = await serve({ SEED: 'A:80:24,B:60:20' })
   await openFarm(page, url)
   await openPage(page, 'A')
   const [start, waterBag] = [await timeOf(page, 'Fødsel i gang'), await timeOf(page, 'Vannblære')]
@@ -199,7 +199,7 @@ test('a time the server refuses after a step on the other phone stays with the r
 })
 
 test('after a new time the undo bar in the list has it too, and takes back the step', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4183, { SEED: 'A:80' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:80' })).url)
   await expect(button(page, 'Vannblære, A')).toBeVisible()
   await settle(page)
   await button(page, 'Vannblære, A').tap()
@@ -219,7 +219,7 @@ test('after a new time the undo bar in the list has it too, and takes back the s
 })
 
 test('an older refusal follows a new time: a step that fits now can be tried again, and the others name the right time', async ({ page, browser, serve }) => {
-  const { url } = await serve(4184, { SEED: 'A:80:24:5,B:70,C:60:24' })
+  const { url } = await serve({ SEED: 'A:80:24:5,B:70,C:60:24' })
   await openFarm(page, url)
   const other = await openOther(browser, url)
   const message = page.locator('.page > .lv-unsaved')
@@ -280,7 +280,7 @@ test('an older refusal follows a new time: a step that fits now can be tried aga
 })
 
 test('a slow save leaves the focus in the form that was opened since', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4185, { SEED: 'A:80:50:20' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:80:50:20' })).url)
   await openPage(page, 'A')
   const before = await timeOf(page, 'Lam født')
   await page.route(calls, async (route) => {
@@ -299,7 +299,7 @@ test('a slow save leaves the focus in the form that was opened since', async ({ 
 })
 
 test('a refused time comes into view and names its lamb, also from the form of the last step', async ({ page, browser, serve }) => {
-  const { url } = await serve(4187, { SEED: 'A:80:70:60:50:40:30' })
+  const { url } = await serve({ SEED: 'A:80:70:60:50:40:30' })
   await page.setViewportSize({ width: 390, height: 560 })
   await openFarm(page, url)
   await openPage(page, 'A')
@@ -332,7 +332,7 @@ test('a refused time comes into view and names its lamb, also from the form of t
 })
 
 test('only «Prøv igjen» sends a time that is not saved, and then the focus is on «Endre tid»', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4188, { SEED: 'A:80:24' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:80:24' })).url)
   await openPage(page, 'A')
   const before = await timeOf(page, 'Vannblære')
   await page.route(calls, gone)
@@ -356,7 +356,7 @@ test('only «Prøv igjen» sends a time that is not saved, and then the focus is
 })
 
 test('the light button stays where it is, whatever the form says above it', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4186, { SEED: 'A:80:50:20' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:80:50:20' })).url)
   await openPage(page, 'A')
   const outside = plus(await timeOf(page, 'Fødsel i gang'), -10)
   await button(page, 'Endre tid, Vannblære').tap()

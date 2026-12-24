@@ -31,7 +31,7 @@ function tapTimes(page: Page) {
 }
 
 test('a step that is not saved says so and the old clock runs on, until «Prøv igjen» saves it with its first time', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4124, { SEED: 'A:50,B:70' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:50,B:70' })).url)
   const a = lambing(page, 'A')
   const frame = a.locator('.lv-unsaved')
   await expect(names(page)).toHaveText(['B', 'A'])
@@ -75,7 +75,7 @@ test('a step that is not saved says so and the old clock runs on, until «Prøv 
 })
 
 test('«Prøv igjen» saves the change with the time of the first tap, and «Forkast» changes nothing', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4125, { SEED: 'A:50,B:40' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:50,B:40' })).url)
   await expect(names(page)).toHaveText(['A', 'B'])
   await settle(page)
   const sent = tapTimes(page)
@@ -123,7 +123,7 @@ test('«Prøv igjen» saves the change with the time of the first tap, and «For
 })
 
 test('a start that is not saved is a card without a clock, in view, and another can be started', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4126, { SEED: 'A:50,B:40,C:30,D:0:0' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:50,B:40,C:30,D:0:0' })).url)
   const field = page.getByLabel('Søye eller binge')
   const card = lambing(page, 'Søye 2501')
   await expect(names(page)).toHaveText(['D', 'A', 'B', 'C'])
@@ -167,7 +167,7 @@ test('a start that is not saved is a card without a clock, in view, and another 
 })
 
 test('«Ingen kontakt» stands from the first request that fails until one is answered, and moves no button', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4127, { SEED: 'A:50,B:40,C:30' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:50,B:40,C:30' })).url)
   await expect(names(page)).toHaveText(['A', 'B', 'C'])
   const opened = Date.now()
   const showAgain = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
@@ -203,7 +203,7 @@ test('«Ingen kontakt» stands from the first request that fails until one is an
 })
 
 test('the message comes when the first try gets no answer, not when the last one gives up', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4129, { SEED: 'A:50' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:50' })).url)
   await expect(names(page)).toHaveText(['A'])
   await settle(page)
   let answer = () => {}
@@ -223,7 +223,7 @@ test('the message comes when the first try gets no answer, not when the last one
 })
 
 test('a message that is in view does not scroll the list, also when the top of its lambing is not', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4130, { SEED: 'A:50,B:40,C:30,D:20,E:10' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:50,B:40,C:30,D:20,E:10' })).url)
   await expect(names(page)).toHaveCount(5)
   await settle(page)
   await stopServer(page)
@@ -244,7 +244,7 @@ test('a message that is in view does not scroll the list, also when the top of i
 })
 
 test('a step the server refuses gets the same message, and is no lost contact', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4128, { SEED: 'A:50' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:50' })).url)
   await expect(names(page)).toHaveText(['A'])
   await settle(page)
   let posts = 0

@@ -165,4 +165,4 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Every address but `/`, `/ferdige` and `/fodsel/<id>` of an ongoing or a finished lambing leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4202, so two copies of the tests can't run at once on one machine: servers go missing halfway.
+- `pnpm check` starts each server on a free port, so runs in different worktrees can go at once.

@@ -34,7 +34,7 @@ const seriousIn = async (page: Page) => (await new AxeBuilder({ page }).analyze(
 const SEED = 'I gang:50,A:1700:1650:1640/1600,B:1723:1608:1586:1564/1540,C:1500/1470'
 
 test('«Ferdige» has the finished lambings, newest first, and each opens with every step, without a request', async ({ page, serve }) => {
-  const { url } = await serve(4202, { SEED })
+  const { url } = await serve({ SEED })
   await openFarm(page, url)
   await expect(heading(page)).toHaveText('1 fødsel i gang')
   await page.route('**/*', gone) // the server is stopped, also for scripts
@@ -73,7 +73,7 @@ test('«Ferdige» has the finished lambings, newest first, and each opens with e
 })
 
 test('«Ferdige» is there with nothing finished, and the «ferdig» line opens the lambing', async ({ page, serve }) => {
-  const { url } = await serve(4190, { SEED: 'A:50,B:40' })
+  const { url } = await serve({ SEED: 'A:50,B:40' })
   await openFarm(page, url)
   await open(page, 'Ferdige', 'Ferdige')
   await expect(page.locator('main')).toHaveText('I gangFerdigeIngen ferdige fødsler ennå.')
@@ -95,7 +95,7 @@ test('«Ferdige» is there with nothing finished, and the «ferdig» line opens 
 })
 
 test('«Angre «Ferdig»» on an old lambing puts it back with its clock, on both phones', async ({ page, browser, serve }) => {
-  const { url } = await serve(4191, { SEED })
+  const { url } = await serve({ SEED })
   await openFarm(page, `${url}ferdige`)
   await open(page, /^C /, 'C')
   await page.reload()
@@ -115,7 +115,7 @@ test('«Angre «Ferdig»» on an old lambing puts it back with its clock, on bot
 })
 
 test('an undo of «Ferdig» that fails says so on the page, and one the other phone already made counts as done', async ({ page, browser, serve }) => {
-  const { url } = await serve(4192, { SEED })
+  const { url } = await serve({ SEED })
   await openFarm(page, `${url}ferdige`)
   await open(page, /^B /, 'B')
   const frame = page.locator('.undo')
@@ -136,7 +136,7 @@ test('an undo of «Ferdig» that fails says so on the page, and one the other ph
 })
 
 test('without the code no answer has a finished lambing', async ({ page, playwright, serve }) => {
-  const { url } = await serve(4193, { SEED: 'Hemmelig:300/200' })
+  const { url } = await serve({ SEED: 'Hemmelig:300/200' })
   const listed = page.waitForRequest((request) => request.url().includes('/_serverFn/') && request.method() === 'GET')
   await openFarm(page, `${url}ferdige`)
   await expect(rows(page)).toHaveCount(1)
@@ -149,7 +149,7 @@ test('without the code no answer has a finished lambing', async ({ page, playwri
 })
 
 test('the header and «Ferdige» keep inside the phone, also with the text at 200 %', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4194, { SEED: 'Søye 2417 i bingen innerst til venstre:4000:3990:3980/1000' })).url)
+  await openFarm(page, (await serve({ SEED: 'Søye 2417 i bingen innerst til venstre:4000:3990:3980/1000' })).url)
   for (const width of [195, 300, 320, 390]) { // 195 px is a 390 px phone with the text at 200 %
     await page.setViewportSize({ width, height: 422 })
     const spills = () => page.evaluate(() => [...document.querySelectorAll('main *')].filter((it) => it.getBoundingClientRect().right > innerWidth).map((it) => it.textContent))
@@ -172,7 +172,7 @@ async function showAgain(page: Page) {
 const onlyList = (route: Route) => (route.request().method() === 'POST' ? route.abort() : route.continue())
 
 test('a step that was saved before the other phone tapped «Ferdig» is not called unsaved, though only the list gets through', async ({ page, browser, serve }) => {
-  const { url } = await serve(4195, { SEED: 'A:50,B:40' })
+  const { url } = await serve({ SEED: 'A:50,B:40' })
   await openFarm(page, url)
   await expect(heading(page)).toHaveText('2 fødsler i gang')
   await page.route(calls, loseAnswer)
@@ -192,7 +192,7 @@ test('a step that was saved before the other phone tapped «Ferdig» is not call
 })
 
 test('nor is one whose answer is still on its way, or whose every answer was lost until the list came', async ({ page, browser, serve }) => {
-  const { url } = await serve(4196, { SEED: 'A:50,B:40' })
+  const { url } = await serve({ SEED: 'A:50,B:40' })
   await openFarm(page, url)
   await expect(heading(page)).toHaveText('2 fødsler i gang')
   let lose = () => {}
@@ -219,7 +219,7 @@ test('nor is one whose answer is still on its way, or whose every answer was los
 })
 
 test('a «Ferdig» that was undone is not called «ikke angret» when the other phone has tapped a new one', async ({ page, browser, serve }) => {
-  const { url } = await serve(4197, { SEED })
+  const { url } = await serve({ SEED })
   await openFarm(page, `${url}ferdige`)
   await open(page, /^C /, 'C')
   await page.route(calls, loseAnswer)
@@ -235,7 +235,7 @@ test('a «Ferdig» that was undone is not called «ikke angret» when the other 
 })
 
 test('a double tap on a back link goes back once', async ({ page, serve }) => {
-  const { url } = await serve(4198, { SEED })
+  const { url } = await serve({ SEED })
   await openFarm(page, url)
   await open(page, 'Ferdige', 'Ferdige')
   await open(page, /^B /, 'B')
@@ -251,7 +251,7 @@ test('a double tap on a back link goes back once', async ({ page, serve }) => {
 })
 
 test('a lambing that ended two days later has both dates, and a time keeps to its own line', async ({ page, serve }) => {
-  await openFarm(page, `${(await serve(4199, { SEED: 'A:4000:3990:3980/1000,B:200:190:180/100' })).url}ferdige`)
+  await openFarm(page, `${(await serve({ SEED: 'A:4000:3990:3980/1000,B:200:190:180/100' })).url}ferdige`)
   await expect(rows(page)).toHaveText([says('B DATE, TIME–TIME 1 lam'), says('A DATE, TIME–DATE TIME 1 lam')])
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 })
@@ -264,7 +264,7 @@ test('a lambing that ended two days later has both dates, and a time keeps to it
 })
 
 test('a lambing opens from «Ferdige» without the list in between', async ({ page, serve }) => {
-  await openFarm(page, `${(await serve(4200, { SEED })).url}ferdige`)
+  await openFarm(page, `${(await serve({ SEED })).url}ferdige`)
   await expect(rows(page)).toHaveCount(3)
   await page.evaluate(() => {
     const shown: string[] = []
@@ -282,7 +282,7 @@ test('a lambing opens from «Ferdige» without the list in between', async ({ pa
 
 test('a row does not fade with reduced motion, and shows the focus only to the keyboard', async ({ page, serve }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await openFarm(page, `${(await serve(4201, { SEED })).url}ferdige`)
+  await openFarm(page, `${(await serve({ SEED })).url}ferdige`)
   await expect(link(page, /^B /)).toHaveCSS('transition-duration', '0s')
   for (const back of [() => link(page, 'Ferdige').tap(), () => page.goBack()]) {
     await open(page, /^B /, 'B')

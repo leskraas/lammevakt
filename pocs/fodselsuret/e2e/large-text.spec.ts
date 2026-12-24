@@ -17,7 +17,7 @@ const pastThePadding = (page: Page) => page.locator('.lv-unsaved').evaluateAll((
 }))
 
 test('with the text at 200 % the start field shows a whole name, every button holds its words, and nothing runs outside its card', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4166, { SEED: 'Søye 2417 i bingen:50:24,Binge 3:82::60:10,Søye 2388:30' })).url)
+  await openFarm(page, (await serve({ SEED: 'Søye 2417 i bingen:50:24,Binge 3:82::60:10,Søye 2388:30' })).url)
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(3)
   await expect(page.getByRole('button', { name: /^Vannblære \d\d:\d\d, Søye 2417/ })).toBeVisible()
   await page.route('**/_serverFn/**', (route) => route.abort())
@@ -52,7 +52,7 @@ test('with the text at 200 % the start field shows a whole name, every button ho
 })
 
 test('with the text at 200 % a name beside «Ferdig» keeps its words whole', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4167, { SEED: 'Søye 2417 i bingen:50,Binge 3:82::60:10' })).url)
+  await openFarm(page, (await serve({ SEED: 'Søye 2417 i bingen:50,Binge 3:82::60:10' })).url)
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Binge 3', 'Søye 2417 i bingen'])
 
   for (const width of [180, 195, 250, 251, 260, 300, 320]) {
@@ -89,7 +89,7 @@ async function expectLinedUp(page: Page) {
 }
 
 test('with the text at 200 % a lone «Forkast» lines up with its message, and pressed it stays off the dashed frame', async ({ page, browser, serve }) => {
-  const { url } = await serve(4189, { SEED: 'A:50,B:80:20' })
+  const { url } = await serve({ SEED: 'A:50,B:80:20' })
   const other = await (await browser.newContext({ hasTouch: true })).newPage()
   const tap = async (phone: Page, name: string | RegExp, role: 'button' | 'link' = 'button') => {
     await phone.waitForTimeout(700) // taps wait 600 ms after the list changes
