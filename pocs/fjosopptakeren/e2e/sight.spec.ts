@@ -81,6 +81,60 @@ test('each answer has its sentence, a new picture gets its own, and one that is 
   expect(barn.claude.asked).toHaveLength(cases.length)
 })
 
+test('pictures that come faster than Claude answers: the words and «Stemmer ikke» stay until the next answer, and each picture is asked about once', async ({ page, barn }) => {
+  test.setTimeout(120_000)
+  const answers: ((ewes: number | 'down') => void)[] = []
+  barn.claude.answer = () => new Promise((resolve) => answers.push((ewes) =>
+    resolve(ewes === 'down' ? { status: 529, body: {} } : { body: recorded({ ewes, outside: 'none' }) })))
+  await open(page, barn)
+  const uploadNext = async () => {
+    const asked = answers.length
+    await barn.upload(page, '#345')
+    await expect.poll(() => answers.length, inTime).toBe(asked + 1)
+  }
+  await uploadNext()
+  await uploadNext()
+  await expect(sees(page)).toHaveText('Ser etter dyr')
+  answers[0](4)
+  await expect(sees(page)).toHaveText('Jeg ser fire søyer')
+  await notRight(page).focus()
+  await uploadNext()
+  await expect(sees(page)).toHaveText('Jeg ser fire søyer')
+  await expect(notRight(page)).toBeFocused()
+  answers[2](5)
+  await expect(sees(page)).toHaveText('Jeg ser fem søyer')
+  answers[1](3) // about an older picture than the words are
+  await page.waitForTimeout(1_000)
+  await expect(sees(page)).toHaveText('Jeg ser fem søyer')
+  await uploadNext()
+  answers[3]('down')
+  await expect(sees(page)).toHaveText('')
+  await expect(notRight(page)).toHaveCount(0)
+  expect(answers).toHaveLength(4)
+})
+
+test('the words do not outlive their picture: they go when it is old, and do not stand under one that comes long after', async ({ page, barn }) => {
+  test.setTimeout(60_000)
+  const at = (time: string) => barn.setClock(`2027-04-07T${time}+00:00`)
+  at('11:00:00')
+  barn.claude.answer = () => ({ body: recorded({ ewes: 4, outside: 'none' }) })
+  await open(page, barn)
+  await barn.upload(page, '#345')
+  await expect(notRight(page)).toBeVisible(inTime)
+  const before = await tops(page)
+  at('11:11:00')
+  await expect(page.getByText(/^Gammelt bilde/)).toBeVisible(inTime)
+  await expect(sees(page)).toHaveText('')
+  await expect(notRight(page)).toHaveCount(0)
+  expect(await tops(page)).toEqual(before)
+
+  barn.claude.answer = () => new Promise(() => {})
+  await barn.upload(page, '#543')
+  await expect(page.getByRole('heading', { name: 'Nytt bilde er kommet' })).toBeVisible(inTime)
+  await expect(sees(page)).toHaveText('Ser etter dyr')
+  await expect(notRight(page)).toHaveCount(0)
+})
+
 test('«Stemmer ikke» takes the sentence away and asks the farmer to look, and neither a tap nor a new picture sends anything', async ({ page, barn }) => {
   test.setTimeout(60_000)
   barn.claude.answer = () => ({ body: recorded({ ewes: 4, outside: 'none' }) })
@@ -142,6 +196,8 @@ for (const [name, claudeSettings, says] of [
   test.describe(() => {
     test.use({ claudeSettings })
     test(`without ${name} no words show, nothing is sent to Claude, and the log says what is missing`, async ({ page, barn }) => {
+      const posts: string[] = []
+      page.on('request', (request) => request.method() === 'POST' && posts.push(request.url()))
       await open(page, barn)
       // Also words that are there for a moment only.
       await page.evaluate(() => new MutationObserver(() => {
@@ -151,7 +207,9 @@ for (const [name, claudeSettings, says] of [
       await expect.poll(barn.log, inTime).toContain(`Claude is not asked: ${says}`)
       await alone(page)
       await expect(page).not.toHaveTitle('words')
-      expect(barn.claude.asked).toEqual([])
+      await page.waitForTimeout(6_000) // the page asks for the newest picture once more
+      expect([posts, barn.claude.asked]).toEqual([[], []])
+      expect(barn.log().match(/Claude is not asked/g), 'said once, not for each question').toHaveLength(1)
       for (const value of [CLAUDE_KEY, 'nei-takk']) expect(barn.log()).not.toContain(value)
     })
   })
@@ -163,6 +221,7 @@ test('when Claude is down or answers something else than asked, the picture stan
   const overloaded = barn.claude.answer
   const answers: Barn['claude']['answer'][] = [
     overloaded,
+    () => ({ status: 400, body: { type: 'error', error: { type: 'invalid_request_error', message: `You have reached your specified API usage limits, ${CLAUDE_KEY}` } } }),
     () => ({ body: '<html>not the API</html>' }),
     () => ({ body: recorded('Jeg ser fire søyer') }),
     () => ({ body: recorded({ ewes: 4, outside: 'over there' }) }),
@@ -193,6 +252,3 @@ test('when Claude has not answered in 10 seconds, the words go and the picture s
   await alone(page)
   expect(barn.log()).toContain('No answer from Claude: TimeoutError')
 })
-      const posts: string[] = []
-      page.on('request', (request) => request.method() === 'POST' && posts.push(request.url()))
-    () => ({ status: 400, body: { type: 'error', error: { type: 'invalid_request_error', message: `You have reached your specified API usage limits, ${CLAUDE_KEY}` } } }),

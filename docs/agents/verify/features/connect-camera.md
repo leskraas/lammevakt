@@ -68,6 +68,10 @@ Stop it with `kill $CLAUDE`. `$QA_DIR/claude-log` has one line for each question
 | `"wait": 12000` added | «Ser etter dyr» for 10 seconds, then nothing |
 | `"status": 529` added, or `"ewes": "many"` | nothing, and no error on the page. The app's log says why |
 
+- When a newer picture comes, the words and «Stemmer ikke» stay until its answer is here. With `"wait": 7000` and a picture every 5 seconds
+  there are words from the first answer on. An answer about an older picture never replaces a newer one, and words from more than 30 seconds
+  before the picture on the screen are gone when it shows.
+- Under «Gammelt bilde» there are no words, and no «Stemmer ikke».
 - «Stemmer ikke» gives «Se selv: Er hele bingen i bildet?». It stays there, and no later picture is asked about, until the page is opened again.
 - A picture from before the page was opened gets no words. Neither the list nor «Ferdig» ever moves.
 - Without one of the two settings: no words at any time, no line in `claude-log`, and the app's log names the setting, once after each start.

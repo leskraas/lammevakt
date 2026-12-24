@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useRef } from 'react'
 import { reached, type Reached, type Sight } from '../api'
 import { check, chevronLeft } from '../icon'
-import { Shot } from '../parts'
+import { isOld, Shot } from '../parts'
 import { Retry, useGoingButton } from '../Retry'
 import { clockTime, clockTimeWithSeconds } from '../times'
 import { useNewest } from '../useNewest'
@@ -49,8 +49,9 @@ function Page() {
   const time = (at: number) => clockTime(at, now() - at)
 
   const isNew = !!picture && picture.receivedAt >= openedAt // came while the page was open
-  const { isLooking, sight, isRejected, reject } = useSight(isNew ? picture.id : undefined)
-  const [sees, outside] = sight ? sentences(sight) : []
+  const { isLooking, sight, isRejected, reject } = useSight(isNew && said?.mayLook ? picture : undefined)
+  const seen = isOld({ age, state }) ? null : sight // «Jeg ser» is about now
+  const [sees, outside] = seen ? sentences(seen) : []
 
   const isKnown = isRecent && !noAnswer
   let heading: string, fact = '', wrong = ''
@@ -93,7 +94,7 @@ function Page() {
           <p className="lv-facts">{fact}</p>
         </div>
         <div className="sees" role="status" id="sees">
-          {isLooking && said?.mayLook && <p className="lv-muted">Ser etter dyr</p>}
+          {isLooking && <p className="lv-muted">Ser etter dyr</p>}
           {sees && <p className="lv-h2">{sees}</p>}
           {outside && <p>{outside}</p>}
           {isRejected && <p>Se selv: Er hele bingen i bildet?</p>}
@@ -105,7 +106,7 @@ function Page() {
         </ul>
         {isNew && <Link to="/" className="lv-btn lv-main">Ferdig</Link>}
         {isNew && said?.mayLook && (
-          <div className="not-right">{sight && sight.ewes !== 'unsure' && <NotRight onTap={reject} onGone={() => title.current?.focus()} />}</div>
+          <div className="not-right">{seen && seen.ewes !== 'unsure' && <NotRight onTap={reject} onGone={() => title.current?.focus()} />}</div>
         )}
         {wrong && <p className="lv-unsaved">{wrong}</p>}
         {(noAnswer || (state === 'silent' && last?.what === 'picture')) && <Retry ask={ask} onGone={() => title.current?.focus()} />}
