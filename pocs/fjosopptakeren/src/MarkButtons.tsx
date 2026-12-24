@@ -1,7 +1,7 @@
 import { useHydrated } from '@tanstack/react-router'
-import { KINDS, type Kind, type Picture } from './api'
+import { KINDS } from './api'
 import { check, hand, lamb } from './icon'
-import { useMarks } from './marks'
+import { useMarks, type Moment } from './marks'
 import { timeOf, timeWithSecondsOf } from './times'
 
 const WORDS = {
@@ -11,15 +11,14 @@ const WORDS = {
 
 /**
  * The two buttons at the bottom edge, and the bar above them that says what became of a tap.
- * A tap marks the time `now` gives, or exactly the time of `picture`, which then stands under the words.
+ * The time of a picture to mark stands under the words.
  */
-export function MarkButtons(marks: { now: () => number } | { picture: Picture | undefined }) {
-  const { bar, tap } = useMarks()
-  const fromPicture = 'picture' in marks
-  const at = fromPicture ? marks.picture?.receivedAt : undefined
+export function MarkButtons(moment: Moment) {
+  const { bar, tap } = useMarks(moment)
+  const fromPicture = 'picture' in moment
+  const at = fromPicture ? moment.picture?.receivedAt : undefined
   const isReady = useHydrated() && (!fromPicture || at !== undefined) // before the script has loaded a tap is lost, so the buttons must not look ready
   const said = bar && `${WORDS[bar.kind].said} ${(fromPicture ? timeWithSecondsOf : timeOf)(bar.at)}`
-  const press = (kind: Kind) => (fromPicture ? at !== undefined && tap(kind, at, true) : tap(kind, marks.now(), false))
   return (
     <div className="lv-marks">
       <div role="status">
@@ -35,7 +34,7 @@ export function MarkButtons(marks: { now: () => number } | { picture: Picture | 
       </div>
       <div className="lv-dock">
         {KINDS.map((kind) => (
-          <button key={kind} type="button" className={WORDS[kind].look} aria-disabled={!isReady} onClick={() => isReady && press(kind)}>
+          <button key={kind} type="button" className={WORDS[kind].look} aria-disabled={!isReady} onClick={() => isReady && tap(kind)}>
             {fromPicture ? <span>{WORDS[kind].said} <small>{at === undefined ? '\u00a0' : timeWithSecondsOf(at)}</small></span> : <>{WORDS[kind].icon}{WORDS[kind].button}</>}
           </button>
         ))}
