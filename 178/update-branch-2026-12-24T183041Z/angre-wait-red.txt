@@ -1,0 +1,44 @@
+(node:5712) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:5728) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/marks.spec.ts:590:1 › in the ten minutes «Angre» takes back the picture’s mark, and the same button while it is on its way makes a new one that stays (9.5s)
+
+
+  1) e2e/marks.spec.ts:590:1 › in the ten minutes «Angre» takes back the picture’s mark, and the same button while it is on its way makes a new one that stays 
+
+    Error: a new row, not the one taken back
+
+    a new row, not the one taken back
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+        1,
+        2,
+    -   3,
+    +   2,
+      ]
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      612 |   await expectStored(page)
+      613 |   await expect(bar(page)).toHaveText('Lam født 02:24:01Angre')
+    > 614 |   await expect.poll(async () => (await saves()).map(({ id }) => id), 'a new row, not the one taken back').toEqual([1, 2, 3])
+          |                                                                                                           ^
+      615 | })
+      616 |
+      617 | test('the time under the buttons, and the one stored, is the picture asked for while it is on its way and when it can’t be fetched', async ({ page, barn }) => {
+        at /tmp/claude-0/s/593332843130/scratchpad/f/wt/178-update/pocs/fjosopptakeren/e2e/marks.spec.ts:614:107
+
+    Error Context: test-results/marks-in-the-ten-minutes-«-e54e6--makes-a-new-one-that-stays/error-context.md
+
+  1 failed
+    e2e/marks.spec.ts:590:1 › in the ten minutes «Angre» takes back the picture’s mark, and the same button while it is on its way makes a new one that stays 
