@@ -1,7 +1,7 @@
 # Koble til kamera: how far the camera has come
 
 `pocs/fjosopptakeren/src/routes/kamera.tsx`, at `/kamera`, from «Fjøset» while it says «Venter på det første bildet», and
-from the bottom of «Tall for 7 dager». Launch as [newest-picture.md](newest-picture.md) says, with a receiver that has
+from the bottom of «Tall for 7 dager». «Bruk en PC» at the bottom of it: [pc-way.md](pc-way.md). Launch as [newest-picture.md](newest-picture.md) says, with a receiver that has
 just started: a restart forgets logins and refused files, not pictures.
 
 The newest of login, wrong password, refused file and picture decides the heading, `getByRole('status')`. The page follows
