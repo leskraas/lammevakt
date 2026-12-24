@@ -1,0 +1,6 @@
+2026-12-24 18:41:13,097 receiver ready ftp=127.0.0.1:12391 http=127.0.0.1:18391
+2026-12-24 18:42:20,081 picture not stored camera=cam-1 reason=not a whole JPEG
+2026-12-24 18:42:25,021 picture not stored camera=cam-1 reason=over 5 MB
+2026-12-24 18:42:30,058 picture not stored camera=cam-1 reason=could not be saved
+2026-12-24 18:43:06,396 picture not stored camera=cam-1 reason=no data connection
+2026-12-24 18:47:06,231 picture not stored camera=cam-1 reason=more than 60 files in a minute

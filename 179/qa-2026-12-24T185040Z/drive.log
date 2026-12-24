@@ -1,0 +1,40 @@
+18:41:54 1 link on Fjøset {"x":16,"y":478.765625,"width":358,"height":56}
+18:41:54 1 after tap http://127.0.0.1:14391/kamera Koble til kamera focus on Koble til kamera
+18:41:54 1 keyboard: tabs 2 Enter -> http://127.0.0.1:14391/kamera
+18:41:54 2 no login {"heading":"Kameraet har ikke logget inn ennå","fact":"","rows":["Ikke ennå | Kameraet har logget inn | ","Ikke ennå | Bilde er kommet | "],"box":[],"tag":[],"buttons":[],"tops":"92/219 411/56 467/56"}
+18:41:56   axe no login 195: scrollWidth 195, serious/critical 0 ; 320: scrollWidth 320, serious/critical 0 ; 390: scrollWidth 390, serious/critical 0 ; 1440: scrollWidth 1440, serious/critical 0
+18:42:07 2 wrong user name {"heading":"Kameraet har ikke logget inn ennå","fact":"","rows":["Ikke ennå | Kameraet har logget inn | ","Ikke ennå | Bilde er kommet | "],"box":[],"tag":[],"buttons":[],"tops":"92/219 411/56 467/56"}
+18:42:15 2-wrong-password after 4575 ms  {"heading":"Feil passord 19:42","fact":"","rows":["Ikke ennå | Kameraet har logget inn | ","Ikke ennå | Bilde er kommet | "],"box":["Kameraet prøvde å logge inn, men passordet var feil."],"tag":[],"buttons":[],"tops":"92/219 411/56 467/56"}
+18:42:16   axe wrong password 195: scrollWidth 195, serious/critical 0 ; 320: scrollWidth 320, serious/critical 0 ; 390: scrollWidth 390, serious/critical 0 ; 1440: scrollWidth 1440, serious/critical 0
+18:42:20 2-logged-in after 3423 ms  {"heading":"Kameraet har logget inn 19:42","fact":"Venter på det første bildet","rows":["Ferdig | Kameraet har logget inn | 19:42","Ikke ennå | Bilde er kommet | "],"box":[],"tag":[],"buttons":[],"tops":"92/219 411/56 467/56"}
+18:42:24 2-not-a-picture after 4562 ms [ftp < 226 Transfer complete.] {"heading":"Fila var ikke et helt bilde 19:42","fact":"","rows":["Ferdig | Kameraet har logget inn | 19:42","Ikke ennå | Bilde er kommet | "],"box":["Det kom en fil fra kameraet, men den var ikke et bilde, eller bare en del av et."],"tag":[],"buttons":[],"tops":"92/219 411/56 467/56"}
+18:42:30 2-over-5mb after 4663 ms [ftp < 552 Picture over 5 MB.] {"heading":"Bildet var for stort 19:42","fact":"","rows":["Ferdig | Kameraet har logget inn | 19:42","Ikke ennå | Bilde er kommet | "],"box":["Det kom et bilde på over 5 MB. Så store bilder tar vi ikke imot."],"tag":[],"buttons":[],"tops":"92/219 411/56 467/56"}
+18:42:35 2-not-saved after 4661 ms [ftp < 452 Picture could not be saved.] {"heading":"Bildet ble ikke lagret 19:42","fact":"","rows":["Ferdig | Kameraet har logget inn | 19:42","Ikke ennå | Bilde er kommet | "],"box":["Det kom et bilde, men vi fikk ikke lagret det. Feilen er hos oss, ikke i kameraet."],"tag":[],"buttons":[],"tops":"92/219 411/56 467/56"}
+18:42:36   axe not saved 195: scrollWidth 195, serious/critical 0 ; 320: scrollWidth 320, serious/critical 0 ; 390: scrollWidth 390, serious/critical 0 ; 1440: scrollWidth 1440, serious/critical 0
+18:43:09 2-no-data-connection after 33277 ms  {"heading":"Fila kom ikke fram 19:43","fact":"","rows":["Ferdig | Kameraet har logget inn | 19:42","Ikke ennå | Bilde er kommet | "],"box":["Kameraet prøvde å sende en fil, men den kom ikke fram til oss."],"tag":[],"buttons":[],"tops":"92/219 411/56 467/56"}
+18:43:15 3-first-picture after 4659 ms [ftp < 226 Transfer complete.] {"heading":"Første bilde er kommet","fact":"Kom 19:43:10","rows":["Ferdig | Kameraet har logget inn | 19:43","Ferdig | Bilde er kommet | 19:43"],"box":[],"tag":[],"buttons":[],"tops":"92/219 411/56 467/56"}
+18:43:15 3 img {"natural":"1280x960","box":"390x219","fit":"contain","animation":"none","transition":"0s","bytes":28015} sent bytes 28015 tops unchanged true 92/219 411/56 467/56
+18:43:16   axe first picture 195: scrollWidth 195, serious/critical 0 ; 320: scrollWidth 320, serious/critical 0 ; 390: scrollWidth 390, serious/critical 0 ; 1440: scrollWidth 1440, serious/critical 0
+18:43:19 3-new-picture after 3213 ms [ftp < 226 Transfer complete.] {"heading":"Nytt bilde er kommet","fact":"Kom 19:43:16","rows":["Ferdig | Kameraet har logget inn | 19:43","Ferdig | Bilde er kommet | 19:43"],"box":[],"tag":[],"buttons":[],"tops":"92/219 411/56 467/56"}
+18:43:20 3 img {"natural":"1280x720","box":"390x219","fit":"contain","animation":"none","transition":"0s","bytes":26276} sent bytes 26276
+18:43:28 3 portrait img {"natural":"720x1280","box":"390x219","fit":"contain","animation":"none","transition":"0s","bytes":25735} Nytt bilde er kommet
+18:43:35 2-newer-wrong-password-beats-picture after 3104 ms  {"heading":"Feil passord 19:43","fact":"","rows":["Ferdig | Kameraet har logget inn | 19:43","Ferdig | Bilde er kommet | 19:43"],"box":["Kameraet prøvde å logge inn, men passordet var feil."],"tag":[],"buttons":[],"tops":"92/219 411/56 467/56"}
+18:43:39 2-newer-picture-beats-refusal after 4561 ms [ftp < 226 Transfer complete.] {"heading":"Nytt bilde er kommet","fact":"Kom 19:43:35","rows":["Ferdig | Kameraet har logget inn | 19:43","Ferdig | Bilde er kommet | 19:43"],"box":[],"tag":[],"buttons":[],"tops":"92/219 411/56 467/56"}
+18:43:41 1 Fjøset with pictures: link count 0 places waiting 407,620 now 407,620
+18:43:45 1 from tall http://127.0.0.1:14391/kamera {"heading":"Siste bilde kom 19:43","fact":"Venter på et nytt bilde","rows":["Ferdig | Kameraet har logget inn | 19:43","Ferdig | Bilde er kommet | 19:43"],"box":[],"tag":[],"buttons":[],"tops":"92/219 411/56 467/56"}
+18:43:50 3-new-after-before after 4150 ms [ftp < 226 Transfer complete.] {"heading":"Nytt bilde er kommet","fact":"Kom 19:43:45","rows":["Ferdig | Kameraet har logget inn | 19:43","Ferdig | Bilde er kommet | 19:43"],"box":[],"tag":[],"buttons":[],"tops":"92/219 411/56 467/56"}
+18:44:05 4 silent with picture, after last answer 10051 ms {"heading":"Får ikke kontakt med Lammevakt","fact":"","rows":["Ferdig | Kameraet har logget inn | 19:43","Ferdig | Bilde er kommet | 19:43"],"box":[],"tag":[],"buttons":["Prøv igjen"],"tops":"92/219 411/56 467/56"}
+18:44:05 4 main text "Fjøset\nKoble til kamera\nFår ikke kontakt med Lammevakt\n\nKameraet har logget inn\n19:43\nBilde er kommet\n19:43\nPrøv igjen"
+18:44:06   axe no contact 195: scrollWidth 195, serious/critical 0 ; 320: scrollWidth 320, serious/critical 0 ; 390: scrollWidth 390, serious/critical 0 ; 1440: scrollWidth 1440, serious/critical 0
+18:44:10 4 after two taps: button [ 'Prøver' ] new questions 1
+18:44:11 4 recovery ms 524 Siste bilde kom 19:43 buttons 0
+18:44:16 4 opened while silent: after 5104 ms {"heading":"Får ikke kontakt med Lammevakt","fact":"","rows":["Vet ikke | Kameraet har logget inn | ","Vet ikke | Bilde er kommet | "],"box":[],"tag":[],"buttons":["Prøv igjen"],"tops":"92/219 411/56 467/56"} "Fjøset\nKoble til kamera\nFår ikke kontakt med Lammevakt\n\nKameraet har logget inn\nBilde er kommet\nPrøv igjen"
+18:44:26 4 requests fail at once: after 9837 ms
+18:45:02 5 awake 31 s, questions at 0.0 5.0 10.0 15.0 20.0 25.0 30.0 picture downloads 1
+18:45:32 5 asleep 30 s, new questions 0
+18:45:33 5 taken up: questions within 0.5 s 1 heading Siste bilde kom 19:43
+18:45:43 5 questions in the 11 s after waking 3 61.0 66.0 71.0
+18:46:04 5 Fjøset 20 s: questions 4
+18:47:09 2-too-many after 3106 ms [ftp < 450 More than 60 files in a minute.] {"heading":"For mange bilder 19:47","fact":"","rows":["Ferdig | Kameraet har logget inn | 19:47","Ferdig | Bilde er kommet | 19:47"],"box":["Kameraet sendte mer enn 60 filer på ett minutt."],"tag":[],"buttons":[],"tops":"92/219 411/56 467/56"}
+18:47:09 secrets in answers: password false key false answers hold loggedInAt true
+18:47:09 console errors ["Failed to load resource: net::ERR_FAILED","Failed to load resource: net::ERR_FAILED"] 2
