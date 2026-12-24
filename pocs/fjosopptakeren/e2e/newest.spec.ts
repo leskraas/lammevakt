@@ -620,7 +620,7 @@ test('on a phone on its side the picture, the age and the facts are all on the s
 /** Where the ways out of the page stand on small and larger phones, and with everything at 200 % (195). The first two have the browser's bars: not everything fits, so the page scrolls. */
 async function places(page: Page) {
   const found = []
-  for (const [width, height] of [[195, 422], [280, 844], [375, 553], [320, 568], [320, 844], [360, 844], [389, 844], [390, 664], [390, 844], [430, 844]]) {
+  for (const [width, height] of [[195, 422], [220, 844], [240, 844], [276, 844], [280, 844], [375, 553], [320, 568], [320, 844], [360, 844], [389, 844], [390, 664], [390, 844], [430, 844]]) {
     await page.setViewportSize({ width, height })
     const [night, marks, numbers] = await Promise.all(['Se natta', 'Merkinger', 'Tall for 7 dager'].map(async (name) => (await page.getByRole('link', { name }).boundingBox())!))
     const stacked = width <= 250

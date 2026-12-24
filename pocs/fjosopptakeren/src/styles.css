@@ -103,6 +103,7 @@ main { max-width: 600px; margin: 0 auto; padding-top: env(safe-area-inset-top); 
 .words { min-height: 97.4px; } /* the number and two lines of facts (50.4 + 6 + 41), so the two ways in stand still with and without an answer */
 @media (max-width: 389px) { .words { min-height: var(--words); } } /* one line more, for the longest words: a long number wraps with an answer (50.4 + 20 + 6 + 41), the facts without one (50.4 + 6 + 60.75) */
 @media (max-width: 319px) { .say { --words: 137.4px; } } /* and one more */
+@media (max-width: 276px) { .say { --words: 187.5px; } } /* «120 t 48 min» puts its minutes on a line of their own up to 246 px, «1008 t 48 min» up to here */
 @media (max-width: 250px) { .say { --ways: 120px; } } /* one below the other */
 @media (max-width: 219px) { .say { --words: 207.7px; } } /* everything at 200 %: «52 t 48 min uten bilder» takes four lines at 180 px */
 .number-row { min-height: 50.4px; display: flex; align-items: flex-end; } /* as high as the number (48 × 1.05), also with words or nothing, so nothing below moves */

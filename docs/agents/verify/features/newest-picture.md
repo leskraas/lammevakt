@@ -23,7 +23,7 @@
 - «Se natta» and «Merkinger», side by side 407 px from the top at 390 px, open [Natta](natta.md) and [the marks](marks.md). At
   250 px and narrower «Merkinger» stands below. They and «Tall for 7 dager» stand still with a new picture, an old one (to
   six weeks, in any month) and no answer. Under 390 px they stand 20 px lower than the words of today
-  need, since there the longest words take one line more, under 320 px 40, and at 219 px and narrower 110.
+  need, since there the longest words take one line more, under 320 px 40, at 276 px and narrower 90, and at 219 px and narrower 110.
 - «Tall for 7 dager», right after the room for «Prøv igjen», 571 px from the top at 390 px, opens [the numbers](numbers.md). It is last on
   the page, so a short screen has to scroll to it from under [the two marks](marks.md).
 - «Venter på det første bildet» before the camera has sent anything.
