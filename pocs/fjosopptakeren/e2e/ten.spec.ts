@@ -224,6 +224,8 @@ test('on a phone on its side the picture fills the height, and all the rest is b
   }
   expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])).toEqual([844, 390])
   expect((await new AxeBuilder({ page }).analyze()).violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([])
+  await page.setViewportSize({ width: 412, height: 400 }) // split screen: too narrow for a column beside the picture
+  expect(await page.getByRole('img').boundingBox()).toMatchObject({ x: 0, width: 412, height: 240 })
 })
 
 test('a picture on its way leaves its box empty, never the last one under a new time', async ({ page, barn }) => {

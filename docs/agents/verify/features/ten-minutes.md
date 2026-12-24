@@ -18,7 +18,7 @@
   An address that is no ten minutes (`…T00:25Z`, 30 February) is `404`, «Siden finnes ikke».
 - «Natta» at the top and the phone's own back go to the same place in the list, with the focus on the picture that
   was tapped, also after a reload or when the farmer has gone on into other ten minutes. Steps are not in the history.
-- On a phone on its side (at most 500 px high) the picture fills the height, with the rest in a 264 px column on its right.
+- On a phone on its side (at most 500 px high and at least 560 wide) the picture fills the height, with the rest in a 264 px column on its right.
 - A picture that has come is not downloaded again before Natta is left: not on the way back, nor on a step back, nor when the
   ten minutes are opened again.
 - Until the list is here the count is empty, and taps on «Forrige» and «Neste» are kept and taken when it comes, also on into
