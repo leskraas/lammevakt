@@ -11,7 +11,7 @@ export const test = base.extend<{ serve: (settings?: Settings) => Promise<{ url:
   serve: async ({ request }, use) => {
     const stops: (() => Promise<unknown>)[] = []
     await use(async (settings) => {
-      const env = { ...process.env, FARM_CODE: CODE, DATABASE_URL: 'memory', SEED: '', ...settings, HOST: '127.0.0.1', PORT: '0' }
+      const env = { ...process.env, FARM_CODE: CODE, DATABASE_URL: 'memory', SEED: '', ...settings, HOST: '127.0.0.1', PORT: '0', TEST: '' } // with TEST set it does not log its address
       const server = spawn(process.execPath, ['.output/server/index.mjs'], { env })
       const gone = once(server, 'exit')
       stops.push(() => {
