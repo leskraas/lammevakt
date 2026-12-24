@@ -53,7 +53,7 @@
 .lv-stack[aria-disabled=true], .again[aria-disabled=true] { background: var(--control); color: var(--muted); }
 .lv-bare[aria-disabled=true], .lv-logged[aria-disabled=true] { background: none; color: var(--muted); }
 .lv-btn[aria-busy=true] { background: var(--pressed); box-shadow: none; color: var(--text); }
-.lv-undo .lv-btn:active, .lv-undo .lv-btn[aria-busy=true] { background: var(--control); } /* the bar has the tone of a pressed button */
+.lv-undo .lv-btn:active:not([aria-disabled=true]), .lv-undo .lv-btn[aria-busy=true] { background: var(--control); } /* the bar has the tone of a pressed button */
 :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 @media (prefers-reduced-motion:reduce) { .lv-btn { transition: none; } .lv-btn:active { transform: none; } .new, .new .lv-stack { animation-timing-function: step-end; } }
 
