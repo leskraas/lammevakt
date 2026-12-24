@@ -72,19 +72,8 @@ test('with the text at 200 % a name beside «Ferdig» keeps its words whole', as
   }
 })
 
-test('with the text at 200 % a lone «Forkast» lines up with its message, and pressed it stays off the dashed frame', async ({ page, browser, serve }) => {
-  const { url } = await serve(4189, { SEED: 'A:50' })
-  const other = await (await browser.newContext({ hasTouch: true })).newPage()
-  for (const phone of [page, other]) {
-    await openFarm(phone, url)
-    await expect(phone.getByRole('heading', { level: 2 })).toHaveText(['A'])
-    await phone.waitForTimeout(700) // taps wait 600 ms after the list changes
-  }
-  await other.getByRole('button', { name: 'Ferdig, A' }).tap()
-  await expect(other.getByText(/^A ferdig/)).toBeVisible()
-  await page.getByRole('button', { name: 'Vannblære, A' }).tap()
-  await expect(page.locator('.lv-unsaved').getByRole('button')).toHaveText(['Forkast'])
-
+/** The only button in the dashed frame has its word under the message, and room between itself and the frame. */
+async function expectLinedUp(page: Page) {
   for (const width of [180, 195, 390]) {
     await page.setViewportSize({ width, height: 422 })
     expect(await pastThePadding(page), `the message keeps off the dashed frame at ${width} px`).toEqual([])
@@ -97,4 +86,35 @@ test('with the text at 200 % a lone «Forkast» lines up with its message, and p
     expect(left.word, `lined up at ${width} px`).toBeCloseTo(left.message, 0)
     expect(left.button, `off the frame at ${width} px`).toBeGreaterThanOrEqual(3) // the frame's line is 1 px
   }
+}
+
+test('with the text at 200 % a lone «Forkast» lines up with its message, and pressed it stays off the dashed frame', async ({ page, browser, serve }) => {
+  const { url } = await serve(4189, { SEED: 'A:50,B:80:20' })
+  const other = await (await browser.newContext({ hasTouch: true })).newPage()
+  const tap = async (phone: Page, name: string | RegExp, role: 'button' | 'link' = 'button') => {
+    await phone.waitForTimeout(700) // taps wait 600 ms after the list changes
+    await phone.getByRole(role, { name }).tap()
+  }
+  for (const phone of [page, other]) {
+    await openFarm(phone, url)
+    await expect(phone.getByRole('heading', { level: 2 })).toHaveText(['B', 'A'])
+  }
+
+  // an undo on the lambing's page
+  await tap(page, 'Endre, B', 'link')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('B')
+  await tap(other, 'Lam født, B')
+  await expect(other.getByRole('button', { name: /^Lam født, 1 lam/ })).toBeVisible()
+  await tap(page, /^Angre «Vannblære»/)
+  await expect(page.locator('.lv-unsaved').getByRole('button')).toHaveText(['Forkast'])
+  await expectLinedUp(page)
+
+  // a step in the list
+  await tap(page, 'Forkast')
+  await tap(page, 'I gang', 'link')
+  await tap(other, 'Ferdig, A')
+  await expect(other.getByText(/^A ferdig/)).toBeVisible()
+  await tap(page, 'Vannblære, A')
+  await expect(page.locator('.lv-unsaved').getByRole('button')).toHaveText(['Forkast'])
+  await expectLinedUp(page)
 })
