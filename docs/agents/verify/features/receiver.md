@@ -7,6 +7,7 @@
 - The last day of a camera: the first picture of each ten minutes, and each gap over 10 minutes.
 - Ten minutes of a camera: every picture in them, in the order received, and the one before, when it is from the last 24 hours, and the one after.
 - The last 8 days of a camera: the time and bytes of each picture ([numbers.md](numbers.md)).
+- How far a camera has come: its last login, last wrong password and last file not stored, and what the camera needs to log in.
 - The picture itself, at its own address, only under its own camera.
 - Active mode (`PORT`) works too, and a login goes on when an older one ends.
 - A restart keeps every picture and account.
@@ -21,7 +22,7 @@
 
 Launch it as [the guide](../README.md) says. The app's addresses are
 `GET /cameras/<camera>/newest`, `GET /cameras/<camera>/day`, `GET /cameras/<camera>/week` ([numbers.md](numbers.md)),
-`GET /cameras/<camera>/ten-minutes/<YYYY-MM-DDTHH:M0Z>`, `GET /cameras/<camera>/pictures/<id>`, `POST /code/right` and
+`GET /cameras/<camera>/setup`, `GET /cameras/<camera>/ten-minutes/<YYYY-MM-DDTHH:M0Z>`, `GET /cameras/<camera>/pictures/<id>`, `POST /code/right` and
 `POST /code/wrong`.
 
 ## Driving it over FTP
@@ -102,9 +103,25 @@ ask /cameras/cam-1/day -H "Authorization: Bearer $KEY"      # 200, "before": fal
 ask /cameras/cam-1/ten-minutes/2027-04-07T00:20Z -H "Authorization: Bearer $KEY"   # 200, "pictures": [], "before": null and "after": null before any upload
 ask /cameras/cam-1/ten-minutes/2027-04-07T00:25Z -H "Authorization: Bearer $KEY"   # 404 {"error": "unknown address"}: not ten minutes
 ask /cameras/cam-9/newest -H "Authorization: Bearer $KEY"   # 404 {"error": "unknown camera"}
-for path in / /cameras/cam-1/newest /cameras/cam-1/day /cameras/cam-1/week /cameras/cam-9/newest; do
+for path in / /cameras/cam-1/newest /cameras/cam-1/day /cameras/cam-1/week /cameras/cam-1/setup /cameras/cam-9/newest; do
   ask $path; ask $path -H "Authorization: Bearer wrong"     # the same 401 every time
 done
+```
+
+How far the camera has come, on a receiver that has just started:
+
+```bash
+setup() { curl -s -H "Authorization: Bearer $KEY" "http://127.0.0.1:$PORT/cameras/${1:-cam-1}/setup"; echo; }
+login() { curl -s --user "$1" "ftp://127.0.0.1:$FTP_PORT/" -Q PWD > "$QA_DIR/out"; sleep 0.2; }
+setup                          # "ftp" with port 12121, user cam-1 and password qa-password; the other three null
+login cam-9:tried-password     # refused after 3 seconds, as every wrong login is
+setup                          # as before
+login cam-1:tried-password; setup            # "wrongPasswordAt" is now, in UTC
+login cam-1:qa-password; setup               # "loggedInAt" too
+echo test > "$QA_DIR/test.txt"
+ftp -T "$QA_DIR/test.txt" "ftp://127.0.0.1:$FTP_PORT/"; setup   # "notStored": {"at": now, "reason": "not a whole JPEG"}
+setup cam-2                    # its own user, and three null
+{ cat "$QA_DIR/log"; setup; } | grep -c tried-password; grep -rl tried-password "$QA_DIR/data"   # 0, and no file
 ```
 
 The count of farm codes. It needs a receiver that has just started, since only a restart or 10 minutes forgets it:
