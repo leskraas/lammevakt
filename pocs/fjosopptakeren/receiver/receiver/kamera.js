@@ -28,7 +28,7 @@
   function show(step) {
     for (const section of document.querySelectorAll('section')) section.hidden = section.id !== step
     $('answer').hidden = step === 'start' || step === 'searching'
-    $('text').hidden = true
+    $('text').hidden = $('no-copy').hidden = true
     $('copy').textContent = 'Kopier svaret'
     $(step).querySelector('h1').focus({ preventScroll: true })
     scrollTo(0, 0) // else a phone on its side starts at the heading, past the top of the picture
@@ -211,7 +211,7 @@
     offer(before)
     say('Venter på at kameraet logger inn.', false)
     sendButton('Venter', true)
-    known.login = 'ikke ennå'
+    learnLogin('ikke ennå')
     const from = performance.now()
     const sent = [] // each command, and how long after the tap
     sendCommands(before.ftp, (cmd) => sent.push([cmd, performance.now() - from]))
@@ -225,7 +225,7 @@
       if (now && now.loggedInAt !== before.loggedInAt) {
         const after = Date.parse(now.loggedInAt) - Date.parse(before.now)
         const [cmd] = sent.filter(([, at]) => at <= after).pop() ?? sent[0]
-        known.login = `ja, ${Math.round(after / 1000)} sek etter trykket, etter ${cmd}`
+        learnLogin(`ja, ${Math.round(after / 1000)} sek etter trykket, etter ${cmd}`)
         $('logged-in').classList.add('done')
         $('logged-in').querySelector('.ring').setAttribute('aria-label', 'Ferdig')
         $('logged-in').querySelector('.row-time').textContent = new Date(now.loggedInAt).toLocaleTimeString('nb', { hour: '2-digit', minute: '2-digit' })
@@ -236,7 +236,7 @@
       }
       if (now !== null && performance.now() - from < LOGIN_PATIENCE) continue
       const refused = now && now.wrongPasswordAt !== before.wrongPasswordAt
-      known.login = !now ? 'vet ikke' : refused ? 'nei, feil passord' : 'nei'
+      learnLogin(!now ? 'vet ikke' : refused ? 'nei, feil passord' : 'nei')
       if (now === null) return outOfTime()
       const words = !now ? 'Får ikke kontakt med Lammevakt, så vi vet ikke om kameraet har logget inn.'
         : refused ? 'Kameraet har ikke logget inn. Feil passord: Lammevakt godtok ikke det kameraet brukte.'
@@ -265,21 +265,34 @@
     }
   }
 
+  const answerText = () => [
+    'Koble til kamera',
+    `Nettleser: ${navigator.userAgent}`,
+    `Letingen tok: ${known.took}`,
+    `Kamera: ${camera ?? (known.answered.join(', ') || 'ikke funnet')}`,
+    `Bilde: ${known.picture}`,
+    `Innlogging: ${known.login}`,
+  ].join('\n')
+
+  /** The answer copied before this is an old one, and must not look like the last. */
+  function learnLogin(words) {
+    if (known.login === words) return
+    known.login = words
+    $('copy').textContent = 'Kopier svaret'
+    if (!$('text').hidden) $('text').value = answerText()
+  }
+
   /** On plain HTTP there is no navigator.clipboard. */
   function copyAnswer() {
     const text = $('text')
-    text.value = [
-      'Koble til kamera',
-      `Nettleser: ${navigator.userAgent}`,
-      `Letingen tok: ${known.took}`,
-      `Kamera: ${camera ?? (known.answered.join(', ') || 'ikke funnet')}`,
-      `Bilde: ${known.picture}`,
-      `Innlogging: ${known.login}`,
-    ].join('\n')
+    text.value = answerText()
     text.hidden = false // else it can't be selected
+    text.style.height = `${text.scrollHeight + 2}px` // and its border: all of it shows
     text.focus()
     text.setSelectionRange(0, text.value.length)
-    if (!document.execCommand('copy')) return void ($('copy').textContent = 'Merk teksten og kopier')
+    const copied = document.execCommand('copy')
+    $('no-copy').hidden = copied
+    if (!copied) return
     text.hidden = true
     $('copy').textContent = 'Kopiert'
     $('copy').focus()

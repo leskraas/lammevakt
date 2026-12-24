@@ -1,7 +1,7 @@
 import { once } from 'node:events'
 import { createServer, type AddressInfo } from 'node:net'
 import { chromium, expect, type Page } from '@playwright/test'
-import { CODE, expectGoodPage, test, type Barn } from './barn'
+import { CODE, expectGoodPage, KEY, test, type Barn } from './barn'
 import { startCamera } from './camera'
 
 const PASSWORD = 'p&ss ord+ø%#1'
@@ -164,8 +164,19 @@ async function openFromApp(barn: Barn, camera: { port: number }) {
   return { ...opened, pass }
 }
 
+/** The page with a new pass, and these cameras in the barn. */
+async function openWithPass(barn: Barn, cameras: Record<string, number>) {
+  const answer = await fetch(`${barn.receiver}/cameras/cam-1/pass`, { method: 'POST', headers: { authorization: `Bearer ${KEY}` }, body: JSON.stringify({ host: '127.0.0.1', app: barn.url.slice(0, -1) }) })
+  const opened = await open({ '203.0.113.5:80': Number(new URL(barn.receiver).port), ...cameras }, 1)
+  await opened.page.goto('about:blank') // else only the part after the # changes, and nothing loads
+  await opened.page.goto(`${PAGE}#${(await answer.json()).pass}`)
+  return opened
+}
+
 const commands = (camera: { asked: { url: string }[] }) => camera.asked.filter(({ url }) => /Ftp/.test(url)).map(({ url }) => Object.fromEntries(new URL(url, 'http://camera').searchParams))
 const status = (page: Page) => page.locator('#says')
+const top = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).evaluate((button) => button.getBoundingClientRect().top + scrollY)
+const settings = (page: Page) => page.getByRole('listitem').filter({ hasText: 'Innstillinger til kameraet' })
 const loggedIn = (page: Page) => page.getByRole('listitem').filter({ hasText: 'Kameraet har logget inn' })
 
 /** What «Kopier svaret» has put on the clipboard, which a page on plain HTTP can't read. */
@@ -196,6 +207,7 @@ test('one tap sends the camera our account, and the page says when it has logged
     await expect(status(page)).toHaveText('Kameraet har logget inn', { timeout: 15_000 })
     await expect(loggedIn(page).getByRole('img', { name: 'Ferdig' })).toBeVisible()
     await expect(loggedIn(page)).toHaveText(/\d\d:\d\d$/)
+    await heading(page, 'Bilde fra kameraet') // the button is gone, and the focus has a place
     await expect(page.getByRole('listitem').filter({ hasText: 'Sendt' }).getByRole('img', { name: 'Vet ikke' }), 'sent is not done').toBeVisible()
     await expectGoodPage(page)
     // The host name the app knows, never the address the page is at.
@@ -247,15 +259,20 @@ test('60 seconds without a login it says so, «Feil passord» only when the rece
     expect(await places()).toEqual(before)
     await expectGoodPage(page)
     expect(await copied(page)).toMatch(/Innlogging: nei$/)
+    await expect(page.getByRole('button', { name: 'Kopiert', exact: true })).toBeVisible()
 
     barn.logIn('mistyped')
     await expect(status(page)).toHaveText('Kameraet har ikke logget inn. Feil passord: Lammevakt godtok ikke det kameraet brukte.', { timeout: 15_000 })
+    await expect(page.getByRole('button', { name: 'Kopier svaret', exact: true }), 'the answer is another than the one copied').toBeVisible()
     expect(await places()).toEqual(before)
     await expectGoodPage(page)
     barn.silence()
     await expect(status(page)).toHaveText('Får ikke kontakt med Lammevakt, så vi vet ikke om kameraet har logget inn.', { timeout: 15_000 })
     expect(await places()).toEqual(before)
-    barn.wake()
+    await tap(page, 'Send bilder hit')
+    await expect(status(page)).toHaveText('Får ikke kontakt med Lammevakt. Ingenting nytt er sendt til kameraet.', { timeout: 10_000 })
+    expect(commands(camera), 'only the first tap sent anything').toHaveLength(2)
+    barn.wake() // the first tap still listens
     barn.logIn()
     await expect(status(page)).toHaveText('Kameraet har logget inn', { timeout: 15_000 })
   } finally {
@@ -269,10 +286,13 @@ test('without a valid pass the picture shows as before, and the camera is sent n
   const { browser, page } = await openFromApp(barn, camera)
   try {
     await toPicture(page)
+    const place = await top(page, 'Send bilder hit')
     await page.route('**/kamera/pass', (route) => route.fulfill({ status: 401 }))
     await tap(page, 'Send bilder hit')
     await expect(status(page)).toHaveText('Tiden er ute. Åpne siden på nytt fra «Koble til kamera» i appen.')
     await expect(page.getByRole('button', { name: 'Send bilder hit' })).toHaveCount(0)
+    await heading(page, 'Bilde fra kameraet')
+    expect(await top(page, 'Nytt bilde'), 'as before, in the same place').toBe(place)
     await page.unroute('**/kamera/pass')
 
     await page.goto('about:blank')
@@ -283,6 +303,95 @@ test('without a valid pass the picture shows as before, and the camera is sent n
     await expect(page.getByRole('button', { name: 'Send bilder hit' })).toHaveCount(0)
     await expect(page.getByRole('link', { name: 'Bruk en PC' })).toHaveCount(0)
     expect(commands(camera)).toEqual([])
+  } finally {
+    await browser.close()
+    camera.stop()
+  }
+})
+
+test('going back while our server is slow leaves the first camera for good', async ({ barn }) => {
+  const [first, second] = [await startCamera(PASSWORD), await startCamera(PASSWORD)]
+  const { browser, page } = await openWithPass(barn, { '192.168.8.50:88': first.port, '192.168.8.51:88': second.port })
+  try {
+    let answer = () => {}
+    const held = new Promise<void>((done) => (answer = done))
+    await page.route('**/kamera/pass', async (route) => {
+      await held
+      await route.continue().catch(() => {}) // the page may have stopped waiting
+    })
+    await tap(page, 'Let etter kameraet')
+    await tap(page, '192.168.8.50:88')
+    await page.getByLabel('Passord', { exact: true }).fill(PASSWORD)
+    await tap(page, 'Vis bilde')
+    await expect.poll(() => first.asked.filter(({ url }) => url.includes('snapPicture2')).length).toBe(1)
+    await page.waitForTimeout(300) // the picture has come, and only our server is awaited
+    await tap(page, 'Annet kamera')
+    await tap(page, '192.168.8.51:88')
+    answer()
+    await page.waitForTimeout(500)
+    await expect(page.getByRole('heading', { name: 'Passordet til kameraet' }), 'the first camera’s picture does not come under the second’s address').toBeVisible()
+    await expect(page.getByRole('button', { name: 'Vis bilde', exact: true })).toBeVisible()
+  } finally {
+    await browser.close()
+    for (const { stop } of [first, second]) stop()
+  }
+})
+
+test('without our server the picture does not wait, nothing moves when it is back, and the pass outlives a new load', async ({ barn }) => {
+  const camera = await startCamera(PASSWORD)
+  const { browser, page, asked } = await openWithPass(barn, { '192.168.8.50:88': camera.port })
+  try {
+    await page.route('**/kamera/pass', (route) => route.abort())
+    await toPicture(page)
+    expect(asked.findIndex((url) => url.endsWith('/kamera/pass')), 'side by side').toBeLessThan(asked.findIndex((url) => url.includes('snapPicture2')))
+    const place = await top(page, 'Send bilder hit')
+    await expect(page.getByRole('link', { name: 'Bruk en PC' }), 'only our server knows its address').toHaveCount(0)
+    await tap(page, 'Send bilder hit')
+    await expect(status(page)).toHaveText('Får ikke kontakt med Lammevakt. Ingenting er sendt til kameraet.')
+    await page.unroute('**/kamera/pass')
+
+    await page.route(/setFtpConfig/, () => {}) // the camera takes the call and says nothing
+    await tap(page, 'Send bilder hit')
+    await expect(settings(page)).toHaveText(/Sendt$/)
+    await expect(page.getByRole('link', { name: 'Bruk en PC' })).toBeVisible()
+    expect(await top(page, 'Venter')).toBe(place)
+
+    await page.evaluate(() => (document.execCommand = () => false))
+    await tap(page, 'Kopier svaret')
+    await expect(page.getByText('Fikk ikke kopiert. Teksten står her.')).toBeVisible()
+    await expect(page.getByLabel('Svaret')).toHaveValue(/Innlogging: ikke ennå$/)
+    expect(await page.getByLabel('Svaret').evaluate((text) => text.scrollHeight - text.clientHeight), 'all of it shows').toBeLessThanOrEqual(0)
+    await expectGoodPage(page)
+    await page.unroute(/setFtpConfig/)
+
+    await page.reload() // as a phone does when it has dropped the page
+    await toPicture(page)
+    await page.route(/setFtpConfig|testFtpServer/, (route) => route.abort())
+    await tap(page, 'Send bilder hit')
+    await expect(status(page)).toHaveText('Venter på at kameraet logger inn.')
+    await page.waitForTimeout(500)
+    await expect(settings(page), 'nothing went out').toHaveText(/kameraet$/)
+  } finally {
+    await browser.close()
+    camera.stop()
+  }
+})
+
+test('without our server the page stops asking when the pass is out of time', async ({ barn }) => {
+  const camera = await startCamera(PASSWORD, 0, true)
+  const { browser, page, asked } = await openWithPass(barn, { '192.168.8.50:88': camera.port })
+  try {
+    await page.clock.install()
+    await toPicture(page)
+    await tap(page, 'Send bilder hit')
+    await expect(status(page)).toHaveText('Venter på at kameraet logger inn.')
+    await page.route('**/kamera/pass', (route) => route.abort())
+    await page.clock.fastForward('15:00')
+    await expect(status(page)).toHaveText('Tiden er ute. Åpne siden på nytt fra «Koble til kamera» i appen.')
+    const questions = asked.length
+    await page.clock.fastForward('01:00')
+    await page.waitForTimeout(300)
+    expect(asked).toHaveLength(questions)
   } finally {
     await browser.close()
     camera.stop()
