@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound, useLocation, useRouter } from '@tansta
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Picture } from '../api'
 import { barnIcon, chevronLeft, chevronRight } from '../icon'
+import { MarkButtons } from '../MarkButtons'
 import { Retry } from '../Retry'
 import { isTen, TEN, timeOf, timeWithSecondsOf } from '../times'
 import { usePicture } from '../usePicture'
@@ -89,6 +90,7 @@ function TenMinutes() {
           <button className="lv-btn" type="button" {...button(on)}>{name(on, 'Neste')}{chevronRight}</button>
         </div>
       </div>
+      <MarkButtons picture={picture} />
     </main>
   )
 }

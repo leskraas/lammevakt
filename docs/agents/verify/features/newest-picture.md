@@ -26,6 +26,8 @@
 - «Tall for 7 dager», 168 px from the bottom of the screen, above [the two marks](marks.md), opens [the numbers](numbers.md). On a screen too short for it
   and «Prøv igjen», under about 800 px, it comes last on the page. It stands still with and without an answer on both, also when the fact
   takes three lines (a picture over 20 hours old on a small phone).
+- On a phone on its side (at most 500 px high and at least 560 wide) the picture is as high as the screen, with the rest in a 264 px column on its
+  right. «Prøv igjen» stands beside «Se natta» there, and neither link moves with an answer or without, for a picture up to 1000 hours old.
 - «Venter på det første bildet» before the camera has sent anything.
 
 ## How to get to it

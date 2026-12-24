@@ -408,8 +408,15 @@ html:has(.lv-marks) {
   padding-bottom: calc(12px + env(safe-area-inset-bottom));
 }
 .lv-marks .lv-dock .lv-btn { /* «Måtte hjelpe» with its icon fits one line from 351 px */
-  padding: 0 8px;
+  padding: 4px 8px;
 }
+.lv-marks .lv-dock small { /* the time of the picture that a tap marks */
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+.lv-marks .lv-dock .lv-main small { color: inherit; }
 .lv-marks .lv-dock .lv-btn[aria-disabled=true] { /* until a tap works */
   background: none;
   box-shadow: none;
@@ -447,7 +454,21 @@ html:has(.lv-marks) {
 }
 @media (max-width: 350px) {
   .lv-marks .lv-dock svg { display: none; }
-  .lv-marks .lv-dock .lv-btn { padding: 0 4px; }
+  .lv-marks .lv-dock .lv-btn { padding: 4px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) { /* a phone on its side: the buttons at the bottom of the right column, the bar over the foot of the picture */
+  :root { --marks: calc(72px + env(safe-area-inset-bottom)); }
+  .lv-marks {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 264px;
+    align-items: end;
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+  .lv-marks > [role=status] { margin-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .lv-marks .lv-dock { padding-block: 8px calc(8px + env(safe-area-inset-bottom)); }
+  .lv-marks .lv-dock svg { display: none; }
+  .lv-marks .lv-dock .lv-btn { padding: 4px; }
 }
 .lv-grid {
   display: grid;

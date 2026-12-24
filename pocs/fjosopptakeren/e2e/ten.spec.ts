@@ -9,10 +9,11 @@ const NOW = Date.parse(CLOCK)
 test.beforeEach(({ barn }) => barn.setClock(CLOCK))
 
 const cell = (page: Page, time: string) => page.getByRole('link', { name: `Bilder fra ${time}`, exact: true })
-const previous = (page: Page) => page.getByRole('button').first() // «Forrige», or «Til 02:19»
-const next = (page: Page) => page.getByRole('button').last()
+const steps = (page: Page) => page.locator('.steps').getByRole('button')
+const previous = (page: Page) => steps(page).first() // «Forrige», or «Til 02:19»
+const next = (page: Page) => steps(page).last()
 const slider = (page: Page) => page.getByRole('slider', { name: 'Bilde' })
-const count = (page: Page) => page.getByRole('status')
+const count = (page: Page) => page.getByRole('status').first() // the last one is the bar over the marks
 const time = (page: Page) => page.getByRole('heading', { level: 1 })
 
 /** The phone is taken up on ten minutes, and the new day is there before the farmer goes back. */
@@ -45,7 +46,7 @@ test('a tap on a picture in Natta opens its ten minutes on that picture, and «F
   await expect(time(page)).toHaveText('02:20:01')
   await expect(page.getByText('02:20–02:30', { exact: true })).toBeVisible()
   await expect(count(page)).toHaveText(/^\s*$/) // nothing is claimed before the list is here
-  await expect(page.getByRole('button')).toHaveText(['Forrige', 'Neste'])
+  await expect(steps(page)).toHaveText(['Forrige', 'Neste'])
   const places = () => page.locator('.lv-facts, .lv-slider, .steps').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().top))
   const placesAt = async (width: number) => {
     await page.setViewportSize({ width, height: 844 })
@@ -55,7 +56,7 @@ test('a tap on a picture in Natta opens its ten minutes on that picture, and «F
   letThrough()
   await expect(count(page)).toHaveText('Bilde 1 av 40')
   expect([await placesAt(195), await placesAt(390)], 'nothing moves when the list comes').toEqual(before)
-  await expect(page.locator('[aria-live], [role=status]'), 'a step says the time and the count, and nothing of a picture that is here').toHaveText(['', '02:20:01', 'Bilde 1 av 40'])
+  await expect(page.locator('[aria-live], [role=status]'), 'a step says the time and the count, and nothing of a picture that is here').toHaveText(['', '02:20:01', 'Bilde 1 av 40', ''])
 
   const picture = page.getByRole('img')
   await expect(picture).toHaveJSProperty('naturalHeight', 960)
@@ -115,7 +116,7 @@ test('the slider reaches any picture in one drag and with the keyboard, and with
     await page.keyboard.press(key)
     await expect(count(page), key).toHaveText(`Bilde ${nth} av 40`)
   }
-  const live = page.locator('h1, [role=status]')
+  const live = page.locator('h1, .ten [role=status]')
   const says = (how: string) => expect.poll(() => live.evaluateAll((all) => all.map((one) => one.getAttribute('aria-live')))).toEqual([how, how])
   await says('off') // the slider says it itself
   await next(page).tap()
@@ -132,7 +133,7 @@ test('the buttons go on into the ten minutes before and after, also across a gap
   await cell(page, '02:20').tap()
   const asked = asksFor(page, '/_serverFn/')
   const shows = async (address: string, shown: string, nth: string, range: string, buttons: string[]) => {
-    await expect(page.getByRole('button')).toHaveText(buttons)
+    await expect(steps(page)).toHaveText(buttons)
     await expect(page).toHaveURL(`${barn.url}natta/${address}`)
     await expect(page).toHaveTitle(`Bilder fra ${range.slice(0, 5)}, Fjøset`)
     await expect(time(page)).toHaveText(shown)
@@ -235,7 +236,7 @@ test('a list that has not come in 5 seconds says so where the count and the slid
     await page.setViewportSize({ width: 390, height: 844 })
     return all
   }
-  await expect(page.getByRole('button')).toHaveText(['Forrige', 'Neste'])
+  await expect(steps(page)).toHaveText(['Forrige', 'Neste'])
   const before = await places()
   await expect(next(page)).toBeEnabled()
 
@@ -321,10 +322,10 @@ test('on a phone on its side the picture fills the height, and all the rest is b
   await page.goto(barn.url)
   barn.fill(await barn.draw(page, '#345'), ['2027-04-07T00:19:46Z', '2027-04-07T00:20:01Z', '2027-04-07T00:29:46Z', '2027-04-07T00:30:01Z'].map(Date.parse))
   await page.goto(`${barn.url}natta/2027-04-07T00:20Z`)
-  await expect(page.getByRole('button')).toHaveText(['Til 02:19', 'Neste'])
+  await expect(steps(page)).toHaveText(['Til 02:19', 'Neste'])
   await expectGoodPage(page)
   await next(page).tap()
-  await expect(page.getByRole('button')).toHaveText(['Forrige', 'Til 02:30'])
+  await expect(steps(page)).toHaveText(['Forrige', 'Til 02:30'])
   await expectGoodPage(page)
   await page.setViewportSize({ width: 844, height: 390 })
   expect(await page.getByRole('img').boundingBox()).toEqual({ x: 0, y: 0, width: 580, height: 390 })

@@ -202,6 +202,12 @@ the bar 12 px above them. The page keeps `--marks` free at its end, so no button
 not stored has no check, and a dashed edge: «Lam født 03:12 er ikke lagret.» Until a tap works the buttons have no surface
 and `muted` words. At 350 px and narrower the icons go, and under 320 px «Lagrer» stands on a line of its own under the words,
 which keeps its room when the check comes.
+In the ten minutes the words are «Måtte hjelpe» and «Lam født», without icons, with the time of the picture under each, 14/400, `muted` in the
+ordinary button and `on-fill` in the light one, and the bar has seconds too: «Lam født 02:24:15».
+
+**On its side** (landscape, at most 500 px high and at least 560 wide). «Fjøset» and the ten minutes have the picture as high as the screen on the left
+and the rest in a 264 px column on the right, with the two marks at the bottom of it, 8 px above and below and without icons. The bar
+lies over the foot of the picture, 8 px from the edge.
 
 **Not saved** (`lv-unsaved`). A dashed frame: what was not saved, its time, and
 that no clock is running, or since when the old one runs. «Prøv igjen» keeps

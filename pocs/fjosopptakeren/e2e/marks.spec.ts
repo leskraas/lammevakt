@@ -1,5 +1,6 @@
-import { expect, type Page, type Response, type Route } from '@playwright/test'
-import { asksFor, expectGoodPage, test } from './barn'
+import { AxeBuilder } from '@axe-core/playwright'
+import { expect, type Locator, type Page, type Response, type Route } from '@playwright/test'
+import { asksFor, expectGoodPage, test, type Barn } from './barn'
 
 test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to anything
 
@@ -110,7 +111,7 @@ test('a mark that is refused or gets no answer in 10 seconds says so, and a new 
   await expectGoodPage(page)
 
   await page.unroute('**/_serverFn/**')
-  await later(page, 45_000) // to 03:13, and still within 60 seconds of the first tap
+  await later(page, 35_000) // with the 10 seconds above to 03:13, and still within 60 seconds of the first tap
   const saves = savesOf(page)
   await lamb(page).tap()
   await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
@@ -293,4 +294,174 @@ test('no button moves with the bar, nothing ends under it or the buttons, and th
   await page.unroute('**/_serverFn/**')
   await page.keyboard.press('Enter')
   await expect(bar(page)).toHaveText(/^Lam født \d\d:\d\d$/)
+})
+
+const born = (page: Page) => page.getByRole('button', { name: 'Lam født' })
+const next = (page: Page) => page.getByRole('button', { name: 'Neste' })
+/** To the nearest pixel. */
+const boxes = (all: Locator) => all.evaluateAll((all) => all.map((one) => {
+  const { x, y, right, bottom } = one.getBoundingClientRect()
+  return { x: Math.round(x), y: Math.round(y), right: Math.round(right), bottom: Math.round(bottom) }
+}))
+/** Five pictures from 02:24:01.250, 15 seconds apart, with the ten minutes open on the first. */
+const FIRST = Date.parse('2027-04-07T00:24:01.250Z')
+async function openTen(page: Page, barn: Barn) {
+  barn.setClock(NOW)
+  await page.goto(barn.url)
+  barn.fill(await barn.draw(page, '#345'), [0, 1, 2, 3, 4].map((i) => FIRST + i * 15_000))
+  await page.goto(`${barn.url}natta/2027-04-07T00:20Z`)
+  await expect(page.getByRole('status').first()).toHaveText('Bilde 1 av 5')
+}
+
+test('in the ten minutes a tap marks exactly the time of the picture, once for each button and picture, also after a reload', async ({ page, barn }) => {
+  await openTen(page, barn)
+  const saves = savesOf(page)
+  await next(page).tap()
+  await expect(born(page)).toHaveText('Lam født 02:24:16')
+  await expect(helped(page)).toHaveText('Måtte hjelpe 02:24:16')
+  await expect(page.locator('.lv-dock svg')).toHaveCount(0)
+  const stored = page.getByRole('img', { name: 'Lagret' })
+  await born(page).dblclick()
+  await expect(stored).toBeVisible()
+  await expect(bar(page)).toHaveText('Lam født 02:24:16')
+  await expectGoodPage(page)
+  await later(page, 120_000) // the same picture is the same mark however long after
+  await born(page).tap()
+  await helped(page).tap()
+  await expect(bar(page)).toHaveText('Måtte hjelpe 02:24:16')
+  await expect(stored).toBeVisible()
+  await next(page).tap()
+  await expect(bar(page), 'it tells about the mark, not the picture').toHaveText('Måtte hjelpe 02:24:16')
+  await born(page).tap() // at once, though the last one was seconds ago
+  await expect(bar(page)).toHaveText('Lam født 02:24:31')
+  await expect(stored).toBeVisible()
+  const three = await saves()
+  expect(three).toMatchObject([{ kind: 'lamb', at: FIRST + 15_000 }, { kind: 'helped', at: FIRST + 15_000 }, { kind: 'lamb', at: FIRST + 30_000 }])
+
+  await page.reload()
+  await next(page).tap()
+  await born(page).tap()
+  await expect(stored).toBeVisible()
+  expect((await saves())[3], 'the mark that is there').toEqual(three[0])
+})
+
+test('the time under the buttons, and the one stored, is the picture asked for while it is on its way and when it can’t be fetched', async ({ page, barn }) => {
+  await openTen(page, barn)
+  await page.waitForLoadState('networkidle')
+  const saves = savesOf(page)
+  let fail = () => {}
+  const held = new Promise<void>((resolve) => (fail = resolve))
+  await page.route('**/bilde/**', async (route) => {
+    await held
+    await route.fulfill({ status: 502 })
+  })
+  for (let i = 0; i < 3; i++) await next(page).tap() // the first three are here
+  await expect(page.getByText('Henter 02:24:46', { exact: true })).toBeVisible()
+  await born(page).tap()
+  await expect(bar(page)).toHaveText('Lam født 02:24:46')
+  await expectGoodPage(page)
+  fail()
+  await expect(page.getByText('Får ikke hentet 02:24:46', { exact: true })).toBeVisible()
+  await onSave(page, (route) => route.abort())
+  await helped(page).tap()
+  await expect(bar(page)).toHaveText('Måtte hjelpe 02:24:46 er ikke lagret.')
+  await expectGoodPage(page)
+  await page.unroute('**/_serverFn/**')
+  await helped(page).tap()
+  await expect(page.getByRole('img', { name: 'Lagret' })).toBeVisible()
+  expect(await saves()).toMatchObject([{ kind: 'lamb', at: FIRST + 45_000 }, { kind: 'helped', at: FIRST + 45_000 }])
+})
+
+test('in the ten minutes both buttons look off and store nothing until the script and a picture are here', async ({ page, barn }) => {
+  await openTen(page, barn)
+  const posts: string[] = []
+  page.on('request', (request) => request.method() === 'POST' && posts.push(request.url()))
+  const off = async () => {
+    for (const button of [helped(page), born(page)]) {
+      await expect(button).toHaveAttribute('aria-disabled', 'true')
+      for (const part of [button, button.locator('small')]) await expect(part).toHaveCSS('color', 'rgb(170, 179, 170)')
+      await expect(button).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+      await expect(button).toHaveCSS('background-image', 'none')
+      await button.tap({ force: true })
+    }
+    await expect(bar(page)).toBeEmpty()
+    expect(posts).toEqual([])
+  }
+  let script = () => {}
+  let list = () => {}
+  const [scriptHeld, listHeld] = [new Promise<void>((resolve) => (script = resolve)), new Promise<void>((resolve) => (list = resolve))]
+  await page.route('**/assets/*.js', (route) => scriptHeld.then(() => route.continue()))
+  await page.route('**/_serverFn/**', (route) => listHeld.then(() => route.continue()))
+  await page.goto(page.url(), { waitUntil: 'commit' })
+  await off()
+  const height = (await born(page).boundingBox())!.height
+  const asked = page.waitForRequest('**/_serverFn/**')
+  script()
+  await asked
+  await off()
+  await expectGoodPage(page)
+  list()
+  await expect(born(page)).toHaveText('Lam født 02:24:01')
+  await expect(born(page)).toHaveAttribute('aria-disabled', 'false')
+  expect((await born(page).boundingBox())!.height).toBe(height)
+
+  await page.goto(`${barn.url}natta/2027-04-06T23:00Z`) // none in these
+  await expect(page.getByRole('button', { name: 'Til 02:24' })).toBeVisible()
+  await off()
+})
+
+test('in the ten minutes nothing moves with the bar, and nothing ends under it or the buttons', async ({ page, barn }) => {
+  await openTen(page, barn)
+  await onSave(page, (route) => route.abort())
+  const parts = page.locator('.lv-back, .lv-slider, .steps button, .lv-dock button')
+  const sizes = [[180, 422], [195, 422], [250, 540], [251, 540], [320, 568], [390, 844], [1440, 900], [844, 390], [568, 320]]
+  const before = []
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height })
+    before.push(await boxes(parts))
+  }
+  await helped(page).tap() // the longest words
+  await expect(bar(page)).toContainText('er ikke lagret.')
+  for (const [i, [width, height]] of sizes.entries()) {
+    await page.setViewportSize({ width, height })
+    await expect.poll(() => boxes(parts), `${width} px, when the press is over`).toEqual(before[i])
+    for (const { y, bottom } of before[i]) expect(bottom - y).toBeGreaterThanOrEqual(48)
+    const top = await page.locator(width === 844 || width === 568 ? '.lv-dock' : '.lv-undo').evaluate((one) => one.getBoundingClientRect().top)
+    await page.getByRole('heading', { level: 1 }).focus()
+    for (let stop = 0; stop < 3; stop++) { // the slider, «Forrige», which is off, and «Neste»
+      await page.keyboard.press('Tab')
+      expect(await page.evaluate(() => document.activeElement!.getBoundingClientRect().bottom), `stop ${stop} at ${width} px`).toBeLessThanOrEqual(top)
+    }
+    await page.evaluate(() => scrollTo(0, 1e6))
+    const end = (await page.locator('.steps').boundingBox())!
+    expect(end.y + end.height, `the end of the page at ${width} px`).toBeLessThanOrEqual(top)
+    await page.evaluate(() => scrollTo(0, 0))
+  }
+})
+
+test('on a phone on its side both pages have the picture as high as the screen, and the buttons at the bottom of the column beside it', async ({ page, barn }) => {
+  await openTen(page, barn)
+  for (const url of [page.url(), barn.url]) {
+    await page.setViewportSize({ width: 844, height: 390 })
+    await page.goto(url)
+    await expect(page.getByRole('img')).toBeVisible()
+    expect(await page.locator('.lv-shot').boundingBox()).toEqual({ x: 0, y: 0, width: 580, height: 390 })
+    await helped(page).tap()
+    await expect(page.getByRole('img', { name: 'Lagret' })).toBeVisible()
+    expect(await boxes(page.locator('.lv-dock button'))).toEqual([{ x: 596, y: 326, right: 700, bottom: 382 }, { x: 708, y: 326, right: 828, bottom: 382 }])
+    expect(await boxes(page.locator('.lv-undo')), 'over the foot of the picture').toEqual([{ x: 16, y: 326, right: 564, bottom: 382 }])
+    await expect(page.locator('.lv-dock svg').first()).toBeHidden()
+    for (const part of await page.locator('header, .words, .ten > *, main > a, .say a, .steps button').all()) {
+      const box = (await part.boundingBox())!
+      expect(box.x).toBeGreaterThanOrEqual(580)
+      expect(box.y + box.height).toBeLessThanOrEqual(318)
+    }
+    expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])).toEqual([844, 390])
+    expect((await new AxeBuilder({ page }).analyze()).violations.filter(({ impact }) => impact === 'serious' || impact === 'critical')).toEqual([])
+
+    await page.setViewportSize({ width: 568, height: 320 }) // so low that the column scrolls: the picture stays
+    await page.evaluate(() => scrollTo(0, 1e6))
+    expect(await page.locator('.lv-shot').boundingBox()).toEqual({ x: 0, y: 0, width: 304, height: 320 })
+    expect((await boxes(page.locator('.steps, .lv-way')))[0].bottom).toBeLessThanOrEqual(248)
+  }
 })

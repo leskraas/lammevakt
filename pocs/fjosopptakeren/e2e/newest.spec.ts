@@ -607,7 +607,7 @@ test('on a phone on its side the picture, the age and the facts are all on the s
   }
 
   barn.silence()
-  for (const part of [noAnswer(page), age(page), page.getByRole('img')]) await expect(part).toBeInViewport({ ratio: 1, ...inTime })
+  for (const part of [noAnswer(page), again(page), age(page), page.getByRole('img')]) await expect(part).toBeInViewport({ ratio: 1, ...inTime })
   const below = await again(page).evaluate((button) => document.documentElement.scrollHeight - button.getBoundingClientRect().bottom - scrollY)
   expect(below, 'room for the focus ring under the button').toBeGreaterThanOrEqual(16)
   barn.wake()
@@ -618,7 +618,7 @@ test('on a phone on its side the picture, the age and the facts are all on the s
 })
 
 /** Where the two links stand on small and larger phones. The first two have the browser's bars: not everything fits, so the page scrolls. */
-async function places(page: Page) {
+async function places(page: Page, onItsSide: boolean) {
   const found = []
   for (const [width, height] of [[375, 553], [320, 568], [320, 844], [360, 844], [389, 844], [390, 844], [430, 844]]) {
     await page.setViewportSize({ width, height })
@@ -628,6 +628,8 @@ async function places(page: Page) {
     if (height === 844) expect(numbers.y).toBe(844 - 168 - 56)
     found.push({ width, height, night: night.y, numbers: numbers.y })
   }
+  await page.setViewportSize({ width: 844, height: 390 }) // with the picture beside them
+  if (onItsSide) found.push(await page.locator('.barn a').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().toJSON())))
   return found
 }
 
@@ -645,13 +647,15 @@ for (const [now, minutes, said] of [
     await barn.upload(page, '#345')
     await page.goto(barn.url)
     await expect(age(page)).toContainText('siden siste bilde')
-    const withPicture = await places(page)
+    const onItsSide = minutes < 1000 * 60 // there four digits take one line more than there is room for
+    const withPicture = await places(page, onItsSide)
     barn.age(minutes * 60 + 5)
     await expect(age(page)).toHaveText(`${said} uten bilder`, inTime)
-    expect(await places(page), 'with an answer').toEqual(withPicture)
+    expect(await places(page, onItsSide), 'with an answer').toEqual(withPicture)
     barn.silence()
     await expect(noAnswer(page)).toBeVisible(inTime)
-    expect(await places(page), 'without an answer').toEqual(withPicture)
+    expect(await places(page, onItsSide), 'without an answer').toEqual(withPicture)
+    await page.setViewportSize({ width: 430, height: 844 })
     const [night, button] = [(await page.getByRole('link', { name: 'Se natta' }).boundingBox())!, (await page.getByRole('button', { name: 'Prøv igjen' }).boundingBox())!]
     expect(button.y - night.y - 56).toBeCloseTo(16)
   })

@@ -1,19 +1,25 @@
 import { useHydrated } from '@tanstack/react-router'
-import { KINDS } from './api'
+import { KINDS, type Kind, type Picture } from './api'
 import { check, hand, lamb } from './icon'
 import { useMarks } from './marks'
-import { timeOf } from './times'
+import { timeOf, timeWithSecondsOf } from './times'
 
 const WORDS = {
   helped: { button: 'Måtte hjelpe', said: 'Måtte hjelpe', icon: hand, look: 'lv-btn' },
   lamb: { button: 'Lam født nå', said: 'Lam født', icon: lamb, look: 'lv-btn lv-main' },
 }
 
-/** The two buttons at the bottom edge, and the bar above them that says what became of a tap. */
-export function MarkButtons({ now }: { now: () => number }) {
-  const { bar, tap } = useMarks(now)
-  const isReady = useHydrated() // before the script has loaded a tap is lost, so the buttons must not look ready
-  const said = bar && `${WORDS[bar.kind].said} ${timeOf(bar.at)}`
+/**
+ * The two buttons at the bottom edge, and the bar above them that says what became of a tap.
+ * A tap marks the time `now` gives, or exactly the time of `picture`, which then stands under the words.
+ */
+export function MarkButtons(marks: { now: () => number } | { picture: Picture | undefined }) {
+  const { bar, tap } = useMarks()
+  const fromPicture = 'picture' in marks
+  const at = fromPicture ? marks.picture?.receivedAt : undefined
+  const isReady = useHydrated() && (!fromPicture || at !== undefined) // before the script has loaded a tap is lost, so the buttons must not look ready
+  const said = bar && `${WORDS[bar.kind].said} ${(fromPicture ? timeWithSecondsOf : timeOf)(bar.at)}`
+  const press = (kind: Kind) => (fromPicture ? at !== undefined && tap(kind, at, true) : tap(kind, marks.now(), false))
   return (
     <div className="lv-marks">
       <div role="status">
@@ -29,7 +35,9 @@ export function MarkButtons({ now }: { now: () => number }) {
       </div>
       <div className="lv-dock">
         {KINDS.map((kind) => (
-          <button key={kind} type="button" className={WORDS[kind].look} aria-disabled={!isReady} onClick={() => isReady && tap(kind)}>{WORDS[kind].icon}{WORDS[kind].button}</button>
+          <button key={kind} type="button" className={WORDS[kind].look} aria-disabled={!isReady} onClick={() => isReady && press(kind)}>
+            {fromPicture ? <span>{WORDS[kind].said} <small>{at === undefined ? '\u00a0' : timeWithSecondsOf(at)}</small></span> : <>{WORDS[kind].icon}{WORDS[kind].button}</>}
+          </button>
         ))}
       </div>
     </div>

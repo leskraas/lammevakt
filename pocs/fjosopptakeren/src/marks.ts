@@ -10,8 +10,8 @@ export type Tapped = { kind: Kind; at: number; state: 'saving' | 'stored' | 'fai
 /** `tappedAt` is by the phone's own clock: what the receiver's says can jump at its first answer. `answered` ends when the last save of it has. */
 type Mark = Tapped & { tappedAt: number; answered: Promise<void> }
 
-/** The last mark of each kind. They outlive the page, so a tap after a visit to «Natta» waits for the same answer. */
-const last: { [kind in Kind]?: Mark } = {}
+/** The last mark of each kind made at the time of the tap, and each one made from a picture. They outlive the page, so a tap after a visit to «Natta» waits for the same answer. */
+const made = new Map<string, Mark>()
 
 async function save(mark: Mark) {
   mark.state = 'saving'
@@ -23,15 +23,17 @@ async function save(mark: Mark) {
   }
 }
 
-/** Marks a moment with one tap. `bar`: the mark to tell about. `now`: the time a tap gets. */
-export function useMarks(now: () => number) {
+/** Marks a moment with one tap. `bar`: the mark to tell about. */
+export function useMarks() {
   const [bar, setBar] = useState<Tapped | null>(null)
 
-  async function tap(kind: Kind) {
+  /** `exact`: `at` is the time of a picture, so only that time again is the same mark. Else it is the time of the tap. */
+  async function tap(kind: Kind, at: number, exact: boolean) {
     const tappedAt = Date.now()
-    let mark = last[kind]
-    const same = mark && Math.abs(tappedAt - mark.tappedAt) < MINUTE // a clock set back is no new mark for hours
-    if (!mark || !same) mark = last[kind] = { kind, at: Math.round(now()), state: 'failed', tappedAt, answered: Promise.resolve() }
+    const key = exact ? `${kind} ${at}` : kind
+    let mark = made.get(key)
+    const same = mark && (exact || Math.abs(tappedAt - mark.tappedAt) < MINUTE) // a clock set back is no new mark for hours
+    if (!mark || !same) made.set(key, (mark = { kind, at: Math.round(at), state: 'failed', tappedAt, answered: Promise.resolve() }))
     if (mark.state === 'failed') mark.answered = save(mark)
     setBar({ ...mark })
     await mark.answered
