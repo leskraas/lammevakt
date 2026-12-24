@@ -29,6 +29,8 @@ end it, take back the last step, see what was not saved, and open one lambing's 
 - On that page: a step that is not saved has the same message as in the list, under the clock. An undo that failed takes the
   button's place, dashed: ««Vannblære» 03:12 er ikke angret.» with «Prøv igjen», or with the reason and only «Forkast».
 - «Ingen kontakt siden 03:12» above the start field, from the first request that fails until one is answered.
+- With larger text the pairs stack: the start field above «Fødsel i gang» at 300 px and narrower, and «Vannblære» above «Lam født»
+  at 250 px and narrower. «Endre» stands below the two steps at 300 px and narrower. A 390 px phone with the text at 200 % is 195 px.
 - «Ingen kontakt.» with «Prøv igjen», when the server can't answer as the page opens.
 
 ## How to get to it
@@ -117,7 +119,7 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - `e2e/clock.spec.ts`, run the same way, tests which clock runs and when its limit is reached.
 - `pocs/fodselsuret/e2e/water-bag.spec.ts` runs axe on the list with a logged «Vannblære»: no `serious` or `critical` finding.
 - `pocs/fodselsuret/e2e/` does all of this.
-- Evidence: screenshots at 390 and 1440 px, and the answers to the replayed requests.
+- Evidence: screenshots at 195, 390 and 1440 px, and the answers to the replayed requests.
 
 ## Gotchas
 
@@ -132,4 +134,4 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 - Every address but `/` and `/fodsel/<id>` of an ongoing lambing leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4175.
+- `pnpm check` uses the ports 4112 to 4176.

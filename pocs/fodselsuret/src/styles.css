@@ -60,8 +60,8 @@
 @media (prefers-reduced-motion:reduce) { .lv-btn { transition: none; } .lv-btn:active { transform: none; } .new, .new .lv-stack { animation-timing-function: step-end; } }
 
 /* This app */
-/* `--bottom`: the start bar with its contact line, also without it, and the undo bars that are there (`--bars`, from the page). */
-:root { --bottom: calc(128px + var(--bars, 0px)); }
+/* `--dock`: the start bar with its contact line, also without it. `--bottom`: and the undo bars that are there (`--bars`, from the page). */
+:root { --dock: 128px; --bottom: calc(var(--dock) + var(--bars, 0px)); }
 html { scroll-padding-bottom: calc(var(--bottom) + env(safe-area-inset-bottom)); } /* so they never cover what has the focus */
 body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.35 var(--font-system); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
 h1, h2, p, ul { margin: 0; padding: 0; list-style: none; }
@@ -69,7 +69,7 @@ h1, h2 { font-weight: 600; }
 h1:focus { outline: none; }
 h2 { font-size: 19px; line-height: 1.3; letter-spacing: -.01em; }
 h2, .finished { overflow-wrap: anywhere; }
-main { max-width: 600px; margin: 0 auto; padding: 0 16px calc(max(184px, var(--bottom)) + env(safe-area-inset-bottom)); } /* room for one undo bar, also without it: the list must not move when it comes or goes */
+main { max-width: 600px; margin: 0 auto; padding: 0 16px calc(max(var(--dock) + 56px, var(--bottom)) + env(safe-area-inset-bottom)); } /* room for one undo bar, also without it: the list must not move when it comes or goes */
 main > .lv-muted { margin-top: 15px; }
 .head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .head > div { display: flex; flex-wrap: wrap; align-items: baseline; align-content: start; gap: 0 10px; min-width: 0; min-height: 48px; padding-top: 11px; }
@@ -83,13 +83,14 @@ main > .lv-muted { margin-top: 15px; }
 .lv-list li { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 16px; min-height: 60px; padding: 6px 0; }
 .lv-list li + li { border-top: 1px solid var(--line); min-height: 61px; }
 .lv-list b { min-width: 52px; font-weight: 600; } /* wider with a date, and then the step may go below */
-@media (max-width:250px) { .lv-steps { grid-template-columns: repeat(2, minmax(0,1fr)); } .edit { grid-column: 1 / -1; justify-self: end; } } /* a phone with the text at 200 % */
+@media (max-width:300px) { .lv-steps { grid-template-columns: repeat(2, minmax(0,1fr)); } .edit { grid-column: 1 / -1; justify-self: end; } } /* no room for «Endre» beside the steps */
 .page > .undo { margin-top: 20px; }
 .undo > .lv-btn { width: 100%; }
 .undo.lv-unsaved > .lv-btn { width: auto; align-self: start; }
 .undo.lv-unsaved > .lv-bare { margin-left: -8px; padding: 0 8px; }
 .not-started h2 { padding: 6px 0 12px; }
 .lv-steps ~ .lv-unsaved { margin-top: 12px; }
+@media (max-width:250px) { .lv-steps { grid-template-columns: minmax(0,1fr); } } /* a phone with the text at 200 %: «Vannblære» is wider than half the card */
 .whole { display: inline-block; } /* a step and its time share a line when there is room */
 .lv-unsaved > div { display: flex; gap: 8px; }
 .lv-unsaved .lv-bare:only-child { margin-left: -8px; padding-left: 8px; } /* alone, its word lines up with the message, and pressed it stays off the frame */
@@ -114,6 +115,10 @@ main > .lv-muted { margin-top: 15px; }
 .dock { background: var(--bg); padding-bottom: env(safe-area-inset-bottom); }
 .contact { display: flex; align-items: center; gap: 8px; max-width: 600px; min-height: 36px; margin: 0 auto; padding: 12px 16px 0; } /* with a date it may take two lines */
 @media (max-width:350px) { .dock .lv-field { padding: 0 8px; font-size: 16px; } .dock .lv-main { padding: 0 12px; } }
+@media (max-width:300px) { /* larger text: beside the button, «Søye 2417» has no room in the field */
+  :root { --dock: 202px; } /* the contact line takes two lines */
+  .lv-dock { grid-template-columns: minmax(0,1fr); }
+}
 .code { max-width: 390px; padding-top: 153px; }
 .code h1 { margin-bottom: 28px; font-size: 28px; line-height: 1.2; letter-spacing: -.01em; }
 .code label { display: block; margin-bottom: 8px; font-weight: 600; }

@@ -32,7 +32,7 @@ async function openPage(page: Page, name: string) {
 }
 
 test('«Endre» opens the page with every step, and both ways back lead to the same lambing, without a request', async ({ page, serve }) => {
-  const { url } = await serve(4166, { SEED: 'A:110,B:100,C:90,D:300:262:210:168:121:75,E:20' })
+  const { url } = await serve(4176, { SEED: 'A:110,B:100,C:90,D:300:262:210:168:121:75,E:20' })
   await openFarm(page, url)
   await expect(names(page)).toHaveText(['D', 'A', 'B', 'C', 'E'])
   const [waterBag, lamb] = [(await button(page, /^Vannblære, A/).boundingBox())!, (await button(page, /^Lam født, A/).boundingBox())!]
