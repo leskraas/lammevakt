@@ -24,8 +24,10 @@ end it, take back the last step, and see what was not saved.
 - A step on a lambing whose start the other phone undid: the name without «ferdig», and ««Fødsel i gang» 03:12 er angret.» as the
   reason. «Forkast» takes the lambing away.
 - «Ingen kontakt siden 03:12» above the start field, from the first request that fails until one is answered.
-- With larger text the pairs stack: the start field above «Fødsel i gang» at 300 px and narrower, and «Vannblære» above «Lam født»
-  and the name above «Ferdig» at 250 px and narrower. A 390 px phone with the text at 200 % is 195 px.
+- With larger text the pairs stack: the start field above «Fødsel i gang», and «Prøv igjen» above «Forkast» in the dashed frame,
+  at 300 px and narrower, and «Vannblære» above «Lam født» and the name above «Ferdig» at 250 px and narrower. A long time breaks
+  between the hours and the minutes when it has no room: «1 t» above «30 min». Nothing runs outside its card, and the page is no
+  wider than the phone. A 390 px phone with the text at 200 % is 195 px.
 - «Ingen kontakt.» with «Prøv igjen», when the server can't answer as the page opens.
 
 ## How to get to it

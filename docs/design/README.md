@@ -107,8 +107,8 @@ The phone's own font, always with `font-variant-numeric: tabular-nums`.
 
 **Number block** (`lv-num`, `lv-big`, `lv-unit`, `lv-facts`). Time *left to* a
 limit, *past* it, or *since* something we know. The words change in the same
-minute as the colour. The fact is on the left below, the limit on the right in
-`muted`.
+minute as the colour. A long time without room breaks between the hours and the
+minutes. The fact is on the left below, the limit on the right in `muted`.
 
 **Limit line** (`lv-limit`). How close the limit is. The limit always sits two
 thirds in, so the gaps line up down a list whatever the limit is. The first
@@ -171,7 +171,8 @@ arrow on the right, the full width, 56 high.
 text only, and one light button per screen. Buttons have no border; fields do.
 `lv-bare` is only the look: a link to another page is a way-in or a back link.
 A logged step keeps its place, without a surface, with a check and the time.
-When larger text leaves no room side by side, the two steps stand above each other, the start field above its button, and the name above «Ferdig».
+When larger text leaves no room side by side, the two steps stand above each other, the start field above its button,
+the name above «Ferdig», and «Prøv igjen» above «Forkast» in a dashed frame.
 
 **Undo bar** (`lv-undo`). Says what was saved and when, only after the server
 answered, in a fixed place above the buttons. No «er du sikker?». An undo that
