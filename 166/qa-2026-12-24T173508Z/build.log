@@ -1,0 +1,111 @@
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +128
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 128, reused 128, downloaded 0, added 128, done
+
+dependencies:
++ @neondatabase/serverless 1.2.2
++ @tanstack/react-router 1.171.0
++ @tanstack/react-start 1.170.1
++ react 19.3.1
++ react-dom 19.3.1
+
+devDependencies:
++ @axe-core/playwright 4.14.1
++ @electric-sql/pglite 0.6.3
++ @playwright/test 1.63.0
++ @types/node 22.20.8
++ @types/react 19.3.4
++ @types/react-dom 19.3.0
++ @vitejs/plugin-react 6.3.1
++ nitro 3.0.261211-rc
++ typescript 7.0.2
++ vite 8.4.4
+
+Done in 651ms using pnpm v10.28.0
+
+> fjosopptakeren@ build /tmp/claude-0/s/503712622659/scratchpad/run/wt/166-qa/pocs/fjosopptakeren
+> vite build
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 180 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/public/assets/styles-CHdNFnSD.css      12.70 kB │ gzip:   3.64 kB
+.output/public/assets/parts-CqjMqO2T.js         0.41 kB │ gzip:   0.25 kB
+.output/public/assets/held-DwG_Ddpb.js          0.78 kB │ gzip:   0.44 kB
+.output/public/assets/natta-DZikqnHG.js         5.38 kB │ gzip:   2.41 kB
+.output/public/assets/tall-ETm7EQi6.js          5.41 kB │ gzip:   2.12 kB
+.output/public/assets/natta._ten-DoIxjxzr.js    5.89 kB │ gzip:   2.61 kB
+.output/public/assets/Retry-DBiL7cZm.js         6.23 kB │ gzip:   3.05 kB
+.output/public/assets/routes-Dim525fN.js        6.87 kB │ gzip:   2.98 kB
+.output/public/assets/index-Zq0Ymy4J.js       351.78 kB │ gzip: 113.69 kB
+
+✓ built in 527ms
+vite v8.4.4 building ssr environment for production...
+transforming...
+✓ 154 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/nitro-service.json                               0.02 kB │ gzip:  0.04 kB
+node_modules/.nitro/vite/services/ssr/assets/styles-CHdNFnSD.css                      12.70 kB │ gzip:  3.64 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-BPz3IOq1.js         0.26 kB │ gzip:  0.17 kB
+node_modules/.nitro/vite/services/ssr/assets/parts-jeTxLJRO.js                         0.67 kB │ gzip:  0.34 kB
+node_modules/.nitro/vite/services/ssr/assets/head-BTPEFX0g.js                          0.88 kB │ gzip:  0.43 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-y4YelpGF.js    1.43 kB │ gzip:  0.49 kB
+node_modules/.nitro/vite/services/ssr/assets/icon-BKYeHWEZ.js                          1.81 kB │ gzip:  0.79 kB
+node_modules/.nitro/vite/services/ssr/assets/held-5JFGb3CH.js                          2.59 kB │ gzip:  1.15 kB
+node_modules/.nitro/vite/services/ssr/assets/Retry-B8sv2Ob0.js                         4.24 kB │ gzip:  2.08 kB
+node_modules/.nitro/vite/services/ssr/assets/receiver.server-D-57m4Ah.js               5.11 kB │ gzip:  2.27 kB
+node_modules/.nitro/vite/services/ssr/assets/router-PyicVUDs.js                        5.19 kB │ gzip:  2.05 kB
+node_modules/.nitro/vite/services/ssr/assets/tall-BBDmGXgp.js                          9.07 kB │ gzip:  2.90 kB
+node_modules/.nitro/vite/services/ssr/assets/api-D-n7aBF6.js                           9.51 kB │ gzip:  3.74 kB
+node_modules/.nitro/vite/services/ssr/assets/natta-wACAWcCf.js                        10.46 kB │ gzip:  3.84 kB
+node_modules/.nitro/vite/services/ssr/assets/start-YQ_TDjZF.js                        11.22 kB │ gzip:  4.39 kB
+node_modules/.nitro/vite/services/ssr/assets/natta._ten-BGjJuELt.js                   12.86 kB │ gzip:  4.46 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-T045KSlk.js                       14.04 kB │ gzip:  4.79 kB
+node_modules/.nitro/vite/services/ssr/index.js                                       308.88 kB │ gzip: 76.29 kB
+
+✓ built in 342ms
+
+[nitro] o Building [Nitro] (preset: node-server, compatibility: 2026-12-24)
+[nitro] √ Generated public .output/public
+vite v8.4.4 building nitro environment for production...
+transforming...
+✓ 212 modules transformed.
+rendering chunks...
+computing gzip size...
+.output/server/_ssr/empty-plugin-adapters-BPz3IOq1.mjs    0.21 kB │ gzip:   0.15 kB
+.output/server/_libs/tanstack__react-router.mjs           0.93 kB │ gzip:   0.48 kB
+.output/server/_ssr/head-BTPEFX0g.mjs                     0.93 kB │ gzip:   0.47 kB
+.output/server/_ssr/parts-jeTxLJRO.mjs                    1.02 kB │ gzip:   0.45 kB
+.output/server/_chunks/ssr-renderer.mjs                   1.07 kB │ gzip:   0.54 kB
+.output/server/_runtime.mjs                               1.28 kB │ gzip:   0.60 kB
+.output/server/_tanstack-start-manifest_v-y4YelpGF.mjs    1.48 kB │ gzip:   0.52 kB
+.output/server/_ssr/icon-BKYeHWEZ.mjs                     2.23 kB │ gzip:   0.88 kB
+.output/server/_ssr/held-5JFGb3CH.mjs                     2.64 kB │ gzip:   1.19 kB
+.output/server/_ssr/Retry-B8sv2Ob0.mjs                    4.35 kB │ gzip:   2.11 kB
+.output/server/_ssr/receiver.server-D-57m4Ah.mjs          5.06 kB │ gzip:   2.26 kB
+.output/server/_ssr/router-PyicVUDs.mjs                   5.40 kB │ gzip:   2.08 kB
+.output/server/_libs/@tanstack/react-router+[2...].mjs    5.92 kB │ gzip:   2.18 kB
+.output/server/_ssr/api-D-n7aBF6.mjs                      9.39 kB │ gzip:   3.70 kB
+.output/server/_ssr/tall-BBDmGXgp.mjs                    10.68 kB │ gzip:   3.01 kB
+.output/server/_libs/tanstack__history.mjs               11.58 kB │ gzip:   3.45 kB
+.output/server/_ssr/natta-wACAWcCf.mjs                   11.69 kB │ gzip:   3.94 kB
+.output/server/_ssr/start-YQ_TDjZF.mjs                   11.99 kB │ gzip:   4.42 kB
+.output/server/_ssr/natta._ten-BGjJuELt.mjs              13.81 kB │ gzip:   4.55 kB
+.output/server/_ssr/routes-T045KSlk.mjs                  15.21 kB │ gzip:   4.86 kB
+.output/server/index.mjs                                 25.99 kB │ gzip:   8.45 kB
+.output/server/_libs/@tanstack/react-router+[3...].mjs   32.59 kB │ gzip:   7.87 kB
+.output/server/_libs/h3+rou3+srvx.mjs                    89.13 kB │ gzip:  23.42 kB
+.output/server/_libs/@tanstack/react-router+[...].mjs   161.21 kB │ gzip:  40.51 kB
+.output/server/_libs/neondatabase__serverless.mjs       185.46 kB │ gzip:  52.44 kB
+.output/server/_ssr/ssr.mjs                             301.37 kB │ gzip:  75.12 kB
+.output/server/_libs/@tanstack/react-router+[4...].mjs  514.58 kB │ gzip: 102.73 kB
+
+✓ built in 209ms
+[nitro] i Generated .output/nitro.json
+
+[nitro] √ You can preview this build using npx vite preview

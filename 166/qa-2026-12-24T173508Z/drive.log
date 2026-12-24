@@ -1,0 +1,30 @@
+AC1 bar: Lam født 18:31Angre | norway now 18:31:32
+AC1 moved: false scroll 0 0 focus H1:Fjøset
+AC1 posts 2 removePostBody {"t":{"t":10,"i":0,"p":{"k":["data"],"v":[{"t":0,"s":5}]},"o":0},"f":127,"m":[]} status 200
+AC1 stored id 5 resent save gives id 6 (mark was gone)
+AC1 scrolled: moved false scroll 295 295 focus H1:Fjøset
+AC2 abort -> "Lam født 18:31 er ikke angret.Prøv igjen" focus BUTTON:Prøv igjen
+AC2 http500 -> "Lam født 18:31 er ikke angret.Prøv igjen" focus BUTTON:Prøv igjen
+AC2 http502html -> "Lam født 18:31 er ikke angret.Prøv igjen" focus BUTTON:Prøv igjen
+AC2 http403 -> "Lam født 18:31 er ikke angret.Prøv igjen" focus BUTTON:Prøv igjen
+AC2 offline -> Lam født 18:31 er ikke angret.Prøv igjen
+AC2 no answer on Prøv igjen: ms 10463 Lam født 18:31 er ikke angret.Prøv igjen
+AC2 retry: posts for a double tap 1 focus H1:Fjøset
+AC2 mark 8 now 9 (taken back)
+AC2 first Angre no answer: ms 10440 Lam født 18:31 er ikke angret.Prøv igjen
+AC3 same inflight first 11 new 12 bar Lam født 18:32Angre | new still stored true | old gone true | posts 5
+AC3 same after first 15 new 16 bar Lam født 18:32Angre | new still stored true | old gone true | posts 5
+AC3 other inflight first 19 new 20 bar Måtte hjelpe 18:32Angre | new still stored true | old gone true | posts 5
+AC3 other after first 23 new 24 bar Måtte hjelpe 18:32Angre | new still stored true | old gone true | posts 5
+AC4 lost answer: server said 200 bar Lam født 18:32 er ikke angret.Prøv igjen
+AC4 Prøv igjen on a mark already gone: HTTP 200 focus H1:Fjøset
+AC4 replayed delete "s":28 HTTP 200
+AC4 replayed delete "s":28 HTTP 200
+AC4 replayed delete "s":999999 HTTP 200
+AC4 other mark 27 still 27
+security: delete without login HTTP 401
+EXTRA html200 bar "" mark 30 still stored true
+EXTRA html200 SAVE answered so: bar "Måtte hjelpe 18:32Angre" check shown 1
+EXTRA empty200 bar "Lam født 18:32 er ikke angret.Prøv igjen" mark 32 still stored true
+EXTRA empty200 SAVE answered so: bar "Måtte hjelpe 18:32 er ikke lagret." check shown 0
+console errors ["Failed to load resource: net::ERR_FAILED","Failed to load resource: the server responded with a status of 500 (Internal Server Error)","Failed to load resource: the server responded with a status of 502 (Bad Gateway)","Failed to load resource: the server responded with a status of 403 (Forbidden)","Failed to load resource: net::ERR_INTERNET_DISCONNECTED"]
