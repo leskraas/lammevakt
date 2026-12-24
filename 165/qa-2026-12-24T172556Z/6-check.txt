@@ -1,0 +1,9 @@
+pnpm check at 5b7bfc4 in pocs/fjosopptakeren
+Ran 32 tests in 19.480s
+OK
+  ✓   19 e2e/kamera.spec.ts:26:1 › the phone finds the camera by itself, and with the password its picture shows; the password goes nowhere else (9.5s)
+  ✓   20 e2e/kamera.spec.ts:83:1 › when nothing answers it says so within 60 seconds, and finds the cameras from the router’s number; only the one picked gets the password (52.1s)
+  ✓   49 e2e/natta.spec.ts:321:1 › a new day tries only the failed pictures near the screen again (3.4s)
+  ✓   60 e2e/newest.spec.ts:395:1 › a picture on its way over a slow link is contact, also after a question that failed (55.1s)
+  ✓   95 e2e/ten.spec.ts:455:1 › on a slow link the picture wanted does not wait for those passed by or fetched ahead (7.8s)
+  109 passed (7.7m)

@@ -1,0 +1,16 @@
+GET /kamera (no key) 200
+GET /kamera.js (no key) 200
+GET /kamera.css (no key) 200
+GET /kamera.html (no key) 401
+GET /kamera/ (no key) 401
+GET /kamera?x (no key) 401
+GET /cameras/cam-1/newest (no key) 401
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Content-Type: text/html; charset=utf-8
+Content-Length: 3753
+Cache-Control: no-store
+Referrer-Policy: no-referrer
+X-Content-Type-Options: nosniff
+Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src http:; connect-src http:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+

@@ -1,0 +1,37 @@
+mobile GET /kamera status 200 authorization sent false {"cache-control":"no-store","content-length":"3753","content-security-policy":"default-src 'none'; script-src 'self'; style-src 'self'; img-src http:; connect-src http:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'","content-type":"text/html; charset=utf-8","date":"Thu, 24 Dec 2026 17:21:20 GMT","referrer-policy":"no-referrer","server":"BaseHTTP/0.6 Python/3.13.18","x-content-type-options":"nosniff"}
+CHECK start axe-serious/critical [] [{"w":195,"scroll":195,"small":[],"amber":0},{"w":320,"scroll":320,"small":[],"amber":0},{"w":390,"scroll":390,"small":[],"amber":0}]
+CHECK searching axe-serious/critical [] [{"w":195,"scroll":195,"small":[],"amber":0},{"w":320,"scroll":320,"small":[],"amber":0},{"w":390,"scroll":390,"small":[],"amber":0}]
+C1 found after ms 16356 192.168.8.50:88. Letingen tok 16 sek.
+CHECK found axe-serious/critical [] [{"w":195,"scroll":195,"small":[],"amber":0},{"w":320,"scroll":320,"small":[],"amber":0},{"w":390,"scroll":390,"small":[],"amber":0}]
+CHECK password axe-serious/critical [] [{"w":195,"scroll":195,"small":[],"amber":0},{"w":320,"scroll":320,"small":[],"amber":0},{"w":390,"scroll":390,"small":[],"amber":0}]
+C3 wrong password: camera asked 1 times; requests 1 ; text: Ingen bilde. Feil passord, eller kameraet svarer ikke på dette.
+CHECK wrong-password axe-serious/critical [] [{"w":195,"scroll":195,"small":[],"amber":0},{"w":320,"scroll":320,"small":[],"amber":0},{"w":390,"scroll":390,"small":[],"amber":0}]
+C3 right password (Enter): camera asked 1 ; natural size [1280,960,true] box {"x":0,"y":16,"width":390,"height":292.5} column {"x":0,"y":0,"width":390,"height":844} Kameraet på 192.168.8.50:88 svarer på passordet. Hentet 17:21:40.
+CHECK picture axe-serious/critical [] [{"w":195,"scroll":195,"small":[],"amber":0},{"w":320,"scroll":320,"small":[],"amber":0},{"w":390,"scroll":390,"small":[],"amber":0}]
+C3 Nytt bilde: camera asked 1
+C4 storage {"history":2,"local":0,"session":0,"cookie":"","idb":0,"caches":0,"url":"http://203.0.113.5/kamera","secure":false,"html":true} cookies []
+C4 requests with a password go to ["192.168.8.50:88"] count 3
+C4 all hosts asked ["203.0.113.5","192.168.1.x","192.168.0.x","192.168.8.x"]
+C4 requests to receiver ["/kamera","/kamera.css","/kamera.js"]
+C4 camera saw referer 0 console []
+desktop GET /kamera status 200 authorization sent false {"cache-control":"no-store","content-length":"3753","content-security-policy":"default-src 'none'; script-src 'self'; style-src 'self'; img-src http:; connect-src http:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'","content-type":"text/html; charset=utf-8","date":"Thu, 24 Dec 2026 17:21:43 GMT","referrer-policy":"no-referrer","server":"BaseHTTP/0.6 Python/3.13.18","x-content-type-options":"nosniff"}
+C1 found after ms 16515 192.168.8.50:88. Letingen tok 16 sek.
+C3 wrong password: camera asked 1 times; requests 1 ; text: Ingen bilde. Feil passord, eller kameraet svarer ikke på dette.
+C3 right password (Enter): camera asked 1 ; natural size [1280,960,true] box {"x":420,"y":16,"width":600,"height":450} column {"x":420,"y":0,"width":600,"height":900} Kameraet på 192.168.8.50:88 svarer på passordet. Hentet 17:22:01.
+C3 Nytt bilde: camera asked 1
+C4 storage {"history":2,"local":0,"session":0,"cookie":"","idb":0,"caches":0,"url":"http://203.0.113.5/kamera","secure":false,"html":true} cookies []
+C4 requests with a password go to ["192.168.8.50:88"] count 3
+C4 all hosts asked ["203.0.113.5","192.168.1.x","192.168.0.x","192.168.8.x"]
+C4 requests to receiver ["/kamera","/kamera.css","/kamera.js"]
+C4 camera saw referer 0 console []
+C1 camera on 10.0.0.200 (last network): 38184 ms Fant kameraet 10.0.0.200:88. Letingen tok 38 sek.
+C2 none found after ms 38149
+CHECK none-found axe-serious/critical [] [{"w":195,"scroll":195,"small":[],"amber":0},{"w":320,"scroll":320,"small":[],"amber":0},{"w":390,"scroll":390,"small":[],"amber":0}]
+C2 8.8.8.8: requests 0 Skriv fire tall med punktum mellom, som 192.168.50.1. På nettet i fjøset begynner de med 192.168, 172 eller 10.
+CHECK invalid-address axe-serious/critical [] [{"w":195,"scroll":195,"small":[],"amber":0},{"w":320,"scroll":320,"small":[],"amber":0},{"w":390,"scroll":390,"small":[],"amber":0}]
+C2 router number 192.168.70.1 -> Fant kameraet | 192.168.70.9:88. Letingen tok 6 sek. | [] requests 254 ms 6410
+C2 camera with port 192.168.60.30:8088 -> Fant kameraet | 192.168.60.30:8088. Letingen tok 1 sek. | [] requests 1 ms 89
+C2 camera without port 192.168.50.20 -> Flere svarte | Velg kameraet ditt. Letingen tok 6 sek. | ["192.168.50.7:88","192.168.50.20:88"] requests 254 ms 6398
+CHECK several axe-serious/critical [] [{"w":195,"scroll":195,"small":[],"amber":0},{"w":320,"scroll":320,"small":[],"amber":0},{"w":390,"scroll":390,"small":[],"amber":0}]
+C3/4 several: picked one; the other camera got 0 requests after the pick
+console []
