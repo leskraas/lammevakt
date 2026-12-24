@@ -1,0 +1,4 @@
+$ npx web-push@4.0.0 generate-vapid-keys   (made-up pair, output not recorded)
+exit 0
+public key length 87, private key length 43
+the app (src/keyPair.server.ts) accepts the pair

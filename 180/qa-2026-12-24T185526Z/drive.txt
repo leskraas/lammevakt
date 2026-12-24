@@ -1,0 +1,141 @@
+1 open: Varsler er av button Slå på varsler serverFn calls on open 0 {"sw":390,"cw":390,"h1":{"x":16,"y":60,"w":358,"h":27.5},"h1s":"22px/600 bg=rgba(0, 0, 0, 0)","svg":{"x":16,"y":62.75,"w":22,"h":22},"p":{"x":16,"y":95.5,"w":358,"h":68.8125},"ps":"17px/400 bg=rgba(0, 0, 0, 0)","btn":{"x":16,"y":184,"w":358,"h":56},"btns":"17px/600 bg=rgb(219, 227, 217)","st":{"x":16,"y":240,"w":358,"h":40},"sts":"15px/400 bg=rgba(0, 0, 0, 0)","focus":"H1"}
+1 working: Slår på true
+1 on: Varsler er på buttons 0 calls ["GET","POST"] id 1 {"sw":390,"cw":390,"h1":{"x":16,"y":60,"w":358,"h":27.5},"h1s":"22px/600 bg=rgba(0, 0, 0, 0)","svg":{"x":16,"y":62.75,"w":22,"h":22},"p":{"x":16,"y":95.5,"w":358,"h":68.8125},"ps":"17px/400 bg=rgba(0, 0, 0, 0)","btn":null,"btns":null,"st":{"x":16,"y":184,"w":358,"h":40},"sts":"15px/400 bg=rgba(0, 0, 0, 0)","focus":"H1"} {"userVisibleOnly":true} appkey len 87
+1 reload: Varsler er på calls 0
+1 same phone again, before tap: Varsler er av
+1 same phone again id 1
+1 second phone id 3
+5 no code, save: {"status":401,"bytes":0,"id":""}
+5 no code, key: 401 0
+5 bad code cookie: <redacted>
+5 address https://push.example.invalid/ok {"status":200,"bytes":105,"id":4}
+5 address http://127.0.0.1:9/x {"status":200,"bytes":105,"id":5}
+5 address http://push.example.invalid/x {"status":200,"bytes":120,"id":"Not a phone"}
+5 address http://localhost/x {"status":200,"bytes":120,"id":"Not a phone"}
+5 address http://127.0.0.1.example.invalid/x {"status":200,"bytes":120,"id":"Not a phone"}
+5 address http://user@push.example.invalid/x {"status":200,"bytes":120,"id":"Not a phone"}
+5 address ftp://push.example.invalid/x {"status":200,"bytes":120,"id":"Not a phone"}
+5 address javascript:alert(1) {"status":200,"bytes":120,"id":"Not a phone"}
+5 address file:///etc/passwd {"status":200,"bytes":120,"id":"Not a phone"}
+5 address not-a-url {"status":200,"bytes":120,"id":"Not a phone"}
+5 address https://push.example.invalid/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa {"status":200,"bytes":120,"id":"Not a phone"}
+5 address https://push.example.invalid/nul\\u0000 {"status":200,"bytes":105,"id":6}
+2 app answers 500 after 860 ms: Varsler er av | Ikke slått på. Får ikke kontakt med Lammevakt. | Slå på varsler | button y 184 184
+2 app answers 500 same button, no reload: Varsler er på id 1
+2 save refused only after 866 ms: Varsler er av | Ikke slått på. Får ikke kontakt med Lammevakt. | Slå på varsler | button y 184 184
+2 reload after failed save (subscription exists): Varsler er av
+2 save refused only same button, no reload: Varsler er på id 2
+2 app process stopped (connection refused) after 869 ms: Varsler er av | Ikke slått på. Får ikke kontakt med Lammevakt. | Slå på varsler | button y 184 184
+2 app process stopped (connection refused) same button, no reload: Varsler er på id 1
+2 app frozen (SIGSTOP, no answer) after 10450 ms: Varsler er av | Ikke slått på. Får ikke kontakt med Lammevakt. | Slå på varsler | button y 184 184
+2 app frozen (SIGSTOP, no answer) same button, no reload: Varsler er på id 2
+2 phone offline after 839 ms: Varsler er av | Ikke slått på. Får ikke kontakt med Lammevakt. | Slå på varsler | button y 184 184
+2 phone offline same button, no reload: Varsler er på id 3
+2 database refuses after 847 ms: Varsler er av | Ikke slått på. Får ikke kontakt med Lammevakt. | Slå på varsler | button y 184 184
+2 database refuses same button, no reload: Varsler er på id 1
+db log: ➜ Listening on: http://127.0.0.1:14187/
+The phone is not stored: Error connecting to database ENOTFOUND
+
+4 missing ["Varsler er av","Ikke slått på. Får ikke kontakt med Lammevakt."] calls ["GET"]
+4 missing / 200 ["Fjøset","Venter på det første bildet"]
+4 missing /natta 200 ["Natta","Venter på det første bildet"]
+4 missing /tall 200 ["Tall for 7 dager","Venter på det første bildet"]
+4 mark with pair missing Fjøset |  | Venter |  | Venter på det første bildet |  | Kameraet har ikke sendt noe ennå. |  | Se natta | Tall for 7 dager |  | Lam født 19:52 |  | Lagrer | Måtte hjelpe | Lam født nå
+4 missing log: ➜ Listening on: http://127.0.0.1:14187/
+VAPID_PUBLIC_KEY must be set to the public key of the pair
+4 public-only ["Varsler er av","Ikke slått på. Får ikke kontakt med Lammevakt."] calls ["GET"]
+4 public-only / 200 ["Fjøset","Venter på det første bildet"]
+4 public-only /natta 200 ["Natta","Venter på det første bildet"]
+4 public-only /tall 200 ["Tall for 7 dager","Venter på det første bildet"]
+4 public-only log: ➜ Listening on: http://127.0.0.1:14187/
+VAPID_PRIVATE_KEY must be set to the private key of the pair
+4 private-only ["Varsler er av","Ikke slått på. Får ikke kontakt med Lammevakt."] calls ["GET"]
+4 private-only / 200 ["Fjøset","Venter på det første bildet"]
+4 private-only /natta 200 ["Natta","Venter på det første bildet"]
+4 private-only /tall 200 ["Tall for 7 dager","Venter på det første bildet"]
+4 private-only log: ➜ Listening on: http://127.0.0.1:14187/
+VAPID_PUBLIC_KEY must be set to the public key of the pair
+4 empty ["Varsler er av","Ikke slått på. Får ikke kontakt med Lammevakt."] calls ["GET"]
+4 empty / 200 ["Fjøset","Venter på det første bildet"]
+4 empty /natta 200 ["Natta","Venter på det første bildet"]
+4 empty /tall 200 ["Tall for 7 dager","Venter på det første bildet"]
+4 empty log: ➜ Listening on: http://127.0.0.1:14187/
+VAPID_PUBLIC_KEY must be set to the public key of the pair
+4 mismatch ["Varsler er av","Ikke slått på. Får ikke kontakt med Lammevakt."] calls ["GET"]
+4 mismatch / 200 ["Fjøset","Venter på det første bildet"]
+4 mismatch /natta 200 ["Natta","Venter på det første bildet"]
+4 mismatch /tall 200 ["Tall for 7 dager","Venter på det første bildet"]
+4 mismatch log: ➜ Listening on: http://127.0.0.1:14187/
+VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY do not belong together
+4 swapped ["Varsler er av","Ikke slått på. Får ikke kontakt med Lammevakt."] calls ["GET"]
+4 swapped / 200 ["Fjøset","Venter på det første bildet"]
+4 swapped /natta 200 ["Natta","Venter på det første bildet"]
+4 swapped /tall 200 ["Tall for 7 dager","Venter på det første bildet"]
+4 swapped log: ➜ Listening on: http://127.0.0.1:14187/
+VAPID_PUBLIC_KEY must be set to the public key of the pair
+4 zero-private ["Varsler er av","Ikke slått på. Får ikke kontakt med Lammevakt."] calls ["GET"]
+4 zero-private / 200 ["Fjøset","Venter på det første bildet"]
+4 zero-private /natta 200 ["Natta","Venter på det første bildet"]
+4 zero-private /tall 200 ["Tall for 7 dager","Venter på det første bildet"]
+4 zero-private log: ➜ Listening on: http://127.0.0.1:14187/
+VAPID_PRIVATE_KEY is not a private key
+4 public-garbage ["Varsler er av","Ikke slått på. Får ikke kontakt med Lammevakt."] calls ["GET"]
+4 public-garbage / 200 ["Fjøset","Venter på det første bildet"]
+4 public-garbage /natta 200 ["Natta","Venter på det første bildet"]
+4 public-garbage /tall 200 ["Tall for 7 dager","Venter på det første bildet"]
+4 public-garbage log: ➜ Listening on: http://127.0.0.1:14187/
+VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY do not belong together
+5 in app logs: private key false
+5 in app logs: other private key false
+5 in app logs: public key false
+5 in app logs: other public false
+5 in app logs: push address false
+5 in app logs: push host false
+5 in app logs: db password false
+5 in app logs: farm code false
+5 private key in any of 437 response bodies: false other private: false public in ["/_serverFn/4"]
+6 195 off {"sw":195,"cw":195,"h1":{"x":16,"y":60,"w":163,"h":27.5},"h1s":"22px/600 bg=rgba(0, 0, 0, 0)","svg":{"x":16,"y":62.75,"w":22,"h":22},"p":{"x":16,"y":95.5,"w":163,"h":137.625},"ps":"17px/400 bg=rgba(0, 0, 0, 0)","btn":{"x":16,"y":249.125,"w":163,"h":56},"btns":"17px/600 bg=rgb(219, 227, 217)","st":{"x":16,"y":305.125,"w":163,"h":40},"sts":"15px/400 bg=rgba(0, 0, 0, 0)","focus":"H1"}
+axe 195 off serious/critical [] all []
+6 195 working {"sw":195,"cw":195,"h1":{"x":16,"y":60,"w":163,"h":27.5},"h1s":"22px/600 bg=rgba(0, 0, 0, 0)","svg":{"x":16,"y":62.75,"w":22,"h":22},"p":{"x":16,"y":95.5,"w":163,"h":137.625},"ps":"17px/400 bg=rgba(0, 0, 0, 0)","btn":{"x":16,"y":249.125,"w":163,"h":56},"btns":"17px/600 bg=rgb(219, 227, 217)","st":{"x":16,"y":305.125,"w":163,"h":40},"sts":"15px/400 bg=rgba(0, 0, 0, 0)","focus":"BUTTON"}
+axe 195 working serious/critical [] all []
+6 195 off-failed {"sw":195,"cw":195,"h1":{"x":16,"y":60,"w":163,"h":27.5},"h1s":"22px/600 bg=rgba(0, 0, 0, 0)","svg":{"x":16,"y":62.75,"w":22,"h":22},"p":{"x":16,"y":95.5,"w":163,"h":137.625},"ps":"17px/400 bg=rgba(0, 0, 0, 0)","btn":{"x":16,"y":249.125,"w":163,"h":56},"btns":"17px/600 bg=rgb(219, 227, 217)","st":{"x":16,"y":305.125,"w":163,"h":69.75},"sts":"15px/400 bg=rgba(0, 0, 0, 0)","focus":"BUTTON"}
+axe 195 off-failed serious/critical [] all []
+6 195 on {"sw":195,"cw":195,"h1":{"x":16,"y":60,"w":163,"h":55},"h1s":"22px/600 bg=rgba(0, 0, 0, 0)","svg":{"x":16,"y":76.5,"w":22,"h":22},"p":{"x":16,"y":123,"w":163,"h":137.625},"ps":"17px/400 bg=rgba(0, 0, 0, 0)","btn":null,"btns":null,"st":{"x":16,"y":276.625,"w":163,"h":40},"sts":"15px/400 bg=rgba(0, 0, 0, 0)","focus":"H1"}
+axe 195 on serious/critical [] all []
+6 320 off {"sw":320,"cw":320,"h1":{"x":16,"y":60,"w":288,"h":27.5},"h1s":"22px/600 bg=rgba(0, 0, 0, 0)","svg":{"x":16,"y":62.75,"w":22,"h":22},"p":{"x":16,"y":95.5,"w":288,"h":91.75},"ps":"17px/400 bg=rgba(0, 0, 0, 0)","btn":{"x":16,"y":203.25,"w":288,"h":56},"btns":"17px/600 bg=rgb(219, 227, 217)","st":{"x":16,"y":259.25,"w":288,"h":40},"sts":"15px/400 bg=rgba(0, 0, 0, 0)","focus":"H1"}
+axe 320 off serious/critical [] all []
+6 320 working {"sw":320,"cw":320,"h1":{"x":16,"y":60,"w":288,"h":27.5},"h1s":"22px/600 bg=rgba(0, 0, 0, 0)","svg":{"x":16,"y":62.75,"w":22,"h":22},"p":{"x":16,"y":95.5,"w":288,"h":91.75},"ps":"17px/400 bg=rgba(0, 0, 0, 0)","btn":{"x":16,"y":203.25,"w":288,"h":56},"btns":"17px/600 bg=rgb(219, 227, 217)","st":{"x":16,"y":259.25,"w":288,"h":40},"sts":"15px/400 bg=rgba(0, 0, 0, 0)","focus":"BUTTON"}
+axe 320 working serious/critical [] all []
+6 320 off-failed {"sw":320,"cw":320,"h1":{"x":16,"y":60,"w":288,"h":27.5},"h1s":"22px/600 bg=rgba(0, 0, 0, 0)","svg":{"x":16,"y":62.75,"w":22,"h":22},"p":{"x":16,"y":95.5,"w":288,"h":91.75},"ps":"17px/400 bg=rgba(0, 0, 0, 0)","btn":{"x":16,"y":203.25,"w":288,"h":56},"btns":"17px/600 bg=rgb(219, 227, 217)","st":{"x":16,"y":259.25,"w":288,"h":49.5},"sts":"15px/400 bg=rgba(0, 0, 0, 0)","focus":"BUTTON"}
+axe 320 off-failed serious/critical [] all []
+6 320 on {"sw":320,"cw":320,"h1":{"x":16,"y":60,"w":288,"h":27.5},"h1s":"22px/600 bg=rgba(0, 0, 0, 0)","svg":{"x":16,"y":62.75,"w":22,"h":22},"p":{"x":16,"y":95.5,"w":288,"h":68.8125},"ps":"17px/400 bg=rgba(0, 0, 0, 0)","btn":null,"btns":null,"st":{"x":16,"y":184,"w":288,"h":40},"sts":"15px/400 bg=rgba(0, 0, 0, 0)","focus":"H1"}
+axe 320 on serious/critical [] all []
+6 390 off {"sw":390,"cw":390,"h1":{"x":16,"y":60,"w":358,"h":27.5},"h1s":"22px/600 bg=rgba(0, 0, 0, 0)","svg":{"x":16,"y":62.75,"w":22,"h":22},"p":{"x":16,"y":95.5,"w":358,"h":68.8125},"ps":"17px/400 bg=rgba(0, 0, 0, 0)","btn":{"x":16,"y":184,"w":358,"h":56},"btns":"17px/600 bg=rgb(219, 227, 217)","st":{"x":16,"y":240,"w":358,"h":40},"sts":"15px/400 bg=rgba(0, 0, 0, 0)","focus":"H1"}
+axe 390 off serious/critical [] all []
+6 390 working {"sw":390,"cw":390,"h1":{"x":16,"y":60,"w":358,"h":27.5},"h1s":"22px/600 bg=rgba(0, 0, 0, 0)","svg":{"x":16,"y":62.75,"w":22,"h":22},"p":{"x":16,"y":95.5,"w":358,"h":68.8125},"ps":"17px/400 bg=rgba(0, 0, 0, 0)","btn":{"x":16,"y":184,"w":358,"h":56},"btns":"17px/600 bg=rgb(219, 227, 217)","st":{"x":16,"y":240,"w":358,"h":40},"sts":"15px/400 bg=rgba(0, 0, 0, 0)","focus":"BUTTON"}
+axe 390 working serious/critical [] all []
+6 390 off-failed {"sw":390,"cw":390,"h1":{"x":16,"y":60,"w":358,"h":27.5},"h1s":"22px/600 bg=rgba(0, 0, 0, 0)","svg":{"x":16,"y":62.75,"w":22,"h":22},"p":{"x":16,"y":95.5,"w":358,"h":68.8125},"ps":"17px/400 bg=rgba(0, 0, 0, 0)","btn":{"x":16,"y":184,"w":358,"h":56},"btns":"17px/600 bg=rgb(219, 227, 217)","st":{"x":16,"y":240,"w":358,"h":40},"sts":"15px/400 bg=rgba(0, 0, 0, 0)","focus":"BUTTON"}
+axe 390 off-failed serious/critical [] all []
+6 390 on {"sw":390,"cw":390,"h1":{"x":16,"y":60,"w":358,"h":27.5},"h1s":"22px/600 bg=rgba(0, 0, 0, 0)","svg":{"x":16,"y":62.75,"w":22,"h":22},"p":{"x":16,"y":95.5,"w":358,"h":68.8125},"ps":"17px/400 bg=rgba(0, 0, 0, 0)","btn":null,"btns":null,"st":{"x":16,"y":184,"w":358,"h":40},"sts":"15px/400 bg=rgba(0, 0, 0, 0)","focus":"H1"}
+axe 390 on serious/critical [] all []
+6 1440 off {"sw":1440,"cw":1440,"h1":{"x":436,"y":60,"w":568,"h":27.5},"h1s":"22px/600 bg=rgba(0, 0, 0, 0)","svg":{"x":436,"y":62.75,"w":22,"h":22},"p":{"x":436,"y":95.5,"w":568,"h":45.875},"ps":"17px/400 bg=rgba(0, 0, 0, 0)","btn":{"x":436,"y":184,"w":568,"h":56},"btns":"17px/600 bg=rgb(219, 227, 217)","st":{"x":436,"y":240,"w":568,"h":40},"sts":"15px/400 bg=rgba(0, 0, 0, 0)","focus":"H1"}
+axe 1440 off serious/critical [] all []
+6 1440 working {"sw":1440,"cw":1440,"h1":{"x":436,"y":60,"w":568,"h":27.5},"h1s":"22px/600 bg=rgba(0, 0, 0, 0)","svg":{"x":436,"y":62.75,"w":22,"h":22},"p":{"x":436,"y":95.5,"w":568,"h":45.875},"ps":"17px/400 bg=rgba(0, 0, 0, 0)","btn":{"x":436,"y":184,"w":568,"h":56},"btns":"17px/600 bg=rgb(219, 227, 217)","st":{"x":436,"y":240,"w":568,"h":40},"sts":"15px/400 bg=rgba(0, 0, 0, 0)","focus":"BUTTON"}
+axe 1440 working serious/critical [] all []
+6 1440 off-failed {"sw":1440,"cw":1440,"h1":{"x":436,"y":60,"w":568,"h":27.5},"h1s":"22px/600 bg=rgba(0, 0, 0, 0)","svg":{"x":436,"y":62.75,"w":22,"h":22},"p":{"x":436,"y":95.5,"w":568,"h":45.875},"ps":"17px/400 bg=rgba(0, 0, 0, 0)","btn":{"x":436,"y":184,"w":568,"h":56},"btns":"17px/600 bg=rgb(220, 228, 218)","st":{"x":436,"y":240,"w":568,"h":40},"sts":"15px/400 bg=rgba(0, 0, 0, 0)","focus":"BUTTON"}
+axe 1440 off-failed serious/critical [] all []
+6 1440 on {"sw":1440,"cw":1440,"h1":{"x":436,"y":60,"w":568,"h":27.5},"h1s":"22px/600 bg=rgba(0, 0, 0, 0)","svg":{"x":436,"y":62.75,"w":22,"h":22},"p":{"x":436,"y":95.5,"w":568,"h":45.875},"ps":"17px/400 bg=rgba(0, 0, 0, 0)","btn":null,"btns":null,"st":{"x":436,"y":184,"w":568,"h":40},"sts":"15px/400 bg=rgba(0, 0, 0, 0)","focus":"H1"}
+axe 1440 on serious/critical [] all []
+6 without script Fjøset
+6 noscript widths [390,390]
+kb on open H1 Varsler er av outline=none 3px
+kb shift-tab A Fjøset outline=solid 3px
+kb tab BUTTON Slå på varsler outline=solid 3px
+kb after failed Enter BUTTON Slå på varsler outline=solid 3px
+kb after Space H1 Varsler er på outline=none 3px
+kb shift-tab A Fjøset outline=solid 3px
+kb Enter on back -> http://127.0.0.1:14187/ ["Fjøset","Venter på det første bildet"]
+double tap calls ["GET","POST"]
+real subscribe: AbortError: Registration failed - permission denied
+sw.js without code 200 text/javascript; charset=utf-8
+console errors 10 ["Failed to load resource: the server responded with a status of 500 (Internal Server Error)","Failed to load resource: net::ERR_FAILED","Failed to load resource: net::ERR_CONNECTION_REFUSED","Failed to load resource: net::ERR_INTERNET_DISCONNECTED"]
