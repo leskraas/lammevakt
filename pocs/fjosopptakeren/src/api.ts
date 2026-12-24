@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
-import { storeMark } from './db.server'
+import { listMarks, storeMark } from './db.server'
 import { numbers, type Numbers } from './numbers'
 import { askCamera, farmCamera, toTime } from './receiver.server'
 import { isTen } from './times'
@@ -65,5 +65,8 @@ export const saveMark = createServerFn({ method: 'POST' })
     return { kind, at }
   })
   .handler(({ data }): Promise<Mark> => storeMark(farmCamera(), data.kind, data.at))
+
+/** Every mark on the farm's camera, the newest moment first. */
+export const allMarks = createServerFn().handler((): Promise<Mark[]> => listMarks(farmCamera()))
 
 export const pictureUrl = (id: string) => `/bilde/${id}`

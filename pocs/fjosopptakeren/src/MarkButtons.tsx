@@ -4,7 +4,8 @@ import { check, hand, lamb } from './icon'
 import { useMarks } from './marks'
 import { timeOf } from './times'
 
-const WORDS = {
+/** What each kind of mark is called, on its button and once it is made. */
+export const WORDS = {
   helped: { button: 'Måtte hjelpe', said: 'Måtte hjelpe', icon: hand, look: 'lv-btn' },
   lamb: { button: 'Lam født nå', said: 'Lam født', icon: lamb, look: 'lv-btn lv-main' },
 }

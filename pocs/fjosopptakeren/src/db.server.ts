@@ -18,11 +18,22 @@ const SCHEMA = `do $$ begin
 end $$`
 
 let db: Promise<Query> | undefined
+let ready: Promise<Query> | undefined
 
-/** Set up at the first mark, never by a page, so that Neon can sleep. */
+/** Asks nothing by itself. */
 const database = () =>
   (db ??= connect().catch((error) => {
-    db = undefined // the next mark tries again
+    db = undefined // the next one tries again
+    throw error
+  }))
+
+/** The database with its table, which the first mark sets up. Never a page: it would wake Neon, or ask twice. */
+const withTable = () =>
+  (ready ??= database().then(async (query) => {
+    await query(SCHEMA)
+    return query
+  }).catch((error) => {
+    ready = undefined // the next mark tries again
     throw error
   }))
 
@@ -32,9 +43,7 @@ async function connect(): Promise<Query> {
   // Read as the driver reads it, by the stricter rules for http: addresses.
   if (!/^postgres(ql)?:\/\//.test(url) || !URL.canParse(url.replace(/^postgres(ql)?:/, 'http:'))) throw new Error('DATABASE_URL must be set to a postgres:// address')
   const sql = neon(url)
-  const query: Query = (text, params) => sql.query(text, params, { fetchOptions: { signal: AbortSignal.timeout(8_000) } })
-  await query(SCHEMA)
-  return query
+  return (text, params) => sql.query(text, params, { fetchOptions: { signal: AbortSignal.timeout(8_000) } })
 }
 
 /** For a developer and the tests: gone when the server stops. */
@@ -42,25 +51,43 @@ async function inMemory(): Promise<Query> {
   const name = '@electric-sql/pglite' // not a literal, so the bundler leaves this dev dependency out of the build
   const { PGlite } = (await import(/* @vite-ignore */ name)) as typeof import('@electric-sql/pglite')
   const local = new PGlite()
-  await local.exec(SCHEMA)
   return async (sql, params) => (await local.query<Record<string, any>>(sql, params)).rows
 }
 
-/** Stores a mark, or finds the one that is there. Why it failed stays in the server's log, without the database's address. */
-export async function storeMark(camera: string, kind: Kind, at: number): Promise<Mark> {
+const MARK = `id, camera, kind, extract(epoch from at)::float8 * 1000 as at, extract(epoch from made_at)::float8 * 1000 as "madeAt"`
+
+/** Why it failed stays in the server's log, without the database's address. */
+function logFailure(what: string, error: unknown) {
+  // Only the start of the message, and the code: after a colon the driver quotes the address, the host or what the host said, and the causes name the host.
+  const { message, sourceError } = error as Error & { sourceError?: { name: string; cause?: { code?: string } } }
+  console.error(what, message.split(': ')[0], sourceError?.cause?.code ?? sourceError?.name ?? '')
+}
+
+/** Every mark on the camera, the newest moment first. One question to the database. */
+export async function listMarks(camera: string): Promise<Mark[]> {
   try {
     const query = await database()
+    return (await query(`select ${MARK} from mark where camera = $1 order by mark.at desc, id desc`, [camera])) as Mark[]
+  } catch (error) {
+    if ((error as { code?: string }).code === '42P01') return [] // no table: nothing has been marked yet
+    logFailure('The marks are not read:', error)
+    throw new Error('Not read')
+  }
+}
+
+/** Stores a mark, or finds the one that is there. */
+export async function storeMark(camera: string, kind: Kind, at: number): Promise<Mark> {
+  try {
+    const query = await withTable()
     const [mark] = await query(
       // The update changes nothing: it makes the statement return the mark that is there.
       `insert into mark (camera, kind, at) values ($1, $2, $3) on conflict (camera, kind, at) do update set kind = excluded.kind
-       returning id, camera, kind, extract(epoch from at)::float8 * 1000 as at, extract(epoch from made_at)::float8 * 1000 as "madeAt"`,
+       returning ${MARK}`,
       [camera, kind, new Date(at).toISOString()],
     )
     return mark as Mark
   } catch (error) {
-    // Only the start of the message, and the code: after a colon the driver quotes the address, the host or what the host said, and the causes name the host.
-    const { message, sourceError } = error as Error & { sourceError?: { name: string; cause?: { code?: string } } }
-    console.error('The mark is not stored:', message.split(': ')[0], sourceError?.cause?.code ?? sourceError?.name ?? '')
+    logFailure('The mark is not stored:', error)
     throw new Error('Not stored')
   }
 }

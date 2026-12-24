@@ -224,7 +224,7 @@ for (const [what, databaseUrl, why] of [
 ]) {
   test.describe(`DATABASE_URL ${what}`, () => {
     test.use({ databaseUrl })
-    test('only marking fails, the log says why without the address, and «Fjøset» never asks the database', async ({ page, barn }) => {
+    test('only the marks fail, the log says why without the address, and «Fjøset» never asks the database', async ({ page, barn }) => {
       await barn.upload(page, '#345')
       const asked = asksFor(page, '/_serverFn/')
       await page.goto(barn.url)
@@ -234,7 +234,11 @@ for (const [what, databaseUrl, why] of [
 
       await lamb(page).tap()
       await expect(bar(page)).toHaveText(/^Lam født \d\d:\d\d er ikke lagret\.$/, inTime)
-      expect(barn.log()).toContain(why)
+      expect(barn.log()).toContain(`The mark is not stored: ${why}`)
+      await page.getByRole('link', { name: 'Merkinger' }).tap()
+      await expect(page.getByText('Får ikke kontakt med Lammevakt')).toBeVisible()
+      expect(barn.log()).toContain(`The marks are not read: ${why}`)
+      await page.goBack()
       expect(barn.log()).not.toMatch(/hemmelig|base\.|\.invalid|\.example|0\.0\.(300|9)/)
       await expect(page.getByText('Kameraet sender')).toBeVisible()
       await page.getByRole('link', { name: 'Se natta' }).tap()
@@ -251,13 +255,13 @@ test('no button moves with the bar, nothing ends under it or the buttons, and th
   await open(page, barn.url)
   await onSave(page, (route) => route.abort())
   const boxOf = async (name: string) => (await page.getByRole('link', { name }).or(page.getByRole('button', { name })).boundingBox())!
-  const places = () => Promise.all(['Se natta', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå'].map(boxOf))
+  const places = () => Promise.all(['Se natta', 'Merkinger', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå'].map(boxOf))
   const sizes = [[195, 422], [320, 568], [390, 664], [390, 844], [1440, 900]]
   const before = []
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height })
     before.push(await places())
-    const [, , left, right] = before.at(-1)!
+    const [, , , left, right] = before.at(-1)!
     expect([left.height, right.height]).toEqual([56, 56])
     expect(height - right.y - right.height).toBe(12)
     expect(right.x - left.x - left.width).toBeCloseTo(8)
@@ -276,15 +280,15 @@ test('no button moves with the bar, nothing ends under it or the buttons, and th
     // Every stop on the way with the keyboard, on a page that has to scroll.
     await page.getByRole('heading', { name: 'Fjøset' }).focus()
     const stops: string[] = []
-    for (const name of ['Se natta', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå']) {
+    for (const name of ['Se natta', 'Merkinger', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå']) {
       await page.keyboard.press('Tab')
       stops.push(await page.evaluate(() => document.activeElement!.textContent!))
-      if (stops.length <= 2) {
+      if (stops.length <= 3) {
         const box = await boxOf(name)
         expect(box.y + box.height, `${name} at ${width} px`).toBeLessThanOrEqual(said.y)
       }
     }
-    expect(stops).toEqual(['Se natta', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå'])
+    expect(stops).toEqual(['Se natta', 'Merkinger', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå'])
     await page.evaluate(() => scrollTo(0, 1e6))
     const end = await boxOf('Tall for 7 dager')
     expect(end.y + end.height, `the end of the page at ${width} px`).toBeLessThanOrEqual(said.y)

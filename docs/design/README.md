@@ -171,7 +171,13 @@ line, four numbers below. The headings stand once, and stay on top while the lis
 its own line, on the right. At 200 % text each number has its own line and heading. Amber only for a gap going on now,
 from 10 minutes.
 
-**Way-in link** (`lv-btn lv-bare lv-way`). A quiet door to another page, at the bottom of the screen: text on the left, an
+**Two ways in** (`lv-ways` with two `lv-btn lv-tall`). Two pages the farmer opens as often: ordinary buttons of the same width, side
+by side, 8 px between. At 250 px and narrower they stand one below the other.
+
+**Row in the list of marks** (`lv-markrow` in an `lv-list`). One mark: its kind's icon, 20 px, then «Lam født 02:24», 17/600. At least
+64 px high, with a `line` between rows from the icon to the right edge. One list per day, 10 px under its date.
+
+**Way-in link** (`lv-btn lv-bare lv-way`). A quiet door to another page, last on the screen: text on the left, an
 arrow on the right, the full width, 56 high.
 
 **Back link** (`lv-btn lv-bare lv-back`). In the header: an arrow on the left and the name of the page it goes to.

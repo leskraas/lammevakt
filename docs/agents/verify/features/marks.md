@@ -1,6 +1,6 @@
-# Fjøset: «Lam født nå» and «Måtte hjelpe»
+# Fjøset: «Lam født nå» and «Måtte hjelpe», and the list «Merkinger»
 
-`pocs/fjosopptakeren/src/`: `MarkButtons.tsx`, `marks.ts` and `db.server.ts`.
+`pocs/fjosopptakeren/src/`: `MarkButtons.tsx`, `marks.ts`, `db.server.ts` and `routes/merkinger.tsx`.
 
 ## Sub-features
 
@@ -13,9 +13,13 @@
   the first tap sends the same mark, with its first time. If it was stored after all, the answer is the mark that is there.
 - Until the script has loaded both buttons are `aria-disabled`, without a surface and with `muted` words.
 - The page keeps 168 px free at its end, 200 at 250 px and narrower. No button moves with the bar. The two are last in the tab order.
-- With `DATABASE_URL` missing or wrong only marking fails, and the app's output says why.
+- With `DATABASE_URL` missing or wrong only marking and «Merkinger» fail, and the app's output says why.
+- «Merkinger», beside «Se natta» on «Fjøset», opens `/merkinger`: every mark, the newest moment first, under its date in Norway, each row
+  64 px high with its icon and «Lam født 02:24».
+- It says «Henter merkingene», then the list or «Ingen merkinger ennå» with where they come from. No answer in 5 seconds:
+  «Får ikke kontakt med Lammevakt» and «Prøv igjen». Never amber. It asks when it is opened, and never again by itself.
 
-Not here yet: «Angre», «Prøv igjen» in the bar and the list of marks (#19). The bar tells about one mark: one that is not stored
+Not here yet: «Angre», «Prøv igjen» in the bar, «Fjern» in the list, seconds for two marks of the same kind in the same minute, and a way from a row to its pictures (#19). The bar tells about one mark: one that is not stored
 takes it, and a new tap takes it back. On a phone on its side the buttons lie over the facts until the page is scrolled.
 
 ## How to get to it
@@ -30,8 +34,10 @@ Launch as [newest-picture.md](newest-picture.md) says, with `DATABASE_URL=memory
 - No answer that was stored all the same: `route.fetch()` without `fulfill`, then tap again. The `id` is the same.
 - More than 60 seconds: move the phone's `Date.now` ahead. The script held back: `page.route('**/assets/*.js')`.
 - A wrong database: `DATABASE_URL=postgres://bruker:hemmelig@base.invalid/marks`, then search `$QA_DIR/app-log` for the host and the password.
-- `e2e/marks.spec.ts` does all of this.
-- Evidence: the bar on its way, stored and not stored at 195, 320, 390 and 1440 px, the buttons before the script, and the answers to the saves.
+- Many marks, or old ones: catch one save, and send it again from the page with another kind and `at`, as `mark` in `e2e/merkinger.spec.ts` does.
+- The queries: `e2e/merkinger.spec.ts` starts the app with a stand-in for Neon that writes each one to the app's output.
+- `e2e/marks.spec.ts` and `e2e/merkinger.spec.ts` do all of this.
+- Evidence: the bar on its way, stored and not stored at 195, 320, 390 and 1440 px, the buttons before the script, the answers to the saves, and «Merkinger» asking, empty, without an answer and with 60 marks.
 
 ## Gotchas
 

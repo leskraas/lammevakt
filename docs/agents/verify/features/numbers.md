@@ -1,6 +1,6 @@
 # Tall for 7 dager: the numbers the POC must answer
 
-`pocs/fjosopptakeren/src/routes/tall.tsx`, at `/tall`, from the link at the bottom of «Fjøset». The rules are in issue
+`pocs/fjosopptakeren/src/routes/tall.tsx`, at `/tall`, from the link under «Se natta» on «Fjøset». The rules are in issue
 #21, M14–M20, and in `src/numbers.ts`. Launch as [newest-picture.md](newest-picture.md) says.
 
 - The largest gap at night (22–06) is the big number, `.lv-num`, with the night and start in `.lv-facts`.

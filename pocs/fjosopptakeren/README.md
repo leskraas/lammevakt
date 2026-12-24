@@ -14,7 +14,9 @@ came and how old it is by the receiver's clock. While it is open it asks the rec
 without a picture it says that it can't see the barn, and after 5 seconds without an answer that it gets none.
 
 «Måtte hjelpe» and «Lam født nå» at the bottom of «Fjøset» store a mark with one tap (`src/marks.ts`), in Neon through
-`src/db.server.ts`. The app makes its own table at the first mark, and no page asks the database, so that Neon can sleep.
+`src/db.server.ts`. The app makes its own table at the first mark, and «Fjøset» never asks the database, so that Neon can sleep.
+
+«Merkinger» opens the list of them, `/merkinger`, the newest moment first. It asks the database once, when it is opened.
 
 «Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first,
 with each gap of more than 10 minutes where it was, and a line over the whole day.
@@ -23,7 +25,7 @@ A tap on a picture opens every picture from its ten minutes, large and one at a 
 A picture or a list that is slow or does not come says so, with «Prøv igjen».
 «Natta» fetches only the pictures near the screen, and asks when it is first shown and when the phone is taken up again.
 
-«Tall for 7 dager», behind the link at the bottom, has the numbers the verdict needs, worked out in `src/numbers.ts`.
+«Tall for 7 dager», behind the link under «Se natta», has the numbers the verdict needs, worked out in `src/numbers.ts`.
 How to drive it by hand: `docs/agents/verify/features/numbers.md`.
 
 With the receiver running (below), and its key in `$KEY`:
@@ -73,7 +75,7 @@ For the owner, in this order:
    | «Får ikke kontakt. Prøv igjen.» | `FARM_CODE` is missing or too short or long, or `RECEIVER_URL` or `RECEIVER_KEY` is missing or wrong. The log says why |
    | «Feil kode. Prøv igjen.» for the right code | `FARM_CODE` is mistyped. The log says nothing |
    | «Får ikke kontakt med Lammevakt» on «Fjøset», behind the code | `CAMERA` is wrong, when it is there from the start. The log says why |
-   | «Lam født 03:12 er ikke lagret.» for every mark | `DATABASE_URL` is missing or wrong. All else works. The log says why, without the address |
+   | «Lam født 03:12 er ikke lagret.» for every mark, and «Får ikke kontakt med Lammevakt» on «Merkinger» | `DATABASE_URL` is missing or wrong. All else works. The log says why, without the address |
 
 The code must be hard to guess: Fødselsuret opens with the same one, and each app allows ten wrong tries per 10 minutes. The app only checks that it has
 10 to 200 characters. For a new code, small letters, digits and single hyphens are easy to type on a phone. Change it in
