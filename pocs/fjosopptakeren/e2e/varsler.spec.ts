@@ -7,6 +7,7 @@ const button = (page: Page) => page.getByRole('button')
 const off = (page: Page) => page.getByRole('heading', { name: 'Varsler er av' })
 const on = (page: Page) => page.getByRole('heading', { name: 'Varsler er på' })
 const NO_CONTACT = 'Ikke slått på. Får ikke kontakt med Lammevakt.'
+const inTime = { timeout: 12_000 } // the app has 10 seconds, and the first save starts the database
 
 /** Chromium here can't reach a push service, so this stands in for it, with the browser's rule that a subscription keeps its key. The phone says yes. */
 async function openAlerts(page: Page, url: string, address = 'https://push.example/first-phone') {
@@ -136,7 +137,7 @@ test('a subscription from an earlier key pair gives way to a new one', async ({ 
   expect((await saved).postData()).toContain('push.example/first-phone')
 })
 
-test('only a push address is stored', async ({ page, barn }) => {
+test('only a push address is stored', async ({ page, barn, keyPair }) => {
   await openAlerts(page, barn.url)
   const tryAddress = async (address: string) => {
     await page.evaluate((address) => (localStorage.clear(), localStorage.setItem('address', address)), address)
@@ -147,6 +148,11 @@ test('only a push address is stored', async ({ page, barn }) => {
     await tryAddress(address)
     await expect(page.getByRole('status'), address).toHaveText(NO_CONTACT)
   }
+  // An address in a list reads as text to the browser's own checks.
+  await page.evaluate((key) => localStorage.setItem('push', JSON.stringify({ endpoint: ['https://push.example/a'], key })), keyPair.public)
+  await page.reload()
+  await button(page).tap()
+  await expect(page.getByRole('status'), 'a list').toHaveText(NO_CONTACT, inTime)
   await tryAddress('http://127.0.0.1:1/a')
   await expect(on(page)).toBeVisible()
 })

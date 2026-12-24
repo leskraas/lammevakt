@@ -83,6 +83,8 @@ function isPushAddress(address: string) {
 /** Stores a phone that alerts go to. The same phone again is the same row. */
 export const savePhone = createServerFn({ method: 'POST' })
   .validator(({ endpoint, p256dh, auth }: Phone) => {
+    // A list with one text in it passes the checks below.
+    if ([endpoint, p256dh, auth].some((part) => typeof part !== 'string')) throw new Error('Not a phone')
     if (!isPushAddress(endpoint) || !/^[\w-]{87}$/.test(p256dh) || !/^[\w-]{22}$/.test(auth)) throw new Error('Not a phone')
     return { endpoint, p256dh, auth }
   })
