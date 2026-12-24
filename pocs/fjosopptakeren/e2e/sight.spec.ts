@@ -127,7 +127,7 @@ test('one question for a picture, none for one from before the page was opened, 
 const alone = async (page: Page) => {
   await expect(picture(page)).toBeVisible(inTime)
   await expect(page.getByRole('heading', { name: /bilde er kommet/ })).toBeVisible()
-  await expect(sees(page)).toHaveText('', { timeout: 12_000 })
+  await expect(sees(page)).toHaveText('')
   await expect(notRight(page)).toHaveCount(0)
   await expect(page.locator('.lv-unsaved')).toHaveCount(0)
   await expect(done(page)).toBeVisible()
@@ -187,6 +187,7 @@ test('when Claude has not answered in 10 seconds, the words go and the picture s
   await expect(sees(page)).toHaveText('Ser etter dyr', inTime)
   await page.waitForTimeout(8_000)
   await expect(sees(page)).toHaveText('Ser etter dyr')
+  await expect(sees(page)).toHaveText('', { timeout: 4_000 })
   await alone(page)
   expect(barn.log()).toContain('No answer from Claude: TimeoutError')
 })
