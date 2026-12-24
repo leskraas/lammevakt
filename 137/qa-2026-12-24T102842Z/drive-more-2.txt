@@ -1,0 +1,15 @@
+(node:4839) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TWO {"time":"02:30:01","facts":["Får ikke hentet bildene","02:30–02:40"],"filter":null,"frame":"Får ikke hentet 02:30:01Prøv igjen","slider":null,"buttons":[["Forrige","true","rgba(0, 0, 0, 0)",[16,428,175,56]],["Neste","true","rgba(0, 0, 0, 0)",[199,428,175,56]]],"retry":[["Prøv igjen",[125,180,140,56]],["Prøv igjen",[16,368,358,56]]],"sliderBox":null,"h1Box":[16,287,358,50],"shot":[0,52,390,219],"scroll":390} []
+TWO retry names ["Prøv igjen <Får ikke hentet 02:30:01>","Prøv igjen <Får ikke hentet bildene>"]
+TWO list retried ["Bilde 1 av 8","02:30–02:40"] Får ikke hentet 02:30:01Prøv igjen
+TWO picture retried {"time":"02:30:01","facts":["Bilde 1 av 8","02:30–02:40"],"img":"Bilde fra fjøset, 02:30:01","filter":"none","slider":"02:30:01, bilde 1 av 8","buttons":[["Til 02:29","false","rgb(43, 51, 44)",[16,428,175,56]],["Neste","false","rgb(43, 51, 44)",[199,428,175,56]]],"retry":[],"sliderBox":[16,376,358,48],"h1Box":[16,287,358,50],"shot":[0,52,390,219],"scroll":390} errors []
+OFFLINE 02:21:01 Får ikke hentet 02:21:01Prøv igjen undefined
+OFFLINE back Bilde fra fjøset, 02:21:01 bad [] []
+STILL said after ms 20426
+STILL came after ms 24156 Bilde fra fjøset, 02:24:46 bad []
+KEYS list failed ["H1   outline=none","BUTTON Prøv igjen outline=solid","BUTTON Forrige outline=solid","BUTTON Neste outline=solid"]
+KEYS after retry H1 02:20:01 outline=none Får ikke hentet 02:20:01Prøv igjen
+KEYS after picture retry H1 02:20:01 outline=none
+MOTION {"animations":0,"transitions":["none","none"]}
+WIDTHS [{"state":"two-failed","width":195,"scrollWidth":195,"axe":[],"layout":[]},{"state":"two-failed","width":320,"scrollWidth":320,"axe":[],"layout":[]},{"state":"two-failed","width":390,"scrollWidth":390,"axe":[],"layout":[]}]
