@@ -1,6 +1,6 @@
 import { Link, useMatches, useParams, useRouter } from '@tanstack/react-router'
 import { Fragment, type ReactNode, startTransition, useEffect, useId, useLayoutEffect, useOptimistic, useRef, useState } from 'react'
-import type { Reason } from './actions.server'
+import type { LastStep, Reason } from './actions.server'
 import { finish, inTime, lamb, list, setTime, start, undo, waterBag } from './api'
 import { allowedTimes, clockTime, duration, rangeText, reading, runningClock, startTime, type Step } from './clock'
 import { EndedPage, Summary } from './Ended'
@@ -408,7 +408,7 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
   }
 
   /** The page's form for a step's time. It stays open for as long as the new time can be tried again. */
-  const onSaveTime = ({ id, steps }: Lambing, step: Lambing['steps'][number], at: number, onSettled: () => void) =>
+  const onSaveTime = ({ id, steps }: Lambing, step: LastStep, at: number, onSettled: () => void) =>
     sendTime({ kind: 'time', key: timeKey(step.id), id, step: step.id, stepName: stepName(steps, step), at }, onSettled)
 
   /** «Prøv igjen» in a new time's own message. On the page «Endre tid» then has the focus, unless the farmer has moved on. */
@@ -499,7 +499,6 @@ export function Lambings({ first }: { first: List & { arrivedAt?: number } }) {
         waits={saving !== null} busy={isUndoing(last)} onUndo={() => onBar(last)}
         unsaved={taps} frames={(some) => (openedEnd ? frames(underLine(some), { ...openedEnd, finishedAt: openedEnd.end.at }, '') : frames(some, opened, goesOn(opened)))}
         time={openedEnd ? undefined : {
-          steps: opened.steps,
           saving: opened.steps.find(({ id }) => saving === timeKey(id))?.id,
           onSave: (step, at, onSettled) => onSaveTime(opened, step, at, onSettled),
           onMoved: () => (quietUntil.current = Date.now() + QUIET),

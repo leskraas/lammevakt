@@ -52,7 +52,7 @@ export function savedStep(tap: Tap, lambings: Known[]) {
 }
 
 /** Whether a new time that is not saved can be tried again, by the steps as they are now. */
-export function canRetry(tap: TimeTap, steps: Lambing['steps'], now: number) {
+export function canRetry(tap: TimeTap, steps: LastStep[], now: number) {
   const step = steps.find(({ id }) => id === tap.step)
   return !!step && isAllowed(tap.at, allowedTimes(steps, step, now))
 }

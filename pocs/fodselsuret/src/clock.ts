@@ -24,7 +24,7 @@ export const sameMinute = (one: number, other: number) => minuteOf(one) === minu
 type Range = { from?: number; to: number }
 
 /** From the step logged before it to the one logged after it, or to now. `set_time` in `actions.server.ts` has the same rule, on the steps as they are when it saves. */
-export function allowedTimes(steps: Step[], step: Step, now: number): Range {
+export function allowedTimes<One extends { at: number }>(steps: One[], step: One, now: number): Range {
   const i = steps.indexOf(step)
   return { from: steps[i - 1]?.at, to: Math.min(steps[i + 1]?.at ?? now, now) }
 }

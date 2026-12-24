@@ -1,7 +1,6 @@
 import { type ReactNode, useId, useRef, useState } from 'react'
 import type { LastStep } from './actions.server'
 import { startTime } from './clock'
-import type { Lambing } from './db.server'
 import { type Place, Page } from './Page'
 import { TimeForm } from './TimeForm'
 import { isRefused, type Undo } from './Undo'
@@ -29,12 +28,10 @@ type Props = {
   frames: (taps: Tap[]) => ReactNode
   /** Sets the steps' times. A finished lambing has none to set. */
   time?: {
-    /** The same steps as `steps`, of a lambing that goes on. */
-    steps: Lambing['steps']
     /** The step whose new time is on its way. */
     saving?: number
     /** `onSettled` runs once it is saved, or never can be. */
-    onSave: (step: Lambing['steps'][number], at: number, onSettled: () => void) => void
+    onSave: (step: LastStep, at: number, onSettled: () => void) => void
     /** A form was opened or closed, so the buttons below it moved. */
     onMoved: () => void
   }
@@ -47,7 +44,7 @@ export function LambingPage({ back, name, steps, now, undo, reason, waits, busy,
   const message = useId()
   const last = undo.steps.at(-1)!
   const lastStep = <span className="whole">«{STEP_NAMES[last.kind]}» {startTime(last.at, now)}</span>
-  const retries = time ? unsaved.filter((tap): tap is TimeTap => tap.kind === 'time' && canRetry(tap, time.steps, now)) : []
+  const retries = time ? unsaved.filter((tap): tap is TimeTap => tap.kind === 'time' && canRetry(tap, steps, now)) : []
   const firstOpen = () => retries[0]?.step ?? steps.findLast(({ kind }) => kind !== 'finished')!.id
   const [open, setOpen] = useState<number | undefined>(firstOpen) // one form at a time
   const goesOn = !!time
@@ -67,9 +64,8 @@ export function LambingPage({ back, name, steps, now, undo, reason, waits, busy,
       {frames(unsaved.filter((tap) => tap !== inForm))}
       <h2>Steg</h2>
       <ul className="lv-list">
-        {steps.map((step, i) => {
+        {steps.map((step) => {
           const isOpen = step.id === open
-          const timed = time?.steps[i]
           return (
             <li key={step.id}>
               <p><b>{startTime(step.at, now)}</b> <span>{stepName(steps, step)}</span></p>
@@ -82,10 +78,10 @@ export function LambingPage({ back, name, steps, now, undo, reason, waits, busy,
               >
                 {isOpen ? 'Lukk' : 'Endre tid'}
               </button>}
-              {time && timed && isOpen && (
+              {time && isOpen && (
                 <TimeForm
-                  steps={time.steps} step={timed} now={now} unsaved={inForm} waits={waits} busy={time.saving === timed.id}
-                  onSave={(at) => time.onSave(timed, at, () => {
+                  steps={steps} step={step} now={now} unsaved={inForm} waits={waits} busy={time.saving === step.id}
+                  onSave={(at) => time.onSave(step, at, () => {
                     if (openNow.current !== step.id) return
                     setOpen(undefined)
                     document.getElementById(toggleOf(step.id))?.focus({ preventScroll: true })

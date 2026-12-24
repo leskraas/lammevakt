@@ -1,12 +1,12 @@
 import { useId, useState } from 'react'
+import type { LastStep } from './actions.server'
 import { allowedTimes, clockTime, isAllowed, MINUTE, nearestTime, rangeText, sameMinute, startTime } from './clock'
-import type { Lambing } from './db.server'
 import { ALERT, Icon } from './Icon'
 import { stepName, type TimeTap } from './unsaved'
 
 type Props = {
-  steps: Lambing['steps']
-  step: Lambing['steps'][number]
+  steps: LastStep[]
+  step: LastStep
   now: number
   /** A new time that did not get through, and can be tried again. */
   unsaved?: TimeTap
