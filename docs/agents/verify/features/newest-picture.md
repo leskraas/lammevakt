@@ -28,6 +28,7 @@
   takes three lines (a picture over 20 hours old on a small phone).
 - On a phone on its side (at most 500 px high and at least 560 wide) the picture is as high as the screen, with the rest in a 264 px column on its
   right. «Prøv igjen» stands beside «Se natta» there, and neither link moves with an answer or without, for a picture up to 1000 hours old.
+  At 844 × 390 it all fits without scrolling; with a home indicator the page scrolls by its height, 21 px, to bring «Tall for 7 dager» clear of the marks.
 - «Venter på det første bildet» before the camera has sent anything.
 
 ## How to get to it

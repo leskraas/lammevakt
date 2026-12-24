@@ -40,8 +40,9 @@
   time. Pictures are personal data: never in the repo.
 - **FTP receiver** (_FTP-mottaket_): our own program that takes the camera's
   uploads (ADR 0002). One upload-only account per camera.
-- **Mark** (_merking_): the farmer's «Lam født nå» or «Måtte hjelpe» on a
-  moment, used as the answer key for detection.
+- **Mark** (_merking_): the farmer's «Lam født nå», «Lam født» or «Måtte
+  hjelpe» on a moment, the time of the tap or of a picture, used as the
+  answer key for detection.
 - **Farm code** (_gårdskode_): the one code that opens the farm's apps, typed
   once in each browser or home-screen app. A new code logs every phone out.
 - **Action** (_handling_): one named change to a lambing, such as starting it

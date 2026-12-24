@@ -457,7 +457,8 @@ html:has(.lv-marks) {
   .lv-marks .lv-dock svg { display: none; }
   .lv-marks .lv-dock .lv-btn { padding: 4px; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) { /* a phone on its side: the buttons at the bottom of the right column, the bar over the foot of the picture */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) { /* a phone on its side: the buttons at the bottom of the right column, the bar over the foot of the picture.
+     Only for a page with the two columns of «On its side»: its picture on the left, and the rest 264 px wide on the right */
   :root { --marks: calc(72px + env(safe-area-inset-bottom)); }
   .lv-marks {
     max-width: none;
