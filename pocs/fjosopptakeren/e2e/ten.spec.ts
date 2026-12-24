@@ -393,7 +393,7 @@ test('«Natta» and the phone’s own back lead to the same place and the same p
 })
 
 test('each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may', async ({ page, barn }) => {
-  await page.goto(barn.url)
+  // «Fjøset» is never opened here: it downloads the newest picture for itself, now and then after the count has begun.
   barn.fill(await barn.draw(page, '#345'), Array.from({ length: 1_440 }, (_, i) => NOW - (1_440 - i) * 60_000))
   const downloads = await downloadsOf(page)
   const drawn = () => expect.poll(() => page.locator('img').evaluateAll((all) => all.length > 0 && all.every((img) => (img as HTMLImageElement).naturalHeight === 960))).toBe(true)
