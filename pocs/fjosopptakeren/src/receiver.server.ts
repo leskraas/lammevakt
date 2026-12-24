@@ -26,9 +26,11 @@ export async function askReceiver<T>(path: string, read: (answer: Response) => P
   }
 }
 
+export const farmCamera = () => process.env.CAMERA ?? 'cam-1'
+
 /** Asks about the farm's camera. */
 export const askCamera = <T>(path: string, read: (answer: Response) => Promise<T>) =>
-  askReceiver(`/cameras/${process.env.CAMERA ?? 'cam-1'}/${path}`, read)
+  askReceiver(`/cameras/${farmCamera()}/${path}`, read)
 
 /** A time the receiver gives. */
 export function toTime(text: string | null | undefined) {

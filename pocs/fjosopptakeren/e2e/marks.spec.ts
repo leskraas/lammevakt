@@ -1,0 +1,296 @@
+import { expect, type Page, type Response, type Route } from '@playwright/test'
+import { asksFor, expectGoodPage, test } from './barn'
+
+test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to anything
+
+const NOW = '2027-04-07T01:12:20Z' // 03:12:20 in Norway
+const lamb = (page: Page) => page.getByRole('button', { name: 'Lam født nå' })
+const helped = (page: Page) => page.getByRole('button', { name: 'Måtte hjelpe' })
+const bar = (page: Page) => page.getByRole('status').last()
+const inTime = { timeout: 12_000 }
+
+/** What the server answers to each save, as the database holds it. */
+function savesOf(page: Page) {
+  const saves: Promise<Record<string, any>>[] = []
+  page.on('response', (answer) => answer.request().method() === 'POST' && saves.push(markIn(answer)))
+  return async () => Promise.all(saves)
+}
+async function markIn(answer: Pick<Response, 'text'>) {
+  const sent = (await answer.text()).match(/"k":(\["id".*?\]),"v":(\[.*?\])\}/)!
+  const values = JSON.parse(sent[2]) as { s: unknown }[]
+  return Object.fromEntries((JSON.parse(sent[1]) as string[]).map((name, i) => [name, values[i].s]))
+}
+/** Does this to the saves alone: the page's questions are GETs. */
+const onSave = (page: Page, act: (route: Route) => Promise<unknown> | void) =>
+  page.route('**/_serverFn/**', (route) => (route.request().method() === 'POST' ? act(route) : route.continue()))
+/** The phone's clock goes on this far. */
+const later = (page: Page, ms: number) => page.evaluate((ms) => { const right = Date.now; Date.now = () => right() + ms }, ms)
+const open = async (page: Page, url: string) => {
+  await page.goto(url)
+  await expect(page.getByText('Venter på det første bildet')).toBeVisible()
+}
+
+test('one tap stores one mark at the time of the tap by the receiver’s clock, and a new tap within 60 seconds is the same one', async ({ page, barn }) => {
+  barn.setClock(NOW)
+  const saves = savesOf(page)
+  await open(page, barn.url)
+  let answer = () => {}
+  const held = new Promise<void>((resolve) => (answer = resolve))
+  await onSave(page, async (route) => {
+    await held
+    await route.continue()
+  })
+  await lamb(page).dblclick()
+  await expect(bar(page)).toHaveText('Lam født 03:12Lagrer')
+  await expect(bar(page).getByRole('img')).toHaveCount(0)
+  const words = bar(page).getByText('Lam født')
+  const place = await words.boundingBox()
+  await expectGoodPage(page)
+  answer()
+  await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
+  await expect(bar(page)).toHaveText('Lam født 03:12')
+  expect(await words.boundingBox(), 'the words have not moved').toMatchObject({ x: place!.x, y: place!.y })
+  await expectGoodPage(page)
+
+  await helped(page).tap()
+  await expect(bar(page)).toHaveText('Måtte hjelpe 03:12')
+  await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
+  await later(page, 50_000)
+  await lamb(page).tap()
+  await expect(bar(page), 'the first time').toHaveText('Lam født 03:12')
+  const both = await saves()
+  expect(both).toMatchObject([{ id: 1, camera: 'cam-1', kind: 'lamb' }, { camera: 'cam-1', kind: 'helped' }])
+  for (const { at } of both) expect(Math.abs(at - Date.parse(NOW))).toBeLessThan(15_000)
+
+  await later(page, 11_000)
+  await lamb(page).tap()
+  await expect.poll(async () => (await saves()).length, 'after 60 seconds it is a new one').toBe(3)
+  expect((await saves())[2].id).not.toBe(both[0].id)
+})
+
+for (const button of [lamb, helped]) {
+  test(`with the script held back 3 seconds ${button === lamb ? '«Lam født nå»' : '«Måtte hjelpe»'} never looks ready before a tap on it is stored`, async ({ page, barn }) => {
+    await page.route('**/assets/*.js', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 3_000))
+      await route.continue()
+    })
+    await page.goto(barn.url, { waitUntil: 'commit' })
+    await expect(button(page)).toHaveCSS('color', 'rgb(170, 179, 170)')
+    await expect(button(page)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect(button(page)).toHaveCSS('background-image', 'none')
+    await expect(button(page)).toHaveCSS('box-shadow', 'none')
+    await expect(button(page)).toHaveAttribute('aria-disabled', 'true')
+    await expectGoodPage(page)
+    // Taps in the first frame where it looks any different.
+    await button(page).evaluate(async (button) => {
+      while (getComputedStyle(button).color === 'rgb(170, 179, 170)') await new Promise(requestAnimationFrame)
+      ;(button as HTMLElement).click()
+    })
+    await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
+  })
+}
+
+test('a mark that is refused or gets no answer in 10 seconds says so, and a new tap sends the same one', async ({ page, barn }) => {
+  test.setTimeout(60_000)
+  barn.setClock(NOW)
+  await open(page, barn.url)
+  let first: Record<string, any> = {}
+  await onSave(page, async (route) => void (first = await markIn(await route.fetch()))) // stored, but the phone never hears it
+  const tapped = Date.now()
+  await lamb(page).tap()
+  await expect(bar(page)).toHaveText('Lam født 03:12 er ikke lagret.', inTime)
+  expect(Date.now() - tapped).toBeGreaterThan(9_500)
+  await expect(bar(page).locator('.lv-undo')).toHaveCSS('border-style', 'dashed')
+  await expectGoodPage(page)
+
+  await page.unroute('**/_serverFn/**')
+  await onSave(page, (route) => route.abort())
+  await helped(page).tap()
+  await expect(bar(page)).toHaveText('Måtte hjelpe 03:12 er ikke lagret.')
+  await expectGoodPage(page)
+
+  await page.unroute('**/_serverFn/**')
+  await later(page, 45_000) // to 03:13, and still within 60 seconds of the first tap
+  const saves = savesOf(page)
+  await lamb(page).tap()
+  await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
+  await expect(bar(page)).toHaveText('Lam født 03:12')
+  expect(await saves(), 'the mark that is there').toEqual([first])
+})
+
+for (const [end, said] of [['stored', /^Lam født \d\d:\d\d$/], ['refused', /^Lam født \d\d:\d\d er ikke lagret\.$/]] as const) {
+  test(`a new tap after a visit to «Natta», while the mark is still on its way, hears that it is ${end}`, async ({ page, barn }) => {
+    await open(page, barn.url)
+    let sent = 0
+    let answer = () => {}
+    const held = new Promise<void>((resolve) => (answer = resolve))
+    await onSave(page, async (route) => {
+      sent++
+      await held
+      await (end === 'stored' ? route.continue() : route.abort())
+    })
+    await lamb(page).tap()
+    await page.getByRole('link', { name: 'Se natta' }).tap()
+    await expect(page.getByRole('heading', { name: 'Natta', exact: true })).toBeVisible()
+    await page.goBack()
+    await lamb(page).tap()
+    await expect(bar(page)).toHaveText(/^Lam født \d\d:\d\dLagrer$/)
+    answer()
+    await expect(bar(page)).toHaveText(said)
+    expect(sent).toBe(1)
+  })
+}
+
+test('back from «Natta» a tap has the receiver’s time before the receiver has answered again', async ({ page, barn }) => {
+  barn.setClock(NOW)
+  await open(page, barn.url)
+  await page.getByRole('link', { name: 'Se natta' }).tap()
+  await expect(page.getByRole('heading', { name: 'Natta', exact: true })).toBeVisible()
+  await page.route('**/_serverFn/**', (route) => (route.request().method() === 'POST' ? route.continue() : undefined)) // no answer
+  await page.goBack()
+  const saves = savesOf(page)
+  await lamb(page).tap()
+  await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
+  expect(Math.abs((await saves())[0].at - Date.parse(NOW))).toBeLessThan(15_000)
+})
+
+test('on a small phone, and with text at 200 %, the bar’s words stand clear of «Lagrer» and still when it goes', async ({ page, barn }) => {
+  await open(page, barn.url)
+  let answer = () => {}
+  await onSave(page, async (route) => {
+    await new Promise<void>((resolve) => (answer = resolve))
+    await route.continue()
+  })
+  const words = bar(page).locator('p')
+  const sizes = [180, 195, 250, 251, 280, 319, 320, 390]
+  const places = async () => {
+    const at = []
+    for (const width of sizes) {
+      await page.setViewportSize({ width, height: 844 })
+      at.push(await words.evaluate((p) => {
+        const range = document.createRange()
+        range.selectNodeContents(p)
+        return Array.from(range.getClientRects(), ({ x, y, right, bottom }) => ({ x, y, right, bottom }))
+      }))
+    }
+    return at
+  }
+  await helped(page).tap() // the longest words
+  await expect(bar(page)).toContainText('Lagrer')
+  const before = await places()
+  for (const [i, width] of sizes.entries()) {
+    await page.setViewportSize({ width, height: 844 })
+    const lagrer = (await bar(page).getByText('Lagrer').boundingBox())!
+    for (const line of before[i]) expect(line.right + 4 <= lagrer.x || line.bottom <= lagrer.y + 1, `clear of «Lagrer» at ${width} px`).toBe(true)
+  }
+  answer()
+  await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
+  expect(await places()).toEqual(before)
+  for (const width of [351, 360]) {
+    await page.setViewportSize({ width, height: 844 })
+    const lines = await helped(page).evaluate((button) => {
+      const range = document.createRange()
+      range.selectNodeContents(button.lastChild!)
+      return range.getClientRects().length
+    })
+    expect(lines, `«Måtte hjelpe» on one line at ${width} px`).toBe(1)
+  }
+})
+
+test('the server takes only the two kinds and a real time, and the camera from its own settings', async ({ page, barn }) => {
+  await open(page, barn.url)
+  const send = async (change: (body: string) => string) => {
+    await onSave(page, (route) => route.continue({ postData: change(route.request().postData()!) }))
+    await helped(page).tap()
+    await expect(bar(page)).toHaveText(/\d$|lagret\.$/)
+    await page.unroute('**/_serverFn/**')
+  }
+  await send((body) => body.replace('"helped"', '"other"'))
+  await expect(bar(page)).toContainText('er ikke lagret.')
+  await send((body) => body.replace(/\d{13}/, '1e300'))
+  await expect(bar(page)).toContainText('er ikke lagret.')
+  const saves = savesOf(page)
+  await send((body) => body.replace('["kind","at"],"v":[', '["camera","kind","at"],"v":[{"t":1,"s":"cam-9"},'))
+  await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
+  expect(await saves()).toMatchObject([{ id: 1, camera: 'cam-1', kind: 'helped' }])
+})
+
+for (const [what, databaseUrl, why] of [
+  ['missing', '', 'DATABASE_URL must be set'],
+  ['malformed', 'postgres://bruker:hemmelig@base.example:port/marks', 'DATABASE_URL must be set'],
+  ['mistyped, which the driver refuses', 'postgres://bruker:hemmelig@10.0.0.300/marks', 'DATABASE_URL must be set'],
+  ['out of reach', 'postgres://bruker:hemmelig@base.invalid/marks', 'Error connecting to database ENOTFOUND'],
+  ['an address the driver can’t ask', 'postgres://bruker:hemmelig@10.0.0.9/marks', 'Error connecting to database'],
+]) {
+  test.describe(`DATABASE_URL ${what}`, () => {
+    test.use({ databaseUrl })
+    test('only marking fails, the log says why without the address, and «Fjøset» never asks the database', async ({ page, barn }) => {
+      await barn.upload(page, '#345')
+      const asked = asksFor(page, '/_serverFn/')
+      await page.goto(barn.url)
+      await expect(page.getByText('Kameraet sender')).toBeVisible()
+      await expect.poll(() => asked.length, inTime).toBeGreaterThan(1)
+      expect(barn.log()).not.toMatch(/DATABASE_URL|not stored/)
+
+      await lamb(page).tap()
+      await expect(bar(page)).toHaveText(/^Lam født \d\d:\d\d er ikke lagret\.$/, inTime)
+      expect(barn.log()).toContain(why)
+      expect(barn.log()).not.toMatch(/hemmelig|base\.|\.invalid|\.example|0\.0\.(300|9)/)
+      await expect(page.getByText('Kameraet sender')).toBeVisible()
+      await page.getByRole('link', { name: 'Se natta' }).tap()
+      await expect(page.getByText('Siste døgn til')).toBeVisible()
+      await page.goBack()
+      await page.getByRole('link', { name: 'Tall for 7 dager' }).tap()
+      await expect(page.getByRole('heading', { name: 'Tall for 7 dager' })).toBeVisible()
+      await expect(page.getByText('Får ikke kontakt')).toHaveCount(0)
+    })
+  })
+}
+
+test('no button moves with the bar, nothing ends under it or the buttons, and the keyboard reaches them last', async ({ page, barn }) => {
+  await open(page, barn.url)
+  await onSave(page, (route) => route.abort())
+  const boxOf = async (name: string) => (await page.getByRole('link', { name }).or(page.getByRole('button', { name })).boundingBox())!
+  const places = () => Promise.all(['Se natta', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå'].map(boxOf))
+  const sizes = [[195, 422], [320, 568], [390, 664], [390, 844], [1440, 900]]
+  const before = []
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height })
+    before.push(await places())
+    const [, , left, right] = before.at(-1)!
+    expect([left.height, right.height]).toEqual([56, 56])
+    expect(height - right.y - right.height).toBe(12)
+    expect(right.x - left.x - left.width).toBeCloseTo(8)
+    expect(right.width / left.width).toBeCloseTo(1.15)
+    await expect(page.locator('.lv-dock svg').first()).toBeVisible({ visible: width > 350 })
+  }
+  await helped(page).tap() // the longest words
+  await expect(bar(page)).toContainText('er ikke lagret.')
+  for (const [i, [width, height]] of sizes.entries()) {
+    await page.setViewportSize({ width, height })
+    expect(await places(), `${width} px`).toEqual(before[i])
+    const said = (await page.locator('.lv-undo').boundingBox())!
+    expect(said.height).toBeGreaterThanOrEqual(56)
+    expect(said.y + said.height).toBeCloseTo(height - 80)
+
+    // Every stop on the way with the keyboard, on a page that has to scroll.
+    await page.getByRole('heading', { name: 'Fjøset' }).focus()
+    const stops: string[] = []
+    for (const name of ['Se natta', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå']) {
+      await page.keyboard.press('Tab')
+      stops.push(await page.evaluate(() => document.activeElement!.textContent!))
+      if (stops.length <= 2) {
+        const box = await boxOf(name)
+        expect(box.y + box.height, `${name} at ${width} px`).toBeLessThanOrEqual(said.y)
+      }
+    }
+    expect(stops).toEqual(['Se natta', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå'])
+    await page.evaluate(() => scrollTo(0, 1e6))
+    const end = await boxOf('Tall for 7 dager')
+    expect(end.y + end.height, `the end of the page at ${width} px`).toBeLessThanOrEqual(said.y)
+    await page.evaluate(() => scrollTo(0, 0))
+  }
+  await page.unroute('**/_serverFn/**')
+  await page.keyboard.press('Enter')
+  await expect(bar(page)).toHaveText(/^Lam født \d\d:\d\d$/)
+})
