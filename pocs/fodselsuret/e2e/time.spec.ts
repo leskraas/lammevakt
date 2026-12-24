@@ -189,6 +189,7 @@ test('a time the server refuses after a step on the other phone stays with the r
 
 test('after a new time the undo bar in the list has it too, and takes back the step', async ({ page, serve }) => {
   await openFarm(page, (await serve(4183, { SEED: 'A:80' })).url)
+  await expect(button(page, 'Vannblære, A')).toBeVisible()
   await settle(page)
   await button(page, 'Vannblære, A').tap()
   const bar = page.locator('.lv-undo')
