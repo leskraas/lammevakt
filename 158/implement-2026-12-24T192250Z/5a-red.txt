@@ -1,0 +1,41 @@
+Broken on purpose:
+--- a/pocs/fjosopptakeren/src/api.ts
++++ b/pocs/fjosopptakeren/src/api.ts
+-  setResponseHeader('cache-control', 'no-store')
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/pc-way.spec.ts:46:1 › from the phone’s address, through every step on the PC, to the first picture on both without a reload (11.2s)
+
+
+  1) e2e/pc-way.spec.ts:46:1 › from the phone’s address, through every step on the PC, to the first picture on both without a reload 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    -   "no-store",
+    +   undefined,
+      ]
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      88 |   expect(await copyAll(pc)).toEqual({ 'FTP server': 'ftp://127.0.0.1', Port: String(port), Mode: 'PASV', Username: user, Password: password })
+      89 |   await expect(pc.getByText('Passordet kan bare brukes til å sende bilder til oss. Det er ikke kameraets eget.')).toBeVisible()
+    > 90 |   await expect.poll(() => held).toEqual(['no-store'])
+         |                                 ^
+      91 |   await isGood(2, 'FTP: hvor bildene skal')
+      92 |   expect(await nav()).toEqual(places)
+      93 |
+        at /tmp/claude-0/s/242849367593/scratchpad/f/wt/158-implement/pocs/fjosopptakeren/e2e/pc-way.spec.ts:90:33
+
+    Error Context: test-results/pc-way-from-the-phone’s-ad-f879f-re-on-both-without-a-reload/error-context.md
+
+  1 failed
+    e2e/pc-way.spec.ts:46:1 › from the phone’s address, through every step on the PC, to the first picture on both without a reload 

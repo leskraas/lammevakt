@@ -1,0 +1,41 @@
+Broken on purpose:
+--- a/pocs/fjosopptakeren/src/routes/kamera_.pc.tsx
++++ b/pocs/fjosopptakeren/src/routes/kamera_.pc.tsx
+-const Position = () => (
++const Position = () => (useEffect(() => void account(), []), 
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/pc-way.spec.ts:50:1 › from the phone’s address, through every step on the PC, to the first picture on both without a reload (5.0s)
+
+
+  1) e2e/pc-way.spec.ts:50:1 › from the phone’s address, through every step on the PC, to the first picture on both without a reload 
+
+    Error: no account before its step
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "no-store",
+    + ]
+
+      80 |   const places = await nav()
+      81 |   await pc.waitForTimeout(500)
+    > 82 |   expect(held, 'no account before its step').toEqual([])
+         |                                              ^
+      83 |
+      84 |   await next(pc)
+      85 |   await expect(title(pc)).toBeFocused()
+        at /tmp/claude-0/s/242849367593/scratchpad/f/wt/158-implement/pocs/fjosopptakeren/e2e/pc-way.spec.ts:82:46
+
+    Error Context: test-results/pc-way-from-the-phone’s-ad-f879f-re-on-both-without-a-reload/error-context.md
+
+  1 failed
+    e2e/pc-way.spec.ts:50:1 › from the phone’s address, through every step on the PC, to the first picture on both without a reload 

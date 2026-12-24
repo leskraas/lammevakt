@@ -1,0 +1,43 @@
+Broken on purpose:
+--- a/pocs/fjosopptakeren/src/useNewest.ts
++++ b/pocs/fjosopptakeren/src/useNewest.ts
+-const ASK_EVERY = 5_000
++const ASK_EVERY = 500_000
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/pc-way.spec.ts:46:1 › from the phone’s address, through every step on the PC, to the first picture on both without a reload (34.3s)
+
+
+  1) e2e/pc-way.spec.ts:46:1 › from the phone’s address, through every step on the PC, to the first picture on both without a reload 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('.where').getByRole('status')
+    Expected: "Første bilde er kommet"
+    Received: "Henter status"
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveText" locator('.where').getByRole('status') with timeout 15000ms
+      - waiting for locator('.where').getByRole('status')
+        34 × locator resolved to <div role="status">…</div>
+           - unexpected value "Henter status"
+
+
+      116 |   barn.send(await barn.draw(phone, '#345'))
+      117 |   for (const page of [phone, pc]) {
+    > 118 |     await expect(status(page)).toHaveText('Første bilde er kommet', { timeout: 15_000 })
+          |                                ^
+      119 |     await expect(page.locator('.lv-img')).toHaveJSProperty('naturalHeight', 960)
+      120 |     await expectFewWords(page)
+      121 |   }
+        at /tmp/claude-0/s/242849367593/scratchpad/f/wt/158-implement/pocs/fjosopptakeren/e2e/pc-way.spec.ts:118:32
+
+    Error Context: test-results/pc-way-from-the-phone’s-ad-f879f-re-on-both-without-a-reload/error-context.md
+
+  1 failed
+    e2e/pc-way.spec.ts:46:1 › from the phone’s address, through every step on the PC, to the first picture on both without a reload 

@@ -1,0 +1,41 @@
+Broken on purpose:
+--- a/pocs/fjosopptakeren/src/start.ts
++++ b/pocs/fjosopptakeren/src/start.ts
+-const farmOnly = createMiddleware().server(async ({ next, request, pathname, handlerType }) => (await door(request, pathname, handlerType === 'serverFn')) ?? next())
++const farmOnly = createMiddleware().server(async ({ next, request, pathname, handlerType }) => handlerType === 'serverFn' ? next() : (await door(request, pathname, handlerType === 'serverFn')) ?? next())
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/pc-way.spec.ts:128:1 › the phone can read the steps too, and nobody without the code gets the account (1.0s)
+
+
+  1) e2e/pc-way.spec.ts:128:1 › the phone can read the steps too, and nobody without the code gets the account 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   401,
+    -   "",
+    +   403,
+    +   "Forbidden",
+      ]
+
+      136 |   const stranger = await playwright.request.newContext()
+      137 |   const answer = await stranger.get(new URL(asked[0], barn.url).href)
+    > 138 |   expect([answer.status(), await answer.text()]).toEqual([401, ''])
+          |                                                  ^
+      139 |   await stranger.dispose()
+      140 |
+      141 |   await page.goto(`${barn.url}kamera/pc?steg=4`)
+        at /tmp/claude-0/s/242849367593/scratchpad/f/wt/158-implement/pocs/fjosopptakeren/e2e/pc-way.spec.ts:138:50
+
+    Error Context: test-results/pc-way-the-phone-can-read--fe1da-t-the-code-gets-the-account/error-context.md
+
+  1 failed
+    e2e/pc-way.spec.ts:128:1 › the phone can read the steps too, and nobody without the code gets the account 

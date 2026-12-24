@@ -1,0 +1,37 @@
+Broken on purpose:
+--- a/pocs/fjosopptakeren/src/routes/kamera_.pc.tsx
++++ b/pocs/fjosopptakeren/src/routes/kamera_.pc.tsx
+-    const went = await Promise.resolve().then(() => navigator.clipboard.writeText(value)).then(() => true, () => false)
++    const went = await Promise.resolve().then(() => navigator.clipboard.writeText(name)).then(() => true, () => false)
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/pc-way.spec.ts:46:1 › from the phone’s address, through every step on the PC, to the first picture on both without a reload (5.1s)
+
+
+  1) e2e/pc-way.spec.ts:46:1 › from the phone’s address, through every step on the PC, to the first picture on both without a reload 
+
+    Error: what is shown is what is copied
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "binge"
+    Received: "Preset"
+
+      26 |     expect(await button.boundingBox(), 'in the same room').toEqual(room)
+      27 |     copied[name] = await page.evaluate(() => navigator.clipboard.readText())
+    > 28 |     expect(copied[name], 'what is shown is what is copied').toBe(value)
+         |                                                             ^
+      29 |   }
+      30 |   return copied
+      31 | }
+        at copyAll (/tmp/claude-0/s/242849367593/scratchpad/f/wt/158-implement/pocs/fjosopptakeren/e2e/pc-way.spec.ts:28:61)
+        at /tmp/claude-0/s/242849367593/scratchpad/f/wt/158-implement/pocs/fjosopptakeren/e2e/pc-way.spec.ts:79:10
+
+    Error Context: test-results/pc-way-from-the-phone’s-ad-f879f-re-on-both-without-a-reload/error-context.md
+
+  1 failed
+    e2e/pc-way.spec.ts:46:1 › from the phone’s address, through every step on the PC, to the first picture on both without a reload 
