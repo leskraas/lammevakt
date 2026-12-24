@@ -10,7 +10,7 @@ const shownAgain = (page: Page) => page.evaluate(() => document.dispatchEvent(ne
 const calls = '**/_serverFn/**'
 
 test('a start whose answer is lost is one lambing, not two', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4116)).url)
+  await openFarm(page, (await serve()).url)
   await expect(field(page)).toBeVisible()
 
   await test.step('nothing gets through: «Prøv igjen» finds the lambing that was stored', async () => {
@@ -63,7 +63,7 @@ test('a start whose answer is lost is one lambing, not two', async ({ page, serv
 })
 
 test('«Ferdig» shows when it can be used, and survives a lost answer', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4117, { SEED: 'A:50,B:40,C:30,D:20,E:10' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:50,B:40,C:30,D:20,E:10' })).url)
   const done = (name: string) => page.getByRole('button', { name: `Ferdig, ${name}` })
   const line = (name: string) => page.getByRole('listitem').filter({ hasText: new RegExp(`^${name} ferdig \\d\\d:\\d\\d$`) })
   await expect(names(page)).toHaveText(['A', 'B', 'C', 'D', 'E'])
@@ -133,7 +133,7 @@ test('«Ferdig» shows when it can be used, and survives a lost answer', async (
 
 test('a slow answer never turns the clock back', async ({ page, serve }) => {
   await page.clock.install()
-  await openFarm(page, (await serve(4118, { SEED: 'A:119.85' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:119.85' })).url)
   const clock = page.getByRole('listitem')
   await expect(clock).toContainText('1 min igjen til 2 timer')
   let answer = () => {}
@@ -154,7 +154,7 @@ test('a slow answer never turns the clock back', async ({ page, serve }) => {
 })
 
 test('the start bar never covers what has the focus', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4119, { SEED: Array.from({ length: 10 }, (_, i) => `Søye ${i}:${90 - i}`).join() })).url)
+  await openFarm(page, (await serve({ SEED: Array.from({ length: 10 }, (_, i) => `Søye ${i}:${90 - i}`).join() })).url)
   const bar = (await page.locator('.dock').boundingBox())!
   for (let i = 0; i < 10; i++)
     for (const name of [`Ferdig, Søye ${i}`, `Vannblære, Søye ${i}`, `Lam født, Søye ${i}`, `Endre, Søye ${i}`]) {

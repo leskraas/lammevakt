@@ -46,7 +46,7 @@ async function onlyDiscard(page: Page, name: string) {
 }
 
 test('a «Vannblære» after the other phone ended the lambing stands under its «ferdig» line, until «Forkast»', async ({ page, browser, playwright, serve }) => {
-  const { url, log } = await serve(4131, { SEED: 'Søye 2388:50,B:40' })
+  const { url, log } = await serve({ SEED: 'Søye 2388:50,B:40' })
   const other = await twoPhones(page, browser, url, ['Søye 2388', 'B'])
   const ended = await tap(other, 'Ferdig, Søye 2388', 3)
   const refused = await tap(page, 'Vannblære, Søye 2388')
@@ -94,7 +94,7 @@ test('a «Vannblære» after the other phone ended the lambing stands under its 
 })
 
 test('a «Ferdig» from before the other phone\'s «Vannblære» is refused, and says so until «Forkast»', async ({ page, browser, serve }) => {
-  const other = await twoPhones(page, browser, (await serve(4132, { SEED: 'A:50,B:10' })).url, ['A', 'B'])
+  const other = await twoPhones(page, browser, (await serve({ SEED: 'A:50,B:10' })).url, ['A', 'B'])
   const a = row(page, 'A')
   await page.route(calls, gone)
   const early = await tap(page, 'Ferdig, A', 5)
@@ -137,7 +137,7 @@ test('a «Ferdig» from before the other phone\'s «Vannblære» is refused, and
 })
 
 test('a refused «Ferdig» is discarded without a change, and one on a finished lambing is no refusal', async ({ page, browser, serve }) => {
-  const other = await twoPhones(page, browser, (await serve(4133, { SEED: 'A:50,B:40,C:30' })).url, ['A', 'B', 'C'])
+  const other = await twoPhones(page, browser, (await serve({ SEED: 'A:50,B:40,C:30' })).url, ['A', 'B', 'C'])
 
   await test.step('«Forkast» on an ongoing lambing', async () => {
     await tap(other, 'Vannblære, A', 2)
@@ -173,7 +173,7 @@ test('a refused «Ferdig» is discarded without a change, and one on a finished 
 })
 
 test('a refused step never leaves the screen when only the list gets through, and has the time as soon as an answer gives it', async ({ page, browser, serve }) => {
-  const other = await twoPhones(page, browser, (await serve(4134, { SEED: 'A:50,B:40,C:30' })).url, ['A', 'B', 'C'])
+  const other = await twoPhones(page, browser, (await serve({ SEED: 'A:50,B:40,C:30' })).url, ['A', 'B', 'C'])
   const onlyList = (route: Route) => (route.request().method() === 'POST' ? route.abort() : route.continue())
 
   await test.step('refused before the other phone ended the lambing', async () => {
@@ -203,7 +203,7 @@ test('a refused step never leaves the screen when only the list gets through, an
 })
 
 test('a step whose answers were all lost is saved after all, also when the lambing was ended after it', async ({ page, browser, serve }) => {
-  const other = await twoPhones(page, browser, (await serve(4135, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
+  const other = await twoPhones(page, browser, (await serve({ SEED: 'A:50,B:40' })).url, ['A', 'B'])
   let ended = { time: '' }
   let posts = 0
   const loseAnswers = async (route: Route) => {
@@ -222,7 +222,7 @@ test('a step whose answers were all lost is saved after all, also when the lambi
 })
 
 test('a «ferdig» line that comes after the list pauses the taps, so none lands on another lambing', async ({ page, browser, serve }) => {
-  const other = await twoPhones(page, browser, (await serve(4136, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
+  const other = await twoPhones(page, browser, (await serve({ SEED: 'A:50,B:40' })).url, ['A', 'B'])
   await page.route(calls, gone)
   await tap(page, 'Ferdig, A')
   await tap(other, 'Ferdig, A')
@@ -248,7 +248,7 @@ test('a «ferdig» line that comes after the list pauses the taps, so none lands
 })
 
 test('a step that waited for contact says why it was refused, when the other phone ended the lambing meanwhile', async ({ page, browser, serve }) => {
-  const other = await twoPhones(page, browser, (await serve(4144, { SEED: 'Søye 2388:50,B:40,C:30' })).url, ['Søye 2388', 'B', 'C'])
+  const other = await twoPhones(page, browser, (await serve({ SEED: 'Søye 2388:50,B:40,C:30' })).url, ['Søye 2388', 'B', 'C'])
   await page.route(calls, gone)
   const waterBag = await tap(page, 'Vannblære, Søye 2388', 4)
   await tap(page, 'Vannblære, B', 3)
@@ -286,7 +286,7 @@ test('a step that waited for contact says why it was refused, when the other pho
 })
 
 test('a waiting step that was saved before the lambing ended gets no message', async ({ page, browser, serve }) => {
-  const other = await twoPhones(page, browser, (await serve(4145, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
+  const other = await twoPhones(page, browser, (await serve({ SEED: 'A:50,B:40' })).url, ['A', 'B'])
   await page.route(calls, loseAnswer)
   await tap(page, 'Vannblære, A')
   await expect(row(page, 'A')).toContainText('er ikke lagret. Klokka går fortsatt fra')
@@ -301,7 +301,7 @@ test('a waiting step that was saved before the lambing ended gets no message', a
 })
 
 test('an unsaved step stays when contact is lost between the list and the reason, also through the code screen', async ({ page, browser, serve }) => {
-  const other = await twoPhones(page, browser, (await serve(4146, { SEED: 'A:50,B:40,C:30' })).url, ['A', 'B', 'C'])
+  const other = await twoPhones(page, browser, (await serve({ SEED: 'A:50,B:40,C:30' })).url, ['A', 'B', 'C'])
   await page.route(calls, gone)
   const waterBag = await tap(page, 'Vannblære, A', 2)
   await tap(page, 'Ferdig, B', 2)
@@ -335,7 +335,7 @@ test('an unsaved step stays when contact is lost between the list and the reason
 })
 
 test('a step on its way stays when the list comes first, without its lambing, and contact is then lost', async ({ page, browser, serve }) => {
-  const other = await twoPhones(page, browser, (await serve(4149, { SEED: 'A:50,B:40,C:30' })).url, ['A', 'B', 'C'])
+  const other = await twoPhones(page, browser, (await serve({ SEED: 'A:50,B:40,C:30' })).url, ['A', 'B', 'C'])
   const ended = await tap(other, 'Ferdig, A', 2)
   let held: Route[] = []
   const hold = (route: Route) => (route.request().method() === 'POST' ? void held.push(route) : route.continue())
@@ -382,7 +382,7 @@ test('a step on its way stays when the list comes first, without its lambing, an
 })
 
 test('a step that was saved, but whose answer comes after the list, leaves its «ferdig» line with the time', async ({ page, browser, serve }) => {
-  const other = await twoPhones(page, browser, (await serve(4150, { SEED: 'A:50,B:40,C:30' })).url, ['A', 'B', 'C'])
+  const other = await twoPhones(page, browser, (await serve({ SEED: 'A:50,B:40,C:30' })).url, ['A', 'B', 'C'])
   for (const [name, step] of [['A', 'Vannblære'], ['B', 'Lam født']]) {
     await test.step(step, async () => {
       let answer = () => {}
@@ -416,7 +416,7 @@ test('a step that was saved, but whose answer comes after the list, leaves its �
 })
 
 test('a list that comes while another step fails gets the reason too', async ({ page, browser, serve }) => {
-  const other = await twoPhones(page, browser, (await serve(4147, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
+  const other = await twoPhones(page, browser, (await serve({ SEED: 'A:50,B:40' })).url, ['A', 'B'])
   await page.route(calls, gone)
   const waterBag = await tap(page, 'Vannblære, A', 2)
   const ended = await tap(other, 'Ferdig, A', 1)
@@ -430,7 +430,7 @@ test('a list that comes while another step fails gets the reason too', async ({ 
 })
 
 test('a «Lam født» that waited for contact says why it was refused, but not one that had been saved', async ({ page, browser, serve }) => {
-  const other = await twoPhones(page, browser, (await serve(4148, { SEED: 'A:50,B:40' })).url, ['A', 'B'])
+  const other = await twoPhones(page, browser, (await serve({ SEED: 'A:50,B:40' })).url, ['A', 'B'])
   await page.route(calls, loseAnswer)
   await tap(page, 'Lam født, A', 3)
   await page.unroute(calls, loseAnswer)

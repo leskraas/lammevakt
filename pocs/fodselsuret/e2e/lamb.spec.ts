@@ -29,7 +29,7 @@ async function openOther(browser: Browser, url: string) {
 }
 
 test('one tap on «Lam født» per lamb starts the 1-hour clock again, on both phones', async ({ page, browser, playwright, serve }) => {
-  const { url } = await serve(4138, { SEED: 'Søye 2388:152:77:48,Binge 3:82:24,Past:200::70,Søye 2417:50' })
+  const { url } = await serve({ SEED: 'Søye 2388:152:77:48,Binge 3:82:24,Past:200::70,Søye 2417:50' })
   const sent = changes(page)
   await openFarm(page, url)
   await expect(names(page)).toHaveText(['Past', 'Binge 3', 'Søye 2388', 'Søye 2417'])
@@ -100,7 +100,7 @@ test('one tap on «Lam født» per lamb starts the 1-hour clock again, on both p
 })
 
 test('two lambs that are not saved share the message, and «Prøv igjen» saves both, in order', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4139, { SEED: 'A:50:20' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:50:20' })).url)
   await expect(names(page)).toHaveText(['A'])
   const sent = changes(page)
   await page.route(calls, gone)
@@ -132,7 +132,7 @@ test('two lambs that are not saved share the message, and «Prøv igjen» saves 
 })
 
 test('a lamb whose answer is lost is one lamb, also when it is sent again with its twin', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4140, { SEED: 'A:50,B:40' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:50,B:40' })).url)
   await expect(names(page)).toHaveText(['A', 'B'])
 
   await test.step('the list tells that it was saved', async () => {
@@ -164,7 +164,7 @@ test('a lamb whose answer is lost is one lamb, also when it is sent again with i
 })
 
 test('a step the other phone was before with a lamb or «Ferdig» has the reason and only «Forkast»', async ({ page, browser, serve }) => {
-  const { url } = await serve(4141, { SEED: 'A:50,B:40' })
+  const { url } = await serve({ SEED: 'A:50,B:40' })
   await openFarm(page, url)
   const other = await openOther(browser, url)
   for (const phone of [page, other]) await expect(names(phone)).toHaveText(['A', 'B'])
@@ -205,7 +205,7 @@ test('a step the other phone was before with a lamb or «Ferdig» has the reason
 })
 
 test('the focus is not dropped when a lamb turns out to be saved and an older step is refused', async ({ page, browser, serve }) => {
-  const { url } = await serve(4142, { SEED: 'B:40' })
+  const { url } = await serve({ SEED: 'B:40' })
   await openFarm(page, url)
   const other = await openOther(browser, url)
   for (const phone of [page, other]) await expect(names(phone)).toHaveText(['B'])

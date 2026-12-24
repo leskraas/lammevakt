@@ -3,7 +3,7 @@ import { expect } from '@playwright/test'
 import { CODE, openFarm, test } from './serve'
 
 test("the farm's code opens the app once per phone, and nothing else does", async ({ page, browser, playwright, serve }) => {
-  const { url } = await serve(4112, { FARM_CODE: ` ${CODE}\n` }) // as pasted into a settings page: the spaces around it don't count
+  const { url } = await serve({ FARM_CODE: ` ${CODE}\n` }) // as pasted into a settings page: the spaces around it don't count
   const field = page.getByLabel('Gårdskode')
   const heading = page.getByRole('heading', { level: 1 })
   const listed = page.waitForRequest((request) => request.method() === 'GET' && request.url().includes('/_serverFn/'))
@@ -78,7 +78,7 @@ test("the farm's code opens the app once per phone, and nothing else does", asyn
 })
 
 test('when the server fails, the page says so and only the log says why', async ({ page, serve }) => {
-  const { url, log } = await serve(4113, { FARM_CODE: 'for-kort' })
+  const { url, log } = await serve({ FARM_CODE: 'for-kort' })
   const answers: Promise<string>[] = []
   page.on('response', (answer) => answers.push(answer.text()))
 
@@ -110,7 +110,7 @@ test('when the server fails, the page says so and only the log says why', async 
 
 test('when the database fails, the page says so and only the log says why', async ({ page, serve }) => {
   const address = 'postgres://someone:made-up@127.0.0.1:1/nowhere'
-  const { url, log } = await serve(4114, { DATABASE_URL: address })
+  const { url, log } = await serve({ DATABASE_URL: address })
   const answers: Promise<string>[] = []
   page.on('response', (answer) => answers.push(answer.text()))
 
@@ -126,7 +126,7 @@ test('when the database fails, the page says so and only the log says why', asyn
 })
 
 test('a database address pasted with something around it never reaches the log', async ({ page, serve }) => {
-  const { url, log } = await serve(4120, { DATABASE_URL: "psql 'postgresql://someone:made-up@db.example/farm'" })
+  const { url, log } = await serve({ DATABASE_URL: "psql 'postgresql://someone:made-up@db.example/farm'" })
   await page.goto(url)
   await expect(page.getByText('Ingen kontakt.')).toBeVisible()
   expect(log()).toContain('DATABASE_URL must be set')
@@ -134,7 +134,7 @@ test('a database address pasted with something around it never reaches the log',
 })
 
 test('without a database address, no login says whether a code is right', async ({ request, serve }) => {
-  const { url, log } = await serve(4152, { DATABASE_URL: '' })
+  const { url, log } = await serve({ DATABASE_URL: '' })
   for (const code of ['feil-kode-01', CODE]) {
     const answer = await request.get(url, { headers: { cookie: `fodselsuret=${scryptSync(code, 'fodselsuret ', 32).toString('hex')}` } })
     expect(answer.status(), code).toBe(500)

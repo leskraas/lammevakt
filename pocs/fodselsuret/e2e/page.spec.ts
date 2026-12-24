@@ -33,7 +33,7 @@ async function openPage(page: Page, name: string) {
 }
 
 test('«Endre» opens the page with every step, and both ways back lead to the same lambing, without a request', async ({ page, serve }) => {
-  const { url } = await serve(4176, { SEED: 'A:110,B:100,C:90,D:300:262:210:168:121:75,E:20' })
+  const { url } = await serve({ SEED: 'A:110,B:100,C:90,D:300:262:210:168:121:75,E:20' })
   await openFarm(page, url)
   await expect(names(page)).toHaveText(['D', 'A', 'B', 'C', 'E'])
   const [waterBag, lamb] = [(await button(page, /^Vannblære, A/).boundingBox())!, (await button(page, /^Lam født, A/).boundingBox())!]
@@ -80,7 +80,7 @@ test('«Endre» opens the page with every step, and both ways back lead to the s
 })
 
 test('after an undo on the page both ways back lead to the lambing where it stands now', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4172, { SEED: 'A:110,B:100,C:90,D:80,E:70,F:20:5,G:20:4' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:110,B:100,C:90,D:80,E:70,F:20:5,G:20:4' })).url)
   await expect(names(page)).toHaveText(['A', 'B', 'F', 'G', 'C', 'D', 'E'])
   for (const [name, back] of [['F', () => link(page, 'I gang').tap()], ['G', () => page.goBack()]] as const) {
     await openPage(page, name)
@@ -95,7 +95,7 @@ test('after an undo on the page both ways back lead to the lambing where it stan
 })
 
 test('a step with a date keeps to the list, also with the text at 200 %', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4173, { SEED: `A:${25 * 60}::${24 * 60}` })).url)
+  await openFarm(page, (await serve({ SEED: `A:${25 * 60}::${24 * 60}` })).url)
   await openPage(page, 'A')
   for (const width of [195, 320, 390]) { // 195 px is a 390 px phone with the text at 200 %
     await page.setViewportSize({ width, height: 422 })
@@ -106,7 +106,7 @@ test('a step with a date keeps to the list, also with the text at 200 %', async 
 })
 
 test('a reload keeps the page, and an address that is no ongoing lambing leads to the list', async ({ page, serve }) => {
-  const { url } = await serve(4177, { SEED: 'A:50,B:40' })
+  const { url } = await serve({ SEED: 'A:50,B:40' })
   await openFarm(page, `${url}fodsel/2`)
   await expect(heading(page)).toHaveText('B')
   await page.reload()
@@ -123,7 +123,7 @@ test('a reload keeps the page, and an address that is no ongoing lambing leads t
 })
 
 test('the page opens and closes while a step waits for a server that hangs', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4168, { SEED: 'A:50,B:40' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:50,B:40' })).url)
   await expect(names(page)).toHaveText(['A', 'B'])
   let answer = () => {}
   const held = new Promise<void>((resolve) => (answer = resolve))
@@ -142,7 +142,7 @@ test('the page opens and closes while a step waits for a server that hangs', asy
 })
 
 test('an undo on its way shows on its own lambing only', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4174, { SEED: 'A:80:20,B:50' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:80:20,B:50' })).url)
   await tap(page, 'Lam født, B')
   await openPage(page, 'A')
   let answer = () => {}
@@ -167,7 +167,7 @@ test('an undo on its way shows on its own lambing only', async ({ page, serve })
 })
 
 test('a step not saved can be tried again or discarded on the page', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4175, { SEED: 'A:50' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:50' })).url)
   await expect(names(page)).toHaveText(['A'])
   const frame = page.locator('.lv-unsaved')
   await page.route(calls, gone)
@@ -192,7 +192,7 @@ test('a step not saved can be tried again or discarded on the page', async ({ pa
 })
 
 test('the page takes back step after step, also after a reload, and the start leads to the list', async ({ page, serve }) => {
-  const { url } = await serve(4169, { SEED: 'A:80:50,B:40' })
+  const { url } = await serve({ SEED: 'A:80:50,B:40' })
   await openFarm(page, url)
   await tap(page, 'Lam født, A')
   await page.reload()
@@ -215,7 +215,7 @@ test('the page takes back step after step, also after a reload, and the start le
 })
 
 test('with the server stopped an undo on the page changes nothing and says so, until «Prøv igjen»', async ({ page, serve }) => {
-  await openFarm(page, (await serve(4170, { SEED: 'A:80:20' })).url)
+  await openFarm(page, (await serve({ SEED: 'A:80:20' })).url)
   await openPage(page, 'A')
   await page.route(calls, gone)
   await tap(page, says('Angre «Vannblære» TIME'))
@@ -235,7 +235,7 @@ test('with the server stopped an undo on the page changes nothing and says so, u
 })
 
 test('an undo on the page after a newer step on the other phone is refused with the reason', async ({ page, browser, serve }) => {
-  const { url } = await serve(4171, { SEED: 'A:80:20' })
+  const { url } = await serve({ SEED: 'A:80:20' })
   await openFarm(page, url)
   await openPage(page, 'A')
   const other = await (await browser.newContext({ hasTouch: true })).newPage()
