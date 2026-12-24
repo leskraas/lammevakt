@@ -7,6 +7,7 @@ phone viewport with Playwright, and what counts as evidence.
   with Playwright, with a receiver behind it: [features/newest-picture.md](features/newest-picture.md).
   Its page «Natta», the last day: [features/natta.md](features/natta.md).
   Its page «Tall for 7 dager»: [features/numbers.md](features/numbers.md).
+  Its page «Koble til kamera»: [features/connect-camera.md](features/connect-camera.md).
   «Lam født nå» and «Måtte hjelpe»: [features/marks.md](features/marks.md).
   It opens with the farm's code: [features/farm-code.md](features/farm-code.md).
   Every picture from ten minutes: [features/ten-minutes.md](features/ten-minutes.md).
@@ -56,11 +57,11 @@ sample images to a local receiver.
 
 ## Budgets
 
-For «Fjøset», «Natta» with its ten minutes, and «Tall for 7 dager», set from what they do on 2026-12-23. `pnpm --dir pocs/fjosopptakeren test` measures them all.
+For «Fjøset», «Koble til kamera», «Natta» with its ten minutes, and «Tall for 7 dager», set from what they do on 2026-12-23. `pnpm --dir pocs/fjosopptakeren test` measures them all.
 
 | What | Limit |
 | --- | --- |
-| Questions to `/_serverFn/` while «Fjøset» is open | 1 every 5 seconds, 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» unless one is on its way |
+| Questions to `/_serverFn/` while «Fjøset» or «Koble til kamera» is open | 1 every 5 seconds, 0 while the phone is asleep, 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» unless one is on its way |
 | Saves (POST to `/_serverFn/`) for each mark on «Fjøset», and questions to the database from an open page | 1, and 1 more for each new tap on one that is not stored; 0 |
 | Questions to `/_serverFn/` when «Natta» is opened, and the size of the answer | 1, under 20 kB for a day without gaps; under 35 kB with 144 gaps, the most a day can have |
 | Questions to `/_serverFn/` when ten minutes are opened from «Natta», for each ten minutes gone on into, for ones that are over gone back into, and on the way back to «Natta» | 1, 1, 0, 0 |

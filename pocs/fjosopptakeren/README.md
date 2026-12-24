@@ -26,6 +26,10 @@ A picture or a list that is slow or does not come says so, with «Prøv igjen».
 «Tall for 7 dager», behind the link at the bottom, has the numbers the verdict needs, worked out in `src/numbers.ts`.
 How to drive it by hand: `docs/agents/verify/features/numbers.md`.
 
+«Koble til kamera», `/kamera`, says how far the camera has come: its last login, a wrong password, a file we could not use, or
+the picture. «Fjøset» has the way there until the first picture comes, and «Tall for 7 dager» after that. It needs a receiver
+with `/setup`: update the receiver first.
+
 With the receiver running (below), and its key in `$KEY`:
 
 ```bash
@@ -88,7 +92,7 @@ Open the page in Safari and type the code there first, then add it to the home s
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
 uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
-`docs/agents/verify/features/newest-picture.md`, and `natta.md`, `ten-minutes.md` and `marks.md` beside it.
+`docs/agents/verify/features/newest-picture.md`, and `connect-camera.md`, `natta.md`, `ten-minutes.md` and `marks.md` beside it.
 
 ## The receiver
 

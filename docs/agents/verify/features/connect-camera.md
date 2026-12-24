@@ -1,0 +1,37 @@
+# Koble til kamera: how far the camera has come
+
+`pocs/fjosopptakeren/src/routes/kamera.tsx`, at `/kamera`, from «Fjøset» while it says «Venter på det første bildet», and
+from the bottom of «Tall for 7 dager». Launch as [newest-picture.md](newest-picture.md) says, with a receiver that has
+just started: a restart forgets logins and refused files, not pictures.
+
+The newest of login, wrong password, refused file and picture decides the heading, `getByRole('status')`. The page follows
+within 15 seconds. `login`, `ftp`, `jpeg` and the files are in [receiver.md](receiver.md):
+
+| Do | The heading, with the time | Under the list, in a dashed frame (`.wrong`) |
+| --- | --- | --- |
+| nothing | «Kameraet har ikke logget inn ennå» | |
+| `login cam-9:x` | the same: a mistyped user name looks like no login | |
+| `login cam-1:wrong` | «Feil passord 14:20» | the password was wrong |
+| `login cam-1:qa-password` | «Kameraet har logget inn 14:20» | |
+| upload `test.txt` | «Fila var ikke et bilde 14:20» | not a whole picture |
+| upload `big.jpg` | «Bildet var for stort 14:20» | over 5 MB |
+| upload with the folder moved away | «Bildet ble ikke lagret 14:20» | the fault is ours, not the camera's |
+| the 61st upload in a minute, or the 6th at once | «For mange bilder 14:20» | which of the two |
+| upload a picture a browser can draw | «Første bilde er kommet» and «Kom 14:20:08» | |
+| upload another | «Nytt bilde er kommet» | |
+
+- The two rows, `.setup li`, have a ring named «Ikke ennå» or «Ferdig», and the time of the last one. Neither they nor the
+  picture's place ever move.
+- A picture from before the page was opened is shown too, under «Siste bilde kom 13:50», and «Gammelt bilde, 13:50» from
+  10 minutes. It is never called new.
+- «Henter bildet» while a new picture is on its way, with the row already done.
+- «Får ikke kontakt med Lammevakt» with «Prøv igjen» after 5 seconds without an answer: stop the receiver as
+  newest-picture.md says. It never says then that the camera has not logged in or sent.
+- How often it asks: the [budgets](../README.md#budgets).
+- The account's password: search every answer the browser gets for `qa-password`.
+- `pocs/fjosopptakeren/e2e/kamera.spec.ts` does all of this but the two limits.
+
+## Gotchas
+
+- A camera that logs in for each picture makes the heading say «Kameraet har logget inn» while the next one is on its way.
+- An app with an older receiver, without `/setup`, says «Får ikke kontakt med Lammevakt» here, and only here.

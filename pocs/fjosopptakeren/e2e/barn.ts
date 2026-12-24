@@ -1,7 +1,7 @@
-import { execFileSync, spawn } from 'node:child_process'
+import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
-import { linkSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { linkSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -14,14 +14,14 @@ export const CODE = 'lam-eksempel'
 
 /** Runs the receiver with the clock a test has set, or the machine's own until then. */
 const RECEIVER = `
-import sys, http.server, receiver.store, receiver.tries
+import sys, http.server, receiver.progress, receiver.store, receiver.tries
 from pathlib import Path
 class Clock(receiver.store.datetime):
     @classmethod
     def now(cls, tz=None):
         said = Path(sys.argv[1] + ".clock")
         return cls.fromisoformat(said.read_text()) if said.exists() else super().now(tz)
-receiver.store.datetime = receiver.tries.datetime = Clock
+receiver.progress.datetime = receiver.store.datetime = receiver.tries.datetime = Clock
 said_at = http.server.BaseHTTPRequestHandler.date_time_string
 http.server.BaseHTTPRequestHandler.date_time_string = lambda self, at=None: said_at(self, at or Clock.now().timestamp())
 from receiver.__main__ import main
@@ -44,7 +44,13 @@ export type Barn = {
   fill: (picture: Buffer, times: number[]) => void
   /** Uploads bytes with the parts of a JPEG as the camera does, this many kB, at this time by the receiver's clock. */
   uploadAt: (time: string, kB: number) => void
-  /** Stops the receiver's clock at this time, for its answers, the pictures, «Natta», the numbers and the count of codes. */
+  /** Logs in as the camera, and sends nothing. A wrong password is answered after 3 seconds. */
+  logIn: (password?: string) => void
+  /** Uploads these bytes as the camera does, also when the receiver refuses them. */
+  send: (file: Buffer) => void
+  /** Makes the receiver's disk fail for one upload. */
+  sendToFullDisk: (file: Buffer) => void
+  /** Stops the receiver's clock at this time, for its answers, the logins, the pictures, «Natta», the numbers and the count of codes. */
   setClock: (time: string) => void
   /** Makes the newest picture this many seconds old by the receiver's clock. */
   age: (seconds: number) => void
@@ -77,7 +83,9 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
       return started
     }
     let server = startApp()
-    const send = (picture: Buffer) => execFileSync('curl', ['-sS', '-T', '-', '--user', 'cam-1:made-up', `ftp://127.0.0.1:${ftp}/snap.jpg`], { input: picture })
+    const asCamera = (password: string) => ['-sS', '--user', `cam-1:${password}`, `ftp://127.0.0.1:${ftp}/snap.jpg`]
+    const send = (picture: Buffer) => execFileSync('curl', [...asCamera('made-up'), '-T', '-'], { input: picture })
+    const sendAny = (file: Buffer) => void spawnSync('curl', [...asCamera('made-up'), '-T', '-'], { input: file })
     /** Waits while the receiver reads, for the page may be asking it. */
     const openIndex = () => {
       const db = new DatabaseSync(join(folder, 'data/pictures.db'))
@@ -139,6 +147,14 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
         uploadAt(time, kB) {
           setClock(time)
           send(Buffer.concat([Buffer.from('ffd8ffda0002', 'hex'), Buffer.alloc(kB * 1000 - 8), Buffer.from('ffd9', 'hex')]))
+        },
+        logIn: (password = 'made-up') => void spawnSync('curl', [...asCamera(password), '-Q', 'PWD']),
+        send: sendAny,
+        sendToFullDisk(file) {
+          const disk = join(folder, 'data/pictures/cam-1')
+          renameSync(disk, `${disk}-away`)
+          sendAny(file)
+          renameSync(`${disk}-away`, disk)
         },
         setClock,
         age(seconds) {

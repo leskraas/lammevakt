@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { newest, pictureUrl, type Picture } from './api'
+import { pictureUrl, type Newest, type Picture } from './api'
 import { LIMIT, PATIENCE } from './times'
 
 const ASK_EVERY = 5_000
@@ -10,7 +10,7 @@ let ahead = 0
 
 type Shown = Picture & { src: string }
 
-type Seen = {
+type Seen<T> = {
   picture: Shown | null
   /** The picture's age by the receiver's clock. */
   age: number
@@ -23,11 +23,18 @@ type Seen = {
     | 'blind' // no picture for 10 minutes
   /** How long the receiver has not answered. */
   silentFor: number
+  /** The last answer, also when it is old, and whether it is recent. It is here before the picture it tells about. */
+  said: T | null
+  isRecent: boolean
+  /** When the page was opened, by the receiver's clock. */
+  openedAt: number
+  /** The picture on the screen is the first one after the receiver had none. */
+  isFirst: boolean
 }
 
-/** Asks for the newest picture for as long as the page is open. `ask` asks at once, or joins the question on its way. `now` is the receiver's clock, and the phone's until it has answered. */
-export function useNewest() {
-  const [seen, setSeen] = useState<Seen>({ picture: null, age: 0, state: 'fetching', silentFor: 0 })
+/** Asks `question`, which tells of the newest picture, for as long as the page is open and the phone awake. `ask` asks at once, or joins the question on its way. `now` is the receiver's clock, and the phone's until it has answered. */
+export function useNewest<T extends Newest>(asks: (options: { signal: AbortSignal }) => Promise<T>) {
+  const [seen, setSeen] = useState<Seen<T>>({ picture: null, age: 0, state: 'fetching', silentFor: 0, said: null, isRecent: false, openedAt: Infinity, isFirst: false })
   const askNow = useRef(async () => {})
   const clockNow = useRef(Date.now)
 
@@ -35,6 +42,12 @@ export function useNewest() {
     // The phone's clock only measures how long ago something happened here. It goes on while the phone sleeps, unlike performance.now().
     let picture: Shown | null = null // the one on the screen
     let found: Picture | null = null // the newest the receiver has told about
+    let said: T | null = null
+    let saidAt = -Infinity
+    const opened = Date.now()
+    let openedAt = Infinity // until the receiver's clock is known
+    let hadNone = false
+    let first: string | undefined
     let asked = -Infinity
     let answered = -Infinity
     let failingSince: number | null = null // the first question without an answer, or the last byte of a download that stalled
@@ -52,7 +65,7 @@ export function useNewest() {
       const age = picture ? now + ahead - picture.receivedAt : 0
       // Asleep nobody asks, and then nothing is known about the receiver.
       const silentFor = failingSince !== null && isRecent(asked) ? now - failingSince : 0
-      setSeen({ picture, age, state: silentFor >= PATIENCE ? 'silent' : isRecent(answered) ? known(age) : 'fetching', silentFor })
+      setSeen({ picture, age, state: silentFor >= PATIENCE ? 'silent' : isRecent(answered) ? known(age) : 'fetching', silentFor, said, isRecent: isRecent(saidAt), openedAt, isFirst: !!picture && picture.id === first })
     }
 
     function known(age: number) {
@@ -68,12 +81,13 @@ export function useNewest() {
     function show(shown: Shown | null) {
       if (picture) URL.revokeObjectURL(picture.src)
       picture = shown
+      if (hadNone) first ??= shown?.id
     }
 
     /** Asks now, and again in 5 seconds. A question not answered by then is given up. */
     function ask() {
       clearTimeout(next)
-      next = setTimeout(ask, ASK_EVERY)
+      next = setTimeout(() => document.hidden || ask(), ASK_EVERY) // wake() goes on from there
       if (!isRecent(asked)) {
         failingSince = null
         stopDownload() // it fell asleep with the phone
@@ -90,13 +104,17 @@ export function useNewest() {
 
     async function answer(since: number, mine: AbortController) {
       try {
-        const said = await newest({ signal: mine.signal })
+        const answer = await asks({ signal: mine.signal })
         if (question !== mine || !isRecent(since)) return
         question = undefined
         const now = Date.now()
-        // The receiver said `now`, in whole seconds, at some moment between the two. What fits already stays, so the age does not jump.
-        ahead = Math.min(Math.max(ahead, said.now - now), said.now + 1_000 - since)
-        found = said.picture
+        // The receiver said its `now`, in whole seconds, at some moment between the two. What fits already stays, so the age does not jump.
+        ahead = Math.min(Math.max(ahead, answer.now - now), answer.now + 1_000 - since)
+        if (!said) openedAt = opened + ahead
+        said = answer
+        saidAt = now
+        hadNone ||= !answer.picture
+        found = answer.picture
         if (!found) show(null)
         else if (picture && upToDate()) picture = { ...found, src: picture.src }
         if (upToDate()) failingSince = null

@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useRef, type ReactNode } from 'react'
-import { barnIcon, chevronRight, dashedRing, icon } from '../icon'
+import { newest } from '../api'
+import { chevronRight, dashedRing, icon } from '../icon'
 import { MarkButtons } from '../MarkButtons'
-import { Num } from '../parts'
+import { Num, Shot } from '../parts'
 import { Retry } from '../Retry'
 import { ageAfterTime, clockTime, clockTimeWithSeconds, duration, MINUTE } from '../times'
 import { useNewest } from '../useNewest'
@@ -10,10 +11,9 @@ import { useNewest } from '../useNewest'
 export const Route = createFileRoute('/')({ component: Barn })
 
 function Barn() {
-  const { picture, age, state, silentFor, ask, now } = useNewest()
+  const { picture, age, state, silentFor, ask, now } = useNewest(newest)
   const title = useRef<HTMLHeadingElement>(null)
   const blind = state === 'blind'
-  const old = blind || (picture !== null && state !== 'seeing' && age >= MINUTE)
   const at = picture && clockTime(picture.receivedAt, age)
   const atSecond = picture && clockTimeWithSeconds(picture.receivedAt, age)
 
@@ -47,20 +47,14 @@ function Barn() {
         <h1 className="lv-h1" ref={title} tabIndex={-1}>Fjøset</h1>
         <p className={blind ? 'lv-chip lv-over' : 'lv-chip'} role="status">{chip}</p>
       </header>
-      <div className="lv-shot">
-        {picture ? (
-          <img className={old ? 'lv-img lv-old' : 'lv-img'} decoding="sync" src={picture.src} alt={`${old ? 'Gammelt' : 'Siste'} bilde fra fjøset, ${at}`} />
-        ) : (
-          <div className="no-picture">{barnIcon}</div>
-        )}
-        {old && <span className="lv-tag">Gammelt bilde, {at}</span>}
-      </div>
+      <Shot picture={picture} age={age} state={state} />
       <div className="say">
         <div className="words">
           <div className="number-row">{row}</div>
           <p className="lv-facts"><span>{fact}</span><span className="lv-muted">{side}</span></p>
         </div>
         <Link className="lv-btn" to="/natta">Se natta</Link>
+        {state === 'waiting' && <Link className="lv-btn" to="/kamera">Koble til kamera</Link>}
         {state === 'silent' && <Retry ask={ask} onGone={() => title.current?.focus()} />}
       </div>
       <Link to="/tall" className="lv-btn lv-bare lv-way">Tall for 7 dager{chevronRight}</Link>
