@@ -1,0 +1,34 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/large-text.spec.ts:4:1 › with the text at 200 % the start field shows a whole name, every button holds its words, and nothing runs outside its card (3.2s)
+
+
+  1) e2e/large-text.spec.ts:4:1 › with the text at 200 % the start field shows a whole name, every button holds its words, and nothing runs outside its card 
+
+    Error: past the card or the dashed frame at 180 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "Forkast",
+    +   "Forkast",
+    + ]
+
+      28 |       ].map((it) => it.textContent)
+      29 |     }))
+    > 30 |     expect(outside, `past the card or the dashed frame at ${width} px`).toEqual([])
+         |                                                                         ^
+      31 |     expect(await page.evaluate(() => document.documentElement.scrollWidth), 'the page is no wider than the phone').toBe(width)
+      32 |     await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+      33 |     const [last, bottom] = await Promise.all([page.getByRole('listitem').last().boundingBox(), page.locator('.bottom').boundingBox()])
+        at /tmp/claude-0/s/811296930285/scratchpad/f130/wt/130-implement/pocs/fodselsuret/e2e/large-text.spec.ts:30:73
+
+    Error Context: test-results/large-text-with-the-text-a-5827a-thing-runs-outside-its-card/error-context.md
+
+  1 failed
+    e2e/large-text.spec.ts:4:1 › with the text at 200 % the start field shows a whole name, every button holds its words, and nothing runs outside its card 
