@@ -1,0 +1,38 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 e2e/large-text.spec.ts:4:1 › with the text at 200 % the start field shows a whole name, and every button holds its words (2.4s)
+  ✘  2 e2e/large-text.spec.ts:24:1 › with the text at 200 % a name beside «Ferdig» keeps its words whole (2.2s)
+
+
+  1) e2e/large-text.spec.ts:24:1 › with the text at 200 % a name beside «Ferdig» keeps its words whole 
+
+    Error: at 180 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   "Binge: 4 lines",
+    +   "Søye: 4 lines",
+    +   "2417: 4 lines",
+    +   "bingen: 5 lines",
+    + ]
+
+      39 |         })
+      40 |       }))
+    > 41 |     expect(split, `at ${width} px`).toEqual([])
+         |                                     ^
+      42 |   }
+      43 | })
+      44 |
+        at /tmp/claude-0/s/178610183599/scratchpad/run.8bBk/wt/129-implement/pocs/fodselsuret/e2e/large-text.spec.ts:41:37
+
+    Error Context: test-results/large-text-with-the-text-a-ffd58-rdig»-keeps-its-words-whole/error-context.md
+
+  1 failed
+    e2e/large-text.spec.ts:24:1 › with the text at 200 % a name beside «Ferdig» keeps its words whole 
+  1 passed (5.0s)
