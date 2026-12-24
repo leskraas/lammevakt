@@ -1,19 +1,21 @@
 import { expect } from '@playwright/test'
 import { openFarm, test } from './serve'
 
-test.describe.configure({ mode: 'serial' })
+test.describe('one test after another', () => {
+  test.describe.configure({ mode: 'serial' })
 
-let pid: number
+  let pid: number
 
-test('a test opens the list, which starts the database', async ({ page, serve }) => {
-  const server = await serve()
-  pid = server.pid
-  await openFarm(page, server.url)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ingen fødsler i gang')
-})
+  test('a test opens the list, which starts the database', async ({ page, serve }) => {
+    const server = await serve()
+    pid = server.pid
+    await openFarm(page, server.url)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ingen fødsler i gang')
+  })
 
-test('its server is gone when the next test starts', () => {
-  expect(() => process.kill(pid, 0)).toThrow('ESRCH')
+  test('its server is gone when the next test starts', () => {
+    expect(() => process.kill(pid, 0)).toThrow('ESRCH')
+  })
 })
 
 test('two servers at once each show their own list', async ({ page, browser, serve }) => {
