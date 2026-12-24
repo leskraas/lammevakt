@@ -33,3 +33,10 @@ consent. Analysis: [foscam-fjerntilgang.md](https://github.com/leskraas/personal
   cameras) are not supported.
 - Training video comes from the camera's own memory card, collected after
   the season.
+
+## Changed later
+
+- 2026-12-22: no training video from the camera's memory card (the owner,
+  @leskraas, in [#49](https://github.com/leskraas/lammevakt/issues/49)). The
+  pictures the receiver already stores, with the farmer's marks, are what we
+  use to test and improve the detection.

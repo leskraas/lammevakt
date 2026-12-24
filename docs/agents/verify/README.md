@@ -1,8 +1,80 @@
 # Verifying lammevakt
 
-No POC exists yet. The first POC writes here how QA launches it, drives it on
-a phone viewport with Playwright, and what counts as evidence.
+Each POC has its own file in `features/`: how QA launches it, drives it on a
+phone viewport with Playwright, and what counts as evidence.
 
-POC 1 receives pictures by FTP: QA uploads generated sample images to a
-local receiver (never the farm's camera, never production) and checks that
-they appear in the app with the right camera and time.
+- `pocs/fjosopptakeren`, the farmer's page «Fjøset». Drive it on a phone viewport
+  with Playwright, with a receiver behind it: [features/newest-picture.md](features/newest-picture.md).
+  Its page «Natta», the last day: [features/natta.md](features/natta.md).
+  Its page «Tall for 7 dager»: [features/numbers.md](features/numbers.md).
+  Its page «Koble til kamera»: [features/connect-camera.md](features/connect-camera.md).
+  «Lam født nå» and «Måtte hjelpe»: [features/marks.md](features/marks.md).
+  It opens with the farm's code: [features/farm-code.md](features/farm-code.md).
+  Every picture from ten minutes: [features/ten-minutes.md](features/ten-minutes.md).
+- `pocs/fjosopptakeren`, the receiver, has no screen but the one below. Drive it over FTP and HTTP:
+  [features/receiver.md](features/receiver.md). The sections below are its own.
+  Putting it online has its own: [features/receiver-online.md](features/receiver-online.md).
+- `pocs/fjosopptakeren`, the page «Koble til kamera» on the receiver, with a stand-in camera: [features/camera-page.md](features/camera-page.md).
+- `pocs/fodselsuret`: drive it on a phone viewport with Playwright: [features/fodselsuret.md](features/fodselsuret.md).
+- `pocs/nytt-lam` has only commands so far, no screen. Never give `--real`, it spends the owner's money:
+  [features/nytt-lam-picture-test.md](features/nytt-lam-picture-test.md).
+
+## Launch
+
+Needs `uv`. From the repo root, with made-up secrets and a free port:
+
+```bash
+export QA_DIR=$(mktemp -d) PORT=18080 FTP_PORT=12121 KEY=qa-key
+cat > "$QA_DIR/settings.toml" <<EOF
+key = "$KEY"
+data = "$QA_DIR/data"
+[http]
+port = $PORT
+[ftp]
+port = $FTP_PORT
+passive_address = "127.0.0.1"
+passive_ports = [21000, 21099]
+[cameras]
+cam-1 = "qa-password"
+cam-2 = "qa-password"
+EOF
+(cd pocs/fjosopptakeren/receiver && exec uv run --frozen python -m receiver "$QA_DIR/settings.toml") 2> "$QA_DIR/log" & RECEIVER=$!
+until grep -q "receiver ready" "$QA_DIR/log"; do sleep 0.2; done
+```
+
+If the loop does not end, `$QA_DIR/log` says why the receiver did not start.
+
+## Doctor
+
+`git status --short --branch` shows the branch under test, and
+`curl -s -o /dev/null -w '%{http_code}\n' "http://127.0.0.1:$PORT/"` prints
+`401`.
+
+## Evidence
+
+The `curl -i` answers and `$QA_DIR/log`, copied to the evidence folder.
+Never use the farm's camera, a real key or production: upload generated
+sample images to a local receiver.
+
+## Budgets
+
+For «Fjøset», «Koble til kamera», «Natta» with its ten minutes, and «Tall for 7 dager», set from what they do on 2026-12-23, and «Koble til kamera» on 2026-12-24. `pnpm --dir pocs/fjosopptakeren test` measures them all.
+
+| What | Limit |
+| --- | --- |
+| Questions to `/_serverFn/` while «Fjøset» or «Koble til kamera» is open | 1 every 5 seconds, 0 while the phone is asleep, 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» unless one is on its way |
+| Saves (POST to `/_serverFn/`) for each mark on «Fjøset», and questions to the database from an open page | 1, and 1 more for each new tap on one that is not stored; 0 |
+| What takes a mark back (POST to `/_serverFn/`) | 1 for each tap on «Angre» or its «Prøv igjen», unless one is on its way |
+| Questions to `/_serverFn/` when «Natta» is opened, and the size of the answer | 1, under 20 kB for a day without gaps; under 35 kB with 144 gaps, the most a day can have |
+| Questions to `/_serverFn/` when ten minutes are opened from «Natta», for each ten minutes gone on into, for ones that are over gone back into, and on the way back to «Natta» | 1, 1, 0, 0 |
+| Questions to `/_serverFn/` while «Natta», or ten minutes opened from it, stays open | 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» |
+| Small pictures (`/bilde/<id>`) fetched when «Natta» is opened at 390 × 844 with 17,280 pictures | 30 of 145 |
+| Questions to `/_serverFn/` from «Tall for 7 dager» | 1 when opened, 1 when it becomes visible again and 1 for each tap on «Prøv igjen», and only the last one still waits |
+| Pictures fetched when ten minutes are opened by their address, for each step on inside them, for the step into the next, and in a drag for each place the finger rests | at most 4 (that one, the next two and the previous one), 1, 2 and 4 |
+| Whole downloads of one picture (`/bilde/<id>`) while «Fjøset» or «Koble til kamera» is open, and from when «Natta» is opened until it is left, ten minutes included, counted apart. One given up on the way does not count | 1, 1 |
+| Requests for a picture that can't be fetched | 1 ahead, 1 each time it is stepped to, and 1 for each tap on «Prøv igjen» |
+| axe findings, `serious` or `critical`, in any state | 0 |
+
+## Cleanup
+
+`kill $RECEIVER` in the shell that launched it, then `rm -r "$QA_DIR"`.

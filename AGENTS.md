@@ -7,6 +7,8 @@ everything else (code, docs, issues, PRs, commits) is English.
 ## Layout
 
 - `pocs/<name>/`: one POC per idea (ADR 0001). `pocs/README.md` lists them.
+- `docs/design/`: the design system. Every task that draws or builds a screen
+  reads its `README.md` first.
 - `docs/agents/`: how agents work here, including the factory
   (`docs/agents/factory.md`).
 - `GLOSSARY.md` and `docs/adr/`: the glossary is created lazily (see

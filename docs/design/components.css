@@ -1,0 +1,636 @@
+/* Lammevakt components. Needs tokens.css. Copy what a POC uses; see README.md. */
+*, *::before, *::after { box-sizing: border-box; }
+
+.lv-phone {
+  width: 390px;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 17px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+.lv-top {
+  height: 52px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+}
+.lv-h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.lv-h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.lv-h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.lv-pad {
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+}
+.lv-grow {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.lv-num {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 7px;
+  font-size: 19px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.lv-big {
+  font-size: 48px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.lv-big > span { /* a number and its unit; a long time may break between the hours and the minutes */
+  white-space: nowrap;
+}
+.lv-over {
+  color: var(--past);
+}
+.lv-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  margin-top: 6px;
+  font-size: 15px;
+}
+.lv-muted {
+  color: var(--muted);
+}
+.lv-small {
+  font-size: 15px;
+}
+.lv-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--control);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+}
+.lv-main {
+  min-height: 56px;
+  padding: 0 18px;
+  background: var(--fill) linear-gradient(#e4ebe2,#d6dfd4);
+  box-shadow: inset 0 1px 0 #f4f8f3,0 1px 2px rgba(0,0,0,.5),0 8px 20px -8px rgba(0,0,0,.8);
+  color: var(--on-fill);
+  font-size: 17px;
+  white-space: nowrap;
+}
+.lv-tall {
+  min-height: 56px;
+}
+.lv-bare {
+  background: none;
+  box-shadow: none;
+}
+.lv-back { /* with lv-bare: its arrow stands over the margin */
+  margin-left: -8px;
+  padding: 0 14px 0 4px;
+}
+.lv-way { /* with lv-bare: as wide as the screen, so the focus ring goes inside */
+  width: 100%;
+  min-height: 56px;
+  justify-content: space-between;
+  padding: 0 16px;
+}
+.lv-logged {
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  cursor: default;
+}
+.lv-stack {
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 10px;
+}
+.lv-sub {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.lv-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  padding: 0 14px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 17px;
+}
+.lv-dock {
+  flex: none;
+  box-sizing: border-box;
+  background: var(--bg);
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 8px;
+}
+.lv-tabs {
+  flex: none;
+  box-sizing: border-box;
+  background: var(--bg);
+  padding: 2px 8px 26px;
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+}
+.lv-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 50px;
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.lv-tabon {
+  color: var(--text);
+  font-weight: 600;
+}
+.lv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lv-shot {
+  position: relative;
+  margin-top: -8px;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #000;
+  overflow: hidden;
+}
+.lv-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lv-old {
+  filter: brightness(.38);
+}
+.lv-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom,var(--bg),rgba(17,20,18,0) 12%,rgba(17,20,18,0) 72%,var(--bg));
+}
+.lv-tag {
+  position: absolute;
+  left: 16px;
+  top: 20px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+.lv-limit {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 4px;
+  height: 10px;
+  margin-top: 10px;
+}
+.lv-la {
+  display: block;
+  overflow: hidden;
+  background: var(--track);
+  border-radius: 5px 0 0 5px;
+}
+.lv-lb {
+  display: block;
+  overflow: hidden;
+  background: var(--track);
+  border-radius: 0 5px 5px 0;
+}
+.lv-fr {
+  display: block;
+  height: 100%;
+  background: var(--run);
+}
+.lv-fp {
+  display: block;
+  height: 100%;
+  background: var(--past);
+}
+.lv-watch {
+  display: block;
+  width: 100%;
+  height: 30px;
+  margin-top: 10px;
+  overflow: visible;
+}
+.lv-seen {
+  position: absolute;
+  top: 0;
+  height: 10px;
+  min-width: 1px; /* one picture alone between two gaps */
+  background: var(--run);
+  border-radius: 2px;
+}
+.lv-hole {
+  position: absolute;
+  top: 4px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--edge) 0 3px, transparent 3px 6px); /* a dashed border is solid on a short gap */
+}
+.lv-blind { /* ends at now, and is wide enough to be open however short the gap is */
+  box-sizing: border-box;
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 6px;
+  height: 10px;
+  background: var(--bg);
+  border: 2px solid var(--past);
+  border-radius: 2px;
+}
+.lv-ends {
+  position: relative;
+  height: 20px;
+  margin-top: 5px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.lv-dayline { /* the 24-hour line: holds lv-seen, lv-hole and lv-blind, with the hours in an lv-ends after it */
+  position: relative;
+  height: 10px;
+  margin-top: 14px;
+}
+.lv-dayline + .lv-ends span { /* the middle of the hour stands at its place */
+  position: absolute;
+  transform: translateX(-50%);
+}
+/* Slider: a native range input. Set --at to how far it is, from 0 to 1. An empty div with the class keeps its room. */
+.lv-slider { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 48px; margin: 12px 0 4px; border-radius: 12px; background: none; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; --to: calc(14px + (100% - 28px) * var(--at)); }
+.lv-slider::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(to right, var(--run) var(--to), var(--track) var(--to)); }
+.lv-slider::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(to right, var(--run) var(--to), var(--track) var(--to)); }
+.lv-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -9px; border: 0; border-radius: 50%; background: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.lv-slider::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.lv-row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+}
+.lv-lamb {
+  display: flex;
+  flex-direction: column;
+  background: var(--raised);
+  border-radius: 18px;
+  padding: 8px 16px 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-surface);
+}
+.lv-steps {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto;
+  gap: 8px;
+  margin-top: 16px;
+}
+.lv-unsaved {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px dashed var(--edge);
+  border-radius: 12px;
+  font-size: 16px;
+}
+.lv-undo {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 4px 4px 4px 16px;
+  border-radius: 14px;
+  background: var(--pressed);
+  box-shadow: var(--shadow-lifted);
+}
+.lv-undo-failed { /* with lv-undo, without the check: the step was not taken back */
+  border: 1px dashed var(--edge);
+}
+.lv-undo .lv-btn:active:not([aria-disabled=true]),
+.lv-undo .lv-btn[aria-busy=true] { /* the bar has the tone of a pressed button */
+  background: var(--control);
+}
+/* The two marks fixed at the bottom edge: lv-marks holds a role=status with the lv-undo, and then the lv-dock.
+   The page ends with padding-bottom: var(--marks), room for them both. */
+:root { --marks: calc(168px + env(safe-area-inset-bottom)); }
+@media (max-width: 319px) { /* the bar has two lines of words, and «Angre» below */
+  :root { --marks: calc(200px + env(safe-area-inset-bottom)); }
+}
+html:has(.lv-marks) {
+  scroll-padding-bottom: var(--marks);
+}
+.lv-marks {
+  position: fixed;
+  inset: auto 0 0;
+  max-width: 600px;
+  margin: 0 auto;
+  pointer-events: none;
+}
+.lv-marks > * > * {
+  pointer-events: auto;
+}
+.lv-marks .lv-dock {
+  grid-template-columns: minmax(0,1fr) minmax(0,1.15fr);
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+.lv-marks .lv-dock .lv-btn { /* «Måtte hjelpe» with its icon fits one line from 351 px */
+  padding: 0 8px;
+}
+.lv-marks .lv-dock .lv-btn[aria-disabled=true] { /* until a tap works */
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+}
+.lv-marks .lv-undo {
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0 16px;
+}
+.lv-marks .lv-undo p { /* so «Lagrer» stands at the right edge */
+  flex: 1;
+  min-width: 0;
+}
+.lv-marks .lv-undo > .lv-muted,
+.lv-marks .lv-undo > p:last-child { /* they end where the word in the button does */
+  padding-right: 14px;
+}
+.lv-marks .lv-undo .lv-btn { /* «Angre», «Prøv igjen», with lv-bare */
+  flex: none;
+  min-height: 48px;
+}
+.lv-marks .lv-undo-failed {
+  font-size: 16px;
+}
+.lv-check { /* the check, or its room while the mark is on its way */
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+@media (max-width: 319px) { /* «Lagrer» and the button get a line of their own, as high for both, so the words stand still */
+  .lv-marks .lv-undo {
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: flex-end;
+    gap: 0 8px;
+  }
+  .lv-marks .lv-undo p { flex-basis: 100%; }
+  .lv-marks .lv-check + p { flex-basis: calc(100% - 28px); }
+  .lv-marks .lv-undo > .lv-muted { line-height: 48px; }
+}
+@media (max-width: 250px) {
+  .lv-marks .lv-undo { padding-left: 10px; }
+}
+@media (max-width: 350px) {
+  .lv-marks .lv-dock svg { display: none; }
+  .lv-marks .lv-dock .lv-btn { padding: 0 4px; }
+}
+.lv-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 12px 8px;
+}
+.lv-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 14px;
+}
+.lv-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.lv-whole { /* with lv-thumb: another shape than 3:2 gets bars, never a crop */
+  aspect-ratio: 3/2;
+  min-height: 0; /* so that the text of a picture that fails does not stretch the box */
+  overflow: hidden;
+  object-fit: contain;
+  background: var(--raised);
+}
+.lv-missing { /* with lv-thumb and lv-whole: a small picture that can't be fetched */
+  box-sizing: border-box;
+  border: 1px dashed var(--edge);
+  background: none;
+}
+.lv-gap {
+  grid-column: 1 / -1;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  min-height: 56px;
+  padding: 6px 14px;
+  border: 1px dashed var(--edge);
+  border-radius: 12px;
+  font-size: 16px;
+}
+.lv-gap b {
+  font-weight: 600;
+}
+.lv-gapnow { /* with lv-gap: going on now. The times in it are lv-muted */
+  border-color: var(--past);
+  color: var(--past);
+}
+.lv-seg {
+  flex: none;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--raised);
+}
+.lv-segi {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 11px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.lv-segon {
+  background: var(--pressed);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08),0 1px 3px rgba(0,0,0,.5);
+  color: var(--text);
+}
+.lv-push {
+  box-sizing: border-box;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 24px;
+  background: #2d342e;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.1),0 16px 40px -12px rgba(0,0,0,.8);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: none;
+}
+.lv-th {
+  padding: 4px 0 6px 8px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+  text-align: right;
+  vertical-align: bottom;
+}
+.lv-td {
+  padding: 12px 0 12px 8px;
+  border-top: 1px solid var(--line);
+  text-align: right;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.lv-unit {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.lv-list {
+  background: var(--raised);
+  border-radius: 18px;
+  padding: 0 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-surface);
+}
+/* Time form, under a step in an lv-list: two buttons, an input type="time", a div with the allowed range and a role="status" with what replaces it, all but one lv-off, and an lv-main. */
+.lv-time { flex: 1 0 100%; display: grid; grid-template-columns: auto auto minmax(0,1fr); gap: 8px; padding: 6px 0 10px; }
+.lv-time > .lv-field { height: 48px; -webkit-appearance: none; appearance: none; text-align: left; }
+.lv-time > .lv-field::-webkit-calendar-picker-indicator { display: none; }
+.lv-time > .lv-field::-webkit-date-and-time-value { text-align: left; }
+.lv-time > .lv-field[aria-invalid=true] { padding: 0 13px; border: 2px solid var(--text); }
+.lv-time > div, .lv-time > .lv-main { grid-column: 1 / -1; }
+.lv-time > div, .lv-time [role=status] { display: grid; } /* the range and what replaces it lie in one place, with room for the tallest */
+.lv-time > div > *, .lv-time [role=status] > * { grid-area: 1 / 1; align-self: start; min-width: 0; }
+.lv-off { visibility: hidden; }
+.lv-time:has([aria-invalid=true]) > .lv-main { background: var(--pressed); box-shadow: none; color: var(--text); cursor: default; transform: none; }
+.lv-cap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.lv-first {
+  padding-left: 0;
+  text-align: left;
+}
+
+/* Day block. Its list has the headings first, and must not clip, or they scroll away. */
+.lv-list:has(>.lv-heads){margin:10px 0 0;padding:0 14px;overflow:visible;list-style:none;container-type:inline-size}
+.lv-heads{position:sticky;top:0;z-index:1;padding:11px 0 8px;background:var(--raised);color:var(--muted);font-size:14px;line-height:1.25}
+.lv-day{padding:11px 0;border-top:1px solid var(--line);font-size:16px}
+.lv-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
+.lv-line>:last-child{margin:0 0 0 auto;text-align:right}
+.lv-day h3{flex:none;margin:0;font:inherit;font-weight:600} .lv-day b{font-weight:600;white-space:nowrap} .lv-day small{margin-left:8px;color:var(--muted);font-size:14px;font-weight:400}
+.lv-four{display:grid;grid-template-columns:52fr 66fr 72fr 82fr;align-items:end;margin:4px 0 0;text-align:right} .lv-four>:first-child{text-align:left} .lv-four dd{margin:0;white-space:nowrap}
+.lv-four dt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@container (max-width:305px){ /* a 320 px phone */
+  .lv-four{grid-template-columns:40fr 57fr 52fr 82fr;gap:0 8px}
+  .lv-four dd,.lv-line p{font-size:15px}
+}
+@container (max-width:240px){ /* text at 200 %: one number per line, with its heading */
+  .lv-heads .lv-four{display:none}
+  .lv-day .lv-line>:last-child{margin-left:0;text-align:left}
+  .lv-day h3{flex:initial}
+  .lv-day .lv-four{grid-template-columns:1fr;text-align:left}
+  .lv-day .lv-four>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+  .lv-four dt{position:static;width:auto;height:auto;clip-path:none;color:var(--muted);font-size:14px}
+}
+
+/* States */
+.lv-btn{touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:background-color 120ms ease-out,transform 120ms cubic-bezier(.23,1,.32,1)}
+@media (hover:hover) and (pointer:fine){.lv-btn:hover{background:#333c34}.lv-main:hover{background:#eef4ec}}
+.lv-btn:active{background:var(--pressed);transform:scale(.98)}
+.lv-main:active{background:#b9c4b7;box-shadow:none}
+:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.lv-way:focus-visible{outline-offset:-3px}
+.lv-field::placeholder{color:var(--muted);opacity:1}
+@media (prefers-reduced-motion:reduce){.lv-btn{transition:none}.lv-btn:active{transform:none}}

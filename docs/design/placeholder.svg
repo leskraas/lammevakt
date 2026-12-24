@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <!-- A drawn stand-in for a camera picture. Pictures from a barn never go in the repo. -->
+  <rect width="320" height="180" fill="#3b403c"/><path d="M0 70h320v110H0z" fill="#4c524d"/>
+  <path d="M0 46h320M0 60h320M30 36v36M130 36v36M230 36v36" stroke="#7d857e" stroke-width="3"/>
+  <g fill="#aab0a9"><ellipse cx="78" cy="88" rx="24" ry="14"/><ellipse cx="250" cy="86" rx="22" ry="15"/><ellipse cx="128" cy="126" rx="34" ry="22"/><ellipse cx="196" cy="146" rx="16" ry="9"/></g>
+</svg>

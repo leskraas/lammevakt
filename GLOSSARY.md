@@ -8,6 +8,8 @@
   May when the flock lambs.
 - **Pen** (_binge_): the enclosure in the barn a camera watches. One camera
   may see one pen or several.
+- **Straining** (_pressveer_): the ewe's contractions as she pushes the lamb
+  out. The straining clock starts when the farmer says the lambing has started.
 - **Water bag** (_vannblære_): the sac that shows before the first lamb. The
   Nortura limits count from it.
 - **Nortura limits** (_Nortura-grensene_): when to help a ewe: straining for
@@ -19,8 +21,14 @@
 - **Alert** (_varsel_): a message that needs the farmer now. It always
   carries a picture, so the farmer can decide in seconds. A **blind alert**
   says the system cannot see (no pictures, 4G down, black or fogged image).
+- **False alarm** (_falsk alarm_): a lamb claimed where there is none. A wrong
+  posture or pawing is a wrong answer, not a false alarm.
 - **Sign of life** (_tegn på liv_): a short status, such as «alt rolig, sist
   sjekket 02:14», that shows the system is watching without an alert.
+- **Gap** (_hull_): the time between two pictures in a row from one camera; the
+  time from the last one until now is a gap going on. The limit is 10 minutes.
+- **Night** (_natt_): 22:00–06:00 Norwegian time, named by the day it ends:
+  «natt til 6. april» begins on the 5th.
 - **Silence** (_stillhet_): no alert. Under job 3 it must mean nothing is
   happening, never that the system is blind.
 - **Camera** (_kamera_): the farmer's own camera in the barn. We never
@@ -34,6 +42,12 @@
   uploads (ADR 0002). One upload-only account per camera.
 - **Mark** (_merking_): the farmer's «Lam født nå» or «Måtte hjelpe» on a
   moment, used as the answer key for detection.
+- **Farm code** (_gårdskode_): the one code that opens the farm's apps, typed
+  once in each browser or home-screen app. A new code logs every phone out.
+- **Action** (_handling_): one named change to a lambing, such as starting it
+  or logging a step. Every caller uses the same actions (ADR 0005).
+- **Actor** (_utført av_): who ran an action: the farm (a phone with its
+  code), and later the camera's detection or an agent.
 - **POC**: a small, self-contained app in `pocs/<name>/` that tests one idea
   for one of the three jobs in `GOAL.md`, kept or dropped after use at the
   first farm (ADR 0001).

@@ -1,10 +1,12 @@
 # POCs
 
-One small app per idea (ADR 0001), one in flight at a time. The first round:
+One small app per idea (ADR 0001). `fjosopptakeren` and `fodselsuret` may be in
+flight together; every other POC waits for a verdict. `nytt-lam` has only a
+picture test so far, offline unless `--real` is given. The first round:
 
 | POC | Idea | Job | Borrows from | Issue | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| `fjosopptakeren` | The camera uploads a picture every 5–10 s by FTP; the farmer sees the latest picture, a timeline, and marks «Lam født nå». | 3, and data | Corlan's FTP pictures | #1 | open |
+| `fjosopptakeren` | The camera uploads a picture every 5–15 s by FTP; the farmer sees the latest picture, a timeline, and marks «Lam født nå». | 3, and data | Corlan's FTP pictures | #1 | open |
 | `nytt-lam` | An alert with a picture when a newborn lamb appears in the pen. | 1 | Corlan | #3 | open |
 | `fodselsuret` | A timer against Nortura's limits that nudges in time; no machine learning. | 2 | Contraction timer apps | #4 | open |
 
