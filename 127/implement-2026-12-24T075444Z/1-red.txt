@@ -1,0 +1,33 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/large-text.spec.ts:4:1 › with the text at 200 % the start field shows a whole name, and every button holds its words (1.8s)
+
+
+  1) e2e/large-text.spec.ts:4:1 › with the text at 200 % the start field shows a whole name, and every button holds its words 
+
+    Error: at 180 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "the field: 121 in 0",
+    + ]
+
+      15 |     const spills = await page.locator('button, input').evaluateAll((all) =>
+      16 |       all.filter((it) => it.scrollWidth > it.clientWidth).map((it) => `${it.textContent || 'the field'}: ${it.scrollWidth} in ${it.clientWidth}`))
+    > 17 |     expect(spills, `at ${width} px`).toEqual([])
+         |                                      ^
+      18 |     await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+      19 |     const [last, bottom] = await Promise.all([page.getByRole('listitem').last().boundingBox(), page.locator('.bottom').boundingBox()])
+      20 |     expect(last!.y + last!.height, `the bar leaves room for the list at ${width} px`).toBeLessThanOrEqual(bottom!.y)
+        at /tmp/claude-0/s/292860618872/scratchpad/run.KhZb/wt/127-implement/pocs/fodselsuret/e2e/large-text.spec.ts:17:38
+
+    Error Context: test-results/large-text-with-the-text-a-2c035-very-button-holds-its-words/error-context.md
+
+  1 failed
+    e2e/large-text.spec.ts:4:1 › with the text at 200 % the start field shows a whole name, and every button holds its words 
