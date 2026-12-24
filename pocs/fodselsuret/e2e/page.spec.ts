@@ -104,7 +104,7 @@ test('a step with a date keeps to the list, also with the text at 200 %', async 
   }
 })
 
-test('a reload keeps the page, and an address that is no ongoing lambing leads to the list', async ({ page, serve }) => {
+test('a reload keeps the page, and an address that is no lambing leads to the list', async ({ page, serve }) => {
   const { url } = await serve(4177, { SEED: 'A:50,B:40' })
   await openFarm(page, `${url}fodsel/2`)
   await expect(heading(page)).toHaveText('B')
@@ -249,6 +249,8 @@ test('an undo on the page after a newer step on the other phone is refused with 
 
   await tap(other, 'Ferdig, A')
   await tap(page, says('Angre «Lam født» TIME'))
-  await expect(page, 'the lambing is no longer ongoing').toHaveURL(url)
-  await expect(page.locator('.lv-undo')).toHaveText(says('A: Lam født TIME er ikke angret. Fødselen er ferdig TIME.Forkast'))
+  await expect(frame).toHaveText(says('«Lam født» TIME er ikke angret. Fødselen er ferdig TIME.Forkast'))
+  await expect(steps(page).last(), 'the page is now the finished lambing’s').toHaveText(says('TIME Ferdig'))
+  await tap(page, 'Forkast')
+  await expect(frame).toHaveText(says('Angre «Ferdig» TIME'))
 })

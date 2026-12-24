@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'
+import type { LastStep } from './actions.server'
 import type { Step } from './clock'
 
 type Query = (sql: string, params?: unknown[]) => Promise<Record<string, any>[]>
@@ -8,6 +9,8 @@ export type Statement = [sql: string, params: unknown[]]
 type Database = { query: Query; transaction: (statements: Statement[]) => Promise<unknown[][]> }
 /** The `id`s are the server's. */
 export type Lambing = { id: number; key: string; name: string; steps: (Step & { id: number })[] }
+/** A finished lambing. Its «Ferdig» stands apart, since no clock counts from it. */
+export type Ended = Lambing & { end: LastStep }
 
 // One statement behind a lock, so two servers starting at once can't collide.
 // Each step is its own row. Kinds that may repeat stay out of the index.
@@ -88,8 +91,16 @@ async function inMemory(): Promise<Database> {
   const query: Query = async (sql, params) => (await local.query<Record<string, any>>(sql, params)).rows
   await query(SCHEMA)
   // SEED="Søye 2417:130,Binge 3:82:24,Søye 2388:152::48" gives lambings that started that many minutes ago, then the
-  // water bag, which may be empty, and then each lamb. Nobody ran an action, so the log is empty.
-  for (const [ewe, ...minutes] of (process.env.SEED ?? '').split(',').filter(Boolean).map((s) => s.split(':')))
+  // water bag, which may be empty, and then each lamb. "Søye 2291:300:185:163/117" is finished 117 minutes ago.
+  // Nobody ran an action, so the log is empty.
+  for (const seed of (process.env.SEED ?? '').split(',').filter(Boolean)) {
+    const [lambing, finished] = seed.split('/')
+    const [ewe, ...minutes] = lambing.split(':')
+    const kinds = minutes.map((_, i) => ['started', 'water_bag'][i] ?? 'lamb')
+    if (finished) {
+      minutes.push(finished)
+      kinds.push('finished')
+    }
     await query(
       `with l as (insert into lambing (key, name) values ($1, $2) returning id)
        insert into step (lambing_id, kind, at) select id, kind, at from l, unnest($3::text[], $4::timestamptz[]) s (kind, at)
@@ -97,10 +108,11 @@ async function inMemory(): Promise<Database> {
       [
         randomUUID(),
         ewe,
-        minutes.map((_, i) => ['started', 'water_bag'][i] ?? 'lamb'),
+        kinds,
         minutes.map((ago) => (ago ? new Date(Date.now() - Number(ago) * 60_000).toISOString() : null)),
       ],
     )
+  }
   return {
     query,
     transaction: (statements) =>
@@ -112,13 +124,16 @@ async function inMemory(): Promise<Database> {
   }
 }
 
-export async function ongoing() {
+/** The ongoing lambings, and the finished ones, the last one finished first. */
+export async function listAll() {
   const { query } = await database()
   const now = Date.now() // before the list is read, so a later answer is never taken for an older one
-  const lambings = (await query(
+  const all = (await query(
     `select l.id, l.key, l.name, json_agg(json_strip_nulls(json_build_object('id', s.id, 'kind', s.kind, 'at', extract(epoch from s.at)::float8 * 1000, 'key', s.key)) order by s.id) as steps
      from lambing l join step s on s.lambing_id = l.id
-     group by l.id having not bool_or(s.kind = 'finished')`,
-  )) as Lambing[]
-  return { now, lambings }
+     group by l.id`,
+  )) as (Omit<Lambing, 'steps'> & { steps: LastStep[] })[]
+  const isEnded = ({ steps }: (typeof all)[number]) => steps.at(-1)!.kind === 'finished' // nothing can be logged after it
+  const ended = all.filter(isEnded).map((one) => ({ ...one, steps: one.steps.slice(0, -1), end: one.steps.at(-1)! }) as Ended)
+  return { now, lambings: all.filter((one) => !isEnded(one)) as Lambing[], ended: ended.sort((a, b) => b.end.at - a.end.at) }
 }

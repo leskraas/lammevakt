@@ -18,7 +18,7 @@ by itself while the lambing goes on.
 
 A step the server refuses for good comes back with the lambing's last step as the reason, and the page puts it into words.
 It stays until «Forkast», or can be tried again once the step it was refused for is undone. When a lambing with an unsaved
-step is gone from the list, it is finished or its start is undone, and the page sends the step once more by itself to learn
+step is no longer ongoing, it is finished or its start is undone, and the page sends the step once more by itself to learn
 which. Such a lambing takes no more steps, so only the answer is new, unless the other phone undoes «Ferdig» just then: the
 step is then saved, with its first time.
 
@@ -28,8 +28,12 @@ to `undone_step`, so the same tap sent again never brings it back, a «Ferdig» 
 gone from its lambing is undone, whatever was answered. An undo the server refuses stays with its reason until «Forkast»
 (`src/Undo.tsx`).
 
+The list comes with every finished lambing in the same answer: one season at one farm is small enough for that. «Ferdige»,
+`/ferdige`, shows them (`src/Ended.tsx`), the last one finished first. A finished lambing's page has the number of lambs and how long it took in
+the clock's place, and no time can be changed there. «Angre «Ferdig»» makes it ongoing again, also an old one.
+
 «Endre» opens one lambing's page, `/fodsel/<id>`: its clock, each step with its time, and «Angre» for the last step, also when
-the bar is gone. `src/Lambings.tsx` draws both the list and the page (`src/LambingPage.tsx`) from the same state, and the
+the bar is gone. `src/Lambings.tsx` draws the list, «Ferdige» and the page (`src/LambingPage.tsx`) from the same state, and the
 routes under `src/routes/_farm.tsx` only hold the addresses, so moving between them asks the server nothing.
 
 Every change goes through `runAction` in `src/actions.server.ts` and leaves a row in the table `action_log`: the

@@ -4,4 +4,5 @@ export const Icon = ({ d, size = 20, dash }: { d: string; size?: number; dash?: 
   </svg>
 )
 
+export const FORWARD = 'M10 5l7 7-7 7'
 export const CHECK = 'M5 12.5l4.5 4.5L19 7.5'

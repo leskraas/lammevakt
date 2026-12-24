@@ -1,7 +1,7 @@
 import { createMiddleware, createServerFn } from '@tanstack/react-start'
 import { setResponseStatus } from '@tanstack/react-start/server'
 import { type Actor, type Input, Refused, runAction } from './actions.server'
-import { ongoing } from './db.server'
+import { listAll } from './db.server'
 import { signedIn, signIn } from './farm.server'
 
 /** How long the page waits for an answer. */
@@ -40,13 +40,13 @@ async function change<Name extends Parameters<typeof runAction>[0]>(name: Name, 
     },
   )
   const end = last ?? refused?.last
-  return { refused, last, finishedAt: end?.kind === 'finished' ? end.at : undefined, list: await ongoing() }
+  return { refused, last, finishedAt: end?.kind === 'finished' ? end.at : undefined, list: await listAll() }
 }
 
-/** The ongoing lambings, or null when this phone has not given the farm's code. */
+/** The ongoing and the finished lambings, or null when this phone has not given the farm's code. */
 export const list = createServerFn()
   .middleware([keepErrors])
-  .handler(async () => (signedIn() ? ongoing() : null))
+  .handler(async () => (signedIn() ? listAll() : null))
 
 /** Signs this phone in when the code is the farm's, and says how it went. */
 export const open = createServerFn({ method: 'POST' })

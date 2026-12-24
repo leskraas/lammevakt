@@ -43,5 +43,10 @@ const time = inOslo({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const date = inOslo({ day: 'numeric', month: 'long' })
 
 export const clockTime = (at: number) => time.format(at)
+export const dateOf = (at: number) => date.format(at)
+/** As the two times read on the clock, so the length never disagrees with them. */
+export const minutesBetween = (from: number, to: number) => Math.floor(to / 60_000) - Math.floor(from / 60_000)
+/** «5. april, 11:31–14:34», and the last date too when it is so long that the times alone would mislead. */
+export const span = (from: number, to: number) => `${date.format(from)}, ${time.format(from)}–${to - from > DAY_LIMIT * 60_000 ? `${date.format(to)} ` : ''}${time.format(to)}`
 export const startTime = (at: number, now: number) =>
   now - at > DAY_LIMIT * 60_000 ? `${date.format(at)} ${time.format(at)}` : time.format(at)

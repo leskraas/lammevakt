@@ -1,7 +1,7 @@
 # Fødselsuret
 
 `pocs/fodselsuret/`: open the app with the farm's code, start a lambing, see its clock, log «Vannblære» and «Lam født»,
-end it, take back the last step, see what was not saved, and open one lambing's page with its steps.
+end it, take back the last step, see what was not saved, open one lambing's page with its steps, and see the finished ones.
 
 ## Sub-features
 
@@ -26,7 +26,13 @@ end it, take back the last step, see what was not saved, and open one lambing's 
 - «Endre» on a lambing: its page, `/fodsel/<id>`, with the clock, a line for each step («02:48 Vannblære», «03:12 Lam født, lam 1»)
   and «Angre «Lam født» 03:12» for the last step, also after a reload. «I gang» and the phone's back lead to the list, at the
   same lambing. Undoing «Fødsel i gang» there leads to the list too.
-- On that page: a step that is not saved has the same message as in the list, under the clock. An undo that failed takes the
+- «Ferdige», always in the list's header: `/ferdige`, the finished lambings, the last one finished first, each with «5. april, 11:31–14:34» and
+  «2 lam», or nothing about lambs when none was logged. A lambing that took over 20 hours has the last date too. Empty: «Ingen ferdige fødsler ennå.»
+- A finished lambing's page, `/fodsel/<id>` too, from «Ferdige» or from its «ferdig» line in the list: «2 lam på 3 t 3 min», or
+  «30 min fra start til ferdig» without a lamb, the date it started, every step and «Ferdig», and «Angre «Ferdig» 14:34». No time can be
+  changed. After the undo it is the ongoing lambing's page. «Ferdige» at the top leads there also when the line opened it; the
+  phone's back leads to where it was opened.
+- On a lambing's page: a step that is not saved has the same message as in the list, under the clock. An undo that failed takes the
   button's place, dashed: ««Vannblære» 03:12 er ikke angret.» with «Prøv igjen», or with the reason and only «Forkast».
 - «Ingen kontakt siden 03:12» above the start field, from the first request that fails until one is answered.
 - With larger text the pairs stack: the start field above «Fødsel i gang», and «Prøv igjen» above «Forkast» in the dashed frame,
@@ -44,6 +50,7 @@ It is ready when `/` answers 200. Needs no account or key: the database is in me
 when the server stops. `SEED="Søye 2417:130,Binge 3:82"` in front starts lambings that many minutes ago.
 A third number is a water bag that many minutes ago: `SEED="Søye 2388:80:24"` shows «6 min igjen til 30 min».
 The numbers after that are lambs, and the water bag may be empty: `SEED="Søye 2388:152:77:48,Binge 3:82::60:10"`.
+A number after `/` is «Ferdig» that many minutes ago: `SEED="Søye 2291:1723:1608:1586:1564/1540,Binge 1:2700/2560"`.
 
 «Ingen kontakt.»: start it with `FARM_CODE=for-kort`, which is under 10 characters. `/` answers 500, and
 `FARM_CODE must be set` stands in the server's output and nowhere else. The same with a malformed `DATABASE_URL`, or none in the production build (`DATABASE_URL must be set`).
@@ -82,22 +89,23 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
   page again with contact. Without a tap it becomes the same line and message. A waiting «Ferdig», or a step that was saved
   when only its answer was lost, leaves the line without a message. Each waiting step is one POST each time
   the page is shown, until its answer comes.
-- When only the list gets through (abort the POSTs), the line and the reason have no time until the page is shown again, or
-  another step is sent, and a POST is answered. A waiting «Ferdig» is then the line without a time, and without a message.
+- When only the list gets through (abort the POSTs), the line and the reason have the time from the list. A waiting «Ferdig» is
+  then the line without a message.
   The same shows when the POST gets no answer yet (hold it in `page.route`) and the page is shown again: the tap's own tries go on,
-  and the page doesn't ask about it again until they are over. If the answer says that the step was saved, but not when the
-  lambing ended, the page asks once more for the time.
+  and the page doesn't ask about it again until they are over.
 - Button «Angre, <name>» in the bar (`.lv-undo`), and after a failed undo «Prøv igjen, <name>» or «Forkast, <name>» there. The
   lambing has the clock from before, the class `new` and the focus. An undone start leaves the list, and the `h1` has the focus.
   Two lambs saved with one «Prøv igjen» share the bar: «A: Lam født 03:12 og 03:14». «Angre» takes the last one, and the bar
   stays with the first. A refused bar stays at the next step too, above that step's own bar, until «Forkast» or a reload.
   For a refusal: «Vannblære» on one phone, «Lam født» on the other, then «Angre» on the first.
   When the other phone then takes its own step back, the bar, or a refused step, has «Prøv igjen» once the page is shown again.
+- Link «Ferdige». Its rows are the `listitem`s in `.lv-list`, each with one link; the «ferdig» line in the list is a link too. Back in
+  «Ferdige» the lambing has the focus. The number on a finished lambing's page is in `.lv-num` and the date in `.lv-facts`.
 - Link «Endre, <name>». On the page the name is the `h1` and has the focus, the steps are the `listitem`s in `.lv-list`, and the
   undo, or its failure, is in `.undo`. Its buttons have no name of a ewe: «Angre «Vannblære» 02:48», «Prøv igjen», «Forkast».
   Back in the list the lambing has the focus and is where it was on the screen. The bar in the list and the page show the same undo.
 - To count requests while moving, abort `**/*` after the list has come: nothing is asked for, not even a script, and unsaved
-  steps are on both. `e2e/page.spec.ts` does it.
+  steps are on both. `e2e/page.spec.ts` and `e2e/ended.spec.ts` do it.
 - When every answer to an undo is lost, the bar says «er ikke angret» until the page is shown again and the list tells. For an
   undone start the page asks once more by itself, since that lambing is in no list.
 - An undo is a POST with the lambing's id and the step's own id, which the list has. Replayed, it takes back nothing more.
@@ -127,14 +135,14 @@ To drive the production build instead: `pnpm --dir pocs/fodselsuret build`, then
 ## Gotchas
 
 - Use a phone context (`isMobile`, `hasTouch`, 390 × 844) before calling `tap()`.
-- Every button in the list, the undo bar and a lambing's page, and «Endre», ignores taps for 600 ms after the list changes, a message
+- Every button in the list, the undo bar and a lambing's page, and every link to a lambing, ignores taps for 600 ms after the list changes, a message
   comes, or the page is opened or left: wait before tapping.
 - A page clock that runs ahead (`page.clock.fastForward`) makes every tap, a start too, a time in the future: reload
   first. Even 700 ms is refused when it crosses into the next minute: wait with `page.waitForTimeout` instead.
 - The other phone's changes show after a reload or when the page is shown again, not live.
 - `SEED="A:119"` or `SEED="A:60:29"` passes the limit within a minute.
 - The count is the farm's, not the phone's: a test that uses it up shuts out every new context.
-- Every address but `/` and `/fodsel/<id>` of an ongoing lambing leads to `/`.
+- Every address but `/`, `/ferdige` and `/fodsel/<id>` of an ongoing or a finished lambing leads to `/`.
 - The session cookie is `Secure` in the production build. Chromium keeps it on `127.0.0.1` over HTTP; other
   clients may not.
-- `pnpm check` uses the ports 4112 to 4177.
+- `pnpm check` uses the ports 4112 to 4183.

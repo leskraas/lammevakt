@@ -9,7 +9,7 @@ export type Tap = { key: string; at: number; refused?: Reason } & ({ kind: 'star
 export const TAP_NAMES = { start: 'Fødsel i gang', water_bag: 'Vannblære', lamb: 'Lam født', finish: 'Ferdig' }
 export const STEP_NAMES = { started: TAP_NAMES.start, water_bag: TAP_NAMES.water_bag, lamb: TAP_NAMES.lamb, finished: TAP_NAMES.finish }
 
-/** Every lambing as it was last listed, with its end once an answer says when. Like the taps, it outlives the list. */
+/** Every lambing as it was last listed, with its end when it is finished. Like the taps, it outlives the list. */
 export const seen = new Map<number, Lambing & { finishedAt?: number }>()
 
 /** The taps on their way to the server, which may still be saved. Not shown as unsaved, unless their lambing goes meanwhile. */
@@ -25,7 +25,7 @@ export const drop = (gone: Tap[]) => taps.set(taps.get().filter(({ key }) => !go
 
 /**
  * What the tap became in the server's list, or nothing. A water bag another phone logged counts too, but a lamb is
- * another lamb. A lambing that is gone is finished or its start undone, and the list can't say whether its step was saved first.
+ * another lamb. Only among the ongoing ones: about a step whose lambing is finished or its start undone, the page asks the server.
  */
 export function savedStep(tap: Tap, lambings: Lambing[]) {
   if (tap.kind === 'start') return lambings.find(({ key }) => key === tap.key)?.steps[0]
