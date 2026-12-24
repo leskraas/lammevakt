@@ -1,11 +1,10 @@
 import { type Browser, expect, type Page, type Request, type Route } from '@playwright/test'
-import { CODE, loseAnswer, openFarm, settle, test } from './serve'
+import { CODE, loseAnswer, openFarm, settle, tapEarlier, test } from './serve'
 
 // What the farmer sees when the other phone was first and the server refuses the tap, at once or
 // when it has waited for contact.
 
 const calls = '**/_serverFn/**'
-const MINUTE = 60_000
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const names = (page: Page) => page.getByRole('heading', { level: 2 })
 const row = (page: Page, name: string) => page.getByRole('listitem').filter({ hasText: new RegExp(`^${name}`) })
@@ -23,15 +22,7 @@ async function showAgain(page: Page) {
 async function tap(page: Page, name: string, minutesAgo = 0) {
   await settle(page)
   const post = page.waitForRequest((request) => request.method() === 'POST')
-  await page.evaluate((ms) => {
-    const now = Date.now
-    const early = () => {
-      let asked = 0 // the page first asks whether it is too soon after a change, and then for the time of the tap
-      Date.now = () => now() - (asked++ ? ms : 0)
-      setTimeout(() => (Date.now = now))
-    }
-    document.addEventListener('click', early, { capture: true, once: true })
-  }, minutesAgo * MINUTE)
+  await tapEarlier(page, minutesAgo)
   await button(page, name).tap()
   const request = await post
   await expect(page.locator('[aria-busy=true]'), 'no try is still on its way').toHaveCount(0)

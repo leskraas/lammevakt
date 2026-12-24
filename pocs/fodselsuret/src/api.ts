@@ -81,3 +81,8 @@ export const undo = createServerFn({ method: 'POST' })
   .middleware([farmOnly])
   .validator((input: Input<'undo'>) => input)
   .handler(({ data, context }) => change('undo', context.actor, data))
+
+export const setTime = createServerFn({ method: 'POST' })
+  .middleware([farmOnly])
+  .validator((input: Input<'set_time'>) => input)
+  .handler(({ data, context }) => change('set_time', context.actor, data))

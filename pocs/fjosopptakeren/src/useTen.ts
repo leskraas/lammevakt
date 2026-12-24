@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { tenMinutes, type Picture, type Ten } from './api'
 import { PATIENCE, tenOf } from './times'
 
-/** `list` is missing until it comes. `silent`: it does not come. */
+/** `list` is missing until it comes. `silent`: it did not come, and stays until a new try has brought it. */
 type Open = { ten: string; picture?: Picture; now?: number; list?: Ten; silent?: boolean }
 
 /** Where the picture stands among those in its ten minutes, or -1. By the id, never the time: two pictures can have the same. */
@@ -28,6 +28,7 @@ export function useTen(address: string, place: number, tapped: { picture: Pictur
   const question = useRef<AbortController>(undefined) // the last one
   const over = useRef(new Map<string, Ten>()) // the lists that can't grow, since a picture has come after them
   const openedAt = useRef<number>(undefined)
+  const again = useRef(async () => {}) // asks for the list that did not come
 
   function change(to: Open) {
     latest.current = to
@@ -51,7 +52,8 @@ export function useTen(address: string, place: number, tapped: { picture: Pictur
     } catch {
       if (question.current !== mine) return
       kept.current = 0
-      change({ ...asked, silent: true }) // the count stays empty (#93 has the rest)
+      change({ ...asked, silent: true })
+      again.current = () => ask({ ...asked, silent: true }, choose)
     } finally {
       clearTimeout(limit)
     }
@@ -86,6 +88,12 @@ export function useTen(address: string, place: number, tapped: { picture: Pictur
     return { off: open.silent || !!(open.list && !inside && !beyond), beyond, press: () => step(by) }
   }
 
+  /** The next two pictures and the previous one, also past the ends, where only the first is known. */
+  const near = open.list ? [1, 2, -1].flatMap((by) => {
+    const { inside, beyond, past } = leadsTo(open, by)
+    return inside ?? (past || !beyond ? [] : beyond)
+  }) : []
+
   // Not while rendering: the server does not know what was tapped.
   useLayoutEffect(() => {
     if (place === openedAt.current) return // the address has followed the farmer
@@ -99,5 +107,5 @@ export function useTen(address: string, place: number, tapped: { picture: Pictur
     question.current = openedAt.current = undefined // a list that comes after the farmer has left moves nothing
   }, [])
 
-  return { ten: open.ten, picture: open.picture, now: open.now, pictures: open.list?.pictures ?? [], at: placeOf(open), show, back: button(-1), on: button(1) }
+  return { ten: open.ten, picture: open.picture, now: open.now, pictures: open.list?.pictures ?? [], at: placeOf(open), near, silent: open.silent, askAgain: () => again.current(), show, back: button(-1), on: button(1) }
 }

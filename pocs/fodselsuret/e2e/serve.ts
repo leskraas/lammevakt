@@ -49,3 +49,15 @@ export async function openOther(browser: Browser, url: string) {
 
 /** Taps wait 600 ms after the list changes. */
 export const settle = (page: Page) => page.waitForTimeout(700)
+
+/** The next tap acts as if it was some minutes ago. */
+export const tapEarlier = (page: Page, minutes: number) =>
+  page.evaluate((ms) => {
+    const now = Date.now
+    const early = () => {
+      let asked = 0 // the page first asks whether it is too soon after a change, and then for the time of the tap
+      Date.now = () => now() - (asked++ ? ms : 0)
+      setTimeout(() => (Date.now = now))
+    }
+    document.addEventListener('click', early, { capture: true, once: true })
+  }, minutes * 60_000)

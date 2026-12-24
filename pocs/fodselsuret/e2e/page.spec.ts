@@ -11,7 +11,8 @@ const link = (page: Page, name: string) => page.getByRole('link', { name, exact:
 const heading = (page: Page) => page.getByRole('heading', { level: 1 })
 const names = (page: Page) => page.getByRole('heading', { level: 2 })
 const row = (page: Page, name: string) => page.getByRole('listitem').filter({ has: page.getByRole('heading', { name, exact: true }) })
-const steps = (page: Page) => page.locator('.lv-list').getByRole('listitem')
+const rows = (page: Page) => page.locator('.lv-list').getByRole('listitem')
+const steps = (page: Page) => rows(page).locator('p:has(> b)') // a step's time and name
 const top = async (page: Page, name: string) => (await row(page, name).boundingBox())!.y
 const calls = '**/_serverFn/**'
 const gone = (route: Route) => route.abort()
@@ -51,7 +52,7 @@ test('«Endre» opens the page with every step, and both ways back lead to the s
     await expect(page.getByText('15 min over 1 time')).toBeVisible()
     await expect(page.getByText('1 t 15 min siden siste lam')).toBeVisible()
     await expect(steps(page)).toHaveText(['Fødsel i gang', 'Vannblære', 'Lam født, lam 1', 'Lam født, lam 2', 'Lam født, lam 3', 'Lam født, lam 4'].map((step) => says(`TIME ${step}`)))
-    for (const step of await steps(page).all()) expect((await step.boundingBox())!.height).toBeGreaterThanOrEqual(60)
+    for (const step of await rows(page).all()) expect((await step.boundingBox())!.height).toBeGreaterThanOrEqual(60)
     await expect(button(page, says('Angre «Lam født» TIME'))).toBeVisible()
     await expect(page.locator('body')).not.toContainText(/hjelp|ring |bør/i)
     const { violations } = await new AxeBuilder({ page }).analyze()
@@ -97,8 +98,8 @@ test('a step with a date keeps to the list, also with the text at 200 %', async 
   await openPage(page, 'A')
   for (const width of [195, 320, 390]) { // 195 px is a 390 px phone with the text at 200 %
     await page.setViewportSize({ width, height: 422 })
-    const spills = await steps(page).evaluateAll((all) =>
-      all.flatMap((li) => [...li.children].filter((it) => it.getBoundingClientRect().right > li.getBoundingClientRect().right).map((it) => it.textContent)))
+    const spills = await rows(page).evaluateAll((all) =>
+      all.flatMap((li) => [...li.querySelectorAll('*')].filter((it) => it.getBoundingClientRect().right > li.parentElement!.getBoundingClientRect().right).map((it) => it.textContent)))
     expect(spills, `at ${width} px`).toEqual([])
   }
 })

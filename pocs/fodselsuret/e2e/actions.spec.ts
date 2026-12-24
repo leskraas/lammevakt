@@ -312,3 +312,68 @@ test('an undo that is refused, or has no log row, changes nothing', async () => 
   expect(await steps(other.id)).toHaveLength(1)
   expect(await logged()).toEqual(rows)
 })
+
+/** A start 23:50, a water bag 00:10 and a lamb 00:30 in Oslo, long ago. */
+async function acrossMidnight(name: string) {
+  const { id } = await begin(name)
+  for (const kind of ['water_bag', 'lamb'] as const) await runAction(kind, 'farm', { id, key: randomUUID(), at: Date.now() })
+  const ids = (await listAll()).lambings.find((lambing) => lambing.id === id)!.steps.map((step) => step.id)
+  const { query } = await database()
+  for (const [i, time] of ['05T21:50:40Z', '05T22:10:20Z', '05T22:30:05Z'].entries()) await query('update step set at = $1 where id = $2', [`2026-04-${time}`, ids[i]])
+  const before = (await log()).length
+  return { id, ids, logged: async () => (await log()).slice(before) }
+}
+const times = async (id: number) => (await steps(id))!.map(({ at }) => new Date(at).toISOString().slice(8, 19))
+
+test('a new time for a step is saved once with one log row, across midnight, and the steps keep their order', async () => {
+  const { id, ids, logged } = await acrossMidnight('Søye 22')
+  const from = Date.now()
+  const change = { id, step: ids[1], at: Date.parse('2026-04-05T21:55:00Z') }
+  for (const _ of [1, 2]) expect(await runAction('set_time', 'farm', change)).toMatchObject({ kind: 'lamb' })
+  expect(await times(id)).toEqual(['05T21:50:40', '05T21:55:00', '05T22:30:05'])
+  const rows = await logged()
+  expect(rows).toEqual([{ action: 'set_time', actor: 'farm', lambing_id: id, at: expect.any(Date) }])
+  expect(rows[0].at.getTime()).toBeGreaterThanOrEqual(from)
+
+  // The same minute as the step before or after is allowed, whatever the seconds say, and so is now.
+  await runAction('set_time', 'farm', { ...change, at: Date.parse('2026-04-05T21:50:00Z') })
+  await runAction('set_time', 'farm', { ...change, at: Date.parse('2026-04-05T22:30:59Z') })
+  await runAction('set_time', 'farm', { id, step: ids[2], at: Date.now() })
+  await runAction('set_time', 'farm', { id, step: ids[0], at: Date.parse('2026-04-05T20:00:00Z') })
+  expect((await steps(id))!.map(({ kind }) => kind)).toEqual(['started', 'water_bag', 'lamb'])
+  expect(await logged()).toHaveLength(5)
+})
+
+test('a new time that breaks a rule, or has no log row, changes nothing', async () => {
+  const { id, ids, logged } = await acrossMidnight('Søye 23')
+  const other = await begin('Søye 24')
+  const before = await steps(id)
+  const at = Date.parse('2026-04-05T22:15:00Z')
+  const good = { id, step: ids[1], at }
+  const refused = (change: Partial<Input<'set_time'>>) => expect(runAction('set_time', 'farm', { ...good, ...change }), JSON.stringify(change)).rejects.toBeInstanceOf(Refused)
+
+  await expect(runAction('set_time', 'camera', good)).rejects.toThrow('camera may not run set_time')
+  await expect(runAction('set_time', 'farm', { ...good, step: 0.5 })).rejects.toThrow('Expected a step id')
+  await expect(runAction('set_time', 'farm', { ...good, id: 0.5 })).rejects.toThrow('Expected a lambing id')
+  await expect(runAction('set_time', 'farm', { ...good, at: NaN })).rejects.toThrow('Expected a time')
+  await refused({ at: Date.parse('2026-04-05T21:49:59Z') }) // before the start
+  await refused({ at: Date.parse('2026-04-05T22:31:00Z') }) // after the lamb
+  await refused({ step: ids[0], at: Date.parse('2026-04-05T22:11:00Z') })
+  await refused({ step: ids[2], at: Date.parse('2026-04-05T22:09:59Z') })
+  await refused({ step: ids[2], at: Date.now() + 60_000 }) // in the future
+  await refused({ id: other.id }) // the step of another lambing
+  const { query } = await database()
+  await query('alter table action_log add constraint broken check (false) not valid')
+  try {
+    await expect(runAction('set_time', 'farm', good)).rejects.toThrow(/broken/)
+  } finally {
+    await query('alter table action_log drop constraint broken')
+  }
+  expect(await steps(id)).toEqual(before)
+  expect(await logged()).toHaveLength(1) // the start of the other one
+
+  const { id: finished } = (await runAction('finish', 'farm', { id, key: randomUUID(), at: Date.now() }))!
+  for (const step of [ids[1], finished]) await expect(runAction('set_time', 'farm', { ...good, step })).rejects.toMatchObject({ last: { kind: 'finished' } })
+  await runAction('undo', 'farm', { id, step: finished })
+  expect(await steps(id)).toEqual(before)
+})

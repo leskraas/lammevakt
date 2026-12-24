@@ -17,10 +17,11 @@ live in `src/unsaved.ts`, outside the list, until the page is reloaded. After a 
 by itself while the lambing goes on.
 
 A step the server refuses for good comes back with the lambing's last step as the reason, and the page puts it into words.
-It stays until «Forkast», or can be tried again once the step it was refused for is undone. When a lambing with an unsaved
-step is no longer ongoing, it is finished or its start is undone. A step that the finished lambing has was saved. Any other the
-page sends once more by itself to learn why it is refused. Such a lambing takes no more steps, so only the answer is new, unless the other phone undoes «Ferdig» just then: the
-step is then saved, with its first time.
+It stays until «Forkast», or can be tried again once the step it was refused for is undone or has a new time that leaves
+room for it. When a lambing with an unsaved step is no longer ongoing, it is finished or its start is undone. A step that the
+finished lambing has was saved. Any other the page sends once more by itself to learn why it is refused. Such a lambing takes
+no more steps, so only the answer is new, unless the other phone undoes «Ferdig» just then: the step is then saved, with its
+first time.
 
 After each change a bar names what was saved, with «Angre», which takes back that step and only while it is the last one. The
 bar goes at the next tap on a step or a start, or an undo on another lambing's page. An undone step moves from the table `step`
@@ -35,6 +36,12 @@ the clock's place, and no time can be changed there. «Angre «Ferdig»» makes 
 «Endre» opens one lambing's page, `/fodsel/<id>`: its clock, each step with its time, and «Angre» for the last step, also when
 the bar is gone. `src/Lambings.tsx` draws the list, «Ferdige» and the page (`src/LambingPage.tsx`) from the same state, and the
 routes under `src/routes/_farm.tsx` only hold the addresses, so moving between them asks the server nothing.
+
+Each step there has «Endre tid», and the last step's form is open from the start (`src/TimeForm.tsx`). A step can be set from the
+step before it to the step after it, or to now, by the whole minute. The page works that out in `src/clock.ts` (`allowedTimes`,
+`nearestTime`), and the action `set_time` checks it again against the steps as they are when it saves. A new time that isn't
+saved lives with the other taps in `src/unsaved.ts`: it stays in its form with «Prøv igjen», or as a message when the form is
+closed. Once the steps no longer allow it, it has the allowed times and only «Forkast».
 
 Every change goes through `runAction` in `src/actions.server.ts` and leaves a row in the table `action_log`: the
 action, who acted, the lambing and the time (ADR 0005). No screen shows the log.

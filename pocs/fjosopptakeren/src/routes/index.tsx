@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useRef, type ReactNode } from 'react'
-import { chevronRight, dashedRing, icon } from '../icon'
+import { barnIcon, chevronRight, dashedRing, icon } from '../icon'
 import { Num } from '../parts'
 import { Retry } from '../Retry'
 import { ageAfterTime, clockTime, clockTimeWithSeconds, duration, MINUTE } from '../times'
@@ -69,4 +69,3 @@ function Barn() {
 
 const ringWithDot = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" /></>)
 const ringWithSlash = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><path d="M6 18L18 6" /></>)
-const barnIcon = icon(56, 1.3, <><path d="M3 20V9.5L12 4l9 5.5V20" /><path d="M8 20v-7h8v7" /><path d="M8 13l8 7M16 13l-8 7" /></>)

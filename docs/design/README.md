@@ -145,6 +145,8 @@ fjøset»; a dashed ring, «Vet ikke», when the app itself gets no answer.
 Edge to edge, 16:9, fading into the ground. Never crop it: the ewe may be at
 the edge. A picture past the limit is dimmed and tagged «Gammelt bilde, 02:34».
 Before the first picture, show a dashed frame, never an example picture.
+In the ten minutes a picture on its way leaves the last one dimmed, tagged «Henter 02:24:46». One that can't be fetched
+is the dashed frame with the barn icon, «Får ikke hentet 02:24:46» and «Prøv igjen» inside, without a tag.
 
 **Night grid** (`lv-grid`, `lv-cell`, `lv-thumb lv-whole`, `lv-missing`, `lv-gap`, `lv-gapnow`). One picture per ten minutes,
 newest first, three across, grouped by hour with what happened on the right:
@@ -156,6 +158,7 @@ start and end. One going on now stands on top with an amber frame and «06:03–
 **Slider** (`lv-slider`). Through the pictures of ten minutes, one step for each. A native range input, 48 px high, so
 the arrow keys, Home and End work: a 10 px track, `run` up to the thumb and `track` after it, and a 28 px thumb in
 `text`. It says the time and the place, «02:24:01, bilde 17 av 40». With one picture it is hidden and keeps its room.
+When the list of pictures fails, «Prøv igjen» stands in that room.
 `screens.html` still draws a strip of small pictures instead.
 
 **Lambing** (`lv-lamb`, `lv-steps`). Always name, number, facts, line, steps.
@@ -179,6 +182,13 @@ text only, and one light button per screen. Buttons have no border; fields do.
 A logged step keeps its place, without a surface, with a check and the time.
 When larger text leaves no room side by side, the two steps stand above each other, the start field above its button,
 the name above «Ferdig», and «Prøv igjen» above «Forkast» in a dashed frame.
+
+**Time form** (`lv-time`). Under a step in the list of steps: «−5 min», «−1 min» and the phone's own time picker on one
+line, 48 high, then the allowed range in `muted`, then «Lagre tid» as the light button. The two buttons change only the
+field. A time outside the range gets a 2 px `text` edge, an icon and «Må være mellom 01:55 og 03:12.» in the range's
+place, and «Lagre tid» in `pressed`. A time that did not get through has a dashed frame there, also while the field is
+changed again, and «Prøv igjen». The place has room for the tallest of them (`lv-off` hides the others), so «Lagre tid»
+never moves. At 350 px and narrower, and with larger text, the picker stands below the two buttons.
 
 **Undo bar** (`lv-undo`). Says what was saved and when, only after the server
 answered, in a fixed place above the buttons. No «er du sikker?». An undo that
