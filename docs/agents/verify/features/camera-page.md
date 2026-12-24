@@ -15,13 +15,17 @@
 - «Nytt bilde» asks once more. When none comes, the last picture stays, with «Får ikke hentet nytt bilde.».
 - From «Let etter kameraet» on «Koble til kamera» in the app the page has a pass for 15 minutes. Once the picture shows, the pass
   gives «Send bilder hit» in place of «Nytt bilde», with what it replaces above it, and «Bruk en PC» under it, to `/kamera/pc` in the app (#158).
-- The tap sends `setFtpConfig`, then `testFtpServer`. «Sendt» has a dashed ring: the page never says that the camera took them. The
+  The tab keeps the pass, so a new load of the page still has it. Our server is asked when the password step opens; without an answer
+  «Send bilder hit» shows and «Bruk en PC» comes at the tap.
+- The tap sends `setFtpConfig`, then `testFtpServer`. «Sendt», when one has gone out, has a dashed ring: the page never says that the camera took them. The
   receiver is asked every 3 seconds, and a login makes it «Kameraet har logget inn», with its time.
 - 60 seconds without one: «Kameraet har ikke logget inn.», with «Feil passord» only when the receiver saw one since the tap. The
-  button works again, and a late login still counts. Without an answer: «Får ikke kontakt med Lammevakt, …».
-- When the pass has run out at the tap: «Tiden er ute. …», and nothing is sent. Without a valid pass the page is as before.
+  button works again, and a late login still counts. Without an answer: «Får ikke kontakt med Lammevakt, …». A new tap then sends
+  nothing, and the first one still listens.
+- When the pass has run out: «Tiden er ute. …», «Nytt bilde» in the place of «Send bilder hit», nothing is sent, and the page asks no more. Without a valid pass the page is as before.
 - «Kopier svaret», from the end of the first search: browser, search time, the camera's address, whether a picture came, and whether a
-  login came, how long after the tap and after which command. When it can't copy, the text stands there to be marked.
+  login came, how long after the tap and after which command. «Kopiert» goes back when the login line changes. When it can't copy: «Fikk ikke kopiert. …»,
+  with the text under it.
 - The password goes only to the address on the page. «Annet brukernavn» opens a field for another name than `admin`.
 
 ## Driving it with Playwright
