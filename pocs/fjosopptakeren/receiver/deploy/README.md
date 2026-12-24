@@ -21,7 +21,7 @@ the machine can be swapped without a visit to the farm.
    | --- | --- |
    | 21 and 50000–50099 | the camera's FTP, and its passive range |
    | 443 | the app, over HTTPS |
-   | 80 | the certificate; everything else there is sent on to 443 |
+   | 80 | the certificate, and `/kamera` at the machine's own address; everything else there is sent on to 443 |
 
    Port 22 (SSH) is yours: open it only to your own address if that is fixed.
 4. **The name**: an A record from `fjos.example.no` to the address, with a short

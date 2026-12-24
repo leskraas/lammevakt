@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
-import { storeMark, storePhone } from './db.server'
+import { dropMark, storeMark, storePhone } from './db.server'
 import { publicKey } from './keyPair.server'
 import { numbers, type Numbers } from './numbers'
 import { askCamera, farmCamera, toTime } from './receiver.server'
@@ -66,6 +66,14 @@ export const saveMark = createServerFn({ method: 'POST' })
     return { kind, at }
   })
   .handler(({ data }): Promise<Mark> => storeMark(farmCamera(), data.kind, data.at))
+
+/** Takes back one mark on the farm's camera. One that is already gone counts as taken back. */
+export const removeMark = createServerFn({ method: 'POST' })
+  .validator((id: number) => {
+    if (!Number.isInteger(id) || id < 1 || id >= 2 ** 31) throw new Error('Not a mark')
+    return id
+  })
+  .handler(({ data }) => dropMark(farmCamera(), data))
 
 /** What a phone needs to turn alerts on. */
 export const alertKey = createServerFn().handler(() => publicKey())
