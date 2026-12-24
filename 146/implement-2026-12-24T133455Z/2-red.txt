@@ -1,0 +1,42 @@
+Broken on purpose: a tap within 60 seconds is a new mark
+src/marks.ts: if (!mark || !same)  ->  if (true)
+
+
+Running 1 test using 1 worker
+
+
+[1/1] e2e/marks.spec.ts:33:1 › one tap stores one mark at the time of the tap by the receiver’s clock, and a new tap within 60 seconds is the same one
+  1) e2e/marks.spec.ts:33:1 › one tap stores one mark at the time of the tap by the receiver’s clock, and a new tap within 60 seconds is the same one 
+
+    Error: the first time
+
+    expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status').last()
+    Expected: "Lam født 03:12"
+    Received: "Lam født 03:13"
+    Timeout:  5000ms
+
+    Call log:
+      - the first time getByRole('status').last() with timeout 5000ms
+      - waiting for getByRole('status').last()
+        - locator resolved to <div role="status">…</div>
+        - unexpected value "Lam født 03:13Lagrer"
+        13 × locator resolved to <div role="status">…</div>
+           - unexpected value "Lam født 03:13"
+
+
+      58 |   await later(page, 50_000)
+      59 |   await lamb(page).tap()
+    > 60 |   await expect(bar(page), 'the first time').toHaveText('Lam født 03:12')
+         |                                             ^
+      61 |   const both = await saves()
+      62 |   expect(both).toMatchObject([{ id: 1, camera: 'cam-1', kind: 'lamb' }, { camera: 'cam-1', kind: 'helped' }])
+      63 |   for (const { at } of both) expect(Math.abs(at - Date.parse(NOW))).toBeLessThan(15_000)
+        at /tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/e2e/marks.spec.ts:60:45
+
+    Error Context: test-results/marks-one-tap-stores-one-m-a628c--60-seconds-is-the-same-one/error-context.md
+
+
+  1 failed
+    e2e/marks.spec.ts:33:1 › one tap stores one mark at the time of the tap by the receiver’s clock, and a new tap within 60 seconds is the same one 

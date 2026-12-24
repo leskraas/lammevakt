@@ -1,0 +1,31 @@
+Broken on purpose: the focus may end under the buttons
+src/styles.css: html:has(.lv-marks) { scroll-padding-bottom: var(--marks); }  ->  
+
+
+Running 1 test using 1 worker
+
+
+[1/1] e2e/marks.spec.ts:169:1 › no button moves with the bar, nothing ends under it or the buttons, and the keyboard reaches them last
+  1) e2e/marks.spec.ts:169:1 › no button moves with the bar, nothing ends under it or the buttons, and the keyboard reaches them last 
+
+    Error: Se natta at 195 px
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 267.21875
+    Received:    373.078125
+
+      201 |       if (stops.length <= 2) {
+      202 |         const box = await boxOf(name)
+    > 203 |         expect(box.y + box.height, `${name} at ${width} px`).toBeLessThanOrEqual(said.y)
+          |                                                              ^
+      204 |       }
+      205 |     }
+      206 |     expect(stops).toEqual(['Se natta', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå'])
+        at /tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/e2e/marks.spec.ts:203:62
+
+    Error Context: test-results/marks-no-button-moves-with-99c45--keyboard-reaches-them-last/error-context.md
+
+
+  1 failed
+    e2e/marks.spec.ts:169:1 › no button moves with the bar, nothing ends under it or the buttons, and the keyboard reaches them last 

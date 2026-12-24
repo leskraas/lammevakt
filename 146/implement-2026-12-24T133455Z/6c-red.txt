@@ -1,0 +1,29 @@
+Broken on purpose: the bar stands in the flow under the buttons’ place
+src/styles.css: .lv-marks { position: fixed; inset: auto 0 0;  ->  .lv-marks { position: sticky; bottom: 0;
+
+
+Running 1 test using 1 worker
+
+
+[1/1] e2e/marks.spec.ts:169:1 › no button moves with the bar, nothing ends under it or the buttons, and the keyboard reaches them last
+  1) e2e/marks.spec.ts:169:1 › no button moves with the bar, nothing ends under it or the buttons, and the keyboard reaches them last 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 12
+    Received: 149.234375
+
+      179 |     const [, , left, right] = before.at(-1)!
+      180 |     expect([left.height, right.height]).toEqual([56, 56])
+    > 181 |     expect(height - right.y - right.height).toBe(12)
+          |                                             ^
+      182 |     expect(right.x - left.x - left.width).toBeCloseTo(8)
+      183 |     expect(right.width / left.width).toBeCloseTo(1.15)
+      184 |     await expect(page.locator('.lv-dock svg').first()).toBeVisible({ visible: width > 350 })
+        at /tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/e2e/marks.spec.ts:181:45
+
+    Error Context: test-results/marks-no-button-moves-with-99c45--keyboard-reaches-them-last/error-context.md
+
+
+  1 failed
+    e2e/marks.spec.ts:169:1 › no button moves with the bar, nothing ends under it or the buttons, and the keyboard reaches them last 

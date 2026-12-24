@@ -1,0 +1,38 @@
+Broken on purpose: a new tap on one that is not stored makes a new mark
+src/marks.ts: if (!mark || !same)  ->  if (!mark || !same || mark.state === 'failed')
+
+
+Running 1 test using 1 worker
+
+
+[1/1] e2e/marks.spec.ts:93:1 › a mark that is refused or gets no answer in 10 seconds says so, and a new tap sends the same one
+  1) e2e/marks.spec.ts:93:1 › a mark that is refused or gets no answer in 10 seconds says so, and a new tap sends the same one 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status').last()
+    Expected: "Lam født 03:12"
+    Received: "Lam født 03:13"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status').last() with timeout 5000ms
+      - waiting for getByRole('status').last()
+        14 × locator resolved to <div role="status">…</div>
+           - unexpected value "Lam født 03:13"
+
+
+      115 |   await lamb(page).tap()
+      116 |   await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
+    > 117 |   await expect(bar(page)).toHaveText('Lam født 03:12')
+          |                           ^
+      118 |   expect(await saves(), 'the mark that is there').toEqual([first])
+      119 | })
+      120 |
+        at /tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/e2e/marks.spec.ts:117:27
+
+    Error Context: test-results/marks-a-mark-that-is-refus-33e17--new-tap-sends-the-same-one/error-context.md
+
+
+  1 failed
+    e2e/marks.spec.ts:93:1 › a mark that is refused or gets no answer in 10 seconds says so, and a new tap sends the same one 

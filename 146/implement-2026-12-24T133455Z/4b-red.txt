@@ -1,0 +1,38 @@
+Broken on purpose: the phone waits for ever for the answer
+src/marks.ts: , signal: <redacted>(PATIENCE)  ->  
+
+
+Running 1 test using 1 worker
+
+
+[1/1] e2e/marks.spec.ts:93:1 › a mark that is refused or gets no answer in 10 seconds says so, and a new tap sends the same one
+  1) e2e/marks.spec.ts:93:1 › a mark that is refused or gets no answer in 10 seconds says so, and a new tap sends the same one 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status').last()
+    Expected: "Lam født 03:12 er ikke lagret."
+    Received: "Lam født 03:12Lagrer"
+    Timeout:  12000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status').last() with timeout 12000ms
+      - waiting for getByRole('status').last()
+        28 × locator resolved to <div role="status">…</div>
+           - unexpected value "Lam født 03:12Lagrer"
+
+
+       99 |   const tapped = Date.now()
+      100 |   await lamb(page).tap()
+    > 101 |   await expect(bar(page)).toHaveText('Lam født 03:12 er ikke lagret.', inTime)
+          |                           ^
+      102 |   expect(Date.now() - tapped).toBeGreaterThan(9_500)
+      103 |   await expect(bar(page).locator('.lv-undo')).toHaveCSS('border-style', 'dashed')
+      104 |   await expectGoodPage(page)
+        at /tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/e2e/marks.spec.ts:101:27
+
+    Error Context: test-results/marks-a-mark-that-is-refus-33e17--new-tap-sends-the-same-one/error-context.md
+
+
+  1 failed
+    e2e/marks.spec.ts:93:1 › a mark that is refused or gets no answer in 10 seconds says so, and a new tap sends the same one 

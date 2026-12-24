@@ -1,0 +1,87 @@
+Broken on purpose: the log also gets the whole error
+src/db.server.ts: sourceError?.cause?.code ?? '')  ->  error)
+
+
+Running 3 tests using 2 workers
+
+
+
+[1/3] e2e/marks.spec.ts:146:5 › DATABASE_URL missing › only marking fails, the log says why without the address, and «Fjøset» never asks the database
+[2/3] e2e/marks.spec.ts:146:5 › DATABASE_URL malformed › only marking fails, the log says why without the address, and «Fjøset» never asks the database
+
+
+
+
+[3/3] e2e/marks.spec.ts:146:5 › DATABASE_URL out of reach › only marking fails, the log says why without the address, and «Fjøset» never asks the database
+
+
+  1) e2e/marks.spec.ts:146:5 › DATABASE_URL out of reach › only marking fails, the log says why without the address, and «Fjøset» never asks the database 
+
+    Error: expect(received).not.toMatch(expected)
+
+    Expected pattern: not /hemmelig|base\.|\.invalid|\.example/
+    Received string:      "➜ Listening on: http://127.0.0.1:35591/
+    The mark is not stored: Error connecting to database: TypeError: fetch failed NeonDbError: Error connecting to database: TypeError: fetch failed
+        at Zt.execute (file:///tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/.output/server/_libs/neondatabase__serverless.mjs:4768:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        at async connect (file:///tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/.output/server/_ssr/api-DufZVFKC.mjs:36:2)
+        at async storeMark (file:///tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/.output/server/_ssr/api-DufZVFKC.mjs:52:25)
+        at async options.server (file:///tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:6235:20)
+        at async callNextMiddleware (file:///tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:6161:14)
+        at async executeMiddleware$1 (file:///tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:6187:10)
+        at async Object.assign.__executeServer (file:///tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:6113:21)
+        at async handleServerAction (file:///tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:7305:10) {
+      severity: undefined,
+      code: undefined,
+      detail: undefined,
+      hint: undefined,
+      position: undefined,
+      internalPosition: undefined,
+      internalQuery: undefined,
+      where: undefined,
+      schema: undefined,
+      table: undefined,
+      column: undefined,
+      dataType: undefined,
+      constraint: undefined,
+      file: undefined,
+      line: undefined,
+      routine: undefined,
+      sourceError: TypeError: fetch failed
+          at node:internal/deps/undici/undici:15503:13
+          at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+          at async Zt.execute (file:///tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/.output/server/_libs/neondatabase__serverless.mjs:4761:9)
+          at async connect (file:///tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/.output/server/_ssr/api-DufZVFKC.mjs:36:2)
+          at async storeMark (file:///tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/.output/server/_ssr/api-DufZVFKC.mjs:52:25)
+          at async options.server (file:///tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:6235:20)
+          at async callNextMiddleware (file:///tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:6161:14)
+          at async executeMiddleware$1 (file:///tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:6187:10)
+          at async Object.assign.__executeServer (file:///tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:6113:21)
+          at async handleServerAction (file:///tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/.output/server/_ssr/ssr.mjs:7305:10) {
+        [cause]: Error: getaddrinfo ENOTFOUND api.invalid
+            at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26)
+            at GetAddrInfoReqWrap.callbackTrampoline (node:internal/async_hooks:130:17) {
+          errno: -3008,
+          code: 'ENOTFOUND',
+          syscall: 'getaddrinfo',
+          hostname: 'api.invalid'
+        }
+      }
+    }
+    "
+
+      155 |       await expect(bar(page)).toHaveText(/^Lam født \d\d:\d\d er ikke lagret\.$/, inTime)
+      156 |       expect(barn.log()).toContain(why)
+    > 157 |       expect(barn.log()).not.toMatch(/hemmelig|base\.|\.invalid|\.example/)
+          |                              ^
+      158 |       await expect(page.getByText('Kameraet sender')).toBeVisible()
+      159 |       await page.getByRole('link', { name: 'Se natta' }).tap()
+      160 |       await expect(page.getByText('Siste døgn til')).toBeVisible()
+        at /tmp/claude-0/s/562081206229/scratchpad/run.Auau/wt/146-implement/pocs/fjosopptakeren/e2e/marks.spec.ts:157:30
+
+    Error Context: test-results/marks-DATABASE-URL-out-of--27c41-et»-never-asks-the-database/error-context.md
+
+
+  1 failed
+    e2e/marks.spec.ts:146:5 › DATABASE_URL out of reach › only marking fails, the log says why without the address, and «Fjøset» never asks the database 
+  2 passed (14.5s)
