@@ -54,7 +54,10 @@ function Barn() {
           <div className="number-row">{row}</div>
           <p className="lv-facts"><span>{fact}</span><span className="lv-muted">{side}</span></p>
         </div>
-        <Link className="lv-btn" to="/natta">Se natta</Link>
+        <nav className="lv-ways">
+          <Link className="lv-btn" to="/natta">Se natta</Link>
+          <Link className="lv-btn" to="/merkinger">Merkinger</Link>
+        </nav>
         {state === 'waiting' && <ConnectLink onGone={() => title.current?.focus()} />}
         {state === 'silent' && <Retry ask={ask} onGone={() => title.current?.focus()} />}
       </div>

@@ -5,7 +5,7 @@ import { DayLine } from '../dayLine'
 import { hold, letGo } from '../held'
 import { chevronLeft } from '../icon'
 import { Retry } from '../Retry'
-import { dateAndTimeOf, dateOf, duration, HOUR, hourOf, tenOf, timeOf } from '../times'
+import { dateAndTimeOf, dateOf, duration, groupBy, HOUR, hourOf, tenOf, timeOf } from '../times'
 import { useNight } from '../useNight'
 
 export const Route = createFileRoute('/natta')({
@@ -160,13 +160,3 @@ function GapRow({ gap: { from, to }, now }: { gap: Gap; now: number }) {
 }
 
 const hourNumber = (at: number) => Math.floor(at / HOUR)
-
-/** In the order each group first turns up. */
-function groupBy(rows: Row[], groupOf: (at: number) => string | number) {
-  const groups = new Map<string | number, Row[]>()
-  for (const row of rows) {
-    const group = groupOf(row.at)
-    groups.set(group, [...(groups.get(group) ?? []), row])
-  }
-  return [...groups.values()]
-}
