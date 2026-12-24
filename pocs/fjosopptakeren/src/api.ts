@@ -3,7 +3,7 @@ import { setResponseHeader } from '@tanstack/react-start/server'
 import { dropMark, listMarks, storeMark, storePhone } from './db.server'
 import { publicKey } from './keyPair.server'
 import { numbers, type Numbers } from './numbers'
-import { askCamera, farmCamera, receiverHost, toTime } from './receiver.server'
+import { askCamera, farmCamera, helperPageUrl, receiverHost, toTime } from './receiver.server'
 import { isTen } from './times'
 
 export type Picture = { id: string; receivedAt: number }
@@ -41,6 +41,9 @@ export const reached = createServerFn().handler(async (): Promise<Reached> => {
   })])
   return { ...seen, ...setup }
 })
+
+/** The address of the page that finds the camera and sets it up. Each has a pass of its own, for 15 minutes. */
+export const helperPage = createServerFn({ method: 'POST' }).handler(helperPageUrl)
 
 export type Account = { server: string; port: number; user: string; password: string }
 

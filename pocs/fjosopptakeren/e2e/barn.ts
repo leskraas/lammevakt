@@ -85,7 +85,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
     const [app, http, ftp] = await freePorts(3)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
-    writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
+    writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\npassive_address = "203.0.113.5"\n[cameras]\ncam-1 = "made-up"\n`)
     const receiverUrl = `http://127.0.0.1:${http}`
     const env: NodeJS.ProcessEnv = { ...process.env, RECEIVER_URL: receiverUrl, RECEIVER_KEY: appKey, FARM_CODE: farmCode, DATABASE_URL: databaseUrl, VAPID_PUBLIC_KEY: keyPair.public, VAPID_PRIVATE_KEY: keyPair.private, HOST: '127.0.0.1', PORT: String(app) }
     if (preload) env.NODE_OPTIONS = `--import data:text/javascript,${encodeURIComponent(preload)}`

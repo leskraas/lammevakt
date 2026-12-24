@@ -22,6 +22,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from receiver.ftp import RateLimit
+from receiver.passes import Passes
 from receiver.tries import CodeTries
 
 ROOT = Path(__file__).parent.parent
@@ -88,9 +89,9 @@ class ReceiverTest(unittest.TestCase):
     def log(self):
         return (self.folder / "log").read_text()
 
-    def ask(self, path, authorization=f"Bearer {KEY}", method="GET"):
+    def ask(self, path, authorization=f"Bearer {KEY}", method="GET", body=None):
         """The status, the headers (without the time) and the body."""
-        request = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", method=method)
+        request = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", method=method, data=body)
         if authorization is not None:
             request.add_header("Authorization", authorization)
         try:
@@ -180,7 +181,7 @@ class ReceiverTest(unittest.TestCase):
         self.start()
         paths = ("/", "/cameras/cam-1/newest", "/cameras/cam-9/newest", "/cameras/cam-1/day", "/cameras/cam-1/week",
                  "/cameras/cam-1/setup", "/cameras/cam-1/pictures/a", "/code/right", "/code/wrong", "/kamera.html",
-                 "/kamera/")
+                 "/kamera/", "/cameras/cam-1/pass", "/cameras/cam-9/pass")
         wrong = (None, "", "Bearer", "Bearer wrong", KEY)
         answers = {self.ask(path, sent, method)
                    for path in paths for sent in wrong for method in ("GET", "POST")}
@@ -715,6 +716,45 @@ class ReceiverTest(unittest.TestCase):
             for rule in ("default-src 'none'", "script-src 'self'", "img-src http:", "connect-src http:", "form-action 'none'"):
                 self.assertIn(rule, headers["Content-Security-Policy"])
             self.assertEqual(self.ask(path, None, "POST")[0], 401)
+
+    def test_33_a_pass_opens_only_the_upload_account_and_its_logins_and_is_in_no_log(self):
+        self.start()
+        told = {"host": "fjos.example.no", "app": "https://app.example.no"}
+        status, _, body = self.ask("/cameras/cam-1/pass", method="POST", body=json.dumps(told).encode())
+        answer = json.loads(body)
+        self.assertEqual((status, answer["address"]), (200, "127.0.0.2"))
+        name = f"Bearer {answer['pass']}"
+
+        status, headers, body = self.ask("/kamera/pass", name)
+        setup = json.loads(body)
+        self.assertEqual((status, dict(headers)["Cache-Control"]), (200, "no-store"))
+        self.assert_just_now(setup.pop("now"))
+        account = {"host": told["host"], "port": self.ftp_port, "user": "cam-1", "password": PASSWORD}
+        self.assertEqual(setup, {"app": told["app"], "ftp": account, "loggedInAt": None, "wrongPasswordAt": None})
+        self.upload(self.camera(), "a.jpg", PICTURE)
+        self.assert_just_now(json.loads(self.ask("/kamera/pass", name)[2])["loggedInAt"])
+
+        picture = f"/cameras/cam-1/pictures/{self.newest()['id']}"
+        for path in (picture, "/cameras/cam-1/newest", "/cameras/cam-1/setup", "/cameras/cam-1/day", "/code/right"):
+            for method in ("GET", "POST"):
+                self.assertEqual(self.ask(path, name, method)[0], 401, path)
+        self.assertEqual(self.ask("/cameras/cam-2/pass", name, "POST")[0], 401)
+        for wrong in (None, "", "Bearer ", "Bearer wrong", f"Bearer {KEY}"):
+            self.assertEqual(self.ask("/kamera/pass", wrong)[0], 401, wrong)
+        self.assertEqual(self.ask("/cameras/cam-9/pass", method="POST", body=b"{}")[0], 404)
+        for wrong in (None, b"", b"{", b"{}", b"[]", b'{"host": "", "app": "a"}', b'{"host": "a", "app": 1}'):
+            self.assertEqual(self.ask("/cameras/cam-1/pass", method="POST", body=wrong)[0], 400, wrong)
+        self.assertNotIn(answer["pass"], self.log())
+
+    def test_34_a_pass_lasts_15_minutes(self):
+        passes = Passes()
+        with patch("receiver.passes.time.monotonic") as clock:
+            clock.return_value = 1000
+            name = passes.give("cam-1")
+            clock.return_value = 1000 + 15 * 60 - 1
+            self.assertEqual((passes.opens(name), passes.opens("")), ("cam-1", None))
+            clock.return_value = 1000 + 15 * 60
+            self.assertIsNone(passes.opens(name))
 
 
 if __name__ == "__main__":

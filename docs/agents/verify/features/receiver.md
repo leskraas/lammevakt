@@ -15,15 +15,16 @@
   minute or at once) or aimed outside its folder is not stored, and the log says why.
 - An unknown camera gets its own answer.
 - Counts wrong farm codes: the tenth within 10 minutes, and every try for 10 minutes after it, is refused.
-- Nothing without the app's key, but for the page that finds the camera ([camera-page.md](camera-page.md)).
+- Gives the app a pass for 15 minutes, which opens the upload account and its logins, and nothing else.
+- Nothing without the app's key or a pass, but for the page that finds the camera ([camera-page.md](camera-page.md)).
 - The receiver does not start with wrong settings.
 
 ## How to get to it
 
 Launch it as [the guide](../README.md) says. The app's addresses are
 `GET /cameras/<camera>/newest`, `GET /cameras/<camera>/day`, `GET /cameras/<camera>/week` ([numbers.md](numbers.md)),
-`GET /cameras/<camera>/setup`, `GET /cameras/<camera>/ten-minutes/<YYYY-MM-DDTHH:M0Z>`, `GET /cameras/<camera>/pictures/<id>`, `POST /code/right` and
-`POST /code/wrong`.
+`GET /cameras/<camera>/setup`, `GET /cameras/<camera>/ten-minutes/<YYYY-MM-DDTHH:M0Z>`, `GET /cameras/<camera>/pictures/<id>`, `POST /cameras/<camera>/pass`, `POST /code/right` and
+`POST /code/wrong`. With a pass and not the key: `GET /kamera/pass`.
 
 ## Driving it over FTP
 
@@ -123,6 +124,9 @@ ftp -T "$QA_DIR/test.txt" "ftp://127.0.0.1:$FTP_PORT/"; setup   # "notStored": {
 setup cam-2                    # its own user, and three null
 { cat "$QA_DIR/log"; setup; } | grep -c tried-password; grep -rl tried-password "$QA_DIR/data"   # 0, and no file
 ```
+
+A pass, with `$PASS` from the `curl` in [camera-page.md](camera-page.md): `/kamera/pass` gives 200 with it, and 401 with the key;
+every other address gives 401 with it; and `grep -c "$PASS" "$QA_DIR/log"` prints 0.
 
 The count of farm codes. It needs a receiver that has just started, since only a restart or 10 minutes forgets it:
 
