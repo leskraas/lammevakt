@@ -14,8 +14,11 @@ came and how old it is by the receiver's clock. While it is open it asks the rec
 without a picture it says that it can't see the barn, and after 5 seconds without an answer that it gets none.
 
 «Måtte hjelpe» and «Lam født nå» at the bottom of «Fjøset» store a mark with one tap (`src/marks.ts`), in Neon through
-`src/db.server.ts`. The app makes its own table at the first mark, and no page asks the database, so that Neon can sleep.
+`src/db.server.ts`. The app makes its own tables the first time it stores something, and no page asks the database, so that Neon can sleep.
 «Angre» in the bar takes the mark back, by its id.
+
+«Varsler», `/varsler`, turns alerts on for the phone: one tap stores its push subscription in the same database (`src/alerts.ts`).
+No alert is sent yet, and no page links to it (#20). It needs the key pair under «Put it online», also with `pnpm dev`.
 
 «Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first,
 with each gap of more than 10 minutes where it was, and a line over the whole day.
@@ -70,6 +73,17 @@ For the owner, in this order:
    | `RECEIVER_KEY` | the key from the receiver's settings |
    | `CAMERA` | only when it is not `cam-1` |
    | `DATABASE_URL` | the address of a Neon database that nothing else uses, `postgres://…`. For production only |
+   | `VAPID_PUBLIC_KEY` | the public key of the pair for alerts. Not secret: each phone gets it. For production only |
+   | `VAPID_PRIVATE_KEY` | the private key of the same pair. **Secret**: enter it here and nowhere else. For production only |
+
+   Make the pair on your own machine, once, and copy each key into its setting:
+
+   ```bash
+   npx web-push@4.0.0 generate-vapid-keys
+   ```
+
+   A new pair ends every phone's subscription, so each phone must then turn alerts on again.
+   A phone that had them on does not notice yet: «Varsler» still says «Varsler er på», without a button (#20).
 
 3. **Put the app online**: deploy `main`, and type the code. What it says when a setting is wrong:
 
@@ -79,6 +93,7 @@ For the owner, in this order:
    | «Feil kode. Prøv igjen.» for the right code | `FARM_CODE` is mistyped. The log says nothing |
    | «Får ikke kontakt med Lammevakt» on «Fjøset», behind the code | `CAMERA` is wrong, when it is there from the start. The log says why |
    | «Lam født 03:12 er ikke lagret.» for every mark | `DATABASE_URL` is missing or wrong. All else works. The log says why, without the address |
+   | «Ikke slått på. Får ikke kontakt med Lammevakt.» on «Varsler» | `VAPID_PUBLIC_KEY` or `VAPID_PRIVATE_KEY` is missing or wrong, or they are not from the same pair, or `DATABASE_URL` is wrong. All else works. The log says which, without the keys. When the log says nothing, the phone could not subscribe or could not reach the app |
 
 The code must be hard to guess: Fødselsuret opens with the same one, and each app allows ten wrong tries per 10 minutes. The app only checks that it has
 10 to 200 characters. For a new code, small letters, digits and single hyphens are easy to type on a phone. Change it in
@@ -93,7 +108,7 @@ Open the page in Safari and type the code there first, then add it to the home s
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
 uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
-`docs/agents/verify/features/newest-picture.md`, and `connect-camera.md`, `natta.md`, `ten-minutes.md` and `marks.md` beside it.
+`docs/agents/verify/features/newest-picture.md`, and `connect-camera.md`, `natta.md`, `ten-minutes.md`, `marks.md` and `alerts.md` beside it.
 
 ## The receiver
 
