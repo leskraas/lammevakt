@@ -1,0 +1,32 @@
+Broken in src/styles.css:
+- @media (max-width: 319px) { :root { --marks
++ @media (max-width: 100px) { :root { --marks
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/marks.spec.ts:428:1 › «Angre» and «Prøv igjen» are 48 px high and reached with the keyboard, and nothing ends under the bar with them (2.4s)
+
+
+  1) e2e/marks.spec.ts:428:1 › «Angre» and «Prøv igjen» are 48 px high and reached with the keyboard, and nothing ends under the bar with them 
+
+    Error: the end of the page at 195 px
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 240.125
+    Received:    254.078125
+
+      439 |       await page.evaluate(() => scrollTo(0, 1e6))
+      440 |       const end = (await page.getByRole('link', { name: 'Tall for 7 dager' }).boundingBox())!
+    > 441 |       expect(end.y + end.height, `the end of the page at ${width} px`).toBeLessThanOrEqual(said.y)
+          |                                                                        ^
+      442 |     }
+      443 |     await page.getByRole('link', { name: 'Tall for 7 dager' }).focus()
+      444 |     await page.keyboard.press('Tab')
+        at /tmp/claude-0/s/503712622659/scratchpad/run/wt/147-implement/pocs/fjosopptakeren/e2e/marks.spec.ts:441:72
+
+    Error Context: test-results/marks-«Angre»-and-«Prøv-ig-2e55f-nds-under-the-bar-with-them/error-context.md
+
+  1 failed
+    e2e/marks.spec.ts:428:1 › «Angre» and «Prøv igjen» are 48 px high and reached with the keyboard, and nothing ends under the bar with them 

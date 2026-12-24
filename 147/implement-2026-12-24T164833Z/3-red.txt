@@ -1,0 +1,50 @@
+Broken in src/marks.ts:
+-     if (last[kind]?.id === id) delete last[kind]
++     if (last[kind]?.id === -1) delete last[kind]
+
+
+Running 2 tests using 2 workers
+
+  ✘  2 e2e/marks.spec.ts:232:3 › a tap on the same button while «Angre» is on its way makes a new mark that stays stored when «Angre» is refused (3.0s)
+  ✘  1 e2e/marks.spec.ts:232:3 › a tap on the same button while «Angre» is on its way makes a new mark that stays stored when «Angre» goes through (3.1s)
+
+
+  1) e2e/marks.spec.ts:232:3 › a tap on the same button while «Angre» is on its way makes a new mark that stays stored when «Angre» goes through 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 3
+    Received: 2
+
+      246 |     await lamb(page).tap()
+      247 |     await expect(angre(page)).toHaveAttribute('aria-busy', 'false')
+    > 248 |     expect(sent.length).toBe(3)
+          |                         ^
+      249 |     const undone = sent[1].response()
+      250 |     answer()
+      251 |     if (end === 'goes through') {
+        at /tmp/claude-0/s/503712622659/scratchpad/run/wt/147-implement/pocs/fjosopptakeren/e2e/marks.spec.ts:248:25
+
+    Error Context: test-results/marks-a-tap-on-the-same-bu-78ac6-d-when-«Angre»-goes-through/error-context.md
+
+  2) e2e/marks.spec.ts:232:3 › a tap on the same button while «Angre» is on its way makes a new mark that stays stored when «Angre» is refused 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 3
+    Received: 2
+
+      246 |     await lamb(page).tap()
+      247 |     await expect(angre(page)).toHaveAttribute('aria-busy', 'false')
+    > 248 |     expect(sent.length).toBe(3)
+          |                         ^
+      249 |     const undone = sent[1].response()
+      250 |     answer()
+      251 |     if (end === 'goes through') {
+        at /tmp/claude-0/s/503712622659/scratchpad/run/wt/147-implement/pocs/fjosopptakeren/e2e/marks.spec.ts:248:25
+
+    Error Context: test-results/marks-a-tap-on-the-same-bu-f044f-red-when-«Angre»-is-refused/error-context.md
+
+  2 failed
+    e2e/marks.spec.ts:232:3 › a tap on the same button while «Angre» is on its way makes a new mark that stays stored when «Angre» goes through 
+    e2e/marks.spec.ts:232:3 › a tap on the same button while «Angre» is on its way makes a new mark that stays stored when «Angre» is refused 

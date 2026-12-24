@@ -1,0 +1,39 @@
+Broken in src/db.server.ts:
+-   await ask('The mark is not removed', 'delete from mark where id = $1 and camera = $2', [id, camera])
++   if (!(await ask('The mark is not removed', 'delete from mark where id = $1 and camera = $2 returning id', [id, camera])).length) throw new Error('Gone')
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/marks.spec.ts:193:1 › «Angre» refused or without an answer in 10 seconds says so, and «Prøv igjen» takes back that mark alone, also when it is already gone (19.0s)
+
+
+  1) e2e/marks.spec.ts:193:1 › «Angre» refused or without an answer in 10 seconds says so, and «Prøv igjen» takes back that mark alone, also when it is already gone 
+
+    Error: expect(locator).toBeEmpty() failed
+
+    Locator:  getByRole('status').last()
+    Expected: empty
+    Received: notEmpty
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeEmpty" getByRole('status').last() with timeout 5000ms
+      - waiting for getByRole('status').last()
+        14 × locator resolved to <div role="status">…</div>
+           - unexpected value "notEmpty"
+
+
+      223 |   await page.unroute('**/_serverFn/**')
+      224 |   await page.keyboard.press('Enter')
+    > 225 |   await expect(bar(page)).toBeEmpty()
+          |                           ^
+      226 |   await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeFocused()
+      227 |   expect((await resend(page, sent[0])).id, 'the other mark is still there').toBe(other.id)
+      228 |   expect((await resend(page, sent[1])).id, 'the mark was gone').not.toBe(mine.id)
+        at /tmp/claude-0/s/503712622659/scratchpad/run/wt/147-implement/pocs/fjosopptakeren/e2e/marks.spec.ts:225:27
+
+    Error Context: test-results/marks-«Angre»-refused-or-w-b0292-lso-when-it-is-already-gone/error-context.md
+
+  1 failed
+    e2e/marks.spec.ts:193:1 › «Angre» refused or without an answer in 10 seconds says so, and «Prøv igjen» takes back that mark alone, also when it is already gone 

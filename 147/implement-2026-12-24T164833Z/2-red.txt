@@ -1,0 +1,39 @@
+Broken in src/marks.ts:
+- removeMark({ data: id, signal: <redacted>(MARK_PATIENCE) })
++ removeMark({ data: id })
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/marks.spec.ts:193:1 › «Angre» refused or without an answer in 10 seconds says so, and «Prøv igjen» takes back that mark alone, also when it is already gone (16.8s)
+
+
+  1) e2e/marks.spec.ts:193:1 › «Angre» refused or without an answer in 10 seconds says so, and «Prøv igjen» takes back that mark alone, also when it is already gone 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('status').last().getByRole('button', { name: 'Prøv igjen' })
+    Expected: "false"
+    Received: "true"
+    Timeout:  12000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('status').last().getByRole('button', { name: 'Prøv igjen' }) with timeout 12000ms
+      - waiting for getByRole('status').last().getByRole('button', { name: 'Prøv igjen' })
+        28 × locator resolved to <button type="button" aria-busy="true" class="lv-btn lv-bare" aria-describedby="_R_5b6_">Prøv igjen</button>
+           - unexpected value "true"
+
+
+      217 |   await expect(again(page)).toHaveAttribute('aria-busy', 'true')
+      218 |   await expectGoodPage(page)
+    > 219 |   await expect(again(page)).toHaveAttribute('aria-busy', 'false', inTime)
+          |                             ^
+      220 |   expect(Date.now() - tapped).toBeGreaterThan(9_500)
+      221 |   await expect(bar(page)).toHaveText('Lam født 03:12 er ikke angret.Prøv igjen')
+      222 |
+        at /tmp/claude-0/s/503712622659/scratchpad/run/wt/147-implement/pocs/fjosopptakeren/e2e/marks.spec.ts:219:29
+
+    Error Context: test-results/marks-«Angre»-refused-or-w-b0292-lso-when-it-is-already-gone/error-context.md
+
+  1 failed
+    e2e/marks.spec.ts:193:1 › «Angre» refused or without an answer in 10 seconds says so, and «Prøv igjen» takes back that mark alone, also when it is already gone 

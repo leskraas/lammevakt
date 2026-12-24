@@ -1,0 +1,39 @@
+Broken in src/routes/index.tsx:
+- title.current?.focus({ preventScroll: true })
++ undefined
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/marks.spec.ts:158:1 › «Angre» takes the stored mark back: the bar goes, nothing moves, and the focus is on the heading (10.0s)
+
+
+  1) e2e/marks.spec.ts:158:1 › «Angre» takes the stored mark back: the bar goes, nothing moves, and the focus is on the heading 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('heading', { name: 'Fjøset' })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" getByRole('heading', { name: 'Fjøset' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Fjøset' })
+        14 × locator resolved to <h1 class="lv-h1" tabindex="-1">Fjøset</h1>
+           - unexpected value "inactive"
+
+
+      183 |   answer()
+      184 |   await expect(bar(page)).toBeEmpty()
+    > 185 |   await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeFocused()
+          |                                                               ^
+      186 |   expect(await places()).toEqual(before)
+      187 |   expect(sent.length, 'one save, and one «Angre» for the two taps').toBe(2)
+      188 |   await page.unroute('**/_serverFn/**')
+        at /tmp/claude-0/s/503712622659/scratchpad/run/wt/147-implement/pocs/fjosopptakeren/e2e/marks.spec.ts:185:63
+
+    Error Context: test-results/marks-«Angre»-takes-the-st-a48e5-the-focus-is-on-the-heading/error-context.md
+
+  1 failed
+    e2e/marks.spec.ts:158:1 › «Angre» takes the stored mark back: the bar goes, nothing moves, and the focus is on the heading 

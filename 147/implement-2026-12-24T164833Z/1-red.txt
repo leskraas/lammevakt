@@ -1,0 +1,31 @@
+Broken in src/db.server.ts:
+- 'delete from mark where id = $1 and camera = $2'
++ 'delete from mark where id = $1 and camera = $2 and false'
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/marks.spec.ts:158:1 › «Angre» takes the stored mark back: the bar goes, nothing moves, and the focus is on the heading (5.3s)
+
+
+  1) e2e/marks.spec.ts:158:1 › «Angre» takes the stored mark back: the bar goes, nothing moves, and the focus is on the heading 
+
+    Error: the mark was gone
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not 1
+
+      188 |   await page.unroute('**/_serverFn/**')
+      189 |   const [{ id }] = await saves()
+    > 190 |   expect((await resend(page, sent[0])).id, 'the mark was gone').not.toBe(id)
+          |                                                                     ^
+      191 | })
+      192 |
+      193 | test('«Angre» refused or without an answer in 10 seconds says so, and «Prøv igjen» takes back that mark alone, also when it is already gone', async ({ page, barn }) => {
+        at /tmp/claude-0/s/503712622659/scratchpad/run/wt/147-implement/pocs/fjosopptakeren/e2e/marks.spec.ts:190:69
+
+    Error Context: test-results/marks-«Angre»-takes-the-st-a48e5-the-focus-is-on-the-heading/error-context.md
+
+  1 failed
+    e2e/marks.spec.ts:158:1 › «Angre» takes the stored mark back: the bar goes, nothing moves, and the focus is on the heading 

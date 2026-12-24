@@ -1,0 +1,32 @@
+Broken in src/styles.css:
+- width: auto; min-height: 48px; }
+.lv-undo .lv-btn:active
++ width: auto; min-height: 40px; }
+.lv-undo .lv-btn:active
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/marks.spec.ts:428:1 › «Angre» and «Prøv igjen» are 48 px high and reached with the keyboard, and nothing ends under the bar with them (2.4s)
+
+
+  1) e2e/marks.spec.ts:428:1 › «Angre» and «Prøv igjen» are 48 px high and reached with the keyboard, and nothing ends under the bar with them 
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 48
+    Received:    40
+
+      434 |     for (const [width, height] of [[195, 422], [251, 568], [319, 568], [320, 568], [390, 664], [1440, 900]]) {
+      435 |       await page.setViewportSize({ width, height })
+    > 436 |       expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(48)
+          |                                                    ^
+      437 |       const said = (await page.locator('.lv-undo').boundingBox())!
+      438 |       expect(said.y + said.height).toBeCloseTo(height - 80)
+      439 |       await page.evaluate(() => scrollTo(0, 1e6))
+        at /tmp/claude-0/s/503712622659/scratchpad/run/wt/147-implement/pocs/fjosopptakeren/e2e/marks.spec.ts:436:52
+
+    Error Context: test-results/marks-«Angre»-and-«Prøv-ig-2e55f-nds-under-the-bar-with-them/error-context.md
+
+  1 failed
+    e2e/marks.spec.ts:428:1 › «Angre» and «Prøv igjen» are 48 px high and reached with the keyboard, and nothing ends under the bar with them 
