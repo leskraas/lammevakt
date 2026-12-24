@@ -274,6 +274,7 @@ for (const end of ['goes through', 'is refused'] as const) {
     answer()
     if (end === 'goes through') {
       await (await undone)!.finished()
+      await page.waitForTimeout(700) // the answer is held back for up to 600 ms
       await expect(bar(page), 'the bar is the new mark’s').toHaveText(/^Lam født \d\d:\d\dAngre$/)
     } else {
       await expect(bar(page)).toHaveText(/er ikke angret\.Prøv igjen$/)
@@ -294,6 +295,31 @@ for (const end of ['goes through', 'is refused'] as const) {
     expect((await resend(page, sent[before])).id).toBe(third.id)
   })
 }
+
+test('a tap on the other button while «Angre» is on its way keeps the bar when «Angre» goes through', async ({ page, barn }) => {
+  await open(page, barn.url)
+  const sent = sentOf(page)
+  const saves = savesOf(page)
+  await lamb(page).tap()
+  await expect(angre(page)).toBeVisible()
+  let answer = () => {}
+  const held = new Promise<void>((resolve) => (answer = resolve))
+  await onSave(page, async (route) => {
+    if (route.request() === sent[1]) await held
+    await route.continue()
+  })
+  await angre(page).tap()
+  await helped(page).tap()
+  await expect(bar(page)).toHaveText(/^Måtte hjelpe \d\d:\d\dAngre$/)
+  const undone = sent[1].response()
+  answer()
+  await (await undone)!.finished()
+  await page.waitForTimeout(700) // the answer is held back for up to 600 ms
+  await expect(bar(page)).toHaveText(/^Måtte hjelpe \d\d:\d\dAngre$/)
+  const [first, second] = await saves()
+  expect((await resend(page, sent[2])).id, 'the new mark is still there').toBe(second.id)
+  expect((await resend(page, sent[0])).id, 'the first mark was gone').not.toBe(first.id)
+})
 
 test('back from «Natta» a tap has the receiver’s time before the receiver has answered again', async ({ page, barn }) => {
   barn.setClock(NOW)
@@ -367,6 +393,29 @@ test('the server takes only the two kinds and a real time, and the camera from i
   await send((body) => body.replace('["kind","at"],"v":[', '["camera","kind","at"],"v":[{"t":1,"s":"cam-9"},'))
   await expect(bar(page).getByRole('img', { name: 'Lagret' })).toBeVisible()
   expect(await saves()).toMatchObject([{ id: 1, camera: 'cam-1', kind: 'helped' }])
+})
+
+test('the server takes back a mark by a real id only', async ({ page, barn }) => {
+  await open(page, barn.url)
+  const sent = sentOf(page)
+  const saves = savesOf(page)
+  await helped(page).tap()
+  await expect(angre(page)).toBeVisible()
+  const [{ id }] = await saves()
+  for (const wrong of [{ t: 0, s: 0 }, { t: 0, s: 1.5 }, { t: 0, s: 2 ** 31 }, { t: 1, s: '1 or 1=1' }]) {
+    const answer = page.waitForResponse((answer) => answer.request().method() === 'POST')
+    await onSave(page, (route) => {
+      const body = route.request().postData()!
+      const changed = body.replace(`{"t":0,"s":${id}}`, JSON.stringify(wrong))
+      expect(changed, 'the id is changed').not.toBe(body)
+      return route.continue({ postData: changed })
+    })
+    await bar(page).getByRole('button').tap()
+    expect(await (await answer).text()).toContain('Not a mark')
+    await expect(again(page)).toHaveAttribute('aria-busy', 'false')
+    await page.unroute('**/_serverFn/**')
+  }
+  expect((await resend(page, sent[0])).id, 'the mark is still there').toBe(id)
 })
 
 for (const [what, databaseUrl, why] of [
