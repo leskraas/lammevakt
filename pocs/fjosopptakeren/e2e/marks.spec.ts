@@ -156,38 +156,45 @@ test('back from «Natta» a tap has the receiver’s time before the receiver ha
   expect(Math.abs((await saves())[0].at - Date.parse(NOW))).toBeLessThan(15_000)
 })
 
-test('on a small phone, and with text at 200 %, the bar’s words stand clear of «Lagrer» and still when it goes', async ({ page, barn }) => {
-  await open(page, barn.url)
-  let answer = () => {}
-  await onSave(page, async (route) => {
-    await new Promise<void>((resolve) => (answer = resolve))
-    await route.continue()
-  })
-  const words = bar(page).locator('p')
-  const sizes = [180, 195, 250, 251, 280, 319, 320, 390]
-  const places = async () => {
-    const at = []
-    for (const width of sizes) {
-      await page.setViewportSize({ width, height: 844 })
-      at.push(await words.evaluate((p) => {
-        const range = document.createRange()
-        range.selectNodeContents(p)
-        return Array.from(range.getClientRects(), ({ x, y, right, bottom }) => ({ x, y, right, bottom }))
-      }))
+for (const where of ['«Fjøset»', 'the ten minutes']) {
+  test(`on a small phone, with text at 200 % and on its side, the words of the bar in ${where} stand clear of «Lagrer» and still when it goes`, async ({ page, barn }) => {
+    await (where === '«Fjøset»' ? open(page, barn.url) : openTen(page, barn))
+    let answer = () => {}
+    await onSave(page, async (route) => {
+      await new Promise<void>((resolve) => (answer = resolve))
+      await route.continue()
+    })
+    const words = bar(page).locator('p')
+    const sizes = [...[180, 195, 250, 251, 280, 319, 320, 332, 339, 340, 390].map((width) => ({ width, height: 844 })), ...[560, 568, 590, 604, 844].map((width) => ({ width, height: 320 }))]
+    const places = async () => {
+      const at = []
+      for (const size of sizes) {
+        await page.setViewportSize(size)
+        at.push(await words.evaluate((p) => {
+          const range = document.createRange()
+          range.selectNodeContents(p)
+          return Array.from(range.getClientRects(), ({ x, y, right, bottom }) => ({ x, y, right, bottom }))
+        }))
+      }
+      return at
     }
-    return at
-  }
-  await helped(page).tap() // the longest words
-  await expect(bar(page)).toContainText('Lagrer')
-  const before = await places()
-  for (const [i, width] of sizes.entries()) {
-    await page.setViewportSize({ width, height: 844 })
-    const lagrer = (await bar(page).getByText('Lagrer').boundingBox())!
-    for (const line of before[i]) expect(line.right + 4 <= lagrer.x || line.bottom <= lagrer.y + 1, `clear of «Lagrer» at ${width} px`).toBe(true)
-  }
-  answer()
-  await expectStored(page)
-  expect(await places()).toEqual(before)
+    await helped(page).tap() // the longest words
+    await expect(bar(page)).toContainText('Lagrer')
+    const before = await places()
+    for (const [i, size] of sizes.entries()) {
+      await page.setViewportSize(size)
+      const lagrer = (await bar(page).getByText('Lagrer').boundingBox())!
+      for (const line of before[i]) expect(line.right + 4 <= lagrer.x || line.bottom <= lagrer.y + 1, `clear of «Lagrer» at ${size.width} px`).toBe(true)
+    }
+    answer()
+    await expectStored(page)
+    const after = await places()
+    for (const [i, { width }] of sizes.entries()) expect(after[i], `still at ${width} px`).toEqual(before[i])
+  })
+}
+
+test('«Måtte hjelpe» with its icon is on one line from 351 px', async ({ page, barn }) => {
+  await open(page, barn.url)
   for (const width of [351, 360]) {
     await page.setViewportSize({ width, height: 844 })
     const lines = await helped(page).evaluate((button) => {
@@ -195,7 +202,7 @@ test('on a small phone, and with text at 200 %, the bar’s words stand clear of
       range.selectNodeContents(button.lastChild!)
       return range.getClientRects().length
     })
-    expect(lines, `«Måtte hjelpe» on one line at ${width} px`).toBe(1)
+    expect(lines, `at ${width} px`).toBe(1)
   }
 })
 

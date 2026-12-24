@@ -440,7 +440,8 @@ html:has(.lv-marks) {
   width: 20px;
   height: 20px;
 }
-@media (max-width: 319px) { /* «Lagrer» gets its own line, which keeps its room when it is stored, so the words stand still */
+.lv-marks > [role=status] { container-type: inline-size; }
+@container (max-width: 339px) { /* by the bar's room, not the window's: «Lagrer» gets its own line, which keeps its room when it is stored, so the words stand still */
   .lv-marks .lv-undo {
     flex-wrap: wrap;
     align-content: center;

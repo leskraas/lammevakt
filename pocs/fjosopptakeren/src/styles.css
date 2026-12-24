@@ -80,7 +80,8 @@ html:has(.lv-marks) { scroll-padding-bottom: var(--marks); } /* what has the key
 .lv-undo p { flex: 1; min-width: 0; }
 .lv-undo-failed { border: 1px dashed var(--edge); font-size: 16px; }
 .lv-check { flex: none; width: 20px; height: 20px; }
-@media (max-width: 319px) { /* «Lagrer» gets its own line, which keeps its room when it is stored, so the words stand still */
+.lv-marks > [role=status] { container-type: inline-size; }
+@container (max-width: 339px) { /* by the bar's room, not the window's: «Lagrer» gets its own line, which keeps its room when it is stored, so the words stand still */
   .lv-undo { flex-wrap: wrap; align-content: center; gap: 0 8px; }
   .lv-check + p + .lv-muted { flex: 0 0 100%; min-height: 1.35em; padding-left: 28px; }
 }

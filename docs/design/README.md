@@ -200,8 +200,8 @@ with the reason and only «Forkast».
 the bar 12 px above them. The page keeps `--marks` free at its end, so no button moves with the bar. The bar says
 «Lam født 03:12» at once, with «Lagrer» in `muted` and room for the check (`lv-check`), then with the check. A mark that is
 not stored has no check, and a dashed edge: «Lam født 03:12 er ikke lagret.» Until a tap works the buttons have no surface
-and `muted` words. At 350 px and narrower the icons go, and under 320 px «Lagrer» stands on a line of its own under the words,
-which keeps its room when the check comes.
+and `muted` words. At 350 px and narrower the icons go. Where the bar has under 340 px, with its 16 px on each side, «Lagrer»
+stands on a line of its own under the words, which keeps its room when the check comes.
 In the ten minutes the words are «Måtte hjelpe» and «Lam født», without icons, with the time of the picture under each, 14/400, `muted` in the
 ordinary button and `on-fill` in the light one, and the bar has seconds too: «Lam født 02:24:15».
 
