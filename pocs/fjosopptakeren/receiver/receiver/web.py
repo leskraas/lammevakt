@@ -24,7 +24,7 @@ def _ten_minutes(text):
         return None
 
 
-def web_server(settings, store):
+def web_server(settings, store, progress):
     tries = CodeTries()
 
     class Handler(BaseHTTPRequestHandler):
@@ -41,13 +41,16 @@ def web_server(settings, store):
             return False
 
         def do_GET(self):
-            match = re.fullmatch(r"/cameras/([^/]+)/(newest|day|week|(pictures|ten-minutes)/([^/]+))", self.path)
+            match = re.fullmatch(r"/cameras/([^/]+)/(newest|day|week|setup|(pictures|ten-minutes)/([^/]+))", self.path)
             start = _ten_minutes(match[4]) if match and match[3] == "ten-minutes" else None
             if not match or (match[3] == "ten-minutes" and not start):
                 return self._json(404, {"error": "unknown address"})
             camera, asked, of, id = match.groups()
             if camera not in settings.cameras:
                 return self._json(404, {"error": "unknown camera"})
+            if asked == "setup":
+                account = {"port": settings.ftp_address[1], "user": camera, "password": settings.cameras[camera]}
+                return self._json(200, {"camera": camera, "ftp": account, **progress.of(camera)})
             try:
                 if asked == "newest":
                     found = store.newest(camera)

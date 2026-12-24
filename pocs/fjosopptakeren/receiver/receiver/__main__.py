@@ -4,6 +4,7 @@ import sys
 import threading
 
 from .ftp import ftp_server
+from .progress import Progress
 from .settings import load
 from .store import Store
 from .web import web_server
@@ -15,8 +16,9 @@ def main():
     try:
         settings = load(sys.argv[1])
         store = Store(settings.data, settings.cameras)
-        web = web_server(settings, store)
-        ftp = ftp_server(settings, store)
+        progress = Progress(settings.cameras)
+        web = web_server(settings, store, progress)
+        ftp = ftp_server(settings, store, progress)
     except (OSError, ValueError, sqlite3.Error) as error:
         sys.exit(f"receiver not started: {error}")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")

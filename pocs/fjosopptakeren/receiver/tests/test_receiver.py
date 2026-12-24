@@ -27,9 +27,11 @@ from receiver.tries import CodeTries
 ROOT = Path(__file__).parent.parent
 KEY = "app-key-1"
 PASSWORD = "made-up-password"
+OTHER_PASSWORD = "another-made-up-one"  # cam-2's
 GOOD = f'key = "{KEY}"\n[cameras]\ncam-1 = "{PASSWORD}"\n'
 QUIET_AFTER_1_S = "import receiver.ftp; receiver.ftp.Upload.timeout = 1"
 NO_CONNECTION_AFTER_1_S = "import receiver.ftp; receiver.ftp.PassiveDTP.timeout = 1"
+REFUSED_AFTER_200_MS = "import receiver.ftp; receiver.ftp.FTPHandler.auth_failed_timeout = 0.2"  # not 3 seconds
 FULL_AFTER_50_KB = "import resource; resource.setrlimit(resource.RLIMIT_FSIZE, (50_000, 50_000))"
 CLOCK_STOPPED = (
     "import datetime, receiver.store; receiver.store.datetime = type('Stopped', (datetime.datetime,),"
@@ -65,7 +67,7 @@ class ReceiverTest(unittest.TestCase):
         """`before` is Python the receiver's process runs first."""
         self.port, self.ftp_port = free_port(), free_port()
         self.settings.write_text(
-            f'data = "{self.folder / "data"}"\n{GOOD}cam-2 = "{PASSWORD}"\n'
+            f'data = "{self.folder / "data"}"\n{GOOD}cam-2 = "{OTHER_PASSWORD}"\n'
             f"[http]\nport = {self.port}\n[ftp]\nport = {self.ftp_port}\n"
             'passive_address = "127.0.0.2"\npassive_ports = [21000, 21199]\n'
         )
@@ -103,7 +105,7 @@ class ReceiverTest(unittest.TestCase):
         ftp = ftplib.FTP()
         self.addCleanup(ftp.close)
         ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
-        ftp.login(name, PASSWORD)
+        ftp.login(name, OTHER_PASSWORD if name == "cam-2" else PASSWORD)
         return ftp
 
     def upload(self, ftp, name, data):
@@ -177,7 +179,7 @@ class ReceiverTest(unittest.TestCase):
     def test_4_without_the_key_every_address_gives_the_same_401(self):
         self.start()
         paths = ("/", "/cameras/cam-1/newest", "/cameras/cam-9/newest", "/cameras/cam-1/day", "/cameras/cam-1/week",
-                 "/cameras/cam-1/pictures/a", "/code/right", "/code/wrong")
+                 "/cameras/cam-1/setup", "/cameras/cam-1/pictures/a", "/code/right", "/code/wrong")
         wrong = (None, "", "Bearer", "Bearer wrong", KEY)
         answers = {self.ask(path, sent, method)
                    for path in paths for sent in wrong for method in ("GET", "POST")}
@@ -197,7 +199,7 @@ class ReceiverTest(unittest.TestCase):
             time.sleep(0.2)
             self.assertIsNone(self.newest())
             # Another camera in the same session must not get this picture.
-            ftp.login("cam-2", PASSWORD)
+            ftp.login("cam-2", OTHER_PASSWORD)
             with self.assertRaises(ftplib.error_perm):
                 ftp.sendcmd("STOR b.jpg")
             upload.sendall(PICTURE[9:])
@@ -632,6 +634,74 @@ class ReceiverTest(unittest.TestCase):
         for wrong in ("2027-04-07T00:25Z", "2027-02-30T00:20Z", "2027-04-07T24:00Z", "2027-04-07T00:60Z",
                       "2027-04-07T00:20", "2027-04-07T00:20:00Z", "0000-01-01T00:00Z", "02:20", ""):
             self.assertEqual(ten(wrong), (404, {"error": "unknown address"}), wrong)
+
+    def progress(self, camera="cam-1"):
+        """What the receiver says of how far the camera has come."""
+        status, _, body = self.ask(f"/cameras/{camera}/setup")
+        self.assertEqual(status, 200)
+        return json.loads(body)
+
+    def assert_just_now(self, at):
+        self.assertTrue(at.endswith("Z"))
+        self.assertLess(abs(datetime.now(UTC) - datetime.fromisoformat(at)), timedelta(seconds=5))
+
+    def refused_login(self, name, password, hang_up=False):
+        with closing(ftplib.FTP()) as ftp:
+            ftp.connect("127.0.0.1", self.ftp_port, timeout=10)
+            ftp.sendcmd(f"USER {name}")
+            if hang_up:
+                ftp.putcmd(f"PASS {password}")
+            else:
+                self.assert_refused("530", ftp.sendcmd, f"PASS {password}")
+        time.sleep(0.5 if hang_up else 0.2)  # past REFUSED_AFTER_200_MS, when the answer is not read
+
+    def test_30_the_setup_says_what_the_camera_needs_and_how_far_it_has_come(self):
+        self.start()
+        nothing = {
+            "ftp": {"port": self.ftp_port, "user": "cam-1", "password": PASSWORD},
+            "loggedInAt": None, "wrongPasswordAt": None, "notStored": None,
+        }
+        self.assertEqual(self.progress(), {"camera": "cam-1", **nothing})
+
+        ftp = self.camera()
+        logged_in = self.progress()
+        self.assert_just_now(logged_in["loggedInAt"])
+        self.assertEqual({**logged_in, "loggedInAt": None}, {"camera": "cam-1", **nothing})
+
+        self.upload(ftp, "a.jpg", PICTURE)
+        self.assertEqual(self.progress(), logged_in, "a picture that is stored is known through /newest")
+        self.upload(ftp, "a.txt", b"a test")
+        not_stored = self.progress()
+        self.assert_just_now(not_stored["notStored"]["at"])
+        self.assertEqual(not_stored["notStored"]["reason"], "not a whole JPEG")
+        self.assert_refused("550", self.upload, ftp, "../a.jpg", PICTURE)
+        self.assertEqual(self.progress()["notStored"]["reason"], "outside its own folder")
+        self.assertIsNone(self.progress()["wrongPasswordAt"])
+
+        account = {"port": self.ftp_port, "user": "cam-2", "password": OTHER_PASSWORD}
+        self.assertEqual(self.progress("cam-2"), {"camera": "cam-2", **nothing, "ftp": account})
+
+    def test_31_a_wrong_password_is_told_of_and_kept_nowhere_and_an_unknown_name_changes_nothing(self):
+        self.start(REFUSED_AFTER_200_MS)
+        before, tried = self.progress(), "a-password-somebody-tried"
+        for name in ("cam-9", "anonymous", PASSWORD, "CAM-1"):
+            self.refused_login(name, tried)
+        self.assertEqual((self.progress(), self.ask("/cameras/cam-9/setup")[0]), (before, 404))
+
+        for hang_up in (False, True):  # a camera may not wait for the answer
+            with self.subTest(hang_up=hang_up):
+                self.refused_login("cam-1", tried, hang_up)
+                refused = self.progress()
+                self.assert_just_now(refused["wrongPasswordAt"])
+                self.assertNotEqual(refused["wrongPasswordAt"], before["wrongPasswordAt"])
+                self.assertEqual({**refused, "wrongPasswordAt": None}, {**before, "wrongPasswordAt": None})
+                before = refused
+        self.assertIsNone(self.progress("cam-2")["wrongPasswordAt"])
+
+        self.assertNotIn(tried, json.dumps(before) + self.log())
+        for file in self.folder.rglob("*"):
+            if file.is_file():
+                self.assertNotIn(tried.encode(), file.read_bytes(), file)
 
 
 if __name__ == "__main__":
