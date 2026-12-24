@@ -1,0 +1,26 @@
+main 180 {"font":"16px","room":-16,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":["Vannblære  69/54"],"overflowX":0,"dock":80}
+main 195 {"font":"16px","room":-11,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":["Vannblære  72/62"],"overflowX":0,"dock":80}
+main 220 {"font":"16px","room":14,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":["Vannblære  79/74"],"overflowX":0,"dock":80}
+main 250 {"font":"16px","room":44,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":80}
+main 251 {"font":"16px","room":45,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":80}
+main 260 {"font":"16px","room":54,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":80}
+main 280 {"font":"16px","room":74,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":80}
+main 300 {"font":"16px","room":94,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":80}
+main 301 {"font":"16px","room":95,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":80}
+main 320 {"font":"16px","room":114,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":80}
+main 350 {"font":"16px","room":144,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":80}
+main 351 {"font":"17px","room":109,"Søye 2417":82,"placeholder":129,"Søye 2417 i bingen":151,"spill":[],"overflowX":0,"dock":80}
+main 390 {"font":"17px","room":148,"Søye 2417":82,"placeholder":129,"Søye 2417 i bingen":151,"spill":[],"overflowX":0,"dock":80}
+pr 180 {"font":"16px","room":122,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":144}
+pr 195 {"font":"16px","room":129,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":144}
+pr 220 {"font":"16px","room":154,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":144}
+pr 250 {"font":"16px","room":184,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":144}
+pr 251 {"font":"16px","room":185,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":144}
+pr 260 {"font":"16px","room":194,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":144}
+pr 280 {"font":"16px","room":214,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":144}
+pr 300 {"font":"16px","room":234,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":144}
+pr 301 {"font":"16px","room":95,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":80}
+pr 320 {"font":"16px","room":114,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":80}
+pr 350 {"font":"16px","room":144,"Søye 2417":78,"placeholder":122,"Søye 2417 i bingen":142,"spill":[],"overflowX":0,"dock":80}
+pr 351 {"font":"17px","room":109,"Søye 2417":82,"placeholder":129,"Søye 2417 i bingen":151,"spill":[],"overflowX":0,"dock":80}
+pr 390 {"font":"17px","room":148,"Søye 2417":82,"placeholder":129,"Søye 2417 i bingen":151,"spill":[],"overflowX":0,"dock":80}
