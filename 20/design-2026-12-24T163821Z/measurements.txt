@@ -1,0 +1,45 @@
+fjoset sees-off after mobile: {"page":851,"sideways":false,"content":390,"words":26,"tops":{"Se natta":"407+56","Varsler Av":"571+56","Tall for 7 dager":"627+56","Måtte hjelpe":"776+56","Lam født nå":"776+56"}} axe: none
+fjoset sees-on after mobile: {"page":851,"sideways":false,"content":390,"words":26,"tops":{"Se natta":"407+56","Varsler På":"571+56","Tall for 7 dager":"627+56","Måtte hjelpe":"776+56","Lam født nå":"776+56"}} axe: none
+fjoset sees-on after desktop: {"page":969,"sideways":false,"content":600,"words":26,"tops":{"Se natta":"525+56","Varsler På":"689+56","Tall for 7 dager":"745+56","Måtte hjelpe":"832+56","Lam født nå":"832+56"}} axe: none
+fjoset sees-off after desktop: {"page":969,"sideways":false,"content":600,"words":26,"tops":{"Se natta":"525+56","Varsler Av":"689+56","Tall for 7 dager":"745+56","Måtte hjelpe":"832+56","Lam født nå":"832+56"}} axe: none
+fjoset blind-off after mobile: {"page":851,"sideways":false,"content":390,"words":31,"tops":{"Se natta":"407+56","Varsler Av":"571+56","Tall for 7 dager":"627+56","Måtte hjelpe":"776+56","Lam født nå":"776+56"}} axe: none
+fjoset blind-on after mobile: {"page":851,"sideways":false,"content":390,"words":31,"tops":{"Se natta":"407+56","Varsler På":"571+56","Tall for 7 dager":"627+56","Måtte hjelpe":"776+56","Lam født nå":"776+56"}} axe: none
+fjoset blind-off after desktop: {"page":969,"sideways":false,"content":600,"words":31,"tops":{"Se natta":"525+56","Varsler Av":"689+56","Tall for 7 dager":"745+56","Måtte hjelpe":"832+56","Lam født nå":"832+56"}} axe: none
+fjoset blind-on after desktop: {"page":969,"sideways":false,"content":600,"words":31,"tops":{"Se natta":"525+56","Varsler På":"689+56","Tall for 7 dager":"745+56","Måtte hjelpe":"832+56","Lam født nå":"832+56"}} axe: none
+Tab presses to «Varsler» on Fjøset: 2
+varsler off after mobile: {"page":844,"sideways":false,"content":390,"words":55,"tops":{"Fjøset":"2+48","Slå på varsler":"184+56"}} axe: none
+varsler off after desktop: {"page":900,"sideways":false,"content":600,"words":55,"tops":{"Fjøset":"2+48","Slå på varsler":"184+56"}} axe: none
+varsler off-failed after mobile: {"page":844,"sideways":false,"content":390,"words":63,"tops":{"Fjøset":"2+48","Slå på varsler":"184+56"}} axe: none
+varsler off-failed after desktop: {"page":900,"sideways":false,"content":600,"words":63,"tops":{"Fjøset":"2+48","Slå på varsler":"184+56"}} axe: none
+varsler on after mobile: {"page":844,"sideways":false,"content":390,"words":53,"tops":{"Fjøset":"2+48","Prøv varselet":"184+56","Slå av varsler":"484+56"}} axe: none
+varsler on after desktop: {"page":900,"sideways":false,"content":600,"words":53,"tops":{"Fjøset":"2+48","Prøv varselet":"184+56","Slå av varsler":"484+56"}} axe: none
+varsler on-failed after mobile: {"page":844,"sideways":false,"content":390,"words":60,"tops":{"Fjøset":"2+48","Prøv varselet":"184+56","Slå av varsler":"484+56"}} axe: none
+varsler on-failed after desktop: {"page":900,"sideways":false,"content":600,"words":60,"tops":{"Fjøset":"2+48","Prøv varselet":"184+56","Slå av varsler":"484+56"}} axe: none
+shown by the phone: [{"title":"Prøvevarsel","body":"Varsler når fram til denne telefonen."}]
+varsler on-came after mobile: {"page":844,"sideways":false,"content":390,"words":56,"tops":{"Fjøset":"2+48","Prøv varselet":"184+56","Slå av varsler":"484+56"}} axe: none
+varsler on-came after desktop: {"page":900,"sideways":false,"content":600,"words":56,"tops":{"Fjøset":"2+48","Prøv varselet":"184+56","Slå av varsler":"484+56"}} axe: none
+a tap on the notification: InvalidAccessError: Not allowed to focus a window.
+varsler blocked after mobile: {"page":844,"sideways":false,"content":390,"words":22,"tops":{"Fjøset":"2+48"}} axe: none
+varsler blocked after desktop: {"page":900,"sideways":false,"content":600,"words":22,"tops":{"Fjøset":"2+48"}} axe: none
+varsler safari after mobile: {"page":844,"sideways":false,"content":390,"words":31,"tops":{"Fjøset":"2+48"}} axe: none
+varsler safari after desktop: {"page":900,"sideways":false,"content":600,"words":31,"tops":{"Fjøset":"2+48"}} axe: none
+fjoset silent after mobile: {"page":851,"sideways":false,"content":390,"words":32,"tops":{"Se natta":"407+56","Prøv igjen":"479+56","Varsler På":"571+56","Tall for 7 dager":"627+56","Måtte hjelpe":"776+56","Lam født nå":"776+56"}} axe: none
+fjoset silent after desktop: {"page":969,"sideways":false,"content":600,"words":32,"tops":{"Se natta":"525+56","Prøv igjen":"597+56","Varsler På":"689+56","Tall for 7 dager":"745+56","Måtte hjelpe":"832+56","Lam født nå":"832+56"}} axe: none
+varsler old after mobile: {"page":844,"sideways":false,"content":390,"words":15,"tops":{"Fjøset":"2+48"}} axe: none
+varsler old after desktop: {"page":900,"sideways":false,"content":600,"words":15,"tops":{"Fjøset":"2+48"}} axe: none
+fjoset worst 320: sideways false
+varsler worst 320: sideways false
+fjoset worst 195: sideways false
+varsler worst 195: sideways false
+fjoset sees before mobile: {"page":844,"sideways":false,"content":390,"words":24,"tops":{"Se natta":"407+56","Tall for 7 dager":"620+56","Måtte hjelpe":"776+56","Lam født nå":"776+56"}} axe: none
+fjoset blind before mobile: {"page":844,"sideways":false,"content":390,"words":29,"tops":{"Se natta":"407+56","Tall for 7 dager":"620+56","Måtte hjelpe":"776+56","Lam født nå":"776+56"}} axe: none
+fjoset sees before desktop: {"page":913,"sideways":false,"content":600,"words":24,"tops":{"Se natta":"525+56","Tall for 7 dager":"689+56","Måtte hjelpe":"832+56","Lam født nå":"832+56"}} axe: none
+fjoset blind before desktop: {"page":913,"sideways":false,"content":600,"words":29,"tops":{"Se natta":"525+56","Tall for 7 dager":"689+56","Måtte hjelpe":"832+56","Lam født nå":"832+56"}} axe: none
+fjoset silent before mobile: {"page":844,"sideways":false,"content":390,"words":30,"tops":{"Se natta":"407+56","Prøv igjen":"479+56","Tall for 7 dager":"620+56","Måtte hjelpe":"776+56","Lam født nå":"776+56"}} axe: none
+fjoset silent before desktop: {"page":913,"sideways":false,"content":600,"words":30,"tops":{"Se natta":"525+56","Prøv igjen":"597+56","Tall for 7 dager":"689+56","Måtte hjelpe":"832+56","Lam født nå":"832+56"}} axe: none
+alert, blind: «Ingen bilder siden 02:34» / «Grense 10 min uten bilder.»
+alert, back: «Bildene er tilbake» / «Borte i 37 min, 02:34–03:11.»
+alert, blind, delivered 21 h late: «Ingen bilder siden 5. april 02:34» / «Grense 10 min uten bilder.»
+alert, back after days: «Bildene er tilbake» / «Borte i 52 t 9 min, 4. april 20:08–00:17.»
+alert, blind, QA limit 1 min: «Ingen bilder siden 02:34» / «Grense 1 min uten bilder.»
+alert, test: «Prøvevarsel» / «Varsler når fram til denne telefonen.»
