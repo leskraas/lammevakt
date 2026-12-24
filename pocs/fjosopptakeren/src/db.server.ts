@@ -46,12 +46,12 @@ async function inMemory(): Promise<Query> {
   return async (sql, params) => (await local.query<Record<string, any>>(sql, params)).rows
 }
 
-/** Stores a mark, or finds the one that is there. */
-export async function storeMark(camera: string, kind: Kind, at: number): Promise<Mark> {
+/** Stores a mark, or finds the one that is there. `anew` gives that one a new id, so an «Angre» still on its way to the old id finds nothing. */
+export async function storeMark(camera: string, kind: Kind, at: number, anew: boolean): Promise<Mark> {
   const [mark] = await ask(
     'The mark is not stored',
-    // The update changes nothing: it makes the statement return the mark that is there.
-    `insert into mark (camera, kind, at) values ($1, $2, $3) on conflict (camera, kind, at) do update set kind = excluded.kind
+    // Without `anew` the update changes nothing: it makes the statement return the mark that is there.
+    `insert into mark (camera, kind, at) values ($1, $2, $3) on conflict (camera, kind, at) do update set ${anew ? 'id = default' : 'kind = excluded.kind'}
      returning id, camera, kind, extract(epoch from at)::float8 * 1000 as at, extract(epoch from made_at)::float8 * 1000 as "madeAt"`,
     [camera, kind, new Date(at).toISOString()],
   )

@@ -588,7 +588,7 @@ test('in the ten minutes a tap marks exactly the time of the picture, once for e
   expect((await saves())[3], 'the mark that is there').toEqual(three[0])
 })
 
-test('in the ten minutes «Angre» takes back the picture’s mark, and the same button while it is on its way makes a new one that stays', async ({ page, barn }) => {
+test('in the ten minutes «Angre» takes back the picture’s mark, and the same button makes a new one', async ({ page, barn }) => {
   await openTen(page, barn)
   const saves = savesOf(page)
   await born(page).tap()
@@ -596,24 +596,49 @@ test('in the ten minutes «Angre» takes back the picture’s mark, and the same
   await angre(page).tap()
   await expect(bar(page)).toBeEmpty()
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
-
   await born(page).tap()
   await expectStored(page)
-  let take = () => {}
-  const held = new Promise<void>((resolve) => (take = resolve))
-  await onSave(page, async (route) => {
-    if (route.request().postData()!.includes('"kind"')) return route.continue()
-    await held
-    await route.continue()
-  })
-  await angre(page).tap()
-  await born(page).tap()
-  await expect(bar(page)).toHaveText('Lam født 02:24:01Lagrer')
-  take()
-  await expectStored(page)
-  await expect(bar(page)).toHaveText('Lam født 02:24:01Angre')
-  await expect.poll(async () => (await saves()).map(({ id }) => id), 'a new row, not the one taken back').toEqual([1, 2, 3])
+  const [first, second] = await saves()
+  expect(second.at).toBe(first.at)
+  expect(second.id).not.toBe(first.id)
 })
+
+for (const end of ['goes through after the new mark is stored', 'is refused'] as const) {
+  test(`in the ten minutes the same button while «Angre» is on its way makes a new mark at once, which stays stored and in the bar when «Angre» ${end}`, async ({ page, barn }) => {
+    await openTen(page, barn)
+    const sent = sentOf(page)
+    const saves = savesOf(page)
+    await born(page).tap()
+    await expectStored(page)
+    let answer = () => {}
+    const held = new Promise<void>((resolve) => (answer = resolve))
+    await onSave(page, async (route) => {
+      if (route.request() !== sent[1]) return route.continue()
+      await held
+      await (end === 'is refused' ? route.abort() : route.continue())
+    })
+    await angre(page).tap()
+    await born(page).tap()
+    await expectStored(page)
+    const over = end === 'is refused' ? page.waitForEvent('requestfailed') : page.waitForEvent('requestfinished', (request) => request === sent[1])
+    answer()
+    await over
+    await page.waitForTimeout(700) // the answer is held back for up to 600 ms
+    await expect(bar(page)).toHaveText('Lam født 02:24:01Angre')
+    await born(page).tap()
+    await expectStored(page)
+    expect(sent.length, 'the last tap is the same mark').toBe(3)
+    const [first, second] = await saves()
+    expect(second.at).toBe(first.at)
+    expect(second.id).not.toBe(first.id)
+    // Without what makes a new mark of it, the save gives the row that is there.
+    await page.unroute('**/_serverFn/**')
+    expect((await resend(page, sent[0])).id, 'the new mark is still there').toBe(second.id)
+    await angre(page).tap()
+    await expect(bar(page)).toBeEmpty()
+    expect((await resend(page, sent[0])).id, 'and can be taken back').not.toBe(second.id)
+  })
+}
 
 test('the time under the buttons, and the one stored, is the picture asked for while it is on its way and when it can’t be fetched', async ({ page, barn }) => {
   await openTen(page, barn)

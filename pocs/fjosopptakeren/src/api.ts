@@ -58,13 +58,13 @@ export type Kind = (typeof KINDS)[number]
 /** As the database holds it. `at` is the moment it is about. */
 export type Mark = { id: number; camera: string; kind: Kind; at: number; madeAt: number }
 
-/** Stores a mark on the farm's camera, and gives it as the database holds it. The same kind and moment again is the same mark. */
+/** Stores a mark on the farm's camera, and gives it as the database holds it. The same kind and moment again is the same mark, with a new id when it is made `anew` after «Angre». */
 export const saveMark = createServerFn({ method: 'POST' })
-  .validator(({ kind, at }: { kind: Kind; at: number }) => {
+  .validator(({ kind, at, anew }: { kind: Kind; at: number; anew?: boolean }) => {
     if (!KINDS.includes(kind) || !Number.isInteger(at) || at <= 0 || at >= Date.UTC(10_000, 0)) throw new Error('Not a mark')
-    return { kind, at }
+    return { kind, at, anew: anew === true }
   })
-  .handler(({ data }): Promise<Mark> => storeMark(farmCamera(), data.kind, data.at))
+  .handler(({ data }): Promise<Mark> => storeMark(farmCamera(), data.kind, data.at, data.anew))
 
 /** Takes back one mark on the farm's camera. One that is already gone counts as taken back. */
 export const removeMark = createServerFn({ method: 'POST' })

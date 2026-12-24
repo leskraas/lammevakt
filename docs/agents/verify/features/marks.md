@@ -24,8 +24,9 @@ On «Fjøset», and in the ten minutes, where they mark the picture shown.
   under each, «02:24:15», also while it is on its way or can't be fetched. The mark gets exactly that time, to the ms, and the bar has the seconds:
   «Lam født 02:24:15». The bar stays when the farmer steps on to another picture.
 - There the same button on the same picture is the same mark however long after, also after a reload. Another picture is another mark at once.
-- There «Angre» works as on «Fjøset», and the focus goes to the heading, the picture's time. The same button on the same picture while «Angre»
-  is on its way waits for it, then stores a new mark.
+- There «Angre» works as on «Fjøset», and the focus goes to the heading, the picture's time. The same button on the same picture from the
+  tap on «Angre» stores a new mark at once, with a new `id`, so an «Angre» that comes late never takes it. When that «Angre» fails, the bar stays
+  with the new mark: the old one is gone all the same.
 - There the buttons also look off until there is a picture: until the list is here when opened by the address, and in ten minutes without pictures.
 - On a phone on its side (at most 500 px high and at least 560 wide) both pages have the buttons at the bottom of the 264 px column on the right,
   8 px above and below and without icons, and the bar over the foot of the picture, 8 px from the edge. The page keeps 72 px free at its end.
@@ -48,7 +49,8 @@ Launch as [newest-picture.md](newest-picture.md) says, with `DATABASE_URL=memory
 - No answer that was stored all the same: `route.fetch()` without `fulfill`, then tap again. The `id` is the same.
 - `getByRole('status').last().getByRole('button')` is «Angre» or «Prøv igjen». Both send a POST to `/_serverFn/` with the mark's `id`.
 - Is a mark still there? Send its save once more with the same address, headers and body, from the page: the same `id` means yes, a new one
-  that it was gone. Each time stores the mark again, so do it last.
+  that it was gone. Each time stores the mark again, so do it last. In the ten minutes send the first save, not one with `anew`, which
+  always gives a new `id`.
 - More than 60 seconds: move the phone's `Date.now` ahead. The script held back: `page.route('**/assets/*.js')`.
 - A wrong database: `DATABASE_URL=postgres://bruker:hemmelig@base.invalid/marks`, then search `$QA_DIR/app-log` for the host and the password.
 - `e2e/marks.spec.ts` does all of this.

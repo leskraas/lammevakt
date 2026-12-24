@@ -12,22 +12,21 @@ export type Moment = { now: () => number } | { picture: Picture | undefined }
 /** `kept`: «Angre» did not get through. `id`: once it is stored. `undoing`: it is being taken back. */
 export type Tapped = { kind: Kind; at: number; state: 'saving' | 'stored' | 'failed' | 'kept'; id?: number; undoing?: boolean }
 
-/** `tappedAt` is by the phone's own clock: what the receiver's says can jump at its first answer. `answered` ends when the last save of it has. */
-type Mark = Tapped & { tappedAt: number; answered: Promise<void> }
+/**
+ * `tappedAt` is by the phone's own clock: what the receiver's says can jump at its first answer. `answered` ends when the last save of it has.
+ * `undone`: «Angre» was tapped, so it no longer counts, whatever became of «Angre». `anew`: made in the place of such a mark.
+ */
+type Mark = Tapped & { tappedAt: number; answered: Promise<void>; undone?: boolean; anew: boolean }
 
 /** The last mark of each kind made at the time of the tap, and each one made from a picture. They outlive the page, so a tap after a visit to «Natta» waits for the same answer. */
 const made = new Map<string, Mark>()
 
-/** The «Angre» on its way for each kind and moment. */
-const removals = new Map<string, Promise<unknown>>()
-const momentOf = ({ kind, at }: Tapped) => `${kind} ${at}`
-
 async function save(mark: Mark) {
+  const { kind, at, anew } = mark
   mark.state = 'saving'
-  // A picture can be marked again while its mark is taken back. Saved before that is done, it would be the old mark, and go with it.
-  await removals.get(momentOf(mark))?.catch(() => {})
   try {
-    const { id } = await saveMark({ data: { kind: mark.kind, at: mark.at }, signal: AbortSignal.timeout(MARK_PATIENCE) })
+    // A picture's new mark has the moment of the one «Angre» takes back. It gets an id of its own, so «Angre» never takes it too, however late.
+    const { id } = await saveMark({ data: { kind, at, ...(anew && { anew }) }, signal: AbortSignal.timeout(MARK_PATIENCE) })
     mark.id = id
     mark.state = 'stored'
   } catch {
@@ -49,8 +48,8 @@ export function useMarks(moment: Moment) {
     const key = fromPicture ? `${kind} ${at}` : kind
     let mark = made.get(key)
     // The same picture is the same mark however long after, a tap on «Fjøset» for a minute.
-    const same = mark && (fromPicture || Math.abs(tappedAt - mark.tappedAt) < MINUTE) // a clock set back is no new mark for hours
-    if (!mark || !same) made.set(key, (mark = { kind, at: Math.round(at), state: 'failed', tappedAt, answered: Promise.resolve() }))
+    const same = mark && !mark.undone && (fromPicture || Math.abs(tappedAt - mark.tappedAt) < MINUTE) // a clock set back is no new mark for hours
+    if (!mark || !same) made.set(key, (mark = { kind, at: Math.round(at), state: 'failed', tappedAt, answered: Promise.resolve(), anew: !!mark?.undone }))
     if (mark.state === 'failed') mark.answered = save(mark)
     setBar({ ...mark })
     await mark.answered
@@ -61,15 +60,15 @@ export function useMarks(moment: Moment) {
   async function undo() {
     if (!bar?.id || bar.undoing) return
     const { id } = bar
-    for (const [key, mark] of made) if (mark.id === id) made.delete(key) // it no longer counts, so a tap from now on is a new mark
+    for (const mark of made.values()) if (mark.id === id) mark.undone = true // a tap from now on is a new mark
     setBar({ ...bar, undoing: true })
-    const removal = removeMark({ data: id, signal: AbortSignal.timeout(MARK_PATIENCE) })
-    removals.set(momentOf(bar), removal)
     try {
-      await unhurried(removal)
+      await unhurried(removeMark({ data: id, signal: AbortSignal.timeout(MARK_PATIENCE) }))
       setBar((shown) => (shown?.id === id ? null : shown)) // not a new mark of the same picture
     } catch {
-      setBar({ ...bar, state: 'kept' }) // also from a later mark, as one that is not stored
+      // Takes the bar also from a later mark, as one that is not stored. But marked again, the picture's mark is wanted after all.
+      const isWanted = [...made.values()].some((mark) => !mark.undone && isSame(bar, mark))
+      setBar((shown) => (isWanted ? shown : { ...bar, state: 'kept' }))
     }
   }
 
