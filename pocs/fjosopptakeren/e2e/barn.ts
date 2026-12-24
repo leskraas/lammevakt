@@ -204,19 +204,19 @@ export async function forget(page: Page) {
   await heap.detach()
 }
 
-/** How many different pictures from `/bilde/` the page holds an `<img>` with, on the screen or not. The browser lets go of all it may first. */
-export async function picturesInMemory(page: Page) {
+/** Counts among the elements of this kind that the page holds, on the screen or not. `count` is a function of them all, as text. The browser lets go of all it may first. */
+export async function inMemory(page: Page, kind: 'HTMLElement' | 'HTMLImageElement', count: string) {
   const heap = await page.context().newCDPSession(page)
-  const { result: images } = await heap.send('Runtime.evaluate', { expression: 'HTMLImageElement.prototype' })
-  const { objects } = await heap.send('Runtime.queryObjects', { prototypeObjectId: images.objectId! })
-  const { result } = await heap.send('Runtime.callFunctionOn', {
-    objectId: objects.objectId!,
-    functionDeclaration: "function () { return new Set(this.map((img) => img.src).filter((src) => src.includes('/bilde/'))).size }",
-    returnByValue: true,
-  })
+  const { result: elements } = await heap.send('Runtime.evaluate', { expression: `${kind}.prototype` })
+  const { objects } = await heap.send('Runtime.queryObjects', { prototypeObjectId: elements.objectId! })
+  const { result, exceptionDetails } = await heap.send('Runtime.callFunctionOn', { objectId: objects.objectId!, functionDeclaration: `function () { return (${count})(this) }`, returnByValue: true })
   await heap.detach()
+  expect(exceptionDetails).toBeUndefined()
   return result.value as number
 }
+
+/** How many different pictures from `/bilde/` the page holds an `<img>` with. */
+export const picturesInMemory = (page: Page) => inMemory(page, 'HTMLImageElement', "(all) => new Set(all.map((img) => img.src).filter((src) => src.includes('/bilde/'))).size")
 
 /** The bytes of the picture on the screen. */
 export async function shownBytes(page: Page) {

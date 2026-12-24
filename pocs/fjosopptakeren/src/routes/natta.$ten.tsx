@@ -96,6 +96,7 @@ function Drawn({ image, alt, old }: { image: HTMLImageElement; alt: string; old:
     image.className = 'lv-img'
     image.alt = alt
     box.current!.replaceChildren(image)
+    return () => image.remove() // else the held element keeps the whole page it stood in
   }, [image, alt])
   return <div className={old ? 'drawn lv-old' : 'drawn'} ref={box} />
 }

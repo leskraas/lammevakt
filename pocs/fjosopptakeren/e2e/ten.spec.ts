@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, type Page, type Response, type Route } from '@playwright/test'
-import { asksFor, downloadsOf, expectGoodPage, forget, picturesInMemory, takeUp, test, type Barn } from './barn'
+import { asksFor, downloadsOf, expectGoodPage, forget, inMemory, picturesInMemory, takeUp, test, type Barn } from './barn'
 
 // 06:41 in Norway, and the phone may be set to anything.
 test.use({ timezoneId: 'Pacific/Auckland' })
@@ -646,6 +646,19 @@ test('a small picture still on its way when ten minutes are opened is not downlo
   await expect.poll(() => page.locator('img').evaluateAll((all) => all.filter((img) => (img as HTMLImageElement).naturalHeight === 960).length)).toBe(12)
   await page.waitForLoadState('networkidle')
   expect(downloads, 'none came twice').toHaveLength(12)
+})
+
+test('the page for ten minutes does not stay in the phone when it is left, though its pictures do', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  barn.fill(await barn.draw(page, '#345'), [NOW - 2_420_000, NOW - 1_220_000, NOW - 20_000])
+  await page.goto(`${barn.url}natta`)
+  for (const shown of ['06:01', '06:21', '06:41']) {
+    await cell(page, shown).tap()
+    await expect(page.getByRole('img')).toHaveAccessibleName(new RegExp(shown))
+    await page.goBack()
+    await expect(cell(page, shown)).toBeFocused()
+  }
+  expect(await inMemory(page, 'HTMLElement', "(all) => all.filter((one) => !Object.hasOwn(one, 'constructor') && one.matches('.ten-page')).length")).toBeLessThanOrEqual(1) // React keeps the last one for a while
 })
 
 test('leaving Natta lets go of its pictures, small and large, so they do not stay in the phone', async ({ page, barn }) => {

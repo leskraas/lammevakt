@@ -26,7 +26,7 @@ function holdAt(src: string) {
 
 /**
  * For the `ref` of an `<img>`: a picture stays in the browser for as long as an element with it is held, also one still on its way.
- * An element of its own, since one from the page keeps the whole list it stood in.
+ * An element of its own, since one from the page keeps the whole list it stood in. A page that shows the held one takes it out again.
  */
 export const hold = (image: HTMLImageElement | null) => void (image && holdAt(image.getAttribute('src')!))
 
