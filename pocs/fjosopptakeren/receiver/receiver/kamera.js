@@ -13,12 +13,18 @@
 
   function show(step) {
     for (const section of document.querySelectorAll('section')) section.hidden = section.id !== step
-    $(step).querySelector('h1').focus()
+    $(step).querySelector('h1').focus({ preventScroll: true })
+    scrollTo(0, 0) // else a phone on its side starts at the heading, past the top of the picture
   }
 
   const network = (start) => Array.from({ length: HOSTS }, (_, i) => `${start}.${i + 1}:88`)
-  const answers = (address) =>
-    fetch(`http://${address}/`, { mode: 'no-cors', cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(PATIENCE) }).then(() => true, () => false)
+  function answers(address) {
+    const patience = new AbortController() // AbortSignal.timeout is not on an iPhone that stops at iOS 15
+    const timer = setTimeout(() => patience.abort(), PATIENCE)
+    return fetch(`http://${address}/`, { mode: 'no-cors', cache: 'no-store', credentials: 'omit', signal: patience.signal })
+      .then(() => true, () => false)
+      .finally(() => clearTimeout(timer))
+  }
 
   async function search(addresses) {
     show('searching')
@@ -35,7 +41,7 @@
       }
     }))
     const took = `${Math.max(1, Math.round((performance.now() - from) / 1000))} sek`
-    if (!found.length) return askAddress('Fant ikke noe kamera')
+    if (!found.length) return askAddress('Fant ikke noe kamera', true)
     const those = found.sort((a, b) => a - b).map((at) => addresses[at])
     const one = those.length === 1
     if (one) camera = those[0]
@@ -51,17 +57,24 @@
     show('found')
   }
 
-  function askAddress(title) {
+  function askAddress(title, stopped) {
     $('address').querySelector('h1').textContent = title
+    $('hint').classList.toggle('lv-unsaved', stopped) // the dashed frame is only for a stop
     show('address')
   }
 
-  /** The addresses to try for what was typed: all when nothing was, one with a port, and its whole network without. */
+  /**
+   * The addresses to try for what was typed: all when nothing was, one with a port, and its whole network without. None but a
+   * barn's own networks, or a slip would send the password to a stranger.
+   */
   function toTry(typed) {
     if (!typed) return NETWORKS.flatMap(network)
-    const [, start, host, port] = /^(?:http:\/\/)?(\d+\.\d+\.\d+)\.(\d+)(?::(\d+))?\/?$/.exec(typed) ?? []
-    if (!start || `${start}.${host}`.split('.').some((part) => part > 255) || port > 65_535) return null
-    return port ? [`${start}.${host}:${port}`] : network(start)
+    const match = /^(?:https?:\/\/)?(\d+)\.(\d+)\.(\d+)\.(\d+)(?::(\d+))?\/?$/.exec(typed)
+    if (!match) return null
+    const [a, b, c, d, port] = match.slice(1).map((part) => part && Number(part)) // a browser reads 020 as 16, and would ask another than the farmer sees
+    if (!(a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168))) return null
+    if ([b, c, d].some((part) => part > 255) || port === 0 || port > 65_535) return null
+    return port ? [`${a}.${b}.${c}.${d}:${port}`] : network(`${a}.${b}.${c}`)
   }
 
   function askPassword(address) {
@@ -73,17 +86,18 @@
   }
 
   let asking = false
+  let giveUp = () => {} // the picture that is asked for
   async function askPicture(button) {
     if (asking) return
-    if (!$('pwd').value) return $('pwd').focus()
     asking = true
     const words = button.textContent
     button.textContent = 'Henter'
     button.setAttribute('aria-disabled', true)
-    $('none').hidden = true
-    const user = $('usr').closest('details').open ? $('usr').value.trim() : 'admin'
+    $('none').hidden = $('no-new').hidden = true
+    const user = $('usr').value.trim() || 'admin'
     const img = Object.assign(new Image(), { alt: 'Bilde fra kameraet' })
     const came = await new Promise((done) => {
+      giveUp = done
       img.onload = () => done(true)
       img.onerror = () => done(false)
       setTimeout(done, PICTURE_PATIENCE, false)
@@ -94,9 +108,16 @@
     asking = false
     button.textContent = words
     button.removeAttribute('aria-disabled')
-    $('picture').querySelector('.lv-shot').replaceChildren(...(came ? [img] : []))
-    show(came ? 'picture' : 'password')
-    $('none').hidden = came
+    if (came === undefined) return // he went back
+    if (came) {
+      $('picture').querySelector('.lv-shot').replaceChildren(img)
+      $('when').textContent = new Date().toLocaleTimeString('nb', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      show('picture')
+    } else if (button === $('again')) $('no-new').hidden = false // the last picture stays
+    else {
+      show('password') // takes the keyboard away from the words
+      $('none').hidden = false
+    }
   }
 
   const onSubmit = (step, act) => form(step).addEventListener('submit', (event) => {
@@ -105,13 +126,18 @@
   })
   $('search').addEventListener('click', () => search(toTry('')))
   $('go-on').addEventListener('click', () => askPassword(camera))
-  $('write').addEventListener('click', () => askAddress('Skriv adressen'))
+  $('write').addEventListener('click', () => askAddress('Skriv adressen', false))
   onSubmit('address', () => {
-    const addresses = toTry($('typed').value.trim().replaceAll(',', '.')) // the comma is where the full stop is on a Norwegian number pad
-    $('example').textContent = addresses ? 'For eksempel 192.168.50.1 eller 192.168.50.20:88' : 'Skriv fire tall med punktum mellom, som 192.168.50.1'
+    const addresses = toTry($('typed').value.trim().replaceAll(',', '.')) // a comma is easily typed for a full stop
+    $('typed').setAttribute('aria-invalid', !addresses)
+    $('example').textContent = addresses ? 'For eksempel 192.168.50.1 eller 192.168.50.20:88' : 'Skriv fire tall med punktum mellom, som 192.168.50.1. På nettet i fjøset begynner de med 192.168, 172 eller 10.'
     if (addresses) search(addresses)
     else $('typed').focus()
   })
   onSubmit('password', () => askPicture(form('password').querySelector('button')))
+  $('back').addEventListener('click', () => {
+    giveUp()
+    show('found')
+  })
   $('again').addEventListener('click', () => askPicture($('again')))
 }
