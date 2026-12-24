@@ -10,6 +10,7 @@ phone viewport with Playwright, and what counts as evidence.
   Its page «Koble til kamera»: [features/connect-camera.md](features/connect-camera.md).
   «Bruk en PC» under it, the steps on a PC: [features/pc-way.md](features/pc-way.md).
   «Lam født nå» and «Måtte hjelpe»: [features/marks.md](features/marks.md).
+  Its page «Varsler», which no page links to yet: [features/alerts.md](features/alerts.md).
   It opens with the farm's code: [features/farm-code.md](features/farm-code.md).
   Every picture from ten minutes: [features/ten-minutes.md](features/ten-minutes.md).
 - `pocs/fjosopptakeren`, the receiver, has no screen but the one below. Drive it over FTP and HTTP:
@@ -67,6 +68,7 @@ For «Fjøset», «Koble til kamera», «Natta» with its ten minutes, and «Tal
 | Questions to `/_serverFn/` from «Bruk en PC» | as «Koble til kamera» on the phone's address page and the last step, 1 when the FTP step opens and 1 for each tap on its «Prøv igjen», 0 on the other steps |
 | Saves (POST to `/_serverFn/`) for each mark on «Fjøset», and questions to the database from an open page | 1, and 1 more for each new tap on one that is not stored; 0 |
 | What takes a mark back (POST to `/_serverFn/`) | 1 for each tap on «Angre» or its «Prøv igjen», unless one is on its way |
+| Questions to `/_serverFn/` when «Varsler» is opened, and for each tap on «Slå på varsler» | 0; 1 for the key and 1 save |
 | Questions to `/_serverFn/` when «Natta» is opened, and the size of the answer | 1, under 20 kB for a day without gaps; under 35 kB with 144 gaps, the most a day can have |
 | Questions to `/_serverFn/` when ten minutes are opened from «Natta», for each ten minutes gone on into, for ones that are over gone back into, and on the way back to «Natta» | 1, 1, 0, 0 |
 | Questions to `/_serverFn/` while «Natta», or ten minutes opened from it, stays open | 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» |
