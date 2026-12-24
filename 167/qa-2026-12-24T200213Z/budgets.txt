@@ -1,0 +1,16 @@
+## agent/150-merkinger-list-of-marks...origin/agent/150-merkinger-list-of-marks
+doctor: 401
+[budget] Fjøset open 20 s: GET,POST [4,0] gaps ms [5000,5000,5002]
+[budget] asleep 11 s: [0,0]
+[budget] when visible again: [1,0]
+[budget] «Måtte hjelpe» tapped twice: POSTs 1
+[budget] «Lam født nå» tapped twice: POSTs 1
+[budget] «Angre» tapped twice: POSTs 1
+[budget] whole downloads of the one picture: 1
+[M11] 195 Se natta {"x":16,"y":407.375,"width":163,"height":56}
+[M11] 195 Merkinger {"x":16,"y":471.375,"width":163,"height":56}
+[M23] targets on Merkinger: back {"x":8,"y":2,"width":91.765625,"height":48} | animations running 0
+[merge] /varsler opens, heading Varsler er av
+[merge] /kamera opens, heading Koble til kamera
+[errors] []
+EXIT 0

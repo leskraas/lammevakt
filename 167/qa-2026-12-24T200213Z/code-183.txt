@@ -1,0 +1,121 @@
+origin/main af09cae8821a8ce13097cf719e7eba0f70ba8582: pnpm exec playwright test e2e/code.spec.ts:183 --repeat-each 40 --workers 4, with 4 busy processes on 4 cores
+
+Running 40 tests using 4 workers
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  40 passed (2.7m)
+(node:12610) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓  38 e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it (12.0s)
+  ✓  39 e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it (11.7s)
+  ✓  40 e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it (16.6s)
+
+  40 passed (2.7m)
+
+--- probe on origin/main: the picture held back 1.5 s, --repeat-each 4 --workers 2
+diff --git a/pocs/fjosopptakeren/e2e/code.spec.ts b/pocs/fjosopptakeren/e2e/code.spec.ts
+index ea41f37..38bb523 100644
+--- a/pocs/fjosopptakeren/e2e/code.spec.ts
++++ b/pocs/fjosopptakeren/e2e/code.spec.ts
+@@ -186,6 +186,7 @@ test('a new code takes the picture away from an open page, which says why, and o
+   await barn.upload(page, '#345')
+   await expect(page.getByRole('img', { name: 'Siste bilde fra fjøset' })).toBeVisible({ timeout: 10_000 })
+   const night = await context.newPage()
++  await night.route('**/bilde/**', async (route) => { await new Promise((r) => setTimeout(r, 1_500)); await route.continue().catch(() => {}) })
+   await night.goto(`${barn.url}natta`)
+   await expect(night.getByRole('img', { name: 'Bilde fra fjøset' })).toBeVisible()
+   await night.evaluate(() => {
+    Error Context: ../../../out-probe/code-a-new-code-takes-the--6046a--only-the-new-code-opens-it-repeat3/error-context.md
+
+  4 failed
+    e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it 
+    e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it 
+    e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it 
+    e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it 
+
+--- the PR head f655fcd, idle, --repeat-each 30 --workers 2
+
+  1 failed
+    e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it 
+  29 passed (2.6m)
+--- the PR head, 4 workers and 4 busy processes, --repeat-each 40
+
+  5 failed
+    e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it 
+    e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it 
+    e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it 
+    e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it 
+    e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it 
+  35 passed (2.6m)
+
+--- origin/main, natural failure: --repeat-each 100 -x, 4 workers and 4 busy processes
+
+Running 100 tests using 4 workers
+
+
+
+
+
+
+
+
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('img', { name: 'Bilde fra fjøset' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('img', { name: 'Bilde fra fjøset' }) with timeout 5000ms
+      - waiting for getByRole('img', { name: 'Bilde fra fjøset' })
+
+
+      206 |
+      207 |   // «Natta» asks nothing while he looks, so it gives way when the phone is taken up again.
+    > 208 |   await expect(night.getByRole('img', { name: 'Bilde fra fjøset' })).toBeVisible()
+          |                                                                      ^
+      209 |   await takeUp(night)
+      210 |   await expect(message(night)).toHaveText(CHANGED)
+      211 |   expect(night.url()).toBe(`${barn.url}natta`)
+        at /tmp/claude-0/s/418181764866/scratchpad/qa167/main/pocs/fjosopptakeren/e2e/code.spec.ts:208:70
+
+    Error Context: ../../../out-main2/code-a-new-code-takes-the--6046a--only-the-new-code-opens-it-repeat10/error-context.md
+
+  1 failed
+    e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it 
+  3 interrupted
+    e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it 
+    e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it 
+    e2e/code.spec.ts:183:1 › a new code takes the picture away from an open page, which says why, and only the new code opens it 
+  85 did not run
+  11 passed (54.0s)
+  1 error was not a part of any test, see above for details
+  3 interrupted
+  85 did not run
+  11 passed (54.0s)

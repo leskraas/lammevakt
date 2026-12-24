@@ -1,0 +1,41 @@
+## agent/150-merkinger-list-of-marks...origin/agent/150-merkinger-list-of-marks
+doctor: 401
+[C3] 390x664 waiting for first picture {"Se natta":[16,406.8,175,56],"Merkinger":[199,406.8,175,56],"Tall for 7 dager":[0,570.8,390,56]} koble {"x":16,"y":478.765625,"width":358,"height":56}
+[C5] Fjøset, no picture yet: 1440: scrollWidth=1440 axe-serious/critical=0 | 195: scrollWidth=195 axe-serious/critical=0 | 320: scrollWidth=320 axe-serious/critical=0 | 390: scrollWidth=390 axe-serious/critical=0
+[C3] 390x664 with answer {"Se natta":[16,406.8,175,56],"Merkinger":[199,406.8,175,56],"Tall for 7 dager":[0,570.8,390,56]} scrollY 0 marks-buttons-top 596
+[C3] 390x844 with answer {"Se natta":[16,406.8,175,56],"Merkinger":[199,406.8,175,56],"Tall for 7 dager":[0,570.8,390,56]} scrollY 0 marks-buttons-top 776
+[C3] 1440x900 with answer {"Se natta":[436,524.9,280,56],"Merkinger":[724,524.9,280,56],"Tall for 7 dager":[420,688.9,600,56]} scrollY 0 marks-buttons-top 832
+[C3] 390x664 without answer from receiver {"Se natta":[16,406.8,175,56],"Merkinger":[199,406.8,175,56],"Tall for 7 dager":[0,570.8,390,56]} retry {"x":16,"y":478.765625,"width":358,"height":56}
+[C5] Fjøset, no answer from receiver: 1440: scrollWidth=1440 axe-serious/critical=0 | 195: scrollWidth=195 axe-serious/critical=0 | 320: scrollWidth=320 axe-serious/critical=0 | 390: scrollWidth=390 axe-serious/critical=0
+[C5] Fjøset, with picture: 1440: scrollWidth=1440 axe-serious/critical=0 | 195: scrollWidth=195 axe-serious/critical=0 | 320: scrollWidth=320 axe-serious/critical=0 | 390: scrollWidth=390 axe-serious/critical=0
+[C2] none: Ingen merkinger ennå
+
+«Lam født nå» og «Måtte hjelpe» på Fjøset kommer hit. | requests after the tap: ["GET serverFn"]
+[C5] Merkinger, none: 1440: scrollWidth=1440 axe-serious/critical=0 | 195: scrollWidth=195 axe-serious/critical=0 | 320: scrollWidth=320 axe-serious/critical=0 | 390: scrollWidth=390 axe-serious/critical=0
+[C1] real taps, phone in Pacific/Auckland: [["24. desember","Lam født 20:48","Måtte hjelpe 20:48"]] | Oslo now 20:48
+[way] save ok: while held «Henter merkingene» rows=0; after: [["24. desember","Lam født 20:48"]] status «Merkingene er hentet»
+[way] angre ok: while held «Henter merkingene» rows=0; after: [] status «Ingen merkinger ennå  «Lam født nå» og «Måtte hjelpe» på Fjøset kommer hit.»
+[way] angre refused: while held «Henter merkingene» rows=0; after: [["24. desember","Lam født 20:49"]] status «Merkingene er hentet»
+[C1] seven: [["7. april","Lam født 02:24","Måtte hjelpe 02:21"],["6. april","Lam født 23:58","Lam født 14:10","Måtte hjelpe 13:52","Lam født 13:48"],["5. april","Lam født 21:12"]] title Merkinger, Fjøset
+[fidelity] h1 {"x":16,"y":52,"width":358,"height":27.5} h2 {"x":16,"y":107.5,"width":358,"height":24.6875} ol {"x":16,"y":142.1875,"width":358,"height":129} li {"x":30,"y":142.1875,"width":344,"height":64} svg {"x":30,"y":164.1875,"width":20,"height":20} span {"x":62,"y":162.71875,"width":125.8125,"height":22.9375}
+[fidelity] styles h1 22px/600, section h2 19px/600, li 17px/600
+[C2] no answer after 5378 ms from the tap; status «Får ikke kontakt med Lammevakt»
+[C5] Merkinger, no answer: 1440: scrollWidth=1440 axe-serious/critical=0 | 195: scrollWidth=195 axe-serious/critical=0 | 320: scrollWidth=320 axe-serious/critical=0 | 390: scrollWidth=390 axe-serious/critical=0
+[C2] retry box {"x":16,"y":144.1875,"width":358,"height":56} amber elements 0
+[C2] after «Prøv igjen» rows 7 | requests ["GET bilde","GET serverFn","GET serverFn"] of which by the tap 1 focus Merkinger
+[C4] 60 marks by the link, 12 s and a visibility change: ["GET serverFn"] img elements 0
+[C4] 60 marks by address: ["GET serverFn"] rows 60
+[C5] Merkinger, 60 marks: 1440: scrollWidth=1440 axe-serious/critical=0 | 195: scrollWidth=195 axe-serious/critical=0 | 320: scrollWidth=320 axe-serious/critical=0 | 390: scrollWidth=390 axe-serious/critical=0
+[C5] Merkinger, asking: 1440: scrollWidth=1440 axe-serious/critical=0 | 195: scrollWidth=195 axe-serious/critical=0 | 320: scrollWidth=320 axe-serious/critical=0 | 390: scrollWidth=390 axe-serious/critical=0
+[access] tab stops on Fjøset ["Se natta","Merkinger","Tall for 7 dager","Måtte hjelpe","Lam født nå","FjøsetVenter1 min siden siste bildeKom 20:48:20Grense 10 minSe nattaMerkingerTall for 7 dagerMåtte hjelpeLam født nå"] | Enter on Merkinger focuses Merkinger | Shift+Tab Fjøset | Enter returns to Fjøset
+[C4] queries while Fjøset is open 6 s: 0
+[C4] open 1 (server just started): rows 60, requests ["GET serverFn"], queries:
+ASKED select id, camera, kind, extract(epoch from at)::float8 * 1000 as at, extract(epoch from made_at)::float8 * 1000 as "madeAt" from mark where camera = $1 order by mark.at desc, id desc
+[C4] open 2 (again): rows 60, requests ["GET serverFn"], queries:
+ASKED select id, camera, kind, extract(epoch from at)::float8 * 1000 as at, extract(epoch from made_at)::float8 * 1000 as "madeAt" from mark where camera = $1 order by mark.at desc, id desc
+[errors] [
+ "console /merkinger: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+ "console /: Failed to load resource: net::ERR_CONNECTION_REFUSED",
+ "console /: Failed to load resource: net::ERR_CONNECTION_REFUSED"
+]
+EXIT 0
