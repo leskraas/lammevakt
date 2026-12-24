@@ -1,0 +1,41 @@
+Broken: src/styles.css: "  .barn, .ten-page { width: calc(264px" became "  .ten-page { width: calc(264px"
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/marks.spec.ts:442:1 › on a phone on its side both pages have the picture as high as the screen, and the buttons at the bottom of the column beside it (4.0s)
+
+
+  1) e2e/marks.spec.ts:442:1 › on a phone on its side both pages have the picture as high as the screen, and the buttons at the bottom of the column beside it 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,10 +1,10 @@
+      Array [
+        Object {
+          "bottom": 382,
+          "right": 700,
+    -     "x": 596,
+    +     "x": 597,
+          "y": 326,
+        },
+        Object {
+          "bottom": 382,
+          "right": 828,
+
+      449 |     await helped(page).tap()
+      450 |     await expect(page.getByRole('img', { name: 'Lagret' })).toBeVisible()
+    > 451 |     expect(await boxes(page.locator('.lv-dock button'))).toEqual([{ x: 596, y: 326, right: 700, bottom: 382 }, { x: 708, y: 326, right: 828, bottom: 382 }])
+          |                                                          ^
+      452 |     expect(await boxes(page.locator('.lv-undo')), 'over the foot of the picture').toEqual([{ x: 16, y: 326, right: 564, bottom: 382 }])
+      453 |     await expect(page.locator('.lv-dock svg').first()).toBeHidden()
+      454 |     for (const part of await page.locator('header, .words, .ten > *, main > a, .say a, .steps button').all()) {
+        at pocs/fjosopptakeren/e2e/marks.spec.ts:451:58
+
+    Error Context: test-results/marks-on-a-phone-on-its-si-20666-tom-of-the-column-beside-it/error-context.md
+
+  1 failed
+    e2e/marks.spec.ts:442:1 › on a phone on its side both pages have the picture as high as the screen, and the buttons at the bottom of the column beside it 

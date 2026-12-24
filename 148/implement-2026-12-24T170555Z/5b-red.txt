@@ -1,0 +1,30 @@
+Broken: src/styles.css: ".ten { padding: 16px 16px var(--marks); }" became ".ten { padding: 16px 16px 24px; }"
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/marks.spec.ts:413:1 › in the ten minutes nothing moves with the bar, and nothing ends under it or the buttons (1.3s)
+
+
+  1) e2e/marks.spec.ts:413:1 › in the ten minutes nothing moves with the bar, and nothing ends under it or the buttons 
+
+    Error: stop 0 at 180 px
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 257.640625
+    Received:    337.546875
+
+      431 |     for (let stop = 0; stop < 3; stop++) { // the slider, «Forrige», which is off, and «Neste»
+      432 |       await page.keyboard.press('Tab')
+    > 433 |       expect(await page.evaluate(() => document.activeElement!.getBoundingClientRect().bottom), `stop ${stop} at ${width} px`).toBeLessThanOrEqual(top)
+          |                                                                                                                                ^
+      434 |     }
+      435 |     await page.evaluate(() => scrollTo(0, 1e6))
+      436 |     const end = (await page.locator('.steps').boundingBox())!
+        at pocs/fjosopptakeren/e2e/marks.spec.ts:433:128
+
+    Error Context: test-results/marks-in-the-ten-minutes-n-aeea2-nds-under-it-or-the-buttons/error-context.md
+
+  1 failed
+    e2e/marks.spec.ts:413:1 › in the ten minutes nothing moves with the bar, and nothing ends under it or the buttons 

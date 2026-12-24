@@ -1,0 +1,38 @@
+Broken: src/MarkButtons.tsx: "const isReady = useHydrated() && (!fromPicture || at !== undefined)" became "const isReady = true"
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/marks.spec.ts:375:1 › in the ten minutes both buttons look off and store nothing until the script and a picture are here (5.6s)
+
+
+  1) e2e/marks.spec.ts:375:1 › in the ten minutes both buttons look off and store nothing until the script and a picture are here 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByRole('button', { name: 'Måtte hjelpe' })
+    Expected: "true"
+    Received: "false"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('button', { name: 'Måtte hjelpe' }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Måtte hjelpe' })
+        14 × locator resolved to <button type="button" class="lv-btn" aria-disabled="false">…</button>
+           - unexpected value "false"
+
+
+      379 |   const off = async () => {
+      380 |     for (const button of [helped(page), born(page)]) {
+    > 381 |       await expect(button).toHaveAttribute('aria-disabled', 'true')
+          |                            ^
+      382 |       for (const part of [button, button.locator('small')]) await expect(part).toHaveCSS('color', 'rgb(170, 179, 170)')
+      383 |       await expect(button).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+      384 |       await expect(button).toHaveCSS('background-image', 'none')
+        at off (pocs/fjosopptakeren/e2e/marks.spec.ts:381:28)
+        at pocs/fjosopptakeren/e2e/marks.spec.ts:396:9
+
+    Error Context: test-results/marks-in-the-ten-minutes-b-ab613-ript-and-a-picture-are-here/error-context.md
+
+  1 failed
+    e2e/marks.spec.ts:375:1 › in the ten minutes both buttons look off and store nothing until the script and a picture are here 

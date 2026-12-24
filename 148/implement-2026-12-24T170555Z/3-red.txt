@@ -1,0 +1,59 @@
+Broken: src/marks.ts: "(exact || " became "("
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/marks.spec.ts:316:1 › in the ten minutes a tap marks exactly the time of the picture, once for each button and picture, also after a reload (4.8s)
+
+
+  1) e2e/marks.spec.ts:316:1 › in the ten minutes a tap marks exactly the time of the picture, once for each button and picture, also after a reload 
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  -  0
+    + Received  + 16
+
+      Array [
+        Object {
+          "at": 1807057456250,
+    +     "camera": "cam-1",
+    +     "id": 1,
+    +     "kind": "lamb",
+    +     "madeAt": 1798130888813,
+    +   },
+    +   Object {
+    +     "at": 1807057456250,
+    +     "camera": "cam-1",
+    +     "id": 1,
+          "kind": "lamb",
+    +     "madeAt": 1798130888813,
+        },
+        Object {
+          "at": 1807057456250,
+    +     "camera": "cam-1",
+    +     "id": 3,
+          "kind": "helped",
+    +     "madeAt": 1798130890572,
+        },
+        Object {
+          "at": 1807057471250,
+    +     "camera": "cam-1",
+    +     "id": 4,
+          "kind": "lamb",
+    +     "madeAt": 1798130890737,
+        },
+      ]
+
+      337 |   await expect(stored).toBeVisible()
+      338 |   const three = await saves()
+    > 339 |   expect(three).toMatchObject([{ kind: 'lamb', at: FIRST + 15_000 }, { kind: 'helped', at: FIRST + 15_000 }, { kind: 'lamb', at: FIRST + 30_000 }])
+          |                 ^
+      340 |
+      341 |   await page.reload()
+      342 |   await next(page).tap()
+        at pocs/fjosopptakeren/e2e/marks.spec.ts:339:17
+
+    Error Context: test-results/marks-in-the-ten-minutes-a-25a13-picture-also-after-a-reload/error-context.md
+
+  1 failed
+    e2e/marks.spec.ts:316:1 › in the ten minutes a tap marks exactly the time of the picture, once for each button and picture, also after a reload 

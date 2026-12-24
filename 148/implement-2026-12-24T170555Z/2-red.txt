@@ -1,0 +1,39 @@
+Broken: src/routes/natta.$ten.tsx: "<MarkButtons picture={picture} />" became "<MarkButtons picture={drawn?.picture} />"
+
+
+Running 1 test using 1 worker
+
+  ✘  1 e2e/marks.spec.ts:348:1 › the time under the buttons, and the one stored, is the picture asked for while it is on its way and when it can’t be fetched (7.1s)
+
+
+  1) e2e/marks.spec.ts:348:1 › the time under the buttons, and the one stored, is the picture asked for while it is on its way and when it can’t be fetched 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status').last()
+    Expected: "Lam født 02:24:46"
+    Received: "Lam født 02:24:31"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('status').last() with timeout 5000ms
+      - waiting for getByRole('status').last()
+        8 × locator resolved to <div role="status">…</div>
+          - unexpected value "Lam født 02:24:31Lagrer"
+        6 × locator resolved to <div role="status">…</div>
+          - unexpected value "Lam født 02:24:31"
+
+
+      359 |   await expect(page.getByText('Henter 02:24:46', { exact: true })).toBeVisible()
+      360 |   await born(page).tap()
+    > 361 |   await expect(bar(page)).toHaveText('Lam født 02:24:46')
+          |                           ^
+      362 |   await expectGoodPage(page)
+      363 |   fail()
+      364 |   await expect(page.getByText('Får ikke hentet 02:24:46', { exact: true })).toBeVisible()
+        at pocs/fjosopptakeren/e2e/marks.spec.ts:361:27
+
+    Error Context: test-results/marks-the-time-under-the-b-26811-nd-when-it-can’t-be-fetched/error-context.md
+
+  1 failed
+    e2e/marks.spec.ts:348:1 › the time under the buttons, and the one stored, is the picture asked for while it is on its way and when it can’t be fetched 
