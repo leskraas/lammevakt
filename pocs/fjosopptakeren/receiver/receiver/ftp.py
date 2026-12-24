@@ -24,10 +24,6 @@ QUIET_SECONDS = 60  # without a byte before an upload is given up
 ABOVE_TOP = "/../"  # in front of a path that climbs out of the account's folder
 
 
-def log_not_stored(camera, reason):
-    logging.warning("picture not stored camera=%s reason=%s", camera, reason)
-
-
 class RateLimit:
     """Counts each camera's uploads over the last 60 seconds. One that is
     refused does not count, or a too-eager camera would lock itself out."""
@@ -129,16 +125,16 @@ class Upload(DTPHandler):
         """The content decides, not how the upload ended. Returns the answer
         when it must be another than pyftpdlib's own."""
         if self.tot_bytes_received > MAX_BYTES:
-            log_not_stored(upload.camera, "over 5 MB")
+            self.cmd_channel.log_not_stored(upload.camera, "over 5 MB")
             return "552 Picture over 5 MB."
         data = upload.getvalue()
         if not is_whole_jpeg(data):
             # Answered 226 all the same: a camera's test button may send one.
-            return log_not_stored(upload.camera, "not a whole JPEG")
+            return self.cmd_channel.log_not_stored(upload.camera, "not a whole JPEG")
         try:
             self.cmd_channel.store.save(upload.camera, upload.name, data)
         except (OSError, sqlite3.Error):
-            log_not_stored(upload.camera, "could not be saved")
+            self.cmd_channel.log_not_stored(upload.camera, "could not be saved")
             return "452 Picture could not be saved."
 
 
@@ -151,7 +147,7 @@ class Waiting(PassiveDTP):
         self.cmd_channel._shutdown_connecting_dtp()
 
 
-def ftp_server(settings, store):
+def ftp_server(settings, store, progress):
     accounts = DummyAuthorizer()
     for camera, password in settings.cameras.items():
         # e: change folder, m: make folder, w: upload. Any other letter opens
@@ -177,15 +173,26 @@ def ftp_server(settings, store):
         rate = RateLimit()
         open_uploads = OpenUploads()
 
+        def on_login(self, username):
+            progress.logged_in(username)
+
+        def on_login_failed(self, username, password):
+            progress.wrong_password(username)  # the password that was tried goes no further
+
+        def log_not_stored(self, camera, reason):
+            """Every file that is not stored passes here."""
+            logging.warning("picture not stored camera=%s reason=%s", camera, reason)
+            progress.not_stored(camera, reason)
+
         def ftp_STOR(self, file, mode="w"):
             if self.open_uploads.full(self.username):
-                log_not_stored(self.username, "more than 5 uploads at once")
+                self.log_not_stored(self.username, "more than 5 uploads at once")
                 return self.respond("450 More than 5 uploads at once.")
             if not self.rate.take(self.username):
-                log_not_stored(self.username, "more than 60 files in a minute")
+                self.log_not_stored(self.username, "more than 60 files in a minute")
                 return self.respond("450 More than 60 files in a minute.")
             if file.startswith(ABOVE_TOP):
-                log_not_stored(self.username, "outside its own folder")
+                self.log_not_stored(self.username, "outside its own folder")
                 return self.respond("550 Outside the account's own folder.")
             return super().ftp_STOR(file, mode)
 
@@ -201,7 +208,7 @@ def ftp_server(settings, store):
         def _shutdown_connecting_dtp(self):
             super()._shutdown_connecting_dtp()
             if self._in_dtp_queue is not None:  # an upload still waiting for its connection
-                log_not_stored(self._in_dtp_queue[0].camera, "not a whole JPEG")
+                self.log_not_stored(self._in_dtp_queue[0].camera, "not a whole JPEG")
                 self._in_dtp_queue = None
 
     Session.store = store
