@@ -1,0 +1,8 @@
+password answers on step 1: 0
+server-rendered HTML of ?steg=2 holds the password: false
+clipboard after Kopier Username: cam-1
+200 /_serverFn/6e2dc02278a0e2aea9883acc2978d cache-control=no-store holds-password at step=2
+step 5: questions to /_serverFn/ in 30 s: 6
+step 5: whole downloads of the picture: 1
+asleep 12 s: 0
+within 1 s of visible again: 1

@@ -1,0 +1,13 @@
+pnpm check (vite build, tsc, receiver unittests, playwright) at fd5eccb: exit 0
+  153 passed (11.2m)
+OK
+Ran 32 tests in 19.651s
+
+pc-way.spec.ts and the budget tests:
+  ✓  107 e2e/pc-way.spec.ts:151:1 › the phone can read the steps too, and nobody without the code gets the account (12.3s)
+  ✓  108 e2e/pc-way.spec.ts:176:1 › without an answer the FTP step says so, and «Prøv igjen» gets the values (8.0s)
+  ✓  106 e2e/pc-way.spec.ts:56:1 › from the phone’s address, through every step on the PC, to the first picture on both without a reload (24.8s)
+  ✓  109 e2e/pc-way.spec.ts:194:3 › the link at the bottom of /kamera stands still when a message comes above it (15.8s)
+  ✓  110 e2e/pc-way.spec.ts:194:3 › the link at the bottom of /kamera/pc stands still when a message comes above it (16.0s)
+
+computed: field name 15px/400 muted; value 17px/600; step-of 15px muted; «Kopiert» back to «Kopier» after about 2.3 s (measured from the click, polling included)
