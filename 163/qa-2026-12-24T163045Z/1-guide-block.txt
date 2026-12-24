@@ -1,0 +1,21 @@
+{"camera": "cam-1", "ftp": {"port": 12121, "user": "cam-1", "password": "<configured-password>"}, "loggedInAt": null, "wrongPasswordAt": null, "notStored": null}
+{"camera": "cam-1", "ftp": {"port": 12121, "user": "cam-1", "password": "<configured-password>"}, "loggedInAt": null, "wrongPasswordAt": null, "notStored": null}
+{"camera": "cam-1", "ftp": {"port": 12121, "user": "cam-1", "password": "<configured-password>"}, "loggedInAt": null, "wrongPasswordAt": "2026-12-24T16:30:17.695Z", "notStored": null}
+{"camera": "cam-1", "ftp": {"port": 12121, "user": "cam-1", "password": "<configured-password>"}, "loggedInAt": "2026-12-24T16:30:17.914Z", "wrongPasswordAt": "2026-12-24T16:30:17.695Z", "notStored": null}
+< 220 Fjosopptakeren ready.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <configured-password>
+< 230 Login successful.
+> PWD
+< 257 "/" is the current directory.
+> PASV
+< 227 Entering passive mode (127,0,0,1,82,17).
+> TYPE I
+< 200 Type set to: Binary.
+> STOR test.txt
+< 125 Data connection already open. Transfer starting.
+< 226 Transfer complete.
+{"camera": "cam-1", "ftp": {"port": 12121, "user": "cam-1", "password": "<configured-password>"}, "loggedInAt": "2026-12-24T16:30:18.135Z", "wrongPasswordAt": "2026-12-24T16:30:17.695Z", "notStored": {"at": "2026-12-24T16:30:18.137Z", "reason": "not a whole JPEG"}}
+{"camera": "cam-2", "ftp": {"port": 12121, "user": "cam-2", "password": "<configured-password>"}, "loggedInAt": null, "wrongPasswordAt": null, "notStored": null}
+0

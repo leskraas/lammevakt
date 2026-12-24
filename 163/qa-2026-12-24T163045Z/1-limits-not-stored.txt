@@ -1,0 +1,62 @@
+receiver restarted
+$ GET /cameras/cam-1/setup (key: right)
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:28:43 GMT
+Content-Type: application/json
+Content-Length: 154
+
+{"camera": "cam-1", "ftp": {"port": 12121, "user": "cam-1", "password": "<configured-password>"}, "loggedInAt": null, "wrongPasswordAt": null, "notStored": null}
+[PASS] a restart forgets all three
+5 uploads held open
+> STOR a.jpg (2008 bytes)
+< 450 More than 5 uploads at once.
+$ GET /cameras/cam-1/setup (key: right)
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:28:43 GMT
+Content-Type: application/json
+Content-Length: 247
+
+{"camera": "cam-1", "ftp": {"port": 12121, "user": "cam-1", "password": "<configured-password>"}, "loggedInAt": "2026-12-24T16:28:43.522Z", "wrongPasswordAt": null, "notStored": {"at": "2026-12-24T16:28:43.523Z", "reason": "more than 5 uploads at once"}}
+[PASS] 6th upload at once: notStored.reason == 'more than 5 uploads at once' and notStored.at is now
+log: 2026-12-24 16:28:43,523 picture not stored camera=cam-1 reason=more than 5 uploads at once
+[PASS] 6th upload at once: the log's last line has the same camera and reason
+upload 56 of the loop: 450 More than 60 files in a minute.
+$ GET /cameras/cam-1/setup (key: right)
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:28:44 GMT
+Content-Type: application/json
+Content-Length: 250
+
+{"camera": "cam-1", "ftp": {"port": 12121, "user": "cam-1", "password": "<configured-password>"}, "loggedInAt": "2026-12-24T16:28:44.236Z", "wrongPasswordAt": null, "notStored": {"at": "2026-12-24T16:28:44.440Z", "reason": "more than 60 files in a minute"}}
+[PASS] over 60 files in a minute: notStored.reason == 'more than 60 files in a minute' and notStored.at is now
+log: 2026-12-24 16:28:44,440 picture not stored camera=cam-1 reason=more than 60 files in a minute
+[PASS] over 60 files in a minute: the log's last line has the same camera and reason
+> STOR a.jpg (1 bytes)
+< 226 Transfer complete.
+$ GET /cameras/cam-2/setup (key: right)
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:28:44 GMT
+Content-Type: application/json
+Content-Length: 236
+
+{"camera": "cam-2", "ftp": {"port": 12121, "user": "cam-2", "password": "<configured-password>"}, "loggedInAt": "2026-12-24T16:28:44.662Z", "wrongPasswordAt": null, "notStored": {"at": "2026-12-24T16:28:44.662Z", "reason": "not a whole JPEG"}}
+[PASS] cam-2 text file: notStored.reason == 'not a whole JPEG' and notStored.at is now
+log: 2026-12-24 16:28:44,662 picture not stored camera=cam-2 reason=not a whole JPEG
+[PASS] cam-2 text file: the log's last line has the same camera and reason
+$ GET /cameras/cam-1/setup (key: right)
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:28:44 GMT
+Content-Type: application/json
+Content-Length: 250
+
+{"camera": "cam-1", "ftp": {"port": 12121, "user": "cam-1", "password": "<configured-password>"}, "loggedInAt": "2026-12-24T16:28:44.236Z", "wrongPasswordAt": null, "notStored": {"at": "2026-12-24T16:28:44.440Z", "reason": "more than 60 files in a minute"}}
+[PASS] cam-2's refusal did not change cam-1's
+receiver restarted
+> STOR b.jpg while STOR a.jpg is under way on the same login
+< 550 Another upload is under way.
+observed (not a criterion): notStored=None, 'not stored' lines since restart are only the earlier ones

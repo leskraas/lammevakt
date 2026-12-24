@@ -1,0 +1,63 @@
+$ GET /cameras/cam-1/setup (key: right)
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:28:45 GMT
+Content-Type: application/json
+Content-Length: 154
+
+{"camera": "cam-1", "ftp": {"port": 12121, "user": "cam-1", "password": "<configured-password>"}, "loggedInAt": null, "wrongPasswordAt": null, "notStored": null}
+[PASS] cam-1: port, user, password are the settings' own
+log in with exactly the answer's values: 230 Login successful.
+> STOR a.jpg (113 bytes)
+< 226 Transfer complete.
+$ GET /cameras/cam-1/newest (key: right)
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:28:45 GMT
+Content-Type: application/json
+Content-Length: 116
+
+{"camera": "cam-1", "picture": {"id": "2e42762528ee4b903ff20c7eb6ad326f", "receivedAt": "2026-12-24T16:28:45.416Z"}}
+[PASS] cam-1: the answer's values work: 226 and /newest has a picture
+$ GET /cameras/cam-2/setup (key: right)
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:28:45 GMT
+Content-Type: application/json
+Content-Length: 154
+
+{"camera": "cam-2", "ftp": {"port": 12121, "user": "cam-2", "password": "<configured-password>"}, "loggedInAt": null, "wrongPasswordAt": null, "notStored": null}
+[PASS] cam-2: port, user, password are the settings' own
+log in with exactly the answer's values: 230 Login successful.
+> STOR a.jpg (113 bytes)
+< 226 Transfer complete.
+$ GET /cameras/cam-2/newest (key: right)
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:28:45 GMT
+Content-Type: application/json
+Content-Length: 116
+
+{"camera": "cam-2", "picture": {"id": "6c143d87faeb7fcdf65e23cecdf8bc99", "receivedAt": "2026-12-24T16:28:45.645Z"}}
+[PASS] cam-2: the answer's values work: 226 and /newest has a picture
+$ GET /cameras/cam-3/setup (key: right)
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:28:45 GMT
+Content-Type: application/json
+Content-Length: 169
+
+{"camera": "cam-3", "ftp": {"port": 12121, "user": "cam-3", "password": "<configured-password>"}, "loggedInAt": null, "wrongPasswordAt": null, "notStored": null}
+[PASS] cam-3: port, user, password are the settings' own
+log in with exactly the answer's values: 230 Login successful.
+> STOR a.jpg (113 bytes)
+< 226 Transfer complete.
+$ GET /cameras/cam-3/newest (key: right)
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:28:46 GMT
+Content-Type: application/json
+Content-Length: 116
+
+{"camera": "cam-3", "picture": {"id": "64764b3939ef323fb469271226736c0b", "receivedAt": "2026-12-24T16:28:45.869Z"}}
+[PASS] cam-3: the answer's values work: 226 and /newest has a picture

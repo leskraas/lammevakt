@@ -1,0 +1,92 @@
+> STOR a.jpg (1 bytes)
+< 226 Transfer complete.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <tried-password>
+< 530 Authentication failed.
+$ GET /cameras/cam-1/setup (key: right)
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:28:53 GMT
+Content-Type: application/json
+Content-Length: 258
+
+{"camera": "cam-1", "ftp": {"port": 12121, "user": "cam-1", "password": "<configured-password>"}, "loggedInAt": "2026-12-24T16:28:46.198Z", "wrongPasswordAt": "2026-12-24T16:28:49.405Z", "notStored": {"at": "2026-12-24T16:28:46.199Z", "reason": "not a whole JPEG"}}
+$ GET /cameras/cam-2/setup (key: right)
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:28:53 GMT
+Content-Type: application/json
+Content-Length: 154
+
+{"camera": "cam-2", "ftp": {"port": 12121, "user": "cam-2", "password": "<configured-password>"}, "loggedInAt": null, "wrongPasswordAt": null, "notStored": null}
+$ GET /cameras/cam-3/setup (key: right)
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:28:53 GMT
+Content-Type: application/json
+Content-Length: 169
+
+{"camera": "cam-3", "ftp": {"port": 12121, "user": "cam-3", "password": "<configured-password>"}, "loggedInAt": null, "wrongPasswordAt": null, "notStored": null}
+> USER cam-9
+< 331 Username ok, send password.
+> PASS <tried-password>
+< 530 Authentication failed.
+> USER anonymous
+< 331 Username ok, send password.
+> PASS <tried-password>
+< 530 Anonymous access not allowed.
+> USER CAM-1
+< 331 Username ok, send password.
+> PASS <tried-password>
+< 530 Authentication failed.
+> USER cam-1x
+< 331 Username ok, send password.
+> PASS <tried-password>
+< 530 Authentication failed.
+> USER admin
+< 331 Username ok, send password.
+> PASS <tried-password>
+< 530 Authentication failed.
+> USER <configured-password>
+< 331 Username ok, send password.
+> PASS <tried-password>
+< 530 Authentication failed.
+> USER cam-9
+< 331 Username ok, send password.
+> PASS <configured-password>
+  (hangs up without reading the answer)
+$ GET /cameras/cam-1/setup (key: right)
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:29:36 GMT
+Content-Type: application/json
+Content-Length: 258
+
+{"camera": "cam-1", "ftp": {"port": 12121, "user": "cam-1", "password": "<configured-password>"}, "loggedInAt": "2026-12-24T16:28:46.198Z", "wrongPasswordAt": "2026-12-24T16:28:49.405Z", "notStored": {"at": "2026-12-24T16:28:46.199Z", "reason": "not a whole JPEG"}}
+$ GET /cameras/cam-2/setup (key: right)
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:29:36 GMT
+Content-Type: application/json
+Content-Length: 154
+
+{"camera": "cam-2", "ftp": {"port": 12121, "user": "cam-2", "password": "<configured-password>"}, "loggedInAt": null, "wrongPasswordAt": null, "notStored": null}
+$ GET /cameras/cam-3/setup (key: right)
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:29:36 GMT
+Content-Type: application/json
+Content-Length: 169
+
+{"camera": "cam-3", "ftp": {"port": 12121, "user": "cam-3", "password": "<configured-password>"}, "loggedInAt": null, "wrongPasswordAt": null, "notStored": null}
+[PASS] after logins with names no account has: every camera's answer is byte for byte the same
+$ GET /cameras/cam-9/setup (key: right)
+HTTP/1.0 404 Not Found
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:29:36 GMT
+Content-Type: application/json
+Content-Length: 27
+
+{"error": "unknown camera"}
+[PASS] GET cam-9/setup is 404 unknown camera

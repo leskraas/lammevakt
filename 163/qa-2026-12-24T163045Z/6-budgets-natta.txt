@@ -1,0 +1,7 @@
+[1/1] e2e/natta.spec.ts:166:1 › the most gaps a day can have are asked for once, in under 35 kB
+e2e/natta.spec.ts:166:1 › the most gaps a day can have are asked for once, in under 35 kB
+BUDGET answer bytes 34237 limit 35_000
+  1 passed (1.8s)
+BUDGET answer bytes 19250 limit 20_000
+BUDGET small pictures on opening 23 limit 30
+  1 passed (4.1s)

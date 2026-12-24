@@ -1,0 +1,71 @@
+$ GET / (key: none)
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:29:36 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}
+$ GET /cameras/cam-1/setup (key: none)
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:29:36 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}
+$ GET /cameras/cam-1/setup (key: wrong)
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:29:36 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}
+$ GET /cameras/cam-1/setup (key: wrong)
+HTTP/1.0 401 Unauthorized
+Server: BaseHTTP/0.6 Python/3.13.18
+Date: Thu, 24 Dec 2026 16:29:36 GMT
+Content-Type: application/json
+Content-Length: 33
+
+{"error": "key missing or wrong"}
+[PASS] setup without the key, with a wrong one or a camera password: the same 401 as every address (Date aside), no data
+> PASS <tried-password>
+< 503 Login with USER first.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <tried-password>
+< 530 Authentication failed.
+> PASS <tried-password>
+< 503 Login with USER first.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <configured-password>
+< 230 Login successful.
+> PASS <tried-password>
+< 503 User already authenticated.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS  <tried-password>  
+< 530 Authentication failed.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <tried-password>�
+< 530 Authentication failed.
+> USER cam-1
+< 331 Username ok, send password.
+> PASSS <tried-password>
+< 500 Command "PASSS" not understood.
+> USER cam-1
+< 331 Username ok, send password.
+> pass <tried-password>
+< 530 Authentication failed.
+> USER cam-1
+< 331 Username ok, send password.
+> PASS <tried-password>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+< 500 Command too long.
+occurrences of the tried password in the raw log and every HTTP answer: 0
+files under data/ holding it: []
+[PASS] the tried password is in neither the answers, the log nor the disk
+[PASS] no configured password and not the key in the log
