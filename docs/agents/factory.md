@@ -53,6 +53,8 @@ bare name `/factory` before the plugin. When the guard check in
 - **Two POCs at a time, for now.** `wip: 2`, `parallel: 2`,
   `build-parallel: 2`: `fjosopptakeren` (#1) and `fodselsuret` (#4), which
   share no code or data. Every other POC waits for a verdict (ADR 0001).
+- **4 million tokens per issue** (`budget: 4000000`; the owner, 2026-12-25,
+  asked whether Lammevakt may use 4 million instead of 3: «ja»).
 - **Who decides.** A choice that costs money, needs an account, touches the
   farm or the farmer's camera settings, or is costly to change later waits
   for the owner. The owner creates every account and key (Oracle, Vercel,
@@ -105,7 +107,7 @@ autonomy: supervised
 phase: poc
 merge: human
 merge-method: squash
-budget: 3000000
+budget: 4000000
 usage-reserve: 2%
 usage-pace: off
 wip: 2
