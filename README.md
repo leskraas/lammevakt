@@ -2,7 +2,7 @@
 
 Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter på svar. Fabrikken lager siden, så endringer gjort her blir overskrevet.
 
-**0** skjermer ute · **9** skisser bestemt · **0** bygges nå · **1** venter på svar
+**0** skjermer ute · **10** skisser bestemt · **0** bygges nå · **1** venter på svar
 
 ## Fødselsuret 3: get the alert
 
@@ -63,3 +63,9 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 **Skisse, bestemt** · [sak 176](https://github.com/leskraas/lammevakt/issues/176)
 
 <a href="sketches/176/1-varsler-lockscreen-back-after-mobile.png"><img src="sketches/176/1-varsler-lockscreen-back-after-mobile.png" alt="1-varsler-lockscreen-back-after-mobile.png" width="200"></a>
+
+## Fjøsopptakeren: «Varsler» 10: the row on «Fjøset» says whether alerts are on
+
+**Skisse, bestemt** · [sak 177](https://github.com/leskraas/lammevakt/issues/177)
+
+<a href="sketches/177/1-varsler-fjoset-sees-off-after-mobile.png"><img src="sketches/177/1-varsler-fjoset-sees-off-after-mobile.png" alt="1-varsler-fjoset-sees-off-after-mobile.png" width="200"></a> <a href="sketches/177/3-varsler-fjoset-sees-on-after-mobile.png"><img src="sketches/177/3-varsler-fjoset-sees-on-after-mobile.png" alt="3-varsler-fjoset-sees-on-after-mobile.png" width="200"></a> <a href="sketches/177/5-varsler-fjoset-blind-on-after-mobile.png"><img src="sketches/177/5-varsler-fjoset-blind-on-after-mobile.png" alt="5-varsler-fjoset-blind-on-after-mobile.png" width="200"></a> <a href="sketches/177/2-varsler-fjoset-sees-off-after-desktop.png"><img src="sketches/177/2-varsler-fjoset-sees-off-after-desktop.png" alt="2-varsler-fjoset-sees-off-after-desktop.png" width="480"></a> <a href="sketches/177/4-varsler-fjoset-sees-on-after-desktop.png"><img src="sketches/177/4-varsler-fjoset-sees-on-after-desktop.png" alt="4-varsler-fjoset-sees-on-after-desktop.png" width="480"></a> <a href="sketches/177/6-varsler-fjoset-blind-on-after-desktop.png"><img src="sketches/177/6-varsler-fjoset-blind-on-after-desktop.png" alt="6-varsler-fjoset-blind-on-after-desktop.png" width="480"></a>

@@ -242,7 +242,34 @@
           ]
         }
       ]
+    },
+    {
+      "issue": 177,
+      "filled": [
+        "20/design-2026-12-24T163821Z/varsler-fjoset-sees-off-after-mobile.png",
+        "20/design-2026-12-24T163821Z/varsler-fjoset-sees-off-after-desktop.png",
+        "20/design-2026-12-24T163821Z/varsler-fjoset-sees-on-after-mobile.png",
+        "20/design-2026-12-24T163821Z/varsler-fjoset-sees-on-after-desktop.png",
+        "20/design-2026-12-24T163821Z/varsler-fjoset-blind-on-after-mobile.png",
+        "20/design-2026-12-24T163821Z/varsler-fjoset-blind-on-after-desktop.png"
+      ],
+      "at": "2026-12-26T08:11:36Z",
+      "state": "decided",
+      "screens": [
+        {
+          "id": "sak-177",
+          "title": "Fjøsopptakeren: «Varsler» 10: the row on «Fjøset» says whether alerts are on",
+          "images": [
+            "sketches/177/1-varsler-fjoset-sees-off-after-mobile.png",
+            "sketches/177/2-varsler-fjoset-sees-off-after-desktop.png",
+            "sketches/177/3-varsler-fjoset-sees-on-after-mobile.png",
+            "sketches/177/4-varsler-fjoset-sees-on-after-desktop.png",
+            "sketches/177/5-varsler-fjoset-blind-on-after-mobile.png",
+            "sketches/177/6-varsler-fjoset-blind-on-after-desktop.png"
+          ]
+        }
+      ]
     }
   ],
-  "shows": "8ae9f724e95b"
+  "shows": "6cc5c7362edc"
 }
