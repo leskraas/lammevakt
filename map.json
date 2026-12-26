@@ -112,7 +112,26 @@
           ]
         }
       ]
+    },
+    {
+      "issue": 153,
+      "filled": [
+        "19/design-2026-12-24T114920Z/to-knapper-rundt-ingen-after-mobile.png",
+        "19/design-2026-12-24T114920Z/to-knapper-rundt-ingen-after-desktop.png"
+      ],
+      "at": "2026-12-26T08:11:36Z",
+      "state": "decided",
+      "screens": [
+        {
+          "id": "sak-153",
+          "title": "Fjøsopptakeren: a mark without pictures says so, and so does a list that fails",
+          "images": [
+            "sketches/153/1-to-knapper-rundt-ingen-after-mobile.png",
+            "sketches/153/2-to-knapper-rundt-ingen-after-desktop.png"
+          ]
+        }
+      ]
     }
   ],
-  "shows": "87473d799621"
+  "shows": "223b483aca72"
 }

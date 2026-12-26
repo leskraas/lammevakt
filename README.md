@@ -2,7 +2,7 @@
 
 Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter på svar. Fabrikken lager siden, så endringer gjort her blir overskrevet.
 
-**0** skjermer ute · **3** skisser bestemt · **0** bygges nå · **1** venter på svar
+**0** skjermer ute · **4** skisser bestemt · **0** bygges nå · **1** venter på svar
 
 ## Fødselsuret 3: get the alert
 
@@ -27,3 +27,9 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 **Skisse, bestemt** · [sak 152](https://github.com/leskraas/lammevakt/issues/152)
 
 <a href="sketches/152/1-to-knapper-rundt-bilder-after-mobile.png"><img src="sketches/152/1-to-knapper-rundt-bilder-after-mobile.png" alt="1-to-knapper-rundt-bilder-after-mobile.png" width="200"></a> <a href="sketches/152/3-to-knapper-rundt-bilder-after-liggende.png"><img src="sketches/152/3-to-knapper-rundt-bilder-after-liggende.png" alt="3-to-knapper-rundt-bilder-after-liggende.png" width="200"></a> <a href="sketches/152/4-to-knapper-rundt-flyttet-after-mobile.png"><img src="sketches/152/4-to-knapper-rundt-flyttet-after-mobile.png" alt="4-to-knapper-rundt-flyttet-after-mobile.png" width="200"></a> <a href="sketches/152/6-to-knapper-rundt-verst-after-mobile.png"><img src="sketches/152/6-to-knapper-rundt-verst-after-mobile.png" alt="6-to-knapper-rundt-verst-after-mobile.png" width="200"></a> <a href="sketches/152/2-to-knapper-rundt-bilder-after-desktop.png"><img src="sketches/152/2-to-knapper-rundt-bilder-after-desktop.png" alt="2-to-knapper-rundt-bilder-after-desktop.png" width="480"></a> <a href="sketches/152/5-to-knapper-rundt-flyttet-after-desktop.png"><img src="sketches/152/5-to-knapper-rundt-flyttet-after-desktop.png" alt="5-to-knapper-rundt-flyttet-after-desktop.png" width="480"></a>
+
+## Fjøsopptakeren: a mark without pictures says so, and so does a list that fails
+
+**Skisse, bestemt** · [sak 153](https://github.com/leskraas/lammevakt/issues/153)
+
+<a href="sketches/153/1-to-knapper-rundt-ingen-after-mobile.png"><img src="sketches/153/1-to-knapper-rundt-ingen-after-mobile.png" alt="1-to-knapper-rundt-ingen-after-mobile.png" width="200"></a> <a href="sketches/153/2-to-knapper-rundt-ingen-after-desktop.png"><img src="sketches/153/2-to-knapper-rundt-ingen-after-desktop.png" alt="2-to-knapper-rundt-ingen-after-desktop.png" width="480"></a>
