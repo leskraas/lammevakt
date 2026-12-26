@@ -131,7 +131,34 @@
           ]
         }
       ]
+    },
+    {
+      "issue": 169,
+      "filled": [
+        "20/design-2026-12-24T163821Z/varsler-varsler-on-after-mobile.png",
+        "20/design-2026-12-24T163821Z/varsler-varsler-on-after-desktop.png",
+        "20/design-2026-12-24T163821Z/varsler-varsler-on-came-after-mobile.png",
+        "20/design-2026-12-24T163821Z/varsler-varsler-on-came-after-desktop.png",
+        "20/design-2026-12-24T163821Z/varsler-varsler-on-failed-after-mobile.png",
+        "20/design-2026-12-24T163821Z/varsler-varsler-on-failed-after-desktop.png"
+      ],
+      "at": "2026-12-26T08:11:36Z",
+      "state": "decided",
+      "screens": [
+        {
+          "id": "sak-169",
+          "title": "Fjøsopptakeren: «Varsler» 2: «Prøv varselet» sends a test alert, and says when it has come",
+          "images": [
+            "sketches/169/1-varsler-varsler-on-after-mobile.png",
+            "sketches/169/2-varsler-varsler-on-after-desktop.png",
+            "sketches/169/3-varsler-varsler-on-came-after-mobile.png",
+            "sketches/169/4-varsler-varsler-on-came-after-desktop.png",
+            "sketches/169/5-varsler-varsler-on-failed-after-mobile.png",
+            "sketches/169/6-varsler-varsler-on-failed-after-desktop.png"
+          ]
+        }
+      ]
     }
   ],
-  "shows": "223b483aca72"
+  "shows": "3eb0a9b990a7"
 }
