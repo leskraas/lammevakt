@@ -2,7 +2,7 @@
 
 Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter på svar. Fabrikken lager siden, så endringer gjort her blir overskrevet.
 
-**0** skjermer ute · **2** skisser bestemt · **0** bygges nå · **1** venter på svar
+**0** skjermer ute · **3** skisser bestemt · **0** bygges nå · **1** venter på svar
 
 ## Fødselsuret 3: get the alert
 
@@ -21,3 +21,9 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 **Skisse, bestemt** · [sak 151](https://github.com/leskraas/lammevakt/issues/151)
 
 <a href="sketches/151/1-to-knapper-merkinger-fjernet-after-mobile.png"><img src="sketches/151/1-to-knapper-merkinger-fjernet-after-mobile.png" alt="1-to-knapper-merkinger-fjernet-after-mobile.png" width="200"></a> <a href="sketches/151/3-to-knapper-merkinger-ikke-fjernet-after-mobile.png"><img src="sketches/151/3-to-knapper-merkinger-ikke-fjernet-after-mobile.png" alt="3-to-knapper-merkinger-ikke-fjernet-after-mobile.png" width="200"></a> <a href="sketches/151/5-to-knapper-merkinger-siste-rad-after-mobile.png"><img src="sketches/151/5-to-knapper-merkinger-siste-rad-after-mobile.png" alt="5-to-knapper-merkinger-siste-rad-after-mobile.png" width="200"></a> <a href="sketches/151/6-to-knapper-merkinger-samme-minutt-after-mobile.png"><img src="sketches/151/6-to-knapper-merkinger-samme-minutt-after-mobile.png" alt="6-to-knapper-merkinger-samme-minutt-after-mobile.png" width="200"></a> <a href="sketches/151/2-to-knapper-merkinger-fjernet-after-desktop.png"><img src="sketches/151/2-to-knapper-merkinger-fjernet-after-desktop.png" alt="2-to-knapper-merkinger-fjernet-after-desktop.png" width="480"></a> <a href="sketches/151/4-to-knapper-merkinger-ikke-fjernet-after-desktop.png"><img src="sketches/151/4-to-knapper-merkinger-ikke-fjernet-after-desktop.png" alt="4-to-knapper-merkinger-ikke-fjernet-after-desktop.png" width="480"></a>
+
+## Fjøsopptakeren: a mark opens the pictures from 10 minutes before to 10 minutes after
+
+**Skisse, bestemt** · [sak 152](https://github.com/leskraas/lammevakt/issues/152)
+
+<a href="sketches/152/1-to-knapper-rundt-bilder-after-mobile.png"><img src="sketches/152/1-to-knapper-rundt-bilder-after-mobile.png" alt="1-to-knapper-rundt-bilder-after-mobile.png" width="200"></a> <a href="sketches/152/3-to-knapper-rundt-bilder-after-liggende.png"><img src="sketches/152/3-to-knapper-rundt-bilder-after-liggende.png" alt="3-to-knapper-rundt-bilder-after-liggende.png" width="200"></a> <a href="sketches/152/4-to-knapper-rundt-flyttet-after-mobile.png"><img src="sketches/152/4-to-knapper-rundt-flyttet-after-mobile.png" alt="4-to-knapper-rundt-flyttet-after-mobile.png" width="200"></a> <a href="sketches/152/6-to-knapper-rundt-verst-after-mobile.png"><img src="sketches/152/6-to-knapper-rundt-verst-after-mobile.png" alt="6-to-knapper-rundt-verst-after-mobile.png" width="200"></a> <a href="sketches/152/2-to-knapper-rundt-bilder-after-desktop.png"><img src="sketches/152/2-to-knapper-rundt-bilder-after-desktop.png" alt="2-to-knapper-rundt-bilder-after-desktop.png" width="480"></a> <a href="sketches/152/5-to-knapper-rundt-flyttet-after-desktop.png"><img src="sketches/152/5-to-knapper-rundt-flyttet-after-desktop.png" alt="5-to-knapper-rundt-flyttet-after-desktop.png" width="480"></a>

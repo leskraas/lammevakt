@@ -85,7 +85,34 @@
           ]
         }
       ]
+    },
+    {
+      "issue": 152,
+      "filled": [
+        "19/design-2026-12-24T114920Z/to-knapper-rundt-bilder-after-mobile.png",
+        "19/design-2026-12-24T114920Z/to-knapper-rundt-bilder-after-desktop.png",
+        "19/design-2026-12-24T114920Z/to-knapper-rundt-bilder-after-liggende.png",
+        "19/design-2026-12-24T114920Z/to-knapper-rundt-flyttet-after-mobile.png",
+        "19/design-2026-12-24T114920Z/to-knapper-rundt-flyttet-after-desktop.png",
+        "19/design-2026-12-24T114920Z/to-knapper-rundt-verst-after-mobile.png"
+      ],
+      "at": "2026-12-26T08:11:36Z",
+      "state": "decided",
+      "screens": [
+        {
+          "id": "sak-152",
+          "title": "Fjøsopptakeren: a mark opens the pictures from 10 minutes before to 10 minutes after",
+          "images": [
+            "sketches/152/1-to-knapper-rundt-bilder-after-mobile.png",
+            "sketches/152/2-to-knapper-rundt-bilder-after-desktop.png",
+            "sketches/152/3-to-knapper-rundt-bilder-after-liggende.png",
+            "sketches/152/4-to-knapper-rundt-flyttet-after-mobile.png",
+            "sketches/152/5-to-knapper-rundt-flyttet-after-desktop.png",
+            "sketches/152/6-to-knapper-rundt-verst-after-mobile.png"
+          ]
+        }
+      ]
     }
   ],
-  "shows": "fdbef1df3505"
+  "shows": "87473d799621"
 }
