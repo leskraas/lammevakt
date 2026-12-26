@@ -4,6 +4,8 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 **0** skjermer ute · **10** skisser bestemt · **0** bygges nå · **1** venter på svar
 
+[Klikkbar versjon](https://claude.ai/artifact/D5Y9zdHetRFGPdNuQdSuCq), sist oppdatert 2026-12-26.
+
 ## Fødselsuret 3: get the alert
 
 **Skisse, venter på svar** · [sak 13](https://github.com/leskraas/lammevakt/issues/13)
