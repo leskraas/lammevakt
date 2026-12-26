@@ -158,7 +158,30 @@
           ]
         }
       ]
+    },
+    {
+      "issue": 170,
+      "filled": [
+        "20/design-2026-12-24T163821Z/varsler-varsler-on-after-mobile.png",
+        "20/design-2026-12-24T163821Z/varsler-varsler-on-after-desktop.png",
+        "20/design-2026-12-24T163821Z/varsler-varsler-off-after-mobile.png",
+        "20/design-2026-12-24T163821Z/varsler-varsler-off-after-desktop.png"
+      ],
+      "at": "2026-12-26T08:11:36Z",
+      "state": "decided",
+      "screens": [
+        {
+          "id": "sak-170",
+          "title": "Fjøsopptakeren: «Varsler» 3: «På» is true, and one tap turns alerts off",
+          "images": [
+            "sketches/170/1-varsler-varsler-on-after-mobile.png",
+            "sketches/170/2-varsler-varsler-on-after-desktop.png",
+            "sketches/170/3-varsler-varsler-off-after-mobile.png",
+            "sketches/170/4-varsler-varsler-off-after-desktop.png"
+          ]
+        }
+      ]
     }
   ],
-  "shows": "3eb0a9b990a7"
+  "shows": "bd9c85a9231a"
 }

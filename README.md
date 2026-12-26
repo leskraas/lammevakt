@@ -2,7 +2,7 @@
 
 Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter på svar. Fabrikken lager siden, så endringer gjort her blir overskrevet.
 
-**0** skjermer ute · **5** skisser bestemt · **0** bygges nå · **1** venter på svar
+**0** skjermer ute · **6** skisser bestemt · **0** bygges nå · **1** venter på svar
 
 ## Fødselsuret 3: get the alert
 
@@ -39,3 +39,9 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 **Skisse, bestemt** · [sak 169](https://github.com/leskraas/lammevakt/issues/169)
 
 <a href="sketches/169/1-varsler-varsler-on-after-mobile.png"><img src="sketches/169/1-varsler-varsler-on-after-mobile.png" alt="1-varsler-varsler-on-after-mobile.png" width="200"></a> <a href="sketches/169/3-varsler-varsler-on-came-after-mobile.png"><img src="sketches/169/3-varsler-varsler-on-came-after-mobile.png" alt="3-varsler-varsler-on-came-after-mobile.png" width="200"></a> <a href="sketches/169/5-varsler-varsler-on-failed-after-mobile.png"><img src="sketches/169/5-varsler-varsler-on-failed-after-mobile.png" alt="5-varsler-varsler-on-failed-after-mobile.png" width="200"></a> <a href="sketches/169/2-varsler-varsler-on-after-desktop.png"><img src="sketches/169/2-varsler-varsler-on-after-desktop.png" alt="2-varsler-varsler-on-after-desktop.png" width="480"></a> <a href="sketches/169/4-varsler-varsler-on-came-after-desktop.png"><img src="sketches/169/4-varsler-varsler-on-came-after-desktop.png" alt="4-varsler-varsler-on-came-after-desktop.png" width="480"></a> <a href="sketches/169/6-varsler-varsler-on-failed-after-desktop.png"><img src="sketches/169/6-varsler-varsler-on-failed-after-desktop.png" alt="6-varsler-varsler-on-failed-after-desktop.png" width="480"></a>
+
+## Fjøsopptakeren: «Varsler» 3: «På» is true, and one tap turns alerts off
+
+**Skisse, bestemt** · [sak 170](https://github.com/leskraas/lammevakt/issues/170)
+
+<a href="sketches/170/1-varsler-varsler-on-after-mobile.png"><img src="sketches/170/1-varsler-varsler-on-after-mobile.png" alt="1-varsler-varsler-on-after-mobile.png" width="200"></a> <a href="sketches/170/3-varsler-varsler-off-after-mobile.png"><img src="sketches/170/3-varsler-varsler-off-after-mobile.png" alt="3-varsler-varsler-off-after-mobile.png" width="200"></a> <a href="sketches/170/2-varsler-varsler-on-after-desktop.png"><img src="sketches/170/2-varsler-varsler-on-after-desktop.png" alt="2-varsler-varsler-on-after-desktop.png" width="480"></a> <a href="sketches/170/4-varsler-varsler-off-after-desktop.png"><img src="sketches/170/4-varsler-varsler-off-after-desktop.png" alt="4-varsler-varsler-off-after-desktop.png" width="480"></a>
