@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hele appen</title>
+<style>
+:root { color-scheme: light dark; --bg: #f6f6f4; --card: #fff; --text: #1c1c1a; --quiet: #63635e; --line: #dcdcd6; --mark: #1f5fbf; --warn: #8a4b00; }
+@media (prefers-color-scheme: dark) { :root { --bg: #161615; --card: #20201e; --text: #ededea; --quiet: #a3a39c; --line: #3a3a36; --mark: #8ab4f8; --warn: #f0b36a; } }
+* { box-sizing: border-box; }
+/* The app fills what the bar leaves, so its own tab bar is where a phone has it. */
+body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+header { padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--card); }
+h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+p { margin: 4px 0; }
+.quiet { color: var(--quiet); }
+.warn { color: var(--warn); }
+a { color: var(--mark); }
+.bar { display: flex; gap: 8px; }
+select { flex: 1 1 0; min-width: 0; max-width: 360px; }
+button, select, summary { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: inherit; font: inherit; }
+button, summary { cursor: pointer; }
+summary { padding: 11px 0; border: 0; min-height: 44px; color: var(--quiet); }
+#widths { display: none; gap: 8px; }
+button[aria-pressed="true"] { border-color: var(--mark); color: var(--mark); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+main { flex: 1; min-height: 0; overflow: auto; }
+iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+.pictures { display: flex; flex-wrap: wrap; gap: 16px; padding: 12px; }
+.pictures img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+@media (min-width: 900px) {
+  #widths { display: flex; }
+  iframe.mobile, .pictures.mobile img { width: 390px; margin: 0 auto; border-inline: 1px solid var(--line); }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hele appen</h1>
+  <div class="bar">
+    <select id="screen" aria-label="Skjerm"></select>
+    <select id="version" aria-label="Versjon"></select>
+    <div id="widths" role="group" aria-label="Bredde"></div>
+  </div>
+  <p class="warn" id="changed"></p>
+  <details>
+    <summary id="what"></summary>
+    <p id="about"></p>
+    <p class="quiet" id="shows"></p>
+  </details>
+</header>
+<main id="stage"></main>
+<script>
+const MAP = {"shows": "Nyeste skisse er fra 2026-12-26.", "screens": [{"id": "sak-13", "title": "Fødselsuret 3: get the alert", "route": "", "note": " (bare skisse)", "versions": [{"name": "Skisse, venter på svar (sak 13)", "pages": {}, "images": ["sketches/13/1-varsellinja-list-full-after-mobile.png", "sketches/13/2-varsellinja-list-full-after-desktop.png", "sketches/13/3-varsellinja-list-end-after-mobile.png", "sketches/13/4-varsellinja-list-end-after-desktop.png", "sketches/13/5-varsellinja-list-unsent-after-mobile.png", "sketches/13/6-varsellinja-list-unsent-after-desktop.png"], "what": "", "open": true, "issue": "https://github.com/leskraas/lammevakt/issues/13", "changed": ""}]}]};
+const $ = (id) => document.getElementById(id);
+const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+let screen = MAP.screens[0], version = 0, state = "start";
+let width = innerWidth < 900 ? "mobile" : "desktop";
+
+$("shows").textContent = MAP.shows;
+for (const s of MAP.screens) $("screen").append(make("option", { value: s.id, textContent: s.title + s.note }));
+$("screen").onchange = () => open($("screen").value);
+
+function open(id, keep) {
+  const next = MAP.screens.find((s) => s.id === id);
+  if (!next) return;
+  const same = next.versions.findIndex((v) => v.name === keep);
+  screen = next;
+  version = Math.max(same, 0);
+  state = "start";
+  draw();
+}
+
+$("version").onchange = () => { version = Number($("version").value); state = "start"; draw(); };
+$("widths").append(...[["mobile", "Telefon"], ["desktop", "PC"]].map(([name, text]) => {
+  const b = make("button", { type: "button", textContent: text, value: name });
+  b.onclick = () => { width = name; draw(); };
+  return b;
+}));
+
+function draw() {
+  if (!screen) { $("what").textContent = "Ingen skjermer ennå"; return; }
+  const v = screen.versions[version];
+  $("screen").value = screen.id;
+  $("version").replaceChildren(...screen.versions.map((x, i) => make("option", { value: i, textContent: x.name })));
+  $("version").value = version;
+  $("what").textContent = v.open ? "Hva forslaget er" : v.issue ? "Hva som er bestemt" : "Om siden";
+  $("about").replaceChildren(v.what ? v.what + " " : "");
+  if (v.issue) $("about").append(make("a", { href: v.issue, textContent: "Se saken", target: "_blank", rel: "noopener" }));
+  $("changed").textContent = v.changed;
+  for (const b of $("widths").children) b.setAttribute("aria-pressed", String(b.value === width));
+  const page = v.pages[state] || Object.values(v.pages)[0];
+  if (page) {
+    const frame = make("iframe", { title: screen.title, className: width });
+    if (MAP.files) frame.srcdoc = MAP.files[page];
+    else frame.src = page;
+    frame.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
+    $("stage").replaceChildren(frame);
+    return;
+  }
+  const wanted = v.images.filter((p) => p.includes("desktop") === (width === "desktop"));
+  const box = make("div", { className: "pictures " + width });
+  box.append(...(wanted.length ? wanted : v.images).map((p) => make("img", { src: MAP.files?.[p] ?? p, alt: p.split("/").pop(), loading: "lazy" })));
+  $("stage").replaceChildren(box);
+}
+
+// "/saker/12" is the screen "/saker/:id" or "/saker/$id".
+function at(route, path) {
+  const a = route.split("/"), b = path.split("/");
+  return a.length > 1 && a.length === b.length && a.every((x, i) => x === b[i] || /^[:$]/.test(x));
+}
+
+// A page in the frame says what was pressed; only a screen or a state on the map opens.
+addEventListener("message", (e) => {
+  const frame = document.querySelector("iframe");
+  const to = e.data?.appMap;
+  if (!frame || e.source !== frame.contentWindow || !to) return;
+  const path = String(to.href || "").split(/[?#]/)[0];
+  if (Object.hasOwn(screen.versions[version].pages, to.state)) { state = to.state; draw(); return; }
+  const next = MAP.screens.find((s) => s.id === to.screen)
+    || (path && MAP.screens.find((s) => s.route === path)) || MAP.screens.find((s) => at(s.route, path));
+  if (next && next !== screen) open(next.id, screen.versions[version].name);
+});
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "live": {
+    "commit": null,
+    "at": null,
+    "screens": []
+  },
+  "sketches": [
+    {
+      "issue": 13,
+      "filled": [
+        "13/design-2026-12-24T180908Z/varsellinja-list-full-after-mobile.png",
+        "13/design-2026-12-24T180908Z/varsellinja-list-full-after-desktop.png",
+        "13/design-2026-12-24T180908Z/varsellinja-list-end-after-mobile.png",
+        "13/design-2026-12-24T180908Z/varsellinja-list-end-after-desktop.png",
+        "13/design-2026-12-24T180908Z/varsellinja-list-unsent-after-mobile.png",
+        "13/design-2026-12-24T180908Z/varsellinja-list-unsent-after-desktop.png"
+      ],
+      "at": "2026-12-26T08:11:36Z",
+      "state": "waiting",
+      "screens": [
+        {
+          "id": "sak-13",
+          "title": "Fødselsuret 3: get the alert",
+          "images": [
+            "sketches/13/1-varsellinja-list-full-after-mobile.png",
+            "sketches/13/2-varsellinja-list-full-after-desktop.png",
+            "sketches/13/3-varsellinja-list-end-after-mobile.png",
+            "sketches/13/4-varsellinja-list-end-after-desktop.png",
+            "sketches/13/5-varsellinja-list-unsent-after-mobile.png",
+            "sketches/13/6-varsellinja-list-unsent-after-desktop.png"
+          ]
+        }
+      ]
+    }
+  ],
+  "shows": "42a5032abf8a"
+}
