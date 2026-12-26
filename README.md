@@ -2,7 +2,7 @@
 
 Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter på svar. Fabrikken lager siden, så endringer gjort her blir overskrevet.
 
-**0** skjermer ute · **8** skisser bestemt · **0** bygges nå · **1** venter på svar
+**0** skjermer ute · **9** skisser bestemt · **0** bygges nå · **1** venter på svar
 
 ## Fødselsuret 3: get the alert
 
@@ -57,3 +57,9 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 **Skisse, bestemt** · [sak 173](https://github.com/leskraas/lammevakt/issues/173)
 
 <a href="sketches/173/1-varsler-lockscreen-blind-after-mobile.png"><img src="sketches/173/1-varsler-lockscreen-blind-after-mobile.png" alt="1-varsler-lockscreen-blind-after-mobile.png" width="200"></a>
+
+## Fjøsopptakeren: «Varsler» 9: «Bildene er tilbake», with how long they were gone
+
+**Skisse, bestemt** · [sak 176](https://github.com/leskraas/lammevakt/issues/176)
+
+<a href="sketches/176/1-varsler-lockscreen-back-after-mobile.png"><img src="sketches/176/1-varsler-lockscreen-back-after-mobile.png" alt="1-varsler-lockscreen-back-after-mobile.png" width="200"></a>

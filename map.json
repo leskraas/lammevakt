@@ -225,7 +225,24 @@
           ]
         }
       ]
+    },
+    {
+      "issue": 176,
+      "filled": [
+        "20/design-2026-12-24T163821Z/varsler-lockscreen-back-after-mobile.png"
+      ],
+      "at": "2026-12-26T08:11:36Z",
+      "state": "decided",
+      "screens": [
+        {
+          "id": "sak-176",
+          "title": "Fjøsopptakeren: «Varsler» 9: «Bildene er tilbake», with how long they were gone",
+          "images": [
+            "sketches/176/1-varsler-lockscreen-back-after-mobile.png"
+          ]
+        }
+      ]
     }
   ],
-  "shows": "0fa8d9b042e3"
+  "shows": "8ae9f724e95b"
 }
