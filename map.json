@@ -31,7 +31,34 @@
           ]
         }
       ]
+    },
+    {
+      "issue": 149,
+      "filled": [
+        "19/design-2026-12-24T114920Z/to-knapper-fjoset-ikke-lagret-after-mobile.png",
+        "19/design-2026-12-24T114920Z/to-knapper-fjoset-ikke-lagret-after-desktop.png",
+        "19/design-2026-12-24T114920Z/to-knapper-ti-ikke-lagret-after-mobile.png",
+        "19/design-2026-12-24T114920Z/to-knapper-ti-ikke-lagret-after-desktop.png",
+        "19/design-2026-12-24T114920Z/to-knapper-fjoset-uten-kontakt-after-mobile.png",
+        "19/design-2026-12-24T114920Z/to-knapper-fjoset-uten-kontakt-after-desktop.png"
+      ],
+      "at": "2026-12-26T08:11:36Z",
+      "state": "decided",
+      "screens": [
+        {
+          "id": "sak-149",
+          "title": "Fjøsopptakeren: a mark that is not stored waits, and is sent again with its own time",
+          "images": [
+            "sketches/149/1-to-knapper-fjoset-ikke-lagret-after-mobile.png",
+            "sketches/149/2-to-knapper-fjoset-ikke-lagret-after-desktop.png",
+            "sketches/149/3-to-knapper-ti-ikke-lagret-after-mobile.png",
+            "sketches/149/4-to-knapper-ti-ikke-lagret-after-desktop.png",
+            "sketches/149/5-to-knapper-fjoset-uten-kontakt-after-mobile.png",
+            "sketches/149/6-to-knapper-fjoset-uten-kontakt-after-desktop.png"
+          ]
+        }
+      ]
     }
   ],
-  "shows": "42a5032abf8a"
+  "shows": "1524f835232b"
 }
