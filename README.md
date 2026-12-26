@@ -2,7 +2,7 @@
 
 Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter på svar. Fabrikken lager siden, så endringer gjort her blir overskrevet.
 
-**0** skjermer ute · **7** skisser bestemt · **0** bygges nå · **1** venter på svar
+**0** skjermer ute · **8** skisser bestemt · **0** bygges nå · **1** venter på svar
 
 ## Fødselsuret 3: get the alert
 
@@ -51,3 +51,9 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 **Skisse, bestemt** · [sak 171](https://github.com/leskraas/lammevakt/issues/171)
 
 <a href="sketches/171/1-varsler-varsler-safari-after-mobile.png"><img src="sketches/171/1-varsler-varsler-safari-after-mobile.png" alt="1-varsler-varsler-safari-after-mobile.png" width="200"></a> <a href="sketches/171/3-varsler-varsler-blocked-after-mobile.png"><img src="sketches/171/3-varsler-varsler-blocked-after-mobile.png" alt="3-varsler-varsler-blocked-after-mobile.png" width="200"></a> <a href="sketches/171/5-varsler-varsler-old-after-mobile.png"><img src="sketches/171/5-varsler-varsler-old-after-mobile.png" alt="5-varsler-varsler-old-after-mobile.png" width="200"></a> <a href="sketches/171/2-varsler-varsler-safari-after-desktop.png"><img src="sketches/171/2-varsler-varsler-safari-after-desktop.png" alt="2-varsler-varsler-safari-after-desktop.png" width="480"></a> <a href="sketches/171/4-varsler-varsler-blocked-after-desktop.png"><img src="sketches/171/4-varsler-varsler-blocked-after-desktop.png" alt="4-varsler-varsler-blocked-after-desktop.png" width="480"></a> <a href="sketches/171/6-varsler-varsler-old-after-desktop.png"><img src="sketches/171/6-varsler-varsler-old-after-desktop.png" alt="6-varsler-varsler-old-after-desktop.png" width="480"></a>
+
+## Fjøsopptakeren: «Varsler» 6: the app sends the blind alert when the receiver asks
+
+**Skisse, bestemt** · [sak 173](https://github.com/leskraas/lammevakt/issues/173)
+
+<a href="sketches/173/1-varsler-lockscreen-blind-after-mobile.png"><img src="sketches/173/1-varsler-lockscreen-blind-after-mobile.png" alt="1-varsler-lockscreen-blind-after-mobile.png" width="200"></a>

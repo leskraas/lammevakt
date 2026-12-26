@@ -208,7 +208,24 @@
           ]
         }
       ]
+    },
+    {
+      "issue": 173,
+      "filled": [
+        "20/design-2026-12-24T163821Z/varsler-lockscreen-blind-after-mobile.png"
+      ],
+      "at": "2026-12-26T08:11:36Z",
+      "state": "decided",
+      "screens": [
+        {
+          "id": "sak-173",
+          "title": "Fjøsopptakeren: «Varsler» 6: the app sends the blind alert when the receiver asks",
+          "images": [
+            "sketches/173/1-varsler-lockscreen-blind-after-mobile.png"
+          ]
+        }
+      ]
     }
   ],
-  "shows": "7418ddd9b7cc"
+  "shows": "0fa8d9b042e3"
 }
