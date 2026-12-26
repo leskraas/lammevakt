@@ -58,7 +58,34 @@
           ]
         }
       ]
+    },
+    {
+      "issue": 151,
+      "filled": [
+        "19/design-2026-12-24T114920Z/to-knapper-merkinger-fjernet-after-mobile.png",
+        "19/design-2026-12-24T114920Z/to-knapper-merkinger-fjernet-after-desktop.png",
+        "19/design-2026-12-24T114920Z/to-knapper-merkinger-ikke-fjernet-after-mobile.png",
+        "19/design-2026-12-24T114920Z/to-knapper-merkinger-ikke-fjernet-after-desktop.png",
+        "19/design-2026-12-24T114920Z/to-knapper-merkinger-siste-rad-after-mobile.png",
+        "19/design-2026-12-24T114920Z/to-knapper-merkinger-samme-minutt-after-mobile.png"
+      ],
+      "at": "2026-12-26T08:11:36Z",
+      "state": "decided",
+      "screens": [
+        {
+          "id": "sak-151",
+          "title": "Fjøsopptakeren: «Fjern» removes a mark from the list, and marks that wait show there",
+          "images": [
+            "sketches/151/1-to-knapper-merkinger-fjernet-after-mobile.png",
+            "sketches/151/2-to-knapper-merkinger-fjernet-after-desktop.png",
+            "sketches/151/3-to-knapper-merkinger-ikke-fjernet-after-mobile.png",
+            "sketches/151/4-to-knapper-merkinger-ikke-fjernet-after-desktop.png",
+            "sketches/151/5-to-knapper-merkinger-siste-rad-after-mobile.png",
+            "sketches/151/6-to-knapper-merkinger-samme-minutt-after-mobile.png"
+          ]
+        }
+      ]
     }
   ],
-  "shows": "1524f835232b"
+  "shows": "fdbef1df3505"
 }
