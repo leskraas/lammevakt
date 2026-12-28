@@ -258,8 +258,9 @@ div.lv-slip > .lv-word { min-width: 76px; justify-content: flex-end; } div.lv-sl
 .lv-far { min-height: 48px; display: grid; gap: 4px; align-content: start; }
 .lv-page .lv-later { padding: 14px 18px; color: var(--text); text-align: left; }
 .lv-address { font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.lv-step .lv-row > .lv-word { min-width: 58px; justify-content: flex-end; } /* as wide for «Kopiert» as for «Kopier» */
 .lv-step { display: grid; gap: 12px; overflow-wrap: anywhere; } .lv-step > * { min-width: 0; }
-.lv-account { min-height: 319px; } .lv-account .lv-btn { margin-top: 12px; } /* as high as the five values, so the text below stands still when they come */
+.lv-account { min-height: 332px; } .lv-account .lv-btn { margin-top: 12px; } /* as high as the five values, so the text below stands still when they come */
 .lv-intervals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .lv-intervals .lv-btn { padding: 0 4px; } .lv-intervals [aria-pressed=true] { background: var(--pressed); }
 .lv-table { width: 100%; padding: 10px 18px; border-spacing: 0; font-size: 16px; }
 .lv-table :is(th, td) { height: 38px; padding: 0; font-weight: 400; text-align: right; vertical-align: middle; } .lv-table td + td { padding-left: 16px; }

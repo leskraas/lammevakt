@@ -28,7 +28,7 @@ async function open(page: Page, barn: Barn) {
   await expect(status(page)).toHaveText('Kameraet har ikke logget inn ennå.')
 }
 
-test('the same status in «Bruk en PC» asks Claude nothing, and «Ferdig» leads to «Kameraet»', async ({ page, barn }) => {
+test('the same status in «Bruk en PC» asks Claude nothing, and offers no «Ferdig»', async ({ page, barn }) => {
   await page.goto(`${barn.url}kamera/pc?steg=5`)
   await expect(status(page)).toHaveText('Kameraet har ikke logget inn ennå.')
   await barn.upload(page, '#345')
@@ -36,7 +36,7 @@ test('the same status in «Bruk en PC» asks Claude nothing, and «Ferdig» lead
   await page.waitForTimeout(2_000)
   expect(barn.claude.asked).toEqual([])
   await expect(page.locator('#sees')).toHaveCount(0)
-  await expect(done(page)).toHaveAttribute('href', '/kameraet')
+  await expect(done(page)).toHaveCount(0)
 })
 
 test('the first picture shows at once, then Claude says how many ewes it sees and which side of the pen is outside, and nothing moves', async ({ page, barn }) => {
@@ -58,8 +58,7 @@ test('the first picture shows at once, then Claude says how many ewes it sees an
 
   answer()
   await expect(sees(page).locator('p')).toHaveText(['Jeg ser fire søyer', 'Høyre side av bingen ser ut til å være utenfor bildet'])
-  await expect(sees(page).locator('p').first()).toHaveCSS('font-size', '19px')
-  await expect(sees(page).locator('p').last()).toHaveCSS('font-size', '17px')
+  await expect(sees(page).locator('b'), 'what it sees stands out').toHaveText('Jeg ser fire søyer')
   expect(await tops(page)).toEqual(before)
   await expectGoodPage(page)
 
@@ -97,7 +96,7 @@ for (const [name, claudeSettings] of [['', BOTH], [' without Claude', {}]] as co
       const before = await places()
       expect(before).toHaveLength(8)
       barn.sendToFullDisk(await barn.draw(page, '#543')) // the longest message
-      await expect(page.locator('.lv-wrong')).toBeVisible(inTime)
+      await expect(page.locator('.lv-later')).toBeVisible(inTime)
       expect(await places(), 'with the longest message').toEqual(before)
       barn.silence()
       await expect(page.getByRole('button', { name: 'Prøv igjen' })).toBeVisible({ timeout: 20_000 })
@@ -229,7 +228,7 @@ const alone = async (page: Page) => {
   await expect(status(page)).toHaveText(/bilde er kommet/)
   await expect(sees(page)).toHaveText('')
   await expect(notRight(page)).toHaveCount(0)
-  await expect(page.locator('.lv-wrong')).toHaveCount(0)
+  await expect(page.locator('.lv-later')).toHaveCount(0)
   await expect(done(page)).toBeVisible()
 }
 

@@ -45,8 +45,10 @@ async function openOnPc(browser: Browser, address: string, phone: Page) {
   const yes = await phone.context().newPage() // where the phone's camera leads
   await yes.goto(`${new URL(address).origin}/slipp-inn#${id}`)
   await yes.getByRole('button', { name: 'Slipp inn' }).tap()
-  await expect(yes).toHaveURL(`${new URL(address).origin}/`)
+  await expect(yes.getByRole('heading', { name: 'PC-en er inne.' })).toBeVisible()
   await yes.close()
+  await expect(title(page)).toHaveText('Fjøset') // the door forgets the address that was typed, so it is typed again
+  await page.goto(address)
   await expect(title(page)).toHaveText('Posisjon: hele bingen i bildet')
   return { page, held }
 }
@@ -66,8 +68,8 @@ test('from the phone’s address, through every step on the PC, to the first pic
   await expect(title(phone)).toHaveText('Bruk en PC')
   const address = await phone.locator('.lv-address').innerText()
   expect(address).toBe(`${new URL(barn.url).host}/kamera/pc`)
-  await expect(phone.locator('.lv-address')).toHaveCSS('font-size', '26px')
-  await expect(phone.getByText('Slipp PC-en inn. Så kommer stegene ett for ett.')).toBeVisible()
+  await expect(phone.locator('.lv-address')).toHaveCSS('font-size', '22px')
+  await expect(phone.getByText('Er den ikke med, slipper du den inn fra «Hvem er med» på Gården. Så kommer stegene ett for ett.')).toBeVisible()
   await expect(status(phone)).toHaveText('Kameraet har ikke logget inn ennå.')
   await expectFewWords(phone)
   await expectGoodPage(phone)
@@ -149,7 +151,7 @@ test('from the phone’s address, through every step on the PC, to the first pic
   }
   await expect(pc.getByText('Se etter skrivefeil')).toHaveCount(0)
   expect(await nav(), 'the buttons stand still').toEqual(low)
-  await expect(pc.locator('.lv-main')).toHaveText('Ferdig')
+  await expect(pc.locator('.lv-main'), '«Ferdig» is on the phone, on «Koble til kamera»').toHaveCount(0)
   expect(downloads, 'one picture is fetched once').toHaveLength(1)
   await pc.getByRole('link', { name: 'Forrige' }).click()
   await expect(pc.getByRole('button', { pressed: true }), 'the choice is kept').toHaveText('30 sek')
@@ -175,7 +177,7 @@ test('the phone can read the steps too, and nobody without the code gets the acc
   await stranger.dispose()
 
   await page.goto(`${barn.url}kamera/pc?steg=4`)
-  const tops = () => page.locator('.lv-four button').evaluateAll((all) => new Set(all.map((button) => button.getBoundingClientRect().top)).size)
+  const tops = () => page.locator('.lv-intervals button').evaluateAll((all) => new Set(all.map((button) => button.getBoundingClientRect().top)).size)
   expect(await tops(), 'four in a row').toBe(1)
   await page.setViewportSize({ width: 195, height: 844 })
   expect(await tops(), 'two and two with the text at 200 %').toBe(2)
@@ -213,7 +215,7 @@ for (const path of ['kamera', 'kamera/pc']) {
     }
     const before = await places()
     barn.sendToFullDisk(await barn.draw(page, '#345')) // the longest message
-    await expect(page.locator('.lv-wrong')).toBeVisible({ timeout: 15_000 })
+    await expect(page.locator('.lv-later')).toBeVisible({ timeout: 15_000 })
     expect(await places()).toEqual(before)
     barn.silence()
     await expect(page.getByRole('button', { name: 'Prøv igjen' })).toBeVisible({ timeout: 20_000 })

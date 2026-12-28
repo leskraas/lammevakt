@@ -6,7 +6,7 @@ test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to
 const inTime = { timeout: 15_000 }
 const status = (page: Page) => page.getByRole('main').getByRole('status').first() // the last one is what Claude sees
 /** The two rows as they read: the ring, the words and the time. */
-const rows = (page: Page) => page.locator('.lv-rows li').evaluateAll((all) => all.map((row) => [row.querySelector('[role=img]')!.getAttribute('aria-label'), ...[...row.children].slice(0, 2).map((part) => part.textContent)].join(' | ')))
+const rows = (page: Page) => page.locator('.lv-rows li').evaluateAll((all) => all.map((row) => [row.querySelector('[role=img]')!.getAttribute('aria-label'), ...[...row.querySelector('span')!.childNodes, ''].slice(0, 2).map((part) => (typeof part === 'string' ? part : part.textContent))].join(' | ')))
 /** Where the picture and the two ways on stand. With the text at 200 % (195) the page scrolls, and only the picture stands. */
 async function tops(page: Page) {
   const found: number[] = []
@@ -44,7 +44,7 @@ test('from «Fjøset» to the first picture: the page says by itself each thing 
   expect(await rows(page)).toEqual(['Ikke ennå | Kameraet har logget inn | ', 'Ikke ennå | Bilde er kommet | '])
   await expect(page.locator('.lv-none')).toBeVisible()
   await expectGoodPage(page)
-  const before = await tops(page)
+  let before = await tops(page)
   expect((await page.locator('.lv-rows li').first().boundingBox())!.height).toBeGreaterThanOrEqual(56)
 
   const picture = await barn.draw(page, '#345')
@@ -52,11 +52,11 @@ test('from «Fjøset» to the first picture: the page says by itself each thing 
     barn.setClock(at(time))
     what()
     await expect(status(page)).toHaveText(says, inTime)
-    await expect(page.locator('.lv-wrong')).toHaveText(why ? [why] : [])
+    await expect(page.locator('.lv-later')).toHaveText(why ? [why] : [])
     expect(await tops(page), says).toEqual(before)
   }
   await happens('14:12', () => barn.logIn('mistyped'), 'Feil passord 14:12.', 'Kameraet prøvde å logge inn, men passordet var feil.')
-  await expect(page.locator('.lv-wrong')).toHaveCSS('border-style', 'dashed')
+  await expect(page.locator('.lv-later')).toHaveCSS('border-style', 'dashed')
   expect(await rows(page)).toEqual(['Ikke ennå | Kameraet har logget inn | ', 'Ikke ennå | Bilde er kommet | '])
   await expectGoodPage(page)
   await happens('14:20', () => barn.logIn(), 'Kameraet har logget inn 14:20. Venter på det første bildet.')
@@ -67,7 +67,14 @@ test('from «Fjøset» to the first picture: the page says by itself each thing 
   await happens('14:23', () => barn.sendToFullDisk(picture), 'Bildet ble ikke lagret 14:23.', 'Det kom et bilde, men vi fikk ikke lagret det. Feilen er hos oss, ikke i kameraet.')
   await expectGoodPage(page)
 
-  await happens('14:24', () => barn.send(picture), 'Første bilde er kommet. Kom 14:24:00.')
+  barn.setClock(at('14:24'))
+  barn.send(picture)
+  await expect(status(page)).toHaveText('Første bilde er kommet. Kom 14:24:00.', inTime)
+  await expect(page.locator('.lv-later')).toHaveCount(0)
+  const ways = (all: number[]) => [...all.slice(4, 8), ...all.slice(10)] // «Let etter kameraet» and «Bruk en PC» at 320 and 390 px
+  const first = await tops(page)
+  expect(ways(first), 'only the place of the picture gets the camera’s shape, once').toEqual(ways(before))
+  before = first
   await expect(page.locator('.lv-main'), 'one light button per screen').toHaveText('Ferdig')
   await expect(page.locator('.lv-img')).toHaveCSS('object-fit', 'contain') // 4:3 in the 16:9 box, whole
   await expect(page.locator('.lv-img')).toHaveJSProperty('naturalHeight', 960)
