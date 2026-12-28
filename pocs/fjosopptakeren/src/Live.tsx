@@ -99,16 +99,13 @@ export function Live({ back, head, foot, untilLogin, onGone, looks }: Props) {
   }
 
   return (
-    <Frame back={back} behind={shown?.copy} dim={!!shown?.old} foot={<>{slip}{foot(isNew)}</>}>
+    <Frame className="lv-connect" back={back} behind={shown?.copy} dim={!!shown?.old} foot={<>{slip}{foot(isNew)}</>}>
       {shown ? <Picture {...shown} /> : state === 'waiting' ? <NoPicture>Ingen bilder ennå</NoPicture> : <PictureWaits />}
       <div className="lv-body">
         {head}
         <div className="lv-far">
           <p role="status"><b>{heading}.</b>{fact && <span className="lv-muted"> {fact}.</span>}</p>
-          {untilLogin && isKnown && !said?.loggedInAt && !said?.picture && <p className="lv-muted">{untilLogin}</p>}
         </div>
-        {wrong && <p className="lv-later">{wrong}</p>}
-        {(noAnswer || (state === 'silent' && last?.what === 'picture')) && <Retry ask={ask} onGone={onGone} />}
         <ul className="lv-glass lv-rows">
           {/* A picture says that the camera has logged in, also when the receiver has started again and forgotten when. */}
           <Row isKnown={isKnown} done={!!(said?.loggedInAt || said?.picture)} time={said?.loggedInAt ? time(said.loggedInAt) : ''}>Kameraet har logget inn</Row>
@@ -123,6 +120,10 @@ export function Live({ back, head, foot, untilLogin, onGone, looks }: Props) {
           </div>
         )}
         {looks && isNew && said?.mayLook && seen && seen.ewes !== 'unsure' && <NotRight onTap={reject} onGone={onGone} />}
+        {/* What comes and goes is last, so that the rows stand still. */}
+        {untilLogin && isKnown && !said?.loggedInAt && !said?.picture && <p className="lv-muted">{untilLogin}</p>}
+        {wrong && <p className="lv-later">{wrong}</p>}
+        {(noAnswer || (state === 'silent' && last?.what === 'picture')) && <Retry ask={ask} onGone={onGone} />}
       </div>
     </Frame>
   )

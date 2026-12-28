@@ -52,7 +52,7 @@ a.lv-cell:active { transform: scale(.98); transition-duration: .1s; }
 .lv-slider::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(to right, var(--run) var(--to), var(--track) var(--to)); }
 .lv-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -9px; border: 0; border-radius: 50%; background: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.6); }
 .lv-slider::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.6); }
-@media (prefers-reduced-motion: reduce) { .lv-btn, .lv-cell { transition: none; } .lv-btn:active, .lv-cell:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lv-btn, .lv-cell { transition: none; } .lv-btn:active, a.lv-cell:active { transform: none; } }
 :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 
 /* This app */
@@ -60,6 +60,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.35 var
 h1, h2, h3, p { margin: 0; }
 h1:focus { outline: none; } /* the focus only rests here when the button that had it goes away or a link was followed */
 .heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* only for a screen reader */
+body > .heard { position: fixed; top: 0; } /* it must not make the page 1 px higher than the screen */
 
 /* The northern light look */
 .lv-app, .lv-stage, .lv-layer, .lv-fill { height: 100%; }
@@ -93,6 +94,7 @@ h1:focus { outline: none; } /* the focus only rests here when the button that ha
 .lv-lambing .lv-shot { margin-top: 4px; } .lv-lambing .lv-body { gap: 10px; padding-block: 10px 14px; }
 .lv-lambing .lv-glass { padding: 13px 16px; } .lv-lambing .lv-pair { letter-spacing: -.015em; }
 .lv-body { flex: 1 0 auto; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; }
+.lv-body > * { flex-shrink: 0; } /* on its side it scrolls, and nothing in it may be squeezed */
 .lv-say { font-size: 30px; font-weight: 650; line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
 .lv-later { padding: 22px 18px; border: 2px dashed var(--edge); border-radius: 30px; color: var(--muted); text-align: center; }
 
@@ -214,7 +216,7 @@ button.lv-slip, a.lv-slip { transition: transform .45s var(--spring); } button.l
   .lv-page .lv-shot { grid-area: 2 / 1 / 4 / 2; align-self: start; height: auto; aspect-ratio: 16/9; max-height: 100%; margin: 0; }
   .lv-page:has(.lv-shot) .lv-body { grid-area: 2 / 2; min-height: 0; overflow: hidden auto; padding: 4px 16px; } .lv-page:has(.lv-shot) .lv-foot { grid-area: 3 / 2; padding: 6px 16px; }
   .lv-page .lv-head { min-height: 46px; padding-block: 0; } .lv-say { font-size: 24px; } .lv-page .lv-num .lv-big { font-size: 40px; } .lv-page .lv-btn, .lv-slip { min-height: 48px; }
-  .lv-note { padding-bottom: 4px; } .lv-tabs { padding-bottom: 2px; } .lv-tabs > * { grid-auto-flow: column; justify-content: center; align-items: center; gap: 8px; min-height: 44px; padding: 0 !important; font-size: 14px !important; }
+  .lv-note { padding-bottom: 4px; } .lv-tabs { padding-bottom: calc(2px + env(safe-area-inset-bottom)); } .lv-tabs > * { grid-auto-flow: column; justify-content: center; align-items: center; gap: 8px; min-height: 44px; padding: 0 !important; font-size: 14px !important; }
   .lv-lock h1 { padding-top: 6px; } .lv-lock time { font-size: 60px; } .lv-welcome .lv-body { padding-top: 20px; } .lv-sky { opacity: .4; } .lv-light { width: 100%; }
   .lv-page .lv-shot .lv-img { width: auto; max-width: 100%; margin-inline: auto; -webkit-mask: linear-gradient(#0000, #000 7%, #000 92%, #0000), linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); -webkit-mask-composite: source-in; mask: linear-gradient(#0000, #000 7%, #000 92%, #0000) intersect, linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); }
 }
@@ -237,7 +239,7 @@ body > .lv-edge { position: fixed; }
 .lv-head + .lv-main-part > .lv-body:first-child { padding-top: 4px; } .lv-rows .lv-row > svg:first-child { width: 25px; height: 25px; }
 .lv-foot:empty { display: none; }
 .lv-behind.lv-old { filter: grayscale(.7) brightness(.5); }
-.lv-none { display: grid; place-content: center; justify-items: center; gap: 8px; width: auto; margin: 0 16px; padding: 12px; border: 2px dashed var(--edge); border-radius: 18px; color: var(--muted); text-align: center; overflow: visible; }
+.lv-none { display: grid; place-content: center; justify-items: center; gap: 8px; width: auto; height: min(56.25vw, 337.5px); aspect-ratio: auto; margin: 0 16px; padding: 12px; border: 2px dashed var(--edge); border-radius: 18px; color: var(--muted); text-align: center; overflow: visible; }
 .lv-none .lv-btn { width: auto; min-width: 140px; margin: 0 auto; }
 .lv-waits, .lv-bar { background: #ffffff14; }
 .lv-num-waits { min-height: 50.4px; display: flex; align-items: flex-end; font-size: 19px; }
@@ -250,13 +252,16 @@ body > .lv-edge { position: fixed; }
 .lv-page .lv-marks .lv-btn[aria-disabled=true], .lv-page .lv-equal .lv-btn[aria-disabled=true] { background: none; box-shadow: none; color: var(--muted); cursor: default; } /* until a tap works */
 .lv-equal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .lv-clock { line-height: 1.05; }
+.lv-in-its-place { height: 48px; } .lv-page .lv-in-its-place .lv-btn { min-height: 48px; padding-block: 0; } /* as high as the slider it stands in for */
+@media (max-width: 380px) { .lv-apart > * { flex-basis: 100%; } } /* a line each from the start, so nothing moves when the count comes */
 .lv-drawn { height: 100%; }
 .lv-ring { display: block; width: 26px; height: 26px; border: 2px dashed var(--edge); border-radius: 50%; }
-.lv-far { min-height: 48px; display: grid; gap: 4px; align-content: start; }
+.lv-far { min-height: 48px; display: grid; gap: 4px; align-content: start; } @media (max-width: 350px) { .lv-far { min-height: 72px; } } /* room for the longest words, so the rows stand still */
 .lv-page .lv-later { padding: 14px 18px; color: var(--text); text-align: left; }
 .lv-address { font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: -.015em; overflow-wrap: anywhere; }
 .lv-step { display: grid; gap: 12px; overflow-wrap: anywhere; } .lv-step > * { min-width: 0; }
-.lv-account { min-height: 319px; } .lv-account .lv-btn { margin-top: 12px; } /* as high as the five values, so the text below stands still when they come */
+.lv-step .lv-row > .lv-word { min-width: 96px; justify-content: flex-end; } /* as wide as «Ikke kopiert» */
+.lv-account { min-height: 332px; } .lv-account .lv-btn { margin-top: 12px; } /* as high as the five values, so the text below stands still when they come */
 .lv-intervals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .lv-intervals .lv-btn { padding: 0 4px; } .lv-intervals [aria-pressed=true] { background: var(--pressed); }
 .lv-table { width: 100%; padding: 10px 18px; border-spacing: 0; font-size: 16px; }
 .lv-table :is(th, td) { height: 38px; padding: 0; font-weight: 400; text-align: right; vertical-align: middle; } .lv-table td + td { padding-left: 16px; }
@@ -297,3 +302,9 @@ body > .lv-edge { position: fixed; }
 .ex-night :is(.lv-line-of-steps, .lv-line-of-steps small) { font-size: 14px; }
 @media (max-width: 350px) and (min-width: 281px) { .ex-night :is(.lv-line-of-steps, .lv-line-of-steps small) { font-size: 13px; } .ex-night .lv-glass:has(> ol) { padding-inline: 8px; } }
 @media (max-width: 280px) { .ex-night .lv-head time { margin-left: 0; } }
+/* A laptop's low window, beside the camera's own program: the picture to the left, so that how far the camera has come is seen without scrolling. */
+@media (min-width: 900px) and (min-height: 481px) and (max-height: 700px) {
+  body > .lv-connect { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 55fr) minmax(0, 45fr); padding-inline: max(0px, calc(50% - 550px)); }
+  .lv-connect > :not(.lv-behind) { max-width: none; } .lv-connect > .lv-head { grid-column: 1 / -1; } .lv-connect > .lv-main-part { display: contents; }
+  .lv-connect .lv-shot { grid-area: 2 / 1; align-self: start; } .lv-connect .lv-body { grid-area: 2 / 2; min-height: 0; overflow: hidden auto; } .lv-connect > .lv-foot { grid-area: 3 / 2; }
+}

@@ -10,7 +10,16 @@ function depthOf(path: string) {
 }
 
 let drawnByPhone = false // the phone has moved the page itself, when the farmer swiped back
-if (typeof window !== 'undefined') addEventListener('popstate', (event) => { drawnByPhone = event.hasUAVisualTransition }, true)
+if (typeof window !== 'undefined') {
+  addEventListener('popstate', (event) => { drawnByPhone = event.hasUAVisualTransition }, true)
+  // While one page moves in over another, the browser gives a tap to neither of them. Such a tap ends the movement, and goes to what is under the finger.
+  addEventListener('click', ({ target, clientX, clientY }) => {
+    const moving = document.activeViewTransition
+    if (!moving || target !== document.documentElement) return
+    moving.skipTransition()
+    moving.finished.then(() => document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>('a, button')?.click())
+  })
+}
 
 export function getRouter() {
   const router = createRouter({

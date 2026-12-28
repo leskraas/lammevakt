@@ -98,8 +98,8 @@ export type Barn = {
   receivedAt: () => Promise<Date>
   /** A generated JPEG, 1280 px wide. */
   draw: (page: Page, colour: string, height?: number) => Promise<Buffer>
-  /** Uploads a generated 4:3 picture as the camera does, and gives its bytes. */
-  upload: (page: Page, colour: string) => Promise<Buffer>
+  /** Uploads a generated picture as the camera does, 4:3 unless it is lower, and gives its bytes. */
+  upload: (page: Page, colour: string, height?: number) => Promise<Buffer>
   /**
    * Stores the same picture as received at each of these times, in this order, without the camera's 60 a minute.
    * Oldest first, as a camera sends them: the receiver's read of the day stops at the first one before it.
@@ -243,8 +243,8 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; oldReceiver: boole
           }, [colour, height] as const)
           return Buffer.from(drawn, 'base64')
         },
-        async upload(page, colour) {
-          const picture = await this.draw(page, colour)
+        async upload(page, colour, height) {
+          const picture = await this.draw(page, colour, height)
           send(picture)
           return picture
         },
@@ -370,9 +370,12 @@ export async function inMemory(page: Page, kind: 'HTMLElement' | 'HTMLImageEleme
 /** How many different pictures from `/bilde/` the page holds an `<img>` with. */
 export const picturesInMemory = (page: Page) => inMemory(page, 'HTMLImageElement', "(all) => new Set(all.map((img) => img.src).filter((src) => src.includes('/bilde/'))).size")
 
+/** The barn's picture on the page. The strip of the last hours is a picture too. */
+export const shot = (page: Page) => page.locator('.lv-shot img')
+
 /** The bytes of the picture on the screen. */
 export async function shownBytes(page: Page) {
-  const base64 = await page.getByRole('img').evaluate(async (img: HTMLImageElement) => {
+  const base64 = await shot(page).evaluate(async (img: HTMLImageElement) => {
     const bytes = new Uint8Array(await (await fetch(img.currentSrc)).arrayBuffer())
     return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
   })

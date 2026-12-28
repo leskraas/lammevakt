@@ -5,7 +5,7 @@ import { bellOff, chevronRight } from '../icon'
 import { Limit } from '../Limit'
 import { Chip, NoContact, NoPicture, Num, Picture, PictureWaits } from '../parts'
 import type { Status } from '../status'
-import { Way } from '../way'
+import { GoingWay } from '../way'
 
 type Props = {
   status: Status
@@ -28,11 +28,11 @@ type Props = {
 export function Barn({ status, picture, hours, lambing, slip, again, noAlertsOn, marks }: Props) {
   const { state } = status
   const isEmpty = state === 'empty'
-  const alertsOff = noAlertsOn && <Way className="lv-slip" to="/varsler">{bellOff}<p>{noAlertsOn === 'PC-en' ? 'Denne PC-en' : 'Denne telefonen'} får ingen varsler</p><span className="lv-word">Slå på</span></Way>
+  const alertsOff = noAlertsOn && <GoingWay key="/varsler" className="lv-slip" to="/varsler">{bellOff}<p>{noAlertsOn === 'PC-en' ? 'Denne PC-en' : 'Denne telefonen'} får ingen varsler</p><span className="lv-word">Slå på</span></GoingWay>
   const next = slip ?? (lambing ? <LambingRow {...lambing} />
     : state === 'silent' ? again
-    : state === 'gone' ? <Way className="lv-btn" to="/kameraet">Sjekk kameraet</Way>
-    : isEmpty ? <Way className="lv-btn lv-main" to="/kamera">Koble til kameraet</Way>
+    : state === 'gone' ? <GoingWay key="/kameraet" className="lv-btn" to="/kameraet">Sjekk kameraet</GoingWay>
+    : isEmpty ? <GoingWay key="/kamera" className="lv-btn lv-main" to="/kamera">Koble til kameraet</GoingWay>
     : undefined)
   return (
     <Frame title="Fjøset" right={<Chip state={state} past={state === 'gone' && status.past} />} behind={picture?.copy ?? picture?.src} dim={!!picture?.old} tab="/" foot={<>{next ?? alertsOff}{marks}</>}>
@@ -56,8 +56,8 @@ export function Barn({ status, picture, hours, lambing, slip, again, noAlertsOn,
 }
 
 const LambingRow = ({ name, clock }: { name: string; clock: Reading }) => (
-  <Way className="lv-slip" to="/lamming">
+  <GoingWay key="/lamming" className="lv-slip" to="/lamming">
     <span className={clock.past ? 'lv-over' : undefined}>{name}: {clock.minutes} min {clock.words}<Limit {...clock} thin /></span>
     {chevronRight}
-  </Way>
+  </GoingWay>
 )

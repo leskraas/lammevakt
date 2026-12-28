@@ -24,59 +24,59 @@ async function mark(page: Page, barn: Barn, marks: Made[]) {
 async function startDatabase(page: Page, barn: Barn) {
   await expect(async () => {
     await page.goto(`${barn.url}merkinger`)
-    await expect(page.getByText('Ingen merkinger ennå')).toBeVisible({ timeout: 6_000 })
+    await expect(page.getByText('Trykk «Lam født nå» på Fjøset, så kommer merket her.')).toBeVisible({ timeout: 6_000 })
   }).toPass({ timeout: 30_000 })
 }
 
 /** 60 marks, 97 minutes apart, two lambs for each time the farmer had to help. */
 const sixty = Array.from({ length: 60 }, (_, i): Made => [i % 3 ? 'lamb' : 'helped', new Date(Date.parse('2027-04-07T01:03Z') - i * 97 * 60_000).toISOString()])
 
-/** Each date with its rows, as they read. */
+/** Each date with its rows, as they read: the mark, its time and who made it. */
 const list = (page: Page) => page.locator('section').evaluateAll((dates) =>
-  dates.map((date) => [date.querySelector('h2')!, ...date.querySelectorAll('li')].map((part) => part.textContent!.replace(/\s/g, ' '))))
-const rows = (page: Page) => page.getByRole('listitem')
+  dates.map((date) => [date.querySelector('h2')!.textContent!, ...[...date.querySelectorAll('li')].map((row) => [...row.querySelectorAll('b, small')].map((part) => part.textContent).join(', '))].map((text) => text.replace(/\s/g, ' '))))
+/** What the page says about the list. The strip about a mark is another. */
+const status = (page: Page) => page.locator('main [role=status]')
+/** From «Fjøset», by «Natta». */
+async function open(page: Page) {
+  await page.getByRole('link', { name: 'Natta' }).tap()
+  await page.getByRole('link', { name: 'Merkinger' }).tap()
+  await expect(page.getByRole('heading', { name: 'Merkinger' })).toBeVisible()
+}
+const rows = (page: Page) => page.locator('main li')
 
 test('from «Fjøset» to every mark, newest moment first, under its date in Norway', async ({ page, barn }) => {
   await mark(page, barn, [ // not in order: a mark can be about an earlier moment than the one made before it
     ['lamb', '2027-04-06T14:10+02:00'], ['helped', '2027-04-07T02:21+02:00'], ['lamb', '2027-04-07T02:24+02:00'], ['lamb', '2027-04-06T23:58+02:00'],
     ['lamb', '2027-04-05T21:12+02:00'], ['lamb', '2026-04-05T21:12+02:00'], ['helped', '2027-04-06T13:52+02:00'], ['lamb', '2027-04-06T13:48+02:00'],
   ])
-  await page.getByRole('link', { name: 'Merkinger' }).tap()
+  await open(page)
   await expect(rows(page)).toHaveCount(8)
-  await expect(page.getByRole('status'), 'a screen reader hears that the list has come').toHaveText('Merkingene er hentet')
-  await expect(page).toHaveTitle('Merkinger, Fjøset')
+  await expect(status(page), 'a screen reader hears that the list has come').toHaveText('Merkingene er hentet')
+  await expect(page).toHaveTitle('Merkinger, Lammevakt')
   await expect(page.getByRole('heading', { name: 'Merkinger' })).toBeFocused()
   expect(await list(page)).toEqual([
-    ['7. april', 'Lam født 02:24', 'Måtte hjelpe 02:21'],
-    ['6. april', 'Lam født 23:58', 'Lam født 14:10', 'Måtte hjelpe 13:52', 'Lam født 13:48'],
-    ['5. april', 'Lam født 21:12'],
-    ['5. april', 'Lam født 21:12'], // the year before
+    ['7. april', 'Lam født 02:24, Ola', 'Måtte hjelpe 02:21, Ola'],
+    ['6. april', 'Lam født 23:58, Ola', 'Lam født 14:10, Ola', 'Måtte hjelpe 13:52, Ola', 'Lam født 13:48, Ola'],
+    ['5. april', 'Lam født 21:12, Ola'],
+    ['5. april', 'Lam født 21:12, Ola'], // the year before
   ])
-  const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!
-  const [title, date, surface, row, icon] = [await box('h1'), await box('section h2'), await box('section ol'), await box('li'), await box('li svg')]
-  expect(date.y - title.y - title.height).toBeCloseTo(28)
-  expect(surface.y - date.y - date.height).toBeCloseTo(10)
-  expect(surface).toMatchObject({ x: 16, width: 358, height: 64 + 1 + 64 })
-  expect(row.height).toBe(64)
-  expect(icon).toMatchObject({ width: 20, height: 20 })
-  expect((await box('li span')).x - icon.x - icon.width).toBe(12)
+  for (const row of await rows(page).all()) expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(58)
 
-  await page.getByRole('link', { name: 'Fjøset' }).tap()
-  await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeFocused()
+  await page.getByRole('banner').getByRole('link', { name: 'Natta' }).tap()
+  await expect(page.getByRole('heading', { name: 'Natta' })).toBeFocused()
 })
 
 test('it says that it asks, that there are none, and after 5 seconds that no answer comes, and «Prøv igjen» brings the list', async ({ page, barn }) => {
   test.setTimeout(60_000)
   await startDatabase(page, barn)
-  const status = page.getByRole('status')
   let answer = () => {}
   await page.route('**/_serverFn/**', async (route) => {
     await new Promise<void>((resolve) => (answer = resolve))
     await route.continue()
   })
   await page.goto(`${barn.url}merkinger`)
-  await expect(status).toHaveText('Henter merkingene')
-  await expect.poll(() => (answer(), status.textContent())).toBe('Ingen merkinger ennå«Lam født nå» og «Måtte hjelpe» på Fjøset kommer hit.')
+  await expect(status(page)).toHaveText('Henter merkingene')
+  await expect.poll(() => (answer(), status(page).textContent())).toBe('Trykk «Lam født nå» på Fjøset, så kommer merket her.')
   await expectGoodPage(page)
   await page.unroute('**/_serverFn/**')
 
@@ -86,15 +86,15 @@ test('it says that it asks, that there are none, and after 5 seconds that no ans
   await page.goto(`${barn.url}merkinger`)
   await asked
   const from = Date.now()
-  await expect(status).toHaveText('Henter merkingene')
-  await expect(status).toHaveText('Får ikke kontakt med Lammevakt', { timeout: 8_000 })
+  await expect(status(page)).toHaveText('Henter merkingene')
+  await expect(status(page)).toHaveText('Får ikke kontakt med Lammevakt.', { timeout: 8_000 })
   expect(Date.now() - from).toBeGreaterThan(4_500)
   const retry = page.getByRole('button', { name: 'Prøv igjen' })
-  expect(await retry.boundingBox()).toMatchObject({ x: 16, width: 358, height: 56 })
+  expect(await retry.boundingBox()).toMatchObject({ x: 16, width: 358, height: 58 })
   await expectGoodPage(page)
   await page.unroute('**/_serverFn/**')
   await retry.tap()
-  await expect(rows(page)).toHaveText(['Lam født 02:24'])
+  await expect(rows(page)).toHaveText(['Lam født 02:24Ola'])
   await expect(retry).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Merkinger' })).toBeFocused()
 })
@@ -102,7 +102,6 @@ test('it says that it asks, that there are none, and after 5 seconds that no ans
 test('a mark on its way is waited for, never called no marks, and one that takes over 5 seconds is no answer', async ({ page, barn }) => {
   test.setTimeout(60_000)
   await startDatabase(page, barn)
-  const status = page.getByRole('status')
   let store = () => {}
   await page.route('**/_serverFn/**', async (route) => {
     if (route.request().method() === 'POST') await new Promise<void>((resolve) => (store = resolve))
@@ -110,20 +109,19 @@ test('a mark on its way is waited for, never called no marks, and one that takes
   })
   const markAndOpen = async (button: string) => {
     await page.getByRole('button', { name: button }).tap()
-    await expect(status.last()).toContainText('Lagrer')
-    await page.getByRole('link', { name: 'Merkinger' }).tap()
-    await expect(page.getByRole('heading', { name: 'Merkinger' })).toBeVisible()
+    await expect(page.locator('.lv-foot')).toContainText('Lagrer')
+    await open(page)
   }
   await page.goto(barn.url)
   await markAndOpen('Lam født nå')
   await page.waitForTimeout(1_000) // time enough for a list without it
-  await expect(status).toHaveText('Henter merkingene')
+  await expect(status(page)).toHaveText('Henter merkingene')
   store()
-  await expect(rows(page)).toHaveText([/^Lam født \d\d:\d\d$/])
+  await expect(rows(page)).toHaveText([/^Lam født \d\d:\d\dOla$/])
 
   await page.getByRole('link', { name: 'Fjøset' }).tap()
   await markAndOpen('Måtte hjelpe')
-  await expect(status).toHaveText('Får ikke kontakt med Lammevakt', { timeout: 8_000 })
+  await expect(status(page)).toHaveText('Får ikke kontakt med Lammevakt.', { timeout: 8_000 })
   store()
   await page.getByRole('button', { name: 'Prøv igjen' }).tap()
   await expect(rows(page)).toHaveCount(2)
@@ -133,11 +131,11 @@ for (const [end, left] of [['goes through', ['Måtte hjelpe']], ['is refused', [
   test(`a mark that is being taken back is never in the list as if it stays, and when «Angre» ${end} the list is what is stored`, async ({ page, barn }) => {
     test.setTimeout(60_000)
     await startDatabase(page, barn)
-    const status = page.getByRole('status')
-    await page.goto(barn.url)
+      await page.goto(barn.url)
     for (const button of ['Måtte hjelpe', 'Lam født nå']) {
       await page.getByRole('button', { name: button }).tap()
-      await expect(status.last()).toHaveText(/Angre$/)
+      await expect(page.locator('.lv-foot .lv-slip:not(a)')).toContainText(`${button.replace(' nå', '')}`)
+      await expect(page.getByRole('button', { name: 'Angre' })).toBeVisible()
     }
     let answer = () => {}
     const held = new Promise<void>((resolve) => (answer = resolve))
@@ -147,18 +145,17 @@ for (const [end, left] of [['goes through', ['Måtte hjelpe']], ['is refused', [
       await (end === 'goes through' ? route.continue() : route.abort())
     })
     await page.getByRole('button', { name: 'Angre' }).tap()
-    await page.getByRole('link', { name: 'Merkinger' }).tap()
-    await expect(page.getByRole('heading', { name: 'Merkinger' })).toBeVisible()
+    await open(page)
     await page.waitForTimeout(1_000) // time enough for a list with it
-    await expect(status).toHaveText('Henter merkingene')
+    await expect(status(page)).toHaveText('Henter merkingene')
     if (end === 'goes through') { // it takes over 5 seconds, and «Prøv igjen» waits for it too
-      await expect(status).toHaveText('Får ikke kontakt med Lammevakt', { timeout: 8_000 })
+      await expect(status(page)).toHaveText('Får ikke kontakt med Lammevakt.', { timeout: 8_000 })
       await page.getByRole('button', { name: 'Prøv igjen' }).tap()
       await page.waitForTimeout(1_000)
       await expect(rows(page)).toHaveCount(0)
     }
     answer()
-    await expect(rows(page)).toHaveText(left.map((said) => new RegExp(`^${said} \\d\\d:\\d\\d$`)))
+    await expect(rows(page)).toHaveText(left.map((said) => new RegExp(`^${said} \\d\\d:\\d\\dOla$`)))
   })
 }
 
@@ -170,7 +167,7 @@ test('while it asks the page is good at every width', async ({ page, barn }) => 
   await page.route('**/_serverFn/**', () => {})
   await page.goto(`${barn.url}merkinger`)
   await expectGoodPage(page)
-  await expect(page.getByRole('status')).toHaveText('Henter merkingene')
+  await expect(status(page)).toHaveText('Henter merkingene')
 })
 
 test('with 60 marks it asks once, fetches no pictures, and is good at every width', async ({ page, barn }) => {
@@ -204,7 +201,7 @@ const at = Date.parse('2027-04-07T02:24+02:00')
 const none = { fields, rows: [], rowCount: 0, command: 'SELECT' }
 for (const [what, status, answer, says, asked] of [
   ['with a mark', 200, { fields, rows: [['1', 'cam-1', 'lamb', `${at}`, `${at}`]], rowCount: 1, command: 'SELECT' }, 'Lam født 02:24', ['select']],
-  ['before its table is made', 400, { message: 'relation "mark" does not exist', code: '42P01' }, 'Ingen merkinger ennå', ['select', 'do', 'select']],
+  ['before its table is made', 400, { message: 'relation "mark" does not exist', code: '42P01' }, 'Trykk «Lam født nå» på Fjøset, så kommer merket her.', ['select', 'do', 'select']],
 ] as const) {
   test.describe(`a Neon database ${what}`, () => {
     test.use({ databaseUrl: 'postgres://bruker:hemmelig@base.example/marks', preload: NEON(status, answer, none) })

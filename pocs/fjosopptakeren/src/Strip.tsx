@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import { hourOf, HOUR, MINUTE, TEN, timeOf } from './times'
+import { clockTime, hourOf, HOUR, MINUTE, TEN, timeOf } from './times'
 
 /** `to` is missing or null while it goes on. */
 type Gap = { from: number; to?: number | null }
@@ -32,7 +32,8 @@ function gapWords(now: number, gaps: Gap[]) {
   if (!over.length) return 'Ingen hull over 10 min'
   if (over.length > 1) return `${over.length} hull over 10 min`
   const [{ from, to }] = over
-  return to == null ? `Hull fra ${timeOf(from)}` : `Hull ${timeOf(from)}–${timeOf(to)}`
+  const began = clockTime(from, now - from) // it can have begun long before the strip
+  return to == null ? `Hull fra ${began}` : `Hull ${began}–${timeOf(to)}`
 }
 
 type Props = {

@@ -69,11 +69,11 @@ function TenMinutes() {
       )}
       <div className="lv-body">
         <h1 className="lv-big lv-clock" tabIndex={-1} aria-live={sliding ? 'off' : 'polite'}>{picture ? timeWithSecondsOf(picture.receivedAt) : '\u00a0'}</h1>
-        <p className="lv-pair">
+        <p className="lv-pair lv-apart">
           <span id="list" role="status" aria-live={sliding ? 'off' : 'polite'}>{silent ? 'Får ikke hentet bildene' : at < 0 ? '\u00a0' : `Bilde ${at + 1} av ${pictures.length}`}</span>
           <span className="lv-muted">{dateOf(start)}, {timeOf(start)}–{timeOf(until)}</span>
         </p>
-        {silent ? <Retry ask={askAgain} onGone={toTitle} about="list" /> : picture && pictures.length > 1 ? (
+        {silent ? <div className="lv-in-its-place"><Retry ask={askAgain} onGone={toTitle} about="list" /></div> : picture && pictures.length > 1 ? (
           <input className="lv-slider" type="range" aria-label="Bilde" aria-valuetext={`${timeWithSecondsOf(picture.receivedAt)}, bilde ${at + 1} av ${pictures.length}`} min={0} max={pictures.length - 1} value={at}
             style={{ '--at': at / (pictures.length - 1) } as CSSProperties} onFocus={() => setSliding(true)} onBlur={() => setSliding(false)} onChange={(event) => { dragged.current = true; show(pictures[event.target.valueAsNumber]) }} />
         ) : <div className="lv-slider" />}

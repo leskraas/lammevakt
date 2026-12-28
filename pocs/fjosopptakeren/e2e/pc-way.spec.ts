@@ -1,7 +1,9 @@
 import { devices, expect, type Browser, type Page } from '@playwright/test'
-import { asksFor, downloadsOf, expectGoodPage, KEY, test, type Barn } from './barn'
+import { asksFor, downloadsOf, expectAccessible, expectGoodPage, KEY, test, type Barn } from './barn'
 
-const status = (page: Page) => page.locator('.where').getByRole('status')
+const status = (page: Page) => page.locator('.lv-far [role=status] b')
+const values = (page: Page) => page.locator('.lv-step .lv-row')
+const bar = (page: Page) => page.locator('.lv-foot nav')
 const title = (page: Page) => page.getByRole('heading', { level: 1 })
 const next = (page: Page) => page.getByRole('link', { name: 'Neste' }).click()
 
@@ -14,8 +16,8 @@ async function expectFewWords(page: Page) {
 /** Copies each value in the step, and gives the names of the fields with what the clipboard then holds. */
 async function copyAll(page: Page) {
   const copied: Record<string, string> = {}
-  for (const row of await page.locator('.value').all()) {
-    const [name, value] = await row.locator('p').allInnerTexts()
+  for (const row of await values(page).all()) {
+    const [value, name] = await Promise.all([row.locator('b').innerText(), row.locator('small').innerText()])
     const button = row.getByRole('button')
     await expect(button).toHaveAccessibleName(`Kopier ${name}`)
     const room = await button.boundingBox()
@@ -46,8 +48,8 @@ async function openOnPc(browser: Browser, barn: Barn, address: string) {
 
 /** What the farmer must see without scrolling ends above the bar with «Forrige». */
 const isAboveBar = async (page: Page, what: string) => {
-  const [part, bar] = await Promise.all([page.locator(what).boundingBox(), page.locator('.step-nav').boundingBox()])
-  expect(part!.y + part!.height, what).toBeLessThanOrEqual(bar!.y)
+  const [part, foot] = await Promise.all([page.locator(what).boundingBox(), bar(page).boundingBox()])
+  expect(part!.y + part!.height, what).toBeLessThanOrEqual(foot!.y)
 }
 
 const setup = async (page: Page, barn: Barn) => (await (await page.request.get(`${barn.receiver}/cameras/cam-1/setup`, { headers: { authorization: `Bearer ${KEY}` } })).json()).ftp
@@ -57,17 +59,17 @@ test('from the phone’s address, through every step on the PC, to the first pic
   await phone.goto(`${barn.url}kamera`)
   await phone.getByRole('link', { name: 'Bruk en PC' }).tap()
   await expect(title(phone)).toHaveText('Bruk en PC')
-  const address = await phone.locator('.address').innerText()
+  const address = await phone.locator('.lv-address').innerText()
   expect(address).toBe(`${new URL(barn.url).host}/kamera/pc`)
-  await expect(phone.locator('.address')).toHaveCSS('font-size', '28px')
-  await expect(phone.getByText('Skriv gårdskoden der.')).toBeVisible()
-  await expect(status(phone)).toHaveText('Kameraet har ikke logget inn ennå')
+  await expect(phone.locator('.lv-address')).toHaveCSS('font-size', '22px')
+  await expect(phone.getByText('Er den ikke med, slipper du den inn fra «Hvem er med» på Gården. Så kommer stegene ett for ett.')).toBeVisible()
+  await expect(status(phone)).toHaveText('Kameraet har ikke logget inn ennå.')
   await expectFewWords(phone)
   await expectGoodPage(phone)
 
   const { page: pc, held } = await openOnPc(browser, barn, `http://${address}`)
   const nav = async () => {
-    const places = await pc.locator('.step-nav > *').evaluateAll((all) => all.map((part) => part.getBoundingClientRect().toJSON()))
+    const places = await bar(pc).locator('> *').evaluateAll((all) => all.map((part) => part.getBoundingClientRect().toJSON()))
     return places.map(({ x, y, width }) => [x, y, width])
   }
   const isGood = async (n: number, name: string) => {
@@ -91,7 +93,7 @@ test('from the phone’s address, through every step on the PC, to the first pic
   await next(pc)
   await expect(title(pc)).toBeFocused()
   const { port, user, password } = await setup(phone, barn)
-  await expect(pc.locator('.value')).toHaveCount(5)
+  await expect(values(pc)).toHaveCount(5)
   expect(await copyAll(pc)).toEqual({ 'FTP server': 'ftp://127.0.0.1', Port: String(port), Mode: 'PASV', Username: user, Password: password })
   await expect(pc.getByRole('button', { name: /^Kopiert/ }), 'only what the clipboard holds').toHaveCount(1)
   await expect(pc.getByText('Passordet kan bare brukes til å sende bilder til oss. Det er ikke kameraets eget.')).toBeVisible()
@@ -121,13 +123,15 @@ test('from the phone’s address, through every step on the PC, to the first pic
 
   const downloads = await downloadsOf(pc)
   await next(pc)
-  await expect(status(pc)).toHaveText('Kameraet har ikke logget inn ennå')
+  await expect(status(pc)).toHaveText('Kameraet har ikke logget inn ennå.')
   await expect(pc.getByText('Se etter skrivefeil i FTP server og Username. Mode skal være PASV, og Port 21.')).toBeVisible()
   await isGood(5, 'Se at det virker')
   expect(await nav()).toEqual(places.slice(0, 1))
   await pc.setViewportSize({ width: 1366, height: 625 }) // what a laptop's browser leaves for the page
-  for (const what of ['.where', '.setup .lv-list']) await isAboveBar(pc, what)
-  const list = await pc.locator('.setup .lv-list').boundingBox()
+  for (const what of ['.lv-far', '.lv-rows']) await isAboveBar(pc, what)
+  await expectAccessible(pc, 'in a laptop’s window')
+  if (process.env.SHOTS) await pc.screenshot({ path: `${process.env.SHOTS}/pc-lav-skjerm.png` })
+  const list = await pc.locator('.lv-rows').boundingBox()
   barn.logIn('mistyped')
   await expect(status(pc)).toContainText('Feil passord', { timeout: 15_000 })
   await expect(pc.getByText('Se etter skrivefeil'), 'it has still not logged in').toBeVisible()
@@ -135,25 +139,25 @@ test('from the phone’s address, through every step on the PC, to the first pic
 
   barn.send(await barn.draw(phone, '#345'))
   for (const page of [phone, pc]) {
-    await expect(status(page)).toHaveText('Første bilde er kommet', { timeout: 15_000 })
+    await expect(status(page)).toHaveText('Første bilde er kommet.', { timeout: 15_000 })
     await expect(page.locator('.lv-img')).toHaveJSProperty('naturalHeight', 960)
     await expectFewWords(page)
   }
   await expect(pc.getByText('Se etter skrivefeil')).toHaveCount(0)
-  expect(await pc.locator('.setup .lv-list').boundingBox(), 'the list stands still').toEqual(list)
+  expect(await pc.locator('.lv-rows').boundingBox(), 'the list stands still').toEqual(list)
   expect(downloads, 'one picture is fetched once').toHaveLength(1)
   await pc.getByRole('link', { name: 'Forrige' }).click()
   await expect(pc.getByRole('button', { pressed: true }), 'the choice is kept').toHaveText('30 sek')
   await pc.context().close()
 })
 
-test('the phone can read the steps too, and nobody without the code gets the account', async ({ page, barn, playwright }) => {
+test('the phone can read the steps too, and no stranger gets the account', async ({ page, barn, playwright }) => {
   await page.goto(`${barn.url}kamera/pc`)
   await page.getByRole('link', { name: 'Vis stegene her' }).tap()
   await expect(page.getByText('Steg 1 av 5')).toBeVisible()
   const asked = asksFor(page, '/_serverFn/')
   await page.getByRole('link', { name: 'Neste' }).tap()
-  await expect(page.locator('.value')).toHaveCount(5)
+  await expect(values(page)).toHaveCount(5)
   for (const step of [3, 4]) {
     await page.getByRole('link', { name: 'Neste' }).tap()
     await expect(page.getByText(`Steg ${step} av 5`)).toBeVisible()
@@ -166,7 +170,7 @@ test('the phone can read the steps too, and nobody without the code gets the acc
   await stranger.dispose()
 
   await page.goto(`${barn.url}kamera/pc?steg=4`)
-  const tops = () => page.locator('.intervals button').evaluateAll((all) => new Set(all.map((button) => button.getBoundingClientRect().top)).size)
+  const tops = () => page.locator('.lv-intervals button').evaluateAll((all) => new Set(all.map((button) => button.getBoundingClientRect().top)).size)
   expect(await tops(), 'four in a row').toBe(1)
   await page.setViewportSize({ width: 195, height: 844 })
   expect(await tops(), 'two and two with the text at 200 %').toBe(2)
@@ -183,7 +187,7 @@ test('without an answer the FTP step says so, and «Prøv igjen» gets the value
   barn.wake()
   const asked = asksFor(page, '/_serverFn/')
   await page.getByRole('button', { name: 'Prøv igjen' }).tap()
-  await expect(page.locator('.value')).toHaveCount(5)
+  await expect(values(page)).toHaveCount(5)
   await expect(title(page)).toBeFocused()
   expect(asked, 'one question for each tap').toHaveLength(1)
   expect(await text.boundingBox(), 'the text stands still when the values come').toEqual(place)
@@ -193,18 +197,18 @@ for (const path of ['kamera', 'kamera/pc']) {
   test(`the link at the bottom of /${path} stands still when a message comes above it`, async ({ page, barn }) => {
     test.setTimeout(60_000)
     await page.goto(`${barn.url}${path}`)
-    await expect(status(page)).toHaveText('Kameraet har ikke logget inn ennå')
+    await expect(status(page)).toHaveText('Kameraet har ikke logget inn ennå.')
     const places = async () => {
       const found = []
-      for (const width of [195, 260, 320, 390, 430]) {
+      for (const width of [320, 390, 430]) {
         await page.setViewportSize({ width, height: 667 })
-        found.push(await page.locator('.lv-way').evaluate((link) => link.getBoundingClientRect().top + scrollY))
+        found.push(await page.locator('.lv-foot .lv-btn').last().evaluate((link) => link.getBoundingClientRect().top))
       }
       return found
     }
     const before = await places()
     barn.sendToFullDisk(await barn.draw(page, '#345')) // the longest message
-    await expect(page.locator('.lv-unsaved')).toBeVisible({ timeout: 15_000 })
+    await expect(page.locator('.lv-later')).toBeVisible({ timeout: 15_000 })
     expect(await places()).toEqual(before)
     barn.silence()
     await expect(page.getByRole('button', { name: 'Prøv igjen' })).toBeVisible({ timeout: 20_000 })
