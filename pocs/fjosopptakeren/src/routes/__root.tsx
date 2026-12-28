@@ -1,12 +1,17 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
+import { createRootRoute, HeadContent, Link, Outlet, Scripts } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { askingFromHome, isSafariOnPhone } from '../access'
+import { AppLight } from '../EdgeLight'
 import { head } from '../head'
+import { MarksSaid } from '../MarkButtons'
+import { Ways, type WayProps } from '../way'
 
 export const Route = createRootRoute({
   head: () => head,
   component: Root,
 })
+
+const RealWay = (props: WayProps) => <Link {...props} to={props.to as '/'} /> // «Se en natt» comes with a piece of its own (D)
 
 function Root() {
   useAskedFromHome()
@@ -14,7 +19,9 @@ function Root() {
     <html lang="nb">
       <head><HeadContent /></head>
       <body>
-        <Outlet />
+        <Ways.Provider value={RealWay}><Outlet /></Ways.Provider>
+        <MarksSaid />
+        <AppLight />
         <Scripts />
       </body>
     </html>

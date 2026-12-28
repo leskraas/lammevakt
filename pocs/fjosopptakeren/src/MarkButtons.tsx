@@ -1,57 +1,42 @@
 import { useHydrated } from '@tanstack/react-router'
-import { useId } from 'react'
-import { KINDS } from './api'
-import { check, hand, lamb } from './icon'
-import { useMarks, type Moment } from './marks'
-import { useGoingButton } from './Retry'
+import { mark, sendWaiting, undo, useMarks, type Told } from './marks'
+import { Marks, Slip } from './parts'
 import { timeOf, timeWithSecondsOf } from './times'
 
-/** What each kind of mark is called, on its button and once it is made. */
-export const WORDS = {
-  helped: { button: 'Måtte hjelpe', said: 'Måtte hjelpe', icon: hand, look: 'lv-btn' },
-  lamb: { button: 'Lam født nå', said: 'Lam født', icon: lamb, look: 'lv-btn lv-main' },
+/** What each kind of mark is called once it is made. */
+export const SAID = { helped: 'Måtte hjelpe', lamb: 'Lam født' }
+
+/** «Lam født 22:06 og Måtte hjelpe 22:08». A mark made from a picture has its seconds too. */
+function wordsOf(marks: Told['marks']) {
+  const each = marks.map(({ kind, at, exact }) => `${SAID[kind]} ${(exact ? timeWithSecondsOf : timeOf)(at)}`)
+  return each.length > 1 ? `${each.slice(0, -1).join(', ')} og ${each[each.length - 1]}` : each[0]
 }
 
-/**
- * The two buttons at the bottom edge, and the bar above them that says what became of a tap.
- * The time of a picture to mark stands under the words. `onUndone` gets the focus when «Angre» goes away with it.
- */
-export function MarkButtons({ onUndone, ...moment }: Moment & { onUndone: () => void }) {
-  const { bar, tap, undo } = useMarks(moment)
-  const fromPicture = 'picture' in moment
-  const at = fromPicture ? moment.picture?.receivedAt : undefined
-  const isReady = useHydrated() && (!fromPicture || at !== undefined) // before the script has loaded a tap is lost, so the buttons must not look ready
-  const said = bar && `${WORDS[bar.kind].said} ${(fromPicture ? timeWithSecondsOf : timeOf)(bar.at)}`
-  const words = useId()
-  const state = bar?.state
-  const failed = state === 'failed' || state === 'kept'
-  return (
-    <div className="lv-marks">
-      <div role="status">
-        {bar && (
-          <div className={failed ? 'lv-undo lv-undo-failed' : 'lv-undo'}>
-            {!failed && (state === 'stored' ? <span className="lv-check" role="img" aria-label="Lagret">{check}</span> : <span className="lv-check" />)}
-            <p id={words}>{said}{state === 'failed' && ' er ikke lagret.'}{state === 'kept' && ' er ikke angret.'}</p>
-            {state === 'saving' && <span className="lv-muted">Lagrer</span>}
-            {/* One button for both words, so it keeps the focus from «Angre» to «Prøv igjen». */}
-            {(state === 'stored' || state === 'kept') && <UndoButton isBusy={!!bar.undoing} about={words} onTap={undo} onGone={onUndone}>{state === 'kept' ? 'Prøv igjen' : 'Angre'}</UndoButton>}
-          </div>
-        )}
-      </div>
-      <div className="lv-dock">
-        {KINDS.map((kind) => (
-          <button key={kind} type="button" className={WORDS[kind].look} aria-disabled={!isReady} onClick={() => isReady && tap(kind)}>
-            {fromPicture ? <span>{WORDS[kind].said} <small>{at === undefined ? '\u00a0' : timeWithSecondsOf(at)}</small></span> : <>{WORDS[kind].icon}{WORDS[kind].button}</>}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
+/** What to tell about the marks, in the strip at the bottom of any page, or nothing. `also`: what else «Prøv igjen» does there. */
+export function useMarkSlip(also?: () => void) {
+  const { told } = useMarks()
+  if (!told) return
+  const words = wordsOf(told.marks)
+  const last = wordsOf(told.marks.slice(-1))
+  switch (told.state) {
+    case 'saving': return <Slip text={words} saving />
+    case 'waiting': return <Slip text={`${words} er ikke lagret.`} onAgain={() => { sendWaiting(); also?.() }} />
+    case 'kept': return <Slip text={`${words} er ikke angret.`} busy={told.busy} onAgain={undo} />
+    case 'stored': return <Slip text={words} busy={told.busy} onUndo={undo} undoName={`Angre ${last}`} />
+  }
 }
 
-type UndoProps = { isBusy: boolean; about: string; onTap: () => void; onGone: () => void; children: string }
+/** Says for a screen reader what became of a tap. It stays on the page, so the words are heard when they change. */
+export function MarksSaid() {
+  const { told } = useMarks()
+  const became = told && { saving: 'Lagrer', stored: 'Lagret', waiting: 'Ikke lagret', kept: 'Ikke angret' }[told.state]
+  return <p className="heard" role="status">{told && `${became}: ${wordsOf(told.marks)}`}</p>
+}
 
-function UndoButton({ isBusy, about, onTap, onGone, children }: UndoProps) {
-  const button = useGoingButton(onGone)
-  return <button className="lv-btn lv-bare" ref={button} type="button" aria-busy={isBusy} aria-describedby={about} onClick={onTap}>{children}</button>
+/** The two marks. `now` gives the time of a tap; with `picture` they mark its moment, when there is one. */
+export function MarkButtons(moment: { now: () => number } | { picture: { receivedAt: number } | undefined }) {
+  const isReady = useHydrated() // before the script has loaded a tap is lost, so the buttons must not look ready
+  if ('now' in moment) return <Marks ready={isReady} onMark={(kind) => mark(kind, moment.now())} />
+  const at = moment.picture?.receivedAt
+  return <Marks ready={isReady && at !== undefined} at={at === undefined ? '\u00a0' : timeWithSecondsOf(at)} onMark={(kind) => at !== undefined && mark(kind, at, true)} />
 }

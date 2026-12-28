@@ -1,8 +1,10 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { people, remove, takeBack, thisDevice, type Person } from '../access'
 import { Frame } from '../Frame'
+import { useMarkSlip } from '../MarkButtons'
 import { dateOf } from '../times'
+import { Way } from '../way'
 
 export const Route = createFileRoute('/folk')({ ssr: false, component: () => <div className="lv-app"><People /></div>, head: () => ({ meta: [{ title: 'Hvem er med' }] }) })
 
@@ -44,8 +46,9 @@ function People() {
   const isAlone = all && all.filter(({ state }) => state === 'in').length === 1
   return (
     <Frame title="Hvem er med" back={{ to: '/garden', label: 'Gården' }} tab="/garden" foot={<>
-      <Link className="lv-btn lv-main" to="/folk/inviter">Inviter noen</Link>
-      <Link className="lv-btn lv-bare" to="/folk/pc">PC eller ny telefon</Link>
+      {useMarkSlip()}
+      <Way className="lv-btn lv-main" to="/folk/inviter">Inviter noen</Way>
+      <Way className="lv-btn lv-bare" to="/folk/pc">PC eller ny telefon</Way>
     </>}>
       <div className="lv-body">
         <h2 className="lv-say">Hvem er med</h2>

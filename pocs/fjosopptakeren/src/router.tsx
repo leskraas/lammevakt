@@ -1,9 +1,29 @@
 import { createRouter } from '@tanstack/react-router'
+import { Frame } from './Frame'
 import { routeTree } from './routeTree.gen'
+
+/** How far in a page is: the three tabs first. A page behind another comes from the right, and goes back the same way. */
+function depthOf(path: string) {
+  if (path === '/' || path === '/natta' || path === '/garden') return 1
+  if (path.startsWith('/kamera/')) return 4
+  return path === '/kamera' ? 3 : path.split('/').length
+}
+
+let drawnByPhone = false // the phone has moved the page itself, when the farmer swiped back
+if (typeof window !== 'undefined') addEventListener('popstate', (event) => { drawnByPhone = event.hasUAVisualTransition }, true)
 
 export function getRouter() {
   const router = createRouter({
     routeTree, defaultNotFoundComponent: NotFound, scrollRestoration: true,
+    scrollToTopSelectors: ['.lv-main-part', '.lv-page'], // what scrolls inside a page
+    defaultViewTransition: { types: ({ fromLocation, toLocation, pathChanged }) => {
+      const isMoved = drawnByPhone
+      drawnByPhone = false
+      if (!fromLocation || !pathChanged || isMoved) return false
+      const by = depthOf(toLocation.pathname) - depthOf(fromLocation.pathname)
+      if (!by && depthOf(toLocation.pathname) > 1) return false // on into the next ten minutes
+      return [by > 0 ? 'on' : by < 0 ? 'back' : 'tab']
+    } },
     defaultPreload: 'render', // the page behind a link is there before the tap, so it opens and says what is wrong also without a line
     pathParamsAllowedCharacters: [':'], // the address of ten minutes reads as a time
   })
@@ -15,15 +35,11 @@ export function getRouter() {
   return router
 }
 
-function NotFound() {
-  return (
-    <main>
-      <header className="lv-top">
-        <h1 className="lv-h1">Siden finnes ikke</h1>
-      </header>
-    </main>
-  )
-}
+const NotFound = () => (
+  <Frame title="Lammevakt" tab="/">
+    <div className="lv-body"><h2 className="lv-say">Siden finnes ikke.</h2></div>
+  </Frame>
+)
 
 declare module '@tanstack/react-router' {
   interface Register {

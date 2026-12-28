@@ -3,7 +3,7 @@ import { lookAtPicture, mayLook } from './claude.server'
 import { setResponseHeader } from '@tanstack/react-start/server'
 import { dropMark, listMarks, storeMark, storePhone } from './db.server'
 import { publicKey } from './keyPair.server'
-import { numbers, type Numbers } from './numbers'
+import { numbers, type Day } from './numbers'
 import { askCamera, farmCamera, helperPageUrl, receiverHost, toTime } from './receiver.server'
 import { isTen } from './times'
 
@@ -27,6 +27,19 @@ const askNewest = () =>
   })
 
 export const newest = createServerFn().handler(askNewest)
+
+/** The gaps of the last 24 hours, newest first. `first`: when the camera's first picture ever came, if that was in them. */
+export type Hours = { first?: number; gaps: Gap[] }
+
+/** The newest picture and the gaps in one question. `hours` is null when only they could not be read. */
+export const newestAndHours = createServerFn().handler(async (): Promise<Newest & { hours: Hours | null }> => {
+  const hours = askCamera('day', async (answer): Promise<Hours> => {
+    const { before, pictures, gaps } = await answer.json()
+    return { first: before || !pictures.length ? undefined : toPicture(pictures[pictures.length - 1]).receivedAt, gaps: gaps.map(toGap) }
+  }).catch(() => null) // the log has it
+  const [seen, day] = await Promise.all([askNewest(), hours])
+  return { ...seen, hours: day }
+})
 
 /** How far the camera has come: the last time of each, or null when it has not happened since the receiver started. `reason` is the word in the receiver's log. `mayLook`: Claude may be asked about the farm's pictures. */
 export type Reached = Newest & { loggedInAt: number | null; wrongPasswordAt: number | null; notStored: { at: number; reason: string } | null; mayLook: boolean }
@@ -90,7 +103,7 @@ export const tenMinutes = createServerFn()
   )
 
 /** The numbers for the last 7 days, or null before the first picture. The pictures they are worked out from stay on the server. */
-export const week = createServerFn().handler((): Promise<Numbers | null> =>
+export const week = createServerFn().handler((): Promise<Day[] | null> =>
   askCamera('week', async (answer) => {
     const { now, first, pictures } = await answer.json()
     const stored = pictures.map(([at, bytes]: [string, number | null]) => ({ at: toTime(at), bytes }))

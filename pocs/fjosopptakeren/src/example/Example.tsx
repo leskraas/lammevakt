@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { reading, spanOf } from '../clock'
 import { EdgeLight, LIGHT } from '../EdgeLight'
 import { FootNote, Frame } from '../Frame'
-import { Later, Slip, type MarkKind } from '../parts'
+import { Later, Marks, Slip, type MarkKind } from '../parts'
 import { Barn } from '../screens/Barn'
 import { Farm } from '../screens/Farm'
 import { LambAlert, type Alert } from '../screens/LambAlert'
@@ -28,7 +28,7 @@ type Phone = 'mine' | 'other'
 type View = { page: Page | 'lock'; move: Move; slip?: { id: number; text: string; fact?: string; saving?: boolean; undo?: () => void }; sheet?: 'times' | 'name'; lit?: boolean }
 type Event = Happened extends infer One ? (One extends { id: number } ? Omit<One, 'id'> : never) : never
 
-const DEPTH: Record<Page | 'lock', number> = { lock: 0, '/': 1, '/natta': 1, '/garden': 1, '/lamming': 2, '/kameraet': 2, '/varsler': 2, '/folk': 2, '/se-en-natt': 2 }
+const DEPTH: Partial<Record<Page | 'lock', number>> = { lock: 0, '/': 1, '/natta': 1, '/garden': 1, '/lamming': 2, '/kameraet': 2, '/varsler': 2, '/folk': 2, '/se-en-natt': 2 }
 const weekday = new Intl.DateTimeFormat('nb-NO', { weekday: 'long', timeZone: 'Europe/Oslo' })
 const dayOf = (at: number) => { const day = weekday.format(at); return `${day[0].toUpperCase()}${day.slice(1)} ${dateOf(at)}` }
 const minute = (at: number) => clockTime(at, 0)
@@ -98,7 +98,7 @@ export function Example({ onLeave }: { onLeave?: () => void }) {
   const takeBack = (id: number) => { setLog((all) => all.filter((one) => one.id !== id)); say('Angret') }
 
   function go(phone: Phone, page: Page | 'lock', move?: Move) {
-    change(phone, (view) => ({ page, sheet: undefined, move: move ?? (DEPTH[page] > DEPTH[view.page] ? 'on' : DEPTH[page] < DEPTH[view.page] ? 'back' : 'tab') }))
+    change(phone, (view) => ({ page, sheet: undefined, move: move ?? (DEPTH[page]! > DEPTH[view.page]! ? 'on' : DEPTH[page]! < DEPTH[view.page]! ? 'back' : 'tab') }))
   }
 
   /** Says what is stored for 9 seconds, with a way back. */
@@ -225,7 +225,7 @@ export function Example({ onLeave }: { onLeave?: () => void }) {
         return <Frame title={title} back={{ to: '/garden', label: 'Gården' }} tab="/garden"><div className="lv-body"><h2 className="lv-say">{title}</h2><Later>Denne siden kommer i neste versjon.</Later></div></Frame>
       }
       default:
-        return <Barn picture={picture} age={ageAt(now)} hours={strip} lambing={lambing && clock && { name: lambing.name, lambs, clock }} slip={shown} onMark={onMark} />
+        return <Barn status={{ state: 'seeing', age: ageAt(now) }} picture={picture} hours={strip} lambing={lambing && clock && { name: lambing.name, clock }} slip={shown} marks={<Marks lambs={lambs} onMark={onMark} />} />
     }
   }
 

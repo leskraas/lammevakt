@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext, type MouseEventHandler, type ReactNode } from 'react'
 import { barn, chevronLeft, moon, people } from './icon'
 import { Way, type Page } from './way'
 
@@ -7,13 +7,30 @@ export const FootNote = createContext<string | undefined>(undefined)
 
 const TABS = [['/', 'Fjøset', barn], ['/natta', 'Natta', moon], ['/garden', 'Gården', people]] as const
 
+type Back = {
+  to: Page
+  label: string
+  /** Goes back another way than by the link. */
+  onGo?: MouseEventHandler
+}
+const GoBack = ({ to, label, onGo }: Back) => <Way className="lv-word lv-goback" to={to} onClick={onGo}>{chevronLeft}{label}</Way>
+
+/** What scrolls on the page this stands on: the middle, or with large text the whole page. */
+export function scrollerOf(element: Element) {
+  const middle = element.closest('.lv-main-part')!
+  return getComputedStyle(middle).overflowY === 'visible' ? middle.closest('.lv-page')! : middle
+}
+
 type Props = {
-  title: string
-  /** The page it came from. Then the title is for a screen reader, and the page has its own words. */
-  back?: { to: Page; label: string }
+  /** Missing when the page has its heading among its own words. */
+  title?: string
+  /** The page it came from. Then the title is for a screen reader. */
+  back?: Back
   right?: ReactNode
   /** The picture whose blurred copy lies behind the page. */
   behind?: string
+  /** It is of an old picture. */
+  dim?: boolean
   /** Northern light behind the header and the picture: a lambing is under way. */
   light?: boolean
   tab?: Page
@@ -24,14 +41,15 @@ type Props = {
 }
 
 /** Every page: header, what scrolls, what stays at the bottom, and the tabs. */
-export function Frame({ title, back, right, behind, light, tab, foot, className = '', children }: Props) {
+export function Frame({ title, back, right, behind, dim, light, tab, foot, className = '', children }: Props) {
   const note = useContext(FootNote)
   return (
     <div className={`lv-page ${className}`}>
-      {behind && <div className="lv-behind" aria-hidden="true"><img src={behind} alt="" /></div>}
+      {behind && <div className={dim ? 'lv-behind lv-old' : 'lv-behind'} aria-hidden="true"><img src={behind} alt="" /></div>}
       {light && <div className="lv-light" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>}
       <header className="lv-head">
-        {back ? <><Way className="lv-word lv-goback" to={back.to}>{chevronLeft}{back.label}</Way><h1 className="heard">{title}</h1></> : <h1 className="lv-h1">{title}</h1>}
+        {back && <GoBack {...back} />}
+        {title && <h1 className={back ? 'heard' : 'lv-h1'} tabIndex={-1}>{title}</h1>}
         {right}
       </header>
       <main className="lv-main-part">{children}</main>

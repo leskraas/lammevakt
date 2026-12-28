@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { newInvitation } from '../access'
 import { Frame } from '../Frame'
+import { useMarkSlip } from '../MarkButtons'
 import { Qr } from '../Qr'
 
 export const Route = createFileRoute('/folk_/inviter')({ ssr: false, component: () => <div className="lv-app"><Invite /></div>, head: () => ({ meta: [{ title: 'Inviter noen' }] }) })
@@ -9,6 +10,7 @@ export const Route = createFileRoute('/folk_/inviter')({ ssr: false, component: 
 const WORDS = 'Hei! Her er Lammevakt til fjøset. Lenka er bare til deg.'
 
 function Invite() {
+  const slip = useMarkSlip()
   const [link, setLink] = useState<string>()
   const [state, setState] = useState<'idle' | 'copied' | 'silent' | 'not copied'>('idle')
 
@@ -34,9 +36,9 @@ function Invite() {
   }
 
   return (
-    <Frame title="Inviter noen" className="lv-middle" back={{ to: '/folk', label: 'Hvem er med' }} foot={state === 'silent'
+    <Frame title="Inviter noen" className="lv-middle" back={{ to: '/folk', label: 'Hvem er med' }} foot={<>{slip}{state === 'silent'
       ? <button className="lv-btn lv-main" onClick={make}>Prøv igjen</button>
-      : <button className="lv-btn lv-main" aria-disabled={!link} onClick={link ? send : undefined}>Send lenke i stedet</button>}>
+      : <button className="lv-btn lv-main" aria-disabled={!link} onClick={link ? send : undefined}>Send lenke i stedet</button>}</>}>
       <div className="lv-body">
         <h2 className="lv-say">Ta med noen i fjøset</h2>
         <p className="lv-muted">Den andre peker telefonkameraet hit.</p>
