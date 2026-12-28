@@ -45,6 +45,7 @@ const empty = (status: number) => new Response(null, { status, headers: { 'cache
 
 /** What to answer instead of the app, or nothing for a phone with the farm's login. A page gives the code page, and all else an empty answer. */
 export async function door(request: Request, pathname: string, isData: boolean) {
+  if (request.method === 'GET' && pathname === '/inn') return // the way in: it holds nothing of the farm's
   const code = farmCode()
   const login = code && loginFor(code)
   const kept = getCookie(COOKIE)

@@ -1,19 +1,26 @@
 /* Lammevakt design tokens. Rules for their use: README.md. */
 :root {
   color-scheme: dark;
-  --bg: #111412;
-  --raised: #1a1f1b;
-  --control: #2b332c;
-  --pressed: #3a443b;
-  --line: #2f3630;
-  --track: #39413a;
-  --edge: #737d74;
-  --muted: #aab3aa;
-  --run: #c3ccc2;
-  --fill: #dbe3d9;
-  --text: #eef1ec;
-  --on-fill: #111412;
+  --bg: #0b0e10;
+  --raised: #171c1f;
+  --control: #22292c;
+  --pressed: #323b3f;
+  --line: #ffffff1f;
+  --track: #ffffff24;
+  --edge: #8d9795;
+  --muted: #b9c2c0;
+  --run: #dfe8e4;
+  --fill: #e3ebe8;
+  --text: #f4f7f5;
+  --on-fill: #0b0e10;
   --past: #ffb43d;
+  --mint: #7df2c6;
+  --ice: #7cc8ff;
+  --violet: #a994ff;
+  --solid: #263033;
+  --glass: linear-gradient(#ffffff12, #ffffff08), #0b0e10c7;
+  --glass-button: linear-gradient(#ffffff1f, #ffffff12), #0b0e10c7;
+  --rim: inset 0 1px 0 #ffffff47, inset 0 0 0 1px #ffffff24;
 
   --s-4: 4px;
   --s-8: 8px;
@@ -22,13 +29,15 @@
   --s-20: 20px;
   --s-28: 28px;
   --target: 48px;
-  --target-large: 56px;
+  --target-large: 58px;
   --r-line: 5px;
   --r-thumb: 8px;
-  --r-control: 12px;
-  --r-surface: 18px;
-  --shadow-surface: inset 0 1px 0 rgba(255,255,255,.06), 0 1px 2px rgba(0,0,0,.4), 0 10px 28px -12px rgba(0,0,0,.7);
-  --shadow-lifted: inset 0 1px 0 rgba(255,255,255,.08), 0 12px 28px -8px rgba(0,0,0,.8);
+  --r-control: 30px;
+  --r-surface: 30px;
+  --shadow-surface: var(--rim);
+  --shadow-lifted: var(--rim), 0 12px 28px -8px rgba(0,0,0,.8);
+  --out: cubic-bezier(.22,1,.36,1);
+  --spring: linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.043,1.046 24.7%,1.014 34.5%,.999 46%,1);
 
   --font-system: -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;
 }

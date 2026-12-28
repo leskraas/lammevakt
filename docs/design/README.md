@@ -11,6 +11,10 @@ here. Where this differs from an earlier sketch on an issue, this wins.
   and [the design system with the analysis](https://claude.ai/artifact/2qNExQau7oNhS2og64JdmX).
   Both are private to the owner.
 
+**The look changed in #201** (the northern light look, approved by the owner). This file, `tokens.css` and the last part of
+`components.css` have it. `screens.html` takes its colours and buttons from there but still draws the old layout, and
+the parts below that #201 has not moved yet keep their old text. Both follow with #201's last part.
+
 POCs share no code (ADR 0001): copy the tokens and the parts a POC uses into
 it. Never import from this folder. `screens.html` shows the look, not the
 scope: the issue's spec decides which screens and fields a POC gets.
@@ -25,7 +29,9 @@ screen answers two questions: **how long is left, and can we see the barn?**
 2. **Say only what we know.** An old picture looks old. What we don't know is
    dashed or dotted.
 3. **Amber means a limit is passed**: a Nortura limit, or 10 minutes without a
-   picture. Nothing else is amber. There is no red and no green.
+   picture. Nothing else is amber. There is no red. **Mint, ice and violet are light, not status**: they are only in the
+   light along the edge, in the northern light behind a lambing and on the welcome. The one exception is the dot of
+   the step a lambing is on now, in mint, which also has a ring and a word. Never put them on text, a button or a surface.
 4. **Never tell the farmer what to do.** Only the time and the limit.
 5. **Buttons don't move**, and everything can be undone.
 
@@ -72,8 +78,11 @@ Dark only, because the app is used at night.
 | `fill`, `on-fill` | The one light button per screen and its text |
 | `text` | Numbers, names, body text and the focus ring |
 | `past` | A limit is passed. Only this |
+| `mint`, `ice`, `violet` | The edge light and the northern light. Mint also on the current step's dot |
+| `glass`, `glass-button`, `rim` | A surface and a button: faint light from above over the ground at 78 %, and a 1 px rim, brighter on top |
+| `solid` | In place of glass for people who ask for less transparency or more contrast |
 
-Measured on `bg`: `text` 16.3:1, `past` 10.5:1, `muted` 8.6:1, `edge` 4.3:1.
+Measured on `bg`: `text` 18.0:1, `past` 10.9:1, `muted` 10.6:1, `edge` 6.4:1.
 
 ## Type
 
@@ -84,6 +93,8 @@ The phone's own font, always with `font-variant-numeric: tabular-nums`.
 | The number | 48 / 600 | −0.035em |
 | Its unit (sek, min, lam) | 22 / 600 | −0.015em |
 | Words beside it | 19 / 400 | −0.01em |
+| The welcome's one line | 40 / 650 | −0.04em |
+| What has happened, «Et lam er født.» | 30 / 650 | −0.03em |
 | Screen title | 22 / 600 | −0.015em |
 | Name of a ewe or pen | 19 / 600 | −0.01em |
 | Body and fields | 17 / 400 | |
@@ -96,15 +107,35 @@ The phone's own font, always with `font-variant-numeric: tabular-nums`.
 ## Shape and depth
 
 - One column, 16 px side margin, at most 600 px wide.
-- Three levels, no more: ground, surface (`--shadow-surface`), and lifted above
-  something else (`--shadow-lifted`, the undo bar only).
-- Surfaces have 18 px corners, buttons and fields 12, thumbnails 8.
+- Three levels, no more: ground, glass (`lv-glass`), and a sheet over the page (`lv-sheet`).
+- Glass, buttons, fields and sheets have 30 px corners, an alert 26, thumbnails 8.
+- Behind the picture lies its own blurred copy at 26 % (`lv-behind`), so the light of the barn reaches the page.
 - Things that belong together share a surface. Never put a surface inside a
   surface; the dashed frame for an unsaved step is the only exception.
-- Touch targets are at least 48 px high, and 56 for buttons used in the barn.
+- Touch targets are at least 48 px high, and 58 for buttons used in the barn.
   A text-only button is at least 44 px wide.
 
 ## Parts
+
+**Page** (`lv-page`, `lv-head`, `lv-main-part`, `lv-foot`, `lv-tabs`). Always in this order: header 56 px, picture, number,
+glass, strip, marks, tabs. Only the middle scrolls, and fades into what stands under it. On a low screen the picture gives
+way, still whole, so the number is seen without scrolling.
+
+**Strip** (`lv-slip`). One place above the marks for what was just saved with «Angre», who has taken it, or a lambing going
+on. It comes above the marks, so they never move. A white tick says stored.
+
+**Line of steps** (`lv-line-of-steps`). Pressveer, vannblære, lam 1, lam 2. Filled: logged. Dashed ring and dotted line: «ikke
+logget». Mint dot with a halo: where the lambing is now.
+
+**Edge light** (`lv-edge`). Light around the edge for 4.6 s when a lamb is born, 3 s when alerts are on, 2.4 s when something is
+stored. It never starts over while it is lit, takes no taps and says nothing that words don't say too.
+
+**Northern light** (`lv-light`). Behind the header and the top of the picture on a lambing, never over the ewe.
+
+**Sheet** (`lv-sheet`). From the bottom, a 40 px handle, follows the finger, closes past 45 % or with a flick, on Escape and
+on a tap outside.
+
+**Kommer senere** (`lv-later`). A dashed frame where a trial version has nothing to show yet.
 
 **Number block** (`lv-num`, `lv-big`, `lv-unit`, `lv-facts`). Time *left to* a
 limit, *past* it, or *since* something we know. The words change in the same
@@ -245,9 +276,13 @@ shapes are used for nothing else.
 
 ## Motion
 
-A press answers in 120 ms (`pressed`, scale 0.98). A new row holds the
-`control` tone for 1.6 s. Taps are ignored for 600 ms after a list changes
-order. Nothing else moves. With reduced motion there is no scaling or fading.
+- A press: scale .98 in .1 s, and springs back in .45 s (`--spring`).
+- Pages: in .32 s, back .28 s, between tabs a .16 s fade. A sheet .48 s. All with `--out`, and all can be interrupted.
+- A new row holds the `control` tone for 1.6 s. Taps are ignored for 600 ms after a list changes order.
+- Only `transform` and `opacity` move. Nothing moves on its own except the edge light.
+- **Less motion**: only .12 s fades. The edge light stands still.
+- **Less transparency**: `solid` for glass, no blurred copy and no northern light.
+- **More contrast**: the same, 2 px edges, and `muted` in the colour of `text`.
 
 ## Open
 

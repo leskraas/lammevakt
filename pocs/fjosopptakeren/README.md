@@ -7,6 +7,18 @@
 - **Borrows from**: Corlan's FTP pictures.
 - **Verdict**: open, 2026-12-22.
 
+## Lammevakt, the first version
+
+`/inn` is the first version of Lammevakt (#201, ADR 0009): the way from the welcome through a lambing at night, on drawn pictures and an
+invented night. It is open without the farm's code, asks the server for nothing and stores nothing. The screens are in `src/screens/`, the
+night in `src/example/`; neither may import `api.ts`, a `*.server.ts` file or a route.
+
+```bash
+pnpm one-file   # dist/lammevakt.html: the same as one file that opens anywhere and asks for nothing
+```
+
+Debt: until #201's next parts, only `/inn` has the new pages. The pages below have the new colours and buttons on the old layout.
+
 ## The page
 
 A TanStack Start app in `src/` (ADR 0002). «Fjøset» has the camera's newest picture, when it
