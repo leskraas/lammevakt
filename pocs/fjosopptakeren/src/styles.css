@@ -297,11 +297,11 @@ body > .lv-edge { position: fixed; }
 @keyframes lv-from-right { from { transform: translateX(100%); } }
 @keyframes lv-to-left { to { transform: translateX(-28%); filter: brightness(.5); } }
 
-/* The example's own: outside the phone, which phone to look at and on to the night */
-.ex-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; width: 100%; max-width: 600px; margin: 0 auto; padding: calc(6px + env(safe-area-inset-top)) 16px 6px; }
-.ex-bar button { min-height: 44px; padding: 0 13px; border: 0; border-radius: 22px; background: none; color: var(--muted); font: 600 14px/1.2 var(--font-system); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.ex-phones { display: flex; min-width: 0; border-radius: 22px; background: var(--raised); } .ex-phones button { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.ex-bar .ex-phones [aria-pressed=true] { background: #39444a; color: var(--text); }
-.ex-bar .ex-next { box-shadow: inset 0 0 0 1px #ffffff40; color: var(--text); } .ex-bar .ex-next[aria-disabled=true] { opacity: .45; } .ex-bar button:active { opacity: .7; }
-.ex-phone { position: relative; flex: 1; min-height: 0; background: var(--bg); }
-@media (max-width: 350px) { .ex-bar { gap: 6px 4px; padding-inline: 8px; } .ex-bar button { padding: 0 9px; font-size: 13px; } }
+/* «Se en natt»: eight strokes for its eight moments, and what says that it is drawn, over every page */
+.ex-night { position: relative; }
+.ex-night .lv-head { flex-wrap: wrap; padding-top: calc(8px + env(safe-area-inset-top)); font-size: 15px; } .ex-night .lv-foot { padding-bottom: 8px; }
+.ex-strokes { display: flex; gap: 4px; flex: 0 0 100%; } .ex-strokes li { flex: 1; height: 4px; border-radius: 2px; background: #ffffff33; } .ex-strokes .ex-gone { background: var(--text); }
+.ex-night .lv-head .lv-word { margin-left: auto; } .ex-night .lv-head time { margin-left: auto; }
+.ex-night :is(.lv-line-of-steps, .lv-line-of-steps small) { font-size: 14px; }
+@media (max-width: 350px) and (min-width: 281px) { .ex-night :is(.lv-line-of-steps, .lv-line-of-steps small) { font-size: 13px; } .ex-night .lv-glass:has(> ol) { padding-inline: 8px; } }
+@media (max-width: 280px) { .ex-night .lv-head time { margin-left: 0; } }

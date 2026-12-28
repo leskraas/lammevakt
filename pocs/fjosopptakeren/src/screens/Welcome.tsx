@@ -1,9 +1,7 @@
-import { useContext, useRef, useState } from 'react'
-import { FootNote } from '../Frame'
+import { useRef, useState } from 'react'
 
 type Props = {
   sky: string
-  name?: string
   /** Who has sent the invitation. */
   by?: string
   /** Why the last tap let nobody in. */
@@ -13,10 +11,9 @@ type Props = {
   onExample?: () => void
 }
 
-/** The first screen: what Lammevakt is, and a name. No form: a page in a closed frame, as the one-file version is shown in, may not send one. */
-export function Welcome({ sky, name: given = '', by, failed, busy, onJoin, onExample }: Props) {
-  const [name, setName] = useState(given)
-  const note = useContext(FootNote)
+/** The first screen: what Lammevakt is, and a name. */
+export function Welcome({ sky, by, failed, busy, onJoin, onExample }: Props) {
+  const [name, setName] = useState('')
   const field = useRef<HTMLInputElement>(null)
   const join = () => (name.trim() ? onJoin(name.trim()) : field.current?.focus())
   return (
@@ -34,7 +31,6 @@ export function Welcome({ sky, name: given = '', by, failed, busy, onJoin, onExa
           {onExample && <button className="lv-btn lv-bare" onClick={onExample}>Se en natt</button>}
         </div>
       </main>
-      {note && <p className="lv-note">{note}</p>}
     </div>
   )
 }

@@ -155,8 +155,9 @@ test('a stranger gets nothing at any address but the invitation page', async ({ 
   await expect(page.getByText('Er du ny? Be om en lenke fra en på gården.')).toBeVisible()
   await look(page, 'fremmed')
   await page.getByRole('button', { name: 'Se en natt' }).tap()
-  await expect(page.getByRole('button', { name: /Nytt lam i fjøset/ })).toBeVisible({ timeout: 10_000 })
-  await page.getByRole('button', { name: 'Fra start' }).tap()
+  await expect(page.getByRole('heading', { name: 'Hun er urolig.' })).toBeVisible()
+  await expect(page.getByText('Tegnet eksempel')).toBeVisible()
+  await page.getByRole('button', { name: 'Avslutt' }).tap()
   await expect(page.getByRole('button', { name: 'Er du alt med?' })).toBeVisible()
 })
 
