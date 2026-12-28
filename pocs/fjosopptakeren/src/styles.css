@@ -247,7 +247,7 @@ body > .lv-edge { position: fixed; }
 .lv-strip { min-height: 123px; } .lv-strip-waits { display: grid; place-items: center; color: var(--muted); } /* the same height, so nothing moves when the hours come */
 .lv-row-waits { min-height: 70px; }
 .lv-night { padding-top: 4px; } .lv-group { display: grid; gap: 8px; } .lv-group > p { line-height: 1.35; } /* as high as the date that takes its place */
-.lv-page .lv-failed { background: #0b0e10c7 !important; box-shadow: none; border: 2px dashed var(--edge); } .lv-slip > .lv-word { flex: none; }
+.lv-page .lv-failed { background: none !important; box-shadow: none; border: 2px dashed var(--edge); } .lv-slip > .lv-word { flex: none; }
 div.lv-slip > .lv-word { min-width: 76px; justify-content: flex-end; } div.lv-slip > .lv-muted { display: grid; align-items: center; min-width: 76px; min-height: 48px; text-align: right; } /* as wide and as high as each other, so the words stand still when one takes the other's place */
 .lv-tick-waits { background: none; } /* its place, so the words stand still when it comes */
 .lv-slip .lv-word[aria-busy=true] { opacity: .6; }

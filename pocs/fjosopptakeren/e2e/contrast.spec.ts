@@ -41,10 +41,17 @@ test('over an all-white picture, new and old', async ({ page, barn }) => {
   barn.age(11 * 60)
   await expect(page.getByText(/^Gammelt bilde/)).toBeVisible({ timeout: 10_000 })
   await readable(page, 'an old picture')
+})
 
+test('a mark that waits, over an all-white picture that has just come', async ({ page, barn }) => {
+  test.setTimeout(90_000)
+  await page.goto(barn.url)
   await page.route('**/_serverFn/**', (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()))
   await page.getByRole('button', { name: 'Lam født nå' }).tap()
-  await expect(page.getByText(/er ikke lagret/).first()).toBeVisible()
+  await expect(page.locator('.lv-failed')).toBeVisible()
+  await white(page, barn)
+  await expect(page.getByRole('img', { name: /^Siste bilde fra fjøset/ })).toBeVisible({ timeout: 10_000 })
+  await expect.poll(() => page.evaluate(() => document.getAnimations().filter(({ playState, effect }) => playState === 'running' && effect?.getTiming().iterations !== Infinity).length), 'the strip has come in').toBe(0)
   await readable(page, 'a mark that waits')
 })
 
