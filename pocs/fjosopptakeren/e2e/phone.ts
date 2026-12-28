@@ -1,5 +1,5 @@
 // What a phone does with web push, for the tests that need its lock screen.
-import type { BrowserContext, Page } from '@playwright/test'
+import { expect, type BrowserContext, type Page } from '@playwright/test'
 import { makePhone, type Barn } from './barn'
 
 /** Chromium here can't reach a push service. This phone subscribes with our stand-in instead, by the browser's rule that a subscription keeps its key. */
@@ -26,12 +26,27 @@ export async function giveSubscription(context: BrowserContext, barn: Barn, path
   return { path, /** The alerts sent to it so far, as it reads them. */ got: () => barn.push.got.filter((one) => one.path === path).map(({ body }) => read(body)) }
 }
 
-/** Hands an alert to the page's service worker, as the push service would. */
-export async function deliver(page: Page, alert: object) {
+/**
+ * Hands an alert to the page's service worker, as the push service would, and waits until the worker has shown it: it keeps that only then.
+ * Headless Chromium now and then leaves a shown one out of its own list (2 of 72 tries). Only then is it handed over once more.
+ */
+export async function deliver(page: Page, alert: { title: string; tag: string; id: string }) {
   const session = await page.context().newCDPSession(page)
   const found = new Promise<string>((resolve) => session.on('ServiceWorker.workerRegistrationUpdated', ({ registrations }) => { if (registrations[0]) resolve(registrations[0].registrationId) }))
   await session.send('ServiceWorker.enable')
-  await session.send('ServiceWorker.deliverPushMessage', { origin: new URL(page.url()).origin, registrationId: await found, data: JSON.stringify(alert) })
+  const registrationId = await found
+  for (let tries = 0; tries < 3; tries++) {
+    const from = await page.evaluate(() => Date.now())
+    await session.send('ServiceWorker.deliverPushMessage', { origin: new URL(page.url()).origin, registrationId, data: JSON.stringify(alert) })
+    await expect.poll(() => page.evaluate(async ([tag, from]) => {
+      const { id, shownAt } = await (await (await caches.open('varsler')).match(`/${tag}`))?.json() ?? {}
+      return shownAt >= from ? id : undefined
+    }, [alert.tag, from] as const), 'the worker has shown it').toBe(alert.id)
+    for (let looks = 0; looks < 10; looks++) {
+      if ((await onPhone(page)).some(({ title, tag }) => title === alert.title && tag === alert.tag)) return
+      await page.waitForTimeout(100)
+    }
+  }
 }
 /** What stands on the phone's lock screen. */
 export const onPhone = (page: Page) => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map(({ title, body, tag }) => ({ title, body, tag })))
