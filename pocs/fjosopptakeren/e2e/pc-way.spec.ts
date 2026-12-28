@@ -197,7 +197,7 @@ for (const path of ['kamera', 'kamera/pc']) {
     await expect(status(page)).toHaveText('Kameraet har ikke logget inn ennå')
     const places = async () => {
       const found = []
-      for (const width of [195, 320, 390]) {
+      for (const width of [195, 260, 320, 390, 430]) {
         await page.setViewportSize({ width, height: 667 })
         found.push(await page.locator('.lv-way').evaluate((link) => link.getBoundingClientRect().top + scrollY))
       }

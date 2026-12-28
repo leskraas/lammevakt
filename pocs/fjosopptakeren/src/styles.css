@@ -230,11 +230,13 @@ main > .tall + .lv-way { margin-bottom: calc(16px + env(safe-area-inset-bottom))
 .until-login { margin-top: 6px; }
 .connect:has(> .lv-way) .setup { min-height: 330px; } /* room for the longest message, so the link stands still */
 @media (max-width: 358px) { .connect:has(> .lv-way) .setup { min-height: 351px; } .connect:has(.step-nav) .where { min-height: 117px; } } /* one line more in both: the message, and what to look at before the login */
+@media (max-width: 300px) { .connect:has(> .lv-way) .setup { min-height: 373px; } } /* text at 150 % */
 @media (max-width: 250px) { .connect:has(> .lv-way) .setup { min-height: 542px; } .connect:has(.step-nav) .where { min-height: 162px; } } /* text at 200 % */
-.connect:has(> .lv-way) .setup:has(.sees) { min-height: 409px; } /* «Koble til kamera»: also the room for what Claude sees */
-@media (max-width: 359px) { .connect:has(> .lv-way) .setup:has(.sees) { min-height: 455px; } }
-@media (max-width: 300px) { .connect:has(> .lv-way) .setup:has(.sees) { min-height: 478px; } }
-@media (max-width: 250px) { .connect:has(> .lv-way) .setup:has(.sees) { min-height: 716px; } }
+.connect:has(> .lv-way) .setup:has(.sees) { min-height: calc(409px + var(--new, 0px)); } /* «Koble til kamera»: also the room for what Claude sees */
+@media (max-width: 359px) { .connect:has(> .lv-way) .setup:has(.sees) { min-height: calc(455px + var(--new, 0px)); } }
+@media (max-width: 300px) { .connect:has(> .lv-way) .setup:has(.sees) { min-height: calc(500px + var(--new, 0px)); } }
+@media (max-width: 250px) { .connect:has(> .lv-way) .setup:has(.sees) { min-height: calc(716px + var(--new, 0px)); } }
+.setup:has(.lv-main) { --new: 72px; } .setup:has(.not-right) { --new: 132px; } /* «Ferdig» and «Stemmer ikke» bring their own room, so the buttons below move once, with the new picture, and no message moves them again */
 
 /* The PC way */
 .step-of { padding: 0 16px; }

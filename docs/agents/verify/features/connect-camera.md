@@ -32,7 +32,7 @@ within 15 seconds. `login`, `ftp`, `jpeg` and the files are in [receiver.md](rec
 - «Får ikke kontakt med Lammevakt» with «Prøv igjen» after 5 seconds without an answer: stop the receiver as
   newest-picture.md says. It never says then that the camera has not logged in or sent. The time the phone slept does not count.
 - «Ferdig» comes with the first picture after the page was opened, and goes to «Fjøset». It is then the only light button: «Let etter kameraet»
-  turns ordinary. It and «Bruk en PC» move down to make room.
+  turns ordinary. It and «Bruk en PC» move down once to make room, for a later message and «Prøv igjen» too, and then stand still.
 - How often it asks: the [budgets](../README.md#budgets).
 - The account's password: search every answer the browser gets for `qa-password`.
 - `pocs/fjosopptakeren/e2e/connect-camera.spec.ts` does all of this but `login cam-9:x`, the upload without a data connection and the two limits.

@@ -73,6 +73,36 @@ test('the first picture shows at once, then Claude says how many ewes it sees an
   await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeVisible()
 })
 
+for (const [name, claudeSettings] of [['', BOTH], [' without Claude', {}]] as const) {
+  test.describe(() => {
+    test.use({ claudeSettings })
+    test(`after the first picture${name} no message moves «Let etter kameraet» or «Bruk en PC»`, async ({ page, barn }) => {
+      test.setTimeout(60_000)
+      barn.claude.answer = () => ({ body: recorded({ ewes: 4, outside: 'near' }) })
+      const places = async () => {
+        const found: number[] = []
+        for (const width of [195, 260, 320, 390, 430]) {
+          await page.setViewportSize({ width, height: 667 })
+          found.push(...await page.locator('.ways .lv-btn, .lv-way').evaluateAll((all) => all.map((button) => button.getBoundingClientRect().top + scrollY)))
+        }
+        return found
+      }
+      await open(page, barn)
+      await barn.upload(page, '#345')
+      await expect(done(page)).toBeVisible(inTime)
+      if (!name) await expect(notRight(page)).toBeVisible(inTime)
+      const before = await places()
+      expect(before).toHaveLength(10)
+      barn.sendToFullDisk(await barn.draw(page, '#543')) // the longest message
+      await expect(page.locator('.lv-unsaved')).toBeVisible(inTime)
+      expect(await places(), 'with the longest message').toEqual(before)
+      barn.silence()
+      await expect(page.getByRole('button', { name: 'Prøv igjen' })).toBeVisible({ timeout: 20_000 })
+      expect(await places(), 'without contact').toEqual(before)
+    })
+  })
+}
+
 test('each answer has its sentence, a new picture gets its own, and one that is not sure never has a number', async ({ page, barn }) => {
   test.setTimeout(120_000)
   await open(page, barn)
