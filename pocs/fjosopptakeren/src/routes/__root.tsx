@@ -1,6 +1,7 @@
 import { createRootRoute, HeadContent, Link, Outlet, Scripts } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { askingFromHome, isSafariOnPhone } from '../access'
+import { confirmAlerts } from '../alerts'
 import { AppLight } from '../EdgeLight'
 import { head } from '../head'
 import { MarksSaid } from '../MarkButtons'
@@ -15,6 +16,7 @@ const RealWay = (props: WayProps) => <Link {...props} to={props.to as '/'} /> //
 
 function Root() {
   useAskedFromHome()
+  useConfirmedAlerts()
   return (
     <html lang="nb">
       <head><HeadContent /></head>
@@ -40,5 +42,12 @@ function useAskedFromHome() {
     ask()
     document.addEventListener('visibilitychange', ask)
     return () => document.removeEventListener('visibilitychange', ask)
+  }, [])
+}
+
+/** Once each time the app is loaded, a phone with alerts on makes sure that the app still has it. «Varsler» does so itself, and at `/inn` nobody may be in yet. */
+function useConfirmedAlerts() {
+  useEffect(() => {
+    if (!['/inn', '/varsler'].includes(location.pathname)) confirmAlerts()
   }, [])
 }

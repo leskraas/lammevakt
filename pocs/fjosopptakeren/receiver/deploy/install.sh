@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # Puts the receiver online on this Ubuntu machine, as README.md beside it says.
 # Run it again to update the receiver, or after the machine got a new address:
-# the settings and the pictures are kept.
+# the settings and the pictures are kept. The app's address is needed once: without
+# it here or in the settings, no alerts are sent.
 set -euo pipefail
 umask 022
 cd "$(dirname "$0")/.."
 
 stop() { echo "not installed: $*" >&2; exit 1; }
-host=${1:-}
-[[ $host =~ ^[A-Za-z0-9.-]+\.[A-Za-z][A-Za-z0-9-]*$ ]] || stop "usage: sudo $0 <host name>, a name and not an address"
+host=${1:-} farm_app=${2:-}
+[[ $host =~ ^[A-Za-z0-9.-]+\.[A-Za-z][A-Za-z0-9-]*$ ]] || stop "usage: sudo $0 <host name> [the app's address], a name and not an address"
+[[ -z $farm_app || $farm_app =~ ^https://[A-Za-z0-9.-]+/?$ ]] || stop "the app's address must be like https://app.example.no"
 [ "$(id -u)" = 0 ] || stop "run it with sudo"
 address=$(getent ahostsv4 "$host" | awk 'NR == 1 { print $1 }') || true
 case $address in
@@ -50,6 +52,11 @@ passive_ports = [$passive_first, $passive_last]   # install.sh opens these ports
 host = "127.0.0.1"   # only Caddy, on this machine, reaches it
 port = $http_port
 
+# After this many minutes without a picture the app alerts the phones, and once more when they are back.
+[alerts]
+app = ""   # install.sh fills it in when it is given the app's address
+minutes = 10
+
 # One line per camera: its account name (small letters, digits, hyphens) and password.
 [cameras]
 cam-1 = "$(openssl rand -hex 8)"
@@ -58,6 +65,13 @@ EOF
 fi
 sed -i "s/^passive_address = \"[^\"]*\"/passive_address = \"$address\"/" "$settings"
 grep -q "^passive_address = \"$address\"" "$settings" || stop "write passive_address = \"$address\" under [ftp] in $settings, and run this again"
+# Settings from before the alerts get their section. An address given here takes the place of the one there.
+if ! grep -q '^\[alerts\]' "$settings"; then
+  printf '\n# After this many minutes without a picture the app alerts the phones, and once more when they are back.\n[alerts]\napp = ""\nminutes = 10\n' >> "$settings"
+fi
+alerts='/^\[alerts\]/,/^\[[^a]/'
+[ -z "$farm_app" ] || sed -i "$alerts s|^app = .*|app = \"${farm_app%/}\"|" "$settings"
+farm_app=$(sed -n "$alerts s/^app = \"\([^\"][^\"]*\)\".*/\1/p" "$settings")
 chown root:fjosopptakeren "$settings"
 chmod 640 "$settings"
 
@@ -139,6 +153,8 @@ for _ in $(seq 40); do
     echo "The receiver is running. The key and the passwords are in $settings"
     echo "The camera is told to send its pictures to $address, the address of $host."
     echo "The page that finds the camera from the farmer's phone is http://$address/kamera"
+    if [ -n "$farm_app" ]; then echo "Alerts go out through the app at $farm_app"; else
+      echo "NO ALERTS ARE SENT: the app's address is missing. Run: sudo $0 $host https://<the app>"; fi
     echo "Is that not this machine's public address? Wait until the name gives it, and run this again."
     exit 0
   fi

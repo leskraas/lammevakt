@@ -37,9 +37,9 @@ read 2026-12-22). This receiver is that small. If it happens, swap the machine (
 From the repo root on your own computer (the user is `ubuntu` on Oracle):
 
 ```bash
-HOST=fjos.example.no
+HOST=fjos.example.no APP=https://app.example.no   # APP: Lammevakt's own address, for the alerts
 git archive HEAD:pocs/fjosopptakeren/receiver | ssh ubuntu@$HOST 'rm -rf receiver && mkdir receiver && tar x -C receiver'
-ssh -t ubuntu@$HOST sudo receiver/deploy/install.sh $HOST
+ssh -t ubuntu@$HOST sudo receiver/deploy/install.sh $HOST $APP
 ```
 
 It installs the receiver as a service, Caddy for HTTPS and a firewall with the
@@ -50,7 +50,9 @@ in a file only you and the receiver can read:
 ssh -t ubuntu@$HOST sudo cat /etc/fjosopptakeren/settings.toml
 ```
 
-The same three lines update the receiver later. Settings and pictures are kept.
+The same three lines update the receiver later. Settings and pictures are kept, and
+`$APP` can be left out once it is there. Without it no alerts are sent, and the
+script says so. The app must answer there without a login to Vercel.
 
 ## 3. Check it from your own computer
 
@@ -75,6 +77,7 @@ ssh ubuntu@$HOST 'sudo systemctl restart fjosopptakeren; sleep 5; systemctl is-a
   `openssl rand -hex 8` makes a password.
 - **Change a password**: change it in the camera's line. The old one is refused
   from the restart on, so change it in the camera too.
+- **Change when the alert comes**: `minutes` under `[alerts]`, 10 from the start.
 
 The last line must say `active`. If it does not, no camera's pictures are taken,
 and the log (5) says which line to fix.

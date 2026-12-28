@@ -1,4 +1,4 @@
-import { createContext, useContext, type MouseEventHandler, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, type MouseEventHandler, type ReactNode } from 'react'
 import { barn, chevronLeft, moon, people } from './icon'
 import { Way, type Page } from './way'
 
@@ -19,6 +19,22 @@ const GoBack = ({ to, label, onGo }: Back) => <Way className="lv-word lv-goback"
 export function scrollerOf(element: Element) {
   const middle = element.closest('.lv-main-part')!
   return getComputedStyle(middle).overflowY === 'visible' ? middle.closest('.lv-page')! : middle
+}
+
+/** The middle can have the focus only while there is more than it shows: then the arrow keys scroll it, also with nothing in it to stop at. */
+function useScrolledByKeys() {
+  const middle = useRef<HTMLElement>(null)
+  const look = () => {
+    const mine = middle.current
+    if (mine && mine.scrollHeight > mine.clientHeight) mine.tabIndex = 0
+    else mine?.removeAttribute('tabindex')
+  }
+  useEffect(look) // what stands in it may have changed
+  useEffect(() => {
+    addEventListener('resize', look)
+    return () => removeEventListener('resize', look)
+  }, [])
+  return middle
 }
 
 type Props = {
@@ -52,7 +68,7 @@ export function Frame({ title, back, right, behind, dim, light, tab, foot, class
         {title && <h1 className={back ? 'heard' : 'lv-h1'} tabIndex={-1}>{title}</h1>}
         {right}
       </header>
-      <main className="lv-main-part">{children}</main>
+      <main className="lv-main-part" ref={useScrolledByKeys()}>{children}</main>
       {foot && <div className="lv-foot">{foot}</div>}
       {note && <p className="lv-note">{note}</p>}
       {tab && (

@@ -1,10 +1,12 @@
 import { createServerFn } from '@tanstack/react-start'
 import { lookAtPicture, mayLook } from './claude.server'
 import { setResponseHeader } from '@tanstack/react-start/server'
-import { dropMark, listMarks, storeMark, storePhone } from './db.server'
-import { publicKey } from './keyPair.server'
+import type { Who } from './door.server'
+import { dropMark, forgetPhones, listMarks, storeMark, storePhone } from './db.server'
+import { sendTest } from './alerts.server'
+import { keyPair } from './keyPair.server'
 import { numbers, type Day } from './numbers'
-import { askCamera, farmCamera, helperPageUrl, receiverHost, toTime } from './receiver.server'
+import { askCamera, askReceiver, farmCamera, helperPageUrl, receiverHost, toTime } from './receiver.server'
 import { isTen } from './times'
 
 export type { Sight } from './claude.server'
@@ -116,6 +118,9 @@ export type Kind = (typeof KINDS)[number]
 /** As the database holds it. `at` is the moment it is about. `by`: the name of the one who made it, when the list is read. */
 export type Mark = { id: number; camera: string; kind: Kind; at: number; madeAt: number; by?: string }
 
+/** Missing for a phone with only the farm's code. */
+const accessIn = (who: Who | undefined) => (who && 'access' in who ? who.access : undefined)
+
 const isId = (id: number) => Number.isInteger(id) && id >= 1 && id < 2 ** 31
 
 /** Stores a mark on the farm's camera, and gives it as the database holds it. The same kind and moment again is the same mark. `insteadOf`: the id of one that «Angre» is taking back, which goes first. Safe to send twice. */
@@ -126,7 +131,7 @@ export const saveMark = createServerFn({ method: 'POST' })
   })
   .handler(async ({ data, context }): Promise<Mark> => {
     if (data.insteadOf) await dropMark(farmCamera(), data.insteadOf)
-    return storeMark(farmCamera(), data.kind, data.at, context.who && 'access' in context.who ? context.who.access : undefined)
+    return storeMark(farmCamera(), data.kind, data.at, accessIn(context.who))
   })
 
 /** Every mark on the farm's camera, the newest moment first. */
@@ -141,26 +146,59 @@ export const removeMark = createServerFn({ method: 'POST' })
   .handler(({ data }) => dropMark(farmCamera(), data))
 
 /** What a phone needs to turn alerts on. */
-export const alertKey = createServerFn().handler(() => publicKey())
+export const alertKey = createServerFn().handler(() => keyPair().publicKey)
+
+/** How many minutes without a picture give an alert, or null when the receiver doesn't say. */
+export const alertMinutes = createServerFn().handler((): Promise<number | null> =>
+  askReceiver('/alerts', async (answer) => {
+    const { minutes } = answer.ok ? await answer.json() : { minutes: null } // one from before the alerts
+    return Number.isInteger(minutes) ? minutes : null
+  }, 'GET', undefined, undefined, [404]).catch(() => null))
 
 /** A phone's push subscription: the address an alert to it goes to, and the phone's own keys for what is in it. */
 export type Phone = { endpoint: string; p256dh: string; auth: string }
 
 /** The push services are all on https:. The tests have their own on this machine. */
-function isPushAddress(address: string) {
-  if (address.length > 2_000 || !URL.canParse(address)) return false
+function isPushAddress(address: unknown): address is string {
+  if (typeof address !== 'string' || address.length > 2_000 || !URL.canParse(address)) return false
   const { protocol, hostname } = new URL(address)
   return protocol === 'https:' || (protocol === 'http:' && hostname === '127.0.0.1')
 }
+function toPushAddress(address: string) {
+  if (!isPushAddress(address)) throw new Error('Not a phone')
+  return address
+}
 
-/** Stores a phone that alerts go to. The same phone again is the same row. */
+/** Stores a phone that alerts go to. The same phone again is the same row. `key`: the public key it subscribed with, when it knows. False when no alert from this app can reach it: the app has another key pair now, or none. */
 export const savePhone = createServerFn({ method: 'POST' })
-  .validator(({ endpoint, p256dh, auth }: Phone) => {
+  .validator(({ endpoint, p256dh, auth, key }: Phone & { key?: string }) => {
     // A list with one text in it passes the checks below.
-    if ([endpoint, p256dh, auth].some((part) => typeof part !== 'string')) throw new Error('Not a phone')
-    if (!isPushAddress(endpoint) || !/^[\w-]{87}$/.test(p256dh) || !/^[\w-]{22}$/.test(auth)) throw new Error('Not a phone')
-    return { endpoint, p256dh, auth }
+    if ([p256dh, auth].some((part) => typeof part !== 'string') || !/^[\w-]{87}$/.test(p256dh) || !/^[\w-]{22}$/.test(auth)) throw new Error('Not a phone')
+    return { endpoint: toPushAddress(endpoint), p256dh, auth, key }
   })
-  .handler(({ data, context }): Promise<{ id: number }> => storePhone(data, context.who && 'access' in context.who ? context.who.access : undefined))
+  .handler(async ({ data: { key, ...phone }, context }): Promise<{ stored: boolean }> => {
+    try {
+      const { publicKey } = keyPair()
+      if (key !== undefined && key !== publicKey) return { stored: false }
+    } catch {
+      return { stored: false } // the log has why
+    }
+    await storePhone(phone, accessIn(context.who))
+    return { stored: true }
+  })
+
+/** Forgets a phone that has turned alerts off. Safe to send twice. */
+export const dropPhone = createServerFn({ method: 'POST' }).validator(toPushAddress).handler(async ({ data }) => void (await forgetPhones([data])))
+
+/** «Prøv varselet»: one alert to the phone that asks, and no other. `id` is the phone's own, so it knows which one came. False when the push service did not take it. */
+export const testAlert = createServerFn({ method: 'POST' })
+  .validator(({ endpoint, id, device }: { endpoint: string; id: string; device: Device }) => {
+    if (typeof id !== 'string' || !/^[\w-]{8,40}$/.test(id)) throw new Error('Not a test')
+    return { endpoint: toPushAddress(endpoint), id, device: device === 'PC-en' ? device : 'telefonen' as const }
+  })
+  .handler(({ data, context }) => sendTest(data, accessIn(context.who)))
+
+/** What it is called on its own screen, after «denne». */
+export type Device = 'telefonen' | 'PC-en'
 
 export const pictureUrl = (id: string) => `/bilde/${id}`

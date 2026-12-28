@@ -5,7 +5,7 @@ import { Retry } from '../Retry'
 import { Barn } from '../screens/Barn'
 import { shownOf, statusOf } from '../status'
 import { Strip, StripWaits } from '../Strip'
-import { MINUTE } from '../times'
+import { clockTime, MINUTE } from '../times'
 import { useAlerts } from '../useAlerts'
 import { useBarn } from '../useBarn'
 import { toTitle } from '../usePassOn'
@@ -19,8 +19,13 @@ function Page() {
   const alerts = useAlerts()
   const slip = useMarkSlip(ask)
   const status = statusOf(seen)
-  // Debt: until the alerts are built (piece C) nobody knows when one was sent, so a phone with alerts on says «Ingen varsel ennå» past the limit too.
-  const words = status.state === 'gone' ? (status.past && alerts.on === false ? `Ikke varslet på denne ${alerts.device}` : 'Ingen varsel ennå') : undefined
+  // The alert's id is when the gap began. It is known from the phone itself, so «Fjøset» asks nobody for it.
+  const told = alerts.gap && alerts.gap.id === `${seen.picture?.receivedAt}` ? clockTime(alerts.gap.at, now() - alerts.gap.at) : undefined
+  const words = status.state !== 'gone' ? undefined
+    : told ? `Varsel sendt ${told}`
+    : status.past && alerts.on === false ? `Ikke varslet på denne ${alerts.device}`
+    : status.past && alerts.on === undefined ? undefined // not read yet
+    : 'Ingen varsel ennå'
   return (
     <Barn
       status={status}
