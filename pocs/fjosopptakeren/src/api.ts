@@ -93,13 +93,18 @@ export type Kind = (typeof KINDS)[number]
 /** As the database holds it. `at` is the moment it is about. */
 export type Mark = { id: number; camera: string; kind: Kind; at: number; madeAt: number }
 
-/** Stores a mark on the farm's camera, and gives it as the database holds it. The same kind and moment again is the same mark. */
+const isId = (id: number) => Number.isInteger(id) && id >= 1 && id < 2 ** 31
+
+/** Stores a mark on the farm's camera, and gives it as the database holds it. The same kind and moment again is the same mark. `insteadOf`: the id of one that «Angre» is taking back, which goes first. Safe to send twice. */
 export const saveMark = createServerFn({ method: 'POST' })
-  .validator(({ kind, at }: { kind: Kind; at: number }) => {
-    if (!KINDS.includes(kind) || !Number.isInteger(at) || at <= 0 || at >= Date.UTC(10_000, 0)) throw new Error('Not a mark')
-    return { kind, at }
+  .validator(({ kind, at, insteadOf }: { kind: Kind; at: number; insteadOf?: number }) => {
+    if (!KINDS.includes(kind) || !Number.isInteger(at) || at <= 0 || at >= Date.UTC(10_000, 0) || (insteadOf !== undefined && !isId(insteadOf))) throw new Error('Not a mark')
+    return { kind, at, insteadOf }
   })
-  .handler(({ data }): Promise<Mark> => storeMark(farmCamera(), data.kind, data.at))
+  .handler(async ({ data }): Promise<Mark> => {
+    if (data.insteadOf) await dropMark(farmCamera(), data.insteadOf)
+    return storeMark(farmCamera(), data.kind, data.at)
+  })
 
 /** Every mark on the farm's camera, the newest moment first. */
 export const allMarks = createServerFn().handler((): Promise<Mark[]> => listMarks(farmCamera()))
@@ -107,7 +112,7 @@ export const allMarks = createServerFn().handler((): Promise<Mark[]> => listMark
 /** Takes back one mark on the farm's camera. One that is already gone counts as taken back. */
 export const removeMark = createServerFn({ method: 'POST' })
   .validator((id: number) => {
-    if (!Number.isInteger(id) || id < 1 || id >= 2 ** 31) throw new Error('Not a mark')
+    if (!isId(id)) throw new Error('Not a mark')
     return id
   })
   .handler(({ data }) => dropMark(farmCamera(), data))

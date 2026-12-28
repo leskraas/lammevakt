@@ -240,7 +240,7 @@ test('«Koble til kamera» on «Fjøset» takes room that is empty, so «Se natt
   const link = page.getByRole('link', { name: 'Koble til kamera' })
   const places = async () => {
     const found = []
-    for (const [width, height] of [[195, 844], [320, 568], [320, 844], [390, 844]]) {
+    for (const [width, height] of [[195, 844], [320, 568], [320, 844], [844, 390], [390, 844]]) {
       await page.setViewportSize({ width, height })
       for (const name of ['Se natta', 'Tall for 7 dager']) found.push((await page.getByRole('link', { name }).boundingBox())!.y)
     }
@@ -254,4 +254,14 @@ test('«Koble til kamera» on «Fjøset» takes room that is empty, so «Se natt
   await expect(link).toHaveCount(0, inTime)
   await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeFocused()
   expect(await places()).toEqual(waiting)
+})
+
+test('on a phone on its side «Koble til kamera» keeps the picture in its place on the page, over nothing', async ({ page, barn }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await open(page, barn)
+  const title = (await page.getByRole('heading', { name: 'Koble til kamera', level: 1 }).boundingBox())!
+  const picture = (await page.locator('.lv-shot').boundingBox())!
+  const said = (await status(page).boundingBox())!
+  expect(picture.y).toBeGreaterThanOrEqual(title.y + title.height)
+  expect(said.y).toBeGreaterThanOrEqual(picture.y + picture.height)
 })

@@ -19,7 +19,9 @@
   An address that is no ten minutes (`…T00:25Z`, 30 February) is `404`, «Siden finnes ikke».
 - «Natta» at the top and the phone's own back go to the same place in the list, with the focus on the picture that
   was tapped, also after a reload or when the farmer has gone on into other ten minutes. Steps are not in the history.
-- On a phone on its side (at most 500 px high and at least 560 wide) the picture fills the height, with the rest in a 264 px column on its right.
+- On a phone on its side (at most 500 px high and at least 560 wide) the picture fills the height, with the rest in a 264 px column on its right. On a lower screen the column scrolls and the picture stays.
+  Under 360 px high the frame of a picture that can't be fetched ends above the bar, so its «Prøv igjen» can be reached.
+- «Måtte hjelpe» and «Lam født» at the bottom edge mark the picture shown: [marks.md](marks.md).
 - A picture that has come is not downloaded again before Natta is left: not on the way back, nor on a step back, nor when the
   ten minutes are opened again. The next two and the previous one are fetched ahead, one at a time
   and after the one shown, also the nearest one past an end.
@@ -37,17 +39,17 @@
   Opened by the address, with no picture known, an empty dashed frame with the barn icon stands in the picture's place.
 - The list of ten minutes that are over is kept until the page is left, so going back into them asks for nothing.
 
-Ten minutes without pictures show only «02:00–02:10» and where the buttons lead.
+Ten minutes without pictures show only «02:00–02:10», where the buttons lead, and the two marks looking off.
 
 ## Driving it with Playwright
 
 Launch as [newest-picture.md](newest-picture.md) says and fill a day as [natta.md](natta.md) says.
 
-- Open one with `getByRole('link', { name: 'Bilder fra 06:40' })`. The count is `getByRole('status')`, the time `h1`.
+- Open one with `getByRole('link', { name: 'Bilder fra 06:40' })`. The count is `getByRole('status').first()`, the time `h1`. The last status is the bar over the marks.
 - A button that leads nowhere has `aria-disabled`, not `disabled`: it keeps the focus.
-- The buttons change their names at the ends: take the first and the last `getByRole('button')`. The slider is
+- The buttons change their names at the ends: take the first and the last button in `.steps`. The slider is
   `getByRole('slider', { name: 'Bilde' })`, from 0, and what it says is its `aria-valuetext`.
-- With the keyboard: the focus starts on the time. Tab goes to the slider, «Forrige» and «Neste», Shift+Tab to «Natta».
+- With the keyboard: the focus starts on the time. Tab goes to the slider, «Forrige», «Neste» and the two marks, Shift+Tab to «Natta».
 - A slow list: hold `/_serverFn/` for 2 seconds with `page.route`, and tap «Neste» twice.
 - While a list has failed, «Prøv igjen» comes first of the buttons: find «Forrige» and «Neste» by name then.
 - On a slow link: `Network.emulateNetworkConditions`, and tap «Neste» many times fast. Only the last picture is waited for.

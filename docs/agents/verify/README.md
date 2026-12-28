@@ -9,7 +9,7 @@ phone viewport with Playwright, and what counts as evidence.
   Its page «Tall for 7 dager»: [features/numbers.md](features/numbers.md).
   Its page «Koble til kamera»: [features/connect-camera.md](features/connect-camera.md).
   «Bruk en PC» under it, the steps on a PC: [features/pc-way.md](features/pc-way.md).
-  «Lam født nå» and «Måtte hjelpe», and its page «Merkinger»: [features/marks.md](features/marks.md).
+  «Lam født nå» and «Måtte hjelpe», also in the ten minutes, and its page «Merkinger»: [features/marks.md](features/marks.md).
   Its page «Varsler», which no page links to yet: [features/alerts.md](features/alerts.md).
   It opens with the farm's code: [features/farm-code.md](features/farm-code.md).
   Every picture from ten minutes: [features/ten-minutes.md](features/ten-minutes.md).
@@ -67,7 +67,7 @@ For «Fjøset», «Koble til kamera», «Natta» with its ten minutes, «Tall fo
 | Questions to `/_serverFn/` while «Fjøset» or «Koble til kamera» is open | 1 every 5 seconds, 0 while the phone is asleep, 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» or «Let etter kameraet» unless one is on its way |
 | Questions to `/_serverFn/` from «Bruk en PC» | as «Koble til kamera» on the phone's address page and the last step, 1 when the FTP step opens and 1 for each tap on its «Prøv igjen», 0 on the other steps |
 | Questions to `/kamera/pass` from the receiver's page | 1 when the password step opens, 1 for each tap on «Send bilder hit», then 1 every 3 seconds until a login or the pass is out of time, at most 15 minutes; 0 without a pass |
-| Saves (POST to `/_serverFn/`) for each mark on «Fjøset», and questions to the database while «Fjøset» is open | 1, and 1 more for each new tap on one that is not stored; 0 |
+| Saves (POST to `/_serverFn/`) for each mark on «Fjøset» or in ten minutes, and questions to the database while «Fjøset» or ten minutes is open | 1, and 1 more for each new tap on one that is not stored; 0 |
 | Questions to `/_serverFn/` when «Merkinger» is opened, each with one query to the database, and pictures fetched, also with 60 marks | 1, and 1 for each tap on «Prøv igjen»; none when it becomes visible again; 0 pictures |
 | What takes a mark back (POST to `/_serverFn/`) | 1 for each tap on «Angre» or its «Prøv igjen», unless one is on its way |
 | Questions to `/_serverFn/` when «Varsler» is opened, and for each tap on «Slå på varsler» | 0; 1 for the key and 1 save |

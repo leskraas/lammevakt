@@ -210,7 +210,15 @@ the place of «Lagrer». A mark that is not stored has no check, and a dashed ed
 is not taken back: «Lam født 03:12 er ikke angret.», with «Prøv igjen». The button is `lv-btn lv-bare`, 48 px high, and has the
 `control` tone while it waits (`aria-busy`). Taken back, the bar goes. Until a tap works the buttons have no surface
 and `muted` words. At 350 px and narrower the icons go, and under 320 px «Lagrer» and the button stand to the right on a line of
-their own under the words, as high for both, so the words stand still.
+their own under the words, as high for both, so the words stand still. «Lagrer» and the button are as wide as each other, at
+least 76 px, so the words wrap the same before and after.
+In the ten minutes the words are «Måtte hjelpe» and «Lam født», without icons, with the time of the picture under each, 14/400, `muted` in the
+ordinary button and `on-fill` in the light one, and the bar has seconds too: «Lam født 02:24:15».
+
+**On its side** (landscape, at most 500 px high and at least 560 wide). «Fjøset» and the ten minutes have the picture as high as the screen on the left
+and the rest in a 264 px column on the right, with the two marks at the bottom of it, 8 px above and below and without icons. The bar
+lies over the foot of the picture, 8 px from the edge. On «Fjøset» the two ways in stand side by side under the facts, with «Prøv igjen»
+or «Koble til kamera» on a line of its own under them.
 
 **Not saved** (`lv-unsaved`). A dashed frame: what was not saved, its time, and
 that no clock is running, or since when the old one runs. «Prøv igjen» keeps
