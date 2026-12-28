@@ -499,9 +499,9 @@ html:has(.lv-marks) {
 }
 
 /* States */
-@media (hover:hover) and (pointer:fine){.lv-btn:hover{background:#333c34}.lv-main:hover{background:#eef4ec}}
-.lv-btn:active{transform:scale(.98);background:var(--pressed);transition-duration:.1s}
-.lv-main:active{background:#b4c2bd}
+@media (hover:hover) and (pointer:fine){.lv-btn:hover{filter:brightness(1.12)}}
+.lv-btn:active,.lv-btn:hover:active{transform:scale(.98);background:var(--pressed);filter:none;transition-duration:.1s}
+.lv-main:active,.lv-main:hover:active{background:#b4c2bd}
 :focus-visible{outline:3px solid var(--text);outline-offset:2px}
 
 .lv-field::placeholder{color:var(--muted);opacity:1}
