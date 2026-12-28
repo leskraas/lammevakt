@@ -74,156 +74,156 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 ## Hele Lammevakt
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Oversikten: alle skjermene i den ferdige appen, og hva som finnes, skal bygges og er foreslått.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Oversikten: alle skjermene i den ferdige appen, og hva som finnes, skal bygges.
 
-<a href="sketches/hele-appen-20261228094456/lammevakt.mobile.jpg"><img src="sketches/hele-appen-20261228094456/lammevakt.mobile.jpg" alt="lammevakt.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/lammevakt.desktop.jpg"><img src="sketches/hele-appen-20261228094456/lammevakt.desktop.jpg" alt="lammevakt.desktop.jpg" width="480"></a>
+<a href="sketches/188/lammevakt.mobile.jpg"><img src="sketches/188/lammevakt.mobile.jpg" alt="lammevakt.mobile.jpg" width="200"></a> <a href="sketches/188/lammevakt.desktop.jpg"><img src="sketches/188/lammevakt.desktop.jpg" alt="lammevakt.desktop.jpg" width="480"></a>
 
 ## Velkommen
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Ingen kode, konto eller nedlasting.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Ingen kode, konto eller nedlasting.
 
-<a href="sketches/hele-appen-20261228094456/velkommen.mobile.jpg"><img src="sketches/hele-appen-20261228094456/velkommen.mobile.jpg" alt="velkommen.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/velkommen.desktop.jpg"><img src="sketches/hele-appen-20261228094456/velkommen.desktop.jpg" alt="velkommen.desktop.jpg" width="480"></a>
+<a href="sketches/188/velkommen.mobile.jpg"><img src="sketches/188/velkommen.mobile.jpg" alt="velkommen.mobile.jpg" width="200"></a> <a href="sketches/188/velkommen.desktop.jpg"><img src="sketches/188/velkommen.desktop.jpg" alt="velkommen.desktop.jpg" width="480"></a>
 
 ## Finner kameraet
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Finnes i dag. Mobilen leter på nettet i fjøset.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Finnes i dag. Mobilen leter på nettet i fjøset.
 
-<a href="sketches/hele-appen-20261228094456/kamera-leter.mobile.jpg"><img src="sketches/hele-appen-20261228094456/kamera-leter.mobile.jpg" alt="kamera-leter.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/kamera-leter.desktop.jpg"><img src="sketches/hele-appen-20261228094456/kamera-leter.desktop.jpg" alt="kamera-leter.desktop.jpg" width="480"></a>
+<a href="sketches/188/kamera-leter.mobile.jpg"><img src="sketches/188/kamera-leter.mobile.jpg" alt="kamera-leter.mobile.jpg" width="200"></a> <a href="sketches/188/kamera-leter.desktop.jpg"><img src="sketches/188/kamera-leter.desktop.jpg" alt="kamera-leter.desktop.jpg" width="480"></a>
 
 ## Ett passord
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Finnes i dag. Det eneste bonden skriver selv.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Finnes i dag. Det eneste bonden skriver selv.
 
-<a href="sketches/hele-appen-20261228094456/kamera-passord.mobile.jpg"><img src="sketches/hele-appen-20261228094456/kamera-passord.mobile.jpg" alt="kamera-passord.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/kamera-passord.desktop.jpg"><img src="sketches/hele-appen-20261228094456/kamera-passord.desktop.jpg" alt="kamera-passord.desktop.jpg" width="480"></a>
+<a href="sketches/188/kamera-passord.mobile.jpg"><img src="sketches/188/kamera-passord.mobile.jpg" alt="kamera-passord.mobile.jpg" width="200"></a> <a href="sketches/188/kamera-passord.desktop.jpg"><img src="sketches/188/kamera-passord.desktop.jpg" alt="kamera-passord.desktop.jpg" width="480"></a>
 
 ## Sier hva den ser
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Sjekker selv om bildet er godt nok.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Sjekker selv om bildet er godt nok.
 
-<a href="sketches/hele-appen-20261228094456/kamera-ser.mobile.jpg"><img src="sketches/hele-appen-20261228094456/kamera-ser.mobile.jpg" alt="kamera-ser.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/kamera-ser.desktop.jpg"><img src="sketches/hele-appen-20261228094456/kamera-ser.desktop.jpg" alt="kamera-ser.desktop.jpg" width="480"></a>
+<a href="sketches/188/kamera-ser.mobile.jpg"><img src="sketches/188/kamera-ser.mobile.jpg" alt="kamera-ser.mobile.jpg" width="200"></a> <a href="sketches/188/kamera-ser.desktop.jpg"><img src="sketches/188/kamera-ser.desktop.jpg" alt="kamera-ser.desktop.jpg" width="480"></a>
 
 ## Klar for natta
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Det siste før bonden legger seg.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Det siste før bonden legger seg.
 
-<a href="sketches/hele-appen-20261228094456/klar.mobile.jpg"><img src="sketches/hele-appen-20261228094456/klar.mobile.jpg" alt="klar.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/klar.desktop.jpg"><img src="sketches/hele-appen-20261228094456/klar.desktop.jpg" alt="klar.desktop.jpg" width="480"></a>
+<a href="sketches/188/klar.mobile.jpg"><img src="sketches/188/klar.mobile.jpg" alt="klar.mobile.jpg" width="200"></a> <a href="sketches/188/klar.desktop.jpg"><img src="sketches/188/klar.desktop.jpg" alt="klar.desktop.jpg" width="480"></a>
 
 ## Følger med
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Kameraet er her i dag. At appen selv ser etter tegn, skal bygges.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Kameraet er her i dag. At appen selv ser etter tegn, skal bygges.
 
-<a href="sketches/hele-appen-20261228094456/fjoset.mobile.jpg"><img src="sketches/hele-appen-20261228094456/fjoset.mobile.jpg" alt="fjoset.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/fjoset.desktop.jpg"><img src="sketches/hele-appen-20261228094456/fjoset.desktop.jpg" alt="fjoset.desktop.jpg" width="480"></a>
+<a href="sketches/188/fjoset.mobile.jpg"><img src="sketches/188/fjoset.mobile.jpg" alt="fjoset.mobile.jpg" width="200"></a> <a href="sketches/188/fjoset.desktop.jpg"><img src="sketches/188/fjoset.desktop.jpg" alt="fjoset.desktop.jpg" width="480"></a>
 
 ## Ser et tegn
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Lyset våkner rundt søya. Ingen varsel ennå.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Lyset våkner rundt søya. Ingen varsel ennå.
 
-<a href="sketches/hele-appen-20261228094456/fjoset-tegn.mobile.jpg"><img src="sketches/hele-appen-20261228094456/fjoset-tegn.mobile.jpg" alt="fjoset-tegn.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/fjoset-tegn.desktop.jpg"><img src="sketches/hele-appen-20261228094456/fjoset-tegn.desktop.jpg" alt="fjoset-tegn.desktop.jpg" width="480"></a>
+<a href="sketches/188/fjoset-tegn.mobile.jpg"><img src="sketches/188/fjoset-tegn.mobile.jpg" alt="fjoset-tegn.mobile.jpg" width="200"></a> <a href="sketches/188/fjoset-tegn.desktop.jpg"><img src="sketches/188/fjoset-tegn.desktop.jpg" alt="fjoset-tegn.desktop.jpg" width="480"></a>
 
 ## Varselet
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Kommer når lamminga har startet.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Kommer når lamminga har startet.
 
-<a href="sketches/hele-appen-20261228094456/varsel-lamming.mobile.jpg"><img src="sketches/hele-appen-20261228094456/varsel-lamming.mobile.jpg" alt="varsel-lamming.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/varsel-lamming.desktop.jpg"><img src="sketches/hele-appen-20261228094456/varsel-lamming.desktop.jpg" alt="varsel-lamming.desktop.jpg" width="480"></a>
+<a href="sketches/188/varsel-lamming.mobile.jpg"><img src="sketches/188/varsel-lamming.mobile.jpg" alt="varsel-lamming.mobile.jpg" width="200"></a> <a href="sketches/188/varsel-lamming.desktop.jpg"><img src="sketches/188/varsel-lamming.desktop.jpg" alt="varsel-lamming.desktop.jpg" width="480"></a>
 
 ## Lamminga er i gang
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Hvorfor appen varslet, og hvor lenge det har vart.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Hvorfor appen varslet, og hvor lenge det har vart.
 
-<a href="sketches/hele-appen-20261228094456/lamming.mobile.jpg"><img src="sketches/hele-appen-20261228094456/lamming.mobile.jpg" alt="lamming.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/lamming.desktop.jpg"><img src="sketches/hele-appen-20261228094456/lamming.desktop.jpg" alt="lamming.desktop.jpg" width="480"></a>
+<a href="sketches/188/lamming.mobile.jpg"><img src="sketches/188/lamming.mobile.jpg" alt="lamming.mobile.jpg" width="200"></a> <a href="sketches/188/lamming.desktop.jpg"><img src="sketches/188/lamming.desktop.jpg" alt="lamming.desktop.jpg" width="480"></a>
 
 ## Vannblæra er sett
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Neste klokke starter uten et trykk.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Neste klokke starter uten et trykk.
 
-<a href="sketches/hele-appen-20261228094456/lamming-vannblere.mobile.jpg"><img src="sketches/hele-appen-20261228094456/lamming-vannblere.mobile.jpg" alt="lamming-vannblere.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/lamming-vannblere.desktop.jpg"><img src="sketches/hele-appen-20261228094456/lamming-vannblere.desktop.jpg" alt="lamming-vannblere.desktop.jpg" width="480"></a>
+<a href="sketches/188/lamming-vannblere.mobile.jpg"><img src="sketches/188/lamming-vannblere.mobile.jpg" alt="lamming-vannblere.mobile.jpg" width="200"></a> <a href="sketches/188/lamming-vannblere.desktop.jpg"><img src="sketches/188/lamming-vannblere.desktop.jpg" alt="lamming-vannblere.desktop.jpg" width="480"></a>
 
 ## Lammet er født
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Lyset ringer inn lammet.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Lyset ringer inn lammet.
 
-<a href="sketches/hele-appen-20261228094456/lamming-lam.mobile.jpg"><img src="sketches/hele-appen-20261228094456/lamming-lam.mobile.jpg" alt="lamming-lam.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/lamming-lam.desktop.jpg"><img src="sketches/hele-appen-20261228094456/lamming-lam.desktop.jpg" alt="lamming-lam.desktop.jpg" width="480"></a>
+<a href="sketches/188/lamming-lam.mobile.jpg"><img src="sketches/188/lamming-lam.mobile.jpg" alt="lamming-lam.mobile.jpg" width="200"></a> <a href="sketches/188/lamming-lam.desktop.jpg"><img src="sketches/188/lamming-lam.desktop.jpg" alt="lamming-lam.desktop.jpg" width="480"></a>
 
 ## Grensa er passert
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Et nytt varsel når det drar ut.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Et nytt varsel når det drar ut.
 
-<a href="sketches/hele-appen-20261228094456/varsel-grense.mobile.jpg"><img src="sketches/hele-appen-20261228094456/varsel-grense.mobile.jpg" alt="varsel-grense.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/varsel-grense.desktop.jpg"><img src="sketches/hele-appen-20261228094456/varsel-grense.desktop.jpg" alt="varsel-grense.desktop.jpg" width="480"></a>
+<a href="sketches/188/varsel-grense.mobile.jpg"><img src="sketches/188/varsel-grense.mobile.jpg" alt="varsel-grense.mobile.jpg" width="200"></a> <a href="sketches/188/varsel-grense.desktop.jpg"><img src="sketches/188/varsel-grense.desktop.jpg" alt="varsel-grense.desktop.jpg" width="480"></a>
 
 ## Over grensa
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Gult betyr bare én ting: en grense er passert.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Gult betyr bare én ting: en grense er passert.
 
-<a href="sketches/hele-appen-20261228094456/lamming-grense.mobile.jpg"><img src="sketches/hele-appen-20261228094456/lamming-grense.mobile.jpg" alt="lamming-grense.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/lamming-grense.desktop.jpg"><img src="sketches/hele-appen-20261228094456/lamming-grense.desktop.jpg" alt="lamming-grense.desktop.jpg" width="480"></a>
+<a href="sketches/188/lamming-grense.mobile.jpg"><img src="sketches/188/lamming-grense.mobile.jpg" alt="lamming-grense.mobile.jpg" width="200"></a> <a href="sketches/188/lamming-grense.desktop.jpg"><img src="sketches/188/lamming-grense.desktop.jpg" alt="lamming-grense.desktop.jpg" width="480"></a>
 
 ## God morgen
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Nytt forslag. Hele natta på ett blikk, og som en kort film.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Hele natta på ett blikk, og som en kort film.
 
-<a href="sketches/hele-appen-20261228094456/natta.mobile.jpg"><img src="sketches/hele-appen-20261228094456/natta.mobile.jpg" alt="natta.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/natta.desktop.jpg"><img src="sketches/hele-appen-20261228094456/natta.desktop.jpg" alt="natta.desktop.jpg" width="480"></a>
+<a href="sketches/188/natta.mobile.jpg"><img src="sketches/188/natta.mobile.jpg" alt="natta.mobile.jpg" width="200"></a> <a href="sketches/188/natta.desktop.jpg"><img src="sketches/188/natta.desktop.jpg" alt="natta.desktop.jpg" width="480"></a>
 
 ## Bilde for bilde
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Finnes i dag. Dra fram og tilbake rundt en hendelse.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Finnes i dag. Dra fram og tilbake rundt en hendelse.
 
-<a href="sketches/hele-appen-20261228094456/bilder.mobile.jpg"><img src="sketches/hele-appen-20261228094456/bilder.mobile.jpg" alt="bilder.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/bilder.desktop.jpg"><img src="sketches/hele-appen-20261228094456/bilder.desktop.jpg" alt="bilder.desktop.jpg" width="480"></a>
+<a href="sketches/188/bilder.mobile.jpg"><img src="sketches/188/bilder.mobile.jpg" alt="bilder.mobile.jpg" width="200"></a> <a href="sketches/188/bilder.desktop.jpg"><img src="sketches/188/bilder.desktop.jpg" alt="bilder.desktop.jpg" width="480"></a>
 
 ## Alle lamminger
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Finnes i dag. Fødselsuret, samlet i samme app.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Finnes i dag. Fødselsuret, samlet i samme app.
 
-<a href="sketches/hele-appen-20261228094456/fodsler.mobile.jpg"><img src="sketches/hele-appen-20261228094456/fodsler.mobile.jpg" alt="fodsler.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/fodsler.desktop.jpg"><img src="sketches/hele-appen-20261228094456/fodsler.desktop.jpg" alt="fodsler.desktop.jpg" width="480"></a>
+<a href="sketches/188/fodsler.mobile.jpg"><img src="sketches/188/fodsler.mobile.jpg" alt="fodsler.mobile.jpg" width="200"></a> <a href="sketches/188/fodsler.desktop.jpg"><img src="sketches/188/fodsler.desktop.jpg" alt="fodsler.desktop.jpg" width="480"></a>
 
 ## Én lamming
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Finnes i dag. Tidene kan rettes og angres. At appen fyller dem ut, skal bygges.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Finnes i dag. Tidene kan rettes og angres. At appen fyller dem ut, skal bygges.
 
-<a href="sketches/hele-appen-20261228094456/fodsel.mobile.jpg"><img src="sketches/hele-appen-20261228094456/fodsel.mobile.jpg" alt="fodsel.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/fodsel.desktop.jpg"><img src="sketches/hele-appen-20261228094456/fodsel.desktop.jpg" alt="fodsel.desktop.jpg" width="480"></a>
+<a href="sketches/188/fodsel.mobile.jpg"><img src="sketches/188/fodsel.mobile.jpg" alt="fodsel.mobile.jpg" width="200"></a> <a href="sketches/188/fodsel.desktop.jpg"><img src="sketches/188/fodsel.desktop.jpg" alt="fodsel.desktop.jpg" width="480"></a>
 
 ## Sesongen
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Nytt forslag. Hvor godt appen har truffet.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Hvor godt appen har truffet.
 
-<a href="sketches/hele-appen-20261228094456/sesongen.mobile.jpg"><img src="sketches/hele-appen-20261228094456/sesongen.mobile.jpg" alt="sesongen.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/sesongen.desktop.jpg"><img src="sketches/hele-appen-20261228094456/sesongen.desktop.jpg" alt="sesongen.desktop.jpg" width="480"></a>
+<a href="sketches/188/sesongen.mobile.jpg"><img src="sketches/188/sesongen.mobile.jpg" alt="sesongen.mobile.jpg" width="200"></a> <a href="sketches/188/sesongen.desktop.jpg"><img src="sketches/188/sesongen.desktop.jpg" alt="sesongen.desktop.jpg" width="480"></a>
 
 ## Ingen bilder
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Varsler etter ti minutter uten bilder.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Varsler etter ti minutter uten bilder.
 
-<a href="sketches/hele-appen-20261228094456/varsel-blind.mobile.jpg"><img src="sketches/hele-appen-20261228094456/varsel-blind.mobile.jpg" alt="varsel-blind.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/varsel-blind.desktop.jpg"><img src="sketches/hele-appen-20261228094456/varsel-blind.desktop.jpg" alt="varsel-blind.desktop.jpg" width="480"></a>
+<a href="sketches/188/varsel-blind.mobile.jpg"><img src="sketches/188/varsel-blind.mobile.jpg" alt="varsel-blind.mobile.jpg" width="200"></a> <a href="sketches/188/varsel-blind.desktop.jpg"><img src="sketches/188/varsel-blind.desktop.jpg" alt="varsel-blind.desktop.jpg" width="480"></a>
 
 ## Ser ikke fjøset
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Finnes i dag. Et gammelt bilde ser gammelt ut.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Finnes i dag. Et gammelt bilde ser gammelt ut.
 
-<a href="sketches/hele-appen-20261228094456/fjoset-blind.mobile.jpg"><img src="sketches/hele-appen-20261228094456/fjoset-blind.mobile.jpg" alt="fjoset-blind.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/fjoset-blind.desktop.jpg"><img src="sketches/hele-appen-20261228094456/fjoset-blind.desktop.jpg" alt="fjoset-blind.desktop.jpg" width="480"></a>
+<a href="sketches/188/fjoset-blind.mobile.jpg"><img src="sketches/188/fjoset-blind.mobile.jpg" alt="fjoset-blind.mobile.jpg" width="200"></a> <a href="sketches/188/fjoset-blind.desktop.jpg"><img src="sketches/188/fjoset-blind.desktop.jpg" alt="fjoset-blind.desktop.jpg" width="480"></a>
 
 ## Gården
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Nytt forslag. Erstatter fanen «Varsler» og samler resten.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Erstatter fanen «Varsler» og samler resten.
 
-<a href="sketches/hele-appen-20261228094456/garden.mobile.jpg"><img src="sketches/hele-appen-20261228094456/garden.mobile.jpg" alt="garden.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/garden.desktop.jpg"><img src="sketches/hele-appen-20261228094456/garden.desktop.jpg" alt="garden.desktop.jpg" width="480"></a>
+<a href="sketches/188/garden.mobile.jpg"><img src="sketches/188/garden.mobile.jpg" alt="garden.mobile.jpg" width="200"></a> <a href="sketches/188/garden.desktop.jpg"><img src="sketches/188/garden.desktop.jpg" alt="garden.desktop.jpg" width="480"></a>
 
 ## Hvem er med
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Én kan fjernes uten at andre merker det.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Én kan fjernes uten at andre merker det.
 
-<a href="sketches/hele-appen-20261228094456/folk.mobile.jpg"><img src="sketches/hele-appen-20261228094456/folk.mobile.jpg" alt="folk.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/folk.desktop.jpg"><img src="sketches/hele-appen-20261228094456/folk.desktop.jpg" alt="folk.desktop.jpg" width="480"></a>
+<a href="sketches/188/folk.mobile.jpg"><img src="sketches/188/folk.mobile.jpg" alt="folk.mobile.jpg" width="200"></a> <a href="sketches/188/folk.desktop.jpg"><img src="sketches/188/folk.desktop.jpg" alt="folk.desktop.jpg" width="480"></a>
 
 ## Inviter
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Skann eller send en lenke.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Skann eller send en lenke.
 
-<a href="sketches/hele-appen-20261228094456/folk-inviter.mobile.jpg"><img src="sketches/hele-appen-20261228094456/folk-inviter.mobile.jpg" alt="folk-inviter.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/folk-inviter.desktop.jpg"><img src="sketches/hele-appen-20261228094456/folk-inviter.desktop.jpg" alt="folk-inviter.desktop.jpg" width="480"></a>
+<a href="sketches/188/folk-inviter.mobile.jpg"><img src="sketches/188/folk-inviter.mobile.jpg" alt="folk-inviter.mobile.jpg" width="200"></a> <a href="sketches/188/folk-inviter.desktop.jpg"><img src="sketches/188/folk-inviter.desktop.jpg" alt="folk-inviter.desktop.jpg" width="480"></a>
 
 ## Varsler
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Hva som skal vekke hvem.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Hva som skal vekke hvem.
 
-<a href="sketches/hele-appen-20261228094456/varsler.mobile.jpg"><img src="sketches/hele-appen-20261228094456/varsler.mobile.jpg" alt="varsler.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/varsler.desktop.jpg"><img src="sketches/hele-appen-20261228094456/varsler.desktop.jpg" alt="varsler.desktop.jpg" width="480"></a>
+<a href="sketches/188/varsler.mobile.jpg"><img src="sketches/188/varsler.mobile.jpg" alt="varsler.mobile.jpg" width="200"></a> <a href="sketches/188/varsler.desktop.jpg"><img src="sketches/188/varsler.desktop.jpg" alt="varsler.desktop.jpg" width="480"></a>
 
 ## Kameraet
 
-**Skisse, bestemt** · Hele Lammevakt når alt er laget · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Nytt forslag. Appen sier fra når bildet kan bli bedre.
+**Skisse, bestemt** · [sak 188](https://github.com/leskraas/lammevakt/issues/188) · Skal bygges. Appen sier fra når bildet kan bli bedre.
 
-<a href="sketches/hele-appen-20261228094456/kamera-status.mobile.jpg"><img src="sketches/hele-appen-20261228094456/kamera-status.mobile.jpg" alt="kamera-status.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/kamera-status.desktop.jpg"><img src="sketches/hele-appen-20261228094456/kamera-status.desktop.jpg" alt="kamera-status.desktop.jpg" width="480"></a>
+<a href="sketches/188/kamera-status.mobile.jpg"><img src="sketches/188/kamera-status.mobile.jpg" alt="kamera-status.mobile.jpg" width="200"></a> <a href="sketches/188/kamera-status.desktop.jpg"><img src="sketches/188/kamera-status.desktop.jpg" alt="kamera-status.desktop.jpg" width="480"></a>
