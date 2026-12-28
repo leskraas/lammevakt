@@ -15,6 +15,11 @@ passive_ports = [50000, 50099]       # first and last: more ports than cameras
 host = "127.0.0.1"
 port = 8080
 
+# When no picture has come for this many minutes, the app alerts the phones, and once more when they are back.
+[alerts]
+app = ""            # the app's address, "https://app.example.no". Empty: no alerts are sent
+minutes = 10
+
 # One line per camera: the account name (small letters, digits, hyphens) and
 # its password. The name is also the camera's name in the app's addresses.
 [cameras]

@@ -58,7 +58,7 @@ within_a_minute "the clean machine starts" started
 # The steps in README.md.
 machine mkdir receiver
 git ls-files -z . | tar --null -cT - | machine tar x --no-same-owner -C receiver
-install() { machine receiver/deploy/install.sh "$host" > "$tmp/install.log" 2>&1 || { tail -20 "$tmp/install.log" >&2; fail "install.sh"; }; }
+install() { machine receiver/deploy/install.sh "$host" "$@" > "$tmp/install.log" 2>&1 || { tail -20 "$tmp/install.log" >&2; fail "install.sh"; }; }
 install
 
 setting() { machine sed -n "s/^$1 = \"\([^\"]*\)\".*/\1/p" "$settings"; }
@@ -103,6 +103,12 @@ ports "installed"
 install
 [ "$(setting key)" = "$key" ] || fail "a second install changed the key"
 again "install.sh ran again"
+grep -q "NO ALERTS ARE SENT" "$tmp/install.log" || fail "install.sh is silent about the app's address"
+machine sed -i '/^\[alerts\]/,/^minutes/d' "$settings"   # as from before the alerts
+install https://app.example.no
+[ "$(setting app)" = https://app.example.no ] || fail "the app's address is not in the settings"
+[ "$(ask /alerts)" = '{"minutes": 10}' ] || fail "the receiver does not say its limit"
+again "an old settings file got the app's address"
 
 machine systemctl kill -s KILL fjosopptakeren
 again "the receiver was killed"
@@ -121,7 +127,7 @@ docker restart "$name" >/dev/null
 again "the machine restarted"
 ports "the machine restarted"
 
-machine sh -c "echo 'cam-2 = \"first-password\"' >> $settings; systemctl restart fjosopptakeren"
+machine sh -c "sed -i '/^\[cameras\]/a cam-2 = \"first-password\"' $settings; systemctl restart fjosopptakeren"
 taken_within_a_minute "an account was added" cam-2 first-password
 machine sh -c "sed -i 's/^cam-2 = .*/cam-2 = \"second-password\"/' $settings; systemctl restart fjosopptakeren"
 taken_within_a_minute "its password was changed" cam-2 second-password
