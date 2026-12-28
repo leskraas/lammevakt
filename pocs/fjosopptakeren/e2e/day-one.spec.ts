@@ -51,3 +51,23 @@ test('day one in one run: in by an invitation, the newest picture, the test aler
   await page.waitForTimeout(1_500)
   expect(titles()).toHaveLength(3)
 })
+
+for (const [what, claudeSettings] of [
+  ['neither setting', {}],
+  ['a key and no yes', { ANTHROPIC_API_KEY: 'made-up-claude-key' }],
+  ['a yes and no key', { CLAUDE_SEES_BARN: 'yes' }],
+] as const) {
+  test.describe(`with ${what}`, () => {
+    test.use({ claudeSettings, letIn: true })
+    /** Criterion 8. `sight.spec.ts` has the page's side of it. */
+    test('no picture from the barn is sent to Claude from any page', async ({ page, barn }) => {
+      for (const path of ['kamera', '', 'kameraet', 'natta', 'se-en-natt']) {
+        await page.goto(barn.url + path)
+        await page.waitForLoadState('networkidle')
+        await barn.upload(page, '#345')
+        await page.waitForTimeout(path === 'kamera' ? 6_000 : 1_500) // «Koble til kameraet» would ask about each new picture
+      }
+      expect(barn.claude.asked).toEqual([])
+    })
+  })
+}
