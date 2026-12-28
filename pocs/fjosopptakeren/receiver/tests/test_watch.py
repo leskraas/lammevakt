@@ -1,11 +1,13 @@
 """When the receiver asks for an alert, and when it doesn't. The clock is moved by hand, and a stand-in takes the app's place."""
 
 import json
+import runpy
 import shutil
 import sqlite3
 import tempfile
 import threading
 import time
+import tomllib
 import unittest
 from contextlib import closing, nullcontext, suppress
 from datetime import UTC, datetime, timedelta
@@ -194,6 +196,17 @@ class WatchTest(unittest.TestCase):
             self.watch._run()
         self.assertEqual(looks, ["cam-1", "cam-2"] * 3)
         self.assertEqual(len(log.output), 1)
+
+
+class FillInTest(unittest.TestCase):
+    def test_the_installer_puts_the_apps_address_in_any_settings_file(self):
+        with_app = runpy.run_path(str(Path(__file__).parent.parent / "deploy/fill_in.py"))["with_app"]
+        good, new = test_receiver.GOOD, "https://new.example"
+        for text, minutes in (good, 10), (good.rstrip("\n"), 10), (good + '[alerts]\n# app = "x"\nminutes = 7\n', 7), (good.replace("[cameras]", '[alerts]\nminutes = 7\napp = "https://old.example"  # ours\n[cameras]'), 7):
+            changed = with_app(text, new)
+            self.assertEqual(tomllib.loads(changed)["alerts"], {"app": new, "minutes": minutes})
+            self.assertEqual(with_app(changed, new), changed, "twice is once")
+            self.assertEqual({**tomllib.loads(changed), "alerts": 0}, {**tomllib.loads(text), "alerts": 0})
 
 
 def an_app(test, status=200, body=b'{"told": 2}', headers=(), wait=0):

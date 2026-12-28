@@ -101,7 +101,7 @@ export async function standInForPush(page: Page, phones: Phone[], permission: 'g
   }, [phones.map(({ subscription }) => subscription), permission] as const)
 }
 
-/** Gives the page's service worker this alert, as the phone does when it comes from the push service. */
+/** Gives the page's service worker this alert, as the phone does when it comes from the push service. On a busy machine Chromium loses one now and then, before the worker hears of it. */
 export async function deliver(page: Page, alert: Alert | string) {
   const phone = await page.context().newCDPSession(page)
   const registered = new Promise<string>((resolve) => phone.on('ServiceWorker.workerVersionUpdated', ({ versions }) => {
@@ -109,6 +109,15 @@ export async function deliver(page: Page, alert: Alert | string) {
     if (active) resolve(active.registrationId)
   }))
   await phone.send('ServiceWorker.enable')
-  await phone.send('ServiceWorker.deliverPushMessage', { origin: new URL(page.url()).origin, registrationId: await registered, data: typeof alert === 'string' ? alert : JSON.stringify(alert) })
-  await phone.detach()
+  const message = { origin: new URL(page.url()).origin, registrationId: await registered, data: typeof alert === 'string' ? alert : JSON.stringify(alert) }
+  const heard = () => page.context().serviceWorkers()[0].evaluate(() => {
+    const worker = self as unknown as { heard?: number; addEventListener: typeof addEventListener }
+    if (worker.heard === undefined) worker.addEventListener('push', () => worker.heard!++)
+    return (worker.heard ??= 0)
+  })
+  const before = await heard()
+  for (let i = 0; i < 5 && (await heard()) === before; i++) {
+    await phone.send('ServiceWorker.deliverPushMessage', message)
+    for (let wait = 0; wait < 20 && (await heard()) === before; wait++) await page.waitForTimeout(50)
+  }
 }
