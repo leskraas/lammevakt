@@ -1,0 +1,13 @@
+1440 room 168px scroll-padding 168px
+New York phone: 12:30:00 Måtte hjelpe 12:30:00 Lam født 12:30:00
+small [["14px","400","rgb(170, 179, 170)","rgb(238, 241, 236)"],["14px","400","rgb(17, 20, 18)","rgb(17, 20, 18)"]] muted #aab3aa on-fill #111412 icons 0
+running animations/transitions after tap [["background-color","lv-btn lv-main"]]
+bar Lam født 12:30:00 Angre
+390 room 168px scroll-padding 168px
+320 room 168px scroll-padding 168px
+319 room 200px scroll-padding 200px
+251 room 200px scroll-padding 200px
+250 room 200px scroll-padding 200px
+220 room 200px scroll-padding 200px
+219 room 224px scroll-padding 224px
+195 room 224px scroll-padding 224px

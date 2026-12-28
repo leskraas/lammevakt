@@ -1,0 +1,10 @@
+cant-fetch + bar «ikke angret» 568x320 {"retryTop":140.125,"retryBottom":196.125,"barTop":237.21875,"barH":74.78125,"hit":[true,true,true]} axe []
+cant-fetch + bar «ikke angret» 560x320 {"retryTop":140.125,"retryBottom":196.125,"barTop":237.21875,"barH":74.78125,"hit":[true,true,true]} axe []
+cant-fetch + bar «ikke angret» 667x359 {"retryTop":159.625,"retryBottom":215.625,"barTop":293,"barH":58,"hit":[true,true,true]} axe []
+cant-fetch + bar «ikke angret» 667x360 {"retryTop":198.125,"retryBottom":254.125,"barTop":294,"barH":58,"hit":[true,true,true]} axe []
+cant-fetch + bar «ikke angret» 667x375 {"retryTop":205.625,"retryBottom":261.625,"barTop":309,"barH":58,"hit":[true,true,true]} axe []
+cant-fetch + bar «ikke angret» 844x390 {"retryTop":213.125,"retryBottom":269.125,"barTop":324,"barH":58,"hit":[true,true,true]} axe []
+fjoset, phone in New York: Fjøset Venter 6 min siden siste bilde Kom 13:11:53 Grense 10 min Se natta Merkinger Tall for 7 dager Måtte hjelpe Lam født nå
+9s ways top 197.390625 bottom 253.390625 scrollH 445 Fjøset Kameraet sender 11 sek siden siste bilde Kom 13:18:14 Grense 10 min Se natta Merkinger Tall for 7 dager Måtte hjelpe Lam født nå
+38min ways top 197.390625 bottom 253.390625 scrollH 445 Fjøset Ser ikke fjøset Gammelt bilde, 12:40 38 min uten bilder Ingen bilder siden 12:40 Grense 10 min Se natta Merkinger Tall for 7 dager Måtte hjelpe Lam født nå
+52h ways top 197.390625 bottom 253.390625 scrollH 445 Fjøset Ser ikke fjøset Gammelt bilde, 26. desember 09:10 52 t 8 min uten bilder Ingen bilder siden 26. desember 09:10 Grense 10 min Se natta Merkinger Tall for 7 dager Måtte hjelpe Lam født nå

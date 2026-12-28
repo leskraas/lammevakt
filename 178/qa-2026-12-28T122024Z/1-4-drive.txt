@@ -1,0 +1,156 @@
+=== C1
+{
+  heading: '12:22:15',
+  dock: [ 'Måtte hjelpe 12:22:15', 'Lam født 12:22:15' ],
+  disabled: [ 'false', 'false' ],
+  bar: ''
+} picture 10 receivedAt 2026-12-28T11:22:15.132Z 12:22:15
+after Lam født {
+  heading: '12:22:15',
+  dock: [ 'Måtte hjelpe 12:22:15', 'Lam født 12:22:15' ],
+  disabled: [ 'false', 'false' ],
+  bar: 'Lam født 12:22:15 Angre'
+} posts 1 answer {
+  id: 1,
+  camera: 'cam-1',
+  kind: 'lamb',
+  at: 1798456935132,
+  madeAt: 1798459769571
+} at == receivedAt true
+stepped on {
+  heading: '12:22:30',
+  dock: [ 'Måtte hjelpe 12:22:30', 'Lam født 12:22:30' ],
+  disabled: [ 'false', 'false' ],
+  bar: 'Lam født 12:22:15 Angre'
+}
+after Måtte hjelpe {
+  heading: '12:22:30',
+  dock: [ 'Måtte hjelpe 12:22:30', 'Lam født 12:22:30' ],
+  disabled: [ 'false', 'false' ],
+  bar: 'Måtte hjelpe 12:22:30 Angre'
+} posts 2 answer {
+  id: 2,
+  camera: 'cam-1',
+  kind: 'helped',
+  at: 1798456950133,
+  madeAt: 1798459773073
+} at == receivedAt true
+=== C3
+same button twice more: posts 0 last id 2
+after reload, same button same picture: posts 1 answer {
+  id: 2,
+  camera: 'cam-1',
+  kind: 'helped',
+  at: 1798456950133,
+  madeAt: 1798459773073
+} {
+  heading: '12:22:30',
+  dock: [ 'Måtte hjelpe 12:22:30', 'Lam født 12:22:30' ],
+  disabled: [ 'false', 'false' ],
+  bar: 'Måtte hjelpe 12:22:30 Angre'
+}
+other button same picture: answer {
+  id: 4,
+  camera: 'cam-1',
+  kind: 'lamb',
+  at: 1798456950133,
+  madeAt: 1798459784011
+}
+Merkinger: Fjøset Merkinger Merkingene er hentet 28. desember Lam født 12:22 Måtte hjelpe 12:22 Lam født 12:22
+rows 3 (3 expected: lamb@10, helped@11, lamb@11)
+=== C2
+on its way {
+  heading: '12:26:15',
+  dock: [ 'Måtte hjelpe 12:26:15', 'Lam født 12:26:15' ],
+  disabled: [ 'false', 'false' ],
+  tag: 'Henter 12:26:15',
+  alt: 'Bilde fra fjøset, 12:20:00',
+  bar: ''
+} asked 12:26:15
+tap on its way {
+  heading: '12:26:15',
+  dock: [ 'Måtte hjelpe 12:26:15', 'Lam født 12:26:15' ],
+  disabled: [ 'false', 'false' ],
+  tag: 'Henter 12:26:15',
+  alt: 'Bilde fra fjøset, 12:20:00',
+  bar: 'Lam født 12:26:15 Angre'
+} {
+  id: 5,
+  camera: 'cam-1',
+  kind: 'lamb',
+  at: 1798457175148,
+  madeAt: 1798459789941
+} at == asked true
+failed {
+  heading: '12:28:15',
+  dock: [ 'Måtte hjelpe 12:28:15', 'Lam født 12:28:15' ],
+  disabled: [ 'false', 'false' ],
+  tag: 'Får ikke hentet 12:28:15',
+  alt: null,
+  bar: 'Lam født 12:26:15 Angre'
+} asked 12:28:15
+tap failed {
+  heading: '12:28:15',
+  dock: [ 'Måtte hjelpe 12:28:15', 'Lam født 12:28:15' ],
+  disabled: [ 'false', 'false' ],
+  tag: 'Får ikke hentet 12:28:15',
+  alt: null,
+  bar: 'Måtte hjelpe 12:28:15 Angre'
+} {
+  id: 6,
+  camera: 'cam-1',
+  kind: 'helped',
+  at: 1798457295156,
+  madeAt: 1798459824040
+} at == asked true
+=== C4
+before script {
+  dock: [ 'Måtte hjelpe ', 'Lam født ' ],
+  disabled: [
+    [ 'true', 'none', 'rgba(0, 0, 0, 0)', 'rgb(170, 179, 170)' ],
+    [ 'true', 'none', 'rgba(0, 0, 0, 0)', 'rgb(170, 179, 170)' ]
+  ],
+  bar: ''
+} posts 0
+script loaded, no tap replayed: posts 0 {
+  dock: [ 'Måtte hjelpe 12:20:00', 'Lam født 12:20:00' ],
+  disabled: [
+    [
+      'false',
+      'rgba(255, 255, 255, 0.06) 0px 1px 0px 0px inset',
+      'rgb(43, 51, 44)',
+      'rgb(238, 241, 236)'
+    ],
+    [
+      'false',
+      'rgb(244, 248, 243) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.5) 0px 1px 2px 0px, rgba(0, 0, 0, 0.8) 0px 8px 20px -8px',
+      'rgb(219, 227, 217)',
+      'rgb(17, 20, 18)'
+    ]
+  ],
+  bar: ''
+}
+list on its way (no picture) {
+  dock: [ 'Måtte hjelpe ', 'Lam født ' ],
+  disabled: [
+    [ 'true', 'none', 'rgba(0, 0, 0, 0)', 'rgb(170, 179, 170)' ],
+    [ 'true', 'none', 'rgba(0, 0, 0, 0)', 'rgb(170, 179, 170)' ]
+  ],
+  bar: ''
+} posts 0
+list failed {
+  dock: [ 'Måtte hjelpe ', 'Lam født ' ],
+  disabled: [
+    [ 'true', 'none', 'rgba(0, 0, 0, 0)', 'rgb(170, 179, 170)' ],
+    [ 'true', 'none', 'rgba(0, 0, 0, 0)', 'rgb(170, 179, 170)' ]
+  ],
+  bar: ''
+} posts 0 Natta Får ikke hentet bildene 12:20–12:30 Prøv igjen Forrige Neste Måtte hjelpe Lam født 
+empty ten minutes {
+  dock: [ 'Måtte hjelpe ', 'Lam født ' ],
+  disabled: [
+    [ 'true', 'none', 'rgba(0, 0, 0, 0)', 'rgb(170, 179, 170)' ],
+    [ 'true', 'none', 'rgba(0, 0, 0, 0)', 'rgb(170, 179, 170)' ]
+  ],
+  bar: ''
+} posts 0

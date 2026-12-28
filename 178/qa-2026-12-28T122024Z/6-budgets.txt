@@ -1,0 +1,10 @@
+open: /_serverFn GET 1 POST 0 pictures 4
+step 1 pictures 1
+step 2 pictures 1
+step 3 pictures 1
+step 4 pictures 1
+step 5 pictures 1
+step 6 pictures 1
+after 6 steps: GET 1 database errors in app log so far 0
+one tap: POST 1 Lam født 12:31:30 er ikke lagret.
+new tap on one not stored: POST 2 log mentions password false database errors in log 2

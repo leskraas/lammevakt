@@ -1,0 +1,13 @@
+older before 12:30:00 | dock Måtte hjelpe 12:30:00 / Lam født 12:30:00 | off false | /natta/2026-12-28T11:30Z
+older list held 12:26:20 | dock Måtte hjelpe 12:26:20 / Lam født 12:26:20 | off false | /natta/2026-12-28T11:20Z
+older tap while held: posts 1 
+older after list 12:26:20 | dock Måtte hjelpe 12:26:20 / Lam født 12:26:20 | off false | /natta/2026-12-28T11:20Z
+newer before 12:26:20 | dock Måtte hjelpe 12:26:20 / Lam født 12:26:20 | off false | /natta/2026-12-28T11:20Z
+newer list held 12:30:00 | dock Måtte hjelpe 12:30:00 / Lam født 12:30:00 | off false | /natta/2026-12-28T11:30Z
+newer tap while held: posts 1 stored 12:30:00 1798457400123
+newer after list 12:30:00 | dock Måtte hjelpe 12:30:00 / Lam født 12:30:00 | off false | /natta/2026-12-28T11:30Z
+=== C3 double tap before the answer, and Angre
+double tap: posts 1 ids [ 3 ] at == picture true
+after Angre: bar "" focus H1 12:35:00
+marked again: id 4 at == picture true
+Merkinger: Fjøset Merkinger Merkingene er hentet 28. desember Lam født 12:35 Lam født 12:30 Lam født 12:26
