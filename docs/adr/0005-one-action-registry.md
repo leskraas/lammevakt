@@ -1,6 +1,6 @@
 # One action registry that every caller uses
 
-Status: Accepted · 2026-12-22 (the owner, on a small `runAction` without chat or MCP: «kjør»)
+Status: Accepted · 2026-12-22 (the owner, on a small `runAction` without chat or MCP: «kjør») · narrowed by ADR 0010 (the actor is a person, not the farm)
 
 ## Context
 

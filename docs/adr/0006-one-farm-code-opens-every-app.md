@@ -1,6 +1,6 @@
 # One farm code opens every app, and every address is shut by default
 
-Status: Accepted · 2026-12-23 ([#16](https://github.com/leskraas/lammevakt/issues/16): the «Factory lammevakt» chat answered «yes» on the owner's behalf; the owner did not type it)
+Status: Accepted · 2026-12-23 ([#16](https://github.com/leskraas/lammevakt/issues/16): the «Factory lammevakt» chat answered «yes» on the owner's behalf; the owner did not type it) · replaced by ADR 0010 for Lammevakt, and holds for Fødselsuret until #202
 
 Pictures from the barn are personal data when people are in them, and the farm
 has one farmer and no accounts. So a phone gets into a POC's app with one code

@@ -18,13 +18,17 @@
   gone on; the farmer judges.
 - **Hourly check** (_timesjekken_): the farmer opening the camera app about
   once an hour through the night. What Lammevakt replaces.
-- **Alert** (_varsel_): a message that needs the farmer now. It always
-  carries a picture, so the farmer can decide in seconds. A **blind alert**
-  says the system cannot see (no pictures, 4G down, black or fogged image).
+- **Alert** (_varsel_): a message that needs the farmer now. Its words are
+  enough alone, and a tap opens the picture. A **blind alert** says the system
+  cannot see (no pictures, 4G down, black or fogged image), and a message says
+  when the pictures are back. A **test alert** (_prøvevarsel_) shows that alerts
+  reach this phone.
 - **False alarm** (_falsk alarm_): a lamb claimed where there is none. A wrong
   posture or pawing is a wrong answer, not a false alarm.
-- **Sign of life** (_tegn på liv_): a short status, such as «alt rolig, sist
-  sjekket 02:14», that shows the system is watching without an alert.
+- **Example night** (_Se en natt_): a made-up night on drawn pictures that shows
+  what Lammevakt does. It stores nothing and alerts no phone.
+- **Sign of life** (_tegn på liv_): a short status, such as «4 sek siden siste
+  bilde», that shows the system is watching without an alert. Never «alt rolig».
 - **Gap** (_hull_): the time between two pictures in a row from one camera; the
   time from the last one until now is a gap going on. The limit is 10 minutes.
 - **Night** (_natt_): 22:00–06:00 Norwegian time, named by the day it ends:
@@ -43,14 +47,20 @@
 - **Mark** (_merking_): the farmer's «Lam født nå», «Lam født» or «Måtte
   hjelpe» on a moment, the time of the tap or of a picture, used as the
   answer key for detection.
-- **Farm code** (_gårdskode_): the one code that opens the farm's apps, typed
-  once in each browser or home-screen app. A new code logs every phone out.
+- **Person** (_en som er med_): someone who may see the barn, known by a given
+  name. Anyone who is in may invite others and remove them.
+- **Access** (_tilgang_): what lets one phone, home-screen app or PC in, as one
+  person. Removing the person ends all of theirs (ADR 0010).
+- **Invitation** (_invitasjon_): a link or QR code that lets one new person in,
+  once, within 24 hours.
+- **Farm code** (_gårdskode_): the one code that opens Fødselsuret. In Lammevakt
+  it lets nobody new in: a phone that got in with it stays in and is asked for a name.
 - **Pass**: what lets the open page `/kamera` on the FTP receiver set up the camera
   for 15 minutes, handed over by the app (ADR 0007). It never opens a picture.
 - **Action** (_handling_): one named change to a lambing, such as starting it
   or logging a step. Every caller uses the same actions (ADR 0005).
-- **Actor** (_utført av_): who ran an action: the farm (a phone with its
-  code), and later the camera's detection or an agent.
+- **Actor** (_utført av_): who ran an action: a person, and later the camera's
+  detection or an agent. In Fødselsuret it is the farm (a phone with its code).
 - **POC**: a small, self-contained app in `pocs/<name>/` that tests one idea
   for one of the three jobs in `GOAL.md`, kept or dropped after use at the
   first farm (ADR 0001).
