@@ -21,13 +21,14 @@ export function scrollerOf(element: Element) {
   return getComputedStyle(middle).overflowY === 'visible' ? middle.closest('.lv-page')! : middle
 }
 
-/** The middle can have the focus only while there is more than it shows: then the arrow keys scroll it, also with nothing in it to stop at. */
+/** What scrolls can have the focus only while there is more than it shows: then the arrow keys scroll it, also with nothing in it to stop at. On a phone on its side that is the column beside the picture. */
 function useScrolledByKeys() {
   const middle = useRef<HTMLElement>(null)
   const look = () => {
-    const mine = middle.current
-    if (mine && mine.scrollHeight > mine.clientHeight) mine.tabIndex = 0
-    else mine?.removeAttribute('tabindex')
+    for (const part of [middle.current, middle.current?.querySelector<HTMLElement>('.lv-body')]) {
+      if (part && getComputedStyle(part).overflowY !== 'visible' && part.scrollHeight > part.clientHeight) part.tabIndex = 0
+      else part?.removeAttribute('tabindex')
+    }
   }
   useEffect(look) // what stands in it may have changed
   useEffect(() => {

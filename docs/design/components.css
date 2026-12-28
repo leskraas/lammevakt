@@ -615,7 +615,7 @@ button.lv-slip, a.lv-slip { transition: transform .45s var(--spring); } button.l
 .lv-strip { min-height: 123px; } .lv-strip-waits { display: grid; place-items: center; color: var(--muted); } /* the same height, so nothing moves when the hours come */
 .lv-row-waits { min-height: 70px; }
 .lv-night { padding-top: 4px; } .lv-group { display: grid; gap: 8px; } .lv-group > p { line-height: 1.35; } /* as high as the date that takes its place */
-.lv-page .lv-failed { background: none !important; box-shadow: none; border: 2px dashed var(--edge); } .lv-slip > .lv-word { flex: none; }
+.lv-page .lv-failed { background: #0b0e10c7 !important; box-shadow: none; border: 2px dashed var(--edge); } .lv-slip > .lv-word { flex: none; }
 div.lv-slip > .lv-word { min-width: 76px; justify-content: flex-end; } div.lv-slip > .lv-muted { display: grid; align-items: center; min-width: 76px; min-height: 48px; text-align: right; } /* as wide and as high as each other, so the words stand still when one takes the other's place */
 .lv-tick-waits { background: none; } /* its place, so the words stand still when it comes */
 .lv-slip .lv-word[aria-busy=true] { opacity: .6; }
@@ -674,7 +674,8 @@ div.lv-slip > .lv-word { min-width: 76px; justify-content: flex-end; } div.lv-sl
   .lv-page .lv-shot .lv-img { width: auto; max-width: 100%; margin-inline: auto; -webkit-mask: linear-gradient(#0000, #000 7%, #000 92%, #0000), linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); -webkit-mask-composite: source-in; mask: linear-gradient(#0000, #000 7%, #000 92%, #0000) intersect, linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); } /* narrower than the page: the sides fade too */
   .lv-welcome .lv-body { padding-top: 190px; }
 }
-@media (min-width: 600px) and (min-height: 481px) and (max-height: 940px) { .lv-lambing .lv-shot { height: min(337px, max(200px, 100dvh - 610px)); aspect-ratio: auto; } .lv-lambing .lv-shot .lv-img { width: auto; max-width: 100%; margin-inline: auto; -webkit-mask: linear-gradient(#0000, #000 7%, #000 92%, #0000), linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); -webkit-mask-composite: source-in; mask: linear-gradient(#0000, #000 7%, #000 92%, #0000) intersect, linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); } }
+@media (min-width: 600px) and (min-height: 481px) and (max-height: 940px) { .lv-lambing .lv-shot { height: min(337px, max(200px, 100dvh - 610px)); aspect-ratio: auto; } .lv-page:has(.lv-far) .lv-shot { height: min(337px, max(110px, 100dvh - 512px)); aspect-ratio: auto; } /* a laptop's window: how far the camera has come is on the screen with it */
+  :is(.lv-lambing, .lv-page:has(.lv-far)) .lv-shot .lv-img { width: auto; max-width: 100%; margin-inline: auto; -webkit-mask: linear-gradient(#0000, #000 7%, #000 92%, #0000), linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); -webkit-mask-composite: source-in; mask: linear-gradient(#0000, #000 7%, #000 92%, #0000) intersect, linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); } }
 
 /* 320 px, and 390 px with the text at 200 %: then the page scrolls as one, and only the tabs stay */
 @media (max-width: 350px) { .lv-page { --side: 12px; } .lv-page :is(.lv-head, .lv-body, .lv-foot) { padding-inline: 12px; } .lv-who { flex-wrap: wrap; } .lv-two .lv-btn { padding-inline: 8px; } .lv-page .lv-strip { padding-inline: 14px; } .lv-body > .lv-pair { min-height: 42px; align-content: flex-start; } }

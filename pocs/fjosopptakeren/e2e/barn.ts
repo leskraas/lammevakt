@@ -453,10 +453,10 @@ export async function expectReadable(page: Page, when: string) {
   expect(poor, `contrast ${when}`).toEqual([])
 }
 
-/** Holds on every state of the page. 195 px is a 390 px phone with everything at 200 %. */
+/** Holds on every state of the page. 195 px is a 390 px phone with everything at 200 %, and 844 × 390 one on its side. It ends upright at 390 px. */
 export async function expectGoodPage(page: Page) {
-  for (const width of [1440, 195, 320, 390]) {
-    await page.setViewportSize({ width, height: 844 })
+  for (const [width, height] of [[1440, 844], [844, 390], [195, 844], [320, 844], [390, 844]]) {
+    await page.setViewportSize({ width, height })
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scrolling at ${width} px`).toBeLessThanOrEqual(width)
     // What the page cuts off at its edge does not scroll, but it can't be read either.
     expect(await page.evaluate(() => [...document.querySelectorAll('.lv-head, .lv-main-part, .lv-foot, .lv-tabs, .lv-glass, .lv-slip')].filter((part) => part.scrollWidth > part.clientWidth + 1).map((part) => part.className)), `nothing is wider than its place at ${width} px`).toEqual([])

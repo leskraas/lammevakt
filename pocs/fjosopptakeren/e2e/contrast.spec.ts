@@ -25,13 +25,13 @@ async function white(page: Page, barn: Barn) {
 }
 
 test('over an all-white picture, new and old', async ({ page, barn }) => {
-  test.setTimeout(90_000)
+  test.setTimeout(150_000)
   await page.goto(barn.url)
   await white(page, barn)
   await expect(page.getByRole('img', { name: /bilde fra fjøset/ })).toBeVisible({ timeout: 10_000 })
   await readable(page, 'Fjøset')
   const at = (await barn.receivedAt()).toISOString()
-  for (const path of ['kameraet', 'natta', `natta/${at.slice(0, 15)}0Z`]) {
+  for (const path of ['kameraet', 'kamera', 'natta', `natta/${at.slice(0, 15)}0Z`]) {
     await page.goto(barn.url + path)
     await expect(page.getByRole('img', { name: /bilde/i }).first()).toBeVisible()
     await page.waitForLoadState('networkidle')
@@ -41,6 +41,11 @@ test('over an all-white picture, new and old', async ({ page, barn }) => {
   barn.age(11 * 60)
   await expect(page.getByText(/^Gammelt bilde/)).toBeVisible({ timeout: 10_000 })
   await readable(page, 'an old picture')
+
+  await page.route('**/_serverFn/**', (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()))
+  await page.getByRole('button', { name: 'Lam født nå' }).tap()
+  await expect(page.getByText(/er ikke lagret/).first()).toBeVisible()
+  await readable(page, 'a mark that waits')
 })
 
 test('over the drawn pictures: the way in, and every step of the night', async ({ page, barn, browser }) => {

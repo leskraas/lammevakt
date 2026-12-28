@@ -51,7 +51,7 @@ test('the page says that it fetches, that the camera has sent nothing, and when 
   await expect(page.getByRole('main').getByRole('status')).toHaveText('Henter natta')
   await expectGoodPage(page)
   letThrough()
-  await expect(page.getByRole('main').getByRole('status')).toHaveText('Ingen bilder ennå')
+  await expect(page.getByRole('main').getByRole('status')).toHaveText('Natta er hentet. Ingen bilder ennå')
   await expect(page.locator('.lv-none')).toHaveText('Ingen bilder ennå')
   await expect(page.getByRole('main').getByRole('link'), 'marks can be made without a picture').toHaveText([/^Merkinger/, /^Tall for 7 dager/])
   await expectGoodPage(page)

@@ -1,13 +1,13 @@
 # Koble til kamera: how far the camera has come
 
-`pocs/fjosopptakeren/src/routes/kamera.tsx`, at `/kamera`, from «Fjøset» while it says «Venter på det første bildet», and
-from the bottom of «Tall for 7 dager». The status is `src/Live.tsx`, which «Bruk en PC» shows too. «Bruk en PC» at the bottom of it: [pc-way.md](pc-way.md). Launch as [newest-picture.md](newest-picture.md) says, with a receiver that has
+`pocs/fjosopptakeren/src/routes/kamera.tsx`, at `/kamera`, from «Koble til kameraet» on «Fjøset» before the first picture, and
+from «Kameraet». The status is `src/Live.tsx`, which «Bruk en PC» shows too. «Bruk en PC» at the bottom of it: [pc-way.md](pc-way.md). Launch as [newest-picture.md](newest-picture.md) says, with a receiver that has
 just started: a restart forgets logins and refused files, not pictures.
 
-The newest of login, wrong password, refused file and picture decides the heading, `getByRole('status').first()`. The page follows
+The newest of login, wrong password, refused file and picture decides the words, `.lv-far [role=status]`. The page follows
 within 15 seconds. `login`, `ftp`, `jpeg` and the files are in [receiver.md](receiver.md):
 
-| Do | The heading, with the time | Under the list, in a dashed frame (`.lv-unsaved`) |
+| Do | The words, with the time | Under them, in a dashed frame (`.lv-later`) |
 | --- | --- | --- |
 | nothing | «Kameraet har ikke logget inn ennå» | |
 | `login cam-9:x` | the same: a mistyped user name looks like no login | |
@@ -23,16 +23,17 @@ within 15 seconds. `login`, `ftp`, `jpeg` and the files are in [receiver.md](rec
 
 - «Let etter kameraet» at the bottom asks for a pass and opens the receiver's page ([camera-page.md](camera-page.md)). When it gets none, it
   says «Får ikke åpnet siden som leter.»: the receiver does not answer, is older, or has no `passive_address`.
-- The two rows, `.setup li`, have a ring named «Ikke ennå», «Ferdig», or «Vet ikke» without an answer, and the time of the last one. Neither they nor the
-  picture's place ever move, nor «Bruk en PC» at the bottom when a message comes above it.
+- The two rows, `.lv-rows li`, end in a ring or a check named «Ikke ennå», «Ferdig», or «Vet ikke» without an answer, and the time of the last one. The
+  buttons at the bottom never move with what happens. A message in the dashed frame moves the two rows down.
 - A picture from before the page was opened is shown too, under «Siste bilde kom 13:50», and «Gammelt bilde, 13:50» from
   10 minutes. It is never called new.
 - «Henter bildet» while a new picture is on its way, with the row already done. After 5 seconds without any of it, or when it
   can't be drawn, «Får ikke hentet bildet» with «Prøv igjen»; what happens after it still takes the heading.
-- «Får ikke kontakt med Lammevakt» with «Prøv igjen» after 5 seconds without an answer: stop the receiver as
+- «Får ikke kontakt med Lammevakt.» with «Prøv igjen» after 5 seconds without an answer: stop the receiver as
   newest-picture.md says. It never says then that the camera has not logged in or sent. The time the phone slept does not count.
-- «Ferdig» comes with the first picture after the page was opened, and goes to «Fjøset». It is then the only light button: «Let etter kameraet»
-  turns ordinary. It and «Bruk en PC» move down once to make room, for a later message and «Prøv igjen» too, and then stand still.
+- «Ferdig» comes with the first picture after the page was opened, over the other two buttons, and goes to «Fjøset». It is then the only light button: «Let etter kameraet»
+  turns ordinary.
+- A mark that waits stands over the buttons here too: [marks.md](marks.md).
 - How often it asks: the [budgets](../README.md#budgets).
 - The account's password: search every answer the browser gets for `qa-password`.
 - `pocs/fjosopptakeren/e2e/connect-camera.spec.ts` does all of this but `login cam-9:x`, the upload without a data connection and the two limits.
@@ -60,7 +61,7 @@ echo '{"ewes": 4, "outside": "right"}' > "$QA_DIR/sight.json"
 node "$QA_DIR/claude.mjs" "$QA_DIR/sight.json" > "$QA_DIR/claude-log" & CLAUDE=$!
 ```
 
-Stop it with `kill $CLAUDE`. `$QA_DIR/claude-log` has one line for each question. Write the next answer to `sight.json`, then upload a picture. The words are `getByRole('status').last()`, `#sees`:
+Stop it with `kill $CLAUDE`. `$QA_DIR/claude-log` has one line for each question. Write the next answer to `sight.json`, then upload a picture. The words are `#sees`:
 
 | `sight.json` | The words |
 | --- | --- |

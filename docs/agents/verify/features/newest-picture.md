@@ -4,35 +4,32 @@
 
 ## Sub-features
 
-- The newest picture, whole, and «Kom 03:12:08» in Norwegian time.
-- The age, «8 sek siden siste bilde», counting by itself. The header says «Kameraet sender» while it is under 1 minute
-  and «Venter» from then on.
-- From 10 minutes without a picture: «Ser ikke fjøset», «38 min uten bilder» and «Ingen bilder siden 02:34», in
-  amber, with the picture dimmed and tagged «Gammelt bilde, 02:34». Everything turns in the same frame. A time more
-  than 20 hours old has its date.
-- «Får ikke kontakt med Lammevakt», «Vet ikke», «5 sek uten svar» and «Prøv igjen», 5 seconds after the first question
-  without an answer, or when nothing has come of a picture's download for 5 seconds. Never amber. An earlier picture
-  stays, with «Bilde 03:08:00, 4 min gammelt», dimmed from 1 minute. More than 20 hours old, it has its date and its age
-  in whole hours: «Bilde 28. september 20:08:58, 52 t gammelt». The page goes on asking and comes back by itself.
-- A new picture takes the old one's place within 15 seconds without a reload, together with its time and age.
+- The newest picture, whole, over a soft copy of itself. The page's name and the state stand on top: «Kameraet sender» while the
+  picture is under 1 minute old.
+- The age, «8 sek siden siste bilde», counting by itself by the receiver's clock.
+- From 1 minute without a picture: «Ser ikke fjøset», «4 min uten bilder», «Siste bilde 03:08» and «Grense 10 min», with the
+  picture dimmed and tagged «Gammelt bilde, 03:08», and «Sjekk kameraet», which opens «Kameraet». From 10 minutes the state and the
+  number turn amber in the same frame. A time more than 20 hours old has its date.
+- «Får ikke kontakt med Lammevakt.», «Vet ikke» and «Prøv igjen», 5 seconds after the first question without an answer, or when nothing
+  has come of a picture's download for 5 seconds. Never amber. An earlier picture stays, dimmed, with its time; without one
+  there is a dashed frame. The page goes on asking and comes back by itself.
+- A new picture takes the old one's place within 15 seconds without a reload, together with its age.
 - «Henter siste bilde» until the first picture can be drawn or 5 seconds have gone, and when the phone is taken up
-  again, over the last picture, dimmed from 1 minute. The time the phone slept does not count as «uten svar».
+  again, over the last picture. The time the phone slept does not count as without an answer.
 - On a slow link a download goes on while the page asks, one at a time, for as long as something keeps coming. Until
-  the new picture can be drawn the old one stays, with its own time and age. If that one is 10 minutes old or more the
-  page says «Henter siste bilde» over it, since the receiver has a newer one.
-- «Se natta» and «Merkinger», side by side 407 px from the top at 390 px, open [Natta](natta.md) and [the marks](marks.md). At
-  250 px and narrower «Merkinger» stands below. They and «Tall for 7 dager» stand still with a new picture, an old one (to
-  six weeks, in any month) and no answer. Under 390 px they stand 20 px lower than the words of today
-  need, since there the longest words take one line more, under 320 px 40, at 276 px and narrower 90, and at 219 px and narrower 110.
-- «Tall for 7 dager», right after the room for «Prøv igjen», 571 px from the top at 390 px, opens [the numbers](numbers.md). It is last on
-  the page, so a short screen has to scroll to it from under [the two marks](marks.md).
-- On a phone on its side (at most 500 px high and at least 560 wide) the picture is as high as the screen, with the rest in a 264 px column on its
-  right. «Se natta» and «Merkinger» stand side by side there, and «Prøv igjen» or «Koble til kamera» on a line of its own under them. None of the
-  three links moves with an answer or without, for a picture up to 1000 hours old. At 844 × 390 all of it is above [the two marks](marks.md) but «Tall for 7 dager»,
-  which is scrolled to. With a home indicator, or lower as with the browser's bars, «Prøv igjen» and «Koble til kamera» are partly or wholly under
-  the two marks until the page is scrolled.
-- «Venter på det første bildet» before the camera has sent anything. Then, and only then, «Koble til kamera» stands where
-  «Prøv igjen» would, and opens [its page](connect-camera.md).
+  the new picture can be drawn the old one stays, with its own age.
+- The strip: one stroke for each ten minutes of the last eight hours, with «Ingen hull over 10 min», «Hull 02:33–02:46» or «2 hull over 10 min».
+  A gap going on is an open frame, a mark a tall stroke. Only marks made on this phone since the app was opened are in it. While no pictures come
+  its words are about the alert instead: [alerts.md](alerts.md).
+- The marks and the tabs «Fjøset», «Natta» and «Gården» never move: not with a new picture, an old one (to six weeks) or no answer. The picture,
+  the number and the strip have their places before anything has come, in the last picture's shape (kept on the phone).
+  Only the first picture ever on a phone, from a camera that is not 16:9, moves what is below it.
+- On a phone on its side (at most 480 px high and at least 560 wide) the picture is on the left, and the rest in a column on its right, which scrolls when it is low.
+- «Kameraet er ikke koblet til.», «Ingen bilder ennå» in a dashed frame and «Koble til kameraet» before the camera has sent anything. It opens
+  [its page](connect-camera.md).
+
+«Kameraet» (`/kameraet`, from «Gården») says the same about the same picture, by the same clock: «Siste bilde», «For 8 sek siden», and the way to
+[the numbers](numbers.md). When no pictures come it says «Ingen bilder siden 14:20.» with the two things to look at in the barn. «Koble til på nytt» opens `/kamera`.
 
 ## How to get to it
 
@@ -51,12 +48,13 @@ It shows the camera `cam-1`; `CAMERA=cam-2` in front shows another.
 
 ## Driving it with Playwright
 
-- The picture is `getByRole('img', { name: /bilde fra fjøset/ })`, «Siste» or «Gammelt» in front, the sentence under it an `h2`. With a
-  picture the age stands there instead, `.lv-num`. The header's state is `getByRole('status').first()`; the last one is the bar over the marks. The buttons are the two marks and
-  «Prøv igjen», «Prøver» while it asks: «Se natta», «Merkinger», «Koble til kamera» and «Tall for 7 dager» are links. The picture's `src` is a `blob:` address: read its bytes with `fetch` in the page.
+- The picture is `getByRole('img', { name: /bilde fra fjøset/ })`, «Siste» or «Gammelt» in front. The age is `.lv-num`, the time of an old one
+  `.lv-facts`, no contact an `h2`. The state is `.lv-chip`, the strip `.lv-strip`. The picture's `src` is a `blob:` address: read its bytes with `fetch` in the page.
+  «Prøv igjen» says «Prøver» while it asks.
+- `getByRole('main').getByRole('status')` is what the page says. A hidden `status` after it, on every page, says what became of a mark.
 - The page asks with a GET to `/_serverFn/` when it is opened, every 5 seconds while `document.hidden` is false, and at once on `visibilitychange`.
   Hold those requests, or the ones to `/bilde/`, with `page.route` to see «Henter siste bilde» for 5 seconds and then
-  «Får ikke kontakt med Lammevakt». `page.route`
+  «Får ikke kontakt med Lammevakt.» `page.route`
   turns the browser's cache off, so count downloads without it, and make the link slow with
   `Network.emulateNetworkConditions`, as `e2e/newest.spec.ts` does.
 - Make the newest picture older with the script under «An older picture». The open page shows it at its next question.
@@ -68,14 +66,14 @@ It shows the camera `cam-1`; `CAMERA=cam-2` in front shows another.
 - The key: search every answer the browser gets, and `$QA_DIR/app-log`, for `$KEY`. `/bilde/unknown` answers 502
   and leaves a line in the log.
 - Upload a picture a browser can draw. The `jpeg` helper in [receiver.md](receiver.md) makes only the parts of
-  one, so the page says «Får ikke kontakt med Lammevakt». Draw one on a canvas and save `toDataURL('image/jpeg')`,
+  one, so the page says «Får ikke kontakt med Lammevakt.» Draw one on a canvas and save `toDataURL('image/jpeg')`,
   as `e2e/barn.ts` does, then `curl -T test.jpg --user cam-1:qa-password "ftp://127.0.0.1:$FTP_PORT/"`.
 - `pocs/fjosopptakeren/e2e/` does all of this.
-- Evidence: screenshots at 390 and 1440 px of each state, 320 with «52 t 8 min», 844 × 390 with a picture, and the requests the page sent.
+- Evidence: screenshots at 195, 320, 390 and 1440 px and at 844 × 390 of each state, one with «52 t 8 min», and the requests the page sent.
 
 ### An older picture
 
-In the shell that launched the receiver, 4 min 5 s here. With 590 the page turns to «Ser ikke fjøset» while you look:
+In the shell that launched the receiver, 4 min 5 s here. With 590 the page turns amber while you look:
 
 ```bash
 python3 - "$QA_DIR/data/pictures.db" 245 <<'EOF'

@@ -67,7 +67,7 @@ function Night() {
       {isEmpty && <NoPicture>Ingen bilder ennå</NoPicture>}
       <div className="lv-body lv-night">
         <div className={seen && 'heard'} role="status">
-          {seen ? isEmpty ? 'Ingen bilder ennå' : `Natta er hentet, til ${timeOf(seen.now)}` : silent ? <h2 className="lv-say">Får ikke kontakt med Lammevakt.</h2> : <StripWaits>Henter natta</StripWaits>}
+          {seen ? isEmpty ? 'Natta er hentet. Ingen bilder ennå' : `Natta er hentet, til ${timeOf(seen.now)}` : silent ? <h2 className="lv-say">Får ikke kontakt med Lammevakt.</h2> : <StripWaits>Henter natta</StripWaits>}
         </div>
         {!seen ? silent ? <Retry ask={ask} onGone={toTitle} /> : <NightWaits /> : !isEmpty && (
           <>

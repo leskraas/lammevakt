@@ -131,7 +131,7 @@ test('from the phone’s address, through every step on the PC, to the first pic
   await expect(status(pc)).toHaveText('Kameraet har ikke logget inn ennå.')
   await expect(pc.getByText('Se etter skrivefeil i FTP server og Username. Mode skal være PASV, og Port 21.')).toBeVisible()
   await isGood(5, 'Se at det virker')
-  expect(await nav()).toEqual(places)
+  expect(await nav(), '«Forrige» stands where it did, and the last step has no «Neste»').toEqual(places.slice(0, 1))
   await expect(pc.locator('.lv-main'), 'nothing is finished yet').toHaveCount(0)
   await pc.setViewportSize({ width: 1366, height: 625 }) // what a laptop's browser leaves for the page
   for (const what of ['.lv-shot', 'main [role=status]', '.lv-rows']) await isAboveBar(pc, what)
