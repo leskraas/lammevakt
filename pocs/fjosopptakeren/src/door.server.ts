@@ -51,7 +51,7 @@ function farmLogin() {
 }
 
 /** `unknown`: neither the receiver nor the database could be asked, so nothing is known, and nobody is thrown out. */
-export type Judged = { state: 'in'; access: number } | { state: 'farm' | 'removed' | 'stranger' | 'unknown' }
+type Judged = { state: 'in'; access: number } | { state: 'farm' | 'removed' | 'stranger' | 'unknown' }
 
 /** Whether this device is let in. The receiver's yes is enough. Anything else from it, and the database decides (ADR 0010). */
 export async function judge(): Promise<Judged> {

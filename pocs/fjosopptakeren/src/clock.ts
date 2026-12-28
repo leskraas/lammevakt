@@ -12,7 +12,7 @@ const CLOCKS = {
 }
 
 /** Which clock runs, and since when. The step logged last decides, whatever its time says. */
-export function runningClock(steps: Step[]) {
+function runningClock(steps: Step[]) {
   const last = steps[steps.length - 1]
   return { ...CLOCKS[last.kind], ...last }
 }
@@ -20,7 +20,7 @@ export function runningClock(steps: Step[]) {
 const minuteOf = (at: number) => Math.floor(at / MINUTE)
 
 /** «03:13–03:14» for what came between two pictures, else «03:14». */
-export const spanOf = ({ from, at }: Step) => (from !== undefined && minuteOf(from) !== minuteOf(at) ? `${timeOf(from)}–${timeOf(at)}` : timeOf(at))
+const spanOf = ({ from, at }: Step) => (from !== undefined && minuteOf(from) !== minuteOf(at) ? `${timeOf(from)}–${timeOf(at)}` : timeOf(at))
 
 /** What the running clock shows. Whole minutes, so the words, the number and the colour turn together. The latest time a lamb can have come decides, so amber means only that a limit is passed. */
 export function reading(steps: Step[], now: number) {
