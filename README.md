@@ -2,7 +2,7 @@
 
 Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter på svar. Fabrikken lager siden, så endringer gjort her blir overskrevet.
 
-**0** skjermer ute · **11** skisser bestemt · **0** bygges nå · **2** venter på svar
+**0** skjermer ute · **12** skisser bestemt · **0** bygges nå · **1** venter på svar
 
 [Klikkbar versjon](https://claude.ai/artifact/7Ad8qXo3pc2tCEXzya1da8), sist oppdatert 2026-12-28. Den er eldre enn denne siden.
 
@@ -78,7 +78,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/lammevakt.mobile.jpg"><img src="sketches/188/lammevakt.mobile.jpg" alt="lammevakt.mobile.jpg" width="200"></a> <a href="sketches/188/lammevakt.desktop.jpg"><img src="sketches/188/lammevakt.desktop.jpg" alt="lammevakt.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Hele skissen til å trykke i: dag én, og alt etter del to.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Hele skissen til å trykke i: dag én, og alt etter del to.
 
 <a href="sketches/201/natta-gaar-av-seg-selv-mobile.png"><img src="sketches/201/natta-gaar-av-seg-selv-mobile.png" alt="natta-gaar-av-seg-selv-mobile.png" width="200"></a> <a href="sketches/201/natta-gaar-av-seg-selv-desktop.png"><img src="sketches/201/natta-gaar-av-seg-selv-desktop.png" alt="natta-gaar-av-seg-selv-desktop.png" width="480"></a>
 
@@ -88,7 +88,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/velkommen.mobile.jpg"><img src="sketches/188/velkommen.mobile.jpg" alt="velkommen.mobile.jpg" width="200"></a> <a href="sketches/188/velkommen.desktop.jpg"><img src="sketches/188/velkommen.desktop.jpg" alt="velkommen.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: inn uten kode, med et navn og ett trykk.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: inn uten kode, med et navn og ett trykk.
 
 <a href="sketches/201/velkommen.mobile.jpg"><img src="sketches/201/velkommen.mobile.jpg" alt="velkommen.mobile.jpg" width="200"></a> <a href="sketches/201/velkommen.desktop.jpg"><img src="sketches/201/velkommen.desktop.jpg" alt="velkommen.desktop.jpg" width="480"></a>
 
@@ -98,7 +98,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/kamera-leter.mobile.jpg"><img src="sketches/188/kamera-leter.mobile.jpg" alt="kamera-leter.mobile.jpg" width="200"></a> <a href="sketches/188/kamera-leter.desktop.jpg"><img src="sketches/188/kamera-leter.desktop.jpg" alt="kamera-leter.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: telefonen finner kameraet i fjøset.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: telefonen finner kameraet i fjøset.
 
 <a href="sketches/201/kamera-leter.mobile.jpg"><img src="sketches/201/kamera-leter.mobile.jpg" alt="kamera-leter.mobile.jpg" width="200"></a> <a href="sketches/201/kamera-leter.desktop.jpg"><img src="sketches/201/kamera-leter.desktop.jpg" alt="kamera-leter.desktop.jpg" width="480"></a>
 
@@ -108,7 +108,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/kamera-passord.mobile.jpg"><img src="sketches/188/kamera-passord.mobile.jpg" alt="kamera-passord.mobile.jpg" width="200"></a> <a href="sketches/188/kamera-passord.desktop.jpg"><img src="sketches/188/kamera-passord.desktop.jpg" alt="kamera-passord.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: ett passord, så stiller appen inn resten.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: ett passord, så stiller appen inn resten.
 
 <a href="sketches/201/kamera-passord.mobile.jpg"><img src="sketches/201/kamera-passord.mobile.jpg" alt="kamera-passord.mobile.jpg" width="200"></a> <a href="sketches/201/kamera-passord.desktop.jpg"><img src="sketches/201/kamera-passord.desktop.jpg" alt="kamera-passord.desktop.jpg" width="480"></a>
 
@@ -118,7 +118,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/kamera-ser.mobile.jpg"><img src="sketches/188/kamera-ser.mobile.jpg" alt="kamera-ser.mobile.jpg" width="200"></a> <a href="sketches/188/kamera-ser.desktop.jpg"><img src="sketches/188/kamera-ser.desktop.jpg" alt="kamera-ser.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: første bilde, og ett spørsmål om hele bingen er med.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: første bilde, og ett spørsmål om hele bingen er med.
 
 <a href="sketches/201/kamera-ser.mobile.jpg"><img src="sketches/201/kamera-ser.mobile.jpg" alt="kamera-ser.mobile.jpg" width="200"></a> <a href="sketches/201/kamera-ser.desktop.jpg"><img src="sketches/201/kamera-ser.desktop.jpg" alt="kamera-ser.desktop.jpg" width="480"></a>
 
@@ -128,7 +128,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/klar.mobile.jpg"><img src="sketches/188/klar.mobile.jpg" alt="klar.mobile.jpg" width="200"></a> <a href="sketches/188/klar.desktop.jpg"><img src="sketches/188/klar.desktop.jpg" alt="klar.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: kameraet sender, og varslene er prøvd.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: kameraet sender, og varslene er prøvd.
 
 <a href="sketches/201/klar.mobile.jpg"><img src="sketches/201/klar.mobile.jpg" alt="klar.mobile.jpg" width="200"></a> <a href="sketches/201/klar.desktop.jpg"><img src="sketches/201/klar.desktop.jpg" alt="klar.desktop.jpg" width="480"></a>
 
@@ -140,7 +140,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/fjoset.mobile.jpg"><img src="sketches/188/fjoset.mobile.jpg" alt="fjoset.mobile.jpg" width="200"></a> <a href="sketches/188/fjoset.desktop.jpg"><img src="sketches/188/fjoset.desktop.jpg" alt="fjoset.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: det nyeste bildet, hvor gammelt det er, og de to merkene. Del to legger til lam, lamming og «Skriv eller si det».
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: det nyeste bildet, hvor gammelt det er, og de to merkene. Del to legger til lam, lamming og «Skriv eller si det».
 
 <a href="sketches/201/fjoset.mobile.jpg"><img src="sketches/201/fjoset.mobile.jpg" alt="fjoset.mobile.jpg" width="200"></a> <a href="sketches/201/fjoset.desktop.jpg"><img src="sketches/201/fjoset.desktop.jpg" alt="fjoset.desktop.jpg" width="480"></a>
 
@@ -156,7 +156,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/varsel-lamming.mobile.jpg"><img src="sketches/188/varsel-lamming.mobile.jpg" alt="varsel-lamming.mobile.jpg" width="200"></a> <a href="sketches/188/varsel-lamming.desktop.jpg"><img src="sketches/188/varsel-lamming.desktop.jpg" alt="varsel-lamming.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: varselet når kameraet ser et nytt lam.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: varselet når kameraet ser et nytt lam.
 
 <a href="sketches/201/varsel-lamming.mobile.jpg"><img src="sketches/201/varsel-lamming.mobile.jpg" alt="varsel-lamming.mobile.jpg" width="200"></a> <a href="sketches/201/varsel-lamming.desktop.jpg"><img src="sketches/201/varsel-lamming.desktop.jpg" alt="varsel-lamming.desktop.jpg" width="480"></a>
 
@@ -166,7 +166,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/lamming.mobile.jpg"><img src="sketches/188/lamming.mobile.jpg" alt="lamming.mobile.jpg" width="200"></a> <a href="sketches/188/lamming.desktop.jpg"><img src="sketches/188/lamming.desktop.jpg" alt="lamming.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: klokka for pressveer, når en person har startet den.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: klokka for pressveer, når en person har startet den.
 
 <a href="sketches/201/lamming.mobile.jpg"><img src="sketches/201/lamming.mobile.jpg" alt="lamming.mobile.jpg" width="200"></a> <a href="sketches/201/lamming.desktop.jpg"><img src="sketches/201/lamming.desktop.jpg" alt="lamming.desktop.jpg" width="480"></a>
 
@@ -182,7 +182,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/lamming-lam.mobile.jpg"><img src="sketches/188/lamming-lam.mobile.jpg" alt="lamming-lam.mobile.jpg" width="200"></a> <a href="sketches/188/lamming-lam.desktop.jpg"><img src="sketches/188/lamming-lam.desktop.jpg" alt="lamming-lam.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: lamminga med klokka i gang, og «Jeg tar den».
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: lamminga med klokka i gang, og «Jeg tar den».
 
 <a href="sketches/201/lamming-lam.mobile.jpg"><img src="sketches/201/lamming-lam.mobile.jpg" alt="lamming-lam.mobile.jpg" width="200"></a> <a href="sketches/201/lamming-lam.desktop.jpg"><img src="sketches/201/lamming-lam.desktop.jpg" alt="lamming-lam.desktop.jpg" width="480"></a>
 
@@ -192,7 +192,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/varsel-grense.mobile.jpg"><img src="sketches/188/varsel-grense.mobile.jpg" alt="varsel-grense.mobile.jpg" width="200"></a> <a href="sketches/188/varsel-grense.desktop.jpg"><img src="sketches/188/varsel-grense.desktop.jpg" alt="varsel-grense.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: varsel før og ved ei grense, etter den tidligste tida.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: varsel før og ved ei grense, etter den tidligste tida.
 
 <a href="sketches/201/varsel-grense.mobile.jpg"><img src="sketches/201/varsel-grense.mobile.jpg" alt="varsel-grense.mobile.jpg" width="200"></a> <a href="sketches/201/varsel-grense.desktop.jpg"><img src="sketches/201/varsel-grense.desktop.jpg" alt="varsel-grense.desktop.jpg" width="480"></a>
 
@@ -202,7 +202,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/lamming-grense.mobile.jpg"><img src="sketches/188/lamming-grense.mobile.jpg" alt="lamming-grense.mobile.jpg" width="200"></a> <a href="sketches/188/lamming-grense.desktop.jpg"><img src="sketches/188/lamming-grense.desktop.jpg" alt="lamming-grense.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: tallet blir gult når grensa er passert.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: tallet blir gult når grensa er passert.
 
 <a href="sketches/201/lamming-grense.mobile.jpg"><img src="sketches/201/lamming-grense.mobile.jpg" alt="lamming-grense.mobile.jpg" width="200"></a> <a href="sketches/201/lamming-grense.desktop.jpg"><img src="sketches/201/lamming-grense.desktop.jpg" alt="lamming-grense.desktop.jpg" width="480"></a>
 
@@ -214,7 +214,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/natta.mobile.jpg"><img src="sketches/188/natta.mobile.jpg" alt="natta.mobile.jpg" width="200"></a> <a href="sketches/188/natta.desktop.jpg"><img src="sketches/188/natta.desktop.jpg" alt="natta.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: natta i bilder, med hullene. Del to: hva som skjedde, og natta på 40 sekunder.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: natta i bilder, med hullene. Del to: hva som skjedde, og natta på 40 sekunder.
 
 <a href="sketches/201/natta.mobile.jpg"><img src="sketches/201/natta.mobile.jpg" alt="natta.mobile.jpg" width="200"></a> <a href="sketches/201/natta.desktop.jpg"><img src="sketches/201/natta.desktop.jpg" alt="natta.desktop.jpg" width="480"></a>
 
@@ -226,7 +226,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/bilder.mobile.jpg"><img src="sketches/188/bilder.mobile.jpg" alt="bilder.mobile.jpg" width="200"></a> <a href="sketches/188/bilder.desktop.jpg"><img src="sketches/188/bilder.desktop.jpg" alt="bilder.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: bildene i ti minutter, ett for ett.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: bildene i ti minutter, ett for ett.
 
 <a href="sketches/201/bilder.mobile.jpg"><img src="sketches/201/bilder.mobile.jpg" alt="bilder.mobile.jpg" width="200"></a> <a href="sketches/201/bilder.desktop.jpg"><img src="sketches/201/bilder.desktop.jpg" alt="bilder.desktop.jpg" width="480"></a>
 
@@ -236,7 +236,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/fodsler.mobile.jpg"><img src="sketches/188/fodsler.mobile.jpg" alt="fodsler.mobile.jpg" width="200"></a> <a href="sketches/188/fodsler.desktop.jpg"><img src="sketches/188/fodsler.desktop.jpg" alt="fodsler.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: alle lammingene i sesongen.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: alle lammingene i sesongen.
 
 <a href="sketches/201/fodsler.mobile.jpg"><img src="sketches/201/fodsler.mobile.jpg" alt="fodsler.mobile.jpg" width="200"></a> <a href="sketches/201/fodsler.desktop.jpg"><img src="sketches/201/fodsler.desktop.jpg" alt="fodsler.desktop.jpg" width="480"></a>
 
@@ -246,7 +246,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/fodsel.mobile.jpg"><img src="sketches/188/fodsel.mobile.jpg" alt="fodsel.mobile.jpg" width="200"></a> <a href="sketches/188/fodsel.desktop.jpg"><img src="sketches/188/fodsel.desktop.jpg" alt="fodsel.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: tidene, hvem som logget dem, varslene, og retting.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: tidene, hvem som logget dem, varslene, og retting.
 
 <a href="sketches/201/fodsel.mobile.jpg"><img src="sketches/201/fodsel.mobile.jpg" alt="fodsel.mobile.jpg" width="200"></a> <a href="sketches/201/fodsel.desktop.jpg"><img src="sketches/201/fodsel.desktop.jpg" alt="fodsel.desktop.jpg" width="480"></a>
 
@@ -256,7 +256,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/sesongen.mobile.jpg"><img src="sketches/188/sesongen.mobile.jpg" alt="sesongen.mobile.jpg" width="200"></a> <a href="sketches/188/sesongen.desktop.jpg"><img src="sketches/188/sesongen.desktop.jpg" alt="sesongen.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: bare det som er lagret, også det Lammevakt ikke så.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: bare det som er lagret, også det Lammevakt ikke så.
 
 <a href="sketches/201/sesongen.mobile.jpg"><img src="sketches/201/sesongen.mobile.jpg" alt="sesongen.mobile.jpg" width="200"></a> <a href="sketches/201/sesongen.desktop.jpg"><img src="sketches/201/sesongen.desktop.jpg" alt="sesongen.desktop.jpg" width="480"></a>
 
@@ -266,7 +266,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/varsel-blind.mobile.jpg"><img src="sketches/188/varsel-blind.mobile.jpg" alt="varsel-blind.mobile.jpg" width="200"></a> <a href="sketches/188/varsel-blind.desktop.jpg"><img src="sketches/188/varsel-blind.desktop.jpg" alt="varsel-blind.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: ett varsel når det ikke har kommet bilder på 10 min.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: ett varsel når det ikke har kommet bilder på 10 min.
 
 <a href="sketches/201/varsel-blind.mobile.jpg"><img src="sketches/201/varsel-blind.mobile.jpg" alt="varsel-blind.mobile.jpg" width="200"></a> <a href="sketches/201/varsel-blind.desktop.jpg"><img src="sketches/201/varsel-blind.desktop.jpg" alt="varsel-blind.desktop.jpg" width="480"></a>
 
@@ -278,7 +278,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/fjoset-blind.mobile.jpg"><img src="sketches/188/fjoset-blind.mobile.jpg" alt="fjoset-blind.mobile.jpg" width="200"></a> <a href="sketches/188/fjoset-blind.desktop.jpg"><img src="sketches/188/fjoset-blind.desktop.jpg" alt="fjoset-blind.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: hvor lenge bildene har vært borte, med det siste bildet dempet.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: hvor lenge bildene har vært borte, med det siste bildet dempet.
 
 <a href="sketches/201/fjoset-blind.mobile.jpg"><img src="sketches/201/fjoset-blind.mobile.jpg" alt="fjoset-blind.mobile.jpg" width="200"></a> <a href="sketches/201/fjoset-blind.desktop.jpg"><img src="sketches/201/fjoset-blind.desktop.jpg" alt="fjoset-blind.desktop.jpg" width="480"></a>
 
@@ -288,7 +288,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/garden.mobile.jpg"><img src="sketches/188/garden.mobile.jpg" alt="garden.mobile.jpg" width="200"></a> <a href="sketches/188/garden.desktop.jpg"><img src="sketches/188/garden.desktop.jpg" alt="garden.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: kameraet, varslene, hvem som er med, og «Se en natt».
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: kameraet, varslene, hvem som er med, og «Se en natt».
 
 <a href="sketches/201/garden.mobile.jpg"><img src="sketches/201/garden.mobile.jpg" alt="garden.mobile.jpg" width="200"></a> <a href="sketches/201/garden.desktop.jpg"><img src="sketches/201/garden.desktop.jpg" alt="garden.desktop.jpg" width="480"></a>
 
@@ -298,7 +298,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/folk.mobile.jpg"><img src="sketches/188/folk.mobile.jpg" alt="folk.mobile.jpg" width="200"></a> <a href="sketches/188/folk.desktop.jpg"><img src="sketches/188/folk.desktop.jpg" alt="folk.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: alle som ser fjøset, med «Fjern» og «Angre».
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: alle som ser fjøset, med «Fjern» og «Angre».
 
 <a href="sketches/201/folk.mobile.jpg"><img src="sketches/201/folk.mobile.jpg" alt="folk.mobile.jpg" width="200"></a> <a href="sketches/201/folk.desktop.jpg"><img src="sketches/201/folk.desktop.jpg" alt="folk.desktop.jpg" width="480"></a>
 
@@ -308,7 +308,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/folk-inviter.mobile.jpg"><img src="sketches/188/folk-inviter.mobile.jpg" alt="folk-inviter.mobile.jpg" width="200"></a> <a href="sketches/188/folk-inviter.desktop.jpg"><img src="sketches/188/folk-inviter.desktop.jpg" alt="folk-inviter.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: en kode å peke på, eller en lenke å sende.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: en kode å peke på, eller en lenke å sende.
 
 <a href="sketches/201/folk-inviter.mobile.jpg"><img src="sketches/201/folk-inviter.mobile.jpg" alt="folk-inviter.mobile.jpg" width="200"></a> <a href="sketches/201/folk-inviter.desktop.jpg"><img src="sketches/201/folk-inviter.desktop.jpg" alt="folk-inviter.desktop.jpg" width="480"></a>
 
@@ -320,7 +320,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/varsler.mobile.jpg"><img src="sketches/188/varsler.mobile.jpg" alt="varsler.mobile.jpg" width="200"></a> <a href="sketches/188/varsler.desktop.jpg"><img src="sketches/188/varsler.desktop.jpg" alt="varsler.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: på eller av for denne telefonen, prøvevarselet, og hva som må til når telefonen sier nei.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: på eller av for denne telefonen, prøvevarselet, og hva som må til når telefonen sier nei.
 
 <a href="sketches/201/varsler.mobile.jpg"><img src="sketches/201/varsler.mobile.jpg" alt="varsler.mobile.jpg" width="200"></a> <a href="sketches/201/varsler.desktop.jpg"><img src="sketches/201/varsler.desktop.jpg" alt="varsler.desktop.jpg" width="480"></a>
 
@@ -330,43 +330,43 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 <a href="sketches/188/kamera-status.mobile.jpg"><img src="sketches/188/kamera-status.mobile.jpg" alt="kamera-status.mobile.jpg" width="200"></a> <a href="sketches/188/kamera-status.desktop.jpg"><img src="sketches/188/kamera-status.desktop.jpg" alt="kamera-status.desktop.jpg" width="480"></a>
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: siste bilde, og hva som skal sjekkes når det stopper.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: siste bilde, og hva som skal sjekkes når det stopper.
 
 <a href="sketches/201/kamera-status.mobile.jpg"><img src="sketches/201/kamera-status.mobile.jpg" alt="kamera-status.mobile.jpg" width="200"></a> <a href="sketches/201/kamera-status.desktop.jpg"><img src="sketches/201/kamera-status.desktop.jpg" alt="kamera-status.desktop.jpg" width="480"></a>
 
 ## Lenka
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: invitasjonen kommer som en vanlig melding.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: invitasjonen kommer som en vanlig melding.
 
 <a href="sketches/201/lenke.mobile.jpg"><img src="sketches/201/lenke.mobile.jpg" alt="lenke.mobile.jpg" width="200"></a> <a href="sketches/201/lenke.desktop.jpg"><img src="sketches/201/lenke.desktop.jpg" alt="lenke.desktop.jpg" width="480"></a>
 
 ## Lenka er brukt
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: lenka virker én gang, i ett døgn.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: lenka virker én gang, i ett døgn.
 
 <a href="sketches/201/lenke-brukt.mobile.jpg"><img src="sketches/201/lenke-brukt.mobile.jpg" alt="lenke-brukt.mobile.jpg" width="200"></a> <a href="sketches/201/lenke-brukt.desktop.jpg"><img src="sketches/201/lenke-brukt.desktop.jpg" alt="lenke-brukt.desktop.jpg" width="480"></a>
 
 ## Alt inne med gårdens kode
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: en telefon som er inne, blir bare spurt om navn.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: en telefon som er inne, blir bare spurt om navn.
 
 <a href="sketches/201/bare-navn.mobile.jpg"><img src="sketches/201/bare-navn.mobile.jpg" alt="bare-navn.mobile.jpg" width="200"></a> <a href="sketches/201/bare-navn.desktop.jpg"><img src="sketches/201/bare-navn.desktop.jpg" alt="bare-navn.desktop.jpg" width="480"></a>
 
 ## PC eller ny telefon
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: en ny skjerm kommer inn med et ja fra en som er med.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: en ny skjerm kommer inn med et ja fra en som er med.
 
 <a href="sketches/201/pc-ny.mobile.jpg"><img src="sketches/201/pc-ny.mobile.jpg" alt="pc-ny.mobile.jpg" width="200"></a> <a href="sketches/201/pc-ny.desktop.jpg"><img src="sketches/201/pc-ny.desktop.jpg" alt="pc-ny.desktop.jpg" width="480"></a>
 
 ## Hjem-skjermen
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: appen på Hjem-skjermen slippes inn fra Safari.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: appen på Hjem-skjermen slippes inn fra Safari.
 
 <a href="sketches/201/hjem.mobile.jpg"><img src="sketches/201/hjem.mobile.jpg" alt="hjem.mobile.jpg" width="200"></a> <a href="sketches/201/hjem.desktop.jpg"><img src="sketches/201/hjem.desktop.jpg" alt="hjem.desktop.jpg" width="480"></a>
 
 ## Ikke med lenger
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: den som er fjernet, får vite det.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: den som er fjernet, får vite det.
 
 <a href="sketches/201/ute.mobile.jpg"><img src="sketches/201/ute.mobile.jpg" alt="ute.mobile.jpg" width="200"></a> <a href="sketches/201/ute.desktop.jpg"><img src="sketches/201/ute.desktop.jpg" alt="ute.desktop.jpg" width="480"></a>
 
@@ -374,7 +374,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 /merkinger
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: merkene, dag for dag. Del to: fjern dem, og se bildene.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: merkene, dag for dag. Del to: fjern dem, og se bildene.
 
 <a href="sketches/201/merkinger.mobile.jpg"><img src="sketches/201/merkinger.mobile.jpg" alt="merkinger.mobile.jpg" width="200"></a> <a href="sketches/201/merkinger.desktop.jpg"><img src="sketches/201/merkinger.desktop.jpg" alt="merkinger.desktop.jpg" width="480"></a>
 
@@ -382,7 +382,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 /tall
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: bilder og største hull per dag.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: bilder og største hull per dag.
 
 <a href="sketches/201/tall.mobile.jpg"><img src="sketches/201/tall.mobile.jpg" alt="tall.mobile.jpg" width="200"></a> <a href="sketches/201/tall.desktop.jpg"><img src="sketches/201/tall.desktop.jpg" alt="tall.desktop.jpg" width="480"></a>
 
@@ -390,7 +390,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 /kamera
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: appens egen side i nytt utseende. Mottakerens side ser ut som før.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: appens egen side i nytt utseende. Mottakerens side ser ut som før.
 
 <a href="sketches/201/kamera-koble.mobile.jpg"><img src="sketches/201/kamera-koble.mobile.jpg" alt="kamera-koble.mobile.jpg" width="200"></a> <a href="sketches/201/kamera-koble.desktop.jpg"><img src="sketches/201/kamera-koble.desktop.jpg" alt="kamera-koble.desktop.jpg" width="480"></a>
 
@@ -398,30 +398,30 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 /kamera/pc
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: de fem stegene appen har i dag. Del to: «Vis meg skjermen» på hvert steg.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: de fem stegene appen har i dag. Del to: «Vis meg skjermen» på hvert steg.
 
 <a href="sketches/201/kamera-pc.mobile.jpg"><img src="sketches/201/kamera-pc.mobile.jpg" alt="kamera-pc.mobile.jpg" width="200"></a> <a href="sketches/201/kamera-pc.desktop.jpg"><img src="sketches/201/kamera-pc.desktop.jpg" alt="kamera-pc.desktop.jpg" width="480"></a>
 
 ## Se en natt
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: hele natta på tegnede bilder, merket som eksempel på hvert steg.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Dag én: hele natta på tegnede bilder, merket som eksempel på hvert steg.
 
 <a href="sketches/201/eks.mobile.jpg"><img src="sketches/201/eks.mobile.jpg" alt="eks.mobile.jpg" width="200"></a> <a href="sketches/201/eks.desktop.jpg"><img src="sketches/201/eks.desktop.jpg" alt="eks.desktop.jpg" width="480"></a>
 
 ## Still inn bildet
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: drei og zoom fra telefonen i fjøset.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: drei og zoom fra telefonen i fjøset.
 
 <a href="sketches/201/kamera-utsnitt.mobile.jpg"><img src="sketches/201/kamera-utsnitt.mobile.jpg" alt="kamera-utsnitt.mobile.jpg" width="200"></a> <a href="sketches/201/kamera-utsnitt.desktop.jpg"><img src="sketches/201/kamera-utsnitt.desktop.jpg" alt="kamera-utsnitt.desktop.jpg" width="480"></a>
 
 ## Lam den fant
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: tallene fra prøven i stillhet.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: tallene fra prøven i stillhet.
 
 <a href="sketches/201/proven.mobile.jpg"><img src="sketches/201/proven.mobile.jpg" alt="proven.mobile.jpg" width="200"></a> <a href="sketches/201/proven.desktop.jpg"><img src="sketches/201/proven.desktop.jpg" alt="proven.desktop.jpg" width="480"></a>
 
 ## Skriv eller si det
 
-**Skisse, venter på svar** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: bonden skriver eller sier hva som har skjedd, og appen gjør resten.
+**Skisse, bestemt** · [sak 201](https://github.com/leskraas/lammevakt/issues/201) · Del to: bonden skriver eller sier hva som har skjedd, og appen gjør resten.
 
 <a href="sketches/201/si-det.mobile.jpg"><img src="sketches/201/si-det.mobile.jpg" alt="si-det.mobile.jpg" width="200"></a> <a href="sketches/201/si-det.desktop.jpg"><img src="sketches/201/si-det.desktop.jpg" alt="si-det.desktop.jpg" width="480"></a>

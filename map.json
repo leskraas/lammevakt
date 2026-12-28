@@ -592,7 +592,7 @@
     {
       "issue": 201,
       "at": "2026-12-28T12:38:57Z",
-      "state": "waiting",
+      "state": "decided",
       "screens": [
         {
           "id": "lammevakt",
@@ -1141,7 +1141,7 @@
       ]
     }
   ],
-  "shows": "54910b65def9",
+  "shows": "f9ab6b5d8a5c",
   "setup": 191,
   "page": {
     "url": "https://claude.ai/artifact/7Ad8qXo3pc2tCEXzya1da8",
