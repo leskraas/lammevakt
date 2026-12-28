@@ -1,0 +1,74 @@
+(node:29198) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 20 tests using 4 workers
+
+(node:29214) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29215) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29221) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29227) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓   1 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (31.6s)
+(node:29684) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (32.2s)
+  ✓   3 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (32.1s)
+  ✓   4 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (32.1s)
+(node:29713) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29782) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29740) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓   5 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (32.1s)
+(node:30158) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   6 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (32.0s)
+  ✓   7 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (32.0s)
+  ✓   8 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (32.0s)
+(node:30241) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30240) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30265) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓   9 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (31.2s)
+(node:30613) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓  12 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (32.0s)
+  ✓  10 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (32.3s)
+  ✓  11 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (32.3s)
+(node:30728) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30722) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30736) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓  13 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (31.8s)
+(node:31087) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓  15 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (32.0s)
+  ✓  14 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (32.0s)
+  ✓  16 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (31.9s)
+(node:31192) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31193) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31206) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓  17 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (32.0s)
+  ✓  18 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (31.9s)
+  ✓  19 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (31.9s)
+  ✓  20 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (31.9s)
+
+  20 passed (2.7m)

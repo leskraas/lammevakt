@@ -1,0 +1,92 @@
+
+=== c1
+mobile before {"heading":"Kameraet har ikke logget inn ennå","words":[],"role":"status","buttons":["Let etter kameraet {lv-btn lv-main} y=724","Bruk en PC {lv-btn lv-bare lv-way} y=788"],"list":[490,546],"unsaved":[]}
+mobile picture shown, words not yet {"heading":"Første bilde er kommet","words":["Ser etter dyr [17px/400 rgb(170, 179, 170)]"],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Let etter kameraet {lv-btn} y=852","Bruk en PC {lv-btn lv-bare lv-way} y=916"],"list":[490,546],"unsaved":[]}
+axe looking serious/critical: [] all: []
+mobile words {"heading":"Første bilde er kommet","words":["Jeg ser fire søyer [19px/600 rgb(238, 241, 236)]","Høyre side av bingen ser ut til å være utenfor bildet [17px/400 rgb(238, 241, 236)]"],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Stemmer ikke {lv-btn lv-bare} y=678","Let etter kameraet {lv-btn} y=852","Bruk en PC {lv-btn lv-bare lv-way} y=916"],"list":[490,546],"unsaved":[]}
+mobile ms: upload->picture 5381 picture->words 4753
+axe words serious/critical: [] all: []
+mobile POSTs 1 GETs 5 asked [{"at":1798460372592,"method":"POST","path":"/v1/messages","model":"claude-haiku-5-5","max_tokens":2000,"keyMatches":true,"imageBytes":32970,"jpeg":"ffd8"}] downloads per picture [1]
+desktop before {"heading":"Kameraet har ikke logget inn ennå","words":[],"role":"status","buttons":["Let etter kameraet {lv-btn lv-main} y=838","Bruk en PC {lv-btn lv-bare lv-way} y=902"],"list":[608,664],"unsaved":[]}
+desktop picture shown, words not yet {"heading":"Første bilde er kommet","words":["Ser etter dyr [17px/400 rgb(170, 179, 170)]"],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=736","Let etter kameraet {lv-btn} y=970","Bruk en PC {lv-btn lv-bare lv-way} y=1034"],"list":[608,664],"unsaved":[]}
+desktop words {"heading":"Første bilde er kommet","words":["Jeg ser fire søyer [19px/600 rgb(238, 241, 236)]","Høyre side av bingen ser ut til å være utenfor bildet [17px/400 rgb(238, 241, 236)]"],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=736","Stemmer ikke {lv-btn lv-bare} y=796","Let etter kameraet {lv-btn} y=970","Bruk en PC {lv-btn lv-bare lv-way} y=1034"],"list":[608,664],"unsaved":[]}
+desktop ms: upload->picture 5333 picture->words 4858
+desktop POSTs 1 GETs 5 asked [{"at":1798460395345,"method":"POST","path":"/v1/messages","model":"claude-haiku-5-5","max_tokens":2000,"keyMatches":true,"imageBytes":32970,"jpeg":"ffd8"}] downloads per picture [1]
+outside left ["Jeg ser 13 søyer [19px/600 rgb(238, 241, 236)]","Venstre side av bingen ser ut til å være utenfor bildet [17px/400 rgb(238, 241, 236)]"]
+outside near ["Jeg ser 13 søyer [19px/600 rgb(238, 241, 236)]","Den nærmeste delen av bingen ser ut til å være utenfor bildet [17px/400 rgb(238, 241, 236)]"]
+outside far ["Jeg ser 13 søyer [19px/600 rgb(238, 241, 236)]","Den fjerneste delen av bingen ser ut til å være utenfor bildet [17px/400 rgb(238, 241, 236)]"]
+outside none ["Jeg ser én søye [19px/600 rgb(238, 241, 236)]"]
+outside unsure ["Jeg ser 13 søyer [19px/600 rgb(238, 241, 236)]"]
+
+=== c2
+zero {"ewes":0,"outside":"none"} {"heading":"Første bilde er kommet","words":["Jeg ser ingen søyer i dette bildet [19px/600 rgb(238, 241, 236)]"],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Stemmer ikke {lv-btn lv-bare} y=678","Let etter kameraet {lv-btn} y=852","Bruk en PC {lv-btn lv-bare lv-way} y=916"],"list":[490,546],"unsaved":[]}
+axe zero serious/critical: [] all: []
+unsure {"ewes":"unsure","outside":"unsure"} {"heading":"Første bilde er kommet","words":["Jeg er usikker på hva jeg ser [19px/600 rgb(238, 241, 236)]"],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Let etter kameraet {lv-btn} y=852","Bruk en PC {lv-btn lv-bare lv-way} y=916"],"list":[490,546],"unsaved":[]}
+axe unsure serious/critical: [] all: []
+unsure-outside {"ewes":"unsure","outside":"right"} {"heading":"Første bilde er kommet","words":["Jeg er usikker på hva jeg ser [19px/600 rgb(238, 241, 236)]"],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Let etter kameraet {lv-btn} y=852","Bruk en PC {lv-btn lv-bare lv-way} y=916"],"list":[490,546],"unsaved":[]}
+zero-outside {"ewes":0,"outside":"left"} {"heading":"Første bilde er kommet","words":["Jeg ser ingen søyer i dette bildet [19px/600 rgb(238, 241, 236)]","Venstre side av bingen ser ut til å være utenfor bildet [17px/400 rgb(238, 241, 236)]"],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Stemmer ikke {lv-btn lv-bare} y=678","Let etter kameraet {lv-btn} y=852","Bruk en PC {lv-btn lv-bare lv-way} y=916"],"list":[490,546],"unsaved":[]}
+
+=== c3
+desktop button lv-btn lv-bare
+desktop after tap {"heading":"Første bilde er kommet","words":["Se selv: Er hele bingen i bildet? [17px/400 rgb(238, 241, 236)]"],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=736","Let etter kameraet {lv-btn} y=970","Bruk en PC {lv-btn lv-bare lv-way} y=1034"],"list":[608,664],"unsaved":[]} focus: Koble til kamera
+desktop list unmoved true
+desktop requests by the tap (1.5 s) [] storage before {"local":0,"session":0,"cookies":"","idb":0} after {"local":0,"session":0,"cookies":"","idb":0}
+mobile button lv-btn lv-bare
+mobile after tap {"heading":"Første bilde er kommet","words":["Se selv: Er hele bingen i bildet? [17px/400 rgb(238, 241, 236)]"],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Let etter kameraet {lv-btn} y=852","Bruk en PC {lv-btn lv-bare lv-way} y=916"],"list":[490,546],"unsaved":[]} focus: Koble til kamera
+mobile list unmoved true
+axe rejected serious/critical: [] all: []
+mobile requests by the tap (1.5 s) [] storage before {"local":0,"session":0,"cookies":"","idb":0} after {"local":0,"session":0,"cookies":"","idb":0}
+after next picture ["Se selv: Er hele bingen i bildet? [17px/400 rgb(238, 241, 236)]"] POSTs since tap 0 questions to Claude in all 1
+after reload {"heading":"Siste bilde kom 13:21","words":[],"role":"status","buttons":["Let etter kameraet {lv-btn lv-main} y=724","Bruk en PC {lv-btn lv-bare lv-way} y=788"],"list":[490,546],"unsaved":[]}
+
+=== c4
+no-key {"heading":"Nytt bilde er kommet","words":[],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Let etter kameraet {lv-btn} y=792","Bruk en PC {lv-btn lv-bare lv-way} y=856"],"list":[490,546],"unsaved":[]} had words ever false POSTs 0 asked 0
+no-key app log: ➜ Listening on: http://127.0.0.1:14184/
+Claude is not asked: ANTHROPIC_API_KEY is not set to a key | key in log: false | value nei-takk in log: false
+no-yes {"heading":"Nytt bilde er kommet","words":[],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Let etter kameraet {lv-btn} y=792","Bruk en PC {lv-btn lv-bare lv-way} y=856"],"list":[490,546],"unsaved":[]} had words ever false POSTs 0 asked 0
+no-yes app log: ➜ Listening on: http://127.0.0.1:14184/
+Claude is not asked: CLAUDE_SEES_BARN is not «yes» | key in log: false | value nei-takk in log: false
+yes-wrong-word {"heading":"Nytt bilde er kommet","words":[],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Let etter kameraet {lv-btn} y=792","Bruk en PC {lv-btn lv-bare lv-way} y=856"],"list":[490,546],"unsaved":[]} had words ever false POSTs 0 asked 0
+yes-wrong-word app log: ➜ Listening on: http://127.0.0.1:14184/
+Claude is not asked: CLAUDE_SEES_BARN is not «yes» | key in log: false | value nei-takk in log: false
+neither {"heading":"Nytt bilde er kommet","words":[],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Let etter kameraet {lv-btn} y=792","Bruk en PC {lv-btn lv-bare lv-way} y=856"],"list":[490,546],"unsaved":[]} had words ever false POSTs 0 asked 0
+neither app log: ➜ Listening on: http://127.0.0.1:14184/
+Claude is not asked: ANTHROPIC_API_KEY is not set to a key, and CLAUDE_SEES_BARN is not «yes» | key in log: false | value nei-takk in log: false
+axe no-settings serious/critical: [] all: []
+
+=== c5
+slow: «Ser etter dyr» gone after ms 9874
+slow {"heading":"Første bilde er kommet","words":[],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Let etter kameraet {lv-btn} y=852","Bruk en PC {lv-btn lv-bare lv-way} y=916"],"list":[490,546],"unsaved":[]} asked 1 new console errors []
+slow app log: No answer from Claude: TimeoutError
+axe slow serious/critical: [] all: []
+down {"heading":"Første bilde er kommet","words":[],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Let etter kameraet {lv-btn} y=852","Bruk en PC {lv-btn lv-bare lv-way} y=916"],"list":[490,546],"unsaved":[]} asked 0 new console errors []
+down app log: No answer from Claude: TypeError ECONNREFUSED
+axe down serious/critical: [] all: []
+status-529 {"heading":"Første bilde er kommet","words":[],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Let etter kameraet {lv-btn} y=852","Bruk en PC {lv-btn lv-bare lv-way} y=916"],"list":[490,546],"unsaved":[]} asked 1 new console errors []
+status-529 app log: No answer from Claude: error 529 overloaded_error
+status-500 {"heading":"Første bilde er kommet","words":[],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Let etter kameraet {lv-btn} y=852","Bruk en PC {lv-btn lv-bare lv-way} y=916"],"list":[490,546],"unsaved":[]} asked 1 new console errors []
+status-500 app log: No answer from Claude: error 500 overloaded_error
+not-json {"heading":"Første bilde er kommet","words":[],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Let etter kameraet {lv-btn} y=852","Bruk en PC {lv-btn lv-bare lv-way} y=916"],"list":[490,546],"unsaved":[]} asked 1 new console errors []
+not-json app log: No answer from Claude: SyntaxError
+wrong-form {"heading":"Første bilde er kommet","words":[],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Let etter kameraet {lv-btn} y=852","Bruk en PC {lv-btn lv-bare lv-way} y=916"],"list":[490,546],"unsaved":[]} asked 1 new console errors []
+wrong-form app log: No answer from Claude: not in the form asked for
+free-text {"heading":"Første bilde er kommet","words":[],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Let etter kameraet {lv-btn} y=852","Bruk en PC {lv-btn lv-bare lv-way} y=916"],"list":[490,546],"unsaved":[]} asked 1 new console errors []
+free-text app log: No answer from Claude: SyntaxError
+cut-off {"heading":"Første bilde er kommet","words":[],"role":"status","buttons":["Ferdig {lv-btn lv-main} y=618","Let etter kameraet {lv-btn} y=852","Bruk en PC {lv-btn lv-bare lv-way} y=916"],"list":[490,546],"unsaved":[]} asked 1 new console errors []
+cut-off app log: No answer from Claude: it stopped before the end
+
+=== budgets
+kamera idle 20 s: GET 4 POST 0
+after picture 1: POSTs 1 asked 1
+after picture 2: POSTs 2 asked 2
+after picture 3: POSTs 3 asked 3
+downloads per picture [1,1,1]
+asleep 12 s with a new picture: requests 0 asked 0
+visible again: GET 1 POST 1
+Fjøset with 2 new pictures: GET 4 POST 0 asked 0 downloads [1,1,1] #sees 0
+axe fjoset serious/critical: [] all: []
+Natta: GET 1 POST 0 asked 0
+axe natta serious/critical: [] all: []
+Bruk en PC last step, new picture: POST 0 asked 0 #sees 0 Ferdig 0
+
+console errors in all: []

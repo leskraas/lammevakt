@@ -1,0 +1,64 @@
+✓ built in 232ms
+[nitro] i Generated .output/nitro.json
+
+[nitro] √ You can preview this build using npx vite preview
+  ✓   74 e2e/natta.spec.ts:80:1 › a stretch of more than 10 minutes without pictures is a row between its pictures, counted, and at its place on the line (1.1s)
+  ✓   73 e2e/natta.spec.ts:41:1 › the page says that it fetches, that the camera has sent nothing, and when the first picture of a new camera came (3.2s)
+  ✓   76 e2e/natta.spec.ts:121:1 › after 52 hours without a picture that one gap is the whole day (1.8s)
+  ✓   77 e2e/natta.spec.ts:132:1 › a gap that has just begun is an open frame that ends where the line does (1.1s)
+  ✓   75 e2e/natta.spec.ts:104:1 › a gap going on now stands on top in amber, and one from before the day keeps its length and has its date (5.7s)
+  ✓   79 e2e/natta.spec.ts:166:1 › the most gaps a day can have are asked for once, in under 35 kB (791ms)
+  ✓   78 e2e/natta.spec.ts:145:1 › 28 gaps, the longest texts and pictures alone between two gaps fit on every width (3.8s)
+  ✓   80 e2e/natta.spec.ts:176:1 › a day of 17,280 pictures is asked for once, in under 20 kB, only the small pictures near the screen are fetched, and nothing moves when they come (3.1s)
+  ✓   81 e2e/natta.spec.ts:216:1 › a small picture that can’t be fetched becomes a dashed box with its time, and nothing around it moves (2.1s)
+  ✓   83 e2e/natta.spec.ts:283:1 › without an answer in 5 seconds the page says so, never in amber, and «Prøv igjen» asks again and moves the focus to «Natta» (8.6s)
+  ✓   82 e2e/natta.spec.ts:243:1 › between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place (10.0s)
+  ✓   84 e2e/natta.spec.ts:310:1 › taken up again while it asks, the page does not say that no answer came (1.5s)
+  ✓   85 e2e/natta.spec.ts:321:1 › a new day tries only the failed pictures near the screen again (3.1s)
+
+  ✓   87 e2e/newest.spec.ts:6:1 › a picture the camera sends by FTP is on the phone when the page is opened, with the time it came (5.0s)
+
+  ✓   88 e2e/newest.spec.ts:53:1 › for the first 5 seconds without the picture the page says that it is fetching, never a time over an empty box (1.3s)
+
+  ✓   86 e2e/natta.spec.ts:348:1 › taken up again, the phone asks once and shows the new day, with its count, line and gaps. Without an answer the old one stays (16.3s)
+
+  ✓   90 e2e/newest.spec.ts:123:1 › a new picture takes the old one’s place by itself, together with its time and age (7.9s)
+
+  ✓   89 e2e/newest.spec.ts:85:1 › the age goes on counting, and from 1 minute the page no longer says that the camera sends (26.2s)
+
+  ✘   91 e2e/newest.spec.ts:157:1 › a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows (23.9s)
+(node:4153) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓   92 e2e/newest.spec.ts:213:1 › at 10 minutes without a picture everything turns at once: the page can’t see the barn, and since when (25.8s)
+
+  ✓   94 e2e/newest.spec.ts:311:1 › a question that fails at once leaves the page as it is for 5 seconds, and «Prøv igjen» asks at once (17.0s)
+
+  ✓   95 e2e/newest.spec.ts:364:1 › a download that stalls for 5 seconds is no answer either, with and without an earlier picture, and is started again (27.0s)
+
+  ✓   93 e2e/newest.spec.ts:258:1 › when the receiver does not answer the page says so within 5 seconds, never in amber, and finds its way back (57.1s)
+
+  ✓   97 e2e/newest.spec.ts:421:1 › an answer and a picture that each take 3 seconds are not a stall: the picture is fetched once and shown (7.1s)
+
+  ✓   98 e2e/newest.spec.ts:438:1 › a download that stops halfway is no answer, counted from the last that came (9.1s)
+
+  ✓   99 e2e/newest.spec.ts:462:1 › a picture that can’t be drawn goes on reading as no contact, and one the browser never finishes drawing is fetched again (21.1s)
+
+  ✓   96 e2e/newest.spec.ts:395:1 › a picture on its way over a slow link is contact, also after a question that failed (55.0s)
+
+  ✓  100 e2e/newest.spec.ts:483:1 › taken up after two hours the page fetches, over a dimmed picture, and does not say what it knew or count the sleep (16.7s)
+
+  ✓  102 e2e/newest.spec.ts:552:1 › a phone whose clock is an hour wrong shows the same age (1.2s)
+
+  ✓  101 e2e/newest.spec.ts:538:1 › a slow answer does not make the picture older (5.1s)
+
+  ✓  104 e2e/newest.spec.ts:601:1 › on a phone on its side the picture, the age and the facts are all on the screen (10.8s)
+
+  ✓  103 e2e/newest.spec.ts:568:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again (22.3s)
+
+  ✓  105 e2e/newest.spec.ts:650:3 › «Se natta», «Merkinger» and «Tall for 7 dager» stand still with a new picture, one 38 min old and no answer, and «Prøv igjen» fits between (16.2s)
+
+  ✓  106 e2e/newest.spec.ts:650:3 › «Se natta», «Merkinger» and «Tall for 7 dager» stand still with a new picture, one 52 t 48 min old and no answer, and «Prøv igjen» fits between (16.1s)
+
+  ✓  107 e2e/newest.spec.ts:650:3 › «Se natta», «Merkinger» and «Tall for 7 dager» stand still with a new picture, one 120 t 48 min old and no answer, and «Prøv igjen» fits between (15.8s)
+ ELIFECYCLE  Test failed. See above for more details.
