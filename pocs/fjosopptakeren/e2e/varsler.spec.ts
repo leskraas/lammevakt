@@ -1,6 +1,7 @@
 import { join } from 'node:path'
-import { devices, expect, type Browser, type BrowserContext, type Page } from '@playwright/test'
-import { asksFor, expectGoodPage, KEY, makeKeyPair, makePhone, takeUp, test, type Barn } from './barn'
+import { devices, expect, type Browser, type Page } from '@playwright/test'
+import { asksFor, expectGoodPage, KEY, makeKeyPair, takeUp, test, type Barn } from './barn'
+import { deliver, giveSubscription, onPhone, tapAlert } from './phone'
 
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: devices['Pixel 7'].userAgent }
 test.use({ channel: 'chromium', userAgent: PHONE.userAgent }) // the headless shell always says no to notifications
@@ -14,47 +15,6 @@ async function look(page: Page, name: string) {
   await expectGoodPage(page)
   if (SHOTS) await page.screenshot({ path: join(SHOTS, `${name}.png`) })
 }
-
-/** Chromium here can't reach a push service. This phone subscribes with our stand-in instead, by the browser's rule that a subscription keeps its key. */
-async function giveSubscription(context: BrowserContext, barn: Barn, path: string) {
-  const { read, ...keys } = makePhone()
-  await context.grantPermissions(['notifications'])
-  await context.addInitScript(({ endpoint, keys }) => {
-    const toBytes = (key: string) => Uint8Array.from(atob(key.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0)).buffer
-    const held = () => {
-      const key = localStorage.getItem('push')
-      return key && ({
-        endpoint, options: { applicationServerKey: toBytes(key) }, toJSON: () => ({ endpoint, keys }),
-        unsubscribe: async () => (localStorage.removeItem('push'), true),
-      } as unknown as PushSubscription) || null
-    }
-    PushManager.prototype.getSubscription = async () => held()
-    PushManager.prototype.subscribe = async (options) => {
-      const old = localStorage.getItem('push'), key = options!.applicationServerKey as string
-      if (old && old !== key) throw new DOMException('Another key', 'InvalidStateError')
-      localStorage.setItem('push', key)
-      return held()!
-    }
-  }, { endpoint: `${barn.push.url}${path}`, keys })
-  return { path, /** The alerts sent to it so far, as it reads them. */ got: () => barn.push.got.filter((one) => one.path === path).map(({ body }) => read(body)) }
-}
-
-/** Hands an alert to the page's service worker, as the push service would. */
-async function deliver(page: Page, alert: object) {
-  const session = await page.context().newCDPSession(page)
-  const found = new Promise<string>((resolve) => session.on('ServiceWorker.workerRegistrationUpdated', ({ registrations }) => { if (registrations[0]) resolve(registrations[0].registrationId) }))
-  await session.send('ServiceWorker.enable')
-  await session.send('ServiceWorker.deliverPushMessage', { origin: new URL(page.url()).origin, registrationId: await found, data: JSON.stringify(alert) })
-  await session.detach()
-}
-/** What stands on the phone's lock screen. */
-const onPhone = (page: Page) => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map(({ title, body, tag }) => ({ title, body, tag })))
-/** Taps the one alert there is. Playwright can't, so the worker is told that it was tapped. */
-const tapAlert = (context: BrowserContext) => context.serviceWorkers()[0].evaluate(async () => {
-  const self = globalThis as any
-  const [notification] = await self.registration.getNotifications()
-  self.dispatchEvent(new self.NotificationEvent('notificationclick', { notification }))
-})
 
 const second = async (browser: Browser, barn: Barn, name: string) => {
   const context = await browser.newContext(PHONE)

@@ -8,7 +8,7 @@ type Made = ['lamb' | 'helped', string]
 /** Makes these marks with the page's own way of saving one: a tap is held back, and sent once for each with its kind and time. */
 async function mark(page: Page, barn: Barn, marks: Made[]) {
   await page.goto(barn.url)
-  const tapped = page.waitForRequest((request) => request.method() === 'POST')
+  const tapped = page.waitForEvent('requestfailed', (request) => request.method() === 'POST') // held back for sure, before the way is open again
   await page.route('**/_serverFn/**', (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()))
   await page.getByRole('button', { name: 'Lam født nå' }).tap()
   const tap = await tapped

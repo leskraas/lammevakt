@@ -281,7 +281,7 @@ body > .lv-edge { position: fixed; }
   .lv-page:has(.lv-shot) .lv-foot { padding-bottom: 8px; } .lv-page .lv-none { margin: 0 0 0 16px; }
 }
 
-/* From one page to another. The page itself is there at once, so a tap in the middle of a move goes to it. */
+/* From one page to another. A tap in the middle of a move ends it: router.tsx. */
 ::view-transition { pointer-events: none; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .16s; }
 @media (max-width: 700px) and (prefers-reduced-motion: no-preference) {

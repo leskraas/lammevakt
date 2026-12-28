@@ -26,5 +26,13 @@ async function go(path) {
   const page = all.find(({ focused }) => focused) ?? all[0]
   if (!page) return clients.openWindow(path)
   await page.focus().catch(() => {}) // refused without a real tap, and the page must be opened all the same
-  if (new URL(page.url).pathname !== path) await page.navigate(path).catch(() => clients.openWindow(path))
+  if (!(await goesItself(page, path))) await page.navigate(path).catch(() => clients.openWindow(path))
 }
+
+/** The open page is asked to go there (src/alerts.ts), since loading it again would lose the marks that wait. Its `url` says only what it was loaded with, not where it is. No answer in a second: it has no script to go with. */
+const goesItself = (page, path) => new Promise((done) => {
+  const { port1, port2 } = new MessageChannel()
+  port1.onmessage = () => done(true)
+  setTimeout(done, 1_000, false)
+  page.postMessage({ open: path }, [port2])
+})

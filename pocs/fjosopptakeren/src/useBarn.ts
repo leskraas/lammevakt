@@ -14,7 +14,7 @@ export function useBarn() {
   const ask = useCallback(async (options: { signal: AbortSignal }) => {
     if (!wanted.current) return newest(options)
     const told = await newestAndHours(options)
-    if (told.hours) {
+    if (told.hours && told.picture) { // before the first picture there are none, and the ones from then would say that all is seen
       wanted.current = false
       setHours(told.hours)
     }

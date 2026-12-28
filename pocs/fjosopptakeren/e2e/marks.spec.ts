@@ -468,7 +468,7 @@ for (const [what, databaseUrl, why] of [
       await page.goto(barn.url)
       await expect(page.getByText('Kameraet sender')).toBeVisible()
       await expect.poll(() => asked.length, inTime).toBeGreaterThan(1)
-      expect(barn.log()).not.toMatch(/DATABASE_URL|not stored/)
+      expect(barn.log()).not.toMatch(/DATABASE_URL|not stored|not read/)
 
       await lamb(page).tap()
       await expect(bar(page)).toHaveText(/^Lam født \d\d:\d\d er ikke lagret\.Prøv igjen$/, inTime)

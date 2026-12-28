@@ -1,44 +1,37 @@
 # Natta: the last day, one picture for each ten minutes
 
-`pocs/fjosopptakeren/src/routes/natta.tsx`, at `/natta`.
+`pocs/fjosopptakeren/src/routes/natta.tsx`, at `/natta`, a tab.
 
 ## Sub-features
 
-- «Se natta» on Fjøset opens it; «Fjøset» at the top goes back.
-- «Siste døgn til 06:41», then dates («7. april») and hours («06»), newest first, three pictures across. Each is the
-  first in its ten minutes, with its own time under it. Ten minutes without a picture are left out.
-- Each gap over 10 minutes, counted from every picture and not only the small ones, is a dashed row
-  under the first picture after it, «37 min uten bilder» and «23:41–00:18». Its hour says «1 hull». A gap from before
-  the day has its date and its whole length: «5. april 22:10–09:55». One going on now is on top in amber: «06:03–nå».
-- Beside «Siste døgn til 06:41»: «2 hull over 10 min» or «Ingen hull over 10 min». Under it a line over the 24 hours:
-  filled where pictures came, dashed in a gap and before the camera's first picture ever, an amber frame for a gap
-  going on now. It can't be tapped.
+- The date in the header, then the strip of the last eight hours: «Ingen hull over 10 min», «Hull 23:41–00:18», «Hull fra 06:03» while one goes on, with the date
+  when it began over 20 hours ago, or «3 hull over 10 min». One of the 48 strokes for each ten minutes: a stroke with pictures, a small dot in a gap and before the camera's first
+  picture ever, an open amber frame while a gap goes on, a tall white stroke for a mark made on this visit.
+- Under it small pictures, newest first, three across: the first in each ten minutes, whole in a 16:9 box, with its own time under. Four hours at first, and four more for each tap on
+  «Vis fire timer til», up to 24. A new date has its heading, «6. april».
+- Each gap over 10 minutes, counted from every picture, is a dashed row where it was: «37 min uten bilder, 23:41–00:18». One from before the day has its date and whole length:
+  «5. april 22:10–09:55». One going on now is on top in amber: «06:03–nå».
 - Times are Norwegian, and the day is counted from the receiver's clock, whatever the phone is set to.
-- A picture is whole in a 3:2 box, with bars when it has another shape. The box is there before the picture.
-- The end: «Døgnet starter 6. april 06:41», or «Første bilde kom 04:12» when nothing came before the day.
-- A small picture is fetched when it is less than 300 px from the screen, 23 of 145 on opening at 390 × 844. One that
-  can't be fetched is a dashed box of the same size with its time. After a new day has come, or on the way back from ten
-  minutes, it is tried again when it is near the screen.
-- «Henter natta» until the answer comes. After 5 seconds without one, or at once when the question fails:
-  «Får ikke kontakt med Lammevakt» and «Prøv igjen», «Prøver» while it asks. Never amber. When the day then comes the
-  focus is on the heading «Natta», or on the picture that was opened when the farmer came from its ten minutes.
-- When the phone is taken up again the page asks once and shows the new day, «til 07:12», with its count, line and gaps,
-  also when one of its ten minutes is open then. Without an answer the old day stays, all of it, with its old «til …» and
-  nothing else said. It never asks while the farmer looks, so «nå» in a gap is as old as «til …». On the way back to a
-  newer day the opened picture stands where it stood when it was tapped. Has it left the day, the focus is on «Natta».
-- «Venter på det første bildet» when the camera has never sent anything.
+- The end, when all 24 hours are shown: «Døgnet starter 6. april 06:41», or «Første bilde kom 04:12» when nothing came before the day.
+- A small picture is fetched when it is less than 300 px from what is seen. One that can't be fetched is a dashed box of the same size with its time. After a new day has come, or on the
+  way back from ten minutes, it is tried again when it is near.
+- «Henter natta» until the answer comes, with the strip, the boxes and the times in their places, and nothing moves when the pictures come. After 5 seconds without one, or at once when the question fails:
+  «Får ikke kontakt med Lammevakt.» and «Prøv igjen». Never amber. When the day then comes the focus is on the heading, or on the picture that was opened when the farmer came from its ten minutes.
+- When the phone is taken up again the page asks once and shows the new day, also when one of its ten minutes is open then. Without an answer the old day stays. It never asks while the farmer
+  looks. On the way back to a newer day the opened picture stands where it stood when it was tapped. Has it left the day, the focus is on «Natta».
+- «Ingen bilder ennå» when the camera has never sent anything.
+- Last on the page, in every state, the ways to [«Merkinger»](marks.md) and [«Tall for 7 dager»](numbers.md).
 - Each picture is a link to [its ten minutes](ten-minutes.md).
-
 
 ## Driving it with Playwright
 
 Launch the receiver and the app as [newest-picture.md](newest-picture.md) says, and open `http://127.0.0.1:14110/natta`.
 
-- What the page knows is `getByRole('status')`: «Henter natta», «Får ikke kontakt med Lammevakt», «Siste døgn til 06:41 2 hull over 10 min» or «Venter på det første bildet».
-- A picture is `getByRole('img', { name: 'Bilde fra fjøset, 06:40' })` in a `link` named «Bilder fra 06:40»; dates are `h2`, hours `h3`.
-- A gap is a `listitem` with «uten bilder». The line is `getByRole('img', { name: 'Siste døgn: 2 hull over 10 min' })`.
+- A picture is `getByRole('img', { name: 'Bilde fra fjøset, 06:40' })` in a `link` named «Bilder fra 06:40»; dates are `h2`.
+- A gap is a `listitem` with «uten bilder». The strip is `getByRole('img', { name: /^Bilder de siste åtte timene/ })`, and its strokes are `.lv-strokes g > *`.
+- What scrolls is `.lv-main-part`, not the window; with the text at 200 % it is `.lv-page`.
 - Fill a day in the shell that launched the receiver, with a JPEG a browser can draw. 5 seconds apart is 17,280
-  pictures and 144 or 145 small ones, since the day can start inside a ten minutes. Oldest first, as a camera sends them.
+  pictures and 144 or 145 small ones when all is shown, since the day can start inside a ten minutes. Oldest first, as a camera sends them.
   Each `38-0` or `200-163` after the 5 is a gap, from and to so many minutes ago:
 
 ```bash

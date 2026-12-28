@@ -22,6 +22,18 @@ export function onChange(listener: () => void) {
   }
 }
 
+/** Calls with the page an alert is about when one is tapped while the app is open, and tells the service worker that it is taken care of (public/sw.js). */
+export function onTapped(go: (path: string) => void) {
+  const container = navigator.serviceWorker as ServiceWorkerContainer | undefined
+  const listen = ({ data, ports: [answer] }: MessageEvent) => {
+    if (typeof data?.open !== 'string' || !answer) return
+    answer.postMessage(true)
+    go(data.open)
+  }
+  container?.addEventListener('message', listen)
+  return () => container?.removeEventListener('message', listen)
+}
+
 export const thisDevice = (): Device => (isComputer() ? 'PC-en' : 'telefonen')
 
 const registered = () => navigator.serviceWorker?.getRegistration()

@@ -14,7 +14,9 @@
 - An upload that is cut off, not a JPEG, too big, one too many (in a
   minute or at once) or aimed outside its folder is not stored, and the log says why.
 - An unknown camera gets its own answer.
-- Counts wrong farm codes: the tenth within 10 minutes, and every try for 10 minutes after it, is refused.
+- Counts wrong farm codes: the tenth within 10 minutes, and every try for 10 minutes after it, is refused. Only an app from before #201 asks.
+- Keeps the app's list of who is in, as hashes, and answers for one of them ([access.md](access.md)).
+- Notices that no picture has come for 10 minutes, and that they are back, and asks the app to tell the phones ([alerts.md](alerts.md)).
 - Gives the app a pass for 15 minutes, which opens the upload account and its logins, and nothing else.
 - Nothing without the app's key or a pass, but for the page that finds the camera ([camera-page.md](camera-page.md)).
 - The receiver does not start with wrong settings.
@@ -23,7 +25,7 @@
 
 Launch it as [the guide](../README.md) says. The app's addresses are
 `GET /cameras/<camera>/newest`, `GET /cameras/<camera>/day`, `GET /cameras/<camera>/week` ([numbers.md](numbers.md)),
-`GET /cameras/<camera>/setup`, `GET /cameras/<camera>/ten-minutes/<YYYY-MM-DDTHH:M0Z>`, `GET /cameras/<camera>/pictures/<id>`, `POST /cameras/<camera>/pass`, `POST /code/right` and
+`GET /cameras/<camera>/setup`, `GET /cameras/<camera>/ten-minutes/<YYYY-MM-DDTHH:M0Z>`, `GET /cameras/<camera>/pictures/<id>`, `POST /cameras/<camera>/pass`, `PUT /access`, `POST /access`, `GET /alerts`, `POST /code/right` and
 `POST /code/wrong`. With a pass and not the key: `GET /kamera/pass`.
 
 ## Driving it over FTP
@@ -128,6 +130,18 @@ setup cam-2                    # its own user, and three null
 A pass, with `$PASS` from the `curl` in [camera-page.md](camera-page.md): `/kamera/pass` gives 200 with it, and 401 with the key;
 every other address gives 401 with it; and `grep -c "$PASS" "$QA_DIR/log"` prints 0.
 
+The list of who is in, and the limit for the alerts:
+
+```bash
+hash=$(printf %s made-up | sha256sum | cut -c1-64)
+ask /access -X PUT -H "Authorization: Bearer $KEY" -d "{\"number\": 1000, \"accesses\": {\"$hash\": 7}}"   # {"number": 1000}. An older number changes nothing, and the answer has the one it keeps
+ask /access -X POST -H "Authorization: Bearer $KEY" -d "{\"hash\": \"$hash\"}"                          # {"access": 7}, and {"access": null} for a hash it doesn't know
+ask /access -X PUT -H "Authorization: Bearer $KEY" -d '[]'                                             # 400 {"error": "not a list"}
+ask /alerts -H "Authorization: Bearer $KEY"                                                              # {"minutes": 10}
+```
+
+Do this on a receiver without an app: the made-up list takes the place of the app's own.
+
 The count of farm codes. It needs a receiver that has just started, since only a restart or 10 minutes forgets it:
 
 ```bash
@@ -142,7 +156,7 @@ Wrong settings: change one thing in a copy of the settings file and start the
 receiver with it. It exits with code 1 and one line, `receiver not started:
 <what is wrong>`, for a missing or empty `key`, an account with an empty
 password, an account name such as `Cam_1`, `"cam/1"` or `anonymous`, a `passive_address`
-that is not an IPv4 address, and `passive_ports` that are not `[first, last]`. The line never
+that is not an IPv4 address, `passive_ports` that are not `[first, last]`, and an `app` under `[alerts]` that is no address. The line never
 holds the key or a password.
 
 ## Gotchas

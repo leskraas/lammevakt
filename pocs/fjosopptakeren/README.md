@@ -162,7 +162,7 @@ Open the link in Safari and say your name there first, then add the page to the 
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
 uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
-`docs/agents/verify/features/newest-picture.md`, and `connect-camera.md`, `pc-way.md`, `natta.md`, `ten-minutes.md`, `marks.md` and `alerts.md` beside it.
+`docs/agents/verify/README.md`, which has a file for each part. `SHOTS=<folder> pnpm exec playwright test` also keeps pictures of the pages.
 
 ## The receiver
 

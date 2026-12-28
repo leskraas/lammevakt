@@ -1,7 +1,7 @@
-import { createRootRoute, HeadContent, Link, Outlet, Scripts } from '@tanstack/react-router'
+import { createRootRoute, HeadContent, Link, Outlet, Scripts, useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { askingFromHome, isSafariOnPhone } from '../access'
-import { confirmAlerts } from '../alerts'
+import { confirmAlerts, onTapped } from '../alerts'
 import { AppLight } from '../EdgeLight'
 import { head } from '../head'
 import { MarksSaid } from '../MarkButtons'
@@ -17,6 +17,8 @@ const RealWay = (props: WayProps) => <Link {...props} to={props.to as '/'} /> //
 function Root() {
   useAskedFromHome()
   useConfirmedAlerts()
+  const navigate = useNavigate()
+  useEffect(() => onTapped((path) => void navigate({ to: path as '/' })), [])
   return (
     <html lang="nb">
       <head><HeadContent /></head>

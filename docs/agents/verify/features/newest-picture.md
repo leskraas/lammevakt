@@ -4,59 +4,49 @@
 
 ## Sub-features
 
-- The newest picture, whole, and «Kom 03:12:08» in Norwegian time.
-- The age, «8 sek siden siste bilde», counting by itself. The header says «Kameraet sender» while it is under 1 minute
-  and «Venter» from then on.
-- From 10 minutes without a picture: «Ser ikke fjøset», «38 min uten bilder» and «Ingen bilder siden 02:34», in
-  amber, with the picture dimmed and tagged «Gammelt bilde, 02:34». Everything turns in the same frame. A time more
-  than 20 hours old has its date.
-- «Får ikke kontakt med Lammevakt», «Vet ikke», «5 sek uten svar» and «Prøv igjen», 5 seconds after the first question
-  without an answer, or when nothing has come of a picture's download for 5 seconds. Never amber. An earlier picture
-  stays, with «Bilde 03:08:00, 4 min gammelt», dimmed from 1 minute. More than 20 hours old, it has its date and its age
-  in whole hours: «Bilde 28. september 20:08:58, 52 t gammelt». The page goes on asking and comes back by itself.
-- A new picture takes the old one's place within 15 seconds without a reload, together with its time and age.
-- «Henter siste bilde» until the first picture can be drawn or 5 seconds have gone, and when the phone is taken up
-  again, over the last picture, dimmed from 1 minute. The time the phone slept does not count as «uten svar».
-- On a slow link a download goes on while the page asks, one at a time, for as long as something keeps coming. Until
-  the new picture can be drawn the old one stays, with its own time and age. If that one is 10 minutes old or more the
-  page says «Henter siste bilde» over it, since the receiver has a newer one.
-- «Se natta» and «Merkinger», side by side 407 px from the top at 390 px, open [Natta](natta.md) and [the marks](marks.md). At
-  250 px and narrower «Merkinger» stands below. They and «Tall for 7 dager» stand still with a new picture, an old one (to
-  six weeks, in any month) and no answer. Under 390 px they stand 20 px lower than the words of today
-  need, since there the longest words take one line more, under 320 px 40, at 276 px and narrower 90, and at 219 px and narrower 110.
-- «Tall for 7 dager», right after the room for «Prøv igjen», 571 px from the top at 390 px, opens [the numbers](numbers.md). It is last on
-  the page, so a short screen has to scroll to it from under [the two marks](marks.md).
-- On a phone on its side (at most 500 px high and at least 560 wide) the picture is as high as the screen, with the rest in a 264 px column on its
-  right. «Se natta» and «Merkinger» stand side by side there, and «Prøv igjen» or «Koble til kamera» on a line of its own under them. None of the
-  three links moves with an answer or without, for a picture up to 1000 hours old. At 844 × 390 all of it is above [the two marks](marks.md) but «Tall for 7 dager»,
-  which is scrolled to. With a home indicator, or lower as with the browser's bars, «Prøv igjen» and «Koble til kamera» are partly or wholly under
-  the two marks until the page is scrolled.
-- «Venter på det første bildet» before the camera has sent anything. Then, and only then, «Koble til kamera» stands where
-  «Prøv igjen» would, and opens [its page](connect-camera.md).
+- «Fjøset» at `/`, a tab: the newest picture, whole and edge to edge, with its own blurred copy behind the page, and how old it is, «8 sek siden siste bilde», counting by itself. The header says «Kameraet sender».
+- From a minute without a picture: «Ser ikke fjøset», «4 min uten bilder», «Siste bilde 02:34», «Grense 10 min», the picture dimmed and tagged «Gammelt bilde, 02:34», and «Sjekk kameraet», which
+  opens [«Kameraet»](farm.md). From 10 minutes the header and the number are amber, in the same frame as the words on the strip turn. A time more than 20 hours old has its date.
+- The strip of the last eight hours, as on [Natta](natta.md). While no pictures come its words are about the [alert](alerts.md).
+- «Får ikke kontakt med Lammevakt.», «Vet ikke», «Sist kontakt 22:02. Ingen varsler kommer fram så lenge det varer.» and «Prøv igjen», 5 seconds after the first question without an answer, or when nothing has
+  come of a picture's download for 5 seconds. Never amber. An earlier picture stays, dimmed and tagged at once. The page goes on asking and comes back by itself.
+- A new picture takes the old one's place within 15 seconds without a reload, together with its age.
+- «Henter siste bilde» until the first picture can be drawn or 5 seconds have gone, and when the phone is taken up again, over the last picture. The time the phone slept does not count as silence.
+- On a slow link a download goes on while the page asks, one at a time, for as long as something keeps coming. Until the new picture can be drawn the old one stays, with its own age. If that one is 10
+  minutes old or more the page says «Henter siste bilde» over it, since the receiver has a newer one.
+- Before the camera has sent anything: a dashed frame with «Ingen bilder ennå», «Kameraet er ikke koblet til.», and «Koble til kameraet», which opens [its page](connect-camera.md).
+- [The two marks](marks.md) and the tabs never move between these states, with or without the strip over the marks. With the text at 200 % (195 px) the page scrolls as one column, and only the order holds.
+- On a phone on its side (at most 480 px high and at least 560 wide) the picture is to the left, 55 % of the width, and the number, the marks and the buttons to the right, over the tabs in one line.
+- On a laptop «denne PC-en» stands for «denne telefonen».
 
 ## How to get to it
 
 Launch the receiver as [the guide](../README.md) says, then in the same shell, from the repo root:
 
 ```bash
-export APP_PORT=14110
 pnpm --dir pocs/fjosopptakeren install --frozen-lockfile && pnpm --dir pocs/fjosopptakeren build
+export $(node -e 'const p = crypto.createECDH("prime256v1"), pub = p.generateKeys("base64url")
+console.log(`VAPID_PUBLIC_KEY=${pub} VAPID_PRIVATE_KEY=${Buffer.concat([Buffer.alloc(32), p.getPrivateKey()]).subarray(-32).toString("base64url")}`)')   # made for this run, never a real one
 RECEIVER_URL="http://127.0.0.1:$PORT" RECEIVER_KEY="$KEY" FARM_CODE=lam-eksempel DATABASE_URL=memory HOST=127.0.0.1 PORT=$APP_PORT \
   node pocs/fjosopptakeren/.output/server/index.mjs > "$QA_DIR/app-log" 2>&1 & APP=$!
 ```
 
-It is ready when `curl` of `http://127.0.0.1:14110/` answers 401. The page asks for the code first, `lam-eksempel`:
-[farm-code.md](farm-code.md). Stop it with `kill $APP`, before the guide's cleanup.
+It is ready when `curl` of `http://127.0.0.1:14110/` answers 401. Make a link, open it on the phone, write a name and tap «Bli med»:
+
+```bash
+curl -s -X POST -H "Authorization: Bearer $KEY" "http://127.0.0.1:$APP_PORT/invitasjon"
+```
+
+It works once: [access.md](access.md). Stop the app with `kill -9 $APP`, before the guide's cleanup.
 It shows the camera `cam-1`; `CAMERA=cam-2` in front shows another.
 
 ## Driving it with Playwright
 
-- The picture is `getByRole('img', { name: /bilde fra fjøset/ })`, «Siste» or «Gammelt» in front, the sentence under it an `h2`. With a
-  picture the age stands there instead, `.lv-num`. The header's state is `getByRole('status').first()`; the last one is the bar over the marks. The buttons are the two marks and
-  «Prøv igjen», «Prøver» while it asks: «Se natta», «Merkinger», «Koble til kamera» and «Tall for 7 dager» are links. The picture's `src` is a `blob:` address: read its bytes with `fetch` in the page.
+- The picture is `getByRole('img', { name: /bilde fra fjøset/ })`, «Siste» or «Gammelt» in front, or `.lv-shot img`; the strip is an `img` too. The number is `.lv-num`, the header's state `.lv-chip`, the strip
+  over the marks `.lv-foot .lv-slip`. The buttons are the two marks and «Prøv igjen», «Prøver» while it asks; the rest are links. The picture's `src` is a `blob:` address: read its bytes with `fetch` in the page.
 - The page asks with a GET to `/_serverFn/` when it is opened, every 5 seconds while `document.hidden` is false, and at once on `visibilitychange`.
   Hold those requests, or the ones to `/bilde/`, with `page.route` to see «Henter siste bilde» for 5 seconds and then
-  «Får ikke kontakt med Lammevakt». `page.route`
+  «Får ikke kontakt med Lammevakt.». `page.route`
   turns the browser's cache off, so count downloads without it, and make the link slow with
   `Network.emulateNetworkConditions`, as `e2e/newest.spec.ts` does.
 - Make the newest picture older with the script under «An older picture». The open page shows it at its next question.
@@ -75,7 +65,7 @@ It shows the camera `cam-1`; `CAMERA=cam-2` in front shows another.
 
 ### An older picture
 
-In the shell that launched the receiver, 4 min 5 s here. With 590 the page turns to «Ser ikke fjøset» while you look:
+In the shell that launched the receiver, 4 min 5 s here. With 590 the number turns amber while you look:
 
 ```bash
 python3 - "$QA_DIR/data/pictures.db" 245 <<'EOF'
