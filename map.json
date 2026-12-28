@@ -271,10 +271,9 @@
       ]
     },
     {
-      "proposal": "hele-appen",
       "title": "Hele Lammevakt når alt er laget",
       "at": "2026-12-28T09:44:56Z",
-      "state": "proposed",
+      "state": "decided",
       "screens": [
         {
           "id": "lammevakt",
@@ -588,10 +587,11 @@
             "sketches/hele-appen-20261228094456/kamera-status.html"
           ]
         }
-      ]
+      ],
+      "issue": 188
     }
   ],
-  "shows": "3905940fee3a",
+  "shows": "43ed3e0c4858",
   "setup": 191,
   "page": {
     "url": "https://claude.ai/artifact/7Ad8qXo3pc2tCEXzya1da8",
