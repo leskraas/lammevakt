@@ -21,14 +21,16 @@ type Props = {
   again?: ReactNode
   /** What this is called when it gets no alerts. */
   noAlertsOn?: 'telefonen' | 'PC-en'
+  /** It has them on, but the receiver sends none. */
+  isOn?: boolean
   marks: ReactNode
 }
 
 /** «Fjøset»: the newest picture, how old it is, and whether any were missing. */
-export function Barn({ status, picture, hours, lambing, slip, again, noAlertsOn, marks }: Props) {
+export function Barn({ status, picture, hours, lambing, slip, again, noAlertsOn, isOn, marks }: Props) {
   const { state } = status
   const isEmpty = state === 'empty'
-  const alertsOff = noAlertsOn && <Way className="lv-slip" to="/varsler">{bellOff}<p>{noAlertsOn === 'PC-en' ? 'Denne PC-en' : 'Denne telefonen'} får ingen varsler</p><span className="lv-word">Slå på</span></Way>
+  const alertsOff = noAlertsOn && <Way className="lv-slip" to="/varsler">{bellOff}<p>{noAlertsOn === 'PC-en' ? 'Denne PC-en' : 'Denne telefonen'} får ingen varsler</p><span className="lv-word">{isOn ? 'Se hvorfor' : 'Slå på'}</span></Way>
   const next = slip ?? (lambing ? <LambingRow {...lambing} />
     : state === 'silent' ? again
     : state === 'gone' ? <Way className="lv-btn" to="/kameraet">Sjekk kameraet</Way>

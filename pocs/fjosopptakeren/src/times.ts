@@ -42,8 +42,6 @@ const when = (clock: Intl.DateTimeFormat) => (at: number, age: number) =>
   (age > DATED ? `${dateOf(at)} ` : '') + clock.format(at)
 export const clockTime = when(minutes)
 export const clockTimeWithSeconds = when(seconds)
-/** The age to say after such a time: whole hours when the time has its date, so the line fits a 390 px phone. */
-export const ageAfterTime = (age: number) => (age > DATED ? age - (age % HOUR) : age)
 
 const dateAndHour = inOslo({ year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric' })
 /** The date and hour the clock in Norway shows, as numbers. The month is from 0, as in Date.UTC. */

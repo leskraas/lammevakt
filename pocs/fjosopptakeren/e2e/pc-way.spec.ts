@@ -47,8 +47,6 @@ async function openOnPc(browser: Browser, address: string, phone: Page) {
   await yes.getByRole('button', { name: 'Slipp inn' }).tap()
   await expect(yes.getByRole('heading', { name: 'PC-en er inne.' })).toBeVisible()
   await yes.close()
-  await expect(title(page)).toHaveText('Fjøset') // the door forgets the address that was typed, so it is typed again
-  await page.goto(address)
   await expect(title(page)).toHaveText('Posisjon: hele bingen i bildet')
   return { page, held }
 }

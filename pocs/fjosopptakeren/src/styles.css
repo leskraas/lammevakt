@@ -34,9 +34,9 @@
 }
 .lv-bare { min-height: 48px; background: none; box-shadow: none; }
 @media (hover: hover) and (pointer: fine) { .lv-btn:hover { filter: brightness(1.12); } }
-.lv-btn:active, .lv-btn:hover:active { transform: scale(.98); filter: brightness(1.25); transition-duration: .1s; }
+.lv-btn:active, .lv-btn:hover:active { transform: scale(.98); background: var(--pressed); filter: none; transition-duration: .1s; }
 .lv-main { background: linear-gradient(#fff, #e3ebe8); box-shadow: none; color: var(--on-fill); font-size: 17px; }
-.lv-main:active, .lv-main:hover:active { filter: brightness(.88); }
+.lv-main:active, .lv-main:hover:active { background: #b4c2bd; }
 .lv-btn[aria-disabled=true] { background: var(--pressed); box-shadow: none; color: var(--text); transform: none; }
 .lv-field { display: block; width: 100%; min-width: 0; height: 58px; padding: 0 20px; border: 1px solid var(--edge); border-radius: 30px; background: #ffffff14; color: var(--text); font: inherit; }
 .lv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; margin: 0; padding: 0; list-style: none; }
@@ -65,6 +65,7 @@ h1:focus { outline: none; } /* the focus only rests here when the button that ha
 .lv-app, .lv-stage, .lv-layer, .lv-fill { height: 100%; }
 .lv-app { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
 .lv-stage { position: relative; overflow: hidden; }
+.lv-page, .lv-sheet { text-wrap: pretty; } .lv-page :is(h1, h2, h3, .lv-btn, .lv-slip), .lv-sheet .lv-btn { text-wrap: balance; } /* no word alone on the last line */
 .lv-layer { position: absolute; inset: 0; background: var(--bg); outline: none; }
 .lv-page { position: relative; isolation: isolate; height: 100%; display: flex; flex-direction: column; overflow: hidden; line-height: 1.4; }
 .lv-page > :not(.lv-behind, .lv-light, .lv-sky, .lv-tabs) { width: 100%; max-width: 600px; margin-inline: auto; }
@@ -140,6 +141,7 @@ button.lv-slip, a.lv-slip { transition: transform .45s var(--spring); } button.l
 
 /* The welcome */
 .lv-sky { position: absolute; z-index: -1; inset: 0 0 auto; height: max(260px, calc(100% - 290px)); -webkit-mask: linear-gradient(#000 78%, #0000); mask: linear-gradient(#000 78%, #0000); }
+.lv-page:has(> .lv-sky) { overflow: hidden auto; } .lv-page:has(> .lv-sky) > .lv-main-part { flex: 1 0 auto; overflow: visible; -webkit-mask: none; mask: none; } /* the picture follows, so that no word slides over the house */
 .lv-sky img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
 .lv-welcome .lv-body { justify-content: flex-end; gap: 10px; padding-top: 240px; }
 .lv-hello { font-size: 40px; font-weight: 650; line-height: 1.03; letter-spacing: -.04em; text-wrap: balance; }
@@ -215,7 +217,7 @@ button.lv-slip, a.lv-slip { transition: transform .45s var(--spring); } button.l
   .lv-page:has(.lv-shot) .lv-body { grid-area: 2 / 2; min-height: 0; overflow: hidden auto; padding: 4px 16px; } .lv-page:has(.lv-shot) .lv-foot { grid-area: 3 / 2; padding: 6px 16px; }
   .lv-page .lv-head { min-height: 46px; padding-block: 0; } .lv-say { font-size: 24px; } .lv-page .lv-num .lv-big { font-size: 40px; } .lv-page .lv-btn, .lv-slip { min-height: 48px; }
   .lv-note { padding-bottom: 4px; } .lv-tabs { padding-bottom: calc(2px + env(safe-area-inset-bottom)); } .lv-tabs > * { grid-auto-flow: column; justify-content: center; align-items: center; gap: 8px; min-height: 44px; padding: 0 !important; font-size: 14px !important; }
-  .lv-lock h1 { padding-top: 6px; } .lv-lock time { font-size: 60px; } .lv-welcome .lv-body { padding-top: 20px; } .lv-sky { opacity: .4; } .lv-light { width: 100%; }
+  .lv-lock h1 { padding-top: 6px; } .lv-lock time { font-size: 60px; } .lv-welcome .lv-body { padding-top: 20px; } .lv-sky { opacity: .4; } .lv-light { width: 100%; opacity: .3; }
   .lv-page .lv-shot .lv-img { width: auto; max-width: 100%; margin-inline: auto; -webkit-mask: linear-gradient(#0000, #000 7%, #000 92%, #0000), linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); -webkit-mask-composite: source-in; mask: linear-gradient(#0000, #000 7%, #000 92%, #0000) intersect, linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); }
 }
 /* The person's own settings */

@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { confirmAlerts, sendTest, turnOff, turnOn, type Hindrance } from '../alerts'
-import { alertMinutes } from '../api'
+import { newest } from '../api'
 import { LIGHT, shine } from '../EdgeLight'
 import { Frame } from '../Frame'
 import { chevronRight } from '../icon'
@@ -23,7 +23,7 @@ type Test = { id: string; state: 'sending' | 'sent' | 'late' | 'failed'; at: num
 
 function Alerts() {
   const { on, device, hindrance, test: shown } = useAlerts()
-  const [minutes, setMinutes] = useState<number | null>(null)
+  const [minutes, setMinutes] = useState<number | null>() // null: the receiver sends none
   const [turning, setTurning] = useState<'working' | 'dismissed' | 'failed'>()
   const [test, setTest] = useState<Test>()
   const mine = useRef<string>(undefined) // the last test, for an answer that comes late
@@ -31,7 +31,7 @@ function Alerts() {
 
   useEffect(() => {
     confirmAlerts()
-    alertMinutes({ signal: AbortSignal.timeout(PATIENCE + 1_000) }).then(setMinutes, () => {})
+    newest({ signal: AbortSignal.timeout(PATIENCE + 1_000) }).then((said) => setMinutes(said.alertMinutes), () => {})
   }, [])
   // When the page opens, and when the button that had the focus has gone.
   useEffect(() => {
@@ -84,8 +84,9 @@ function Alerts() {
   } else if (!on && turning === 'dismissed') says = `Ikke slått på. ${capital(device)} har ikke fått lov ennå.`
   else if (!on && turning === 'failed') says = 'Ikke slått på. Får ikke kontakt med Lammevakt.'
 
-  const forHow = minutes === null ? 'en stund' : `${minutes}\u00a0min`
+  const forHow = minutes === undefined ? 'en stund' : `${minutes}\u00a0min`
   const isAble = on || !hindrance
+  const isSet = minutes !== null
   return (
     <Frame back={{ to: '/garden', label: 'Gården' }} tab="/garden" foot={<>
       {slip}
@@ -95,9 +96,10 @@ function Alerts() {
     </>}>
       <div className="lv-body">
         {on === undefined ? <h1 className="lv-say" tabIndex={-1}>Varsler</h1> : <>
-          <h1 className="lv-say" tabIndex={-1}>{on ? 'Varsler er på.' : 'Varsler er av.'}</h1>
+          <h1 className="lv-say" tabIndex={-1}>{!on ? 'Varsler er av.' : isSet ? 'Varsler er på.' : 'Varsler kommer ikke ennå.'}</h1>
           <p className="lv-muted">
-            {on ? `Denne ${device} får ett varsel når det ikke har kommet bilder på ${forHow}, og ett når de er tilbake.`
+            {isAble && !isSet ? 'Lammevakt varsler ikke ennå når bildene stopper. Maskinen som tar imot bildene, må settes opp først.'
+              : on ? `Denne ${device} får ett varsel når det ikke har kommet bilder på ${forHow}, og ett når de er tilbake.`
               : hindrance ? WHY[hindrance](device)
               : `Slå dem på, så får denne ${device} ett varsel når det ikke har kommet bilder på ${forHow}, og ett når de er tilbake.`}
           </p>

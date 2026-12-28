@@ -17,7 +17,7 @@ export const Route = createFileRoute('/inn')({
 })
 
 const NO_CONTACT = 'Får ikke kontakt med Lammevakt. Prøv igjen.'
-const goIn = () => location.replace('/') // not in the history: the invitation is used
+const goIn = () => location.replace(new URLSearchParams(location.search).get('til') === 'stegene' ? '/kamera/pc' : '/') // not in the history: the invitation is used
 
 const KEPT = 'bli-med'
 /** This phone's key for its tap. Kept while the tab is open, so the tap is the same one also when the page was loaded again after an answer that got lost. */
@@ -125,9 +125,16 @@ const Closed = ({ say, why, foot }: { say: string; why?: string; foot: React.Rea
 function OnlyName({ failed, busy, onJoin }: { failed?: string; busy: boolean; onJoin: (name: string) => void }) {
   const [name, setName] = useState('')
   const field = useRef<HTMLInputElement>(null)
+  function withoutName() {
+    document.cookie = 'uten-navn=ja; path=/; max-age=3600; samesite=lax' // asked again in an hour
+    goIn()
+  }
   const go = () => { if (!busy) name.trim() ? onJoin(name) : field.current?.focus() }
   return (
-    <Frame title="Lammevakt" className="lv-name" foot={<button className="lv-btn lv-main" aria-disabled={busy} onClick={go}>{busy ? 'Lagrer' : 'Fortsett'}</button>}>
+    <Frame title="Lammevakt" className="lv-name" foot={<>
+      {failed && <button className="lv-btn lv-bare" onClick={withoutName}>Se fjøset uten navn</button>}
+      <button className="lv-btn lv-main" aria-disabled={busy} onClick={go}>{busy ? 'Lagrer' : 'Fortsett'}</button>
+    </>}>
       <div className="lv-body">
         <h2 className="lv-say">Du er alt inne.</h2>
         <p className="lv-muted">Koden på gården er borte. Nå er du med med navn, og merkingene dine er her fortsatt.</p>

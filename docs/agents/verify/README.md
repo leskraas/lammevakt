@@ -3,15 +3,16 @@
 Each POC has its own file in `features/`: how QA launches it, drives it on a
 phone viewport with Playwright, and what counts as evidence.
 
-- `pocs/fjosopptakeren`, the farmer's page «Fjøset». Drive it on a phone viewport
+- `pocs/fjosopptakeren`, Lammevakt. Its first page, «Fjøset»: drive it on a phone viewport
   with Playwright, with a receiver behind it: [features/newest-picture.md](features/newest-picture.md).
   Its page «Natta», the last day: [features/natta.md](features/natta.md).
   Its page «Tall for 7 dager»: [features/numbers.md](features/numbers.md).
   Its page «Koble til kamera»: [features/connect-camera.md](features/connect-camera.md).
   «Bruk en PC» under it, the steps on a PC: [features/pc-way.md](features/pc-way.md).
   «Lam født nå» and «Måtte hjelpe», also in the ten minutes, and its page «Merkinger»: [features/marks.md](features/marks.md).
-  Its page «Varsler», which no page links to yet: [features/alerts.md](features/alerts.md).
-  It opens with the farm's code: [features/farm-code.md](features/farm-code.md).
+  «Varsler» and the alerts that come, and «Gården», which leads there: [features/alerts.md](features/alerts.md).
+  Who gets in, and how to get in for a test: [features/access.md](features/access.md).
+  «Se en natt», the example night: [features/se-en-natt.md](features/se-en-natt.md).
   Every picture from ten minutes: [features/ten-minutes.md](features/ten-minutes.md).
 - `pocs/fjosopptakeren`, the receiver, has no screen but the one below. Drive it over FTP and HTTP:
   [features/receiver.md](features/receiver.md). The sections below are its own.
@@ -60,7 +61,7 @@ sample images to a local receiver.
 
 ## Budgets
 
-For «Fjøset», «Koble til kamera», «Natta» with its ten minutes, «Tall for 7 dager» and «Merkinger», set from what they do on 2026-12-24. `pnpm --dir pocs/fjosopptakeren test` measures them all.
+Set from what the pages do on 2026-12-28. `pnpm --dir pocs/fjosopptakeren test` measures them all.
 
 | What | Limit |
 | --- | --- |
@@ -71,7 +72,12 @@ For «Fjøset», «Koble til kamera», «Natta» with its ten minutes, «Tall fo
 | Saves (POST to `/_serverFn/`) for each mark on «Fjøset» or in ten minutes, and questions to the database while «Fjøset» or ten minutes is open | 1, and 1 more for each new tap on one that is not stored; 0 |
 | Questions to `/_serverFn/` when «Merkinger» is opened, each with one query to the database, and pictures fetched, also with 60 marks | 1, and 1 for each tap on «Prøv igjen»; none when it becomes visible again; 0 pictures |
 | What takes a mark back (POST to `/_serverFn/`) | 1 for each tap on «Angre» or its «Prøv igjen», unless one is on its way |
-| Questions to `/_serverFn/` when «Varsler» is opened, and for each tap on «Slå på varsler» | 0; 1 for the key and 1 save |
+| Questions to `/_serverFn/` when «Varsler» is opened, for a tap on «Slå på varsler», on «Prøv varselet» and on «Slå av varsler» | 1 for the limit, and 1 save when alerts are on; 1 for the key, 1 save and 1 test; 1; 1 |
+| Saves (POST to `/_serverFn/`) from any other page of a phone with alerts on | 1 each time the app is loaded, and none while a page stays open; 0 with alerts off |
+| Questions to `/_serverFn/` when «Gården» is opened, when it is taken up again, and while it stays open | 1 to the receiver and 1 to the database, with 1 save more when the app is loaded there with alerts on; 2; 0 |
+| Questions to the database for the person's own access while the receiver answers | 0 |
+| Questions from «Se en natt», of any kind, after it has loaded | 0 |
+| Alerts for one gap to one phone | 1 when the pictures stop and 1 when they are back |
 | Questions to `/_serverFn/` when «Natta» is opened, and the size of the answer | 1, under 20 kB for a day without gaps; under 35 kB with 144 gaps, the most a day can have |
 | Questions to `/_serverFn/` when ten minutes are opened from «Natta», for each ten minutes gone on into, for ones that are over gone back into, and on the way back to «Natta» | 1, 1, 0, 0 |
 | Questions to `/_serverFn/` while «Natta», or ten minutes opened from it, stays open | 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» |

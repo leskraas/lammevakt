@@ -14,7 +14,9 @@
 - An upload that is cut off, not a JPEG, too big, one too many (in a
   minute or at once) or aimed outside its folder is not stored, and the log says why.
 - An unknown camera gets its own answer.
-- Counts wrong farm codes: the tenth within 10 minutes, and every try for 10 minutes after it, is refused.
+- Says how long without pictures gives an alert, asks the app to send it, and again until it has ([alerts.md](alerts.md)).
+- Keeps a copy of who is in, for the app.
+- Counts wrong farm codes, for an app from before: the tenth within 10 minutes, and every try for 10 minutes after it, is refused.
 - Gives the app a pass for 15 minutes, which opens the upload account and its logins, and nothing else.
 - Nothing without the app's key or a pass, but for the page that finds the camera ([camera-page.md](camera-page.md)).
 - The receiver does not start with wrong settings.
@@ -40,7 +42,7 @@ for command in "DELE a.jpg" "RNFR a.jpg" "APPE a.jpg" STOU "REST 3"; do
 done
 ```
 
-After an upload `newest` gives `{"id": "...", "receivedAt": "...Z", "isFirst": true}` for the camera's first ever, and
+After an upload `newest` gives `{"id": "...", "receivedAt": "...Z", "isFirst": true}`, under `picture`, for the camera's first ever, and
 `curl -s -H "Authorization: Bearer $KEY"
 "http://127.0.0.1:$PORT/cameras/cam-1/pictures/<id>" | cmp - "$QA_DIR/a.jpg"`
 prints nothing. The same id under `cam-2` is `404 {"error": "unknown picture"}`.
@@ -99,7 +101,7 @@ for i in $(seq 61); do ftp -T "$QA_DIR/a.jpg" "ftp://127.0.0.1:$FTP_PORT/" | gre
 
 ```bash
 ask() { curl -si "http://127.0.0.1:$PORT$1" "${@:2}"; }
-ask /cameras/cam-1/newest -H "Authorization: Bearer $KEY"   # 200 {"camera": "cam-1", "picture": null} before any upload
+ask /cameras/cam-1/newest -H "Authorization: Bearer $KEY"   # 200 {"camera": "cam-1", "picture": null, "alertMinutes": null} before any upload; a number when the settings have `app`
 ask /cameras/cam-1/day -H "Authorization: Bearer $KEY"      # 200, "before": false, "pictures": [] and "gaps": [] before any upload; "now" is its clock
 ask /cameras/cam-1/ten-minutes/2027-04-07T00:20Z -H "Authorization: Bearer $KEY"   # 200, "pictures": [], "before": null and "after": null before any upload
 ask /cameras/cam-1/ten-minutes/2027-04-07T00:25Z -H "Authorization: Bearer $KEY"   # 404 {"error": "unknown address"}: not ten minutes

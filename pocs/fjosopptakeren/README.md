@@ -94,7 +94,7 @@ its four questions, the files in `public/` and the built scripts and styles. An 
 error before the check. The app's database is the source of who is in, and the receiver keeps a copy of the hashes, so «Fjøset» doesn't wake the database
 (`src/access.server.ts`). With neither to ask, a page says that it gets no contact, and nobody is thrown out.
 
-A phone that is in with the farm's code from before stays in, and is asked for a name. Nobody can type the code any more. Without `FARM_CODE` that way is shut.
+A phone that is in with the farm's code from before stays in, and is asked for a name; when that can't be stored it can see the barn without. Nobody can type the code any more. Without `FARM_CODE` that way is shut.
 
 A page that is open gives way at its next question: a data call that is refused hides the page and loads it again (`src/start.ts`), and that leads on to `/inn`.
 
@@ -133,6 +133,7 @@ For the owner, in this order:
    | «Får ikke kontakt med Lammevakt» on «Fjøset» alone | `CAMERA` is wrong, when it is there from the start. The log says why |
    | «Lam født 03:12 er ikke lagret.» for every mark, and «Får ikke kontakt med Lammevakt» on «Merkinger» | `DATABASE_URL` is missing or wrong. All else works. The log says why, without the address |
    | «Ikke slått på. Får ikke kontakt med Lammevakt.» on «Varsler» | `VAPID_PUBLIC_KEY` or `VAPID_PRIVATE_KEY` is missing or wrong, or they are not from the same pair, or `DATABASE_URL` is wrong. All else works. The log says which, without the keys. When the log says nothing, the phone could not subscribe or could not reach the app |
+   | «Varsler kommer ikke ennå.» | the receiver is older than the app, or `app` is missing in its settings: step 1 |
    | «Ikke sendt. Får ikke kontakt med Lammevakt.» on «Varsler» | the log has the push service's host and what it answered. `404` or `410`: the phone is forgotten; open «Varsler» again and send one more |
 
 ### Let Claude see the barn
@@ -162,7 +163,7 @@ Open the link in Safari and say your name there first, then add the page to the 
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
 uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
-`docs/agents/verify/features/newest-picture.md`, and `connect-camera.md`, `pc-way.md`, `natta.md`, `ten-minutes.md`, `marks.md` and `alerts.md` beside it.
+`docs/agents/verify/README.md`, which has a guide for each page.
 
 ## The receiver
 
@@ -206,8 +207,8 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 
 | Answer | Means |
 | --- | --- |
-| `200 {"camera": "cam-1", "picture": null}` | the camera has sent nothing yet |
-| `200 {"camera": "cam-1", "picture": {"id": "…", "receivedAt": "2026-12-22T09:46:20.303Z", "isFirst": false}}` | the picture received last, and whether it is the camera's first ever; its bytes are at `/cameras/cam-1/pictures/<id>` |
+| `200 {"camera": "cam-1", "picture": null, "alertMinutes": 10}` | the camera has sent nothing yet; `alertMinutes` is how long without pictures gives an alert, or `null` when none are sent |
+| `200 {"camera": "cam-1", "picture": {"id": "…", "receivedAt": "2026-12-22T09:46:20.303Z", "isFirst": false}, "alertMinutes": 10}` | the picture received last, and whether it is the camera's first ever; its bytes are at `/cameras/cam-1/pictures/<id>` |
 | `200 {"camera": "cam-1", "now": "…", "before": true, "pictures": [{"id": "…", "receivedAt": "…"}, …], "gaps": [{"from": "…", "to": "…"}, …]}` | from `/cameras/cam-1/day`: the first picture of each ten minutes in the 24 hours up to `now`, the receiver's clock, newest first; `before` says whether any picture came earlier; `gaps` has the times of the last picture before and the first after each stretch of more than 10 minutes without any, newest first, with `"to": null` while it goes on |
 | `200 {"camera": "cam-1", "now": "…", "pictures": [{…}, …], "before": {…}, "after": {…}}` | from `/cameras/cam-1/ten-minutes/2027-04-07T00:20Z`, in UTC: every picture in the ten minutes in the order received; `before` and `after` are the pictures on each side, also across a gap, or `null` when there is none, and `before` also when it is from before the last 24 hours |
 | `200 {"now": "…", "first": "…", "pictures": [["2026-12-22T09:46:20.303Z", 350000], …]}` | from `/cameras/cam-1/week`: the clock, when the first picture ever came, and the time and bytes of each from the last 8 days, after the last one before them, which has `null` for its bytes |
@@ -222,7 +223,7 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 `POST /cameras/cam-1/pass` with `{"host": "<the receiver's name>", "app": "<the app's address>"}` gives `{"address": "…", "pass": "…"}`,
 `400` without both of them, or `409` without a `passive_address`. For 15 minutes, or until a restart, the pass opens `GET /kamera/pass`: the upload account and its logins.
 
-After a try of the farm's code the app sends `POST /code/right` or `POST /code/wrong`, never the code itself:
+After a try of the farm's code an app from before #201 sends `POST /code/right` or `POST /code/wrong`, never the code itself:
 
 | Answer | Means |
 | --- | --- |
@@ -236,13 +237,16 @@ With `app` under `[alerts]` in its settings the receiver watches for silence (`r
 10 seconds. When the last picture is `minutes` old it asks the app at `/varsel`, with the key the two share and only over HTTPS, and asks again
 until the app answers that every phone has been told: every 30 seconds for an hour, then every 15 minutes. When pictures are back it asks once more,
 with the time of the first one, and gives up after a day or when a new gap begins. What has been told is in its database, so a restart repeats nothing.
-A camera that has never sent gives no alert. `GET /alerts` gives `{"minutes": 10}`.
+A camera that has never sent gives no alert. `alertMinutes` in the answer about the newest picture tells the app the limit, so no page says that
+alerts are on when none are sent. With a disk that can't be read the last picture it knew of stands, and the alert comes in time.
 
 | The log says | Look at |
 | --- | --- |
 | `no alerts are sent: …` at the start | `app` is missing under `[alerts]`. Pictures are taken as before |
 | `alert not taken …: the app answered 401` | `RECEIVER_KEY` in the app is not the key in the settings, or the app is older than its alerts |
 | `alert not taken …: the app answered 503` | a phone was not reached, or the key pair or the database is wrong. The app's log says which |
+| `alert not taken …: the app shows another camera` | `CAMERA` in the app is another one than this account. It is asked again every 15 minutes |
+| `the watch can't read the pictures …` | the disk or the index fails. It is said once, until it works again |
 | `alert not taken …: the answer is not the app's` | the address belongs to something else |
 
 ### Set up the camera from the phone

@@ -2,7 +2,7 @@ import { createHash, scryptSync, timingSafeEqual } from 'node:crypto'
 import { deleteCookie, getCookie, setCookie } from '@tanstack/react-start/server'
 import { read } from './db.server'
 import { findOnReceiver, receiverKey, tellReceiver } from './receiver.server'
-import { noAnswerPage, onwardsPage } from './ShutPage.server'
+import { noAnswerPage, onwardsPage, wayIn } from './ShutPage.server'
 
 /** Who asks: a phone with an access of its own, one that only has the farm's code, or the receiver. */
 export type Who = { access: number } | { farm: true } | { receiver: true }
@@ -29,6 +29,8 @@ export const keptToken = () => {
 
 const FARM_COOKIE = 'fjosopptakeren' // from when the farm's code opened the app
 export const forgetFarm = () => deleteCookie(FARM_COOKIE, { path: '/' })
+/** Set by the page when the name could not be stored: the pictures don't wait for it. */
+const WITHOUT_NAME = 'uten-navn'
 
 /** The farm's code, or null without one, when that way in is shut. */
 function farmCode() {
@@ -93,10 +95,10 @@ export async function door(request: Request, pathname: string, isData: boolean):
       return { who: { access: judged.access } }
     case 'farm':
       // What is open goes on. A page asks for a name first.
-      return isPage ? new Response(null, { status: 303, headers: { location: '/inn', 'cache-control': 'no-store' } }) : { who: { farm: true } }
+      return isPage && !getCookie(WITHOUT_NAME) ? new Response(null, { status: 303, headers: { location: wayIn(pathname), 'cache-control': 'no-store' } }) : { who: { farm: true } }
     case 'unknown':
       return isPage ? page(503, noAnswerPage()) : empty(503)
     default:
-      return isPage ? page(401, onwardsPage) : empty(401)
+      return isPage ? page(401, onwardsPage(pathname)) : empty(401)
   }
 }

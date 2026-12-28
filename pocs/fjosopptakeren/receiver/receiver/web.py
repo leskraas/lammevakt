@@ -68,8 +68,6 @@ def web_server(settings, store, progress, access):
                 return self._answer(200, *OPEN[self.path], OPEN_HEADERS)
             if self.path == PASS:
                 return self._setup_for_pass()
-            if self.path == "/alerts":
-                return self._json(200, {"minutes": settings.minutes})
             match = re.fullmatch(r"/cameras/([^/]+)/(newest|day|week|setup|(pictures|ten-minutes)/([^/]+))", self.path)
             start = _ten_minutes(match[4]) if match and match[3] == "ten-minutes" else None
             if not match or (match[3] == "ten-minutes" and not start):
@@ -95,7 +93,8 @@ def web_server(settings, store, progress, access):
                 return self._json(500, {"error": "the pictures can't be read"})
             # Sent out here: an app that has hung up is an OSError too, and says nothing about the disk.
             if asked == "newest":
-                return self._json(200, {"camera": camera, "picture": found and {**_picture(found), "isFirst": found[2]}})
+                return self._json(200, {"camera": camera, "picture": found and {**_picture(found), "isFirst": found[2]},
+                                        "alertMinutes": settings.minutes if settings.app else None})
             if asked == "day":
                 day = {"now": found.now, "before": found.before, "pictures": [_picture(row) for row in found.pictures],
                        "gaps": [{"from": a, "to": b} for a, b in found.gaps]}

@@ -37,7 +37,8 @@ read 2026-12-22). This receiver is that small. If it happens, swap the machine (
 From the repo root on your own computer (the user is `ubuntu` on Oracle):
 
 ```bash
-HOST=fjos.example.no APP=https://app.example.no   # APP: Lammevakt's own address, for the alerts
+HOST=fjos.example.no
+APP=https://lammevakt.example.no   # where the farmer opens Lammevakt, without a login to Vercel
 git archive HEAD:pocs/fjosopptakeren/receiver | ssh ubuntu@$HOST 'rm -rf receiver && mkdir receiver && tar x -C receiver'
 ssh -t ubuntu@$HOST sudo receiver/deploy/install.sh $HOST $APP
 ```
@@ -50,9 +51,20 @@ in a file only you and the receiver can read:
 ssh -t ubuntu@$HOST sudo cat /etc/fjosopptakeren/settings.toml
 ```
 
-The same three lines update the receiver later. Settings and pictures are kept, and
-`$APP` can be left out once it is there. Without it no alerts are sent, and the
-script says so. The app must answer there without a login to Vercel.
+**The last line says how it went.** «FERDIG: …» is finished, and says whether alerts
+are on. «IKKE FERDIG: …» is not: nothing is lost, and the same command can be run again.
+It can be stopped at any moment, and the receiver that was there goes on taking
+pictures until the new one is ready. If the new one does not answer, the old one
+gets its place back.
+
+The same lines update the receiver later. Settings and pictures are kept, and so
+is `$APP`: leave it out, or give another to change it.
+
+Then make the farm's first invitation. It prints a link that lets one person in, once:
+
+```bash
+ssh -t ubuntu@$HOST sudo lammevakt-inviter
+```
 
 ## 3. Check it from your own computer
 
@@ -66,6 +78,31 @@ The second gives the picture's `id` and time; `$KEY` is the key from the setting
 What the answers and the log's reasons mean is in [the POC's README](../../README.md).
 Then the camera: [kameraoppsett.md](../../kameraoppsett.md).
 
+### Alerts
+
+When `cam-1` has sent no picture for `minutes`, 10 unless you change it, the
+receiver has the app alert every phone with alerts on, and tells them again when
+the pictures are back. It asks again until the app says that every phone knows:
+every 30 seconds for an hour, then every 15 minutes. Both stand in the settings:
+
+```toml
+[alerts]
+app = "https://lammevakt.example.no"
+minutes = 10
+```
+
+The log says `alert asked for`, then `alert taken` or `alert not taken` and why.
+To see whether the app takes alerts from this receiver, without alerting anyone, run
+`install.sh` again and read its last line.
+
+| The last line, or the log | What to do |
+| --- | --- |
+| «Varsler er IKKE slått på», or `no alerts are sent` | Run `install.sh` with `$APP` |
+| `another key than this receiver, or is older than its alerts` | `RECEIVER_KEY` in the app must be `key` in the settings. If it is, put the new app online |
+| `the app answered 503` | The app's own log says why: the key pair, the database, or a phone's push service |
+| `no answer` | The app is down, or `app` is the wrong address |
+| `the app shows another camera` | `CAMERA` in the app is another account. It is asked again every 15 minutes |
+
 ## 4. Camera accounts and passwords
 
 ```bash
@@ -77,7 +114,6 @@ ssh ubuntu@$HOST 'sudo systemctl restart fjosopptakeren; sleep 5; systemctl is-a
   `openssl rand -hex 8` makes a password.
 - **Change a password**: change it in the camera's line. The old one is refused
   from the restart on, so change it in the camera too.
-- **Change when the alert comes**: `minutes` under `[alerts]`, 10 from the start.
 
 The last line must say `active`. If it does not, no camera's pictures are taken,
 and the log (5) says which line to fix.
