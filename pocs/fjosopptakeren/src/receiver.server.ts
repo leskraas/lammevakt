@@ -56,13 +56,37 @@ export function toTime(text: string | null | undefined) {
   return at
 }
 
-export type Counted = { state: 'in' } | { state: 'wrong' } | { state: 'refused'; until: number }
+/** How long the receiver may take about who is in. The database can answer instead, and the page waits for both. */
+const LIST_PATIENCE = 2_000
 
-/** Has a try counted, for the whole farm. The receiver hears only whether the code was right, never the code. */
-export const countTry = (right: boolean) =>
-  askReceiver(right ? '/code/right' : '/code/wrong', async (response): Promise<Counted> => {
-    const { answer, until } = await response.json()
-    if (answer === 'refused') return { state: 'refused', until: toTime(until) }
-    if (answer === (right ? 'in' : 'wrong')) return { state: answer }
-    throw new Error('The receiver’s answer to a try makes no sense')
-  }, 'POST')
+/** Asks the receiver about its list of who is in. `old`: a receiver from before it had one. `silent`: no answer, and the log says why. The hash stands in the body, so no address holds one. */
+async function askAboutList(method: 'POST' | 'PUT', body: object): Promise<Record<string, unknown> | null | 'old' | 'silent'> {
+  const { RECEIVER_URL = '' } = process.env
+  const key = receiverKey()
+  if (!key) return 'silent'
+  try {
+    if (!URL.canParse(RECEIVER_URL)) throw new Error('RECEIVER_URL must be set to the receiver’s address')
+    const answer = await fetch(new URL('/access', RECEIVER_URL), {
+      method, body: JSON.stringify(body), headers: { authorization: `Bearer ${key}` }, redirect: 'error', signal: AbortSignal.timeout(LIST_PATIENCE),
+    })
+    if (answer.status === 404 || answer.status === 501) return 'old' // it knows neither the address nor PUT
+    if (!answer.ok) throw new Error(`The receiver answered ${answer.status} to ${method} /access`)
+    return await answer.json()
+  } catch (error) {
+    console.error(error)
+    return 'silent'
+  }
+}
+
+/** Whether the receiver has this access on its list. False is no «no»: the list may be older than the access. */
+export async function isOnReceiversList(hash: string) {
+  const said = await askAboutList('POST', { hash })
+  return typeof said === 'object' && said?.in === true
+}
+
+/** Gives the receiver the whole list. It keeps the one with the highest number. `old`: it keeps no list, so nobody gets in by one. */
+export async function giveReceiverList(number: number, hashes: string[]): Promise<'told' | 'old' | 'silent'> {
+  const said = await askAboutList('PUT', { number, hashes })
+  if (typeof said === 'string') return said
+  return Number(said?.number) >= number ? 'told' : 'silent'
+}

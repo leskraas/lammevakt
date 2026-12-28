@@ -1,0 +1,20 @@
+/* The pages about who is in. On top of styles.css, with its tokens. */
+.lv-mid { justify-content: center; gap: 20px; text-align: center; }
+.lv-mid .lv-num { justify-content: center; }
+.lv-close { gap: 12px; }
+.lv-code { display: block; width: min(236px, 60%); aspect-ratio: 1; margin: 8px auto; border-radius: 30px; background: #fff; fill: #0b0e10; }
+.lv-code:empty { background: #ffffff14; } /* its place, until it is made */
+.lv-face { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: #273135; font-weight: 600; font-style: normal; }
+.lv-rows > .lv-out > .lv-row > :is(i, span) { opacity: .62; } /* the words keep 4.5:1 */
+.lv-rows .lv-row > span { overflow-wrap: anywhere; }
+.lv-rows > .lv-leaving { margin: 6px -10px; padding: 0 10px; border: 1px dashed var(--edge) !important; border-radius: 22px; }
+.lv-page button.lv-word[aria-disabled=true] { opacity: .6; cursor: default; }
+.lv-page a.lv-btn.lv-main { color: var(--on-fill); } /* a page's links take its text's colour */
+.lv-numbered { margin: 0; padding: 4px 18px; list-style: none; }
+.lv-numbered li { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 6px 0; }
+.lv-numbered li + li { border-top: 1px solid var(--line); }
+.lv-numbered i { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 12px; background: #273135; font-weight: 600; font-style: normal; }
+.lv-copy { width: 100%; border: 1px dashed var(--edge); }
+.lv-heading:focus { outline: none; }
+@media (max-width: 280px) { .lv-code { width: 150px; } .lv-page .lv-rows .lv-row > .lv-face + span { flex: 1 1 calc(100% - 60px); } .lv-page .lv-rows .lv-row:has(> .lv-face) { flex-wrap: wrap; } .lv-face ~ .lv-word { margin-left: auto; } .lv-numbered li { align-items: flex-start; } .lv-page .lv-foot { padding-bottom: 16px; } }
+@media (prefers-contrast: more) { .lv-rows > .lv-out > .lv-row > :is(i, span) { opacity: 1; } }

@@ -1,5 +1,6 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
+import { createRootRoute, HeadContent, Outlet, Scripts, useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
+import { watchForHomeScreen } from '../access'
 import { head } from '../head'
 
 export const Route = createRootRoute({
@@ -8,6 +9,8 @@ export const Route = createRootRoute({
 })
 
 function Root() {
+  const navigate = useNavigate()
+  useEffect(() => watchForHomeScreen(() => navigate({ to: '/slipp-inn' })), [])
   // The code page leaves the note when it opens this page: «Åpne» is gone, so the heading takes the focus,
   // unless the farmer has moved it while the scripts were on their way.
   useEffect(() => {

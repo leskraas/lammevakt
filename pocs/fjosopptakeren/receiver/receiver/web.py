@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from .access import read_hash, read_list
 from .passes import Passes, Setup
 from .store import as_text
 from .tries import CodeTries
@@ -42,7 +43,7 @@ def _ten_minutes(text):
         return None
 
 
-def web_server(settings, store, progress):
+def web_server(settings, store, progress, access):
     tries = CodeTries()
     passes = Passes()
     accounts = {camera: {"port": settings.ftp_address[1], "user": camera, "password": password} for camera, password in settings.cameras.items()}
@@ -131,7 +132,24 @@ def web_server(settings, store, progress):
                 return self._json(400, {"error": "host and app are missing"})
             self._json(200, {"address": settings.passive_address, "pass": passes.give(setup)})
 
+        def do_PUT(self):
+            """The app's whole list of who is in, each time it changes."""
+            if self.path != "/access":
+                return self._json(404, {"error": "unknown address"})
+            told = read_list(self.rfile, self.headers["Content-Length"])
+            if not told:
+                return self._json(400, {"error": "number and hashes are missing"})
+            try:
+                number = access.take(told)
+            except OSError:
+                logging.exception("the list of who is in can't be stored")
+                return self._json(500, {"error": "the list can't be stored"})
+            self._json(200, {"number": number})
+
         def do_POST(self):
+            if self.path == "/access":  # the hash is in the body, so that no address holds one
+                asked = read_hash(self.rfile, self.headers["Content-Length"])
+                return self._json(200, {"in": access.has(asked)}) if asked else self._json(400, {"error": "hash is missing"})
             if asked := re.fullmatch(r"/cameras/([^/]+)/pass", self.path):
                 return self._give_pass(asked[1])
             # The app has compared the code: only what it found comes here, never the code.

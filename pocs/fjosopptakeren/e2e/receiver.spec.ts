@@ -3,7 +3,7 @@ import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { inspect } from 'node:util'
 import { expect, test } from '@playwright/test'
-import { askCamera, countTry } from '../src/receiver.server'
+import { askCamera, isOnReceiversList } from '../src/receiver.server'
 import { KEY } from './barn'
 
 test('whatever goes wrong with the receiver, the caller hears only "No answer" and the log says why, without the key', async () => {
@@ -12,7 +12,7 @@ test('whatever goes wrong with the receiver, the caller hears only "No answer" a
   // Stands in for the receiver, since the real one never answers like this.
   const receiver = createServer((asked, answer) => {
     keys.push(asked.headers.authorization)
-    if (asked.url!.startsWith('/code/')) answer.end(toTry)
+    if (asked.url === '/access') answer.end(toTry)
     else if (asked.url!.endsWith('/newest')) answer.end('<html>')
     else answer.writeHead(200, { 'content-length': 5_000 }).write('half a picture') // and never the rest
   }).listen(0, '127.0.0.1')
@@ -24,14 +24,9 @@ test('whatever goes wrong with the receiver, the caller hears only "No answer" a
   try {
     await expect(askCamera('newest', (answer) => answer.json())).rejects.toThrow(/^No answer$/)
     expect(log).toContain('not valid JSON')
-    for (const [answer, why] of [
-      ['{}', 'makes no sense'], ['null', 'TypeError'], ['{"answer":"in"}', 'makes no sense'], // «in» for a wrong code
-      ['{"answer":"refused"}', 'lacks a time'], ['{"answer":"refused","until":"soon"}', 'lacks a time'],
-    ]) {
+    for (const answer of ['{}', 'null', '{"in":"true"}', '<html>']) {
       toTry = answer
-      const before = log.length
-      await expect(countTry(false), answer).rejects.toThrow(/^No answer$/)
-      expect(log.slice(before), answer).toContain(why)
+      expect(await isOnReceiversList('made-up'), answer).toBe(false)
     }
     await expect(askCamera('pictures/a', (answer) => answer.arrayBuffer())).rejects.toThrow(/^No answer$/)
     expect(log).toContain('TimeoutError')

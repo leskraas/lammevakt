@@ -1,5 +1,5 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
-import { createECDH, randomBytes } from 'node:crypto'
+import { createECDH, createHash, randomBytes, scryptSync } from 'node:crypto'
 import { once } from 'node:events'
 import { linkSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer as createHttpServer, type IncomingHttpHeaders } from 'node:http'
@@ -8,10 +8,32 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { AxeBuilder } from '@axe-core/playwright'
-import { expect, test as base, type Page } from '@playwright/test'
+import { expect, test as base, type APIRequestContext, type Page } from '@playwright/test'
 
 export const KEY = 'made-up-key'
 export const CODE = 'lam-eksempel'
+
+/** What a phone got from the app before people had names, for the farm's code. */
+export const farmLogin = (code = CODE, key = KEY) => scryptSync(code, `fjosopptakeren ${key}`, 32).toString('hex')
+
+/** A link that lets one person in, from the owner's command on the receiver's machine. */
+export async function ownersLink(request: APIRequestContext, url: string, key = KEY) {
+  const made = await request.post(`${url}invitasjon`, { headers: { authorization: `Bearer ${key}` } })
+  expect(made.status()).toBe(200)
+  return (await made.json()).link as string
+}
+
+/** One of the invitation page's own questions, as that page sends it. */
+export const askDoor = (request: APIRequestContext, url: string, what: string, data: object, headers: Record<string, string> = {}) =>
+  request.post(`${url}inn/${what}`, { data, headers: { origin: new URL(url).origin, ...headers }, maxRedirects: 0 })
+
+/** Lets the browser that `request` belongs to in as this person, by a new link. Gives the cookie to send by hand: a request without a page never sends a secure one over http. */
+export async function joinAs(request: APIRequestContext, url: string, name: string, key = KEY) {
+  const token = (await ownersLink(request, url, key)).split('#')[1]
+  const joined = await askDoor(request, url, 'bli-med', { token, name, tap: randomBytes(32).toString('base64url') })
+  expect(await joined.json()).toEqual({ state: 'in' })
+  return { cookie: joined.headers()['set-cookie'].split(';')[0] }
+}
 
 /** A key pair for web push, made up on each run. */
 export function makeKeyPair() {
@@ -75,12 +97,12 @@ export type Barn = {
   /** Stops and wakes the receiver's process. Stopped, it takes the call and says nothing. */
   silence: () => void
   wake: () => void
-  /** Starts the app again with this code in its settings, at the same address. */
+  /** Starts the app again with this code in its settings, at the same address. A database in its memory is then empty. */
   changeCode: (code: string) => Promise<void>
 }
 
-/** Runs the real receiver and the built app. The phone has given the farm's code, unless `letIn` is false. */
-export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; appKey: string; databaseUrl: string; preload: string; keyPair: { public: string; private: string }; claudeSettings: Record<string, string> }>({
+/** Runs the real receiver and the built app. The phone is in as «Ola», or with `farm` by the farm's old code and without a name, unless `letIn` is false. */
+export const test = base.extend<{ barn: Barn; letIn: boolean | 'farm'; farmCode: string; appKey: string; databaseUrl: string; preload: string; keyPair: { public: string; private: string }; claudeSettings: Record<string, string> }>({
   letIn: [true, { option: true }],
   farmCode: [` ${CODE}\n`, { option: true }],
   /** The receiver's key as the app has it. */
@@ -141,7 +163,15 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
       await shut(receiverUrl)
       await shut(url)
       expect([receiver.exitCode, server.exitCode], 'both are ours, not another run’s').toEqual([null, null])
-      if (letIn) await context.request.post(url, { form: { code: CODE } })
+      const domain = { domain: '127.0.0.1', path: '/' }
+      if (letIn === 'farm') await context.addCookies([{ name: 'fjosopptakeren', value: farmLogin(CODE, appKey), ...domain }])
+      else if (letIn && databaseUrl === 'memory') await joinAs(context.request, url, 'Ola', appKey)
+      else if (letIn) { // without a database that works the receiver's list lets the phone in
+        const token = randomBytes(32).toString('base64url')
+        const list = { number: Date.now(), hashes: [createHash('sha256').update(token).digest('hex')] }
+        expect((await request.put(`${receiverUrl}/access`, { data: list, headers: { authorization: `Bearer ${KEY}` } })).status()).toBe(200)
+        await context.addCookies([{ name: 'lammevakt', value: token, ...domain }])
+      }
       await use({
         url,
         receiver: receiverUrl,
