@@ -27,9 +27,10 @@
 - «Tall for 7 dager», right after the room for «Prøv igjen», 571 px from the top at 390 px, opens [the numbers](numbers.md). It is last on
   the page, so a short screen has to scroll to it from under [the two marks](marks.md).
 - On a phone on its side (at most 500 px high and at least 560 wide) the picture is as high as the screen, with the rest in a 264 px column on its
-  right. «Se natta» and «Merkinger» stand side by side there, and «Prøv igjen» or «Koble til kamera» on a line of its own under them. Neither link
-  moves with an answer or without, for a picture up to 1000 hours old. At 844 × 390 all of it is above [the two marks](marks.md) but «Tall for 7 dager»,
-  which is scrolled to.
+  right. «Se natta» and «Merkinger» stand side by side there, and «Prøv igjen» or «Koble til kamera» on a line of its own under them. None of the
+  three links moves with an answer or without, for a picture up to 1000 hours old. At 844 × 390 all of it is above [the two marks](marks.md) but «Tall for 7 dager»,
+  which is scrolled to. With a home indicator, or lower as with the browser's bars, «Prøv igjen» and «Koble til kamera» are partly or wholly under
+  the two marks until the page is scrolled.
 - «Venter på det første bildet» before the camera has sent anything. Then, and only then, «Koble til kamera» stands where
   «Prøv igjen» would, and opens [its page](connect-camera.md).
 

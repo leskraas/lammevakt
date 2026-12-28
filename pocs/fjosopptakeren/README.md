@@ -14,7 +14,7 @@ came and how old it is by the receiver's clock. While it is open it asks the rec
 without a picture it says that it can't see the barn, and after 5 seconds without an answer that it gets none.
 
 «Måtte hjelpe» and «Lam født nå» at the bottom of «Fjøset» store a mark with one tap (`src/marks.ts`), in Neon through
-`src/db.server.ts`. In the ten minutes «Måtte hjelpe» and «Lam født» do the same for exactly the time of the picture shown. The app makes its own tables the first time it stores something, and «Fjøset» never asks the database, so that Neon can sleep.
+`src/db.server.ts`. In the ten minutes «Måtte hjelpe» and «Lam født» do the same for exactly the time of the picture shown. The app makes its own tables the first time it stores something, and neither «Fjøset» nor the ten minutes ask the database when they are opened, so that Neon can sleep.
 «Angre» in the bar takes the mark back, by its id.
 
 «Merkinger» opens the list of them, `/merkinger`, the newest moment first. It asks the database once, when it is opened, and waits first for a mark
