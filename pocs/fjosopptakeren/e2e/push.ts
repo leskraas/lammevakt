@@ -54,6 +54,7 @@ export async function deliver(page: Page, alert: object | string) {
     await session.send('ServiceWorker.deliverPushMessage', message)
     for (let wait = 0; wait < 20 && (await heard()) === before; wait++) await page.waitForTimeout(50)
   }
+  expect(await heard(), 'the worker heard of the alert').toBeGreaterThan(before)
   await session.detach()
 }
 
