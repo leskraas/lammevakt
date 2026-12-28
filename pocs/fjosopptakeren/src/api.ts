@@ -74,6 +74,17 @@ export const day = createServerFn().handler((): Promise<{ now: number; before: b
   }),
 )
 
+/** What the strip on «Fjøset» shows: the gaps of the last day, newest first, and when the first picture ever came, if that was in it. */
+export type Hours = { now: number; first: number | null; gaps: Gap[] }
+
+/** The same question to the receiver as `day`, without the pictures' names, which «Fjøset» has no use for. */
+export const hours = createServerFn().handler((): Promise<Hours> =>
+  askCamera('day', async (answer) => {
+    const { now, before, pictures, gaps } = await answer.json()
+    return { now: toTime(now), first: before || !pictures.length ? null : toPicture(pictures.at(-1)).receivedAt, gaps: gaps.map(toGap) }
+  }),
+)
+
 export type Ten = { now: number; pictures: Picture[]; before: Picture | null; after: Picture | null }
 
 /** Every picture in ten minutes, such as 2027-04-07T00:20Z, in the order received. `before` and `after`: the pictures on each side, also across a gap, but none before the last 24 hours. */
@@ -93,15 +104,14 @@ export const tenMinutes = createServerFn()
 export const week = createServerFn().handler((): Promise<Numbers | null> =>
   askCamera('week', async (answer) => {
     const { now, first, pictures } = await answer.json()
-    const stored = pictures.map(([at, bytes]: [string, number | null]) => ({ at: toTime(at), bytes }))
-    return first && numbers(stored, toTime(first), toTime(now))
+    return first && numbers(pictures.map(([at]: [string]) => toTime(at)), toTime(first), toTime(now))
   }),
 )
 
 export const KINDS = ['helped', 'lamb'] as const
 export type Kind = (typeof KINDS)[number]
-/** As the database holds it. `at` is the moment it is about. */
-export type Mark = { id: number; camera: string; kind: Kind; at: number; madeAt: number }
+/** As the database holds it. `at` is the moment it is about. `by`: the name of who made it, when that is known. */
+export type Mark = { id: number; camera: string; kind: Kind; at: number; madeAt: number; by?: string }
 
 const isId = (id: number) => Number.isInteger(id) && id >= 1 && id < 2 ** 31
 

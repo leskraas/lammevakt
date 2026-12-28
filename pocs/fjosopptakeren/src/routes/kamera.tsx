@@ -1,22 +1,31 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { useRef, useState } from 'react'
+import { createFileRoute } from '@tanstack/react-router'
+import { useState } from 'react'
 import { helperPage } from '../api'
-import { chevronLeft, chevronRight } from '../icon'
-import { Live } from '../Live'
+import { Frame } from '../Frame'
+import { useLive } from '../Live'
+import { Way } from '../way'
 
-export const Route = createFileRoute('/kamera')({ component: Page, head: () => ({ meta: [{ title: 'Koble til kamera' }] }) })
+export const Route = createFileRoute('/kamera')({ component: Page, head: () => ({ meta: [{ title: 'Koble til kamera, Lammevakt' }] }) })
 
 function Page() {
-  const title = useRef<HTMLHeadingElement>(null)
+  const { picture, isNew, shot, status, again } = useLive({ sees: true })
   return (
-    <main className="connect">
-      <header className="lv-top">
-        <Link to="/" className="lv-btn lv-bare lv-back">{chevronLeft}Fjøset</Link>
-      </header>
-      <h1 className="lv-h1 setup-title" ref={title} tabIndex={-1}>Koble til kamera</h1>
-      <Live onGone={() => title.current?.focus()} ways={(isNew) => <Search isLight={!isNew} />} />
-      <Link to="/kamera/pc" className="lv-btn lv-bare lv-way">Bruk en PC{chevronRight}</Link>
-    </main>
+    <Frame
+      back={{ to: '/kameraet', label: 'Kameraet' }}
+      behind={picture?.src}
+      foot={<>
+        {again}
+        {isNew && <Way className="lv-btn lv-main" to="/">Ferdig</Way>}
+        <Search isLight={!isNew} />
+        <Way className="lv-btn lv-bare" to="/kamera/pc">Bruk en PC</Way>
+      </>}
+    >
+      {shot}
+      <div className="lv-body">
+        <h1 className="lv-say" tabIndex={-1}>Koble til kamera</h1>
+        {status}
+      </div>
+    </Frame>
   )
 }
 
@@ -34,9 +43,9 @@ function Search({ isLight }: { isLight: boolean }) {
     }
   }
   return (
-    <div className="ways">
-      {state === 'failed' && <p className="lv-unsaved" role="alert">Får ikke åpnet siden som leter.</p>}
+    <>
+      {state === 'failed' && <div className="lv-slip lv-dashed" role="alert"><p>Får ikke åpnet siden som leter.</p></div>}
       <button className={isLight ? 'lv-btn lv-main' : 'lv-btn'} type="button" aria-disabled={state === 'busy'} onClick={open}>{state === 'busy' ? 'Åpner' : 'Let etter kameraet'}</button>
-    </div>
+    </>
   )
 }

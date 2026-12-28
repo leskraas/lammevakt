@@ -1,5 +1,6 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
 import { useEffect } from 'react'
+import { App } from '../App'
 import { head } from '../head'
 
 export const Route = createRootRoute({
@@ -26,7 +27,7 @@ function Root() {
     <html lang="nb">
       <head><HeadContent /></head>
       <body>
-        <Outlet />
+        <App><Outlet /></App>
         <Scripts />
       </body>
     </html>

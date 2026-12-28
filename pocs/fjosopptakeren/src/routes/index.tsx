@@ -1,77 +1,46 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { useRef, type ReactNode } from 'react'
+import { createFileRoute, useHydrated } from '@tanstack/react-router'
 import { newest } from '../api'
-import { chevronRight, dashedRing, icon } from '../icon'
-import { MarkButtons } from '../MarkButtons'
-import { Num, Shot } from '../parts'
+import { toTitle } from '../Frame'
+import { tap, useKnownMarks, useStrip } from '../marks'
+import { MarkStrip } from '../MarkStrip'
+import { isOld, useThisPhone } from '../parts'
 import { Retry } from '../Retry'
-import { ageAfterTime, clockTime, clockTimeWithSeconds, duration, MINUTE } from '../times'
+import { Barn } from '../screens/Barn'
+import { Strip } from '../Strip'
+import { clockTime } from '../times'
+import { useAlertsOn } from '../useAlertsOn'
+import { useHours } from '../useHours'
 import { useNewest } from '../useNewest'
-import { usePassOn } from '../usePassOn'
+import { Way } from '../way'
 
-export const Route = createFileRoute('/')({ component: Barn })
+export const Route = createFileRoute('/')({ component: Page })
 
-function Barn() {
-  const { picture, age, state, silentFor, ask, now } = useNewest(newest)
-  const title = useRef<HTMLHeadingElement>(null)
-  const blind = state === 'blind'
+function Page() {
+  const { picture, age, state, said, ask, now } = useNewest(newest)
+  const { gaps, first, now: shownNow } = useHours({ state, picture, age, now: now() })
+  const strip = useStrip()
+  const marks = useKnownMarks()
+  const alertsOn = useAlertsOn()
+  const phone = useThisPhone()
+  const isReady = useHydrated() // before the script has loaded a tap is lost
+
+  // Debt: whether an alert went out is not known here yet, so a gap says «Ingen varsel ennå» for as long as it goes on (#173).
+  const title = state !== 'blind' ? undefined : alertsOn === false ? `Ikke varslet på ${phone}` : 'Ingen varsel ennå'
   const at = picture && clockTime(picture.receivedAt, age)
-  const atSecond = picture && clockTimeWithSeconds(picture.receivedAt, age)
-
-  let chip: ReactNode, row: ReactNode, fact: ReactNode, side: ReactNode
-  if (state === 'silent') {
-    chip = <>{dashedRing}Vet ikke</>
-    row = <Num ms={silentFor} words="uten svar" />
-    fact = 'Får ikke kontakt med Lammevakt'
-    side = picture && `Bilde ${atSecond}, ${duration(ageAfterTime(age)).flat().join('\u00a0')} gammelt`
-  } else if (state === 'fetching') {
-    row = <h2 className="lv-h2">Henter siste bilde</h2>
-  } else if (state === 'waiting') {
-    chip = <>{dashedRing}Venter</>
-    row = <h2 className="lv-h2">Venter på det første bildet</h2>
-    fact = 'Kameraet har ikke sendt noe ennå.'
-  } else if (blind) {
-    chip = <>{ringWithSlash}Ser ikke fjøset</>
-    row = <Num ms={age} words="uten bilder" over />
-    fact = `Ingen bilder siden ${at}`
-    side = 'Grense 10 min'
-  } else {
-    chip = age < MINUTE ? <>{ringWithDot}Kameraet sender</> : <>{dashedRing}Venter</>
-    row = <Num ms={age} words="siden siste bilde" />
-    fact = `Kom ${atSecond}`
-    side = 'Grense 10 min'
-  }
-
   return (
-    <main className="barn">
-      <header className="lv-top">
-        <h1 className="lv-h1" ref={title} tabIndex={-1}>Fjøset</h1>
-        <p className={blind ? 'lv-chip lv-over' : 'lv-chip'} role="status">{chip}</p>
-      </header>
-      <Shot picture={picture} age={age} state={state} />
-      <div className="say">
-        <div className="words">
-          <div className="number-row">{row}</div>
-          <p className="lv-facts"><span>{fact}</span><span className="lv-muted">{side}</span></p>
-        </div>
-        <nav className="lv-ways">
-          <Link className="lv-btn" to="/natta">Se natta</Link>
-          <Link className="lv-btn" to="/merkinger">Merkinger</Link>
-        </nav>
-        {state === 'waiting' && <ConnectLink onGone={() => title.current?.focus()} />}
-        {state === 'silent' && <Retry ask={ask} onGone={() => title.current?.focus()} />}
-      </div>
-      <Link to="/tall" className="lv-btn lv-bare lv-way">Tall for 7 dager{chevronRight}</Link>
-      <MarkButtons now={now} onUndone={() => title.current?.focus({ preventScroll: true })} />
-    </main>
+    <Barn
+      picture={picture ? { src: picture.src, alt: `${isOld({ age, state }) ? 'Gammelt' : 'Siste'} bilde fra fjøset, ${at}`, receivedAt: picture.receivedAt } : undefined}
+      age={age}
+      state={state}
+      lastContact={said ? clockTime(said.now, now() - said.now) : undefined}
+      hours={isReady && <Strip now={shownNow} gaps={gaps} first={first} marks={marks} title={title} />}
+      slip={strip && <MarkStrip onRetry={state === 'silent' ? ask : undefined} />}
+      action={state === 'silent' ? <Retry ask={ask} onGone={toTitle} />
+        : state === 'waiting' ? <Way className="lv-btn lv-main" to="/kamera">Koble til kameraet</Way>
+          : state === 'blind' ? <Way className="lv-btn" to="/kameraet">Sjekk kameraet</Way> : undefined}
+      isDeaf={alertsOn === false}
+      off={!isReady}
+      onMark={(kind) => tap(kind, { at: now(), ofPicture: false })}
+    />
   )
 }
-
-function ConnectLink({ onGone }: { onGone: () => void }) {
-  const link = useRef<HTMLAnchorElement>(null)
-  usePassOn(link, onGone)
-  return <Link className="lv-btn" ref={link} to="/kamera">Koble til kamera</Link>
-}
-
-const ringWithDot = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" /></>)
-const ringWithSlash = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><path d="M6 18L18 6" /></>)

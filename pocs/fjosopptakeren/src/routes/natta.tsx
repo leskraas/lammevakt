@@ -1,17 +1,26 @@
-import { createFileRoute, Link, Outlet, useLocation, useParams, useRouter } from '@tanstack/react-router'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createFileRoute, Link, Outlet, useHydrated, useLocation, useParams, useRouter } from '@tanstack/react-router'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { pictureUrl, type Gap, type Picture } from '../api'
-import { DayLine } from '../dayLine'
+import { Frame, toTitle } from '../Frame'
 import { hold, letGo } from '../held'
-import { chevronLeft } from '../icon'
+import { chevronRight } from '../icon'
+import { useKnownMarks } from '../marks'
 import { Retry } from '../Retry'
-import { dateAndTimeOf, dateOf, duration, groupBy, HOUR, hourOf, tenOf, timeOf } from '../times'
+import { Strip } from '../Strip'
+import { dateAndTimeOf, dateOf, duration, groupBy, HOUR, hourOf, TEN, tenOf, timeOf } from '../times'
 import { useNight } from '../useNight'
+import { Way } from '../way'
 
 export const Route = createFileRoute('/natta')({
-  head: () => ({ meta: [{ title: 'Natta, Fjøset' }] }),
+  head: () => ({ meta: [{ title: 'Natta, Lammevakt' }] }),
   component: Night,
 })
+
+/** How many hours of pictures are shown at first, and how many more each time. */
+const HOURS = 4
+
+/** What scrolls: the page's middle, or with text at 200 % the whole page (styles.css). */
+const scrollerOf = (inside: Element) => inside.closest(matchMedia('(max-width: 280px)').matches ? '.lv-page' : '.lv-main-part')!
 
 /** Stays while one of its ten minutes is open, so that going back asks for nothing, and no picture is downloaded twice. */
 function Night() {
@@ -20,71 +29,66 @@ function Night() {
   const router = useRouter()
   const opened = useRef<{ ten: string; top?: number }>(undefined)
   const { seen, silent, ask } = useNight(!ten)
-  const title = useRef<HTMLHeadingElement>(null)
+  const marks = useKnownMarks()
+  const isHydrated = useHydrated()
+  const [shown, setShown] = useState(HOURS)
+  const all = useMemo(() => seen && groupBy(inOrder(seen), hourNumber), [seen]) // the hours with something in them, newest first
+  const left = all ? all.length - shown : 0
 
   useEffect(() => letGo, [])
 
   useLayoutEffect(() => {
     if (ten) opened.current = tapped ? { ten: tenOf(tapped.picture.receivedAt), top: tapped.top } : { ten } // the ones that were tapped, also when the farmer has gone on into others
-    else if (seen && opened.current) {
+    else if (all && opened.current) {
       const { ten, top } = opened.current
+      const at = all.findIndex((rows) => rows.some((row) => 'picture' in row && tenOf(row.at) === ten))
+      if (at >= shown) return setShown(Math.ceil((at + 1) / HOURS) * HOURS) // and then once more
       opened.current = undefined // once: a newer day must not move the farmer back
       const picture = document.getElementById(ten)
-      const target = picture ?? title.current! // it can have left the day
+      if (!picture) return toTitle() // it has left the day
       const place = () => {
-        if (picture && top !== undefined) scrollBy(0, picture.getBoundingClientRect().top - top) // where it stood when it was tapped, also in a newer day
-        else target.scrollIntoView({ block: 'center' })
+        if (top !== undefined) scrollerOf(picture).scrollBy(0, picture.getBoundingClientRect().top - top) // where it stood when it was tapped, also in a newer day
+        else picture.scrollIntoView({ block: 'center' })
       }
-      target.focus({ preventScroll: true })
+      picture.focus({ preventScroll: true })
       place()
       return router.subscribe('onRendered', place) // after the router, which scrolls to the old number: another place in a newer day
     }
-  }, [ten, seen])
+  }, [ten, all, shown])
 
   if (ten) return <Outlet />
 
-  const nothingYet = seen && !seen.before && !seen.pictures.length
-  const count = seen && `${seen.gaps.length || 'Ingen'} hull over 10 min`
+  const isEmpty = seen && !seen.before && !seen.pictures.length
+  const now = seen?.now ?? (isHydrated ? Date.now() : undefined)
+  const first = seen && !seen.before ? seen.pictures.at(-1)?.receivedAt : undefined
 
   return (
-    <main>
-      <header className="lv-top">
-        <Link className="lv-btn lv-bare lv-back" to="/">
-          {chevronLeft}
-          Fjøset
-        </Link>
-      </header>
-      <div className="night">
-        <h1 className="lv-h1" ref={title} tabIndex={-1}>Natta</h1>
-        <div role="status">
-          {!seen ? (
-            <h2 className="lv-h2">{silent ? 'Får ikke kontakt med Lammevakt' : 'Henter natta'}</h2>
-          ) : nothingYet ? (
-            <>
-              <h2 className="lv-h2">Venter på det første bildet</h2>
-              <p className="lv-facts">Kameraet har ikke sendt noe ennå.</p>
-            </>
-          ) : (
-            <p className="lv-cap"><span>Siste døgn til {timeOf(seen.now)}</span> <span className="count">{count}</span></p>
-          )}
-        </div>
-        {!seen && silent && <Retry ask={ask} onGone={() => title.current?.focus()} />}
-        {seen && !nothingYet && (
-          <>
-            <DayLine now={seen.now} gaps={seen.gaps} first={seen.before ? undefined : seen.pictures.at(-1)!.receivedAt} label={`Siste døgn: ${count!.toLowerCase()}`} />
-            {groupBy(inOrder(seen), dateOf).map((ofDate) => (
-              <section className="day" key={dateOf(ofDate[0].at)}>
-                <h2 className="lv-h2">{dateOf(ofDate[0].at)}</h2>
-                {groupBy(ofDate, hourNumber).map((ofHour) => <Hour key={hourNumber(ofHour[0].at)} rows={ofHour} now={seen.now} />)}
-              </section>
-            ))}
-            <p className="end">
-              {seen.before ? `Døgnet starter ${dateAndTimeOf(seen.now - 24 * HOUR)}` : `Første bilde kom ${timeOf(seen.pictures.at(-1)!.receivedAt)}`}
-            </p>
-          </>
-        )}
+    <Frame title="Natta" tab="/natta" right={now && <span className="lv-muted">{dateOf(now)}</span>}>
+      <div className="lv-body">
+        {!seen || isEmpty ? (
+          <div className="lv-glass lv-says" role="status">
+            {!seen ? <p className={silent ? undefined : 'lv-muted'}>{silent ? 'Får ikke kontakt med Lammevakt' : 'Henter natta'}</p> : <p>Ingen bilder ennå. Kameraet er ikke koblet til.</p>}
+          </div>
+        ) : <Strip now={seen.now} gaps={seen.gaps.map(({ from, to }) => ({ from, to: to ?? undefined }))} first={first} marks={marks} />}
+        {!seen && silent && <Retry ask={ask} onGone={toTitle} />}
+        {isEmpty && <Way className="lv-btn lv-main" to="/kamera">Koble til kameraet</Way>}
+        {!seen && !silent && isHydrated && <Rooms now={Date.now()} />}
+        {seen && all!.slice(0, shown).map((rows, i) => (
+          <Fragment key={hourNumber(rows[0].at)}>
+            {i > 0 && dateOf(rows[0].at) !== dateOf(all![i - 1][0].at) && <h2 className="lv-h3">{dateOf(rows[0].at)}</h2>}
+            <ol className="lv-grid" aria-label={`Klokka ${hourOf(rows[0].at)}`}>
+              {rows.map((row) => ('gap' in row ? <GapRow key={row.gap.from} gap={row.gap} now={seen.now} /> : <SmallPicture key={row.picture.id} picture={row.picture} dayTo={seen.now} />))}
+            </ol>
+          </Fragment>
+        ))}
+        {left > 0 && <button className="lv-btn" type="button" onClick={() => setShown(shown + HOURS)}>Vis {['', 'en time', 'to timer', 'tre timer'][left] ?? 'fire timer'} til</button>}
+        {seen && !isEmpty && left <= 0 && <p className="lv-muted lv-small">{first ? `Første bilde kom ${timeOf(first)}` : `Døgnet starter ${dateAndTimeOf(seen.now - 24 * HOUR)}`}</p>}
+        <ul className="lv-glass lv-rows">
+          <li><Way className="lv-row" to="/merkinger"><span><b>Merkinger</b><small>Lam født og måtte hjelpe</small></span>{chevronRight}</Way></li>
+          <li><Way className="lv-row" to="/tall"><span><b>Tall for 7 dager</b><small>Hull og bilder</small></span>{chevronRight}</Way></li>
+        </ul>
       </div>
-    </main>
+    </Frame>
   )
 }
 
@@ -96,19 +100,15 @@ function inOrder({ now, pictures, gaps }: { now: number; pictures: Picture[]; ga
   return rows.sort((a, b) => b.at - a.at) // a gap has the time of the picture it stands under, and the sort keeps their order
 }
 
-function Hour({ rows, now }: { rows: Row[]; now: number }) {
-  const gaps = rows.filter((row) => 'gap' in row).length
-  return (
-    <section className="hour">
-      <div className="lv-cap">
-        <h3 className="lv-h3">{hourOf(rows[0].at)}</h3>
-        {gaps > 0 && <span> {gaps} hull</span>}
-      </div>
-      <ol className="lv-grid">
-        {rows.map((row) => ('gap' in row ? <GapRow key={row.gap.from} gap={row.gap} now={now} /> : <SmallPicture key={row.picture.id} picture={row.picture} dayTo={now} />))}
-      </ol>
-    </section>
-  )
+/** The places of the pictures on their way, as many as there will be when none are missing, so nothing jumps when they come. */
+function Rooms({ now }: { now: number }) {
+  const last = Math.floor(now / TEN) * TEN
+  const tens = Array.from({ length: Math.floor((last % HOUR) / TEN) + 1 + (HOURS - 1) * 6 }, (_, i) => ({ at: last - i * TEN }))
+  return groupBy(tens, hourNumber).map((ofHour) => (
+    <div className="lv-grid" aria-hidden="true" key={ofHour[0].at}>
+      {ofHour.map(({ at }) => <div className="lv-cell" key={at}><span className="lv-thumb lv-room" />{timeOf(at)}</div>)}
+    </div>
+  ))
 }
 
 /** Fetched when it is less than 300 px from the screen. `loading="lazy"` fetches more than half of the day at once. */
@@ -125,7 +125,7 @@ function SmallPicture({ picture, dayTo }: { picture: Picture; dayTo: number }) {
     const observer = new IntersectionObserver((changes) => {
       if (!changes.some((change) => change.isIntersecting)) return
       setNear(true)
-    }, { rootMargin: '300px 0px' })
+    }, { root: scrollerOf(cell.current!), rootMargin: '300px 0px' })
     observer.observe(cell.current!)
     return () => observer.disconnect()
   }, [near, failed])
@@ -139,9 +139,9 @@ function SmallPicture({ picture, dayTo }: { picture: Picture; dayTo: number }) {
     <li ref={cell}>
       <Link className="lv-cell" id={ten} to="/natta/$ten" params={{ ten }} state={() => ({ tapped: { picture, now: dayTo, top: cell.current?.getBoundingClientRect().top } })} aria-label={`Bilder fra ${time}`}>
         {near && !failed ? (
-          <img className="lv-thumb lv-whole" src={pictureUrl(id)} alt={`Bilde fra fjøset, ${time}`} ref={hold} onError={fail} />
+          <img className="lv-thumb" src={pictureUrl(id)} alt={`Bilde fra fjøset, ${time}`} ref={hold} onError={fail} />
         ) : (
-          <span className={failed ? 'lv-thumb lv-whole lv-missing' : 'lv-thumb lv-whole'} />
+          <span className={failed ? 'lv-thumb lv-missing' : 'lv-thumb lv-room'} />
         )}
         {time}
       </Link>
@@ -153,8 +153,7 @@ function GapRow({ gap: { from, to }, now }: { gap: Gap; now: number }) {
   const began = from < now - 24 * HOUR ? dateAndTimeOf(from) : timeOf(from)
   return (
     <li className={to ? 'lv-gap' : 'lv-gap lv-gapnow'}>
-      <span><b>{duration((to ?? now) - from).flat().join('\u00a0')}</b> uten bilder</span>{' '}
-      <span className="lv-muted">{began}–{to ? timeOf(to) : 'nå'}</span>
+      {duration((to ?? now) - from).flat().join('\u00a0')} uten bilder, {began}–{to ? timeOf(to) : 'nå'}
     </li>
   )
 }

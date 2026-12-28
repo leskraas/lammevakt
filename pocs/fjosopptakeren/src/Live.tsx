@@ -1,8 +1,7 @@
-import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { reached, type Reached, type Sight } from './api'
-import { check } from './icon'
-import { isOld, Shot } from './parts'
+import { toTitle } from './Frame'
+import { isOld, Shot, tick } from './parts'
 import { Retry, useGoingButton } from './Retry'
 import { clockTime, clockTimeWithSeconds } from './times'
 import { useNewest } from './useNewest'
@@ -41,19 +40,25 @@ function lastOf({ picture, notStored, wrongPasswordAt, loggedInAt }: Reached): L
   return all.reduce<Last | null>((a, b) => (a && a.at >= b.at ? a : b), null)
 }
 
+type Options = {
+  /** What to look at while the camera has not logged in. */
+  untilLogin?: ReactNode
+  /** Also says what Claude sees in a picture that comes while the page is open. */
+  sees?: boolean
+}
+
 /**
- * How far the camera has come, asked for as long as it is on the page. `untilLogin`: what to look at while it has not logged in.
- * `onGone`: takes the focus from a button that goes. `ways`: only «Koble til kamera» gives it, its other ways, told whether a new
- * picture has come. With it, that picture also gets what Claude sees in it and «Ferdig».
+ * How far the camera has come, asked for as long as it is on the page. `shot`, and under the page's own heading `status`.
+ * `isNew`: a picture has come while the page was open. `again` stands at the bottom when there is something to try again.
  */
-export function Live({ untilLogin, onGone, ways }: { untilLogin?: ReactNode; onGone: () => void; ways?: (isNew: boolean) => ReactNode }) {
+export function useLive({ untilLogin, sees }: Options = {}) {
   const { picture, age, state, noAnswer, said, isRecent, openedAt, ask, now } = useNewest(reached)
   const time = (at: number) => clockTime(at, now() - at)
 
   const isNew = !!picture && picture.receivedAt >= openedAt // came while the page was open
-  const { isLooking, sight, isRejected, reject } = useSight(ways && isNew && said?.mayLook ? picture : undefined)
+  const { isLooking, sight, isRejected, reject } = useSight(sees && isNew && said?.mayLook ? picture : undefined)
   const seen = isOld({ age, state }) ? null : sight // «Jeg ser» is about now
-  const [sees, outside] = seen ? sentences(seen) : []
+  const [what, outside] = seen ? sentences(seen) : []
 
   const isKnown = isRecent && !noAnswer
   let heading: string, fact = '', wrong = ''
@@ -65,8 +70,8 @@ export function Live({ untilLogin, onGone, ways }: { untilLogin?: ReactNode; onG
     heading = `Feil passord ${time(last.at)}`
     wrong = 'Kameraet prøvde å logge inn, men passordet var feil.'
   } else if (last.what === 'file') {
-    const [what, why] = NOT_STORED[last.reason] ?? OTHER
-    heading = `${what} ${time(last.at)}`
+    const [it, why] = NOT_STORED[last.reason] ?? OTHER
+    heading = `${it} ${time(last.at)}`
     wrong = why
   } else if (last.what === 'login') {
     heading = `Kameraet har logget inn ${time(last.at)}`
@@ -83,47 +88,46 @@ export function Live({ untilLogin, onGone, ways }: { untilLogin?: ReactNode; onG
     fact = 'Venter på et nytt bilde'
   }
 
-  return (
-    <>
-      <Shot picture={picture} age={age} state={state} />
-      <div className="setup">
-        <div className="where">
-          <div role="status"><h2 className="lv-h2">{heading}</h2></div>
-          {untilLogin && isKnown && !said?.loggedInAt && !said?.picture ? <p className="lv-small until-login">{untilLogin}</p> : <p className="lv-facts">{fact}</p>}
-        </div>
-        {ways && (
-          <div className="sees" role="status" id="sees">
-            {isLooking && <p className="lv-muted">Ser etter dyr</p>}
-            {sees && <p className="lv-h2">{sees}</p>}
-            {outside && <p>{outside}</p>}
-            {isRejected && <p>Se selv: Er hele bingen i bildet?</p>}
+  const hasSight = sees && isNew && said?.mayLook
+  return {
+    picture,
+    isNew,
+    shot: <Shot picture={picture} age={age} state={state === 'waiting' || !noAnswer && said && !said.picture ? 'waiting' : state} />,
+    status: (
+      <>
+        <p className="lv-muted" role="status">{heading}.{fact && ` ${fact}.`}</p>
+        {untilLogin && isKnown && !said?.loggedInAt && !said?.picture && <p className="lv-small">{untilLogin}</p>}
+        {wrong && <p className="lv-wrong">{wrong}</p>}
+        {sees && (
+          <div className={hasSight ? 'lv-sees lv-has-sight' : 'lv-sees'}>
+            <div role="status" id="sees">
+              {isLooking && <p className="lv-muted">Ser etter dyr</p>}
+              {what && <p className="lv-h2">{what}</p>}
+              {outside && <p>{outside}</p>}
+              {isRejected && <p>Se selv: Er hele bingen i bildet?</p>}
+            </div>
+            {seen && seen.ewes !== 'unsure' && <NotRight onTap={reject} />}
           </div>
         )}
-        <ul className="lv-list">
+        <ul className="lv-glass lv-rows">
           {/* A picture says that the camera has logged in, also when the receiver has started again and forgotten when. */}
           <Row isKnown={isKnown} done={!!(said?.loggedInAt || said?.picture)} time={said?.loggedInAt ? time(said.loggedInAt) : ''}>Kameraet har logget inn</Row>
           <Row isKnown={isKnown} done={!!said?.picture} time={said?.picture ? time(said.picture.receivedAt) : ''}>Bilde er kommet</Row>
         </ul>
-        {ways && isNew && <Link to="/" className="lv-btn lv-main">Ferdig</Link>}
-        {ways && isNew && said?.mayLook && (
-          <div className="not-right">{seen && seen.ewes !== 'unsure' && <NotRight onTap={reject} onGone={onGone} />}</div>
-        )}
-        {wrong && <p className="lv-unsaved">{wrong}</p>}
-        {(noAnswer || (state === 'silent' && last?.what === 'picture')) && <Retry ask={ask} onGone={onGone} />}
-      </div>
-      {ways?.(isNew)}
-    </>
-  )
+      </>
+    ),
+    again: (noAnswer || (state === 'silent' && last?.what === 'picture')) && <Retry ask={ask} onGone={toTitle} />,
+  }
 }
 
 const Row = ({ done, isKnown, time, children }: { done: boolean; isKnown: boolean; time: string; children: string }) => (
-  <li className={done ? 'row done' : 'row'}>
-    <span className="ring" role="img" aria-label={done ? 'Ferdig' : isKnown ? 'Ikke ennå' : 'Vet ikke'}>{done && check}</span>
-    <span>{children}</span>
-    <span className="row-time">{time}</span>
+  <li className="lv-row">
+    <span><b className={done ? undefined : 'lv-muted'}>{children}</b></span>
+    <span className="lv-muted lv-small lv-when">{time}</span>
+    <span role="img" aria-label={done ? 'Ferdig' : isKnown ? 'Ikke ennå' : 'Vet ikke'}>{done ? tick : <span className="lv-tick lv-not-yet" />}</span>
   </li>
 )
 
-const NotRight = ({ onTap, onGone }: { onTap: () => void; onGone: () => void }) => (
-  <button className="lv-btn lv-bare" ref={useGoingButton(onGone)} type="button" aria-describedby="sees" onClick={onTap}>Stemmer ikke</button>
+const NotRight = ({ onTap }: { onTap: () => void }) => (
+  <button className="lv-word" ref={useGoingButton(toTitle)} type="button" aria-describedby="sees" onClick={onTap}>Stemmer ikke</button>
 )

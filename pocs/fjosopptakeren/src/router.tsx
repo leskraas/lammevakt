@@ -1,10 +1,12 @@
 import { createRouter } from '@tanstack/react-router'
+import { moves } from './moves'
 import { routeTree } from './routeTree.gen'
 
 export function getRouter() {
   const router = createRouter({
     routeTree, defaultNotFoundComponent: NotFound, scrollRestoration: true,
     defaultPreload: 'render', // the page behind a link is there before the tap, so it opens and says what is wrong also without a line
+    defaultViewTransition: moves,
     pathParamsAllowedCharacters: [':'], // the address of ten minutes reads as a time
   })
   // Following a link starts the new page at its title, for a screen reader too,
