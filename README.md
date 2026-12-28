@@ -4,7 +4,7 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 
 **0** skjermer ute · **11** skisser bestemt · **0** bygges nå · **1** venter på svar
 
-[Klikkbar versjon](https://claude.ai/artifact/7Ad8qXo3pc2tCEXzya1da8), sist oppdatert 2026-12-28. Den er eldre enn denne siden.
+[Klikkbar versjon](https://claude.ai/artifact/7Ad8qXo3pc2tCEXzya1da8), sist oppdatert 2026-12-28.
 
 ## Fødselsuret 3: get the alert
 
