@@ -21,7 +21,7 @@ const status = async (context: BrowserContext, address: string) => {
   return (await fetch(address, { headers: { cookie, 'sec-fetch-site': 'same-origin' }, redirect: 'manual' })).status
 }
 const cookieOf = async (context: BrowserContext) => (await context.cookies()).find(({ name }) => name === 'lammevakt')
-const waiting = (page: Page) => page.getByRole('heading', { name: 'Venter på det første bildet' })
+const waiting = (page: Page) => page.getByRole('heading', { name: 'Kameraet er ikke koblet til.' })
 
 /** Opens «Fjøset» with a picture, and gives the addresses it asked for data and the picture at. */
 async function seeBarn(page: Page, barn: Barn) {

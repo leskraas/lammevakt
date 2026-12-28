@@ -83,7 +83,7 @@ curl -X POST -H "Authorization: Bearer $KEY" http://127.0.0.1:4110/invitasjon
 
 Each person has their own access (ADR 0010). An invitation, a link or a QR code from «Hvem er med», lets one person in with a tap and a name, once and
 within 24 hours. A PC or a new phone gets in as the same person with a yes from a phone that is in. «Fjern» shuts that person out at the next question.
-The first link, and one when every phone is lost, comes from `sudo lammevakt-inviter` on the receiver's machine.
+The first link, and one when every phone is lost, comes from `sudo lammevakt-inviter https://<the app>` on the receiver's machine.
 
 `src/start.ts` puts one check, `src/door.server.ts`, in front of every address, so an address added later is shut too. Open to all are only `/inn` with
 its four questions, the files in `public/` and the built scripts and styles. An address the framework can't read, such as `/%E0%A4%A`, gets its short
@@ -121,7 +121,7 @@ For the owner, in this order:
    A new pair ends every phone's subscription, so each phone must then turn alerts on again.
    A phone that had them on does not notice yet: «Varsler» still says «Varsler er på», without a button (#20).
 
-3. **Put the app online**: deploy `main`, and open the link from `sudo lammevakt-inviter` on the receiver's machine. What it says when a setting is wrong:
+3. **Put the app online**: deploy `main`, and open the link from `sudo lammevakt-inviter https://<the app>` on the receiver's machine. What it says when a setting is wrong:
 
    | It says | Look at |
    | --- | --- |
