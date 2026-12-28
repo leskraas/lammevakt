@@ -39,6 +39,11 @@ bare name `/factory` before the plugin. When the guard check in
   `Debt:` lines, the first work when a POC moves to a durable stack.
 - **Supervised, merged by a human.** `autonomy: supervised`, `merge: human`:
   the spec, every one-way door and every merge wait for the owner.
+- **Lammevakt is built in one** (`build-in-one: on`; the owner, 2026-12-28:
+  «Bygg hele Lammevakt i ett»). An issue the owner gives `agent:build-in-one`
+  is one branch and one PR: a yes to one clickable sketch, a first version to
+  try early, then the rest. Tests, the full review and QA come before the
+  merge, and until review has passed it runs on seed data only.
 - **Two POCs at a time, for now.** `wip: 2`, `parallel: 2`,
   `build-parallel: 2`: `fjosopptakeren` (#1) and `fodselsuret` (#4), which
   share no code or data. Every other POC waits for a verdict (ADR 0001).
@@ -106,6 +111,7 @@ live-settings: parallel=1..6, wip=1..6, build-parallel=1..3, usage-reserve=2%..5
 schedule: hourly
 scan-every: 0
 preview: on
+build-in-one: on
 panel: https://claude.ai/artifact/64B81kjR1PmYYPwRR1acit
 design: prototype
 skills: plugin
