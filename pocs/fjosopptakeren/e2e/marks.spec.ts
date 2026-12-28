@@ -673,6 +673,26 @@ test('in the ten minutes a new mark after «Angre» is one mark, also when a fir
   expect((await resend(page, sent[2])).id, 'so «Angre» still finds it').toBe(second.id)
 })
 
+test('«Merkinger» waits for the mark of a picture that is on its way', async ({ page, barn }) => {
+  await openTen(page, barn)
+  await helped(page).tap()
+  await expectStored(page) // the database has started
+  let store = () => {}
+  const held = new Promise<void>((resolve) => (store = resolve))
+  await onSave(page, async (route) => {
+    await held
+    await route.continue()
+  })
+  await born(page).tap()
+  await expect(bar(page)).toHaveText('Lam født 02:24:01Lagrer')
+  for (const name of ['Natta', 'Fjøset', 'Merkinger']) await page.getByRole('link', { name, exact: true }).tap()
+  await expect(page.getByRole('heading', { name: 'Merkinger' })).toBeVisible()
+  await page.waitForTimeout(1_000) // time enough for a list without it
+  await expect(page.getByRole('status')).toHaveText('Henter merkingene')
+  store()
+  await expect(page.getByRole('listitem')).toHaveText([/^Lam født 02:24$/, /^Måtte hjelpe 02:24$/])
+})
+
 test('the time under the buttons, and the one stored, is the picture asked for while it is on its way and when it can’t be fetched', async ({ page, barn }) => {
   await openTen(page, barn)
   await page.waitForLoadState('networkidle')
@@ -833,4 +853,18 @@ test('on a phone on its side both pages have the picture as high as the screen, 
     expect(await page.locator('.lv-shot').boundingBox()).toEqual({ x: 0, y: 0, width: 304, height: 320 })
     expect((await boxes(page.locator('.steps, .lv-way')))[0].bottom).toBeLessThanOrEqual(248)
   }
+})
+
+test('with a home indicator on its side, what is under the buttons on «Fjøset» is scrolled clear of them', async ({ page, barn }) => {
+  const phone = await page.context().newCDPSession(page)
+  await phone.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 21, left: 47, right: 47 } })
+  await page.setViewportSize({ width: 844, height: 390 })
+  await open(page, barn.url)
+  const connect = page.getByRole('link', { name: 'Koble til kamera' }) // «Prøv igjen» stands in the same place
+  await connect.evaluate((link) => link.focus()) // as with the keyboard: `scroll-padding-bottom` brings it up
+  const [dock] = await boxes(page.locator('.lv-dock'))
+  expect(dock.bottom - dock.y, 'the buttons stand above the home indicator').toBe(8 + 56 + 8 + 21)
+  expect((await boxes(connect))[0].bottom).toBeLessThanOrEqual(dock.y)
+  await page.evaluate(() => scrollTo(0, 1e6))
+  for (const box of await boxes(page.locator('.say > .lv-btn, .lv-way'))) expect(box.bottom).toBeLessThanOrEqual(dock.y)
 })
