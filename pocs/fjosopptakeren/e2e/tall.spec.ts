@@ -108,7 +108,7 @@ test('before there are numbers the page says why, and it asks again when it is t
 
 test('a tap on the link when the phone has lost its line still opens the page, which says so', async ({ page, barn }) => {
   await page.goto(`${barn.url}natta`)
-  await expect(page.getByRole('main').getByRole('status')).toHaveText('Ingen bilder ennå')
+  await expect(page.getByRole('main').getByRole('status')).toHaveText('Natta er hentet. Ingen bilder ennå')
   await page.waitForLoadState('networkidle')
   await page.context().setOffline(true)
   await page.getByRole('link', { name: 'Tall for 7 dager' }).tap()

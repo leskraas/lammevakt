@@ -14,7 +14,7 @@
   the day has its date and its whole length. One going on now is on top in amber: «38 min uten bilder, 06:03–nå».
 - Times are Norwegian, and the day is counted from the receiver's clock, whatever the phone is set to.
 - A picture is whole in a 3:2 box, with bars when it has another shape. The box is there before the picture.
-- A small picture is fetched when it is less than 300 px from the screen, 23 on opening at 390 × 844. One that
+- A small picture is fetched when it is less than 300 px from the screen, 24 on opening at 390 × 844. One that
   can't be fetched is a dashed box of the same size with its time. After a new day has come, or on the way back from ten
   minutes, it is tried again when it is near the screen.
 - «Henter natta» in the strip's place, over empty boxes with the times the pictures will have, until the answer comes. Nothing moves then. After 5 seconds without one, or at once when the question fails:

@@ -51,7 +51,6 @@ test('a mark that waits, over an all-white picture that has just come', async ({
   await expect(page.locator('.lv-failed')).toBeVisible()
   await white(page, barn)
   await expect(page.getByRole('img', { name: /^Siste bilde fra fjøset/ })).toBeVisible({ timeout: 10_000 })
-  await expect.poll(() => page.evaluate(() => document.getAnimations().filter(({ playState, effect }) => playState === 'running' && effect?.getTiming().iterations !== Infinity).length), 'the strip has come in').toBe(0)
   await readable(page, 'a mark that waits')
 })
 

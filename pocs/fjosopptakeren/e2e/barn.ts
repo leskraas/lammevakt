@@ -404,6 +404,8 @@ export async function expectAccessible(page: Page, when: string) {
  * The page is drawn once more without its text and icons, and the hardest hundredth of the points behind each line decides.
  */
 export async function expectReadable(page: Page, when: string) {
+  // What is on its way in is half there: its text is measured when it stands. The slow lights go on.
+  await expect.poll(() => page.evaluate(() => document.getAnimations().filter(({ playState, effect }) => playState === 'running' && Number(effect?.getComputedTiming().endTime) < 2_000).length), 'what comes in has come').toBe(0)
   const texts = await page.evaluate(() => {
     const found: { text: string; colour: string; needs: number; x: number; y: number; width: number; height: number }[] = []
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
