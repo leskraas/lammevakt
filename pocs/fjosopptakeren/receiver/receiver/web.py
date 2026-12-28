@@ -17,6 +17,7 @@ OPEN = {path: (content_type, (Path(__file__).parent / file).read_bytes()) for pa
     ("/kamera.js", "text/javascript; charset=utf-8", "kamera.js"),
     ("/kamera.css", "text/css; charset=utf-8", "kamera.css"),
 )}
+LONGEST = 1_000_000  # bytes in a question: some thousand accesses
 PASS = "/kamera/pass"  # opens with a pass, and never with the key
 OPEN_HEADERS = {
     "Cache-Control": "no-store",
@@ -42,7 +43,7 @@ def _ten_minutes(text):
         return None
 
 
-def web_server(settings, store, progress):
+def web_server(settings, store, progress, access):
     tries = CodeTries()
     passes = Passes()
     accounts = {camera: {"port": settings.ftp_address[1], "user": camera, "password": password} for camera, password in settings.cameras.items()}
@@ -123,7 +124,7 @@ def web_server(settings, store, progress):
             if not settings.passive_address:
                 return self._json(409, {"error": "passive_address is not set"})
             try:
-                told = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                told = self._sent()
                 setup = Setup(camera, told["host"], told["app"])
             except (KeyError, TypeError, ValueError):
                 setup = None
@@ -131,7 +132,41 @@ def web_server(settings, store, progress):
                 return self._json(400, {"error": "host and app are missing"})
             self._json(200, {"address": settings.passive_address, "pass": passes.give(setup)})
 
+        def _sent(self):
+            """The JSON in the question. Raises ValueError or TypeError without any."""
+            length = int(self.headers["Content-Length"])
+            if not 0 <= length <= LONGEST:
+                raise ValueError("too long")
+            return json.loads(self.rfile.read(length))
+
+        def do_PUT(self):
+            """The app's whole list of who is in. An older one than ours changes nothing, and the answer has the number we keep."""
+            if self.path != "/access":
+                return self._json(404, {"error": "unknown address"})
+            try:
+                number = access.take(self._sent())
+            except (TypeError, ValueError):
+                number = None
+            except OSError:
+                logging.exception("the list of who is in can't be stored")
+                return self._json(500, {"error": "the list can't be stored"})
+            if number is None:
+                return self._json(400, {"error": "not a list"})
+            self._json(200, {"number": number})
+
+        def _find_access(self):
+            """The hash comes in the body, so that no address holds one. A null is no refusal: the app then asks its database."""
+            try:
+                hash = self._sent()["hash"]
+            except (KeyError, TypeError, ValueError):
+                hash = None
+            if not isinstance(hash, str):
+                return self._json(400, {"error": "hash is missing"})
+            self._json(200, {"access": access.find(hash)})
+
         def do_POST(self):
+            if self.path == "/access":
+                return self._find_access()
             if asked := re.fullmatch(r"/cameras/([^/]+)/pass", self.path):
                 return self._give_pass(asked[1])
             # The app has compared the code: only what it found comes here, never the code.

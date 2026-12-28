@@ -3,6 +3,7 @@ import sqlite3
 import sys
 import threading
 
+from .access import Access
 from .ftp import ftp_server
 from .progress import Progress
 from .settings import load
@@ -17,7 +18,8 @@ def main():
         settings = load(sys.argv[1])
         store = Store(settings.data, settings.cameras)
         progress = Progress(settings.cameras)
-        web = web_server(settings, store, progress)
+        access = Access(settings.data)
+        web = web_server(settings, store, progress, access)
         ftp = ftp_server(settings, store, progress)
     except (OSError, ValueError, sqlite3.Error) as error:
         sys.exit(f"receiver not started: {error}")

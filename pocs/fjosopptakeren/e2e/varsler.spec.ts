@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { asksFor, CODE, expectGoodPage, makeKeyPair, test } from './barn'
+import { asksFor, expectGoodPage, makeKeyPair, test } from './barn'
 
 test.use({ channel: 'chromium' }) // the headless shell always says no to notifications
 
@@ -78,7 +78,7 @@ test('one tap turns alerts on, and they are on after a reload; two phones are tw
   expect(questions, 'the key and one save').toHaveLength(2)
 
   const other = await browser.newContext()
-  await other.request.post(barn.url, { form: { code: CODE } })
+  await barn.join(other.request, 'Kari')
   const second = await other.newPage()
   const secondRows = rowsOf(second)
   await openAlerts(second, barn.url, 'https://push.example/second-phone')

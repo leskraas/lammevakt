@@ -1,5 +1,5 @@
 import { devices, expect, type Browser, type Page } from '@playwright/test'
-import { asksFor, CODE, downloadsOf, expectGoodPage, KEY, test, type Barn } from './barn'
+import { asksFor, downloadsOf, expectGoodPage, KEY, test, type Barn } from './barn'
 
 const status = (page: Page) => page.locator('.where').getByRole('status')
 const title = (page: Page) => page.getByRole('heading', { level: 1 })
@@ -30,17 +30,16 @@ async function copyAll(page: Page) {
   return copied
 }
 
-/** A PC that has never been here: it types the address and the farm's code. `held`: how each answer with the account's password may be kept, from the start. */
-async function openOnPc(browser: Browser, address: string) {
+/** A PC that is in: the farmer has typed the address. `held`: how each answer with the account's password may be kept, from the start. */
+async function openOnPc(browser: Browser, barn: Barn, address: string) {
   const context = await browser.newContext({ ...devices['Desktop Chrome'], viewport: { width: 1440, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] })
   const page = await context.newPage()
   const held: string[] = []
   page.on('response', async (answer) => {
     if ((await answer.text().catch(() => '')).includes('made-up')) held.push(answer.headers()['cache-control'])
   })
+  await barn.join(context.request, 'Ola')
   await page.goto(address)
-  await page.getByRole('textbox').fill(CODE)
-  await page.getByRole('button', { name: 'Åpne' }).click()
   await expect(title(page)).toHaveText('Posisjon: hele bingen i bildet')
   return { page, held }
 }
@@ -66,7 +65,7 @@ test('from the phone’s address, through every step on the PC, to the first pic
   await expectFewWords(phone)
   await expectGoodPage(phone)
 
-  const { page: pc, held } = await openOnPc(browser, `http://${address}`)
+  const { page: pc, held } = await openOnPc(browser, barn, `http://${address}`)
   const nav = async () => {
     const places = await pc.locator('.step-nav > *').evaluateAll((all) => all.map((part) => part.getBoundingClientRect().toJSON()))
     return places.map(({ x, y, width }) => [x, y, width])

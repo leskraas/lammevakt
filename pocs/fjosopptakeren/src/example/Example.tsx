@@ -59,7 +59,7 @@ function useStoryTime() {
 }
 
 /** The first version of Lammevakt, from the welcome to the lamb, on drawn pictures and with two phones to look at. */
-export function Example() {
+export function Example({ onLeave }: { onLeave?: () => void }) {
   const { now, read, jump, run } = useStoryTime()
   const [log, setLog] = useState<Happened[]>([])
   const [name, setName] = useState('')
@@ -135,7 +135,11 @@ export function Example() {
     })
   }
 
+  // From the invitation page the story starts at once, and its start is that page.
+  useEffect(() => { if (onLeave) playNight('Ola') }, [])
+
   function restart() {
+    if (onLeave) return onLeave()
     forget(); clearTimeout(switching.current); jump(EVENING); setLog([]); setStage('out'); setSeen('mine'); setLight(undefined)
     setPhones({ mine: { page: '/', move: 'fade' }, other: { page: 'lock', move: 'fade' } })
   }

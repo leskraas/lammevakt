@@ -189,25 +189,29 @@ test('with 60 marks it asks once, fetches no pictures, and is good at every widt
 })
 
 /** Answers as Neon's HTTP address does, and writes each question to the app's output. */
-const NEON = (status: number, answer: object) => `
+const NEON = (status: number, answer: object, afterwards = answer) => `
 const real = fetch
+let isMade = false
 globalThis.fetch = async (url, asked) => {
   if (!String(url).endsWith('/sql')) return real(url, asked)
-  console.log('ASKED ' + JSON.parse(asked.body).query.split(' ')[0])
-  return Response.json(${JSON.stringify(answer)}, { status: ${status} })
+  const [what] = JSON.parse(asked.body).query.split(' ')
+  console.log('ASKED ' + what)
+  if (what === 'do') isMade = true
+  return isMade ? Response.json(${JSON.stringify(afterwards)}) : Response.json(${JSON.stringify(answer)}, { status: ${status} })
 }`
 const fields = [['id', 23], ['camera', 25], ['kind', 25], ['at', 701], ['madeAt', 701]].map(([name, dataTypeID]) => ({ name, dataTypeID }))
 const at = Date.parse('2027-04-07T02:24+02:00')
-for (const [what, status, answer, says] of [
-  ['with a mark', 200, { fields, rows: [['1', 'cam-1', 'lamb', `${at}`, `${at}`]], rowCount: 1, command: 'SELECT' }, 'Lam født 02:24'],
-  ['before its table is made', 400, { message: 'relation "mark" does not exist', code: '42P01' }, 'Ingen merkinger ennå'],
+const none = { fields, rows: [], rowCount: 0, command: 'SELECT' }
+for (const [what, status, answer, says, asked] of [
+  ['with a mark', 200, { fields, rows: [['1', 'cam-1', 'lamb', `${at}`, `${at}`]], rowCount: 1, command: 'SELECT' }, 'Lam født 02:24', ['select']],
+  ['before its table is made', 400, { message: 'relation "mark" does not exist', code: '42P01' }, 'Ingen merkinger ennå', ['select', 'do', 'select']],
 ] as const) {
   test.describe(`a Neon database ${what}`, () => {
-    test.use({ databaseUrl: 'postgres://bruker:hemmelig@base.example/marks', preload: NEON(status, answer) })
-    test('gets one question when the page is opened, also from a server that has just started', async ({ page, barn }) => {
+    test.use({ databaseUrl: 'postgres://bruker:hemmelig@base.example/marks', preload: NEON(status, answer, none) })
+    test(`is asked ${asked.join(', ')} when the page is opened, also from a server that has just started`, async ({ page, barn }) => {
       await page.goto(`${barn.url}merkinger`)
       await expect(page.getByText(says)).toBeVisible()
-      expect(barn.log().match(/ASKED \S+/g)).toEqual(['ASKED select'])
+      expect(barn.log().match(/ASKED \S+/g)).toEqual(asked.map((one) => `ASKED ${one}`))
     })
   })
 }

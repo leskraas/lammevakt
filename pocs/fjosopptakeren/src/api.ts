@@ -100,8 +100,8 @@ export const week = createServerFn().handler((): Promise<Numbers | null> =>
 
 export const KINDS = ['helped', 'lamb'] as const
 export type Kind = (typeof KINDS)[number]
-/** As the database holds it. `at` is the moment it is about. */
-export type Mark = { id: number; camera: string; kind: Kind; at: number; madeAt: number }
+/** As the database holds it. `at` is the moment it is about. `by`: the name of the one who made it, when the list is read. */
+export type Mark = { id: number; camera: string; kind: Kind; at: number; madeAt: number; by?: string }
 
 const isId = (id: number) => Number.isInteger(id) && id >= 1 && id < 2 ** 31
 
@@ -111,9 +111,9 @@ export const saveMark = createServerFn({ method: 'POST' })
     if (!KINDS.includes(kind) || !Number.isInteger(at) || at <= 0 || at >= Date.UTC(10_000, 0) || (insteadOf !== undefined && !isId(insteadOf))) throw new Error('Not a mark')
     return { kind, at, insteadOf }
   })
-  .handler(async ({ data }): Promise<Mark> => {
+  .handler(async ({ data, context }): Promise<Mark> => {
     if (data.insteadOf) await dropMark(farmCamera(), data.insteadOf)
-    return storeMark(farmCamera(), data.kind, data.at)
+    return storeMark(farmCamera(), data.kind, data.at, context.who && 'access' in context.who ? context.who.access : undefined)
   })
 
 /** Every mark on the farm's camera, the newest moment first. */
@@ -148,6 +148,6 @@ export const savePhone = createServerFn({ method: 'POST' })
     if (!isPushAddress(endpoint) || !/^[\w-]{87}$/.test(p256dh) || !/^[\w-]{22}$/.test(auth)) throw new Error('Not a phone')
     return { endpoint, p256dh, auth }
   })
-  .handler(({ data }): Promise<{ id: number }> => storePhone(data))
+  .handler(({ data, context }): Promise<{ id: number }> => storePhone(data, context.who && 'access' in context.who ? context.who.access : undefined))
 
 export const pictureUrl = (id: string) => `/bilde/${id}`

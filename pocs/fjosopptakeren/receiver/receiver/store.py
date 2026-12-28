@@ -10,7 +10,7 @@ from typing import NamedTuple
 _LIMIT = timedelta(minutes=10)
 
 
-def _sync(folder):
+def sync(folder):
     """Make the names of new files in the folder survive a power cut."""
     fd = os.open(folder, os.O_RDONLY)
     try:
@@ -64,7 +64,7 @@ class Store:
             db.execute("CREATE INDEX IF NOT EXISTS by_camera ON pictures (camera, number)")
             db.execute("CREATE INDEX IF NOT EXISTS by_time ON pictures (camera, received_at)")
         for changed in (self._pictures, folder, folder.parent):
-            _sync(changed)
+            sync(changed)
 
     def _db(self):
         db = sqlite3.connect(self._index)
@@ -85,7 +85,7 @@ class Store:
                 file.write(data)
                 file.flush()
                 os.fsync(file.fileno())
-            _sync(path.parent)
+            sync(path.parent)
             with closing(self._db()) as db, db:
                 db.execute(
                     "INSERT INTO pictures (camera, id, received_at, camera_file_name)"

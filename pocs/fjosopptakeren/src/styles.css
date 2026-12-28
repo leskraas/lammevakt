@@ -358,6 +358,20 @@ button.lv-slip, a.lv-slip { transition: transform .45s var(--spring); } button.l
 .lv-body label, .lv-sheet label { display: block; margin-top: 6px; font-weight: 600; } .lv-body .lv-field, .lv-sheet .lv-field { margin-top: 8px; font-weight: 400; }
 .lv-welcome .lv-main { margin-top: 12px; }
 
+/* Who is let in: the closed doors, the codes and the list of who is in */
+.lv-middle .lv-body { justify-content: center; align-items: center; gap: 14px; text-align: center; } .lv-middle .lv-body > * { max-width: 100%; }
+.lv-middle .lv-say, .lv-name .lv-say { font-size: 28px; } .lv-middle .lv-foot { gap: 4px; } .lv-middle label { width: 100%; text-align: left; }
+.lv-name .lv-body { justify-content: center; }
+.ac-number { font-size: 48px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ac-qr { width: 60%; max-width: 236px; min-width: min(180px, 100%); padding: 20px; border-radius: 30px; background: #fff; } .ac-qr svg { display: block; width: 100%; height: auto; fill: #000; }
+.lv-page a.lv-main { color: var(--on-fill); }
+.lv-rows .lv-row > .ac-first { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: #263033; font-weight: 600; }
+.ac-steps { counter-reset: step; } .ac-steps .lv-row::before { counter-increment: step; content: counter(step); display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 12px; background: #263033; font-weight: 600; }
+.ac-out > :is(.ac-first, span:not(.ac-first)) { opacity: .6; } .ac-out small, .ac-waits small { color: var(--text); }
+.ac-waits { margin: 6px 0; padding: 8px 12px !important; border: 2px dashed var(--edge); border-radius: 22px; }
+.ac-failed:empty { display: none; } .ac-empty { aspect-ratio: 1; background: #ffffff14; }
+.ac-steps { margin: 0; list-style: none; } .ac-steps strong { font-weight: 600; }
+
 /* A phone's lock screen, as the example draws it */
 .lv-lock h1 { padding-top: clamp(24px, 7vh, 64px); text-align: center; font-size: 19px; font-weight: 600; }
 .lv-lock time { display: block; font-size: 88px; line-height: 1.04; letter-spacing: -.045em; }

@@ -123,6 +123,13 @@ for tables in iptables ip6tables; do
 done
 netfilter-persistent save
 
+# The owner's way in when every phone is lost: sudo lammevakt-inviter
+cat > /usr/local/sbin/lammevakt-inviter <<EOF
+#!/bin/sh
+cd $app && exec $app/.venv/bin/python -B -m receiver.invite $settings "\$@"
+EOF
+chmod 755 /usr/local/sbin/lammevakt-inviter
+
 cp deploy/fjosopptakeren.service /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable fjosopptakeren caddy

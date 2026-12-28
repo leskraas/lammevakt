@@ -756,6 +756,32 @@ class ReceiverTest(unittest.TestCase):
             clock.return_value = 1000 + 15 * 60
             self.assertIsNone(passes.opens(name))
 
+    def access(self, hash):
+        status, _, body = self.ask("/access", method="POST", body=json.dumps({"hash": hash}).encode())
+        return status, json.loads(body)
+
+    def put_list(self, number, accesses):
+        status, _, body = self.ask("/access", method="PUT", body=json.dumps({"number": number, "accesses": accesses}).encode())
+        return status, json.loads(body)
+
+    def test_35_who_is_in_is_the_newest_list_told_also_after_a_kill(self):
+        self.start()
+        ola, kari = "a" * 64, "b" * 64
+        self.assertEqual(self.access(ola), (200, {"access": None}))
+        self.assertEqual(self.put_list(7, {ola: 1, kari: 2}), (200, {"number": 7}))
+        self.assertEqual(self.access(ola), (200, {"access": 1}))
+        self.assertEqual(self.put_list(9, {ola: 1}), (200, {"number": 9}))
+        self.assertEqual(self.put_list(8, {ola: 1, kari: 2}), (200, {"number": 9}), "an older list changes nothing")
+        self.process.kill()
+        self.process.wait()
+        self.start()
+        self.assertEqual([self.access(hash)[1]["access"] for hash in (ola, kari)], [1, None])
+        for wrong in ([], {"number": "10", "accesses": {}}, {"number": 10, "accesses": {"kort": 1}}, {"number": 10, "accesses": {ola: "1"}}):
+            self.assertEqual(self.ask("/access", method="PUT", body=json.dumps(wrong).encode())[0], 400)
+        self.assertEqual(self.ask("/access", method="PUT", authorization="Bearer wrong", body=b"{}")[0], 401)
+        self.assertEqual(self.access(ola)[1]["access"], 1)
+        self.assertNotIn(ola, self.log())
+
 
 if __name__ == "__main__":
     unittest.main()

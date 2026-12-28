@@ -1,5 +1,5 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
-import { createECDH, randomBytes } from 'node:crypto'
+import { createECDH, createHash, randomBytes, scryptSync } from 'node:crypto'
 import { once } from 'node:events'
 import { linkSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer as createHttpServer, type IncomingHttpHeaders } from 'node:http'
@@ -8,10 +8,15 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { AxeBuilder } from '@axe-core/playwright'
-import { expect, test as base, type Page } from '@playwright/test'
+import { expect, test as base, type APIRequestContext, type Page } from '@playwright/test'
 
 export const KEY = 'made-up-key'
 export const CODE = 'lam-eksempel'
+/** What a phone from the time of the farm's code has. */
+export const FARM_COOKIE = 'fjosopptakeren'
+export const farmLogin = (code = CODE) => scryptSync(code, `${FARM_COOKIE} ${KEY}`, 32).toString('hex')
+/** The key a phone sends with its tap on «Bli med». */
+export const makeKey = () => randomBytes(32).toString('base64url')
 
 /** A key pair for web push, made up on each run. */
 export function makeKeyPair() {
@@ -35,6 +40,17 @@ said_at = http.server.BaseHTTPRequestHandler.date_time_string
 http.server.BaseHTTPRequestHandler.date_time_string = lambda self, at=None: said_at(self, at or Clock.now().timestamp())
 from receiver.__main__ import main
 main()`
+
+/** Put before the receiver: then it answers as the one from before it kept a list of who is in. */
+const OLD_RECEIVER = `
+import http.server
+read = http.server.BaseHTTPRequestHandler.parse_request
+def parse(self):
+    said = read(self)
+    if said and self.path == "/access": self.path = "/unknown"
+    return said
+http.server.BaseHTTPRequestHandler.parse_request = parse
+`
 
 export type Barn = {
   url: string
@@ -75,13 +91,21 @@ export type Barn = {
   /** Stops and wakes the receiver's process. Stopped, it takes the call and says nothing. */
   silence: () => void
   wake: () => void
-  /** Starts the app again with this code in its settings, at the same address. */
+  /** The link the owner's command on the receiver's machine gives. */
+  invite: () => Promise<string>
+  /** Lets a phone in as a new person, with an invitation of its own. */
+  join: (phone: APIRequestContext, name: string) => Promise<void>
+  /** Stops the receiver, and starts the one that keeps a list of who is in, on the same disk. */
+  updateReceiver: () => Promise<void>
+  /** Starts the app again with this code in its settings, at the same address. The database is new too. */
   changeCode: (code: string) => Promise<void>
 }
 
-/** Runs the real receiver and the built app. The phone has given the farm's code, unless `letIn` is false. */
-export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; appKey: string; databaseUrl: string; preload: string; keyPair: { public: string; private: string }; claudeSettings: Record<string, string> }>({
+/** Runs the real receiver and the built app. The phone is in as Ola, unless `letIn` is false. */
+export const test = base.extend<{ barn: Barn; letIn: boolean; oldReceiver: boolean; farmCode: string; appKey: string; databaseUrl: string; preload: string; keyPair: { public: string; private: string }; claudeSettings: Record<string, string> }>({
   letIn: [true, { option: true }],
+  /** The receiver is from before the app. */
+  oldReceiver: [false, { option: true }],
   farmCode: [` ${CODE}\n`, { option: true }],
   /** The receiver's key as the app has it. */
   appKey: [KEY, { option: true }],
@@ -91,7 +115,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
   keyPair: [makeKeyPair(), { option: true }],
   /** The two settings that let Claude see the barn. Empty, also when the machine that runs the tests has them. */
   claudeSettings: [{}, { option: true }],
-  barn: async ({ request, context, letIn, farmCode, appKey, databaseUrl, preload, keyPair, claudeSettings }, use) => {
+  barn: async ({ request, context, letIn, oldReceiver, farmCode, appKey, databaseUrl, preload, keyPair, claudeSettings }, use) => {
     const [app, http, ftp, api] = await freePorts(4)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
@@ -112,7 +136,8 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
     }
     if (preload) env.NODE_OPTIONS = `--import data:text/javascript,${encodeURIComponent(preload)}`
     // Its own process group, since uv starts the receiver as a child.
-    const receiver = spawn('uv', ['run', '--frozen', 'python', '-c', RECEIVER, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
+    const startReceiver = (isOld: boolean) => spawn('uv', ['run', '--frozen', 'python', '-c', (isOld ? OLD_RECEIVER : '') + RECEIVER, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
+    let receiver = startReceiver(oldReceiver)
     let log = ''
     const startApp = () => {
       const started = spawn(process.execPath, ['.output/server/index.mjs'], { env })
@@ -141,8 +166,21 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
       await shut(receiverUrl)
       await shut(url)
       expect([receiver.exitCode, server.exitCode], 'both are ours, not another run’s').toEqual([null, null])
-      if (letIn) await context.request.post(url, { form: { code: CODE } })
+      const invite = async () => (await (await request.post(`${url}invitasjon`, { headers: { authorization: `Bearer ${KEY}` } })).json()).link as string
+      const letInAs = async (phone: APIRequestContext, name: string) => {
+        const answer = await phone.post(`${url}inn/bli-med`, { headers: { origin: new URL(url).origin }, data: { name, invitation: (await invite()).split('#')[1], key: makeKey() } })
+        expect([answer.status(), await answer.json()]).toEqual([200, { state: 'in' }])
+      }
+      if (letIn && databaseUrl === 'memory') await letInAs(context.request, 'Ola')
+      else if (letIn) { // a database that is broken, or a stand-in: the receiver's list alone lets the phone in
+        const token = makeKey()
+        const accesses = { [createHash('sha256').update(token).digest('hex')]: 1 }
+        await request.put(`${receiverUrl}/access`, { headers: { authorization: `Bearer ${KEY}` }, data: { number: 1, accesses } })
+        await context.addCookies([{ name: 'lammevakt', value: token, url, httpOnly: true, sameSite: 'Lax' }])
+      }
       await use({
+        invite,
+        join: letInAs,
         url,
         receiver: receiverUrl,
         claude,
@@ -203,6 +241,12 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
         },
         silence: () => process.kill(-receiver.pid!, 'SIGSTOP'),
         wake: () => process.kill(-receiver.pid!, 'SIGCONT'),
+        async updateReceiver() {
+          process.kill(-receiver.pid!, 'SIGKILL')
+          await once(receiver, 'exit')
+          receiver = startReceiver(false)
+          await shut(receiverUrl)
+        },
         async changeCode(code) {
           server.kill('SIGKILL') // on SIGTERM the database in memory keeps the process running for a while
           await once(server, 'exit')

@@ -1,4 +1,5 @@
 import { getRequestUrl } from '@tanstack/react-start/server'
+import { changeWhoIsIn, read } from './db.server'
 
 /** The key the app and the receiver share, or null when the setting is wrong. Then only the log says why. */
 export function receiverKey() {
@@ -11,16 +12,17 @@ export function receiverKey() {
 /**
  * Asks the receiver at `path`, and reads the answer's body with `read`, so that a body that stops halfway
  * or makes no sense is no answer either. Why it failed stays in the server's log, and the key is in neither.
+ * `known`: the statuses `read` knows what to do with.
  */
-export async function askReceiver<T>(path: string, read: (answer: Response) => Promise<T>, method = 'GET', body?: object) {
+export async function askReceiver<T>(path: string, read: (answer: Response) => Promise<T>, method = 'GET', body?: object, patience = 5_000, known: number[] = []) {
   const { RECEIVER_URL = '' } = process.env
   const key = receiverKey()
   if (!key) throw new Error('No answer')
   try {
     if (!URL.canParse(RECEIVER_URL)) throw new Error('RECEIVER_URL must be set to the receiver’s address')
     const url = new URL(path, RECEIVER_URL)
-    const answer = await fetch(url, { method, body: body && JSON.stringify(body), headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(5_000) })
-    if (!answer.ok) throw new Error(`The receiver answered ${answer.status} to ${url.pathname}`)
+    const answer = await fetch(url, { method, body: body && JSON.stringify(body), headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(patience) })
+    if (!answer.ok && !known.includes(answer.status)) throw new Error(`The receiver answered ${answer.status} to ${url.pathname}`)
     return await read(answer)
   } catch (error) {
     console.error(error)
@@ -56,13 +58,35 @@ export function toTime(text: string | null | undefined) {
   return at
 }
 
-export type Counted = { state: 'in' } | { state: 'wrong' } | { state: 'refused'; until: number }
+let isTold = false
+/** Asks at `/access`, which a receiver from before the app doesn't have: then the answer is «old». */
+const askAboutAccess = <T>(method: string, body: object, read: (said: any) => T, patience?: number) =>
+  askReceiver('/access', async (answer): Promise<T | 'old'> => {
+    if (answer.ok) return read(await answer.json())
+    if (!isTold) console.error('The receiver is older than the app, so the database is asked who is in')
+    isTold = true
+    return 'old'
+  }, method, body, patience, [404, 501])
 
-/** Has a try counted, for the whole farm. The receiver hears only whether the code was right, never the code. */
-export const countTry = (right: boolean) =>
-  askReceiver(right ? '/code/right' : '/code/wrong', async (response): Promise<Counted> => {
-    const { answer, until } = await response.json()
-    if (answer === 'refused') return { state: 'refused', until: toTime(until) }
-    if (answer === (right ? 'in' : 'wrong')) return { state: answer }
-    throw new Error('The receiver’s answer to a try makes no sense')
-  }, 'POST')
+/** The id of the access with this hash on the receiver's list, or null when it is not there. Throws without an answer. Not as patient as for a picture: the database is asked next, and the page must still say something in time. */
+export const findOnReceiver = (hash: string) =>
+  askAboutAccess('POST', { hash }, ({ access }): number | null => {
+    if (access !== null && !Number.isInteger(access)) throw new Error('The receiver’s answer about an access makes no sense')
+    return access
+  }, 2_000)
+
+/** Gives the receiver the whole list. The answer is the number of the list it keeps, which is higher when it had a newer one. */
+const giveList = (list: { number: number; accesses: Record<string, number> }) => askAboutAccess('PUT', list, ({ number }) => Number(number))
+
+/** Gives the receiver the list as it is now. True when it has it, or is too old to have any. Throws without an answer. */
+export async function tellReceiver() {
+  const [list] = await read(
+    'Who is in is not read',
+    `select number::float8 as number, (select coalesce(json_object_agg(hash, access.id), '{}') from access join person on person.id = person_id where removed_at is null) as accesses from access_list`,
+    [],
+  )
+  if (!list) return
+  const kept = await giveList({ number: list.number, accesses: list.accesses })
+  if (typeof kept === 'number' && !(kept >= list.number)) throw new Error('The receiver has not taken the list')
+  await changeWhoIsIn('What the receiver has is not stored', ['update access_list set told = greatest(told, $1::bigint)', [list.number]])
+}
