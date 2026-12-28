@@ -1,0 +1,22 @@
+The code broken on purpose, then restored:
+@@ -31,0 +32 @@ function Page() {
++    setInterval(ask, 4_000)
+
+Running 1 test using 1 worker
+e2e/garden.spec.ts:7:1 › «Gården» says how the camera, the alerts and who is in stand, and asks once for each, also when it is taken up again
+  1) e2e/garden.spec.ts:7:1 › «Gården» says how the camera, the alerts and who is in stand, and asks once for each, also when it is taken up again 
+    Error: and nothing while it stays open
+    expect(received).toBe(expected) // Object.is equality
+    Expected: 2
+    Received: 4
+      31 |   expect(asked.length, 'taken up again').toBe(2)
+      32 |   await page.waitForTimeout(6_000)
+    > 33 |   expect(asked.length, 'and nothing while it stays open').toBe(2)
+         |                                                           ^
+      34 |
+      35 |   await page.route('**/_serverFn/**', (route) => route.abort())
+      36 |   await page.reload()
+        at e2e/garden.spec.ts:33:59
+    Error Context: test-results/garden-«Gården»-says-how-t-afc0b-o-when-it-is-taken-up-again/error-context.md
+  1 failed
+    e2e/garden.spec.ts:7:1 › «Gården» says how the camera, the alerts and who is in stand, and asks once for each, also when it is taken up again 

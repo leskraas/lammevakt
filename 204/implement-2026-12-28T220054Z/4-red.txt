@@ -1,0 +1,25 @@
+The code broken on purpose, then restored:
+@@ -12 +12 @@ const NEXT = 'update access_list set number = greatest(number + 1, (extract(epoc
+-const GOOD = "(used_at is null and invitation.made_at > now() - interval '24 hours' and not exists (select 1 from person giver where giver.id = from_person and giver.removed_at is not null))"
++const GOOD = "(used_at is null and invitation.made_at > now() - interval '48 hours' and not exists (select 1 from person giver where giver.id = from_person and giver.removed_at is not null))"
+
+Running 1 test using 1 worker
+  1) e2e/access.spec.ts:347:3 › with a database that can be looked into › an invitation is good for 24 hours, a device waits for 10 minutes, and no token can be read from the database or the log 
+    Error: expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 1
+      Object {
+    -   "state": "used",
+    +   "state": "first",
+      }
+      379 |     expect(await ask(pc, 'svar')).toEqual({ state: 'waits' })
+      380 |     await sql("update invitation set made_at = now() - interval '24 hours'; update knock set made_at = now() - interval '10 minutes'; update access set made_at = now() - interval '10 minutes'")
+    > 381 |     expect(await ask(late, 'hvem', { invitation, key: makeKey() })).toEqual({ state: 'used' })
+          |                                                                     ^
+      382 |     expect(await ask(late, 'bli-med', { name: 'Kari', invitation, key: makeKey() })).toEqual({ state: 'used' })
+      383 |     expect(await ask(pc, 'svar')).toEqual({ state: 'gone' })
+      384 |     expect(await ask(late, 'bli-med', used), 'the first tap sent again').toEqual({ state: 'used' })
+        at e2e/access.spec.ts:381:69
+    Error Context: test-results/access-with-a-database-tha-bed33-rom-the-database-or-the-log/error-context.md
+  1 failed
+    e2e/access.spec.ts:347:3 › with a database that can be looked into › an invitation is good for 24 hours, a device waits for 10 minutes, and no token can be read from the database or the log 

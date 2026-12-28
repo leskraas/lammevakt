@@ -1,0 +1,23 @@
+The code broken on purpose, then restored:
+@@ -6 +6 @@ const doorFirst = createMiddleware().server(async ({ next, request, pathname, ha
+-  const found = await door(request, pathname, handlerType === 'serverFn')
++  const found = pathname === '/tall' ? { who: undefined as never } : await door(request, pathname, handlerType === 'serverFn')
+
+Running 1 test using 1 worker
+e2e/access.spec.ts:125:1 › a stranger gets nothing at any address but the invitation page
+  1) e2e/access.spec.ts:125:1 › a stranger gets nothing at any address but the invitation page ─────
+    Error: tall
+    expect(received).toBe(expected) // Object.is equality
+    Expected: 401
+    Received: 200
+      138 |     for (const path of ['', 'natta', 'tall', 'merkinger', 'garden', 'varsler', 'varsel', 'kamera', 'kameraet', 'kamera/pc', 'se-en-natt', 'folk', 'folk/inviter', 'folk/pc', 'slipp-inn', 'invitasjon', 'inn/', 'inn/hvem', 'inn/annet', 'INN', 'bilde/x', '_serverFn/x', 'access', 'finnes-ikke']) {
+      139 |       const got = await stranger.get(barn.url + path, { headers: { accept: 'text/html' }, maxRedirects: 0 })
+    > 140 |       expect(got.status(), path).toBe(401)
+          |                                  ^
+      141 |       const said = await got.text()
+      142 |       expect(said.length, path).toBeLessThan(600)
+      143 |       expect(said, path).not.toMatch(/_serverFn|<script/)
+        at e2e/access.spec.ts:140:34
+    Error Context: test-results/access-a-stranger-gets-not-f1b7e-ess-but-the-invitation-page/error-context.md
+  1 failed
+    e2e/access.spec.ts:125:1 › a stranger gets nothing at any address but the invitation page ──────

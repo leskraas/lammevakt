@@ -1,0 +1,53 @@
+# criterion 10, broken on purpose:
+diff --git a/pocs/fjosopptakeren/src/routes/index.tsx b/pocs/fjosopptakeren/src/routes/index.tsx
+index 07d0a29..712826f 100644
+--- a/pocs/fjosopptakeren/src/routes/index.tsx
++++ b/pocs/fjosopptakeren/src/routes/index.tsx
+@@ -1,0 +2,2 @@ import { createFileRoute } from '@tanstack/react-router'
++import { useEffect } from 'react'
++import { allMarks } from '../api'
+@@ -17,0 +20 @@ function Page() {
++  useEffect(() => void allMarks().catch(() => {}), [])
+## 
+
+## 1) e2e/marks.spec.ts:453:5 › DATABASE_URL missing › only the marks fail, the log says why without the address, and «Fjøset» never 
+Error: expect(received).not.toMatch(expected)
+Expected pattern: not /DATABASE_URL|not stored/
+Received string:      "➜ Listening on: http://127.0.0.1:43157/
+The marks are not read: DATABASE_URL must be set to a postgres:// address
+"
+> 459 |       expect(barn.log()).not.toMatch(/DATABASE_URL|not stored/)
+at /tmp/claude-0/s/438465945575/scratchpad/f201/wt/201-specs/pocs/fjosopptakeren/e2e/marks.spec.ts:459:30
+Error Context: ../../../../specs-tmp/results/marks-DATABASE-URL-missing-be088-et»-never-asks-the-database/error-context.md
+## 2) e2e/marks.spec.ts:453:5 › DATABASE_URL malformed › only the marks fail, the log says why without the address, and «Fjøset» neve
+Error: expect(received).not.toMatch(expected)
+Expected pattern: not /DATABASE_URL|not stored/
+Received string:      "➜ Listening on: http://127.0.0.1:36795/
+The marks are not read: DATABASE_URL must be set to a postgres:// address
+"
+> 459 |       expect(barn.log()).not.toMatch(/DATABASE_URL|not stored/)
+at /tmp/claude-0/s/438465945575/scratchpad/f201/wt/201-specs/pocs/fjosopptakeren/e2e/marks.spec.ts:459:30
+Error Context: ../../../../specs-tmp/results/marks-DATABASE-URL-malform-4369e-et»-never-asks-the-database/error-context.md
+## 3) e2e/marks.spec.ts:453:5 › DATABASE_URL mistyped, which the driver refuses › only the marks fail, the log says why without the a
+Error: expect(received).not.toMatch(expected)
+Expected pattern: not /DATABASE_URL|not stored/
+Received string:      "➜ Listening on: http://127.0.0.1:41327/
+The marks are not read: DATABASE_URL must be set to a postgres:// address
+"
+> 459 |       expect(barn.log()).not.toMatch(/DATABASE_URL|not stored/)
+at /tmp/claude-0/s/438465945575/scratchpad/f201/wt/201-specs/pocs/fjosopptakeren/e2e/marks.spec.ts:459:30
+Error Context: ../../../../specs-tmp/results/marks-DATABASE-URL-mistype-b5065-et»-never-asks-the-database/error-context.md
+## 4) e2e/newest.spec.ts:595:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible a
+Error: expect(received).toBeGreaterThan(expected)
+Expected: > 4800
+Received:   0
+> 610 |   expect(Math.min(...gaps)).toBeGreaterThan(4_800) // the timer is exact, the test's own clock is not
+at /tmp/claude-0/s/438465945575/scratchpad/f201/wt/201-specs/pocs/fjosopptakeren/e2e/newest.spec.ts:610:29
+Error Context: ../../../../specs-tmp/results/newest-the-open-page-asks--4acc7-ce-when-it-is-visible-again/error-context.md
+4 failed
+e2e/marks.spec.ts:453:5 › DATABASE_URL missing › only the marks fail, the log says why without the address, and «Fjøset» never asks the database
+e2e/marks.spec.ts:453:5 › DATABASE_URL malformed › only the marks fail, the log says why without the address, and «Fjøset» never asks the database
+e2e/marks.spec.ts:453:5 › DATABASE_URL mistyped, which the driver refuses › only the marks fail, the log says why without the address, and «Fjøset» never asks the database
+e2e/newest.spec.ts:595:1 › the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again
+2 passed (21.8s)
+['4 failed', '2 passed (21.8s)']

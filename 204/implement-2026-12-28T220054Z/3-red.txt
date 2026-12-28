@@ -1,0 +1,33 @@
+# criterion 3, broken on purpose:
+diff --git a/pocs/fjosopptakeren/src/marks.ts b/pocs/fjosopptakeren/src/marks.ts
+index 479daba..f249b92 100644
+--- a/pocs/fjosopptakeren/src/marks.ts
++++ b/pocs/fjosopptakeren/src/marks.ts
+@@ -76 +76,2 @@ async function save(mark: Mark) {
+-    mark.state = 'waiting'
++    all = all.filter((one) => one !== mark)
++    batch = []
+## 
+
+## 1) e2e/marks.spec.ts:108:1 › a mark that is refused or gets no answer in 10 seconds says so, and a new tap sends the same one
+Error: expect(locator).toHaveText(expected) failed
+Locator: locator('div.lv-slip')
+Expected: "Lam født 03:12 er ikke lagret.Prøv igjen"
+Error: element(s) not found
+24 × locator resolved to <div class="lv-slip">…</div>
+- unexpected value "Lam født 03:12Lagrer"
+> 116 |   await expect(bar(page)).toHaveText('Lam født 03:12 er ikke lagret.Prøv igjen', inTime)
+at /tmp/claude-0/s/438465945575/scratchpad/f201/wt/201-specs/pocs/fjosopptakeren/e2e/marks.spec.ts:116:27
+Error Context: ../../../../specs-tmp/results/marks-a-mark-that-is-refus-33e17--new-tap-sends-the-same-one/error-context.md
+## 2) e2e/waiting.spec.ts:10:1 › marks that wait are named together with their own times, follow the farmer to every page, and one ta
+Error: expect(locator).toHaveText(expected) failed
+Locator: locator('div.lv-slip')
+Expected: "Lam født 03:12 er ikke lagret.Prøv igjen"
+Error: element(s) not found
+> 18 |   await expect(strip(page)).toHaveText('Lam født 03:12 er ikke lagret.Prøv igjen')
+at /tmp/claude-0/s/438465945575/scratchpad/f201/wt/201-specs/pocs/fjosopptakeren/e2e/waiting.spec.ts:18:29
+Error Context: ../../../../specs-tmp/results/waiting-marks-that-wait-ar-38290-and-one-tap-stores-them-all/error-context.md
+2 failed
+e2e/marks.spec.ts:108:1 › a mark that is refused or gets no answer in 10 seconds says so, and a new tap sends the same one
+e2e/waiting.spec.ts:10:1 › marks that wait are named together with their own times, follow the farmer to every page, and one tap stores them all
+['2 failed']

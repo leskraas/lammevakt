@@ -1,0 +1,80 @@
+# criterion 11, broken on purpose:
+diff --git a/pocs/fjosopptakeren/src/Frame.tsx b/pocs/fjosopptakeren/src/Frame.tsx
+index 4e7971a..cee2ae3 100644
+--- a/pocs/fjosopptakeren/src/Frame.tsx
++++ b/pocs/fjosopptakeren/src/Frame.tsx
+@@ -28 +28 @@ function useScrolledByKeys() {
+-    for (const part of [middle.current, middle.current?.querySelector<HTMLElement>('.lv-body')]) {
++    for (const part of [middle.current]) {
+diff --git a/pocs/fjosopptakeren/src/styles.css b/pocs/fjosopptakeren/src/styles.css
+index f55682c..617a3ff 100644
+--- a/pocs/fjosopptakeren/src/styles.css
++++ b/pocs/fjosopptakeren/src/styles.css
+@@ -80 +80 @@ h1:focus { outline: none; } /* the focus only rests here when the button that ha
+-.lv-behind { position: absolute; z-index: -2; inset: 0 0 auto; height: 72%; overflow: hidden; opacity: .26; -webkit-mask: linear-gradient(#000 45%, #0000); mask: linear-gradient(#000 45%, #0000); }
++.lv-behind { position: absolute; z-index: -2; inset: 0 0 auto; height: 72%; overflow: hidden; opacity: .7; -webkit-mask: linear-gradient(#000 45%, #0000); mask: linear-gradient(#000 45%, #0000); }
+## 
+
+## 1) e2e/contrast.spec.ts:27:1 › over an all-white picture, new and old
+Error: contrast Fjøset at 1440 × 900
+expect(received).toEqual(expected) // deep equality
+- Expected  - 1
++ Received  + 6
+- Array []
++ Array [
++   "Fjøset: 1.86",
++   "Kameraet sender: 1.86",
++   "sek: 4.23",
++   "siden siste bilde: 4.29",
++ ]
+at barn.ts:453
+> 453 |   expect(poor, `contrast ${when}`).toEqual([])
+at expectReadable (/tmp/claude-0/s/438465945575/scratchpad/f201/wt/201-specs/pocs/fjosopptakeren/e2e/barn.ts:453:36)
+at readable (/tmp/claude-0/s/438465945575/scratchpad/f201/wt/201-specs/pocs/fjosopptakeren/e2e/contrast.spec.ts:10:5)
+at /tmp/claude-0/s/438465945575/scratchpad/f201/wt/201-specs/pocs/fjosopptakeren/e2e/contrast.spec.ts:32:3
+Error Context: ../../../../specs-tmp/results/contrast-over-an-all-white-picture-new-and-old/error-context.md
+## 2) e2e/contrast.spec.ts:46:1 › a mark that waits, over an all-white picture that has just come
+Error: contrast a mark that waits at 1440 × 900
+expect(received).toEqual(expected) // deep equality
+- Expected  - 1
++ Received  + 6
+- Array []
++ Array [
++   "Fjøset: 1.86",
++   "Kameraet sender: 1.86",
++   "sek: 4.23",
++   "siden siste bilde: 4.29",
++ ]
+at barn.ts:453
+> 453 |   expect(poor, `contrast ${when}`).toEqual([])
+at expectReadable (/tmp/claude-0/s/438465945575/scratchpad/f201/wt/201-specs/pocs/fjosopptakeren/e2e/barn.ts:453:36)
+at readable (/tmp/claude-0/s/438465945575/scratchpad/f201/wt/201-specs/pocs/fjosopptakeren/e2e/contrast.spec.ts:10:5)
+at /tmp/claude-0/s/438465945575/scratchpad/f201/wt/201-specs/pocs/fjosopptakeren/e2e/contrast.spec.ts:55:3
+Error Context: ../../../../specs-tmp/results/contrast-a-mark-that-waits-0efcc--picture-that-has-just-come/error-context.md
+## 3) e2e/varsler.spec.ts:25:3 › through a night › from «Slå på» to a test alert, one blind alert that opens «Fjøset», and one when t
+Error: axe at 844 px
+expect(received).toEqual(expected) // deep equality
+- Expected  -  1
++ Received  + 52
+- Array []
++ Array [
++   Object {
++     "description": "Ensure elements that have scrollable content are accessible by keyboard in Safari",
++     "help": "Scrollable region must have keyboard access",
++     "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/scrollable-region-focusable?application=playwright",
++     "id": "scrollable-region-focusable",
++     "impact": "serious",
++     "nodes": Array [
++       Object {
++         "all": Array [],
++         "any": Array [
++           Object {
++             "data": null,
++             "id": "focusable-content",
++             "impact": "serious",
++             "message": "Element should have focusable content",
++             "relatedNodes": Array [],
++           },
++           Object {
++             "data": null,
+['3 failed']

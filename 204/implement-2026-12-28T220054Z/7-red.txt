@@ -1,0 +1,29 @@
+The code broken on purpose, then restored:
+@@ -34 +34 @@ export function Farm({ camera: cam, alerts, noAlerts, who, slip }: Props) {
+-          {rows.map(([to, name, now, mark]) => <li key={to}><Way className="lv-row" to={to}>{mark}<span><b>{name}</b><small>{now}</small></span>{chevronRight}</Way></li>)}
++          {rows.map(([to, name, now, mark]) => <li key={to}><Way className="lv-row" to={to}><i style={{ minWidth: 400 }} />{mark}<span><b>{name}</b><small>{now}</small></span>{chevronRight}</Way></li>)}
+
+Running 1 test using 1 worker
+  1) e2e/garden.spec.ts:7:1 › «Gården» says how the camera, the alerts and who is in stand, and asks once for each, also when it is taken up again 
+    Error: nothing is wider than its place at 195 px
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 4
+    - Array []
+    + Array [
+    +   "lv-main-part",
+    +   "lv-glass lv-rows",
+    + ]
+       at barn.ts:462
+      460 |     expect(await page.evaluate(() => document.documentElement.scrollWidth), `no sideways scrolling at ${width} px`).toBeLessThanOrEqual(width)
+      461 |     // What the page cuts off at its edge does not scroll, but it can't be read either.
+    > 462 |     expect(await page.evaluate(() => [...document.querySelectorAll('.lv-head, .lv-main-part, .lv-foot, .lv-tabs, .lv-glass, .lv-slip')].filter((part) => part.scrollWidth > part.clientWidth + 1).map((part) => part.className)), `nothing is wider than its place at ${width} px`).toEqual([])
+          |                                                                                                                                                                                                                                                                                     ^
+      463 |     await expectAccessible(page, `at ${width} px`)
+      464 |   }
+      465 | }
+        at expectGoodPage (e2e/barn.ts:462:277)
+        at e2e/garden.spec.ts:14:3
+    Error Context: test-results/garden-«Gården»-says-how-t-afc0b-o-when-it-is-taken-up-again/error-context.md
+  1 failed
+    e2e/garden.spec.ts:7:1 › «Gården» says how the camera, the alerts and who is in stand, and asks once for each, also when it is taken up again 

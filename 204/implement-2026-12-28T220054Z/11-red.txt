@@ -1,0 +1,30 @@
+The code broken on purpose, then restored:
+@@ -21 +21 @@
+-.lv-tag { position: absolute; left: 16px; bottom: 16px; max-width: calc(100% - 32px); padding: 5px 11px; border-radius: 14px; background: #0b0e10d9; font-size: 15px; font-weight: 600; }
++.lv-tag { position: absolute; left: 16px; bottom: 16px; max-width: calc(100% - 32px); padding: 5px 11px; border-radius: 14px; background: none; font-size: 15px; font-weight: 600; }
+
+Running 1 test using 1 worker
+  1) e2e/contrast.spec.ts:27:1 › over an all-white picture, new and old ────────────────────────────
+    Error: contrast an old picture at 1440 × 900
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 4
+    - Array []
+    + Array [
+    +   "Gammelt bilde,: 3.66",
+    +   "20:12: 3.66",
+    + ]
+       at barn.ts:453
+      451 |     })
+      452 |   }, { texts, drawn })
+    > 453 |   expect(poor, `contrast ${when}`).toEqual([])
+          |                                    ^
+      454 | }
+      455 |
+      456 | /** Holds on every state of the page. 195 px is a 390 px phone with everything at 200 %. */
+        at expectReadable (e2e/barn.ts:453:36)
+        at readable (e2e/contrast.spec.ts:10:5)
+        at e2e/contrast.spec.ts:43:3
+    Error Context: test-results/contrast-over-an-all-white-picture-new-and-old/error-context.md
+  1 failed
+    e2e/contrast.spec.ts:27:1 › over an all-white picture, new and old ─────────────────────────────

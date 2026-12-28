@@ -1,0 +1,28 @@
+The code broken on purpose, then restored:
+@@ -45 +45 @@ export function Example({ onLeave, done }: Props) {
+-    <FootNote.Provider value={isLast ? undefined : 'Lammevakt leter ikke etter lam ennå.'}>
++    <FootNote.Provider value={undefined}>
+
+Running 1 test using 1 worker
+  1) e2e/se-en-natt.spec.ts:50:1 › «Se en natt» on Gården plays the eight steps, asks the server for nothing and goes back 
+    Error: expect(locator).toBeVisible() failed
+    Locator: getByText('Lammevakt leter ikke etter lam ennå.')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeVisible" getByText('Lammevakt leter ikke etter lam ennå.') with timeout 5000ms
+      - waiting for getByText('Lammevakt leter ikke etter lam ennå.')
+      15 |     await expect(page.locator('.lv-layer'), 'the last step is gone').toHaveCount(1)
+      16 |     await expect(page.getByText('Tegnet eksempel')).toBeVisible()
+    > 17 |     await expect(page.getByText(NOT_YET)).toBeVisible()
+         |                                           ^
+      18 |     await check(page)
+      19 |     if (SHOTS) await page.screenshot({ path: join(SHOTS, `natt-${number}.png`), animations: 'disabled' })
+      20 |   }
+        at step (e2e/se-en-natt.spec.ts:17:43)
+        at playNight (e2e/se-en-natt.spec.ts:21:3)
+        at e2e/se-en-natt.spec.ts:58:3
+    Error Context: test-results/se-en-natt-«Se-en-natt»-on-87444-r-for-nothing-and-goes-back/error-context.md
+  1 failed
+    e2e/se-en-natt.spec.ts:50:1 › «Se en natt» on Gården plays the eight steps, asks the server for nothing and goes back 

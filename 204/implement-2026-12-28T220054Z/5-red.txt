@@ -1,0 +1,28 @@
+The code broken on purpose, then restored:
+@@ -63 +63 @@ export async function judge(): Promise<Judged> {
+-    return { state: login && same(kept, login) ? 'farm' : 'stranger' }
++    return { state: login && same(kept, login) ? 'stranger' : 'stranger' }
+
+Running 1 test using 1 worker
+e2e/update.spec.ts:89:3 › the app is updated first › the phone keeps its pictures and marks through it all, and no address opens to a stranger
+  1) e2e/update.spec.ts:89:3 › the app is updated first › the phone keeps its pictures and marks through it all, and no address opens to a stranger 
+    Error: sees #a43
+    sees #a43
+    expect(received).toBe(expected) // Object.is equality
+    Expected: true
+    Received: false
+    Call Log:
+    - Timeout 12000ms exceeded while waiting on the predicate
+      40 |     pen.drawImage(img, 0, 0, 8, 8)
+      41 |     return [...pen.getImageData(4, 2, 1, 1).data.slice(0, 3)]
+    > 42 |   }).then((seen) => seen.every((value, i) => Math.abs(value - [red, green, blue][i]) < 12), () => false), { message: `sees ${colour}`, ...inTime }).toBe(true)
+         |                                                                                                                                                     ^
+      43 | }
+      44 |
+      45 | /** No address opens to one who is not in, and typing the code lets nobody new into this app. */
+        at expectNew (e2e/update.spec.ts:42:149)
+        at e2e/update.spec.ts:94:5
+    Error Context: test-results/update-the-app-is-updated--a7764-address-opens-to-a-stranger/error-context.md
+    Error Context: test-results/update-the-app-is-updated--a7764-address-opens-to-a-stranger/error-context.md
+  1 failed
+    e2e/update.spec.ts:89:3 › the app is updated first › the phone keeps its pictures and marks through it all, and no address opens to a stranger 

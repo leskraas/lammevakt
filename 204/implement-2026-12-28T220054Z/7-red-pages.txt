@@ -1,0 +1,49 @@
+# criterion 7, broken on purpose:
+diff --git a/pocs/fjosopptakeren/src/styles.css b/pocs/fjosopptakeren/src/styles.css
+index 5aad564..12237e1 100644
+--- a/pocs/fjosopptakeren/src/styles.css
++++ b/pocs/fjosopptakeren/src/styles.css
+@@ -247 +247 @@ body > .lv-edge { position: fixed; }
+-.lv-strip { min-height: 123px; } .lv-strip-waits { display: grid; place-items: center; color: var(--muted); } /* the same height, so nothing moves when the hours come */
++.lv-strip { min-height: 123px; } .lv-page .lv-strip-waits { min-height: 0; height: 60px; } /* the same height, so nothing moves when the hours come */
+@@ -250 +250 @@ body > .lv-edge { position: fixed; }
+-.lv-page .lv-failed { background: #0b0e10c7 !important; box-shadow: none; border: 2px dashed var(--edge); } .lv-slip > .lv-word { flex: none; }
++.lv-page .lv-failed { background: #0b0e10c7 !important; box-shadow: none; border: 2px solid var(--edge); } .lv-slip > .lv-word { flex: none; }
+## 
+
+## 1) e2e/marks.spec.ts:108:1 › a mark that is refused or gets no answer in 10 seconds says so, and a new tap sends the same one
+Error: expect(locator).toHaveCSS(expected) failed
+Locator:  locator('div.lv-slip')
+Expected: "dashed"
+Received: "solid"
+14 × locator resolved to <div class="lv-slip lv-failed">…</div>
+- unexpected value "solid"
+> 118 |   await expect(bar(page)).toHaveCSS('border-style', 'dashed')
+at /tmp/claude-0/s/438465945575/scratchpad/f201/wt/201-specs/pocs/fjosopptakeren/e2e/marks.spec.ts:118:27
+Error Context: ../../../../specs-tmp/results/marks-a-mark-that-is-refus-33e17--new-tap-sends-the-same-one/error-context.md
+## 2) e2e/newest.spec.ts:52:1 › nothing moves when the picture and the hours come, also in an app that is opened anew
+Error: expect(received).toEqual(expected) // deep equality
+- Expected  - 2
++ Received  + 2
+@@ -9,12 +9,12 @@
+"width": 320,
+"x": 0,
+"y": 56,
+},
+Object {
+-     "bottom": 432.390625,
+-     "height": 60,
++     "bottom": 495.390625,
++     "height": 123,
+"is": "lv-glass",
+"left": 12,
+"right": 308,
+"top": 372.390625,
+"width": 296,
+> 75 |   for (const [i, all] of before.entries()) expect(after[i]).toEqual(all)
+at /tmp/claude-0/s/438465945575/scratchpad/f201/wt/201-specs/pocs/fjosopptakeren/e2e/newest.spec.ts:75:61
+Error Context: ../../../../specs-tmp/results/newest-nothing-moves-when--14017--an-app-that-is-opened-anew/error-context.md
+2 failed
+e2e/marks.spec.ts:108:1 › a mark that is refused or gets no answer in 10 seconds says so, and a new tap sends the same one
+e2e/newest.spec.ts:52:1 › nothing moves when the picture and the hours come, also in an app that is opened anew
+['2 failed']

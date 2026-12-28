@@ -1,0 +1,31 @@
+The code broken on purpose, then restored:
+@@ -200 +200 @@ export const phonesToTell = (from: number, to: number | null) =>
+-     where removed_at is null and (told_gap is distinct from $1::timestamptz or ($2::timestamptz is not null and told_end is distinct from $2::timestamptz))`,
++     where removed_at is null and ($1::timestamptz is not null or $2::timestamptz is null)`,
+
+Running 1 test using 1 worker
+  1) e2e/blind.spec.ts:39:3 › told by the receiver › each phone hears it once, and that the pictures are back once; one that fails is told again alone, and one that is gone is forgotten 
+    Error: nobody hears it twice
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 0
+    + Received  + 3
+      Array [
+        "/gone",
+        "/hers",
+        "/hers",
+    +   "/hers",
+    +   "/mine",
+    +   "/mine",
+        "/mine",
+      ]
+      52 |       expect([again.status(), await again.json()]).toEqual([200, { told: true }])
+      53 |     }
+    > 54 |     expect(asked(), 'nobody hears it twice').toEqual(['/gone', '/hers', '/hers', '/mine'])
+         |                                              ^
+      55 |     expect(mine.got()).toMatchObject([{ title: 'Ingen bilder siden 02:34', body: 'Grense 10 min uten bilder.', open: '/' }])
+      56 |     expect(barn.push.got.at(-1)!.headers).toMatchObject({ urgency: 'high', ttl: '86400', topic: 'gap' })
+      57 |
+        at e2e/blind.spec.ts:54:46
+    Error Context: test-results/blind-told-by-the-receiver-103b0-e-that-is-gone-is-forgotten/error-context.md
+  1 failed
+    e2e/blind.spec.ts:39:3 › told by the receiver › each phone hears it once, and that the pictures are back once; one that fails is told again alone, and one that is gone is forgotten 

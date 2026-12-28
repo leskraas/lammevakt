@@ -1,0 +1,27 @@
+The code broken on purpose, then restored:
+@@ -57 +57 @@ function useTappedAlert() {
+-      router.navigate({ to: data.open })
++      
+
+Running 1 test using 1 worker
+e2e/day-one.spec.ts:10:1 › day one in one run: in by an invitation, the newest picture, the test alert, one blind alert that opens «Fjøset», and one when the pictures are back
+  1) e2e/day-one.spec.ts:10:1 › day one in one run: in by an invitation, the newest picture, the test alert, one blind alert that opens «Fjøset», and one when the pictures are back 
+    Error: expect(page).toHaveURL(expected) failed
+    Expected: "http://127.0.0.1:42977/"
+    Received: "http://127.0.0.1:42977/varsler"
+    Timeout:  5000ms
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="nb">…</html>
+           - unexpected value "http://127.0.0.1:42977/varsler"
+      40 |   await expect.poll(() => onPhone(page)).toContainEqual({ title: blind, body: 'Grense 10 min uten bilder.', tag: 'gap' })
+      41 |   await tapAlert(context)
+    > 42 |   await expect(page).toHaveURL(barn.url)
+         |                      ^
+      43 |   await expect(page.getByRole('img', { name: /bilde fra fjøset/ })).toBeVisible(inTime)
+      44 |   await expect(page.getByText(`Gammelt bilde, ${last}`)).toBeVisible(inTime)
+      45 |   await expect(page.getByText(/^Varsel sendt \d\d:\d\d$/)).toBeVisible(inTime)
+        at e2e/day-one.spec.ts:42:22
+    Error Context: test-results/day-one-day-one-in-one-run-8e0d6--when-the-pictures-are-back/error-context.md
+  1 failed
+    e2e/day-one.spec.ts:10:1 › day one in one run: in by an invitation, the newest picture, the test alert, one blind alert that opens «Fjøset», and one when the pictures are back 
