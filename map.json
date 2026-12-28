@@ -269,9 +269,329 @@
           ]
         }
       ]
+    },
+    {
+      "proposal": "hele-appen",
+      "title": "Hele Lammevakt når alt er laget",
+      "at": "2026-12-28T09:44:56Z",
+      "state": "proposed",
+      "screens": [
+        {
+          "id": "lammevakt",
+          "title": "Hele Lammevakt",
+          "what": "Oversikten: alle skjermene i den ferdige appen, og hva som finnes, skal bygges og er foreslått.",
+          "images": [
+            "sketches/hele-appen-20261228094456/lammevakt.mobile.jpg",
+            "sketches/hele-appen-20261228094456/lammevakt.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/lammevakt.html"
+          ]
+        },
+        {
+          "id": "velkommen",
+          "title": "Velkommen",
+          "what": "Skal bygges. Ingen kode, konto eller nedlasting.",
+          "images": [
+            "sketches/hele-appen-20261228094456/velkommen.mobile.jpg",
+            "sketches/hele-appen-20261228094456/velkommen.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/velkommen.html"
+          ]
+        },
+        {
+          "id": "kamera-leter",
+          "title": "Finner kameraet",
+          "what": "Finnes i dag. Mobilen leter på nettet i fjøset.",
+          "images": [
+            "sketches/hele-appen-20261228094456/kamera-leter.mobile.jpg",
+            "sketches/hele-appen-20261228094456/kamera-leter.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/kamera-leter.html"
+          ]
+        },
+        {
+          "id": "kamera-passord",
+          "title": "Ett passord",
+          "what": "Finnes i dag. Det eneste bonden skriver selv.",
+          "images": [
+            "sketches/hele-appen-20261228094456/kamera-passord.mobile.jpg",
+            "sketches/hele-appen-20261228094456/kamera-passord.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/kamera-passord.html"
+          ]
+        },
+        {
+          "id": "kamera-ser",
+          "title": "Sier hva den ser",
+          "what": "Skal bygges. Sjekker selv om bildet er godt nok.",
+          "images": [
+            "sketches/hele-appen-20261228094456/kamera-ser.mobile.jpg",
+            "sketches/hele-appen-20261228094456/kamera-ser.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/kamera-ser.html"
+          ]
+        },
+        {
+          "id": "klar",
+          "title": "Klar for natta",
+          "what": "Skal bygges. Det siste før bonden legger seg.",
+          "images": [
+            "sketches/hele-appen-20261228094456/klar.mobile.jpg",
+            "sketches/hele-appen-20261228094456/klar.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/klar.html"
+          ]
+        },
+        {
+          "id": "fjoset",
+          "title": "Følger med",
+          "what": "Skal bygges. Kameraet er her i dag. At appen selv ser etter tegn, skal bygges.",
+          "images": [
+            "sketches/hele-appen-20261228094456/fjoset.mobile.jpg",
+            "sketches/hele-appen-20261228094456/fjoset.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/fjoset.html"
+          ]
+        },
+        {
+          "id": "fjoset-tegn",
+          "title": "Ser et tegn",
+          "what": "Skal bygges. Lyset våkner rundt søya. Ingen varsel ennå.",
+          "images": [
+            "sketches/hele-appen-20261228094456/fjoset-tegn.mobile.jpg",
+            "sketches/hele-appen-20261228094456/fjoset-tegn.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/fjoset-tegn.html"
+          ]
+        },
+        {
+          "id": "varsel-lamming",
+          "title": "Varselet",
+          "what": "Skal bygges. Kommer når lamminga har startet.",
+          "images": [
+            "sketches/hele-appen-20261228094456/varsel-lamming.mobile.jpg",
+            "sketches/hele-appen-20261228094456/varsel-lamming.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/varsel-lamming.html"
+          ]
+        },
+        {
+          "id": "lamming",
+          "title": "Lamminga er i gang",
+          "what": "Skal bygges. Hvorfor appen varslet, og hvor lenge det har vart.",
+          "images": [
+            "sketches/hele-appen-20261228094456/lamming.mobile.jpg",
+            "sketches/hele-appen-20261228094456/lamming.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/lamming.html"
+          ]
+        },
+        {
+          "id": "lamming-vannblere",
+          "title": "Vannblæra er sett",
+          "what": "Skal bygges. Neste klokke starter uten et trykk.",
+          "images": [
+            "sketches/hele-appen-20261228094456/lamming-vannblere.mobile.jpg",
+            "sketches/hele-appen-20261228094456/lamming-vannblere.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/lamming-vannblere.html"
+          ]
+        },
+        {
+          "id": "lamming-lam",
+          "title": "Lammet er født",
+          "what": "Skal bygges. Lyset ringer inn lammet.",
+          "images": [
+            "sketches/hele-appen-20261228094456/lamming-lam.mobile.jpg",
+            "sketches/hele-appen-20261228094456/lamming-lam.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/lamming-lam.html"
+          ]
+        },
+        {
+          "id": "varsel-grense",
+          "title": "Grensa er passert",
+          "what": "Skal bygges. Et nytt varsel når det drar ut.",
+          "images": [
+            "sketches/hele-appen-20261228094456/varsel-grense.mobile.jpg",
+            "sketches/hele-appen-20261228094456/varsel-grense.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/varsel-grense.html"
+          ]
+        },
+        {
+          "id": "lamming-grense",
+          "title": "Over grensa",
+          "what": "Skal bygges. Gult betyr bare én ting: en grense er passert.",
+          "images": [
+            "sketches/hele-appen-20261228094456/lamming-grense.mobile.jpg",
+            "sketches/hele-appen-20261228094456/lamming-grense.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/lamming-grense.html"
+          ]
+        },
+        {
+          "id": "natta",
+          "title": "God morgen",
+          "what": "Nytt forslag. Hele natta på ett blikk, og som en kort film.",
+          "images": [
+            "sketches/hele-appen-20261228094456/natta.mobile.jpg",
+            "sketches/hele-appen-20261228094456/natta.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/natta.html"
+          ]
+        },
+        {
+          "id": "bilder",
+          "title": "Bilde for bilde",
+          "what": "Finnes i dag. Dra fram og tilbake rundt en hendelse.",
+          "images": [
+            "sketches/hele-appen-20261228094456/bilder.mobile.jpg",
+            "sketches/hele-appen-20261228094456/bilder.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/bilder.html"
+          ]
+        },
+        {
+          "id": "fodsler",
+          "title": "Alle lamminger",
+          "what": "Finnes i dag. Fødselsuret, samlet i samme app.",
+          "images": [
+            "sketches/hele-appen-20261228094456/fodsler.mobile.jpg",
+            "sketches/hele-appen-20261228094456/fodsler.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/fodsler.html"
+          ]
+        },
+        {
+          "id": "fodsel",
+          "title": "Én lamming",
+          "what": "Finnes i dag. Tidene kan rettes og angres. At appen fyller dem ut, skal bygges.",
+          "images": [
+            "sketches/hele-appen-20261228094456/fodsel.mobile.jpg",
+            "sketches/hele-appen-20261228094456/fodsel.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/fodsel.html"
+          ]
+        },
+        {
+          "id": "sesongen",
+          "title": "Sesongen",
+          "what": "Nytt forslag. Hvor godt appen har truffet.",
+          "images": [
+            "sketches/hele-appen-20261228094456/sesongen.mobile.jpg",
+            "sketches/hele-appen-20261228094456/sesongen.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/sesongen.html"
+          ]
+        },
+        {
+          "id": "varsel-blind",
+          "title": "Ingen bilder",
+          "what": "Skal bygges. Varsler etter ti minutter uten bilder.",
+          "images": [
+            "sketches/hele-appen-20261228094456/varsel-blind.mobile.jpg",
+            "sketches/hele-appen-20261228094456/varsel-blind.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/varsel-blind.html"
+          ]
+        },
+        {
+          "id": "fjoset-blind",
+          "title": "Ser ikke fjøset",
+          "what": "Finnes i dag. Et gammelt bilde ser gammelt ut.",
+          "images": [
+            "sketches/hele-appen-20261228094456/fjoset-blind.mobile.jpg",
+            "sketches/hele-appen-20261228094456/fjoset-blind.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/fjoset-blind.html"
+          ]
+        },
+        {
+          "id": "garden",
+          "title": "Gården",
+          "what": "Nytt forslag. Erstatter fanen «Varsler» og samler resten.",
+          "images": [
+            "sketches/hele-appen-20261228094456/garden.mobile.jpg",
+            "sketches/hele-appen-20261228094456/garden.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/garden.html"
+          ]
+        },
+        {
+          "id": "folk",
+          "title": "Hvem er med",
+          "what": "Skal bygges. Én kan fjernes uten at andre merker det.",
+          "images": [
+            "sketches/hele-appen-20261228094456/folk.mobile.jpg",
+            "sketches/hele-appen-20261228094456/folk.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/folk.html"
+          ]
+        },
+        {
+          "id": "folk-inviter",
+          "title": "Inviter",
+          "what": "Skal bygges. Skann eller send en lenke.",
+          "images": [
+            "sketches/hele-appen-20261228094456/folk-inviter.mobile.jpg",
+            "sketches/hele-appen-20261228094456/folk-inviter.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/folk-inviter.html"
+          ]
+        },
+        {
+          "id": "varsler",
+          "title": "Varsler",
+          "what": "Skal bygges. Hva som skal vekke hvem.",
+          "images": [
+            "sketches/hele-appen-20261228094456/varsler.mobile.jpg",
+            "sketches/hele-appen-20261228094456/varsler.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/varsler.html"
+          ]
+        },
+        {
+          "id": "kamera-status",
+          "title": "Kameraet",
+          "what": "Nytt forslag. Appen sier fra når bildet kan bli bedre.",
+          "images": [
+            "sketches/hele-appen-20261228094456/kamera-status.mobile.jpg",
+            "sketches/hele-appen-20261228094456/kamera-status.desktop.jpg"
+          ],
+          "pages": [
+            "sketches/hele-appen-20261228094456/kamera-status.html"
+          ]
+        }
+      ]
     }
   ],
-  "shows": "6cc5c7362edc",
+  "shows": "3905940fee3a",
   "setup": 191,
   "page": {
     "url": "https://claude.ai/artifact/D5Y9zdHetRFGPdNuQdSuCq",

@@ -2,9 +2,9 @@
 
 Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter på svar. Fabrikken lager siden, så endringer gjort her blir overskrevet.
 
-**0** skjermer ute · **10** skisser bestemt · **0** bygges nå · **1** venter på svar
+**0** skjermer ute · **10** skisser bestemt · **0** bygges nå · **2** venter på svar
 
-[Klikkbar versjon](https://claude.ai/artifact/D5Y9zdHetRFGPdNuQdSuCq), sist oppdatert 2026-12-26.
+[Klikkbar versjon](https://claude.ai/artifact/D5Y9zdHetRFGPdNuQdSuCq), sist oppdatert 2026-12-26. Den er eldre enn denne siden.
 
 ## Fødselsuret 3: get the alert
 
@@ -71,3 +71,159 @@ Bilder av det som er ute, skisser av det som er bestemt, og forslag som venter p
 **Skisse, bestemt** · [sak 177](https://github.com/leskraas/lammevakt/issues/177)
 
 <a href="sketches/177/1-varsler-fjoset-sees-off-after-mobile.png"><img src="sketches/177/1-varsler-fjoset-sees-off-after-mobile.png" alt="1-varsler-fjoset-sees-off-after-mobile.png" width="200"></a> <a href="sketches/177/3-varsler-fjoset-sees-on-after-mobile.png"><img src="sketches/177/3-varsler-fjoset-sees-on-after-mobile.png" alt="3-varsler-fjoset-sees-on-after-mobile.png" width="200"></a> <a href="sketches/177/5-varsler-fjoset-blind-on-after-mobile.png"><img src="sketches/177/5-varsler-fjoset-blind-on-after-mobile.png" alt="5-varsler-fjoset-blind-on-after-mobile.png" width="200"></a> <a href="sketches/177/2-varsler-fjoset-sees-off-after-desktop.png"><img src="sketches/177/2-varsler-fjoset-sees-off-after-desktop.png" alt="2-varsler-fjoset-sees-off-after-desktop.png" width="480"></a> <a href="sketches/177/4-varsler-fjoset-sees-on-after-desktop.png"><img src="sketches/177/4-varsler-fjoset-sees-on-after-desktop.png" alt="4-varsler-fjoset-sees-on-after-desktop.png" width="480"></a> <a href="sketches/177/6-varsler-fjoset-blind-on-after-desktop.png"><img src="sketches/177/6-varsler-fjoset-blind-on-after-desktop.png" alt="6-varsler-fjoset-blind-on-after-desktop.png" width="480"></a>
+
+## Hele Lammevakt
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Oversikten: alle skjermene i den ferdige appen, og hva som finnes, skal bygges og er foreslått.
+
+<a href="sketches/hele-appen-20261228094456/lammevakt.mobile.jpg"><img src="sketches/hele-appen-20261228094456/lammevakt.mobile.jpg" alt="lammevakt.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/lammevakt.desktop.jpg"><img src="sketches/hele-appen-20261228094456/lammevakt.desktop.jpg" alt="lammevakt.desktop.jpg" width="480"></a>
+
+## Velkommen
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Skal bygges. Ingen kode, konto eller nedlasting.
+
+<a href="sketches/hele-appen-20261228094456/velkommen.mobile.jpg"><img src="sketches/hele-appen-20261228094456/velkommen.mobile.jpg" alt="velkommen.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/velkommen.desktop.jpg"><img src="sketches/hele-appen-20261228094456/velkommen.desktop.jpg" alt="velkommen.desktop.jpg" width="480"></a>
+
+## Finner kameraet
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Finnes i dag. Mobilen leter på nettet i fjøset.
+
+<a href="sketches/hele-appen-20261228094456/kamera-leter.mobile.jpg"><img src="sketches/hele-appen-20261228094456/kamera-leter.mobile.jpg" alt="kamera-leter.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/kamera-leter.desktop.jpg"><img src="sketches/hele-appen-20261228094456/kamera-leter.desktop.jpg" alt="kamera-leter.desktop.jpg" width="480"></a>
+
+## Ett passord
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Finnes i dag. Det eneste bonden skriver selv.
+
+<a href="sketches/hele-appen-20261228094456/kamera-passord.mobile.jpg"><img src="sketches/hele-appen-20261228094456/kamera-passord.mobile.jpg" alt="kamera-passord.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/kamera-passord.desktop.jpg"><img src="sketches/hele-appen-20261228094456/kamera-passord.desktop.jpg" alt="kamera-passord.desktop.jpg" width="480"></a>
+
+## Sier hva den ser
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Skal bygges. Sjekker selv om bildet er godt nok.
+
+<a href="sketches/hele-appen-20261228094456/kamera-ser.mobile.jpg"><img src="sketches/hele-appen-20261228094456/kamera-ser.mobile.jpg" alt="kamera-ser.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/kamera-ser.desktop.jpg"><img src="sketches/hele-appen-20261228094456/kamera-ser.desktop.jpg" alt="kamera-ser.desktop.jpg" width="480"></a>
+
+## Klar for natta
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Skal bygges. Det siste før bonden legger seg.
+
+<a href="sketches/hele-appen-20261228094456/klar.mobile.jpg"><img src="sketches/hele-appen-20261228094456/klar.mobile.jpg" alt="klar.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/klar.desktop.jpg"><img src="sketches/hele-appen-20261228094456/klar.desktop.jpg" alt="klar.desktop.jpg" width="480"></a>
+
+## Følger med
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Skal bygges. Kameraet er her i dag. At appen selv ser etter tegn, skal bygges.
+
+<a href="sketches/hele-appen-20261228094456/fjoset.mobile.jpg"><img src="sketches/hele-appen-20261228094456/fjoset.mobile.jpg" alt="fjoset.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/fjoset.desktop.jpg"><img src="sketches/hele-appen-20261228094456/fjoset.desktop.jpg" alt="fjoset.desktop.jpg" width="480"></a>
+
+## Ser et tegn
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Skal bygges. Lyset våkner rundt søya. Ingen varsel ennå.
+
+<a href="sketches/hele-appen-20261228094456/fjoset-tegn.mobile.jpg"><img src="sketches/hele-appen-20261228094456/fjoset-tegn.mobile.jpg" alt="fjoset-tegn.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/fjoset-tegn.desktop.jpg"><img src="sketches/hele-appen-20261228094456/fjoset-tegn.desktop.jpg" alt="fjoset-tegn.desktop.jpg" width="480"></a>
+
+## Varselet
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Skal bygges. Kommer når lamminga har startet.
+
+<a href="sketches/hele-appen-20261228094456/varsel-lamming.mobile.jpg"><img src="sketches/hele-appen-20261228094456/varsel-lamming.mobile.jpg" alt="varsel-lamming.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/varsel-lamming.desktop.jpg"><img src="sketches/hele-appen-20261228094456/varsel-lamming.desktop.jpg" alt="varsel-lamming.desktop.jpg" width="480"></a>
+
+## Lamminga er i gang
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Skal bygges. Hvorfor appen varslet, og hvor lenge det har vart.
+
+<a href="sketches/hele-appen-20261228094456/lamming.mobile.jpg"><img src="sketches/hele-appen-20261228094456/lamming.mobile.jpg" alt="lamming.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/lamming.desktop.jpg"><img src="sketches/hele-appen-20261228094456/lamming.desktop.jpg" alt="lamming.desktop.jpg" width="480"></a>
+
+## Vannblæra er sett
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Skal bygges. Neste klokke starter uten et trykk.
+
+<a href="sketches/hele-appen-20261228094456/lamming-vannblere.mobile.jpg"><img src="sketches/hele-appen-20261228094456/lamming-vannblere.mobile.jpg" alt="lamming-vannblere.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/lamming-vannblere.desktop.jpg"><img src="sketches/hele-appen-20261228094456/lamming-vannblere.desktop.jpg" alt="lamming-vannblere.desktop.jpg" width="480"></a>
+
+## Lammet er født
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Skal bygges. Lyset ringer inn lammet.
+
+<a href="sketches/hele-appen-20261228094456/lamming-lam.mobile.jpg"><img src="sketches/hele-appen-20261228094456/lamming-lam.mobile.jpg" alt="lamming-lam.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/lamming-lam.desktop.jpg"><img src="sketches/hele-appen-20261228094456/lamming-lam.desktop.jpg" alt="lamming-lam.desktop.jpg" width="480"></a>
+
+## Grensa er passert
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Skal bygges. Et nytt varsel når det drar ut.
+
+<a href="sketches/hele-appen-20261228094456/varsel-grense.mobile.jpg"><img src="sketches/hele-appen-20261228094456/varsel-grense.mobile.jpg" alt="varsel-grense.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/varsel-grense.desktop.jpg"><img src="sketches/hele-appen-20261228094456/varsel-grense.desktop.jpg" alt="varsel-grense.desktop.jpg" width="480"></a>
+
+## Over grensa
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Skal bygges. Gult betyr bare én ting: en grense er passert.
+
+<a href="sketches/hele-appen-20261228094456/lamming-grense.mobile.jpg"><img src="sketches/hele-appen-20261228094456/lamming-grense.mobile.jpg" alt="lamming-grense.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/lamming-grense.desktop.jpg"><img src="sketches/hele-appen-20261228094456/lamming-grense.desktop.jpg" alt="lamming-grense.desktop.jpg" width="480"></a>
+
+## God morgen
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Nytt forslag. Hele natta på ett blikk, og som en kort film.
+
+<a href="sketches/hele-appen-20261228094456/natta.mobile.jpg"><img src="sketches/hele-appen-20261228094456/natta.mobile.jpg" alt="natta.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/natta.desktop.jpg"><img src="sketches/hele-appen-20261228094456/natta.desktop.jpg" alt="natta.desktop.jpg" width="480"></a>
+
+## Bilde for bilde
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Finnes i dag. Dra fram og tilbake rundt en hendelse.
+
+<a href="sketches/hele-appen-20261228094456/bilder.mobile.jpg"><img src="sketches/hele-appen-20261228094456/bilder.mobile.jpg" alt="bilder.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/bilder.desktop.jpg"><img src="sketches/hele-appen-20261228094456/bilder.desktop.jpg" alt="bilder.desktop.jpg" width="480"></a>
+
+## Alle lamminger
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Finnes i dag. Fødselsuret, samlet i samme app.
+
+<a href="sketches/hele-appen-20261228094456/fodsler.mobile.jpg"><img src="sketches/hele-appen-20261228094456/fodsler.mobile.jpg" alt="fodsler.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/fodsler.desktop.jpg"><img src="sketches/hele-appen-20261228094456/fodsler.desktop.jpg" alt="fodsler.desktop.jpg" width="480"></a>
+
+## Én lamming
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Finnes i dag. Tidene kan rettes og angres. At appen fyller dem ut, skal bygges.
+
+<a href="sketches/hele-appen-20261228094456/fodsel.mobile.jpg"><img src="sketches/hele-appen-20261228094456/fodsel.mobile.jpg" alt="fodsel.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/fodsel.desktop.jpg"><img src="sketches/hele-appen-20261228094456/fodsel.desktop.jpg" alt="fodsel.desktop.jpg" width="480"></a>
+
+## Sesongen
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Nytt forslag. Hvor godt appen har truffet.
+
+<a href="sketches/hele-appen-20261228094456/sesongen.mobile.jpg"><img src="sketches/hele-appen-20261228094456/sesongen.mobile.jpg" alt="sesongen.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/sesongen.desktop.jpg"><img src="sketches/hele-appen-20261228094456/sesongen.desktop.jpg" alt="sesongen.desktop.jpg" width="480"></a>
+
+## Ingen bilder
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Skal bygges. Varsler etter ti minutter uten bilder.
+
+<a href="sketches/hele-appen-20261228094456/varsel-blind.mobile.jpg"><img src="sketches/hele-appen-20261228094456/varsel-blind.mobile.jpg" alt="varsel-blind.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/varsel-blind.desktop.jpg"><img src="sketches/hele-appen-20261228094456/varsel-blind.desktop.jpg" alt="varsel-blind.desktop.jpg" width="480"></a>
+
+## Ser ikke fjøset
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Finnes i dag. Et gammelt bilde ser gammelt ut.
+
+<a href="sketches/hele-appen-20261228094456/fjoset-blind.mobile.jpg"><img src="sketches/hele-appen-20261228094456/fjoset-blind.mobile.jpg" alt="fjoset-blind.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/fjoset-blind.desktop.jpg"><img src="sketches/hele-appen-20261228094456/fjoset-blind.desktop.jpg" alt="fjoset-blind.desktop.jpg" width="480"></a>
+
+## Gården
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Nytt forslag. Erstatter fanen «Varsler» og samler resten.
+
+<a href="sketches/hele-appen-20261228094456/garden.mobile.jpg"><img src="sketches/hele-appen-20261228094456/garden.mobile.jpg" alt="garden.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/garden.desktop.jpg"><img src="sketches/hele-appen-20261228094456/garden.desktop.jpg" alt="garden.desktop.jpg" width="480"></a>
+
+## Hvem er med
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Skal bygges. Én kan fjernes uten at andre merker det.
+
+<a href="sketches/hele-appen-20261228094456/folk.mobile.jpg"><img src="sketches/hele-appen-20261228094456/folk.mobile.jpg" alt="folk.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/folk.desktop.jpg"><img src="sketches/hele-appen-20261228094456/folk.desktop.jpg" alt="folk.desktop.jpg" width="480"></a>
+
+## Inviter
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Skal bygges. Skann eller send en lenke.
+
+<a href="sketches/hele-appen-20261228094456/folk-inviter.mobile.jpg"><img src="sketches/hele-appen-20261228094456/folk-inviter.mobile.jpg" alt="folk-inviter.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/folk-inviter.desktop.jpg"><img src="sketches/hele-appen-20261228094456/folk-inviter.desktop.jpg" alt="folk-inviter.desktop.jpg" width="480"></a>
+
+## Varsler
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Skal bygges. Hva som skal vekke hvem.
+
+<a href="sketches/hele-appen-20261228094456/varsler.mobile.jpg"><img src="sketches/hele-appen-20261228094456/varsler.mobile.jpg" alt="varsler.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/varsler.desktop.jpg"><img src="sketches/hele-appen-20261228094456/varsler.desktop.jpg" alt="varsler.desktop.jpg" width="480"></a>
+
+## Kameraet
+
+**Forslag, ikke bestemt** · Hele Lammevakt når alt er laget · Nytt forslag. Appen sier fra når bildet kan bli bedre.
+
+<a href="sketches/hele-appen-20261228094456/kamera-status.mobile.jpg"><img src="sketches/hele-appen-20261228094456/kamera-status.mobile.jpg" alt="kamera-status.mobile.jpg" width="200"></a> <a href="sketches/hele-appen-20261228094456/kamera-status.desktop.jpg"><img src="sketches/hele-appen-20261228094456/kamera-status.desktop.jpg" alt="kamera-status.desktop.jpg" width="480"></a>
