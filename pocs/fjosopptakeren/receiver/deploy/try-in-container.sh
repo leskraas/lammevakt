@@ -116,7 +116,11 @@ newest cam-1 | grep -q '"alertMinutes": 10' || fail "the receiver does not say i
 again "an old settings file got the app's address"
 machine timeout -s TERM 3 receiver/deploy/install.sh "$host" >/dev/null 2>&1 || true
 again "install.sh was stopped on the way"
-machine lammevakt-inviter 2>&1 | grep -q "no invitation" || fail "lammevakt-inviter"
+machine sh -c 'cp -r receiver broken; echo "raise SystemExit(1)" >> broken/receiver/ftp.py'
+if machine broken/deploy/install.sh "$host" > "$tmp/install.log" 2>&1; then fail "install.sh says that a receiver that does not start is installed"; fi
+tail -1 "$tmp/install.log" | grep -q "^IKKE FERDIG: " || fail "install.sh does not say that it is not finished"
+again "a new version did not start"
+{ machine lammevakt-inviter 2>&1 || true; } | grep -q "no invitation" || fail "lammevakt-inviter"
 ok "lammevakt-inviter says that the app does not answer"
 
 machine systemctl kill -s KILL fjosopptakeren

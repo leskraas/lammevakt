@@ -1,4 +1,4 @@
-import { createRootRoute, HeadContent, Link, Outlet, Scripts } from '@tanstack/react-router'
+import { createRootRoute, HeadContent, Link, Outlet, Scripts, useRouter } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { askingFromHome, isSafariOnPhone } from '../access'
 import { confirmAlerts } from '../alerts'
@@ -17,6 +17,7 @@ const RealWay = (props: WayProps) => <Link {...props} to={props.to as '/'} /> //
 function Root() {
   useAskedFromHome()
   useConfirmedAlerts()
+  useTappedAlert()
   return (
     <html lang="nb">
       <head><HeadContent /></head>
@@ -43,6 +44,21 @@ function useAskedFromHome() {
     document.addEventListener('visibilitychange', ask)
     return () => document.removeEventListener('visibilitychange', ask)
   }, [])
+}
+
+/** A tap on an alert: `public/sw.js` asks the open page to go to what it is about. */
+function useTappedAlert() {
+  const router = useRouter()
+  useEffect(() => {
+    const container = navigator.serviceWorker as ServiceWorkerContainer | undefined
+    const go = ({ data, ports }: MessageEvent) => {
+      if (typeof data?.open !== 'string') return
+      ports[0]?.postMessage(true)
+      router.navigate({ to: data.open })
+    }
+    container?.addEventListener('message', go)
+    return () => container?.removeEventListener('message', go)
+  }, [router])
 }
 
 /** Once each time the app is loaded, a phone with alerts on makes sure that the app still has it. «Varsler» does so itself, and at `/inn` nobody may be in yet. */

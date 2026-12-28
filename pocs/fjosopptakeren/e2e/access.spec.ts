@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { scryptSync } from 'node:crypto'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -133,17 +134,24 @@ test('a stranger gets nothing at any address but the invitation page', async ({ 
         expect([got.status(), await got.text()], `${cookie} ${address}`).toEqual([401, ''])
       }
     }
-    for (const path of ['', 'natta', 'folk', 'folk/inviter', 'slipp-inn', 'invitasjon', 'inn/', 'inn/hvem', 'inn/annet', 'INN', 'finnes-ikke']) {
+    for (const path of ['', 'natta', 'tall', 'merkinger', 'garden', 'varsler', 'varsel', 'kamera', 'kameraet', 'kamera/pc', 'se-en-natt', 'folk', 'folk/inviter', 'folk/pc', 'slipp-inn', 'invitasjon', 'inn/', 'inn/hvem', 'inn/annet', 'INN', 'bilde/x', '_serverFn/x', 'access', 'finnes-ikke']) {
       const got = await stranger.get(barn.url + path, { headers: { accept: 'text/html' }, maxRedirects: 0 })
       expect(got.status(), path).toBe(401)
-      expect((await got.text()).length, path).toBeLessThan(500)
+      const said = await got.text()
+      expect(said.length, path).toBeLessThan(600)
+      expect(said, path).not.toMatch(/_serverFn|<script/)
     }
-    for (const method of ['HEAD', 'POST', 'PUT', 'DELETE', 'OPTIONS']) expect((await stranger.fetch(barn.url, { method })).status(), method).toBe(401)
+    for (const method of ['HEAD', 'POST', 'PUT', 'DELETE', 'OPTIONS']) for (const at of [barn.url, `${barn.url}inn`]) expect((await stranger.fetch(at, { method })).status(), method).toBe(401)
     expect((await stranger.post(`${barn.url}invitasjon`)).status()).toBe(401)
     expect((await stranger.post(barn.url, { form: { code: CODE } })).status(), 'the code lets nobody in').toBe(401)
     expect((await stranger.get(`${barn.url}inn`)).status()).toBe(200)
     const elsewhere = await stranger.post(`${barn.url}inn/hvem`, { headers: { origin: 'https://example.com' }, data: {} })
     expect(elsewhere.status(), 'another site').toBe(403)
+    const origin = new URL(barn.url).origin
+    for (const [what, data, answer] of [['bli-med', { name: ' \u200b ', key: makeKey() }, 400], ['bank', { kind: 'x' }, 400], ['constructor', {}, 401], ['hvem', { invitation: 'x'.repeat(5_000) }, 400]] as const) {
+      expect((await stranger.post(`${barn.url}inn/${what}`, { headers: { origin }, data })).status(), what).toBe(answer)
+    }
+    for (const file of ['icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'sw.js']) expect((await stranger.get(barn.url + file)).status(), file).toBe(200)
     await stranger.dispose()
   }
   const withKey = { headers: { authorization: `Bearer ${KEY}` } }
@@ -194,6 +202,17 @@ test('a PC gets in with a yes from a phone that is in, and goes when the person 
   await expect(pc.locator('.lv-row b')).toHaveText(['Ola'])
   await expect(pc.getByText('Denne PC-en')).toBeVisible()
 
+  // One that types the address of the steps, as «Bruk en PC» says, comes to them.
+  const other = await phone(browser, { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } })
+  await other.goto(`${barn.url}kamera/pc`)
+  const made = other.waitForResponse('**/inn/bank')
+  await other.getByRole('button', { name: 'Er du alt med?' }).click()
+  await page.goto('about:blank')
+  await page.goto(`${barn.url}slipp-inn#${(await (await made).json()).id}`)
+  await page.getByRole('button', { name: 'Slipp inn' }).tap()
+  await expect(other).toHaveURL(`${barn.url}kamera/pc`)
+  await other.context().close()
+
   const kari = await phone(browser)
   await barn.join(kari.context().request, 'Kari')
   await kari.goto(`${barn.url}folk`)
@@ -234,42 +253,167 @@ test('the Home Screen app gets in with a yes in the same phone’s Safari, and n
   await expect(waiting(home)).toBeVisible()
 })
 
-for (const oldReceiver of [false, true]) {
-  test.describe(oldReceiver ? 'with the app updated first' : 'with the receiver updated first', () => {
-    test.use({ oldReceiver })
-    test('a phone with the farm’s code stays in, gives only a name, and the marks are there', async ({ page, context, barn, browser }) => {
-      const old = [{ name: FARM_COOKIE, value: farmLogin(), url: barn.url, httpOnly: true }]
-      await context.addCookies(old)
-      const ola = await phone(browser)
-      await barn.join(ola.context().request, 'Kari')
-      const data = await seeBarn(ola, barn)
-      expect(await Promise.all(data.map((address) => status(context, address))), 'an open page goes on').toEqual([200, 200])
-      await ola.getByRole('button', { name: 'Lam født nå' }).tap()
-      await expect(ola.getByRole('button', { name: /^Angre/ })).toBeVisible()
+test('a phone with the farm’s code stays in and gives only a name', async ({ page, context, barn, browser }) => {
+  const old = [{ name: FARM_COOKIE, value: farmLogin(), url: barn.url, httpOnly: true }]
+  await context.addCookies(old)
+  const ola = await phone(browser)
+  await barn.join(ola.context().request, 'Kari')
+  const data = await seeBarn(ola, barn)
+  expect(await Promise.all(data.map((address) => status(context, address))), 'an open page goes on').toEqual([200, 200])
+  const asked = await page.request.post(`${barn.url}inn/svar`, { headers: { origin: new URL(barn.url).origin }, data: {} })
+  expect(await asked.json(), 'nor does it let anybody in').not.toEqual({ state: 'in' })
 
-      await page.goto(`${barn.url}natta`)
-      await expect(page.getByRole('heading', { name: 'Du er alt inne.' })).toBeVisible()
-      await look(page, `bare-navn${oldReceiver ? '-gammel' : ''}`)
-      await page.getByLabel('Hva heter du?').fill('Ola')
-      await page.getByRole('button', { name: 'Fortsett' }).tap()
-      await expect(page.getByRole('img', { name: 'Siste bilde fra fjøset' })).toBeVisible()
-      expect((await context.cookies()).map(({ name }) => name)).toEqual(['lammevakt'])
+  await page.goto(`${barn.url}natta`)
+  await expect(page.getByRole('heading', { name: 'Du er alt inne.' })).toBeVisible()
+  await look(page, 'bare-navn')
+  await page.getByLabel('Hva heter du?').fill('Ola')
+  await page.getByRole('button', { name: 'Fortsett' }).tap()
+  await expect(page.getByRole('img', { name: 'Siste bilde fra fjøset' })).toBeVisible()
+  expect((await context.cookies()).map(({ name }) => name)).toEqual(['lammevakt'])
 
-      if (oldReceiver) {
-        await barn.updateReceiver()
-        expect(await status(context, data[0]), 'the new one has no list yet').toBe(200)
-      }
-      await page.goto(`${barn.url}merkinger`)
-      await expect(page.getByText('Lam født').first()).toBeVisible()
-      await page.goto(`${barn.url}folk`)
-      await page.getByRole('button', { name: 'Fjern: Kari' }).tap()
-      await expect(page.getByRole('button', { name: 'Angre: Kari' })).toBeVisible()
-      expect(await status(ola.context(), data[0])).toBe(401)
-      await ola.context().addCookies(old)
-      expect(await status(ola.context(), data[0]), 'who is removed can’t fall back on the code').toBe(401)
+  await page.goto(`${barn.url}folk`)
+  await page.getByRole('button', { name: 'Fjern: Kari' }).tap()
+  await expect(page.getByRole('button', { name: 'Angre: Kari' })).toBeVisible()
+  expect(await status(ola.context(), data[0])).toBe(401)
+  await ola.context().addCookies(old)
+  expect(await status(ola.context(), data[0]), 'who is removed can’t fall back on the code').toBe(401)
+})
+
+test('the way over is shut when the farm has no code any more, and that is no fault', async ({ page, context, barn }) => {
+  await context.addCookies([{ name: FARM_COOKIE, value: farmLogin(), url: barn.url }])
+  await barn.changeCode('')
+  await page.goto(barn.url)
+  await expect(page.getByRole('heading', { name: 'Se fjøset fra senga.' })).toBeVisible()
+  expect(barn.log()).not.toContain('FARM_CODE')
+})
+
+for (const farmCode of ['for-kort', 'for-lang'.repeat(26)]) {
+  test.describe(`with a FARM_CODE of ${farmCode.length} characters`, () => {
+    test.use({ farmCode })
+    test('the way over is shut, and only the log says why, without the code', async ({ page, context, barn }) => {
+      await context.addCookies([{ name: FARM_COOKIE, value: farmLogin(farmCode), url: barn.url }])
+      await page.goto(barn.url)
+      await expect(page.getByRole('heading', { name: 'Se fjøset fra senga.' })).toBeVisible()
+      expect(barn.log()).toContain('FARM_CODE must have 10 to 200 characters')
+      expect(barn.log()).not.toContain(farmCode)
     })
   })
 }
+
+test.describe('without the receiver’s key', () => {
+  test.use({ appKey: '' })
+  test('a login made without it opens nothing, and the log says why', async ({ barn, request }) => {
+    for (const salt of [FARM_COOKIE, `${FARM_COOKIE} `, `${FARM_COOKIE} null`]) {
+      const cookie = `${FARM_COOKIE}=${scryptSync(CODE, salt, 32).toString('hex')}`
+      const got = await request.get(barn.url, { headers: { cookie, accept: 'text/html' } })
+      expect([401, 503], cookie).toContain(got.status())
+      expect(await got.text()).not.toMatch(/_serverFn|<script/)
+    }
+    expect(barn.log()).toContain('RECEIVER_KEY must be set')
+  })
+})
+
+test('two who remove each other at once can’t leave the farm without anybody', async ({ page, barn, browser }) => {
+  const kari = await phone(browser)
+  await barn.join(page.context().request, 'Ola')
+  await barn.join(kari.context().request, 'Kari')
+  await Promise.all([page, kari].map((one) => one.goto(`${barn.url}folk`)))
+  const buttons = [page.getByRole('button', { name: 'Fjern: Kari' }), kari.getByRole('button', { name: 'Fjern: Ola' })]
+  await Promise.all(buttons.map((button) => expect(button).toBeVisible()))
+  await Promise.all(buttons.map((button) => button.tap()))
+  await expect(page.getByText(/^Er ikke med lenger|^Du er ikke med lenger\.$/)).toBeVisible({ timeout: 15_000 })
+  const left = await Promise.all([page, kari].map((one) => status(one.context(), `${barn.url}folk`)))
+  expect(left.sort()).toEqual([200, 401])
+})
+
+test('two taps at once with one invitation give one person', async ({ page, barn, playwright }) => {
+  await barn.join(page.context().request, 'Ola')
+  const invitation = (await barn.invite()).split('#')[1]
+  const tap = async (name: string) => {
+    const device = await playwright.request.newContext()
+    const answer = await device.post(`${barn.url}inn/bli-med`, { headers: { origin: new URL(barn.url).origin }, data: { name, invitation, key: makeKey() } })
+    const { state } = await answer.json()
+    await device.dispose()
+    return state
+  }
+  expect((await Promise.all([tap('Kari'), tap('Per')])).sort()).toEqual(['in', 'used'])
+  await page.goto(`${barn.url}folk`)
+  await expect(page.locator('.lv-row b')).toHaveCount(2)
+})
+
+test('at most 20 devices wait at a time', async ({ barn, playwright }) => {
+  const states: string[] = []
+  for (let i = 0; i < 21; i++) {
+    const one = await playwright.request.newContext()
+    states.push((await (await one.post(`${barn.url}inn/bank`, { headers: { origin: new URL(barn.url).origin }, data: { kind: 'pc' } })).json()).state)
+    await one.dispose()
+  }
+  expect([states.filter((state) => state === 'waits').length, states[20]]).toEqual([20, 'full'])
+})
+
+test('a browser that stores nothing for the page gets in too', async ({ page, barn }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('refused') } }))
+  await page.goto(await barn.invite())
+  await page.getByLabel('Hva heter du?').fill('Ola')
+  await page.getByRole('button', { name: 'Bli med' }).tap()
+  await expect(waiting(page)).toBeVisible()
+})
+
+test('the invitation page and the pages behind it have the name, the icon and the way to open for the home screen', async ({ page, barn }) => {
+  const expectApp = async () => {
+    await expect(page).toHaveTitle('Lammevakt')
+    for (const [name, content] of [['apple-mobile-web-app-title', 'Lammevakt'], ['apple-mobile-web-app-capable', 'yes'], ['apple-mobile-web-app-status-bar-style', 'black-translucent']]) {
+      await expect(page.locator(`meta[name=${name}]`)).toHaveAttribute('content', content)
+    }
+    const { icon, manifest, sizes } = await page.evaluate(async () => {
+      const href = (rel: string) => document.querySelector<HTMLLinkElement>(`link[rel=${rel}]`)!.href
+      const manifest = await (await fetch(href('manifest'))).json()
+      const sizes = await Promise.all([href('apple-touch-icon'), ...manifest.icons.map((icon: { src: string }) => icon.src)].map(async (src) => {
+        const image = Object.assign(new Image(), { src })
+        await image.decode()
+        return `${image.naturalWidth}x${image.naturalHeight}`
+      }))
+      return { icon: href('icon'), manifest, sizes }
+    })
+    expect(icon).toBe(`${barn.url}icon.svg`)
+    expect(manifest).toMatchObject({ name: 'Lammevakt', short_name: 'Lammevakt', start_url: '/', display: 'standalone', background_color: '#0b0e10', theme_color: '#0b0e10' })
+    expect(sizes).toEqual(['180x180', '192x192', '512x512'])
+    expect(manifest.icons.map((icon: { sizes: string }) => icon.sizes)).toEqual(sizes.slice(1))
+  }
+  await page.goto(await barn.invite())
+  await expect(page.getByLabel('Hva heter du?')).toBeVisible()
+  await expectApp()
+  await page.getByLabel('Hva heter du?').fill('Ola')
+  await page.getByRole('button', { name: 'Bli med' }).tap()
+  await expect(waiting(page)).toBeVisible()
+  await expectApp()
+})
+
+test('while the way in is slow to come, a refused page shows nothing, and asks once more when that came to nothing', async ({ page, barn, browser }) => {
+  test.setTimeout(90_000)
+  const ola = await phone(browser)
+  await barn.join(ola.context().request, 'Ola')
+  await barn.join(page.context().request, 'Kari')
+  await seeBarn(page, barn)
+  const loads: (() => Promise<void>)[] = []
+  await page.route(barn.url, (route) => { loads.push(() => (loads.length > 1 ? route.continue() : route.abort('aborted'))) }) // held, as on a weak line
+  // The page tells by itself how much of it can be seen, since the browser answers no questions about it while a load is held.
+  let seen = -1
+  page.on('console', (said) => { if (said.text().startsWith('seen ')) seen = Number(said.text().slice(5)) })
+  await page.evaluate(() => { setInterval(() => console.log(`seen ${[...document.querySelectorAll('main *')].filter((part) => part.checkVisibility()).length}`), 100) })
+  await expect.poll(() => seen).toBeGreaterThan(0)
+
+  await ola.goto(`${barn.url}folk`)
+  await ola.getByRole('button', { name: 'Fjern: Kari' }).tap()
+  await expect.poll(() => seen, { timeout: 10_000 }).toBe(0)
+  await page.waitForTimeout(8_000) // the page has asked again meanwhile, and would say that it gets no answer
+  expect([seen, loads.length], 'nothing to see, and one load at a time').toEqual([0, 1])
+  await loads[0]() // stopped, so the old page is still there
+  await expect.poll(() => loads.length, { timeout: 40_000 }).toBe(2)
+  expect(seen).toBe(0)
+  await loads[1]()
+  await expect(page.getByRole('heading', { name: 'Du er ikke med lenger.' })).toBeVisible()
+})
 
 test.describe('with a database that does not answer', () => {
   test.use({ databaseUrl: 'postgres://nobody:made-up@127.0.0.1:9/none' })
@@ -281,5 +425,19 @@ test.describe('with a database that does not answer', () => {
     await expect(page.getByRole('heading', { name: 'Får ikke kontakt med Lammevakt.' })).toBeVisible()
     await look(page, 'uten-kontakt')
     expect(barn.log()).not.toContain('made-up')
+  })
+
+  test('a phone with the farm’s code sees the barn without a name', async ({ page, context, barn }) => {
+    await context.addCookies([{ name: FARM_COOKIE, value: farmLogin(), url: barn.url }])
+    await page.goto(barn.url)
+    await expect(page.getByRole('button', { name: 'Se fjøset uten navn' })).toHaveCount(0)
+    await page.getByLabel('Hva heter du?').fill('Ola')
+    await page.getByRole('button', { name: 'Fortsett' }).tap()
+    await expect(page.getByText('Får ikke kontakt med Lammevakt. Prøv igjen.')).toBeVisible()
+    await look(page, 'bare-navn-uten-kontakt')
+    await page.getByRole('button', { name: 'Se fjøset uten navn' }).tap()
+    await expect(waiting(page)).toBeVisible()
+    await page.goto(`${barn.url}natta`)
+    await expect(page).toHaveURL(`${barn.url}natta`)
   })
 })

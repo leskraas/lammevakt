@@ -730,6 +730,7 @@ button.lv-slip, a.lv-slip { transition: transform .45s var(--spring); } button.l
 
 /* The welcome */
 .lv-sky { position: absolute; z-index: -1; inset: 0 0 auto; height: max(260px, calc(100% - 290px)); -webkit-mask: linear-gradient(#000 78%, #0000); mask: linear-gradient(#000 78%, #0000); }
+.lv-page:has(> .lv-sky) { overflow: hidden auto; } .lv-page:has(> .lv-sky) > .lv-main-part { flex: 1 0 auto; overflow: visible; -webkit-mask: none; mask: none; } /* the picture follows, so that no word slides over the house */
 .lv-sky img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
 .lv-welcome .lv-body { justify-content: flex-end; gap: 10px; padding-top: 240px; }
 .lv-hello { font-size: 40px; font-weight: 650; line-height: 1.03; letter-spacing: -.04em; text-wrap: balance; }
@@ -792,7 +793,7 @@ button.lv-slip, a.lv-slip { transition: transform .45s var(--spring); } button.l
   .lv-page:has(.lv-shot) .lv-body { grid-area: 2 / 2; min-height: 0; overflow: hidden auto; padding: 4px 16px; } .lv-page:has(.lv-shot) .lv-foot { grid-area: 3 / 2; padding: 6px 16px; }
   .lv-page .lv-head { min-height: 46px; padding-block: 0; } .lv-say { font-size: 24px; } .lv-page .lv-num .lv-big { font-size: 40px; } .lv-page .lv-btn, .lv-slip { min-height: 48px; }
   .lv-note { padding-bottom: 4px; } .lv-tabs { padding-bottom: 2px; } .lv-tabs > * { grid-auto-flow: column; justify-content: center; align-items: center; gap: 8px; min-height: 44px; padding: 0 !important; font-size: 14px !important; }
-  .lv-lock h1 { padding-top: 6px; } .lv-lock time { font-size: 60px; } .lv-welcome .lv-body { padding-top: 20px; } .lv-sky { opacity: .4; } .lv-light { width: 100%; }
+  .lv-lock h1 { padding-top: 6px; } .lv-lock time { font-size: 60px; } .lv-welcome .lv-body { padding-top: 20px; } .lv-sky { opacity: .4; } .lv-light { width: 100%; opacity: .3; }
   .lv-page .lv-shot .lv-img { width: auto; max-width: 100%; margin-inline: auto; -webkit-mask: linear-gradient(#0000, #000 7%, #000 92%, #0000), linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); -webkit-mask-composite: source-in; mask: linear-gradient(#0000, #000 7%, #000 92%, #0000) intersect, linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); }
 }
 /* The person's own settings */

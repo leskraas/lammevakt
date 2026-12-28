@@ -37,5 +37,13 @@ async function go(wanted) {
   const page = all.find(({ focused }) => focused) ?? all[0]
   if (!page) return clients.openWindow(path)
   await page.focus().catch(() => {}) // refused without a real tap, and the page must be opened all the same
-  if (new URL(page.url).pathname !== path) await page.navigate(path).catch(() => clients.openWindow(path))
+  if (!(await isOpened(page, path))) await page.navigate(path).catch(() => clients.openWindow(path))
 }
+
+/** Has the page go there itself (src/routes/__root.tsx), so that a mark that waits in it is not lost. False when it does not answer, and must be loaded again. The worker can't tell where it is: `page.url` is where it was loaded. */
+const isOpened = (page, path) => new Promise((resolve) => {
+  const { port1, port2 } = new MessageChannel()
+  port1.onmessage = () => resolve(true)
+  setTimeout(resolve, 1_000, false)
+  page.postMessage({ open: path }, [port2])
+})

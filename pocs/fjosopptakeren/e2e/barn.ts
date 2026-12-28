@@ -5,7 +5,8 @@ import { linkSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:f
 import { createServer as createHttpServer, type IncomingHttpHeaders } from 'node:http'
 import { createServer, type AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test as base, type APIRequestContext, type Page } from '@playwright/test'
@@ -62,16 +63,11 @@ export function makePhone() {
   return { p256dh: p256dh.toString('base64url'), auth: auth.toString('base64url'), read }
 }
 
-/** Put before the receiver: then it answers as the one from before it kept a list of who is in. */
-const OLD_RECEIVER = `
-import http.server
-read = http.server.BaseHTTPRequestHandler.parse_request
-def parse(self):
-    said = read(self)
-    if said and self.path == "/access": self.path = "/unknown"
-    return said
-http.server.BaseHTTPRequestHandler.parse_request = parse
-`
+/** Run before the app: then its database in memory is in this folder instead, and is there after an update. */
+const keepIn = (folder: string) => `
+import { registerHooks } from 'node:module'
+const kept = 'data:text/javascript,' + encodeURIComponent('import { PGlite as Real } from ${JSON.stringify(pathToFileURL(resolve('node_modules/@electric-sql/pglite/dist/index.js')).href)}; export class PGlite extends Real { constructor() { super(${JSON.stringify(folder)}) } }')
+registerHooks({ resolve: (name, context, next) => (name === '@electric-sql/pglite' ? { url: kept, shortCircuit: true } : next(name, context)) })`
 
 export type Barn = {
   url: string
@@ -124,17 +120,18 @@ export type Barn = {
   invite: () => Promise<string>
   /** Lets a phone in as a new person, with an invitation of its own. */
   join: (phone: APIRequestContext, name: string) => Promise<void>
-  /** Stops the receiver, and starts the one that keeps a list of who is in, on the same disk. */
+  /** Stop what is from before (`before`), and start today's on the same disk, or with the same database. */
   updateReceiver: () => Promise<void>
+  updateApp: () => Promise<void>
   /** Starts the app again with this code in its settings, at the same address. The database is new too. */
   changeCode: (code: string) => Promise<void>
 }
 
 /** Runs the real receiver and the built app. The phone is in as Ola, unless `letIn` is false. */
-export const test = base.extend<{ barn: Barn; letIn: boolean; oldReceiver: boolean; watches: boolean; farmCode: string; appKey: string; databaseUrl: string; preload: string; keyPair: { public: string; private: string }; claudeSettings: Record<string, string> }>({
+export const test = base.extend<{ barn: Barn; letIn: boolean; before: { folder?: string; app?: boolean; receiver?: boolean }; watches: boolean; farmCode: string; appKey: string; databaseUrl: string; preload: string; keyPair: { public: string; private: string }; claudeSettings: Record<string, string> }>({
   letIn: [true, { option: true }],
-  /** The receiver is from before the app. */
-  oldReceiver: [false, { option: true }],
+  /** The folder with an earlier version of this POC, and what is started from it. With a folder the database is kept through an update. */
+  before: [{}, { option: true }],
   /** The receiver looks for silence, and has the app's address. */
   watches: [false, { option: true }],
   farmCode: [` ${CODE}\n`, { option: true }],
@@ -146,7 +143,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; oldReceiver: boole
   keyPair: [makeKeyPair(), { option: true }],
   /** The two settings that let Claude see the barn. Empty, also when the machine that runs the tests has them. */
   claudeSettings: [{}, { option: true }],
-  barn: async ({ request, context, letIn, oldReceiver, watches, farmCode, appKey, databaseUrl, preload, keyPair, claudeSettings }, use) => {
+  barn: async ({ request, context, letIn, before, watches, farmCode, appKey, databaseUrl, preload, keyPair, claudeSettings }, use) => {
     const [app, http, ftp, api, pushes] = await freePorts(5)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
@@ -174,17 +171,18 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; oldReceiver: boole
       ...process.env, ANTHROPIC_API_KEY: '', CLAUDE_SEES_BARN: '', ...claudeSettings, CLAUDE_STAND_IN: `http://127.0.0.1:${api}`,
       RECEIVER_URL: receiverUrl, RECEIVER_KEY: appKey, FARM_CODE: farmCode, DATABASE_URL: databaseUrl, VAPID_PUBLIC_KEY: keyPair.public, VAPID_PRIVATE_KEY: keyPair.private, HOST: '127.0.0.1', PORT: String(app),
     }
-    if (preload) env.NODE_OPTIONS = `--import data:text/javascript,${encodeURIComponent(preload)}`
+    const first = preload + (before.folder ? keepIn(join(folder, 'database')) : '')
+    if (first) env.NODE_OPTIONS = `--import data:text/javascript,${encodeURIComponent(first)}`
     // Its own process group, since uv starts the receiver as a child.
-    const startReceiver = (isOld: boolean) => spawn('uv', ['run', '--frozen', 'python', '-c', (isOld ? OLD_RECEIVER : '') + (watches ? HURRIED : '') + RECEIVER, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
-    let receiver = startReceiver(oldReceiver)
+    const startReceiver = (isOld: boolean) => spawn('uv', ['run', '--frozen', 'python', '-c', (watches && !isOld ? HURRIED : '') + RECEIVER, settings], { cwd: isOld ? join(before.folder!, 'receiver') : 'receiver', detached: true, stdio: 'ignore' })
+    let receiver = startReceiver(!!before.receiver)
     let log = ''
-    const startApp = () => {
-      const started = spawn(process.execPath, ['.output/server/index.mjs'], { env })
+    const startApp = (isOld: boolean) => {
+      const started = spawn(process.execPath, ['.output/server/index.mjs'], { env, cwd: isOld ? before.folder : undefined })
       for (const out of [started.stdout, started.stderr]) out.on('data', (text) => (log += text))
       return started
     }
-    let server = startApp()
+    let server = startApp(!!before.app)
     const asCamera = (password: string) => ['-sS', '--user', `cam-1:${password}`, `ftp://127.0.0.1:${ftp}/snap.jpg`]
     const send = (picture: Buffer) => execFileSync('curl', [...asCamera('made-up'), '-T', '-'], { input: picture })
     const sendAny = (file: Buffer) => void spawnSync('curl', [...asCamera('made-up'), '-T', '-'], { input: file })
@@ -288,11 +286,17 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; oldReceiver: boole
           receiver = startReceiver(false)
           await shut(receiverUrl)
         },
+        async updateApp() {
+          server.kill('SIGKILL')
+          await once(server, 'exit')
+          server = startApp(false)
+          await shut(url)
+        },
         async changeCode(code) {
           server.kill('SIGKILL') // on SIGTERM the database in memory keeps the process running for a while
           await once(server, 'exit')
           env.FARM_CODE = code
-          server = startApp()
+          server = startApp(false)
           await shut(url)
         },
       })
@@ -392,6 +396,60 @@ export const takeUp = (page: Page) => page.evaluate(async () => {
 export async function expectAccessible(page: Page, when: string) {
   const { violations } = await new AxeBuilder({ page }).analyze()
   expect(violations.filter(({ impact }) => impact === 'serious' || impact === 'critical'), `axe ${when}`).toEqual([])
+}
+
+/**
+ * Each piece of text on the screen has 4.5:1 to what really lies behind it, also a picture, which axe can't measure. Large text needs 3:1.
+ * The page is drawn once more without its text and icons, and the hardest hundredth of the points behind each line decides.
+ */
+export async function expectReadable(page: Page, when: string) {
+  const texts = await page.evaluate(() => {
+    const found: { text: string; colour: string; needs: number; x: number; y: number; width: number; height: number }[] = []
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const { parentElement: owner } = node, text = node.nodeValue!.trim()
+      if (!text || !owner?.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || owner.closest('.heard, script, style, [aria-disabled=true]')) continue
+      const { color, fontSize, fontWeight } = getComputedStyle(owner), size = parseFloat(fontSize)
+      let opacity = 1
+      for (let up: Element | null = owner; up; up = up.parentElement) opacity *= Number(getComputedStyle(up).opacity)
+      const list = owner.closest('.lv-main-part'), fadesFrom = list && getComputedStyle(list).maskImage !== 'none' ? list.getBoundingClientRect().bottom - 16 : Infinity
+      const range = document.createRange()
+      range.selectNode(node)
+      for (const { x, y, width, height } of range.getClientRects()) {
+        const seen = document.elementFromPoint(x + width / 2, y + height / 2)
+        if (width < 2 || height < 2 || y + height > fadesFrom || !seen || !(seen === owner || owner.contains(seen) || seen.contains(owner))) continue // off the screen, on its way out of the list, or under something
+        found.push({ text, colour: `${color} ${opacity}`, needs: size >= 24 || (size >= 18.66 && Number(fontWeight) >= 700) ? 3 : 4.5, x, y, width, height })
+      }
+    }
+    return found
+  })
+  expect(texts.length, when).toBeGreaterThan(0)
+  const style = await page.addStyleTag({ content: '* { color: transparent !important; -webkit-text-fill-color: transparent !important; transition: none !important } .lv-page svg { visibility: hidden !important }' })
+  const drawn = (await page.screenshot({ scale: 'css', animations: 'disabled' })).toString('base64')
+  await style.evaluate((element: Element) => element.remove())
+  const poor = await page.evaluate(async ({ texts, drawn }) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${drawn}`)).blob())
+    const pen = new OffscreenCanvas(image.width, image.height).getContext('2d', { willReadFrequently: true })!
+    pen.drawImage(image, 0, 0)
+    const light = (r: number, g: number, b: number) => {
+      const [x, y, z] = [r, g, b].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * x + 0.7152 * y + 0.0722 * z
+    }
+    return texts.flatMap(({ text, colour, needs, x, y, width, height }) => {
+      const [r, g, b, ...seen] = [...colour.matchAll(/[\d.]+/g)].map(Number) // `seen`: its own alpha, when it has one, and the opacity of what it stands in
+      const see = seen.reduce((all, one) => all * one)
+      const { data } = pen.getImageData(Math.max(0, x), Math.max(0, y), Math.max(1, width), Math.max(1, height))
+      const ratios: number[] = []
+      for (let i = 0; i < data.length; i += 4) {
+        const [R, G, B] = [data[i], data[i + 1], data[i + 2]]
+        const [one, two] = [light(r * see + R * (1 - see), g * see + G * (1 - see), b * see + B * (1 - see)), light(R, G, B)]
+        ratios.push((Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05))
+      }
+      const worst = ratios.sort((a, b) => a - b)[Math.floor(ratios.length / 100)]
+      return worst < needs ? [`${text}: ${worst.toFixed(2)}`] : []
+    })
+  }, { texts, drawn })
+  expect(poor, `contrast ${when}`).toEqual([])
 }
 
 /** Holds on every state of the page. 195 px is a 390 px phone with everything at 200 %. */

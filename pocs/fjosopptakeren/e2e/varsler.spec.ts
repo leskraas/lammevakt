@@ -1,13 +1,13 @@
 import { join } from 'node:path'
-import { devices, expect, type Browser, type BrowserContext, type Page } from '@playwright/test'
-import { asksFor, expectGoodPage, KEY, makeKeyPair, makePhone, takeUp, test, type Barn } from './barn'
+import { devices, expect, type Browser, type Page } from '@playwright/test'
+import { asksFor, expectGoodPage, KEY, makeKeyPair, takeUp, test, type Barn } from './barn'
+import { deliver, giveSubscription, inTime, onPhone, tapAlert, turnOn } from './push'
 
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: devices['Pixel 7'].userAgent }
-test.use({ channel: 'chromium', userAgent: PHONE.userAgent }) // the headless shell always says no to notifications
+test.use({ channel: 'chromium', userAgent: PHONE.userAgent, watches: true }) // the headless shell always says no to notifications
 
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
 const says = (page: Page) => page.locator('.lv-said')
-const inTime = { timeout: 12_000 } // the first save starts the database
 const SHOTS = process.env.SHOTS
 /** Checks the page at four widths, and keeps a picture of it when a folder is given. */
 async function look(page: Page, name: string) {
@@ -15,56 +15,13 @@ async function look(page: Page, name: string) {
   if (SHOTS) await page.screenshot({ path: join(SHOTS, `${name}.png`) })
 }
 
-/** Chromium here can't reach a push service. This phone subscribes with our stand-in instead, by the browser's rule that a subscription keeps its key. */
-async function giveSubscription(context: BrowserContext, barn: Barn, path: string) {
-  const { read, ...keys } = makePhone()
-  await context.grantPermissions(['notifications'])
-  await context.addInitScript(({ endpoint, keys }) => {
-    const toBytes = (key: string) => Uint8Array.from(atob(key.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0)).buffer
-    const held = () => {
-      const key = localStorage.getItem('push')
-      return key && ({
-        endpoint, options: { applicationServerKey: toBytes(key) }, toJSON: () => ({ endpoint, keys }),
-        unsubscribe: async () => (localStorage.removeItem('push'), true),
-      } as unknown as PushSubscription) || null
-    }
-    PushManager.prototype.getSubscription = async () => held()
-    PushManager.prototype.subscribe = async (options) => {
-      const old = localStorage.getItem('push'), key = options!.applicationServerKey as string
-      if (old && old !== key) throw new DOMException('Another key', 'InvalidStateError')
-      localStorage.setItem('push', key)
-      return held()!
-    }
-  }, { endpoint: `${barn.push.url}${path}`, keys })
-  return { path, /** The alerts sent to it so far, as it reads them. */ got: () => barn.push.got.filter((one) => one.path === path).map(({ body }) => read(body)) }
-}
-
-/** Hands an alert to the page's service worker, as the push service would. */
-async function deliver(page: Page, alert: object) {
-  const session = await page.context().newCDPSession(page)
-  const found = new Promise<string>((resolve) => session.on('ServiceWorker.workerRegistrationUpdated', ({ registrations }) => { if (registrations[0]) resolve(registrations[0].registrationId) }))
-  await session.send('ServiceWorker.enable')
-  await session.send('ServiceWorker.deliverPushMessage', { origin: new URL(page.url()).origin, registrationId: await found, data: JSON.stringify(alert) })
-  await session.detach()
-}
-/** What stands on the phone's lock screen. */
-const onPhone = (page: Page) => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map(({ title, body, tag }) => ({ title, body, tag })))
-/** Taps the one alert there is. Playwright can't, so the worker is told that it was tapped. */
-const tapAlert = (context: BrowserContext) => context.serviceWorkers()[0].evaluate(async () => {
-  const self = globalThis as any
-  const [notification] = await self.registration.getNotifications()
-  self.dispatchEvent(new self.NotificationEvent('notificationclick', { notification }))
-})
-
 const second = async (browser: Browser, barn: Barn, name: string) => {
   const context = await browser.newContext(PHONE)
   await barn.join(context.request, name)
   return context
 }
 
-test.describe('the receiver watches', () => {
-  test.use({ watches: true })
-
+test.describe('through a night', () => {
   test('from «Slå på» to a test alert, one blind alert that opens «Fjøset», and one when the pictures are back', async ({ page, context, barn, browser }) => {
     test.setTimeout(120_000)
     const mine = await giveSubscription(context, barn, '/mine')
@@ -109,7 +66,6 @@ test.describe('the receiver watches', () => {
     await page.goto(`${barn.url}natta`)
     await deliver(page, blind)
     await expect.poll(() => onPhone(page)).toContainEqual({ title: blind.title, body: blind.body, tag: 'gap' })
-    await page.evaluate(async () => { for (const one of await (await navigator.serviceWorker.ready).getNotifications({ tag: 'test' })) one.close() })
     await tapAlert(context)
     await page.waitForURL(barn.url)
     await expect(page.getByText(/^Gammelt bilde, \d\d:\d\d$/)).toBeVisible(inTime)
@@ -123,7 +79,7 @@ test.describe('the receiver watches', () => {
     await page.waitForTimeout(2_500)
     expect([mine.got().length, hers.got().length]).toEqual([3, hersSoFar + 1])
     await deliver(page, back)
-    await expect.poll(() => onPhone(page), 'it takes the place of the blind one').toEqual([{ title: back.title, body: back.body, tag: 'gap' }])
+    await expect.poll(async () => (await onPhone(page)).filter(({ tag }) => tag === 'gap'), 'it takes the place of the blind one').toEqual([{ title: back.title, body: back.body, tag: 'gap' }])
     for (const secret of ['/mine', '/hers', KEY]) expect(barn.log().includes(secret), 'the log has a secret').toBe(false)
     await kari.close()
   })
@@ -263,3 +219,115 @@ test('the words of a gap, and nobody who is removed gets them', async ({ page, c
   expect([mine.got().length, hers.got().length]).toEqual([5, 5])
   await kari.close()
 })
+
+test.describe('the receiver sends no alerts', () => {
+  test.use({ watches: false })
+  test('no page says that they are on, though the phone has turned them on', async ({ page, context, barn }) => {
+    test.setTimeout(60_000)
+    const NOT_YET = 'Lammevakt varsler ikke ennå når bildene stopper. Maskinen som tar imot bildene, må settes opp først.'
+    await giveSubscription(context, barn, '/mine')
+    await page.goto(`${barn.url}varsler`)
+    await expect(heading(page, 'Varsler er av.')).toBeVisible()
+    await expect(page.getByText(NOT_YET)).toBeVisible()
+    await expect(page.getByText('ett varsel når')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Slå på varsler' }).tap()
+    await expect(heading(page, 'Varsler kommer ikke ennå.')).toBeVisible(inTime)
+    await expect(page.getByText(NOT_YET)).toBeVisible()
+    await expect(says(page), 'the test alert works').toHaveText(/^Prøvevarsel sendt/, inTime)
+    await look(page, 'varsler-ikke-satt-opp')
+    await page.goto(`${barn.url}garden`)
+    await expect(page.getByText('Kommer ikke ennå')).toBeVisible()
+    await look(page, 'garden-varsler-ikke-satt-opp')
+    await page.goto(barn.url)
+    await barn.upload(page, '#345')
+    await expect(page.getByRole('link', { name: 'Denne telefonen får ingen varsler Se hvorfor' })).toBeVisible(inTime)
+    await look(page, 'fjoset-varsler-ikke-satt-opp')
+  })
+})
+
+test('a test alert that does not come says so, and one that comes late still counts', async ({ page, context, barn }) => {
+  const mine = await giveSubscription(context, barn, '/mine')
+  await page.clock.install()
+  await turnOn(page, barn)
+  await page.clock.fastForward(31_000)
+  await expect(says(page)).toHaveText(/^Sendt \d\d:\d\d, men ikke kommet ennå\.$/)
+  await look(page, 'varsler-ikke-kommet')
+  await deliver(page, mine.got()[0])
+  await expect(says(page)).toHaveText(/^Prøvevarsel kom \d\d:\d\d$/)
+})
+
+test('without an answer they are not turned on, and the same button then turns them on', async ({ page, context, barn }) => {
+  await giveSubscription(context, barn, '/mine')
+  await page.goto(`${barn.url}varsler`)
+  await page.route('**/_serverFn/**', (route) => route.abort())
+  await page.getByRole('button', { name: 'Slå på varsler' }).tap()
+  await expect(says(page)).toHaveText('Ikke slått på. Får ikke kontakt med Lammevakt.', inTime)
+  await expect(heading(page, 'Varsler er av.')).toBeVisible()
+  await look(page, 'varsler-ikke-slatt-pa')
+  await page.unroute('**/_serverFn/**')
+  await page.getByRole('button', { name: 'Slå på varsler' }).tap()
+  await expect(heading(page, 'Varsler er på.')).toBeVisible(inTime)
+
+  // Without an answer the last word stands, and no limit is promised that is not known.
+  await page.route('**/_serverFn/**', (route) => route.abort())
+  await page.reload()
+  await expect(heading(page, 'Varsler er på.')).toBeVisible()
+  await expect(page.getByText('når det ikke har kommet bilder på en stund, og ett')).toBeVisible()
+})
+
+test('an alert always shows something, and a tap opens only our own pages', async ({ page, context, barn }) => {
+  await giveSubscription(context, barn, '/mine')
+  await turnOn(page, barn)
+  await deliver(page, 'not JSON')
+  await expect.poll(() => onPhone(page)).toEqual([{ title: 'Lammevakt', body: 'Åpne Lammevakt og se fjøset.', tag: 'other' }])
+  await deliver(page, { title: 'Et annet sted', body: 'B', tag: 'gap', open: '//elsewhere.example/folk', id: '1', at: Date.now() })
+  await expect.poll(() => onPhone(page)).toHaveLength(2)
+  await tapAlert(context)
+  await expect(page).toHaveURL(barn.url)
+})
+
+test('only a push address is stored', async ({ page, context, barn }) => {
+  test.setTimeout(60_000)
+  await giveSubscription(context, barn, '/mine')
+  await page.goto(`${barn.url}varsler`)
+  // The browser's part is ours, so it can give the app anything.
+  for (const address of ['http://push.example/a', 'http://127.0.0.1.push.example/a', 'http://localhost/a', 'file:///a', 'a', ['https://push.example/a']]) {
+    await page.evaluate(() => localStorage.clear())
+    await page.reload()
+    await page.evaluate((address) => {
+      const subscribe = PushManager.prototype.subscribe
+      PushManager.prototype.subscribe = async function (options) {
+        const held = await subscribe.call(this, options)
+        return Object.assign(held, { toJSON: ((given) => () => ({ ...given, endpoint: address }))(held.toJSON()) }) as PushSubscription
+      }
+    }, address)
+    await page.getByRole('button', { name: 'Slå på varsler' }).tap()
+    await expect(says(page), String(address)).toHaveText('Ikke slått på. Får ikke kontakt med Lammevakt.', inTime)
+  }
+})
+
+const [pair, another] = [makeKeyPair(), makeKeyPair()]
+for (const [what, settings, why] of [
+  ['the key pair missing', { keyPair: { public: '', private: '' } }, 'VAPID_PUBLIC_KEY must be set'],
+  ['only the public key', { keyPair: { public: pair.public, private: '' } }, 'VAPID_PRIVATE_KEY must be set'],
+  ['only the private key', { keyPair: { public: '', private: pair.private } }, 'VAPID_PUBLIC_KEY must be set'],
+  ['two keys that do not belong together', { keyPair: { public: pair.public, private: another.private } }, 'do not belong together'],
+  ['the database out of reach', { databaseUrl: 'postgres://bruker:hemmelig@base.invalid/varsler' }, 'The phone is not stored: Error connecting to database'],
+] as const) {
+  test.describe(what, () => {
+    test.use(settings)
+    test('only turning alerts on fails, and the log says why without a secret', async ({ page, context, barn }) => {
+      await giveSubscription(context, barn, '/mine')
+      await page.goto(`${barn.url}varsler`)
+      await page.getByRole('button', { name: 'Slå på varsler' }).tap()
+      await expect(says(page)).toHaveText('Ikke slått på. Får ikke kontakt med Lammevakt.', inTime)
+      await expect(heading(page, 'Varsler er av.')).toBeVisible()
+      expect(barn.log()).toContain(why)
+      for (const secret of [pair.public, pair.private, another.private, '/mine', 'hemmelig', 'base.invalid']) expect(barn.log().includes(secret), 'the log has a secret').toBe(false)
+      for (const path of ['', 'natta', 'tall']) {
+        await page.goto(barn.url + path)
+        await expect(page.getByText(/^Ingen bilder ennå/)).toBeVisible()
+      }
+    })
+  })
+}
