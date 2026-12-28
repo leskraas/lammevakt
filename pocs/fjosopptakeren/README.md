@@ -14,8 +14,11 @@ came and how old it is by the receiver's clock. While it is open it asks the rec
 without a picture it says that it can't see the barn, and after 5 seconds without an answer that it gets none.
 
 «Måtte hjelpe» and «Lam født nå» at the bottom of «Fjøset» store a mark with one tap (`src/marks.ts`), in Neon through
-`src/db.server.ts`. In the ten minutes «Måtte hjelpe» and «Lam født» do the same for exactly the time of the picture shown. The app makes its own tables the first time it stores something, and no page asks the database, so that Neon can sleep.
+`src/db.server.ts`. In the ten minutes «Måtte hjelpe» and «Lam født» do the same for exactly the time of the picture shown. The app makes its own tables the first time it stores something, and «Fjøset» never asks the database, so that Neon can sleep.
 «Angre» in the bar takes the mark back, by its id.
+
+«Merkinger» opens the list of them, `/merkinger`, the newest moment first. It asks the database once, when it is opened, and waits first for a mark
+or an «Angre» that is on its way.
 
 «Varsler», `/varsler`, turns alerts on for the phone: one tap stores its push subscription in the same database (`src/alerts.ts`).
 No alert is sent yet, and no page links to it (#20). It needs the key pair under «Put it online», also with `pnpm dev`.
@@ -27,12 +30,18 @@ A tap on a picture opens every picture from its ten minutes, large and one at a 
 A picture or a list that is slow or does not come says so, with «Prøv igjen».
 «Natta» fetches only the pictures near the screen, and asks when it is first shown and when the phone is taken up again.
 
-«Tall for 7 dager», behind the link at the bottom, has the numbers the verdict needs, worked out in `src/numbers.ts`.
+«Tall for 7 dager», behind the link under «Se natta», has the numbers the verdict needs, worked out in `src/numbers.ts`.
 How to drive it by hand: `docs/agents/verify/features/numbers.md`.
 
 «Koble til kamera», `/kamera`, says how far the camera has come: its last login, a wrong password, a file we could not use, or
 the picture. «Fjøset» has the way there until the first picture comes, and «Tall for 7 dager» after that. It needs a receiver
-with `/setup`: update the receiver first.
+with `/setup`: update the receiver first. «Let etter kameraet» there opens the receiver's own page, which finds the camera and
+sends it our account ([below](#set-up-the-camera-from-the-phone)).
+
+«Bruk en PC» at the bottom of it opens `/kamera/pc`: on a phone the address to type on the PC, and how far the camera has come; with a
+mouse the steps of [kameraoppsett.md](kameraoppsett.md) one at a time, for FoscamVMS, with «Kopier» for each value. The words are in
+`src/routes/kamera_.pc.tsx`: change both when a step changes. The server name is the host in `RECEIVER_URL`; the rest of the account comes
+from the receiver, only when the FTP step opens.
 
 With the receiver running (below), and its key in `$KEY`:
 
@@ -57,7 +66,8 @@ past the count, and a new code or a new key logs every phone out. **An older rec
 
 A page that is open gives way at its next question: a data call that is refused hides the page and loads it again (`src/start.ts`), and the
 code page then stands there with «Koden er byttet. Skriv den nye.». «Fjøset» asks every 5 seconds, «Natta» and
-«Tall for 7 dager» when they are opened and when the phone is taken up again. A new key says the same, though the code is the old one.
+«Tall for 7 dager» when they are opened and when the phone is taken up again. «Merkinger» asks only when it is opened, so one that
+is open keeps its list until it is left or loaded again. A new key says the same, though the code is the old one.
 
 ### Put it online
 
@@ -92,7 +102,7 @@ For the owner, in this order:
    | «Får ikke kontakt. Prøv igjen.» | `FARM_CODE` is missing or too short or long, or `RECEIVER_URL` or `RECEIVER_KEY` is missing or wrong. The log says why |
    | «Feil kode. Prøv igjen.» for the right code | `FARM_CODE` is mistyped. The log says nothing |
    | «Får ikke kontakt med Lammevakt» on «Fjøset», behind the code | `CAMERA` is wrong, when it is there from the start. The log says why |
-   | «Lam født 03:12 er ikke lagret.» for every mark | `DATABASE_URL` is missing or wrong. All else works. The log says why, without the address |
+   | «Lam født 03:12 er ikke lagret.» for every mark, and «Får ikke kontakt med Lammevakt» on «Merkinger» | `DATABASE_URL` is missing or wrong. All else works. The log says why, without the address |
    | «Ikke slått på. Får ikke kontakt med Lammevakt.» on «Varsler» | `VAPID_PUBLIC_KEY` or `VAPID_PRIVATE_KEY` is missing or wrong, or they are not from the same pair, or `DATABASE_URL` is wrong. All else works. The log says which, without the keys. When the log says nothing, the phone could not subscribe or could not reach the app |
 
 The code must be hard to guess: Fødselsuret opens with the same one, and each app allows ten wrong tries per 10 minutes. The app only checks that it has
@@ -108,7 +118,7 @@ Open the page in Safari and type the code there first, then add it to the home s
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
 uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
-`docs/agents/verify/features/newest-picture.md`, and `connect-camera.md`, `natta.md`, `ten-minutes.md`, `marks.md` and `alerts.md` beside it.
+`docs/agents/verify/features/newest-picture.md`, and `connect-camera.md`, `pc-way.md`, `natta.md`, `ten-minutes.md`, `marks.md` and `alerts.md` beside it.
 
 ## The receiver
 
@@ -161,8 +171,12 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 | `404 {"error": "unknown address"}` | no such address, or not a real ten minutes |
 | `404 {"error": "unknown picture"}` | this camera has no picture with that id |
 | `404 {"error": "unknown camera"}` | no account has that name |
-| `401 {"error": "key missing or wrong"}` | the same on every address but `/kamera`, `/kamera.js` and `/kamera.css` |
+| `401 {"error": "key missing or wrong"}` | the same on every address but `/kamera`, `/kamera.js`, `/kamera.css` and `/kamera/pass` |
+| `401 {"error": "pass missing or out of time"}` | from `/kamera/pass` |
 | `500 {"error": "the pictures can't be read"}` | the disk or the index failed; the log says how |
+
+`POST /cameras/cam-1/pass` with `{"host": "<the receiver's name>", "app": "<the app's address>"}` gives `{"address": "…", "pass": "…"}`,
+`400` without both of them, or `409` without a `passive_address`. For 15 minutes, or until a restart, the pass opens `GET /kamera/pass`: the upload account and its logins.
 
 After a try of the farm's code the app sends `POST /code/right` or `POST /code/wrong`, never the code itself:
 
@@ -172,18 +186,20 @@ After a try of the farm's code the app sends `POST /code/right` or `POST /code/w
 | `200 {"answer": "wrong", "until": null}` | it was wrong, and has been counted |
 | `200 {"answer": "refused", "until": "2027-04-07T01:22:20.000Z"}` | too many wrong ones: no code is taken before `until` |
 
-### Try the camera from the phone
+### Set up the camera from the phone
 
-`/kamera` is a trial page, open to anyone (ADR 0007): the phone in the barn finds the camera, takes its password and shows its
-picture. It changes nothing on the camera. Not tried on an iPhone or a real camera yet: that is what it is for.
+`/kamera` is a page open to anyone (ADR 0007): the phone in the barn finds the camera, takes its password and shows its picture.
+Opened from «Koble til kamera» in the app it also has «Send bilder hit», which **replaces the upload settings the camera has**; we can't put
+them back. Without the app, at its own address, it changes nothing. Not tried on an iPhone or a real camera yet.
 
-1. Update the receiver ([receiver/deploy/README.md](receiver/deploy/README.md), step 2). `install.sh` ends with the page's address,
-   `http://<the machine's IP address>/kamera`. Use that, not the host name: over HTTPS the page can't reach the camera.
-2. In the barn, with the iPhone on the barn's Wi-Fi, open it in Safari and tap «Let etter kameraet». Keep the screen awake. If the
+1. Update the receiver ([receiver/deploy/README.md](receiver/deploy/README.md), step 2), then the app. `install.sh` ends with the page's
+   address, `http://<the machine's IP address>/kamera`, for trying only the search and the picture. Never use the host name: over HTTPS the
+   page can't reach the camera.
+2. In the barn, with the iPhone on the barn's Wi-Fi, tap «Let etter kameraet» in the app, and again on the page that opens. Keep the screen awake. If the
    phone asked for leave to search the network, search once more before you believe «Fant ikke noe kamera».
-3. Take a screenshot when the search is over (the address, and how long it took) and one at the end (whether a picture came), and
-   note the iPhone's iOS version. Keep a screenshot with the barn's picture on the phone, never in the repo or an issue: say only
-   whether the picture came.
+3. Tap «Send bilder hit» when the camera's picture shows, within 15 minutes of leaving the app.
+4. Tap «Kopier svaret» wherever it ended, and send us the text. It never holds the password. Add the iPhone's iOS version, since
+   Safari may not tell the right one.
 
 The password goes only to the camera's address on the page, unencrypted. The picture's address, with the password in it, may stay
 in the browser's cache until that is cleared (Settings, Safari). It is not in the history. Say no if Safari offers to save the password.

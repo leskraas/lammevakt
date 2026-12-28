@@ -2,7 +2,7 @@
    them again: .lv-top and .lv-h2 may wrap, for text at 200 %, .lv-big between the hours and the minutes, .lv-shot has no black behind it and does not slide
    under the header, so the whole picture shows, .lv-tag sits 12 px down for the same reason, .lv-heads sticks below the status bar, and .lv-btn has a busy look
    and is always full width and 56 px high, which .lv-back and the bar take back. .lv-cell is a link that answers a press, and
-   .lv-list has a day block's headings, or the two rows of «Koble til kamera». */
+   .lv-list has a day block's headings, the marks, the two rows of «Koble til kamera», or the values of the PC way, 14 px at its sides, not 16, and does not clip, or .lv-heads would scroll away. */
 :root {
   color-scheme: dark;
   --bg: #111412; --raised: #1a1f1b; --control: #2b332c; --pressed: #3a443b; --line: #2f3630; --track: #39413a; --edge: #737d74; --muted: #aab3aa; --run: #c3ccc2; --text: #eef1ec; --past: #ffb43d; --fill: #dbe3d9; --on-fill: #111412;
@@ -46,7 +46,13 @@
 @media (hover: hover) and (pointer: fine) { .lv-main:hover { background: #eef4ec; } }
 .lv-main:active { background: #b9c4b7; box-shadow: none; }
 .lv-btn[aria-disabled=true] { background: var(--pressed); box-shadow: none; color: var(--text); transform: none; }
+.lv-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 250px) { .lv-ways { grid-template-columns: minmax(0, 1fr); } } /* text at 200 % */
 .lv-field { display: block; width: 100%; min-width: 0; height: 56px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 12px; background: var(--bg); color: var(--text); font: inherit; }
+.lv-list:has(> .lv-markrow) { padding-right: 0; } /* so the line between two goes on to the edge */
+.lv-markrow { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 14px 6px 0; font-weight: 600; }
+.lv-markrow + .lv-markrow { min-height: 65px; border-top: 1px solid var(--line); }
+.lv-markrow svg { flex: none; width: 20px; height: 20px; }
 .lv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
 .lv-cell { display: flex; flex-direction: column; gap: 5px; border-radius: 8px; color: inherit; font-size: 14px; text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 120ms ease-out, transform 120ms cubic-bezier(.23,1,.32,1); }
 .lv-cell:active { background: var(--pressed); transform: scale(.98); }
@@ -109,16 +115,19 @@ h1, h2, h3, p, ol { margin: 0; } ol { padding: 0; list-style: none; }
 body::before { content: ''; position: fixed; inset: 0 0 auto; z-index: 2; height: env(safe-area-inset-top); background: var(--bg); } /* behind the status bar, also when the page is scrolled under it */
 main { max-width: 600px; margin: 0 auto; padding-top: env(safe-area-inset-top); }
 .no-picture { position: absolute; inset: 0 16px; display: grid; place-items: center; border: 1px dashed var(--edge); border-radius: 18px; color: var(--muted); }
-.say { min-height: 299.4px; padding: 16px; } /* the longest words and «Prøv igjen» (16 + 117.4 + 22 + 56 + 16 + 56 + 16), so «Tall for 7 dager» stands still on a short screen too */
-.words { min-height: 97.4px; } /* the number and two lines of facts (50.4 + 6 + 41), so «Se natta» stands still with and without an answer */
-@media (max-width: 389px) { .words { min-height: 117.4px; } } /* one line more, for the longest words: a long number wraps with an answer (50.4 + 20 + 6 + 41), the facts without one (50.4 + 6 + 60.75) */
+.say { --words: 117.4px; --ways: 56px; min-height: calc(var(--words) + var(--ways) + 126px); padding: 16px; } /* the longest words, the two ways in and «Prøv igjen» (56) with the space around them (16 + 22 + 16 + 16), so «Tall for 7 dager» stands still */
+.words { min-height: 97.4px; } /* the number and two lines of facts (50.4 + 6 + 41), so the two ways in stand still with and without an answer */
+@media (max-width: 389px) { .words { min-height: var(--words); } } /* one line more, for the longest words: a long number wraps with an answer (50.4 + 20 + 6 + 41), the facts without one (50.4 + 6 + 60.75) */
+@media (max-width: 319px) { .say { --words: 137.4px; } } /* and one more */
+@media (max-width: 276px) { .say { --words: 187.5px; } } /* «120 t 48 min» puts its minutes on a line of their own up to 246 px, «1008 t 48 min» up to here */
+@media (max-width: 250px) { .say { --ways: 120px; } } /* one below the other */
+@media (max-width: 219px) { .say { --words: 207.7px; } } /* everything at 200 %: «52 t 48 min uten bilder» takes four lines at 180 px */
 .number-row { min-height: 50.4px; display: flex; align-items: flex-end; } /* as high as the number (48 × 1.05), also with words or nothing, so nothing below moves */
-.say .lv-btn { margin-top: 22px; }
-.say .lv-btn + .lv-btn { margin-top: 16px; }
+.say .lv-ways { margin-top: 22px; }
+.say > .lv-btn { margin-top: 16px; }
 h1:focus { outline: none; } /* the focus only rests here when the button that had it goes away, a link was followed, or ten minutes open */
 @media (orientation: landscape) and (max-height: 500px) { .lv-shot { height: max(100dvh - 160px, 140px); aspect-ratio: auto; } } /* the age stays on the screen when the phone is on its side; at 200 % the page scrolls instead, so there is still a picture */
-.barn { min-height: 100dvh; padding-bottom: var(--marks); display: flex; flex-direction: column; } .barn .lv-shot { flex: none; }
-.barn .lv-way { margin: auto 0 0; }
+.barn { padding-bottom: var(--marks); }
 
 /* The code page */
 .code { max-width: 390px; padding: calc(64px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
@@ -134,17 +143,17 @@ h1:focus { outline: none; } /* the focus only rests here when the button that ha
 @media (min-width: 600px) and (min-height: 600px) { .code { padding-top: calc(153px + env(safe-area-inset-top)); } }
 @media (orientation: landscape) and (max-height: 500px) { .code { padding-top: calc(16px + env(safe-area-inset-top)); } } /* a phone on its side: «Åpne» stays on the screen */
 
-/* «Natta» */
-.night { padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
-.night > [role=status] > .lv-h2 { margin-top: 20px; } /* a sentence instead of the days */
+/* «Natta» and «Merkinger» */
+:is(.night, .marked) { padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
+:is(.night, .marked) > [role=status] > .lv-h2 { margin-top: 20px; } /* a sentence instead of the days */
 .night > [role=status] > .lv-cap { margin-top: 2px; }
-.night > .lv-btn { margin-top: 20px; }
+:is(.night, .marked) > .lv-btn { margin-top: 20px; }
 .count, .hour .lv-h3 { color: var(--text); }
 .end { color: var(--muted); font-size: 15px; }
 .day, .end { margin-top: 28px; }
 .lv-ends + .day { margin-top: 20px; }
 .hour { margin-top: 22px; }
-.day > .lv-h2 + .hour { margin-top: 10px; }
+.day > .lv-h2 + :is(.hour, .lv-list) { margin-top: 10px; }
 .hour .lv-grid { margin-top: 8px; }
 .ten { padding: 16px 16px var(--marks); }
 .ten .lv-big { font-size: min(48px, 20vw); line-height: 1.05; } /* fits a phone with everything at 200 % */
@@ -163,8 +172,9 @@ h1:focus { outline: none; } /* the focus only rests here when the button that ha
   :is(.barn, .ten-page) .lv-shot { position: fixed; inset: 0 calc(264px + env(safe-area-inset-right)) auto env(safe-area-inset-left); width: auto; height: 100dvh; } :is(.barn, .ten-page) .no-picture { inset: 16px; } /* it stays when a low screen scrolls the rest */
   .ten-page .ten { padding-top: 0; }
   .ten-page .gives-way { display: none; } /* else the words that the list failed take two lines and move the buttons */
-  .barn .say { min-height: 0; padding: 8px 16px 0; display: flex; flex-wrap: wrap; gap: 8px; } .barn .words { flex: 0 0 100%; min-height: 137.4px; } /* the number on two lines and three lines of facts (70.4 + 6 + 61) */
-  .barn .say .lv-btn { flex: 0 0 calc(50% - 4px); margin: 0; padding: 0 4px; text-align: center; } /* «Prøv igjen» or «Koble til kamera» has its place beside «Se natta», so nothing moves */
+  .barn .say { min-height: 265.4px; padding: 0 16px; display: flex; flex-direction: column; gap: 8px; } /* the words, the two ways in and «Prøv igjen», so «Tall for 7 dager» stands still */
+  .barn .words { min-height: 137.4px; } /* the number on two lines and three lines of facts (70.4 + 6 + 61) */
+  .barn .say .lv-ways, .barn .say > .lv-btn { margin: 0; } .barn .say .lv-btn { padding: 0 4px; }
 }
 @media (orientation: landscape) and (max-height: 359px) and (min-width: 560px) { .ten-page .not-fetched { bottom: 92px; } } /* so low that the bar would cover «Prøv igjen» in the middle of the picture */
 
@@ -182,7 +192,7 @@ main > .tall + .lv-way { margin-bottom: calc(16px + env(safe-area-inset-bottom))
 .lv-day b { font-weight: 600; } .lv-day b, .nowrap { white-space: nowrap; }
 .lv-four { display: grid; grid-template-columns: 52fr 66fr 72fr 82fr; margin: 4px 0 0; text-align: right; }
 .lv-four > :first-child { text-align: left; } .lv-four dd { margin: 0; white-space: nowrap; }
-.lv-four dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the shared headings say it on the screen */
+.heard, .lv-four dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* only for a screen reader: the shared headings, or the list itself, say it on the screen */
 .lv-heads .lv-four { align-items: end; margin-top: 6px; }
 @container (max-width: 305px) { /* a 320 px phone */
   .lv-four { grid-template-columns: 40fr 57fr 52fr 82fr; gap: 0 8px; }
@@ -207,6 +217,8 @@ main > .tall + .lv-way { margin-bottom: calc(16px + env(safe-area-inset-bottom))
 /* «Koble til kamera» */
 .setup-title { padding: 0 16px 12px; }
 .setup { padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); }
+.connect { min-height: 100dvh; display: flex; flex-direction: column; } .connect .lv-shot { flex: none; }
+.connect .setup { flex: 1; display: flex; flex-direction: column; } .ways { padding: 0 16px 8px; } .ways .lv-unsaved { margin-bottom: 16px; } /* at the bottom, so what comes above does not move it where there is room */
 .where { min-height: 76px; } /* two lines and the fact, so the list stands still */
 @media (max-width: 250px) { .where { min-height: 146px; } } /* text at 200 % */
 .setup .lv-list { margin: 8px 0 0; padding: 0 16px; list-style: none; }
@@ -221,3 +233,27 @@ main > .tall + .lv-way { margin-bottom: calc(16px + env(safe-area-inset-bottom))
 @media (max-width: 250px) { .row { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 8px; } .setup .lv-list { padding: 0 12px; } .row-time { grid-column: 2; width: auto; min-height: 2.7em; margin: 0; text-align: left; } }
 .setup .lv-unsaved { margin-top: 16px; }
 .setup .lv-btn { margin-top: 16px; }
+.connect > .lv-way { flex: none; margin: 0 0 env(safe-area-inset-bottom); }
+.until-login { margin-top: 6px; }
+.connect:has(> .lv-way) .setup { min-height: 330px; } /* room for the longest message, so the link stands still */
+@media (max-width: 358px) { .connect:has(> .lv-way) .setup { min-height: 351px; } .connect:has(.step-nav) .where { min-height: 117px; } } /* one line more in both: the message, and what to look at before the login */
+@media (max-width: 250px) { .connect:has(> .lv-way) .setup { min-height: 542px; } .connect:has(.step-nav) .where { min-height: 162px; } } /* text at 200 % */
+
+/* The PC way */
+.step-of { padding: 0 16px; }
+.step { display: flex; flex-direction: column; gap: 12px; padding: 0 16px 16px; }
+.step b, .until-login b { font-weight: 600; } .step b, .is, .address { overflow-wrap: anywhere; }
+.address { font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -.015em; }
+.values { margin: 0; list-style: none; }
+.account { min-height: 324px; } .account .lv-btn { margin-top: 12px; } .account .value .lv-btn { margin-top: 0; } /* as high as the five values, so the text below stands still when they come */
+.value { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
+.value + .value { border-top: 1px solid var(--line); }
+.value > div { min-width: 0; } .is { font-weight: 600; }
+.value .lv-btn { flex: none; width: 92px; min-height: 48px; padding: 0 8px; } /* room for «Kopiert» */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.intervals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .intervals .lv-btn { padding: 0 4px; }
+.intervals [aria-pressed=true] { background: var(--pressed); }
+@media (max-width: 250px) { .intervals { grid-template-columns: repeat(2, minmax(0, 1fr)); } .value { flex-wrap: wrap; gap: 8px; } } /* text at 200 % */
+.connect:has(.step-nav) .lv-shot { max-height: max(100dvh - 480px, 140px); } /* a laptop's window: the status and what to look at end above the bar */
+.step-nav { position: sticky; bottom: 0; margin-top: auto; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); }
+html:has(.step-nav) { scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom)); } /* what has the keyboard's focus never ends under them */

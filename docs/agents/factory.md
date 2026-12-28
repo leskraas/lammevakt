@@ -23,17 +23,6 @@ any issue had gone through the factory by hand.
   task, a retro or a scan proposes one. Propose it in an issue instead.
 - To stop it, the owner pauses the scheduled task and sets `schedule: none`.
 
-## Full speed until 28 December 2026
-
-On 2026-12-22 the owner asked for full speed until the account's week resets
-(Monday 28 December, about 11:00 Oslo). Until then `usage-pace: off` and
-`usage-reserve: 2%`. After the reset they go back to `usage-pace: week` and
-`usage-reserve: 30%`, and this section is deleted.
-
-The same day the owner raised the live bounds to six tasks at once, three of
-them writing code («Ja»). The live settings use them until the reset; the
-standing values below stay at two.
-
 ## Skills
 
 `skills: plugin`: the factory and the skills its tasks read come from the
@@ -53,6 +42,8 @@ bare name `/factory` before the plugin. When the guard check in
 - **Two POCs at a time, for now.** `wip: 2`, `parallel: 2`,
   `build-parallel: 2`: `fjosopptakeren` (#1) and `fodselsuret` (#4), which
   share no code or data. Every other POC waits for a verdict (ADR 0001).
+- **4 million tokens per issue** (`budget: 4000000`; the owner, 2026-12-25,
+  asked whether Lammevakt may use 4 million instead of 3: «ja»).
 - **Who decides.** A choice that costs money, needs an account, touches the
   farm or the farmer's camera settings, or is costly to change later waits
   for the owner. The owner creates every account and key (Oracle, Vercel,
@@ -105,9 +96,9 @@ autonomy: supervised
 phase: poc
 merge: human
 merge-method: squash
-budget: 3000000
-usage-reserve: 2%
-usage-pace: off
+budget: 4000000
+usage-reserve: 30%
+usage-pace: week
 wip: 2
 parallel: 2
 build-parallel: 2

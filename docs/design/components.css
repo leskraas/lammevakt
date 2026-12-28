@@ -136,6 +136,14 @@
   justify-content: space-between;
   padding: 0 16px;
 }
+.lv-ways { /* two ways in, as lv-btn lv-tall */
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+}
+@media (max-width: 250px) { /* text at 200 % */
+  .lv-ways { grid-template-columns: minmax(0,1fr); }
+}
 .lv-logged {
   background: none;
   box-shadow: none;
@@ -607,6 +615,28 @@ html:has(.lv-marks) {
   padding: 0 16px;
   overflow: hidden;
   box-shadow: var(--shadow-surface);
+}
+.lv-list:has(>.lv-markrow) {
+  margin: 0;
+  padding: 0 0 0 14px;
+  list-style: none;
+}
+.lv-markrow { /* a mark: its icon and its words. The line between two goes on to the edge */
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 6px 14px 6px 0;
+  font-weight: 600;
+}
+.lv-markrow + .lv-markrow {
+  min-height: 65px;
+  border-top: 1px solid var(--line);
+}
+.lv-markrow svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
 }
 /* Time form, under a step in an lv-list: two buttons, an input type="time", a div with the allowed range and a role="status" with what replaces it, all but one lv-off, and an lv-main. */
 .lv-time { flex: 1 0 100%; display: grid; grid-template-columns: auto auto minmax(0,1fr); gap: 8px; padding: 6px 0 10px; }

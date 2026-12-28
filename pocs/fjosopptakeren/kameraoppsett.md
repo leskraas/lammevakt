@@ -1,5 +1,7 @@
 # Kameraoppsett: få Foscam SD4 til å sende bilder
 
+**Appen har de samme stegene**, ett om gangen og med «Kopier»: «Koble til kamera», så «Bruk en PC».
+
 For deg som har et **Foscam SD4** i fjøset. Du trenger ikke noe nytt utstyr, men du
 trenger en PC på nettet i fjøset og Foscam-appen på telefonen.
 

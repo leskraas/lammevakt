@@ -61,8 +61,24 @@
   <h1 class="lv-h1" tabindex="-1">Bilde fra kameraet</h1>
   <p class="lv-muted">Kameraet<span class="at"></span> svarer på passordet. Hentet <span id="when"></span>.</p>
   <div role="status"><p class="lv-unsaved" id="no-new" hidden>Får ikke hentet nytt bilde.</p></div>
-  <div class="dock"><button class="lv-btn lv-main" id="again">Nytt bilde</button></div>
+  <ul class="lv-list" id="reached" hidden>
+    <li class="row" id="sent"><span class="ring" role="img" aria-label="Vet ikke"></span><span>Innstillinger til kameraet</span><span class="row-time"></span></li>
+    <li class="row" id="logged-in"><span class="ring" role="img" aria-label="Ikke ennå"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Kameraet har logget inn</span><span class="row-time"></span></li>
+  </ul>
+  <div class="dock">
+    <button class="lv-btn lv-main" id="again">Nytt bilde</button>
+    <div id="offer" hidden>
+      <div class="says" role="status"><p id="says">Erstatter opplastingen kameraet har fra før. Vi kan ikke stille den tilbake.</p></div>
+      <button class="lv-btn lv-main" id="send">Send bilder hit</button>
+      <a class="lv-btn lv-bare" id="pc">Bruk en PC</a>
+    </div>
+  </div>
 </section>
+<div id="answer" hidden>
+  <button class="lv-btn lv-bare" id="copy">Kopier svaret</button>
+  <div role="status"><p id="no-copy" hidden>Fikk ikke kopiert. Teksten står her.</p></div>
+  <textarea class="lv-field" id="text" aria-label="Svaret" readonly hidden></textarea>
+</div>
 </main>
 </body>
 </html>

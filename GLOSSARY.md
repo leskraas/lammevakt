@@ -45,6 +45,8 @@
   answer key for detection.
 - **Farm code** (_gårdskode_): the one code that opens the farm's apps, typed
   once in each browser or home-screen app. A new code logs every phone out.
+- **Pass**: what lets the open page `/kamera` on the FTP receiver set up the camera
+  for 15 minutes, handed over by the app (ADR 0007). It never opens a picture.
 - **Action** (_handling_): one named change to a lambing, such as starting it
   or logging a step. Every caller uses the same actions (ADR 0005).
 - **Actor** (_utført av_): who ran an action: the farm (a phone with its

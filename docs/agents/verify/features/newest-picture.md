@@ -20,15 +20,16 @@
 - On a slow link a download goes on while the page asks, one at a time, for as long as something keeps coming. Until
   the new picture can be drawn the old one stays, with its own time and age. If that one is 10 minutes old or more the
   page says «Henter siste bilde» over it, since the receiver has a newer one.
-- «Se natta», 407 px from the top at 390 px, opens [Natta](natta.md). From 320 to 430 px it stands still with a new
-  picture, an old one (to six weeks, in any month) and no answer. Under 390 px it stands 20 px lower than the words of
-  today need, since there the longest words take one line more.
-- «Tall for 7 dager», 168 px from the bottom of the screen, above [the two marks](marks.md), opens [the numbers](numbers.md). On a screen too short for it
-  and «Prøv igjen», under about 800 px, it comes last on the page. It stands still with and without an answer on both, also when the fact
-  takes three lines (a picture over 20 hours old on a small phone).
+- «Se natta» and «Merkinger», side by side 407 px from the top at 390 px, open [Natta](natta.md) and [the marks](marks.md). At
+  250 px and narrower «Merkinger» stands below. They and «Tall for 7 dager» stand still with a new picture, an old one (to
+  six weeks, in any month) and no answer. Under 390 px they stand 20 px lower than the words of today
+  need, since there the longest words take one line more, under 320 px 40, at 276 px and narrower 90, and at 219 px and narrower 110.
+- «Tall for 7 dager», right after the room for «Prøv igjen», 571 px from the top at 390 px, opens [the numbers](numbers.md). It is last on
+  the page, so a short screen has to scroll to it from under [the two marks](marks.md).
 - On a phone on its side (at most 500 px high and at least 560 wide) the picture is as high as the screen, with the rest in a 264 px column on its
-  right. «Prøv igjen» stands beside «Se natta» there, and neither link moves with an answer or without, for a picture up to 1000 hours old.
-  At 844 × 390 it all fits without scrolling; with a home indicator the page scrolls about 20 px to bring «Tall for 7 dager» clear of the marks.
+  right. «Se natta» and «Merkinger» stand side by side there, and «Prøv igjen» or «Koble til kamera» on a line of its own under them. Neither link
+  moves with an answer or without, for a picture up to 1000 hours old. At 844 × 390 all of it is above [the two marks](marks.md) but «Tall for 7 dager»,
+  which is scrolled to.
 - «Venter på det første bildet» before the camera has sent anything. Then, and only then, «Koble til kamera» stands where
   «Prøv igjen» would, and opens [its page](connect-camera.md).
 
@@ -51,7 +52,7 @@ It shows the camera `cam-1`; `CAMERA=cam-2` in front shows another.
 
 - The picture is `getByRole('img', { name: /bilde fra fjøset/ })`, «Siste» or «Gammelt» in front, the sentence under it an `h2`. With a
   picture the age stands there instead, `.lv-num`. The header's state is `getByRole('status').first()`; the last one is the bar over the marks. The buttons are the two marks and
-  «Prøv igjen», «Prøver» while it asks: «Se natta», «Koble til kamera» and «Tall for 7 dager» are links. The picture's `src` is a `blob:` address: read its bytes with `fetch` in the page.
+  «Prøv igjen», «Prøver» while it asks: «Se natta», «Merkinger», «Koble til kamera» and «Tall for 7 dager» are links. The picture's `src` is a `blob:` address: read its bytes with `fetch` in the page.
 - The page asks with a GET to `/_serverFn/` when it is opened, every 5 seconds while `document.hidden` is false, and at once on `visibilitychange`.
   Hold those requests, or the ones to `/bilde/`, with `page.route` to see «Henter siste bilde» for 5 seconds and then
   «Får ikke kontakt med Lammevakt». `page.route`

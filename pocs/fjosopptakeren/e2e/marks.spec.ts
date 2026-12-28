@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, type Request, type Response, type Route } from '@playwright/test'
-import { asksFor, expectAccessible, expectGoodPage, test, type Barn } from './barn'
+import { asksFor, CODE, expectAccessible, expectGoodPage, test, type Barn } from './barn'
 
 test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to anything
 
@@ -254,6 +254,16 @@ test('«Angre» refused or without an answer in 10 seconds says so, and «Prøv 
   expect((await resend(page, sent[1])).id, 'the mark was gone').not.toBe(mine.id)
 })
 
+test('«Angre» on a mark that went with the whole database counts as taken back', async ({ page, barn }) => {
+  await open(page, barn.url)
+  await lamb(page).tap()
+  await expect(angre(page)).toBeVisible(inTime)
+  await barn.changeCode(CODE) // the same code: the app starts again, without a table
+  await angre(page).tap()
+  await expect(bar(page)).toBeEmpty(inTime)
+  expect(barn.log()).not.toContain('not removed')
+})
+
 for (const end of ['goes through', 'is refused'] as const) {
   test(`a tap on the same button while «Angre» is on its way makes a new mark that stays stored when «Angre» ${end}`, async ({ page, barn }) => {
     await open(page, barn.url)
@@ -446,7 +456,7 @@ for (const [what, databaseUrl, why] of [
 ]) {
   test.describe(`DATABASE_URL ${what}`, () => {
     test.use({ databaseUrl })
-    test('only marking fails, the log says why without the address, and «Fjøset» never asks the database', async ({ page, barn }) => {
+    test('only the marks fail, the log says why without the address, and «Fjøset» never asks the database', async ({ page, barn }) => {
       await barn.upload(page, '#345')
       const asked = asksFor(page, '/_serverFn/')
       await page.goto(barn.url)
@@ -456,7 +466,11 @@ for (const [what, databaseUrl, why] of [
 
       await lamb(page).tap()
       await expect(bar(page)).toHaveText(/^Lam født \d\d:\d\d er ikke lagret\.$/, inTime)
-      expect(barn.log()).toContain(why)
+      expect(barn.log()).toContain(`The mark is not stored: ${why}`)
+      await page.getByRole('link', { name: 'Merkinger' }).tap()
+      await expect(page.getByText('Får ikke kontakt med Lammevakt')).toBeVisible()
+      expect(barn.log()).toContain(`The marks are not read: ${why}`)
+      await page.goBack()
       expect(barn.log()).not.toMatch(/hemmelig|base\.|\.invalid|\.example|0\.0\.(300|9)/)
       await expect(page.getByText('Kameraet sender')).toBeVisible()
       await page.getByRole('link', { name: 'Se natta' }).tap()
@@ -473,13 +487,13 @@ test('no button moves with the bar, nothing ends under it or the buttons, and th
   await open(page, barn.url)
   await onSave(page, (route) => route.abort())
   const boxOf = async (name: string) => (await page.getByRole('link', { name }).or(page.getByRole('button', { name })).boundingBox())!
-  const places = () => Promise.all(['Se natta', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå'].map(boxOf))
+  const places = () => Promise.all(['Se natta', 'Merkinger', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå'].map(boxOf))
   const sizes = [[195, 422], [320, 568], [390, 664], [390, 844], [1440, 900]]
   const before = []
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height })
     before.push(await places())
-    const [, , left, right] = before.at(-1)!
+    const [, , , left, right] = before.at(-1)!
     expect([left.height, right.height]).toEqual([56, 56])
     expect(height - right.y - right.height).toBe(12)
     expect(right.x - left.x - left.width).toBeCloseTo(8)
@@ -498,15 +512,15 @@ test('no button moves with the bar, nothing ends under it or the buttons, and th
     // Every stop on the way with the keyboard, on a page that has to scroll.
     await page.getByRole('heading', { name: 'Fjøset' }).focus()
     const stops: string[] = []
-    for (const name of ['Se natta', 'Koble til kamera', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå']) {
+    for (const name of ['Se natta', 'Merkinger', 'Koble til kamera', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå']) {
       await page.keyboard.press('Tab')
       stops.push(await page.evaluate(() => document.activeElement!.textContent!))
-      if (stops.length <= 3) {
+      if (stops.length <= 4) {
         const box = await boxOf(name)
         expect(box.y + box.height, `${name} at ${width} px`).toBeLessThanOrEqual(said.y)
       }
     }
-    expect(stops).toEqual(['Se natta', 'Koble til kamera', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå'])
+    expect(stops).toEqual(['Se natta', 'Merkinger', 'Koble til kamera', 'Tall for 7 dager', 'Måtte hjelpe', 'Lam født nå'])
     await page.evaluate(() => scrollTo(0, 1e6))
     const end = await boxOf('Tall for 7 dager')
     expect(end.y + end.height, `the end of the page at ${width} px`).toBeLessThanOrEqual(said.y)
@@ -783,13 +797,17 @@ test('on a phone on its side both pages have the picture as high as the screen, 
     await expect.poll(() => boxes(page.locator('.lv-dock button')), 'when the press is over').toEqual([{ x: 596, y: 326, right: 700, bottom: 382 }, { x: 708, y: 326, right: 828, bottom: 382 }])
     expect(await boxes(page.locator('.lv-undo')), 'over the foot of the picture').toEqual([{ x: 16, y: 326, right: 564, bottom: 382 }])
     await expect(page.locator('.lv-dock svg').first()).toBeHidden()
-    for (const part of await page.locator('header, .words, .ten > *, main > a, .say a, .steps button').all()) {
+    for (const part of await page.locator('header, .words, .ten > *, .say a, .steps button').all()) {
       const box = (await part.boundingBox())!
       expect(box.x).toBeGreaterThanOrEqual(580)
       expect(box.y + box.height).toBeLessThanOrEqual(318)
     }
-    expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])).toEqual([844, 390])
+    // «Fjøset» keeps a row for «Prøv igjen» under its two ways in, so «Tall for 7 dager», last on the page, is scrolled to from under the buttons.
+    expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])).toEqual([844, url === barn.url ? 445 : 390])
     await expectAccessible(page, 'on its side')
+    await page.evaluate(() => scrollTo(0, 1e6))
+    for (const box of await boxes(page.locator('.steps, .lv-way'))) expect(box.bottom).toBeLessThanOrEqual(318)
+    await page.evaluate(() => scrollTo(0, 0))
 
     await page.setViewportSize({ width: 568, height: 320 }) // so low that the column scrolls: the picture stays
     await page.evaluate(() => scrollTo(0, 1e6))

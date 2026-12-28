@@ -108,6 +108,8 @@ test('without an answer for 5 seconds the page says that it gets no contact, nev
   await expect(status(page)).toHaveText('Får ikke kontakt med Lammevakt', inTime)
   expect(await rows(page)).toEqual(['Vet ikke | Kameraet har logget inn | ', 'Vet ikke | Bilde er kommet | '])
   await expect(page.locator('main')).not.toContainText(/ikke (logget|sendt)|Venter/)
+  await page.getByRole('button', { name: 'Let etter kameraet' }).tap()
+  await expect(page.getByRole('alert')).toHaveText('Får ikke åpnet siden som leter.', inTime)
   await expectGoodPage(page)
   const retry = page.getByRole('button', { name: 'Prøv igjen' })
   await retry.focus()
