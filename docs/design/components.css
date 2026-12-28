@@ -103,20 +103,7 @@
   margin-left: -8px;
   padding: 0 14px 0 4px;
 }
-.lv-way { /* with lv-bare: as wide as the screen, so the focus ring goes inside */
-  width: 100%;
-  min-height: 56px;
-  justify-content: space-between;
-  padding: 0 16px;
-}
-.lv-ways { /* two ways in, as lv-btn lv-tall */
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 8px;
-}
-@media (max-width: 250px) { /* text at 200 % */
-  .lv-ways { grid-template-columns: minmax(0,1fr); }
-}
+
 .lv-logged {
   background: none;
   box-shadow: none;
@@ -203,11 +190,7 @@
 }
 .lv-img { display: block; width: 100%; height: 100%; object-fit: contain; -webkit-mask: linear-gradient(#0000, #000 7%, #000 92%, #0000); mask: linear-gradient(#0000, #000 7%, #000 92%, #0000); } /* never cropped: a 4:3 camera gets bars */
 .lv-old { filter: grayscale(.7) brightness(.5); }
-.lv-fade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom,var(--bg),rgba(17,20,18,0) 12%,rgba(17,20,18,0) 72%,var(--bg));
-}
+
 .lv-tag { position: absolute; left: 16px; bottom: 16px; padding: 5px 11px; border-radius: 14px; background: #0b0e10d9; font-size: 15px; font-weight: 600; }
 .lv-limit {
   display: grid;
@@ -238,54 +221,7 @@
   height: 100%;
   background: var(--past);
 }
-.lv-watch {
-  display: block;
-  width: 100%;
-  height: 30px;
-  margin-top: 10px;
-  overflow: visible;
-}
-.lv-seen {
-  position: absolute;
-  top: 0;
-  height: 10px;
-  min-width: 1px; /* one picture alone between two gaps */
-  background: var(--run);
-  border-radius: 2px;
-}
-.lv-hole {
-  position: absolute;
-  top: 4px;
-  height: 2px;
-  background: repeating-linear-gradient(90deg, var(--edge) 0 3px, transparent 3px 6px); /* a dashed border is solid on a short gap */
-}
-.lv-blind { /* ends at now, and is wide enough to be open however short the gap is */
-  box-sizing: border-box;
-  position: absolute;
-  top: 0;
-  right: 0;
-  min-width: 6px;
-  height: 10px;
-  background: var(--bg);
-  border: 2px solid var(--past);
-  border-radius: 2px;
-}
-.lv-ends {
-  position: relative;
-  height: 20px;
-  margin-top: 5px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.lv-dayline { /* the 24-hour line: holds lv-seen, lv-hole and lv-blind, with the hours in an lv-ends after it */
-  position: relative;
-  height: 10px;
-  margin-top: 14px;
-}
-.lv-dayline + .lv-ends span { /* the middle of the hour stands at its place */
-  position: absolute;
-  transform: translateX(-50%);
-}
+
 /* Slider: a native range input. Set --at to how far it is, from 0 to 1. An empty div with the class keeps its room. */
 .lv-slider { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 48px; margin: 12px 0 4px; border-radius: 12px; background: none; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; --to: calc(14px + (100% - 28px) * var(--at)); }
 .lv-slider::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(to right, var(--run) var(--to), var(--track) var(--to)); }
@@ -414,11 +350,7 @@ html:has(.lv-marks) {
 .lv-marks .lv-undo-failed {
   font-size: 16px;
 }
-.lv-check { /* the check, or its room while the mark is on its way */
-  flex: none;
-  width: 20px;
-  height: 20px;
-}
+
 @media (max-width: 319px) { /* «Lagrer» and the button get a line of their own, as high for both, so the words stand still */
   .lv-marks .lv-undo {
     flex-wrap: wrap;
@@ -427,7 +359,7 @@ html:has(.lv-marks) {
     gap: 0 8px;
   }
   .lv-marks .lv-undo p { flex-basis: 100%; }
-  .lv-marks .lv-check + p { flex-basis: calc(100% - 28px); }
+
   .lv-marks .lv-undo > .lv-muted { line-height: 48px; }
 }
 @media (max-width: 250px) {
@@ -505,31 +437,7 @@ html:has(.lv-marks) {
   border-color: var(--past);
   color: var(--past);
 }
-.lv-seg {
-  flex: none;
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  padding: 3px;
-  border-radius: 14px;
-  background: var(--raised);
-}
-.lv-segi {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  border-radius: 11px;
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.lv-segon {
-  background: var(--pressed);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.08),0 1px 3px rgba(0,0,0,.5);
-  color: var(--text);
-}
+
 .lv-push {
   box-sizing: border-box;
   display: flex;
@@ -572,28 +480,7 @@ html:has(.lv-marks) {
   overflow: hidden;
   box-shadow: var(--shadow-surface);
 }
-.lv-list:has(>.lv-markrow) {
-  margin: 0;
-  padding: 0 0 0 14px;
-  list-style: none;
-}
-.lv-markrow { /* a mark: its icon and its words. The line between two goes on to the edge */
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 64px;
-  padding: 6px 14px 6px 0;
-  font-weight: 600;
-}
-.lv-markrow + .lv-markrow {
-  min-height: 65px;
-  border-top: 1px solid var(--line);
-}
-.lv-markrow svg {
-  flex: none;
-  width: 20px;
-  height: 20px;
-}
+
 /* Time form, under a step in an lv-list: two buttons, an input type="time", a div with the allowed range and a role="status" with what replaces it, all but one lv-off, and an lv-main. */
 .lv-time { flex: 1 0 100%; display: grid; grid-template-columns: auto auto minmax(0,1fr); gap: 8px; padding: 6px 0 10px; }
 .lv-time > .lv-field { height: 48px; -webkit-appearance: none; appearance: none; text-align: left; }
@@ -605,40 +492,10 @@ html:has(.lv-marks) {
 .lv-time > div > *, .lv-time [role=status] > * { grid-area: 1 / 1; align-self: start; min-width: 0; }
 .lv-off { visibility: hidden; }
 .lv-time:has([aria-invalid=true]) > .lv-main { background: var(--pressed); box-shadow: none; color: var(--text); cursor: default; transform: none; }
-.lv-cap {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0 16px;
-  font-size: 15px;
-  color: var(--muted);
-}
+
 .lv-first {
   padding-left: 0;
   text-align: left;
-}
-
-/* Day block. Its list has the headings first, and must not clip, or they scroll away. */
-.lv-list:has(>.lv-heads){margin:10px 0 0;padding:0 14px;overflow:visible;list-style:none;container-type:inline-size}
-.lv-heads{position:sticky;top:0;z-index:1;padding:11px 0 8px;background:var(--raised);color:var(--muted);font-size:14px;line-height:1.25}
-.lv-day{padding:11px 0;border-top:1px solid var(--line);font-size:16px}
-.lv-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
-.lv-line>:last-child{margin:0 0 0 auto;text-align:right}
-.lv-day h3{flex:none;margin:0;font:inherit;font-weight:600} .lv-day b{font-weight:600;white-space:nowrap} .lv-day small{margin-left:8px;color:var(--muted);font-size:14px;font-weight:400}
-.lv-four{display:grid;grid-template-columns:52fr 66fr 72fr 82fr;align-items:end;margin:4px 0 0;text-align:right} .lv-four>:first-child{text-align:left} .lv-four dd{margin:0;white-space:nowrap}
-.lv-four dt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@container (max-width:305px){ /* a 320 px phone */
-  .lv-four{grid-template-columns:40fr 57fr 52fr 82fr;gap:0 8px}
-  .lv-four dd,.lv-line p{font-size:15px}
-}
-@container (max-width:240px){ /* text at 200 %: one number per line, with its heading */
-  .lv-heads .lv-four{display:none}
-  .lv-day .lv-line>:last-child{margin-left:0;text-align:left}
-  .lv-day h3{flex:initial}
-  .lv-day .lv-four{grid-template-columns:1fr;text-align:left}
-  .lv-day .lv-four>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
-  .lv-four dt{position:static;width:auto;height:auto;clip-path:none;color:var(--muted);font-size:14px}
 }
 
 /* States */
@@ -646,7 +503,7 @@ html:has(.lv-marks) {
 .lv-btn:active{transform:scale(.98);background:var(--pressed);transition-duration:.1s}
 .lv-main:active{background:#b4c2bd}
 :focus-visible{outline:3px solid var(--text);outline-offset:2px}
-.lv-way:focus-visible{outline-offset:-3px}
+
 .lv-field::placeholder{color:var(--muted);opacity:1}
 @media (prefers-reduced-motion:reduce){.lv-btn{transition:none}.lv-btn:active{transform:none}}
 
@@ -659,7 +516,7 @@ html:has(.lv-marks) {
 .lv-page { position: relative; isolation: isolate; height: 100%; display: flex; flex-direction: column; overflow: hidden; line-height: 1.4; }
 .lv-page > :not(.lv-behind, .lv-light, .lv-sky, .lv-tabs) { width: 100%; max-width: 600px; margin-inline: auto; }
 .lv-page button:not(.lv-btn), .lv-sheet button:not(.lv-btn) { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: inherit; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-.lv-page a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.lv-page a:not(.lv-btn) { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .lv-page ul, .lv-sheet ul { margin: 0; padding: 0; list-style: none; }
 .lv-page small, .lv-sheet small { display: block; color: var(--muted); font-size: 15px; font-weight: 400; line-height: 1.3; }
 .lv-page b, .lv-sheet b { font-weight: 600; }
@@ -692,7 +549,7 @@ html:has(.lv-marks) {
 .lv-glass > .lv-num + .lv-pair { margin: 8px 0 9px; }
 .lv-rows { padding: 4px 18px !important; }
 .lv-row { display: flex !important; align-items: center; gap: 14px; width: 100%; min-height: 62px; padding: 8px 0 !important; }
-.lv-rows .lv-row > span { flex: 1; min-width: 0; } .lv-row time { font-size: 16px; }
+.lv-rows .lv-row > span:first-of-type { flex: 1; min-width: 0; } .lv-row time { font-size: 16px; }
 .lv-row b { line-height: 1.3; display: block; } a.lv-row:active, button.lv-row:active { opacity: .6; }
 .lv-rows > li + li { border-top: 1px solid var(--line); }
 .lv-below { padding: 0 18px; color: var(--muted); font-size: 15px; }
@@ -736,6 +593,49 @@ button.lv-slip, a.lv-slip { transition: transform .45s var(--spring); } button.l
 .lv-hello { font-size: 40px; font-weight: 650; line-height: 1.03; letter-spacing: -.04em; text-wrap: balance; }
 .lv-body label, .lv-sheet label { display: block; margin-top: 6px; font-weight: 600; } .lv-body .lv-field, .lv-sheet .lv-field { margin-top: 8px; font-weight: 400; }
 .lv-welcome .lv-main { margin-top: 12px; }
+
+/* Who is let in: the closed doors, the codes and the list of who is in */
+.lv-middle .lv-body { justify-content: center; align-items: center; gap: 14px; text-align: center; } .lv-middle .lv-body > * { max-width: 100%; }
+.lv-middle .lv-say, .lv-name .lv-say { font-size: 28px; } .lv-middle .lv-foot { gap: 4px; } .lv-middle label { width: 100%; text-align: left; }
+.lv-name .lv-body { justify-content: center; }
+.ac-number { font-size: 48px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ac-qr { width: 60%; max-width: 236px; min-width: min(180px, 100%); padding: 20px; border-radius: 30px; background: #fff; } .ac-qr svg { display: block; width: 100%; height: auto; fill: #000; }
+.lv-rows .lv-row > span.ac-first:first-of-type { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: #263033; font-weight: 600; } .lv-rows .ac-first + span { flex: 1; min-width: 0; }
+.ac-steps { counter-reset: step; } .ac-steps .lv-row::before { counter-increment: step; content: counter(step); display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 12px; background: #263033; font-weight: 600; }
+.ac-out > :is(.ac-first, span:not(.ac-first)) { opacity: .6; } .ac-out small, .ac-waits small { color: var(--text); }
+.ac-waits { margin: 6px 0; padding: 8px 12px !important; border: 2px dashed var(--edge); border-radius: 22px; }
+.ac-failed:empty { display: none; } .ac-empty { aspect-ratio: 1; background: #ffffff14; }
+.ac-steps { margin: 0; list-style: none; } .ac-steps strong { font-weight: 600; }
+
+/* What waits, what is missing, and the parts of single pages, as the app has them */
+.lv-none { display: grid; place-content: center; justify-items: center; gap: 8px; width: auto; margin: 0 16px; padding: 12px; border: 2px dashed var(--edge); border-radius: 18px; color: var(--muted); text-align: center; overflow: visible; }
+.lv-none .lv-btn { width: auto; min-width: 140px; margin: 0 auto; }
+.lv-waits, .lv-bar { background: #ffffff14; }
+.lv-num-waits { min-height: 50.4px; display: flex; align-items: flex-end; font-size: 19px; }
+.lv-strip-waits { display: grid; place-items: center; min-height: 122px; color: var(--muted); }
+.lv-row-waits { min-height: 70px; }
+.lv-night { padding-top: 4px; } .lv-group { display: grid; gap: 8px; }
+.lv-page .lv-failed { background: none !important; box-shadow: none; border: 2px dashed var(--edge); } .lv-slip > .lv-word { flex: none; }
+.lv-slip .lv-word[aria-busy=true] { opacity: .6; }
+.lv-marks .lv-btn { padding-block: 4px; } .lv-marks small { color: var(--muted); font-size: 14px; line-height: 1.2; }
+.lv-page .lv-marks .lv-btn[aria-disabled=true], .lv-page .lv-equal .lv-btn[aria-disabled=true] { background: none; box-shadow: none; color: var(--muted); cursor: default; } /* until a tap works */
+.lv-equal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lv-clock { line-height: 1.05; }
+.lv-drawn { height: 100%; }
+.lv-ring { display: block; width: 26px; height: 26px; border: 2px dashed var(--edge); border-radius: 50%; }
+.lv-far { min-height: 48px; display: grid; gap: 4px; align-content: start; }
+.lv-page .lv-later { padding: 14px 18px; color: var(--text); text-align: left; }
+.lv-address { font-size: 22px; font-weight: 600; line-height: 1.2; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.lv-step { display: grid; gap: 12px; overflow-wrap: anywhere; } .lv-step > * { min-width: 0; }
+.lv-account { min-height: 319px; } .lv-account .lv-btn { margin-top: 12px; } /* as high as the five values, so the text below stands still when they come */
+.lv-intervals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .lv-intervals .lv-btn { padding: 0 4px; } .lv-intervals [aria-pressed=true] { background: var(--pressed); }
+.lv-table { width: 100%; padding: 10px 18px; border-spacing: 0; font-size: 16px; }
+.lv-table :is(th, td) { height: 38px; padding: 0; font-weight: 400; text-align: right; vertical-align: middle; } .lv-table td + td { padding-left: 16px; }
+.lv-table :is(th:first-child) { text-align: left; } .lv-table thead th { height: 30px; color: var(--muted); font-size: 15px; }
+.lv-bar { display: inline-block; width: 52px; height: 10px; border-radius: 5px; vertical-align: middle; }
+.lv-whole-words { white-space: nowrap; }
+.lv-slip.lv-small { font-size: 15px !important; }
+.lv-said { min-height: 26px; display: flex; align-items: center; gap: 8px; font-size: 15px; } /* keeps its place, so what is under it stands still */
 
 /* A phone's lock screen, as the example draws it */
 .lv-lock h1 { padding-top: clamp(24px, 7vh, 64px); text-align: center; font-size: 19px; font-weight: 600; }

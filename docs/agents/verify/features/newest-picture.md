@@ -45,8 +45,8 @@ RECEIVER_URL="http://127.0.0.1:$PORT" RECEIVER_KEY="$KEY" FARM_CODE=lam-eksempel
   node pocs/fjosopptakeren/.output/server/index.mjs > "$QA_DIR/app-log" 2>&1 & APP=$!
 ```
 
-It is ready when `curl` of `http://127.0.0.1:14110/` answers 401. The page asks for the code first, `lam-eksempel`:
-[farm-code.md](farm-code.md). Stop it with `kill $APP`, before the guide's cleanup.
+It is ready when `curl` of `http://127.0.0.1:14110/` answers 401. The first way in:
+[access.md](access.md). Stop it with `kill $APP`, before the guide's cleanup.
 It shows the camera `cam-1`; `CAMERA=cam-2` in front shows another.
 
 ## Driving it with Playwright

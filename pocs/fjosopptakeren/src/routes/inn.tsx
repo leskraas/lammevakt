@@ -132,8 +132,8 @@ function OnlyName({ failed, busy, onJoin }: { failed?: string; busy: boolean; on
   const go = () => { if (!busy) name.trim() ? onJoin(name) : field.current?.focus() }
   return (
     <Frame title="Lammevakt" className="lv-name" foot={<>
-      <button className="lv-btn lv-main" aria-disabled={busy} onClick={go}>{busy ? 'Lagrer' : 'Fortsett'}</button>
       {failed && <button className="lv-btn lv-bare" onClick={withoutName}>Se fjøset uten navn</button>}
+      <button className="lv-btn lv-main" aria-disabled={busy} onClick={go}>{busy ? 'Lagrer' : 'Fortsett'}</button>
     </>}>
       <div className="lv-body">
         <h2 className="lv-say">Du er alt inne.</h2>

@@ -122,15 +122,15 @@ export type Barn = {
   join: (phone: APIRequestContext, name: string) => Promise<void>
   /** Stop what is from before (`before`), and start today's on the same disk, or with the same database. */
   updateReceiver: () => Promise<void>
-  updateApp: () => Promise<void>
+  updateApp: (between?: (database: string) => Promise<void>) => Promise<void>
   /** Starts the app again with this code in its settings, at the same address. The database is new too. */
   changeCode: (code: string) => Promise<void>
 }
 
 /** Runs the real receiver and the built app. The phone is in as Ola, unless `letIn` is false. */
-export const test = base.extend<{ barn: Barn; letIn: boolean; before: { folder?: string; app?: boolean; receiver?: boolean }; watches: boolean; farmCode: string; appKey: string; databaseUrl: string; preload: string; keyPair: { public: string; private: string }; claudeSettings: Record<string, string> }>({
+export const test = base.extend<{ barn: Barn; letIn: boolean; before: { folder?: string; app?: boolean; receiver?: boolean; keepsDatabase?: boolean }; watches: boolean; farmCode: string; appKey: string; databaseUrl: string; preload: string; keyPair: { public: string; private: string }; claudeSettings: Record<string, string> }>({
   letIn: [true, { option: true }],
-  /** The folder with an earlier version of this POC, and what is started from it. With a folder the database is kept through an update. */
+  /** The folder with an earlier version of this POC, and what is started from it. With a folder, or `keepsDatabase`, the database outlives the app, and `between` can open it. */
   before: [{}, { option: true }],
   /** The receiver looks for silence, and has the app's address. */
   watches: [false, { option: true }],
@@ -171,7 +171,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; before: { folder?:
       ...process.env, ANTHROPIC_API_KEY: '', CLAUDE_SEES_BARN: '', ...claudeSettings, CLAUDE_STAND_IN: `http://127.0.0.1:${api}`,
       RECEIVER_URL: receiverUrl, RECEIVER_KEY: appKey, FARM_CODE: farmCode, DATABASE_URL: databaseUrl, VAPID_PUBLIC_KEY: keyPair.public, VAPID_PRIVATE_KEY: keyPair.private, HOST: '127.0.0.1', PORT: String(app),
     }
-    const first = preload + (before.folder ? keepIn(join(folder, 'database')) : '')
+    const first = preload + (before.folder || before.keepsDatabase ? keepIn(join(folder, 'database')) : '')
     if (first) env.NODE_OPTIONS = `--import data:text/javascript,${encodeURIComponent(first)}`
     // Its own process group, since uv starts the receiver as a child.
     const startReceiver = (isOld: boolean) => spawn('uv', ['run', '--frozen', 'python', '-c', (watches && !isOld ? HURRIED : '') + RECEIVER, settings], { cwd: isOld ? join(before.folder!, 'receiver') : 'receiver', detached: true, stdio: 'ignore' })
@@ -286,9 +286,10 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; before: { folder?:
           receiver = startReceiver(false)
           await shut(receiverUrl)
         },
-        async updateApp() {
+        async updateApp(between) {
           server.kill('SIGKILL')
           await once(server, 'exit')
+          await between?.(join(folder, 'database'))
           server = startApp(false)
           await shut(url)
         },

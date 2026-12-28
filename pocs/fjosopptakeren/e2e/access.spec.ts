@@ -3,6 +3,7 @@ import { scryptSync } from 'node:crypto'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { PGlite } from '@electric-sql/pglite'
 import { devices, expect, type Browser, type BrowserContext, type Page } from '@playwright/test'
 import { CODE, expectGoodPage, FARM_COOKIE, farmLogin, KEY, makeKey, test, type Barn } from './barn'
 
@@ -339,6 +340,49 @@ test('two taps at once with one invitation give one person', async ({ page, barn
   expect((await Promise.all([tap('Kari'), tap('Per')])).sort()).toEqual(['in', 'used'])
   await page.goto(`${barn.url}folk`)
   await expect(page.locator('.lv-row b')).toHaveCount(2)
+})
+
+test.describe('with a database that can be looked into', () => {
+  test.use({ before: { keepsDatabase: true } })
+  test('an invitation is good for 24 hours, a device waits for 10 minutes, and no token can be read from the database or the log', async ({ barn, browser }) => {
+    const origin = new URL(barn.url).origin
+    const [ola, late, pc] = (await Promise.all([0, 1, 2].map(() => browser.newContext()))).map((one) => one.request)
+    const ask = async (who: typeof ola, what: string, data = {}) => {
+      // Said here, since these questions go by plain HTTP and leave a secure cookie out.
+      const cookie = (await who.storageState()).cookies.map(({ name, value }) => `${name}=${value}`).join('; ')
+      return (await who.post(`${barn.url}inn/${what}`, { headers: { origin, cookie }, data })).json()
+    }
+    const sql = (query: string) => barn.updateApp(async (folder) => {
+      const database = new PGlite(folder)
+      await database.exec(query)
+      await database.close()
+    })
+    const first = (await barn.invite()).split('#')[1], used = { name: 'Ola', invitation: first, key: makeKey() }
+    expect(await ask(ola, 'bli-med', used)).toEqual({ state: 'in' })
+    const invitation = (await barn.invite()).split('#')[1]
+    expect(await ask(pc, 'bank', { kind: 'pc' })).toMatchObject({ state: 'waits' })
+
+    const seen: string[] = []
+    await barn.updateApp(async (folder) => {
+      const database = new PGlite(folder)
+      const { rows } = await database.query<{ name: string }>("select table_name as name from information_schema.tables where table_schema = 'public'")
+      for (const { name } of rows) seen.push(name, JSON.stringify((await database.query(`select * from "${name}"`)).rows))
+      await database.exec("update invitation set made_at = now() - interval '23 hours 58 minutes'; update knock set made_at = now() - interval '9 minutes'")
+      await database.close()
+    })
+    expect(seen).toEqual(expect.arrayContaining(['person', 'access', 'invitation', 'knock']))
+    const cookies = (await Promise.all([ola, pc].map((one) => one.storageState()))).flatMap((state) => state.cookies.map(({ value }) => value))
+    expect(cookies).toHaveLength(2)
+    for (const token of [first, invitation, used.key, ...cookies]) expect([seen.join().includes(token), barn.log().includes(token)]).toEqual([false, false])
+
+    expect(await ask(late, 'hvem', { invitation, key: makeKey() })).toEqual({ state: 'first' })
+    expect(await ask(pc, 'svar')).toEqual({ state: 'waits' })
+    await sql("update invitation set made_at = now() - interval '24 hours'; update knock set made_at = now() - interval '10 minutes'; update access set made_at = now() - interval '10 minutes'")
+    expect(await ask(late, 'hvem', { invitation, key: makeKey() })).toEqual({ state: 'used' })
+    expect(await ask(late, 'bli-med', { name: 'Kari', invitation, key: makeKey() })).toEqual({ state: 'used' })
+    expect(await ask(pc, 'svar')).toEqual({ state: 'gone' })
+    expect(await ask(late, 'bli-med', used), 'the first tap sent again').toEqual({ state: 'used' })
+  })
 })
 
 test('at most 20 devices wait at a time', async ({ barn, playwright }) => {
