@@ -7,18 +7,18 @@
 - **Borrows from**: Corlan's FTP pictures.
 - **Verdict**: open, 2026-12-22.
 
-## Lammevakt, the first version
+## Lammevakt
 
-`/inn` is the first version of Lammevakt (#201, ADR 0009): the way from the welcome through a lambing at night, on drawn pictures and an
-invented night. It is now behind «Se en natt» there, and asks the server for nothing and stores nothing. `/inn` itself is the way in ([below](#who-gets-in)). The screens are in `src/screens/`, the
-night in `src/example/`; neither may import `api.ts`, a `*.server.ts` file or a route.
+This app is Lammevakt (#201, ADR 0009). The screens are in `src/screens/` and get what they show as props; the pages in `src/routes/` feed them.
+
+**«Se en natt»** is the example night: eight steps on drawn pictures, with a lamb, two alerts and the clock. It shows what Lammevakt can't do yet,
+and says so on every step. It asks the server for nothing, stores nothing and alerts no phone. Those who are in open it from «Gården»
+(`/se-en-natt`), a stranger inside `/inn` ([who gets in](#who-gets-in)). It is in `src/example/`, which like `src/screens/` may not import
+`api.ts`, a `*.server.ts` file or a route.
 
 ```bash
-pnpm one-file   # dist/lammevakt.html: the same as one file that opens anywhere and asks for nothing
+pnpm one-file   # dist/lammevakt.html: the example night as one file that opens anywhere and asks for nothing
 ```
-
-The real pages use the same screens and parts (`src/screens/`, `src/Frame.tsx`, `src/parts.tsx`). «Gården» and «Varsler» link to «Se en natt», which comes with
-#201's next part.
 
 ## The page
 

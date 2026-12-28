@@ -1,63 +1,54 @@
-import type { Step } from '../clock'
-import type { MarkKind } from '../parts'
-import { clockTime, MINUTE } from '../times'
+import { reading, type Step } from '../clock'
+import { MINUTE } from '../times'
+import { eweOutlined, ewe, eweTurned, eweWithLamb, eweWithRing } from './pictures'
 
-/** What can happen in the example's night. Everything is kept in the order it happened, so taking one back is leaving it out. */
-export type Happened = { id: number } & (
-  | { what: 'mark'; kind: MarkKind; at: number; by: string }
-  /** The camera saw a new lamb: it came between two pictures. */
-  | { what: 'seen'; from: number; at: number }
-  | { what: 'taken' | 'given back'; at: number; by: string }
-  | { what: 'named'; name: string }
-  | { what: 'not a lamb' }
-  | { what: 'finished'; at: number }
+// The night the owner's sketch shows: to 7 April 2027.
+const at = (clock: string) => Date.parse(`2027-04-07T${clock}:00+02:00`)
+
+/** The signs, and when each is seen. Only the example sees the first three: Lammevakt itself never claims them. */
+export const SIGNS = [
+  { name: 'Urolig', at: at('01:52') },
+  { name: 'Pressveer', at: at('02:24'), kind: 'started' },
+  { name: 'Vannblære', at: at('02:57'), kind: 'water_bag' },
+  { name: 'Lam', at: at('03:14'), kind: 'lamb' },
+] as const satisfies { name: string; at: number; kind?: Step['kind'] }[]
+
+/** One of the eight moments the night is told in. The time stands still in it. */
+export type Moment = { at: number } & (
+  | { alert: { title: string; body: string } }
+  | {
+    picture: () => { src: string; alt: string }
+    /** Northern light: the lambing is under way. */
+    light?: boolean
+    say: string
+    under?: string
+    /** The words beside the running clock's number and under it, where they are not the clock's own. */
+    clock?: { came: string; words?: string; limit?: string }
+    /** The signs in a line. */
+    signs?: boolean
+    /** What takes back what the app claims to have seen. */
+    no?: string
+    /** «Jeg tar den» has to be tapped before the night goes on. */
+    take?: boolean
+    /** Two buttons that both go on, the second one light. Without them it is «La natta gå». */
+    on?: [string, string]
+  }
 )
 
-export type Mark = { id: number; kind: MarkKind; at: number; by: string }
-export type Night = {
-  marks: Mark[]
-  /** The lambing under way. */
-  lambing?: { name: string; named: boolean; steps: (Step & { by?: string })[]; taken?: { at: number; by: string }; givenBack?: string }
+export const NIGHT: Moment[] = [
+  { at: at('01:52'), picture: eweOutlined, say: 'Hun er urolig.', under: 'Har lagt seg og reist seg 4 ganger på 20 min.', signs: true },
+  { at: at('02:31'), picture: ewe, light: true, say: 'Lamminga er i gang.', clock: { came: 'Siden 02:24', words: 'med pressveer' }, signs: true, no: 'Stemmer ikke' },
+  { at: at('03:09'), picture: eweTurned, light: true, say: 'Vannblæra er kommet.', clock: { came: 'Sett 02:57' }, signs: true, no: 'Stemmer ikke' },
+  { at: at('03:15'), alert: { title: 'Nytt lam i fjøset', body: 'Kom mellom 03:13 og 03:14.' } },
+  { at: at('03:16'), picture: eweWithRing, say: 'Et lam er født.', clock: { came: 'Sett 03:14' }, signs: true, no: 'Ikke lam', take: true },
+  { at: at('04:04'), alert: { title: '10 min igjen til 1 time', body: 'Lam 1 kom 03:14. Grense 1 time mellom lam.' } },
+  { at: at('04:18'), picture: eweWithLamb, say: 'Ett lam så langt.', under: 'Du tar den. Svarte 03:16.', clock: { came: 'Lam 1 sett 03:14', limit: 'Grense 1 time' }, on: ['Ferdig', 'Lam 2 født nå'] },
+  { at: at('06:40'), picture: eweWithLamb, say: 'God morgen. Slik kan ei natt bli.', under: 'Lammevakt leter ikke etter lam ennå. Nå ser du fjøset, og får beskjed når bildene stopper.' },
+]
+
+/** What the clock of the last sign shows at a moment. With words of its own the number is the time since the sign, not to the limit. */
+export function clockAt(now: number, words?: string) {
+  const steps = SIGNS.flatMap((sign) => ('kind' in sign && sign.at <= now ? [{ kind: sign.kind, at: sign.at }] : []))
+  const clock = reading(steps, now)
+  return words ? { ...clock, words, minutes: (now - steps[steps.length - 1].at) / MINUTE } : clock
 }
-
-/** What is, and what happened: in. What is now: out. It knows no server, stores nothing and alerts nobody. */
-export function next(night: Night, happened: Happened): Night {
-  const { lambing } = night
-  const change = (to: Partial<NonNullable<Night['lambing']>>) => (lambing ? { ...night, lambing: { ...lambing, ...to } } : night)
-  switch (happened.what) {
-    case 'mark': {
-      const marks = [...night.marks, happened]
-      if (happened.kind !== 'lamb' || !lambing) return { ...night, marks }
-      return { marks, lambing: { ...lambing, steps: [...lambing.steps, { kind: 'lamb', at: happened.at, by: happened.by }] } }
-    }
-    case 'seen':
-      return { marks: [...night.marks, { id: happened.id, kind: 'lamb', at: happened.at, by: 'Lammevakt' }], lambing: { name: `Lamming ${clockTime(happened.at, 0)}`, named: false, steps: [{ kind: 'lamb', from: happened.from, at: happened.at }] } }
-    case 'taken':
-      return change({ taken: happened, givenBack: undefined })
-    case 'given back':
-      return change({ taken: undefined, givenBack: happened.by })
-    case 'named':
-      return change({ name: happened.name, named: true })
-    case 'not a lamb': {
-      const steps = lambing?.steps.slice(0, -1) ?? []
-      return { marks: night.marks.filter((mark) => mark.by !== 'Lammevakt'), lambing: lambing && steps.length ? { ...lambing, steps } : undefined }
-    }
-    case 'finished':
-      return { ...night, lambing: undefined }
-  }
-}
-
-// The night the owner's sketch shows: 6 to 7 April 2027.
-const at = (clock: string) => Date.parse(`2027-04-${clock}+02:00`)
-export const EVENING = at('06T22:08:00')
-export const LAMB_FROM = at('07T03:13:10')
-export const LAMB_AT = at('07T03:14:10')
-export const ALERT_AT = at('07T03:15:00')
-/** The farmer has found the phone. */
-export const AWAKE_AT = at('07T03:16:00')
-
-const PICTURE_EVERY = 15_000
-/** How old the newest picture is. The first one was 4 seconds old when the example began. */
-export const ageAt = (now: number) => (((now - EVENING + 4_000) % PICTURE_EVERY) + PICTURE_EVERY) % PICTURE_EVERY
-/** She turns now and then. */
-export const isTurned = (now: number) => Math.floor((now - EVENING) / (4 * MINUTE)) % 3 === 1

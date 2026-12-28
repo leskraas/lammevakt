@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useRef, type MouseEventHandler, t
 import { barn, chevronLeft, moon, people } from './icon'
 import { Way, type Page } from './way'
 
-/** One muted line right above the tabs, on every page: that this is a trial, or an example. */
+/** One muted line at the bottom of every page of the example: what Lammevakt can't do yet. */
 export const FootNote = createContext<string | undefined>(undefined)
 
 const TABS = [['/', 'Fjøset', barn], ['/natta', 'Natta', moon], ['/garden', 'Gården', people]] as const

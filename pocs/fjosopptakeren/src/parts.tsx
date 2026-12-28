@@ -96,5 +96,22 @@ export const Marks = ({ lambs = 0, onMark, ready = true, at }: MarksProps) => (
   </div>
 )
 
-/** Dashed for what we don't know. */
-export const Later = ({ children }: { children: ReactNode }) => <p className="lv-later">{children}</p>
+type StepsProps = {
+  /** One without a time has not happened, as far as anybody knows. */
+  steps: { name: string; at?: string }[]
+  /** What stands in the time's place. */
+  missing: string
+}
+/** The steps of a lambing in a line. The last one with a time is where it is now. */
+export const LineOfSteps = ({ steps, missing }: StepsProps) => {
+  const here = steps.findLastIndex((step) => step.at)
+  return (
+    <ol className="lv-line-of-steps">
+      {steps.map((step, i) => (
+        <li key={step.name} className={step.at ? (i === here ? 'lv-has lv-here' : 'lv-has') : undefined}>
+          <span>{step.name}<small>{step.at ?? missing}</small></span>
+        </li>
+      ))}
+    </ol>
+  )
+}

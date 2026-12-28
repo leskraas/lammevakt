@@ -88,7 +88,7 @@ function WayIn() {
     case 'silent':
       return <Closed say="Får ikke kontakt med Lammevakt." foot={<button className="lv-btn lv-main" onClick={look}>Prøv igjen</button>} />
     case 'example':
-      return <Suspense><Example onLeave={() => setView(before.current)} /></Suspense>
+      return <Suspense><Example done="Ferdig" onLeave={() => setView(before.current)} /></Suspense>
     case 'knock':
       return <Knocking home={isHomeScreen()} onSeen={look} />
     case 'invited': case 'first':

@@ -12,7 +12,7 @@ export const Route = createRootRoute({
   component: Root,
 })
 
-const RealWay = (props: WayProps) => <Link {...props} to={props.to as '/'} /> // «Se en natt» comes with a piece of its own (D)
+const RealWay = (props: WayProps) => <Link {...props} to={props.to as '/'} /> // `/lamming` has no page until #202
 
 function Root() {
   useAskedFromHome()

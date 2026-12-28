@@ -3,7 +3,7 @@ import type { Reading } from '../clock'
 import { Frame } from '../Frame'
 import { chevronRight } from '../icon'
 import { Limit } from '../Limit'
-import { Marks, Num, Picture, Slip, type MarkKind } from '../parts'
+import { LineOfSteps, Marks, Num, Picture, Slip, type MarkKind } from '../parts'
 
 type Props = {
   name: string
@@ -56,13 +56,7 @@ export const Lambing = ({ name, picture, lambs, by, clock, steps, taken, slip, o
         <p className="lv-pair"><span>{clock.came}</span><span className="lv-muted">{clock.limitText}</span></p>
         <Limit {...clock} />
       </div>
-      <ol className="lv-line-of-steps">
-        {steps.map((step, i) => (
-          <li key={step.name} className={step.at ? (i === steps.length - 1 ? 'lv-has lv-here' : 'lv-has') : undefined}>
-            <span>{step.name}<small>{step.at ?? 'ikke logget'}</small></span>
-          </li>
-        ))}
-      </ol>
+      <LineOfSteps steps={steps} missing="ikke logget" />
     </div>
   </Frame>
 )

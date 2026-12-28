@@ -1,5 +1,5 @@
 /**
- * The example's own pictures, drawn in code: a barn by night with a ewe, the same ewe with her lamb, and a cabin under
+ * The example's own pictures, drawn in code: a barn by night with a ewe, the same ewe with light round her and with her lamb, and a cabin under
  * northern light. Every tuft and straw is one stroke, coloured by how the lamp falls on it, so there is light and depth
  * without an outline. They are SVG in an address, so a screen gets them as it gets a picture from the camera.
  */
@@ -124,6 +124,9 @@ function wall(roll: () => number) {
   return `${out}<rect width="960" height="540" fill="url(#lamp)"/>`
 }
 
+const FACE = 'M-34 -22C-20 -50 22 -52 40 -28C56 -6 92 36 101 60C107 78 94 96 74 94C48 92 22 70 0 52C-30 32 -48 6 -34 -22Z'
+const FAR_EAR = 'M14 -34C30 -62 62 -78 92 -74C88 -52 62 -30 34 -20Z'
+const NEAR_EAR = 'M-22 -26C-48 -40 -82 -36 -100 -14C-78 2 -44 6 -20 -6Z'
 /** A ewe's head seen a little from the side, the nose to the right and down. The ears stand out to the sides. */
 const eweHead = (roll: () => number, [x, y]: Point, turn: number, size = 1, flip = 1, calm = false) => {
   let fur = ''
@@ -133,8 +136,8 @@ const eweHead = (roll: () => number, [x, y]: Point, turn: number, size = 1, flip
     fur += `<path d="M${n(px)} ${n(py)}q${n(4 + roll() * 3)} ${n(2 + roll() * 3)} ${n(8 + roll() * 4)} ${n(6 + roll() * 4)}" stroke="${roll() < 0.55 - across * 0.7 ? '#f6e9cd' : '#6b5338'}" stroke-opacity="${n(0.1 + roll() * 0.24)}"/>`
   }
   return `<g transform="translate(${x} ${y}) scale(${flip * size} ${size}) rotate(${turn})">
-<path d="M14 -34C30 -62 62 -78 92 -74C88 -52 62 -30 34 -20Z" fill="url(#ear)" opacity=".8"/><path d="M30 -36C44 -54 64 -65 82 -67C74 -52 56 -38 38 -30Z" fill="url(#inner)" opacity=".75"/>
-<path d="M-34 -22C-20 -50 22 -52 40 -28C56 -6 92 36 101 60C107 78 94 96 74 94C48 92 22 70 0 52C-30 32 -48 6 -34 -22Z" fill="url(#face)"/>
+<path d="${FAR_EAR}" fill="url(#ear)" opacity=".8"/><path d="M30 -36C44 -54 64 -65 82 -67C74 -52 56 -38 38 -30Z" fill="url(#inner)" opacity=".75"/>
+<path d="${FACE}" fill="url(#face)"/>
 <path d="M-30 6C-10 40 34 74 74 92C50 92 22 72 0 54C-20 40 -34 26 -30 6Z" fill="#3b2b1c" opacity=".5" filter="url(#b4)"/>
 <path d="M4 -34C28 -26 60 14 88 52" fill="none" stroke="#fff3d9" stroke-width="13" stroke-linecap="round" opacity=".34" filter="url(#b4)"/>
 <g fill="none" stroke-width="1.7" stroke-linecap="round">${fur}</g>
@@ -145,7 +148,7 @@ const eweHead = (roll: () => number, [x, y]: Point, turn: number, size = 1, flip
 ${calm
     ? '<path d="M15 1C22 10 31 14 38 12" fill="none" stroke="#1c120b" stroke-width="3.4" stroke-linecap="round"/><path d="M18 7l-3 5M25 11l-1 6M32 13l1 6" stroke="#1c120b" stroke-width="1.6" stroke-linecap="round"/>'
     : '<ellipse cx="27" cy="5" rx="8.6" ry="7.4" transform="rotate(34 27 5)" fill="#150d08"/><ellipse cx="27.6" cy="5.6" rx="5.6" ry="2" transform="rotate(18 27 5)" fill="#000"/><circle cx="29.6" cy="1.8" r="2.1" fill="#fff6e2"/><path d="M17 -2C22 -6 32 -4 37 4" fill="none" stroke="#2a1b10" stroke-width="2.6" stroke-linecap="round"/>'}
-<path d="M-22 -26C-48 -40 -82 -36 -100 -14C-78 2 -44 6 -20 -6Z" fill="url(#ear)"/><path d="M-32 -22C-52 -30 -74 -26 -88 -13C-72 -3 -50 -2 -32 -9Z" fill="url(#inner)" opacity=".85"/>
+<path d="${NEAR_EAR}" fill="url(#ear)"/><path d="M-32 -22C-52 -30 -74 -26 -88 -13C-72 -3 -50 -2 -32 -9Z" fill="url(#inner)" opacity=".85"/>
 </g>`
 }
 
@@ -164,8 +167,19 @@ const once = <T>(make: () => T) => {
 /** Motes in the light of the lamp. */
 const dust = (roll: () => number) => Array.from({ length: 34 }, () => `<circle cx="${n(430 + roll() * 480)}" cy="${n(20 + roll() * 300)}" r="${n(0.7 + roll() * 1.5)}" fill="#ffe9bf" fill-opacity="${n(0.12 + roll() * 0.3)}"/>`).join('')
 
-/** The ewe on her feet. `flip` turns her to the left; `at` moves her along the pen. */
-function standing(seed: number, at: number, flip: 1 | -1) {
+const lit = (from: number, to: number) => `<defs><linearGradient id="lit" gradientUnits="userSpaceOnUse" x1="${from}" y1="0" x2="${to}" y2="0"><stop stop-color="#7df2c6"/><stop offset=".6" stop-color="#7cc8ff"/><stop offset="1" stop-color="#a994ff"/></linearGradient></defs>`
+/** Light round the ewe who looks to the right: the shape of her, drawn wider behind her. Only the example has it: the app gets no place from a picture. */
+function halo(balls: Ball[], [x, y]: Point, legs: number[]) {
+  const shape = (more: number) => `<g fill="none" stroke="url(#lit)" stroke-linecap="round" stroke-linejoin="round" stroke-width="${more * 2}">${balls.map((b) => `<ellipse cx="${b.x}" cy="${b.y}" rx="${b.rx}" ry="${b.ry}"/>`).join('')}`
+    + `<path d="${legs.map((at) => `M${at} 340V474`).join('')}" stroke-width="${24 + more}"/>`
+    + `<path d="${FACE}${FAR_EAR}${NEAR_EAR}" transform="translate(${x} ${y}) rotate(4)" stroke="#9aa8ff" stroke-width="${more}"/></g>`
+  return `${lit(250, 720)}<g filter="url(#b9)" opacity=".8">${shape(20)}</g>${shape(12)}`
+}
+/** A ring of light round the lamb. */
+const RING = `${lit(570, 900)}<g fill="none" stroke="url(#lit)"><ellipse cx="738" cy="400" rx="172" ry="104" stroke-width="16" opacity=".55" filter="url(#b9)"/><ellipse cx="738" cy="400" rx="172" ry="104" stroke-width="5"/></g>`
+
+/** The ewe on her feet. `flip` turns her to the left; `at` moves her along the pen; `outlined` puts light round her. */
+function standing(seed: number, at: number, flip: 1 | -1, outlined = false) {
   const roll = dice(seed)
   const x = (from: number) => at + from * flip
   const bed = (px: number) => 404 + Math.sin(px / 130) * 9 + Math.sin(px / 47) * 4
@@ -178,6 +192,7 @@ function standing(seed: number, at: number, flip: 1 | -1) {
     + `<ellipse cx="${x(10)}" cy="150" rx="250" ry="90" fill="#050302" opacity=".28" filter="url(#b22)"/>` // her shadow on the wall
     + '<rect y="388" width="960" height="152" fill="url(#bed)"/>' + straw(roll, 620, 0, 52, bed)
     + `<ellipse cx="${x(-20)}" cy="468" rx="250" ry="24" fill="#050302" opacity=".72" filter="url(#b9)"/>`
+    + (outlined ? halo(body, head, [x(-132), x(-88), x(66), x(100)]) : '')
     + legs([[x(-88), true], [x(100), true]], 330, 466) + legs([[x(-132), false], [x(66), false]], 330, 482)
     + `<ellipse cx="${x(-218)}" cy="268" rx="17" ry="44" transform="rotate(${8 * flip} ${x(-218)} 268)" fill="#7d6547"/>`
     + wool(roll, body, WOOL, { count: 3300 })
@@ -204,8 +219,8 @@ function lamb(roll: () => number, [x, y]: Point, size: number, flip = 1) {
 <path d="M82 -32C88 -36 98 -35 100 -31C98 -25 90 -24 86 -27Z" fill="#c4816f"/><path d="M91 -25C90 -20 85 -19 81 -22" fill="none" stroke="#4a2a1a" stroke-width="1.8" stroke-linecap="round"/>`)
 }
 
-/** The ewe lies in the straw with her nose down to the lamb, or to two of them. */
-function lying(seed: number, lambs: 1 | 2) {
+/** The ewe lies in the straw with her nose down to the lamb. */
+function lying(seed: number) {
   const roll = dice(seed)
   const bed = (px: number) => 330 + Math.sin(px / 150) * 10 + Math.sin(px / 52) * 4
   const body: Ball[] = [
@@ -218,15 +233,15 @@ function lying(seed: number, lambs: 1 | 2) {
     + '<ellipse cx="350" cy="414" rx="300" ry="28" fill="#050302" opacity=".72" filter="url(#b9)"/>'
     + wool(roll, body, WOOL, { count: 3700 })
     + eweHead(roll, head, 14, 1.06, 1, true) + crown(roll, head)
-    + (lambs === 2 ? lamb(roll, [494, 424], 0.86) : '')
     + lamb(roll, [726, 408], 1.12)
     + straw(roll, 760, 116, 214, bed) + dust(roll)
 }
 
 export const ewe = once(() => picture('Tegnet søye som står i halmen', standing(7, 470, 1)))
+export const eweOutlined = once(() => picture('Tegnet søye med lys rundt seg', standing(7, 470, 1, true)))
 export const eweTurned = once(() => picture('Tegnet søye som ser mot venstre', standing(11, 520, -1)))
-export const eweWithLamb = once(() => picture('Tegnet søye med et nyfødt lam', lying(5, 1)))
-export const eweWithTwo = once(() => picture('Tegnet søye med to nyfødte lam', lying(5, 2)))
+export const eweWithLamb = once(() => picture('Tegnet søye med et nyfødt lam', lying(5)))
+export const eweWithRing = once(() => picture('Tegnet søye med et nyfødt lam i en ring av lys', lying(5) + RING))
 
 /** Curtains of northern light: rays that stand on a bent line, brightest at the foot. */
 function curtain(roll: () => number, wide: number, foot: (x: number) => number, high: number, colours: [string, string]) {
