@@ -142,7 +142,7 @@ class ReceiverTest(unittest.TestCase):
     def test_1_a_camera_that_has_sent_nothing_has_no_picture_yet(self):
         self.start()
         status, _, body = self.ask("/cameras/cam-1/newest")
-        self.assertEqual((status, body), (200, b'{"camera": "cam-1", "picture": null}'))
+        self.assertEqual((status, body), (200, b'{"camera": "cam-1", "picture": null, "alertMinutes": null}'))
 
     def test_2_a_camera_without_an_account_is_unknown(self):
         self.start()
@@ -192,7 +192,7 @@ class ReceiverTest(unittest.TestCase):
         self.start()
         paths = ("/", "/cameras/cam-1/newest", "/cameras/cam-9/newest", "/cameras/cam-1/day", "/cameras/cam-1/week",
                  "/cameras/cam-1/setup", "/cameras/cam-1/pictures/a", "/code/right", "/code/wrong", "/kamera.html",
-                 "/kamera/", "/alerts", "/cameras/cam-1/pass", "/cameras/cam-9/pass")
+                 "/kamera/", "/cameras/cam-1/pass", "/cameras/cam-9/pass")
         wrong = (None, "", "Bearer", "Bearer wrong", KEY)
         answers = {self.ask(path, sent, method)
                    for path in paths for sent in wrong for method in ("GET", "POST")}
@@ -793,14 +793,14 @@ class ReceiverTest(unittest.TestCase):
         self.assertEqual(self.access(ola)[1]["access"], 1)
         self.assertNotIn(ola, self.log())
 
-    def test_36_the_limit_is_a_setting_and_ten_minutes_without_one(self):
-        self.start()
-        self.assertEqual(self.ask("/alerts")[::2], (200, b'{"minutes": 10}'))
-        self.assertIn("no alerts are sent", self.log())
-        self.process.kill()
-        self.process.wait()
-        self.start(alerts="minutes = 3\n")
-        self.assertEqual(self.ask("/alerts")[2], b'{"minutes": 3}')
+    def test_36_says_the_limit_only_when_it_sends_alerts(self):
+        limit = lambda: json.loads(self.ask("/cameras/cam-1/newest")[2])["alertMinutes"]
+        for alerts, minutes in ("minutes = 3\n", None), ('app = "https://app.example"\n', 10), ('app = "https://app.example"\nminutes = 3\n', 3):
+            self.start(alerts=alerts)
+            self.assertEqual(limit(), minutes)
+            self.process.kill()
+            self.process.wait()
+        self.assertEqual(self.log().count("no alerts are sent"), 1)
 
     def app(self):
         """A stand-in for the app: what it was asked, in order, and the status it answers from now on."""

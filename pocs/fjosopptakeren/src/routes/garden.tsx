@@ -36,11 +36,12 @@ function Page() {
       document.removeEventListener('visibilitychange', ask)
     }
   }, [])
+  const isSet = typeof said === 'string' || said.alertMinutes !== null
   return (
     <Farm
       camera={cameraNow(said)}
-      alerts={alerts.on === undefined ? '\u00a0' : `${alerts.on ? 'På' : 'Av'} for denne ${alerts.device}`}
-      noAlerts={alerts.on === false}
+      alerts={alerts.on === undefined ? '\u00a0' : alerts.on && !isSet ? 'Kommer ikke ennå' : `${alerts.on ? 'På' : 'Av'} for denne ${alerts.device}`}
+      noAlerts={alerts.on === false || (alerts.on && !isSet)}
       who={who}
       slip={useMarkSlip()}
     />

@@ -1,12 +1,13 @@
+import json
 import logging
 import sqlite3
 import time
 import urllib.error
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from http.client import HTTPException
 
 from .app import ask_app
-from .store import Gap
+from .store import Gap, as_text
 
 START = 60  # seconds before the first look, so that a camera that sends has had time to do it
 LOOK = 10  # seconds between the looks
@@ -16,6 +17,15 @@ HOUR, DAY = timedelta(hours=1), timedelta(days=1)
 
 def _between(start, end):
     return datetime.fromisoformat(end) - datetime.fromisoformat(start)
+
+
+def _is_other_camera(error):
+    """An app from before its alerts answers 404 too, but not with this."""
+    try:
+        with error:
+            return error.code == 404 and json.load(error) == {"error": "unknown camera"}
+    except (OSError, HTTPException, ValueError):
+        return False
 
 
 class Watch:
@@ -28,6 +38,7 @@ class Watch:
         self._limit = timedelta(minutes=settings.minutes)
         self._gaps = {camera: store.gap(camera) for camera in settings.cameras}
         self._seen = {}  # the last picture at the look before, by camera
+        self._unread = set()  # the cameras whose pictures could not be read at the look before
         self._next_try = {}  # by the clock that never jumps
 
     def run(self):
@@ -41,10 +52,10 @@ class Watch:
             time.sleep(LOOK)
 
     def look(self, camera):
-        now, last = self._store.last(camera)
+        gap, seen = self._gaps[camera], self._seen.get(camera)
+        now, last = self._last(camera, seen)
         if last is None:
             return
-        gap, seen = self._gaps[camera], self._seen.get(camera)
         self._seen[camera] = last
         if gap and gap.end is None:
             if last > gap.start:
@@ -59,6 +70,19 @@ class Watch:
             gap = self._keep(camera, Gap(last, None, False))
         if gap and not gap.told:
             self._tell(camera, gap, now)
+
+    def _last(self, camera, seen):
+        """What the clock says, and when the last picture came. With a disk that can't be read nobody sees the barn, so the
+        last one we knew of stands, and the alert comes in time."""
+        try:
+            said = self._store.last(camera)
+            self._unread.discard(camera)
+            return said
+        except sqlite3.Error:
+            if camera not in self._unread:  # once, and not at every look
+                logging.exception("the watch can't read the pictures camera=%s", camera)
+            self._unread.add(camera)
+            return as_text(datetime.now(UTC)), seen or (self._gaps[camera] and self._gaps[camera].start)
 
     def _keep(self, camera, gap):
         """It holds from now on also when it can't be stored: a full disk is one reason for a gap."""
@@ -83,16 +107,18 @@ class Watch:
             logging.info("alert asked for %s", about)
         elif started + LOOK / 2 < self._next_try[camera]:
             return
-        self._next_try[camera] = started + (OFTEN if for_long < HOUR else SELDOM)
+        wait = OFTEN if for_long < HOUR else SELDOM
         try:
             answer = ask_app(self._settings.app, self._settings.key, "/varsel",
                              {"camera": camera, "from": gap.start, "to": gap.end, "minutes": self._settings.minutes})
             why = None if isinstance(answer, dict) and answer.get("told") is True else "the answer is not the app's"
         except urllib.error.HTTPError as error:
-            error.close()
             why = f"the app answered {error.code}"
+            if _is_other_camera(error):  # it says so every time, until the camera is changed in its settings
+                why, wait = "the app shows another camera", SELDOM
         except (OSError, HTTPException, ValueError) as error:  # ValueError: it is not JSON
             why = f"no answer: {type(error).__name__} {getattr(error, 'reason', '')}".strip()
+        self._next_try[camera] = started + wait
         if why:
             return logging.warning("alert not taken %s: %s", about, why)
         logging.info("alert taken %s", about)

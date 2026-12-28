@@ -34,9 +34,9 @@
 }
 .lv-bare { min-height: 48px; background: none; box-shadow: none; }
 @media (hover: hover) and (pointer: fine) { .lv-btn:hover { filter: brightness(1.12); } }
-.lv-btn:active, .lv-btn:hover:active { transform: scale(.98); filter: brightness(1.25); transition-duration: .1s; }
+.lv-btn:active, .lv-btn:hover:active { transform: scale(.98); background: var(--pressed); filter: none; transition-duration: .1s; }
 .lv-main { background: linear-gradient(#fff, #e3ebe8); box-shadow: none; color: var(--on-fill); font-size: 17px; }
-.lv-main:active, .lv-main:hover:active { filter: brightness(.88); }
+.lv-main:active, .lv-main:hover:active { background: #b4c2bd; }
 .lv-btn[aria-disabled=true] { background: var(--pressed); box-shadow: none; color: var(--text); transform: none; }
 .lv-field { display: block; width: 100%; min-width: 0; height: 58px; padding: 0 20px; border: 1px solid var(--edge); border-radius: 30px; background: #ffffff14; color: var(--text); font: inherit; }
 .lv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; margin: 0; padding: 0; list-style: none; }
@@ -65,6 +65,7 @@ h1:focus { outline: none; } /* the focus only rests here when the button that ha
 .lv-app, .lv-stage, .lv-layer, .lv-fill { height: 100%; }
 .lv-app { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
 .lv-stage { position: relative; overflow: hidden; }
+.lv-page, .lv-sheet { text-wrap: pretty; } .lv-page :is(h1, h2, h3, .lv-btn, .lv-slip), .lv-sheet .lv-btn { text-wrap: balance; } /* no word alone on the last line */
 .lv-layer { position: absolute; inset: 0; background: var(--bg); outline: none; }
 .lv-page { position: relative; isolation: isolate; height: 100%; display: flex; flex-direction: column; overflow: hidden; line-height: 1.4; }
 .lv-page > :not(.lv-behind, .lv-light, .lv-sky, .lv-tabs) { width: 100%; max-width: 600px; margin-inline: auto; }

@@ -151,7 +151,7 @@ async function openFromApp(barn: Barn, camera: { port: number }) {
   const { page } = opened
   await barn.join(page.context().request, 'Ola')
   await page.goto(`${barn.url}kamera`)
-  await expect(page.getByRole('status').first()).toHaveText('Kameraet har ikke logget inn ennå')
+  await expect(page.getByRole('status').first()).toHaveText('Kameraet har ikke logget inn ennå.')
   let pass = ''
   await page.route('**/_serverFn/**', async (route) => { // read here: the page is gone before its answer can be asked for
     const answer = await route.fetch()

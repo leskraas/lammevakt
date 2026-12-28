@@ -643,8 +643,8 @@ html:has(.lv-marks) {
 
 /* States */
 @media (hover:hover) and (pointer:fine){.lv-btn:hover{background:#333c34}.lv-main:hover{background:#eef4ec}}
-.lv-btn:active{transform:scale(.98);filter:brightness(1.25);transition-duration:.1s}
-.lv-main:active{filter:brightness(.88)}
+.lv-btn:active{transform:scale(.98);background:var(--pressed);transition-duration:.1s}
+.lv-main:active{background:#b4c2bd}
 :focus-visible{outline:3px solid var(--text);outline-offset:2px}
 .lv-way:focus-visible{outline-offset:-3px}
 .lv-field::placeholder{color:var(--muted);opacity:1}
@@ -654,6 +654,7 @@ html:has(.lv-marks) {
 .lv-app, .lv-stage, .lv-layer, .lv-fill { height: 100%; }
 .lv-app { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
 .lv-stage { position: relative; overflow: hidden; }
+.lv-page, .lv-sheet { text-wrap: pretty; } .lv-page :is(h1, h2, h3, .lv-btn, .lv-slip), .lv-sheet .lv-btn { text-wrap: balance; } /* no word alone on the last line */
 .lv-layer { position: absolute; inset: 0; background: var(--bg); outline: none; }
 .lv-page { position: relative; isolation: isolate; height: 100%; display: flex; flex-direction: column; overflow: hidden; line-height: 1.4; }
 .lv-page > :not(.lv-behind, .lv-light, .lv-sky, .lv-tabs) { width: 100%; max-width: 600px; margin-inline: auto; }

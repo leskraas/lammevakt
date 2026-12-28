@@ -58,8 +58,12 @@ within_a_minute "the clean machine starts" started
 # The steps in README.md.
 machine mkdir receiver
 git ls-files -z . | tar --null -cT - | machine tar x --no-same-owner -C receiver
-install() { machine receiver/deploy/install.sh "$host" "$@" > "$tmp/install.log" 2>&1 || { tail -20 "$tmp/install.log" >&2; fail "install.sh"; }; }
-install
+install() {   # with the app's address, or without
+  machine receiver/deploy/install.sh "$host" "$@" > "$tmp/install.log" 2>&1 || { tail -20 "$tmp/install.log" >&2; fail "install.sh"; }
+  tail -1 "$tmp/install.log" | grep -q "^FERDIG: " || fail "install.sh does not say that it is finished"
+}
+app=https://lammevakt.invalid   # nothing answers there: the pictures must come all the same
+install "$app"
 
 setting() { machine sed -n "s/^$1 = \"\([^\"]*\)\".*/\1/p" "$settings"; }
 key=$(setting key) password=$(setting cam-1)
@@ -102,13 +106,18 @@ ports "installed"
 # Before the restart: after it, Docker's own name server is gone from the container.
 install
 [ "$(setting key)" = "$key" ] || fail "a second install changed the key"
+[ "$(setting app)" = "$app" ] || fail "a second install without the app's address lost it"
 again "install.sh ran again"
-grep -q "NO ALERTS ARE SENT" "$tmp/install.log" || fail "install.sh is silent about the app's address"
 machine sed -i '/^\[alerts\]/,/^minutes/d' "$settings"   # as from before the alerts
-install https://app.example.no
-[ "$(setting app)" = https://app.example.no ] || fail "the app's address is not in the settings"
-[ "$(ask /alerts)" = '{"minutes": 10}' ] || fail "the receiver does not say its limit"
+install
+tail -1 "$tmp/install.log" | grep -q "IKKE slått på" || fail "install.sh is silent about the app's address"
+install "$app"
+newest cam-1 | grep -q '"alertMinutes": 10' || fail "the receiver does not say its limit"
 again "an old settings file got the app's address"
+machine timeout -s TERM 3 receiver/deploy/install.sh "$host" >/dev/null 2>&1 || true
+again "install.sh was stopped on the way"
+machine lammevakt-inviter 2>&1 | grep -q "no invitation" || fail "lammevakt-inviter"
+ok "lammevakt-inviter says that the app does not answer"
 
 machine systemctl kill -s KILL fjosopptakeren
 again "the receiver was killed"

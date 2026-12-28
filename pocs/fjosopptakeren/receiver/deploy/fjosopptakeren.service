@@ -7,8 +7,9 @@ StartLimitIntervalSec=0
 
 [Service]
 User=fjosopptakeren
-WorkingDirectory=/opt/fjosopptakeren
-ExecStart=/opt/fjosopptakeren/.venv/bin/python -B -m receiver /etc/fjosopptakeren/settings.toml
+# install.sh points it to the newest version.
+WorkingDirectory=/opt/fjosopptakeren/now
+ExecStart=/opt/fjosopptakeren/now/.venv/bin/python -B -m receiver /etc/fjosopptakeren/settings.toml
 Restart=always
 RestartSec=5
 # Port 21 without being root.

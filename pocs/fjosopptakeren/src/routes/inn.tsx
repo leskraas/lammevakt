@@ -17,7 +17,7 @@ export const Route = createFileRoute('/inn')({
 })
 
 const NO_CONTACT = 'Får ikke kontakt med Lammevakt. Prøv igjen.'
-const goIn = () => location.replace('/') // not in the history: the invitation is used
+const goIn = () => location.replace(new URLSearchParams(location.search).get('til') === 'stegene' ? '/kamera/pc' : '/') // not in the history: the invitation is used
 
 const KEPT = 'bli-med'
 /** This phone's key for its tap. Kept while the tab is open, so the tap is the same one also when the page was loaded again after an answer that got lost. */

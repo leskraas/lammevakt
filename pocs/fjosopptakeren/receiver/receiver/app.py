@@ -1,7 +1,12 @@
-"""The one way out to the app: a question to an address its door names for us (ADR 0011)."""
+"""The one way out to the app: a question to an address its door names for us (ADR 0011).
+
+Run by itself it says whether the app takes alerts from this receiver. That alerts nobody."""
 
 import json
+import sys
+import urllib.error
 import urllib.request
+from http.client import HTTPException
 from urllib.parse import urlsplit
 
 TIMEOUT = 15  # seconds: the app may have to wake its database
@@ -36,3 +41,34 @@ def ask_app(app, key, path, body=None):
     )
     with urllib.request.build_opener(_NoRedirect).open(request, timeout=TIMEOUT) as answer:
         return json.load(answer)
+
+
+def refusal(app, key):
+    """None when the app would take an alert from here, and else why not. What is sent is no gap, so it alerts nobody."""
+    try:
+        ask_app(app, key, "/varsel")
+        return "it is not Lammevakt that answers there"
+    except urllib.error.HTTPError as error:
+        error.close()
+        if error.code == 401:
+            return "it has another key than this receiver, or is older than its alerts"
+        return None if error.code == 400 else f"it answered {error.code}"
+    except (OSError, HTTPException, ValueError) as error:
+        return f"no answer: {type(error).__name__} {getattr(error, 'reason', '')}".strip()
+
+
+def main():
+    from .settings import load  # it needs `origin` from here
+
+    try:
+        settings = load(sys.argv[1])
+    except (IndexError, OSError, ValueError) as error:
+        sys.exit(f"{error}")
+    if not settings.app:
+        sys.exit("the app's address is not in the settings")
+    if why := refusal(settings.app, settings.key):
+        sys.exit(why)
+
+
+if __name__ == "__main__":
+    main()

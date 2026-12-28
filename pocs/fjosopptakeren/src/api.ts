@@ -6,7 +6,7 @@ import { dropMark, forgetPhones, listMarks, storeMark, storePhone } from './db.s
 import { sendTest } from './alerts.server'
 import { keyPair } from './keyPair.server'
 import { numbers, type Day } from './numbers'
-import { askCamera, askReceiver, farmCamera, helperPageUrl, receiverHost, toTime } from './receiver.server'
+import { askCamera, farmCamera, helperPageUrl, receiverHost, toTime } from './receiver.server'
 import { isTen } from './times'
 
 export type { Sight } from './claude.server'
@@ -19,13 +19,16 @@ type Told = { id: string; receivedAt: string }
 const toGap = ({ from, to }: { from: string; to: string | null }): Gap => ({ from: toTime(from), to: to === null ? null : toTime(to) })
 const toPicture = ({ id, receivedAt }: Told): Picture => ({ id, receivedAt: toTime(receivedAt) })
 
-/** The camera's newest picture, or null before the first, and what the receiver's own clock says now. `isFirst`: the camera never sent one before it. */
-export type Newest = { picture: (Picture & { isFirst: boolean }) | null; now: number }
+/** The camera's newest picture, or null before the first, and what the receiver's own clock says now. `isFirst`: the camera never sent one before it. `alertMinutes`: how many minutes without a picture give an alert, or null when the receiver sends none. */
+export type Newest = { picture: (Picture & { isFirst: boolean }) | null; now: number; alertMinutes: number | null }
 
 const askNewest = () =>
   askCamera('newest', async (answer): Promise<Newest> => {
-    const { picture } = await answer.json()
-    return { picture: picture && { ...toPicture(picture), isFirst: picture.isFirst === true }, now: toTime(answer.headers.get('date')) }
+    const { picture, alertMinutes } = await answer.json()
+    return {
+      picture: picture && { ...toPicture(picture), isFirst: picture.isFirst === true }, now: toTime(answer.headers.get('date')),
+      alertMinutes: Number.isInteger(alertMinutes) ? alertMinutes : null, // missing from a receiver from before the alerts
+    }
   })
 
 export const newest = createServerFn().handler(askNewest)
@@ -147,13 +150,6 @@ export const removeMark = createServerFn({ method: 'POST' })
 
 /** What a phone needs to turn alerts on. */
 export const alertKey = createServerFn().handler(() => keyPair().publicKey)
-
-/** How many minutes without a picture give an alert, or null when the receiver doesn't say. */
-export const alertMinutes = createServerFn().handler((): Promise<number | null> =>
-  askReceiver('/alerts', async (answer) => {
-    const { minutes } = answer.ok ? await answer.json() : { minutes: null } // one from before the alerts
-    return Number.isInteger(minutes) ? minutes : null
-  }, 'GET', undefined, undefined, [404]).catch(() => null))
 
 /** A phone's push subscription: the address an alert to it goes to, and the phone's own keys for what is in it. */
 export type Phone = { endpoint: string; p256dh: string; auth: string }

@@ -19,11 +19,12 @@ function Page() {
   const alerts = useAlerts()
   const slip = useMarkSlip(ask)
   const status = statusOf(seen)
+  const isSet = seen.said?.alertMinutes !== null // the receiver's word, once it has given it
   // The alert's id is when the gap began. It is known from the phone itself, so «Fjøset» asks nobody for it.
   const told = alerts.gap && alerts.gap.id === `${seen.picture?.receivedAt}` ? clockTime(alerts.gap.at, now() - alerts.gap.at) : undefined
   const words = status.state !== 'gone' ? undefined
     : told ? `Varsel sendt ${told}`
-    : status.past && alerts.on === false ? `Ikke varslet på denne ${alerts.device}`
+    : status.past && (alerts.on === false || !isSet) ? `Ikke varslet på denne ${alerts.device}`
     : status.past && alerts.on === undefined ? undefined // not read yet
     : 'Ingen varsel ennå'
   return (
@@ -34,7 +35,8 @@ function Page() {
       hours={hours ? <Strip now={Math.floor(now() / MINUTE) * MINUTE} {...hours} marks={stored} words={words} /> : <StripWaits />}
       slip={slip}
       again={<Retry ask={() => { sendWaiting(); return ask() }} onGone={toTitle} />}
-      noAlertsOn={alerts.on === false ? alerts.device : undefined}
+      noAlertsOn={alerts.on === false || (alerts.on && !isSet) ? alerts.device : undefined}
+      isOn={alerts.on}
       marks={<MarkButtons now={now} />}
     />
   )
