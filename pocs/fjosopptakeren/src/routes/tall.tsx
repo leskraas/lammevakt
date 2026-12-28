@@ -44,12 +44,12 @@ function Page() {
       <div className="lv-body">
         <h1 className="lv-say" tabIndex={-1}>Tall for 7 dager</h1>
         {(days || said === 'asking') && (
-          <table className="lv-glass lv-table">
-            <thead><tr><th scope="col">Dag</th><th scope="col">Bilder</th><th scope="col">Største hull</th></tr></thead>
-            <tbody>
+          <table className="lv-glass lv-table" role="table">{/* the roles by name: at 195 px the rows are blocks, and a browser may then forget that it is a table */}
+            <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Dag</th><th role="columnheader" scope="col">Bilder</th><th role="columnheader" scope="col">Største hull</th></tr></thead>
+            <tbody role="rowgroup">
               {days ? days.map((day) => <Row key={day.start} {...day} />) : [0, 1, 2, 3, 4, 5, 6].map((back) => (
                 // By the phone's own clock, and only until the numbers come.
-                <tr key={back}><th scope="row">{back ? isHydrated && dateOf(Date.now() - back * 24 * HOUR) : 'I dag'}</th><td data-name="Bilder"><i className="lv-bar" /></td><td data-name="Største hull"><i className="lv-bar" /></td></tr>
+                <tr role="row" key={back}><th role="rowheader" scope="row">{back ? isHydrated && dateOf(Date.now() - back * 24 * HOUR) : 'I dag'}</th><td role="cell" data-name="Bilder"><i className="lv-bar" /></td><td role="cell" data-name="Største hull"><i className="lv-bar" /></td></tr>
               ))}
             </tbody>
           </table>
@@ -70,11 +70,11 @@ function Row({ start, isToday, beforeFirst, pictures, gap }: Day) {
   const long = gap && gap.to - gap.from
   const isLong = !!long && long >= LIMIT
   return (
-    <tr>
-      <th scope="row">{isToday ? 'I dag' : dateOf(start)}</th>
-      <td data-name="Bilder">{beforeFirst ? '–' : whole.format(pictures)}</td>
-      <td data-name="Største hull" className={isLong && gap.goingOn ? 'lv-over' : undefined}>
-        {gap && long !== null ? <><span className="lv-whole-words">{duration(long).flat().join('\u00a0')}{isLong && ','}</span>{isLong && <> <span className="lv-whole-words">{gap.from < start ? clockTime(gap.from, Infinity) : timeOf(gap.from)}</span></>}</>
+    <tr role="row">
+      <th role="rowheader" scope="row">{isToday ? 'I dag' : dateOf(start)}</th>
+      <td role="cell" data-name="Bilder">{beforeFirst ? '–' : whole.format(pictures)}</td>
+      <td role="cell" data-name="Største hull" className={isLong && gap.goingOn ? 'lv-over' : undefined}>
+        {gap && long !== null ? <><span className="lv-whole-words">{duration(long).flat().join('\u00a0')}{isLong && ','}</span>{isLong && <> <span className="lv-whole-words">{gap.from < start ? clockTime(gap.from, Infinity) : timeOf(gap.from)}{gap.goingOn && '–nå'}</span></>}</>
           : <span className="lv-muted">{beforeFirst ? 'før første bilde' : 'hele dagen'}</span>}
       </td>
     </tr>

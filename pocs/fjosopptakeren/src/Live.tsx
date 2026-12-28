@@ -100,7 +100,7 @@ export function Live({ back, head, foot, untilLogin, onGone, looks }: Props) {
 
   return (
     <Frame back={back} behind={shown?.copy} dim={!!shown?.old} foot={<>{slip}{foot(isNew)}</>}>
-      {shown ? <Picture {...shown} /> : state === 'waiting' ? <NoPicture>Ingen bilder ennå</NoPicture> : <PictureWaits />}
+      {shown ? <Picture {...shown} /> : state === 'waiting' ? <NoPicture>Ingen bilder ennå</NoPicture> : state === 'silent' ? <NoPicture /> : <PictureWaits />}
       <div className="lv-body">
         {head}
         <div className="lv-far">

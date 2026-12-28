@@ -5,6 +5,7 @@ import { confirmAlerts } from '../alerts'
 import { AppLight } from '../EdgeLight'
 import { head } from '../head'
 import { MarksSaid } from '../MarkButtons'
+import { KEPT_SHAPE } from '../shape'
 import { Ways, type WayProps } from '../way'
 
 export const Route = createRootRoute({
@@ -18,8 +19,8 @@ function Root() {
   useAskedFromHome()
   useConfirmedAlerts()
   return (
-    <html lang="nb">
-      <head><HeadContent /></head>
+    <html lang="nb" suppressHydrationWarning>{/* its style is from KEPT_SHAPE */}
+      <head><HeadContent /><script dangerouslySetInnerHTML={{ __html: KEPT_SHAPE }} /></head>
       <body>
         <Ways.Provider value={RealWay}><Outlet /></Ways.Provider>
         <MarksSaid />

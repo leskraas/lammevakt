@@ -36,13 +36,12 @@ function Marks() {
     <Frame back={{ to: '/natta', label: 'Natta' }} tab="/natta" foot={useMarkSlip()}>
       <div className="lv-body">
         <h1 className="lv-say" tabIndex={-1}>Merkinger</h1>
-        <div role="status">
-          {marks.length > 0 && <p className="heard">Merkingene er hentet</p>}
-          {said === 'asking' && <p className="lv-muted">Henter merkingene</p>}
+        <div className={said === 'asking' ? 'lv-group' : marks.length ? 'heard' : undefined} role="status">
+          {marks.length > 0 && 'Merkingene er hentet'}
+          {said === 'asking' && <><p className="lv-muted">Henter merkingene</p><div className="lv-glass lv-row-waits" /></>}
           {said === 'silent' && <p className="lv-muted">Får ikke kontakt med Lammevakt.</p>}
           {typeof said !== 'string' && !said.length && <p className="lv-muted">Trykk «Lam født nå» på Fjøset, så kommer merket her.</p>}
         </div>
-        {said === 'asking' && <div className="lv-glass lv-row-waits" />}
         {said === 'silent' && <Retry ask={ask} onGone={toTitle} />}
         {groupBy(marks, dateInNorway).map((ofDate) => (
           <section className="lv-group" key={ofDate[0].id}>

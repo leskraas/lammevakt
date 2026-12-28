@@ -36,7 +36,7 @@ export function Barn({ status, picture, hours, lambing, slip, again, noAlertsOn,
     : undefined)
   return (
     <Frame title="Fjøset" right={<Chip state={state} past={state === 'gone' && status.past} />} behind={picture?.copy ?? picture?.src} dim={!!picture?.old} tab="/" foot={<>{next ?? alertsOff}{marks}</>}>
-      {isEmpty ? <NoPicture>Ingen bilder ennå</NoPicture> : picture ? <Picture {...picture} /> : <PictureWaits>{state === 'fetching' ? 'Henter siste bilde' : undefined}</PictureWaits>}
+      {isEmpty ? <NoPicture>Ingen bilder ennå</NoPicture> : picture ? <Picture {...picture} /> : state === 'fetching' ? <PictureWaits>Henter siste bilde</PictureWaits> : <NoPicture />}
       <div className="lv-body">
         {state === 'fetching' && <p className="lv-num-waits" role="status">{picture && 'Henter siste bilde'}</p>}
         {state === 'seeing' && <Num ms={status.age} words="siden siste bilde" />}

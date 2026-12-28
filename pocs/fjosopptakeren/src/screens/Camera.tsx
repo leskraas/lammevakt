@@ -23,7 +23,7 @@ export function Camera({ status, picture, slip, again }: Props) {
       {slip}
       {state === 'silent' ? again : <Way className={isEmpty ? 'lv-btn lv-main' : 'lv-btn lv-bare'} to="/kamera">{isEmpty ? 'Koble til kameraet' : 'Koble til på nytt'}</Way>}
     </>}>
-      {isEmpty ? <NoPicture>Ingen bilder ennå</NoPicture> : picture ? <Picture {...picture} /> : <PictureWaits />}
+      {isEmpty ? <NoPicture>Ingen bilder ennå</NoPicture> : picture ? <Picture {...picture} /> : state === 'silent' ? <NoPicture /> : <PictureWaits />}
       <div className="lv-body">
         <h1 className="lv-say" tabIndex={-1}>{isEmpty ? 'Kameraet er ikke koblet til.' : isGone ? `Ingen bilder siden ${status.since}.` : 'Kameraet'}</h1>
         {state === 'silent' ? <NoContact last={status.last} /> : (

@@ -60,39 +60,38 @@ function Night() {
   const rows = seen && inOrder(seen)
   const from = seen && hours < 24 ? seen.now - hours * HOUR : -Infinity
   const shown = rows?.filter((row) => row.at >= from)
+  const next = rows?.[shown!.length]
+  const isEmpty = seen && !seen.before && !seen.pictures.length
   return (
     <Frame title="Natta" right={seen && <span className="lv-muted">{dateOf(seen.now)}</span>} tab="/natta" foot={slip}>
-      {seen && !seen.before && !seen.pictures.length ? <NoPicture>Ingen bilder ennå</NoPicture> : (
-        <div className="lv-body lv-night">
-          {!seen && silent ? (
-            <>
-              <h2 className="lv-say" role="status">Får ikke kontakt med Lammevakt.</h2>
-              <Retry ask={ask} onGone={toTitle} />
-            </>
-          ) : !seen ? <><StripWaits>Henter natta</StripWaits><NightWaits /></> : (
-            <>
-              <Strip now={seen.now} gaps={seen.gaps} first={first} marks={stored} />
-              {groupBy(shown!, dateOf).map((ofDate, i) => (
-                <Fragment key={dateOf(ofDate[0].at)}>
-                  {i > 0 && <h2 className="lv-h3">{dateOf(ofDate[0].at)}</h2>}
-                  {groupBy(ofDate, hourNumber).map((ofHour) => (
-                    <ol className="lv-grid" key={hourNumber(ofHour[0].at)}>
-                      {ofHour.map((row) => ('gap' in row ? <GapRow key={row.gap.from} gap={row.gap} now={seen.now} /> : <SmallPicture key={row.picture.id} picture={row.picture} dayTo={seen.now} />))}
-                    </ol>
-                  ))}
-                </Fragment>
-              ))}
-              {shown!.length < rows!.length
-                ? <button className="lv-btn" type="button" onClick={() => setHours(hours + HOURS)}>Vis fire timer til</button>
-                : <p className="lv-muted lv-small">{first ? `Første bilde kom ${timeOf(first)}` : `Døgnet starter ${dateAndTimeOf(seen.now - 24 * HOUR)}`}</p>}
-            </>
-          )}
-          <ul className="lv-glass lv-rows">
-            <li><Way className="lv-row" to="/merkinger"><span><b>Merkinger</b><small>Lam født og måtte hjelpe</small></span>{chevronRight}</Way></li>
-            <li><Way className="lv-row" to="/tall"><span><b>Tall for 7 dager</b><small>Hull og bilder</small></span>{chevronRight}</Way></li>
-          </ul>
+      {isEmpty && <NoPicture>Ingen bilder ennå</NoPicture>}
+      <div className="lv-body lv-night">
+        <div className={seen && 'heard'} role="status">
+          {seen ? isEmpty ? 'Ingen bilder ennå' : `Natta er hentet, til ${timeOf(seen.now)}` : silent ? <h2 className="lv-say">Får ikke kontakt med Lammevakt.</h2> : <StripWaits>Henter natta</StripWaits>}
         </div>
-      )}
+        {!seen ? silent ? <Retry ask={ask} onGone={toTitle} /> : <NightWaits /> : !isEmpty && (
+          <>
+            <Strip now={seen.now} gaps={seen.gaps} first={first} marks={stored} />
+            {groupBy(shown!, dateOf).map((ofDate, i) => (
+              <Fragment key={dateOf(ofDate[0].at)}>
+                {i > 0 && <h2 className="lv-h3">{dateOf(ofDate[0].at)}</h2>}
+                {groupBy(ofDate, hourNumber).map((ofHour) => (
+                  <ol className="lv-grid" key={hourNumber(ofHour[0].at)}>
+                    {ofHour.map((row) => ('gap' in row ? <GapRow key={row.gap.from} gap={row.gap} now={seen.now} /> : <SmallPicture key={row.picture.id} picture={row.picture} dayTo={seen.now} />))}
+                  </ol>
+                ))}
+              </Fragment>
+            ))}
+            {next // in a long gap the next four hours can have nothing in them
+              ? <button className="lv-btn" type="button" onClick={() => setHours(Math.ceil((seen.now - next.at) / HOUR / HOURS) * HOURS)}>Vis fire timer til</button>
+              : <p className="lv-muted lv-small">{first ? `Første bilde kom ${timeOf(first)}` : `Døgnet starter ${dateAndTimeOf(seen.now - 24 * HOUR)}`}</p>}
+          </>
+        )}
+        <ul className="lv-glass lv-rows">
+          <li><Way className="lv-row" to="/merkinger"><span><b>Merkinger</b><small>Lam født og måtte hjelpe</small></span>{chevronRight}</Way></li>
+          <li><Way className="lv-row" to="/tall"><span><b>Tall for 7 dager</b><small>Hull og bilder</small></span>{chevronRight}</Way></li>
+        </ul>
+      </div>
     </Frame>
   )
 }

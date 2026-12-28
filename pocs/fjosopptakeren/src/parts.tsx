@@ -32,7 +32,7 @@ export const PictureWaits = ({ children, ratio }: { children?: string; ratio?: n
 )
 
 /** Where there is no picture to show, and never an example of one. */
-export const NoPicture = ({ children }: { children: ReactNode }) => <div className="lv-shot lv-none">{barnIcon}{children}</div>
+export const NoPicture = ({ children }: { children?: ReactNode }) => <div className="lv-shot lv-none">{barnIcon}{children}</div>
 
 /** Whether the camera sends, in a shape and in words. */
 export function Chip({ state, past }: { state: 'fetching' | 'empty' | 'silent' | 'seeing' | 'gone'; past?: boolean }) {
@@ -64,7 +64,7 @@ type SlipProps = {
 /** What just happened, in the one place above the marks. «Angre» comes only when the answer has: `onUndo` is missing until then. */
 export const Slip = ({ text, fact, saving, onUndo, undoName, onAgain, busy }: SlipProps) => (
   <div className={onAgain ? 'lv-slip lv-failed' : 'lv-slip'}>
-    {!saving && !onAgain && tick}
+    {!onAgain && (saving ? <span className="lv-tick lv-tick-waits" /> : tick)}
     <p>{text}{fact && <small>{fact}</small>}</p>
     {saving && <span className="lv-muted">Lagrer</span>}
     {onAgain ? <Going busy={busy} onTap={onAgain}>Prøv igjen</Going> : onUndo && <Going busy={busy} onTap={onUndo} name={undoName}>Angre</Going>}

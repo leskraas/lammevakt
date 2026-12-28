@@ -86,7 +86,8 @@ async function save(mark: Mark) {
 function send(mark?: Mark) {
   const now = waiting()
   const before = batch.some(({ state }) => state === 'saving') ? batch : []
-  batch = all.filter((one) => one === mark || now.includes(one) || before.includes(one))
+  batch = all.filter((one) => one !== mark && (now.includes(one) || before.includes(one)))
+  if (mark) batch.push(mark) // the one just tapped is the one «Angre» takes back, also when it was made first
   for (const one of now) one.answered = save(one)
   if (!now.length) hideLater()
   tell()

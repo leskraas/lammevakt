@@ -5,6 +5,7 @@ import { Frame } from '../Frame'
 import { MarkButtons, useMarkSlip } from '../MarkButtons'
 import { NoPicture } from '../parts'
 import { Retry } from '../Retry'
+import { keepShape } from '../shape'
 import { softCopy } from '../softCopy'
 import { dateOf, isTen, MINUTE, TEN, timeOf, timeWithSecondsOf } from '../times'
 import { toTitle } from '../usePassOn'
@@ -60,7 +61,7 @@ function TenMinutes() {
       foot={<>{slip}<MarkButtons picture={picture} /></>}
     >
       {failed || (silent && !picture) ? (
-        <NoPicture>{failed && <><p id="which" role="status">Får ikke hentet {timeWithSecondsOf(picture!.receivedAt)}</p><Retry key={picture!.id} ask={retry} onGone={toTitle} about="which" /></>}</NoPicture>
+        <NoPicture>{failed && <><p id="which" role="alert">Får ikke hentet {timeWithSecondsOf(picture!.receivedAt)}</p><Retry key={picture!.id} ask={retry} onGone={toTitle} about="which" /></>}</NoPicture>
       ) : (
         <div className={drawn ? 'lv-shot' : 'lv-shot lv-waits'} style={drawn && { '--ratio': drawn.image.naturalWidth / drawn.image.naturalHeight } as CSSProperties}>
           {drawn && <Drawn image={drawn.image} alt={`Bilde fra fjøset, ${timeWithSecondsOf(drawn.picture.receivedAt)}`} old={old} />}
@@ -90,6 +91,7 @@ function TenMinutes() {
 function Drawn({ image, alt, old }: { image: HTMLImageElement; alt: string; old: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
+    keepShape(image)
     image.className = 'lv-img'
     image.alt = alt
     box.current!.replaceChildren(image)

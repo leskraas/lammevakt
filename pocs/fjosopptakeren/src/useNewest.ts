@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { pictureUrl, type Newest } from './api'
+import { keepShape } from './shape'
 import { softCopy } from './softCopy'
 import { LIMIT, PATIENCE } from './times'
 
@@ -180,6 +181,7 @@ export function useNewest<T extends Newest>(fetchNewest: (options: { signal: Abo
         image.src = src
         const givenUp = new Promise((_, reject) => stop.signal.addEventListener('abort', reject))
         await Promise.race([image.decode(), givenUp])
+        keepShape(image)
         show({ ...wanted, src, copy: softCopy(image), ratio: image.naturalWidth / image.naturalHeight })
         answered = Date.now()
         failingSince = null

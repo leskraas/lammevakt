@@ -372,7 +372,7 @@ export const picturesInMemory = (page: Page) => inMemory(page, 'HTMLImageElement
 
 /** The bytes of the picture on the screen. */
 export async function shownBytes(page: Page) {
-  const base64 = await page.getByRole('img').evaluate(async (img: HTMLImageElement) => {
+  const base64 = await page.getByRole('img', { name: /bilde fra fjøset/i }).evaluate(async (img: HTMLImageElement) => {
     const bytes = new Uint8Array(await (await fetch(img.currentSrc)).arrayBuffer())
     return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
   })
