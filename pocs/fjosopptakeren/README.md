@@ -17,8 +17,8 @@ night in `src/example/`; neither may import `api.ts`, a `*.server.ts` file or a 
 pnpm one-file   # dist/lammevakt.html: the same as one file that opens anywhere and asks for nothing
 ```
 
-The real pages use the same screens and parts (`src/screens/`, `src/Frame.tsx`, `src/parts.tsx`). «Varsler» keeps the old layout until
-#201's next parts, and «Gården» links to «Se en natt», which comes with them.
+The real pages use the same screens and parts (`src/screens/`, `src/Frame.tsx`, `src/parts.tsx`). «Gården» and «Varsler» link to «Se en natt», which comes with
+#201's next part.
 
 ## The page
 
@@ -35,8 +35,12 @@ and is sent again with its own time by «Prøv igjen» or the next mark. It is l
 «Merkinger», from «Natta», opens the list of them, `/merkinger`, the newest moment first. It asks the database once, when it is opened, and waits first for a mark
 or an «Angre» that is on its way.
 
-«Varsler», `/varsler`, turns alerts on for the phone: one tap stores its push subscription in the same database (`src/alerts.ts`).
-No alert is sent yet (#20). «Gården» links to it, and so does «Fjøset» on a phone that gets none. It needs the key pair under «Put it online», also with `pnpm dev`.
+«Varsler», `/varsler`, turns alerts on for the phone, sends it a test and turns them off (`src/alerts.ts`). A phone that can't get them says why.
+A phone with alerts on gets one when no picture has come for the receiver's limit, and one when they are back: the receiver asks at `/varsel`
+([below](#alerts)), and `src/alerts.server.ts` writes the words and sends them by web push. `public/sw.js` shows what comes and keeps the last one of each
+kind on the phone, so «Fjøset» can say «Varsel sendt 02:44» without asking anybody. «På» holds only while the phone allows alerts and the app last said that
+it has the phone; it asks once each time the app is loaded, and when «Varsler» is opened. «Gården» links to the page, and so does «Fjøset» on a phone that gets
+none. It needs the key pair under «Put it online», also with `pnpm dev`.
 
 «Natta», `/natta`, has the first picture of each ten minutes, newest first, with each gap of more than 10 minutes where it was: four hours at
 first and four more for each tap on «Vis fire timer til», up to 24.
@@ -83,7 +87,7 @@ curl -X POST -H "Authorization: Bearer $KEY" http://127.0.0.1:4110/invitasjon
 
 Each person has their own access (ADR 0010). An invitation, a link or a QR code from «Hvem er med», lets one person in with a tap and a name, once and
 within 24 hours. A PC or a new phone gets in as the same person with a yes from a phone that is in. «Fjern» shuts that person out at the next question.
-The first link, and one when every phone is lost, comes from `sudo lammevakt-inviter https://<the app>` on the receiver's machine.
+The first link, and one when every phone is lost, comes from `sudo lammevakt-inviter` on the receiver's machine.
 
 `src/start.ts` puts one check, `src/door.server.ts`, in front of every address, so an address added later is shut too. Open to all are only `/inn` with
 its four questions, the files in `public/` and the built scripts and styles. An address the framework can't read, such as `/%E0%A4%A`, gets its short
@@ -118,10 +122,10 @@ For the owner, in this order:
    npx web-push@4.0.0 generate-vapid-keys
    ```
 
-   A new pair ends every phone's subscription, so each phone must then turn alerts on again.
-   A phone that had them on does not notice yet: «Varsler» still says «Varsler er på», without a button (#20).
+   A new pair ends every phone's subscription. Each phone says so the next time the app is loaded, and must then turn alerts on again.
 
-3. **Put the app online**: deploy `main`, and open the link from `sudo lammevakt-inviter https://<the app>` on the receiver's machine. What it says when a setting is wrong:
+3. **Put the app online**: deploy `main`, and open the link from `sudo lammevakt-inviter` on the receiver's machine.
+   On each phone, turn alerts on under «Gården», «Varsler», and see that the test comes. What it says when a setting is wrong:
 
    | It says | Look at |
    | --- | --- |
@@ -129,6 +133,7 @@ For the owner, in this order:
    | «Får ikke kontakt med Lammevakt» on «Fjøset» alone | `CAMERA` is wrong, when it is there from the start. The log says why |
    | «Lam født 03:12 er ikke lagret.» for every mark, and «Får ikke kontakt med Lammevakt» on «Merkinger» | `DATABASE_URL` is missing or wrong. All else works. The log says why, without the address |
    | «Ikke slått på. Får ikke kontakt med Lammevakt.» on «Varsler» | `VAPID_PUBLIC_KEY` or `VAPID_PRIVATE_KEY` is missing or wrong, or they are not from the same pair, or `DATABASE_URL` is wrong. All else works. The log says which, without the keys. When the log says nothing, the phone could not subscribe or could not reach the app |
+   | «Ikke sendt. Får ikke kontakt med Lammevakt.» on «Varsler» | the log has the push service's host and what it answered. `404` or `410`: the phone is forgotten; open «Varsler» again and send one more |
 
 ### Let Claude see the barn
 
@@ -224,6 +229,21 @@ After a try of the farm's code the app sends `POST /code/right` or `POST /code/w
 | `200 {"answer": "in", "until": null}` | let the phone in |
 | `200 {"answer": "wrong", "until": null}` | it was wrong, and has been counted |
 | `200 {"answer": "refused", "until": "2027-04-07T01:22:20.000Z"}` | too many wrong ones: no code is taken before `until` |
+
+### Alerts
+
+With `app` under `[alerts]` in its settings the receiver watches for silence (`receiver/receiver/watch.py`): a minute after it starts, and then every
+10 seconds. When the last picture is `minutes` old it asks the app at `/varsel`, with the key the two share and only over HTTPS, and asks again
+until the app answers that every phone has been told: every 30 seconds for an hour, then every 15 minutes. When pictures are back it asks once more,
+with the time of the first one, and gives up after a day or when a new gap begins. What has been told is in its database, so a restart repeats nothing.
+A camera that has never sent gives no alert. `GET /alerts` gives `{"minutes": 10}`.
+
+| The log says | Look at |
+| --- | --- |
+| `no alerts are sent: …` at the start | `app` is missing under `[alerts]`. Pictures are taken as before |
+| `alert not taken …: the app answered 401` | `RECEIVER_KEY` in the app is not the key in the settings, or the app is older than its alerts |
+| `alert not taken …: the app answered 503` | a phone was not reached, or the key pair or the database is wrong. The app's log says which |
+| `alert not taken …: the answer is not the app's` | the address belongs to something else |
 
 ### Set up the camera from the phone
 

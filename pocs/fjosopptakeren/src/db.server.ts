@@ -66,6 +66,7 @@ const SCHEMA = `do $$ begin
   alter table mark add column if not exists person_id int references person; -- null: from before, or a phone with the farm's code
   alter table phone add column if not exists access_id int references access;
   alter table phone add column if not exists told_gap timestamptz; -- when the gap began that it was last told about
+  alter table phone add column if not exists told_end timestamptz; -- when that gap ended, once it has been told that too
 end $$`
 
 let db: Promise<Database> | undefined
@@ -182,6 +183,29 @@ export async function storePhone({ endpoint, p256dh, auth }: Phone, access?: num
   )
   return phone as { id: number }
 }
+
+type Reachable = Phone & { id: number }
+
+/** The phone with this address, when the one who asks has it. `access` is missing for a phone with only the farm's code. */
+export async function findPhone(endpoint: string, access?: number) {
+  const [phone] = await read('The phone is not read', 'select id, endpoint, p256dh, auth from phone where endpoint = $1 and access_id is not distinct from $2', [endpoint, access ?? null], LIST_PATIENCE)
+  return phone as Reachable | undefined
+}
+
+/** The phones that have not been told of this gap, or of its end when it has one. None whose person is removed, so «Angre» gives them back. */
+export const phonesToTell = (from: number, to: number | null) =>
+  read(
+    'The phones are not read',
+    `select phone.id, endpoint, p256dh, auth from phone left join access on access.id = access_id left join person on person.id = person_id
+     where removed_at is null and (told_gap is distinct from $1::timestamptz or ($2::timestamptz is not null and told_end is distinct from $2::timestamptz))`,
+    [new Date(from).toISOString(), to && new Date(to).toISOString()],
+    LIST_PATIENCE,
+  ) as Promise<Reachable[]>
+
+export const markTold = (ids: number[], from: number, to: number | null) =>
+  change('Who was told is not stored', database(), 'update phone set told_gap = $2, told_end = $3 where id = any($1::int[])', [ids, new Date(from).toISOString(), to && new Date(to).toISOString()])
+
+export const forgetPhones = (endpoints: string[]) => change('The phone is not forgotten', database(), 'delete from phone where endpoint = any($1::text[])', [endpoints], isBehind)
 
 /** `isDone`: says of an error that there was nothing to change. */
 async function change(failure: string, connection: Promise<Database>, sql: string, params: unknown[], isDone = (_error: unknown) => false) {

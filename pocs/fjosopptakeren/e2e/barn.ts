@@ -1,5 +1,5 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
-import { createECDH, createHash, randomBytes, scryptSync } from 'node:crypto'
+import { createDecipheriv, createECDH, createHash, hkdfSync, randomBytes, scryptSync } from 'node:crypto'
 import { once } from 'node:events'
 import { linkSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer as createHttpServer, type IncomingHttpHeaders } from 'node:http'
@@ -41,6 +41,27 @@ http.server.BaseHTTPRequestHandler.date_time_string = lambda self, at=None: said
 from receiver.__main__ import main
 main()`
 
+/** Put before the receiver: then it looks for silence at once and often, and tries again after a second. */
+const HURRIED = `
+import receiver.watch
+receiver.watch.START, receiver.watch.LOOK, receiver.watch.OFTEN = 0, 0.3, 1
+`
+
+/** The keys a stand-in phone subscribes with, and what reads an alert that was made for them (RFC 8291). */
+export function makePhone() {
+  const mine = createECDH('prime256v1'), p256dh = mine.generateKeys(), auth = randomBytes(16)
+  const read = (body: Buffer) => {
+    const salt = body.subarray(0, 16), theirs = body.subarray(21, 21 + body[20]), locked = body.subarray(21 + body[20])
+    const derive = (key: Buffer, salt: Buffer, info: string | Buffer, length: number) => Buffer.from(hkdfSync('sha256', key, salt, info, length))
+    const secret = derive(mine.computeSecret(theirs), auth, Buffer.concat([Buffer.from('WebPush: info\0'), p256dh, theirs]), 32)
+    const opener = createDecipheriv('aes-128-gcm', derive(secret, salt, 'Content-Encoding: aes128gcm\0', 16), derive(secret, salt, 'Content-Encoding: nonce\0', 12))
+    opener.setAuthTag(locked.subarray(-16))
+    const text = Buffer.concat([opener.update(locked.subarray(0, -16)), opener.final()]).toString()
+    return JSON.parse(text.slice(0, text.lastIndexOf('\x02')))
+  }
+  return { p256dh: p256dh.toString('base64url'), auth: auth.toString('base64url'), read }
+}
+
 /** Put before the receiver: then it answers as the one from before it kept a list of who is in. */
 const OLD_RECEIVER = `
 import http.server
@@ -62,6 +83,14 @@ export type Barn = {
     asked: { path: string; headers: IncomingHttpHeaders; body: any }[]
     /** How it answers from now on: at first as if it is down. */
     answer: () => { status?: number; body: unknown } | Promise<{ status?: number; body: unknown }>
+  }
+  /** The stand-in for the phones' push services. */
+  push: {
+    url: string
+    /** What it has been given, in order. `path` says for which phone. */
+    got: { path: string; headers: IncomingHttpHeaders; body: Buffer }[]
+    /** The status it answers for a phone from now on, or nothing to give no answer. */
+    answer: (path: string) => number | undefined
   }
   /** What the app has written to its output. */
   log: () => string
@@ -102,10 +131,12 @@ export type Barn = {
 }
 
 /** Runs the real receiver and the built app. The phone is in as Ola, unless `letIn` is false. */
-export const test = base.extend<{ barn: Barn; letIn: boolean; oldReceiver: boolean; farmCode: string; appKey: string; databaseUrl: string; preload: string; keyPair: { public: string; private: string }; claudeSettings: Record<string, string> }>({
+export const test = base.extend<{ barn: Barn; letIn: boolean; oldReceiver: boolean; watches: boolean; farmCode: string; appKey: string; databaseUrl: string; preload: string; keyPair: { public: string; private: string }; claudeSettings: Record<string, string> }>({
   letIn: [true, { option: true }],
   /** The receiver is from before the app. */
   oldReceiver: [false, { option: true }],
+  /** The receiver looks for silence, and has the app's address. */
+  watches: [false, { option: true }],
   farmCode: [` ${CODE}\n`, { option: true }],
   /** The receiver's key as the app has it. */
   appKey: [KEY, { option: true }],
@@ -115,11 +146,11 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; oldReceiver: boole
   keyPair: [makeKeyPair(), { option: true }],
   /** The two settings that let Claude see the barn. Empty, also when the machine that runs the tests has them. */
   claudeSettings: [{}, { option: true }],
-  barn: async ({ request, context, letIn, oldReceiver, farmCode, appKey, databaseUrl, preload, keyPair, claudeSettings }, use) => {
-    const [app, http, ftp, api] = await freePorts(4)
+  barn: async ({ request, context, letIn, oldReceiver, watches, farmCode, appKey, databaseUrl, preload, keyPair, claudeSettings }, use) => {
+    const [app, http, ftp, api, pushes] = await freePorts(5)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
-    writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\npassive_address = "203.0.113.5"\n[cameras]\ncam-1 = "made-up"\n`)
+    writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\npassive_address = "203.0.113.5"\n${watches ? `[alerts]\napp = "http://127.0.0.1:${app}"\n` : ''}[cameras]\ncam-1 = "made-up"\n`)
     const claude: Barn['claude'] = { asked: [], answer: () => ({ status: 529, body: { type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } } }) }
     const standIn = createHttpServer(async (question, reply) => {
       let body = ''
@@ -129,6 +160,15 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; oldReceiver: boole
       reply.writeHead(status, { 'content-type': 'application/json' }).end(typeof says === 'string' ? says : JSON.stringify(says))
     }).listen(api, '127.0.0.1')
     await once(standIn, 'listening')
+    const push: Barn['push'] = { url: `http://127.0.0.1:${pushes}`, got: [], answer: () => 201 }
+    const pushService = createHttpServer(async (question, reply) => {
+      const parts: Buffer[] = []
+      for await (const part of question) parts.push(part)
+      push.got.push({ path: question.url!, headers: question.headers, body: Buffer.concat(parts) })
+      const status = push.answer(question.url!)
+      if (status) reply.writeHead(status).end()
+    }).listen(pushes, '127.0.0.1')
+    await once(pushService, 'listening')
     const receiverUrl = `http://127.0.0.1:${http}`
     const env: NodeJS.ProcessEnv = {
       ...process.env, ANTHROPIC_API_KEY: '', CLAUDE_SEES_BARN: '', ...claudeSettings, CLAUDE_STAND_IN: `http://127.0.0.1:${api}`,
@@ -136,7 +176,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; oldReceiver: boole
     }
     if (preload) env.NODE_OPTIONS = `--import data:text/javascript,${encodeURIComponent(preload)}`
     // Its own process group, since uv starts the receiver as a child.
-    const startReceiver = (isOld: boolean) => spawn('uv', ['run', '--frozen', 'python', '-c', (isOld ? OLD_RECEIVER : '') + RECEIVER, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
+    const startReceiver = (isOld: boolean) => spawn('uv', ['run', '--frozen', 'python', '-c', (isOld ? OLD_RECEIVER : '') + (watches ? HURRIED : '') + RECEIVER, settings], { cwd: 'receiver', detached: true, stdio: 'ignore' })
     let receiver = startReceiver(oldReceiver)
     let log = ''
     const startApp = () => {
@@ -184,6 +224,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; oldReceiver: boole
         url,
         receiver: receiverUrl,
         claude,
+        push,
         log: () => log,
         async receivedAt() {
           const answer = await request.get(`${receiverUrl}/cameras/cam-1/newest`, { headers: { authorization: `Bearer ${KEY}` } })
@@ -259,6 +300,8 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; oldReceiver: boole
       server.kill('SIGKILL')
       standIn.close()
       standIn.closeAllConnections()
+      pushService.close()
+      pushService.closeAllConnections()
       if (receiver.exitCode === null) process.kill(-receiver.pid!, 'SIGKILL')
       rmSync(folder, { recursive: true, force: true })
     }

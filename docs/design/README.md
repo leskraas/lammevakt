@@ -265,6 +265,9 @@ button moves.
 «Søye 2417: 10 min igjen til 2 timer», then «Pressveer i 1 t 50 min. Grense
 2–3 timer.» The 3-hour alert counts past 2 hours, so it has its own words:
 «Søye 2417: pressveer i 3 timer».
+When pictures stop: «Ingen bilder siden 02:34», «Grense 10 min uten bilder.» When they are back: «Bildene er tilbake», «Borte i 37 min,
+02:34–03:11.» From 20 hours on the start has its date: «Borte i 52 t 9 min, siden 4. april 20:08.» The test: «Prøvevarsel», «Varsler når fram
+til denne telefonen.» Where `screens.html` draws other words, these win.
 
 **Tabs** (`lv-tabs`). Fjøset, Natta, Fødsler, Varsler. For the merged app only:
 a POC on its own has no tabs.
@@ -287,8 +290,8 @@ shapes are used for nothing else.
 ## Open
 
 - Does the camera send pictures when nothing moves? If not, a calm barn looks
-  blind and the 10-minute blind alert fires falsely. Test it on the first
-  farm's camera before building that alert.
+  blind and the blind alert fires falsely. Its limit is a setting on the
+  receiver; the numbers from the farm decide whether 10 minutes holds.
 - Dark only is untested in daylight.
 - Nothing here has been tried on a real phone, or in a barn at night.
 - The app icon and the name are proposals.

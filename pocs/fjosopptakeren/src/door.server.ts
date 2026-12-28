@@ -10,7 +10,7 @@ export type Who = { access: number } | { farm: true } | { receiver: true }
 /** What is open to anybody, and holds nothing of the farm's: the invitation page and what it asks. Exact, so all else is shut. */
 const OPEN = ['GET /inn', 'POST /inn/hvem', 'POST /inn/bli-med', 'POST /inn/bank', 'POST /inn/svar']
 /** What the receiver may ask, with the key it shares with the app, and nobody else (ADR 0011). */
-const FOR_RECEIVER = ['POST /invitasjon']
+const FOR_RECEIVER = ['POST /invitasjon', 'POST /varsel']
 
 const digest = (text: string) => createHash('sha256').update(text).digest()
 const same = (a: string, b: string) => timingSafeEqual(digest(a), digest(b))
