@@ -45,14 +45,15 @@ export function makeKeyPair() {
 
 /** Runs the receiver with the clock a test has set, or the machine's own until then. */
 const RECEIVER = `
-import sys, http.server, receiver.progress, receiver.store, receiver.tries
+import sys, http.server, receiver.progress, receiver.store, receiver.tries, receiver.watch
 from pathlib import Path
 class Clock(receiver.store.datetime):
     @classmethod
     def now(cls, tz=None):
         said = Path(sys.argv[1] + ".clock")
         return cls.fromisoformat(said.read_text()) if said.exists() else super().now(tz)
-receiver.progress.datetime = receiver.store.datetime = receiver.tries.datetime = Clock
+receiver.progress.datetime = receiver.store.datetime = receiver.tries.datetime = receiver.watch.datetime = Clock
+receiver.watch.FIRST_LOOK = receiver.watch.LOOK_EVERY = receiver.watch.ASK_AGAIN = 0.5 # seconds
 said_at = http.server.BaseHTTPRequestHandler.date_time_string
 http.server.BaseHTTPRequestHandler.date_time_string = lambda self, at=None: said_at(self, at or Clock.now().timestamp())
 from receiver.__main__ import main
@@ -102,9 +103,11 @@ export type Barn = {
 }
 
 /** Runs the real receiver and the built app. The phone is in as «Ola», or with `farm` by the farm's old code and without a name, unless `letIn` is false. */
-export const test = base.extend<{ barn: Barn; letIn: boolean | 'farm'; farmCode: string; appKey: string; databaseUrl: string; preload: string; keyPair: { public: string; private: string }; claudeSettings: Record<string, string> }>({
+export const test = base.extend<{ barn: Barn; letIn: boolean | 'farm'; alerts: boolean; farmCode: string; appKey: string; databaseUrl: string; preload: string; keyPair: { public: string; private: string }; claudeSettings: Record<string, string> }>({
   letIn: [true, { option: true }],
   farmCode: [` ${CODE}\n`, { option: true }],
+  /** The receiver has the app's address, and asks for alerts after 10 minutes without pictures. */
+  alerts: [false, { option: true }],
   /** The receiver's key as the app has it. */
   appKey: [KEY, { option: true }],
   databaseUrl: ['memory', { option: true }],
@@ -113,11 +116,11 @@ export const test = base.extend<{ barn: Barn; letIn: boolean | 'farm'; farmCode:
   keyPair: [makeKeyPair(), { option: true }],
   /** The two settings that let Claude see the barn. Empty, also when the machine that runs the tests has them. */
   claudeSettings: [{}, { option: true }],
-  barn: async ({ request, context, letIn, farmCode, appKey, databaseUrl, preload, keyPair, claudeSettings }, use) => {
+  barn: async ({ request, context, letIn, alerts, farmCode, appKey, databaseUrl, preload, keyPair, claudeSettings }, use) => {
     const [app, http, ftp, api] = await freePorts(4)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
-    writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\npassive_address = "203.0.113.5"\n[cameras]\ncam-1 = "made-up"\n`)
+    writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\npassive_address = "203.0.113.5"\n[cameras]\ncam-1 = "made-up"\n${alerts ? `[alerts]\napp = "http://127.0.0.1:${app}"\n` : ''}`)
     const claude: Barn['claude'] = { asked: [], answer: () => ({ status: 529, body: { type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } } }) }
     const standIn = createHttpServer(async (question, reply) => {
       let body = ''

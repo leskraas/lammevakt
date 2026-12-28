@@ -18,3 +18,4 @@
 .lv-heading:focus { outline: none; }
 @media (max-width: 280px) { .lv-code { width: 150px; } .lv-page .lv-rows .lv-row > .lv-face + span { flex: 1 1 calc(100% - 60px); } .lv-page .lv-rows .lv-row:has(> .lv-face) { flex-wrap: wrap; } .lv-face ~ .lv-word { margin-left: auto; } .lv-numbered li { align-items: flex-start; } .lv-page .lv-foot { padding-bottom: 16px; } }
 @media (prefers-contrast: more) { .lv-rows > .lv-out > .lv-row > :is(i, span) { opacity: 1; } }
+.lv-said { display: flex; align-items: center; gap: 8px; min-height: 26px; }

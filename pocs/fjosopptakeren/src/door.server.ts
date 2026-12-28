@@ -14,7 +14,7 @@ const LATER = 'lammevakt-senere'
 /** What a stranger may ask, exactly: the invitation page and its own questions. Each of those judges for itself. */
 const OPEN = ['GET /inn', 'POST /inn/hvem', 'POST /inn/bli-med', 'POST /inn/bank', 'POST /inn/svar']
 /** What the receiver may ask, with the key the two share (ADR 0011). No phone opens these, and the key opens nothing else. */
-const FOR_RECEIVER = ['POST /invitasjon']
+const FOR_RECEIVER = ['POST /invitasjon', 'POST /varsel']
 
 /** The farm's code, or null without one: then the old way in is shut, as it will be for good. */
 function farmCode() {

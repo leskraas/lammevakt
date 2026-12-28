@@ -9,14 +9,8 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .app import Stay
 from .settings import load
-
-
-class _Stay(urllib.request.HTTPRedirectHandler):
-    """The key goes to the one address in the settings, and nowhere it points."""
-
-    def redirect_request(self, *args):
-        return None
 
 
 def _app(settings_file, given):
@@ -40,7 +34,7 @@ def main():
         key = load(sys.argv[1]).key
         app = _app(*sys.argv[1:], *[None] * (3 - len(sys.argv)))
         question = urllib.request.Request(f"{app}/invitasjon", method="POST", data=b"", headers={"Authorization": f"Bearer {key}"})
-        with urllib.request.build_opener(_Stay).open(question, timeout=20) as answer:
+        with urllib.request.build_opener(Stay).open(question, timeout=20) as answer:
             link = json.load(answer)["link"]
     except urllib.error.HTTPError as error:
         with error:

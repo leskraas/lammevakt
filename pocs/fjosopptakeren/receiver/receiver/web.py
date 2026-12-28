@@ -43,7 +43,7 @@ def _ten_minutes(text):
         return None
 
 
-def web_server(settings, store, progress, access):
+def web_server(settings, store, progress, access, watch):
     tries = CodeTries()
     passes = Passes()
     accounts = {camera: {"port": settings.ftp_address[1], "user": camera, "password": password} for camera, password in settings.cameras.items()}
@@ -68,6 +68,8 @@ def web_server(settings, store, progress, access):
                 return self._answer(200, *OPEN[self.path], OPEN_HEADERS)
             if self.path == PASS:
                 return self._setup_for_pass()
+            if self.path == "/alerts":
+                return self._json(200, watch.state())
             match = re.fullmatch(r"/cameras/([^/]+)/(newest|day|week|setup|(pictures|ten-minutes)/([^/]+))", self.path)
             start = _ten_minutes(match[4]) if match and match[3] == "ten-minutes" else None
             if not match or (match[3] == "ten-minutes" and not start):

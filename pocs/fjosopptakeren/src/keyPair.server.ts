@@ -14,11 +14,15 @@ function fault(publicKey: string, privateKey: string) {
   if (pair.getPublicKey('base64url') !== publicKey) return 'VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY do not belong together'
 }
 
-/** The public key of the pair for web push, which each phone gets. When a setting is wrong, only the log says why. */
-export function publicKey() {
-  const key = (process.env.VAPID_PUBLIC_KEY ?? '').trim()
-  const wrong = fault(key, (process.env.VAPID_PRIVATE_KEY ?? '').trim())
-  if (!wrong) return key
+/** The pair the alerts are signed with. When a setting is wrong, only the log says why. */
+export function keyPair() {
+  const publicKey = (process.env.VAPID_PUBLIC_KEY ?? '').trim()
+  const privateKey = (process.env.VAPID_PRIVATE_KEY ?? '').trim()
+  const wrong = fault(publicKey, privateKey)
+  if (!wrong) return { publicKey, privateKey }
   console.error(wrong)
   throw new Error('No key pair')
 }
+
+/** The half that each phone gets. */
+export const publicKey = () => keyPair().publicKey

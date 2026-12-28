@@ -107,6 +107,11 @@ class Store:
             ).fetchall()
         return (*found[0], len(found) == 1) if found else None
 
+    def first_after(self, camera, at):
+        """The time of the first picture received after this one, or None."""
+        with closing(self._db()) as db:
+            return db.execute("SELECT min(received_at) FROM pictures WHERE camera = ? AND received_at > ?", (camera, at)).fetchone()[0]
+
     def day(self, camera):
         now = datetime.now(UTC)
         start = as_text(now - timedelta(days=1))
