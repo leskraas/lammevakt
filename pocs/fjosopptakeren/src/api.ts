@@ -1,4 +1,5 @@
 import { createServerFn } from '@tanstack/react-start'
+import { lookAtPicture, mayLook } from './claude.server'
 import { setResponseHeader } from '@tanstack/react-start/server'
 import { dropMark, listMarks, storeMark, storePhone } from './db.server'
 import { publicKey } from './keyPair.server'
@@ -6,6 +7,7 @@ import { numbers, type Numbers } from './numbers'
 import { askCamera, farmCamera, helperPageUrl, receiverHost, toTime } from './receiver.server'
 import { isTen } from './times'
 
+export type { Sight } from './claude.server'
 export type Picture = { id: string; receivedAt: number }
 /** The last picture before more than 10 minutes without any, and the first after, or null while it goes on. */
 export type Gap = { from: number; to: number | null }
@@ -26,8 +28,8 @@ const askNewest = () =>
 
 export const newest = createServerFn().handler(askNewest)
 
-/** How far the camera has come: the last time of each, or null when it has not happened since the receiver started. `reason` is the word in the receiver's log. */
-export type Reached = Newest & { loggedInAt: number | null; wrongPasswordAt: number | null; notStored: { at: number; reason: string } | null }
+/** How far the camera has come: the last time of each, or null when it has not happened since the receiver started. `reason` is the word in the receiver's log. `mayLook`: Claude may be asked about the farm's pictures. */
+export type Reached = Newest & { loggedInAt: number | null; wrongPasswordAt: number | null; notStored: { at: number; reason: string } | null; mayLook: boolean }
 
 /** The receiver's answer also holds the account's password, which goes no further than here: only `account` gives it. */
 export const reached = createServerFn().handler(async (): Promise<Reached> => {
@@ -39,8 +41,16 @@ export const reached = createServerFn().handler(async (): Promise<Reached> => {
       notStored: notStored && { at: toTime(notStored.at), reason: String(notStored.reason) },
     }
   })])
-  return { ...seen, ...setup }
+  return { ...seen, ...setup, mayLook: mayLook() }
 })
+
+/** Asks Claude about one picture. A POST, since each costs the owner money. */
+export const look = createServerFn({ method: 'POST' })
+  .validator((id: string) => {
+    if (!/^[0-9a-f]{32}$/.test(id)) throw new Error('Not a picture')
+    return id
+  })
+  .handler(({ data }) => lookAtPicture(data))
 
 /** The address of the page that finds the camera and sets it up. Each has a pass of its own, for 15 minutes. */
 export const helperPage = createServerFn({ method: 'POST' }).handler(helperPageUrl)

@@ -12,9 +12,14 @@ export const Num = ({ ms, words, over }: { ms: number; words: string; over?: boo
   </p>
 )
 
+type Shown = Pick<ReturnType<typeof useNewest>, 'picture' | 'age' | 'state'>
+
+/** Whether the picture is too old to show the barn as it is now. */
+export const isOld = ({ age, state }: Omit<Shown, 'picture'>) => state === 'blind' || (state !== 'seeing' && age >= MINUTE)
+
 /** The newest picture, dimmed and tagged when it is old, or the dashed frame without one. */
-export function Shot({ picture, age, state }: Pick<ReturnType<typeof useNewest>, 'picture' | 'age' | 'state'>) {
-  const old = state === 'blind' || (state !== 'seeing' && age >= MINUTE)
+export function Shot({ picture, age, state }: Shown) {
+  const old = isOld({ age, state })
   const at = picture && clockTime(picture.receivedAt, age)
   return (
     <div className="lv-shot">

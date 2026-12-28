@@ -221,7 +221,12 @@ main > .tall + .lv-way { margin-bottom: calc(16px + env(safe-area-inset-bottom))
 .connect .setup { flex: 1; display: flex; flex-direction: column; } .ways { padding: 0 16px 8px; } .ways .lv-unsaved { margin-bottom: 16px; } /* at the bottom, so what comes above does not move it where there is room */
 .where { min-height: 76px; } /* two lines and the fact, so the list stands still */
 @media (max-width: 250px) { .where { min-height: 146px; } } /* text at 200 % */
+.sees { min-height: 71px; } /* the longest words, one line and two, so nothing below moves */
+@media (max-width: 359px) { .sees { min-height: 96px; } }
+@media (max-width: 300px) { .sees { min-height: 119px; } } /* text at 150 % */
+@media (max-width: 250px) { .sees { min-height: 166px; } } /* text at 200 % */
 .setup .lv-list { margin: 8px 0 0; padding: 0 16px; list-style: none; }
+.setup .sees + .lv-list { margin-top: 16px; }
 .row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 4px 0; color: var(--muted); }
 .row + .row { border-top: 1px solid var(--line); }
 .done { color: var(--text); }
@@ -233,11 +238,18 @@ main > .tall + .lv-way { margin-bottom: calc(16px + env(safe-area-inset-bottom))
 @media (max-width: 250px) { .row { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 8px; } .setup .lv-list { padding: 0 12px; } .row-time { grid-column: 2; width: auto; min-height: 2.7em; margin: 0; text-align: left; } }
 .setup .lv-unsaved { margin-top: 16px; }
 .setup .lv-btn { margin-top: 16px; }
+.setup .not-right { min-height: 60px; } .setup .not-right .lv-btn { margin-top: 4px; } /* the button's room, also without it */
 .connect > .lv-way { flex: none; margin: 0 0 env(safe-area-inset-bottom); }
 .until-login { margin-top: 6px; }
 .connect:has(> .lv-way) .setup { min-height: 330px; } /* room for the longest message, so the link stands still */
 @media (max-width: 358px) { .connect:has(> .lv-way) .setup { min-height: 351px; } .connect:has(.step-nav) .where { min-height: 117px; } } /* one line more in both: the message, and what to look at before the login */
+@media (max-width: 300px) { .connect:has(> .lv-way) .setup { min-height: 373px; } } /* text at 150 % */
 @media (max-width: 250px) { .connect:has(> .lv-way) .setup { min-height: 542px; } .connect:has(.step-nav) .where { min-height: 162px; } } /* text at 200 % */
+.connect:has(> .lv-way) .setup:has(.sees) { min-height: calc(409px + var(--new, 0px)); } /* «Koble til kamera»: also the room for what Claude sees */
+@media (max-width: 359px) { .connect:has(> .lv-way) .setup:has(.sees) { min-height: calc(455px + var(--new, 0px)); } }
+@media (max-width: 300px) { .connect:has(> .lv-way) .setup:has(.sees) { min-height: calc(500px + var(--new, 0px)); } }
+@media (max-width: 250px) { .connect:has(> .lv-way) .setup:has(.sees) { min-height: calc(716px + var(--new, 0px)); } }
+.setup:has(.lv-main) { --new: 72px; } .setup:has(.not-right) { --new: 132px; } /* «Ferdig» and «Stemmer ikke» bring their own room, so the buttons below move once, with the new picture, and no message moves them again */
 
 /* The PC way */
 .step-of { padding: 0 16px; }

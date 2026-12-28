@@ -4,7 +4,7 @@ import { asksFor, downloadsOf, expectGoodPage, KEY, test, type Barn } from './ba
 test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to anything
 
 const inTime = { timeout: 15_000 }
-const status = (page: Page) => page.getByRole('status')
+const status = (page: Page) => page.getByRole('status').first() // the last one is what Claude sees
 /** The two rows as they read: the ring, the words and the time. */
 const rows = (page: Page) => page.locator('.setup li').evaluateAll((all) => all.map((row) => [row.querySelector('[role=img]')!.getAttribute('aria-label'), ...[...row.children].slice(1).map((part) => part.textContent)].join(' | ')))
 /** Where the picture and the rows stand on a phone, a small one and one with the text at 200 %. */

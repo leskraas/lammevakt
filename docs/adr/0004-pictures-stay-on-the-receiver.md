@@ -1,6 +1,6 @@
 # Pictures stay on the receiver, and the app asks for them
 
-Status: Accepted · 2026-12-22 (the owner, @leskraas, answered «yes» to the spec of [#1](https://github.com/leskraas/lammevakt/issues/1)) · narrows ADR 0002
+Status: Accepted · 2026-12-22 (the owner, @leskraas, answered «yes» to the spec of [#1](https://github.com/leskraas/lammevakt/issues/1)) · narrows ADR 0002 · narrowed by ADR 0008 (Claude may see one, with a key and a separate yes)
 
 ADR 0002 has the receiver tell the app about each new picture. A call and a
 database row per picture would keep Neon awake all day: about 180 compute
