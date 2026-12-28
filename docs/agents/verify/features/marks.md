@@ -42,7 +42,8 @@ On «Fjøset», and in the ten minutes, where they mark the picture shown.
 Not here yet: «Prøv igjen» for a mark that is not stored, «Fjern» in the list, seconds for two marks of the same kind in the same minute, and a way
 from a row to its pictures (#19). The bar tells about one mark: one that is not stored takes it, and a new tap takes it back. So a mark that is not
 taken back leaves the bar, and is still stored, when another then fails to be stored (#149), or when the page is left before the answer (#151):
-then only «Merkinger» shows it. A mark that fails to be stored after the page is left is told about nowhere, and «Merkinger» lists what is
+then only «Merkinger» shows it. A reload while «Angre» is on its way forgets that it was tapped: the same button on the same picture then says «Lagret»
+about the old mark, which that «Angre» still takes. A mark that fails to be stored after the page is left is told about nowhere, and «Merkinger» lists what is
 stored without it, or says «Ingen merkinger ennå» (#151).
 
 ## How to get to it
@@ -58,8 +59,7 @@ Launch as [newest-picture.md](newest-picture.md) says, with `DATABASE_URL=memory
 - No answer that was stored all the same: `route.fetch()` without `fulfill`, then tap again. The `id` is the same.
 - `getByRole('status').last().getByRole('button')` is «Angre» or «Prøv igjen». Both send a POST to `/_serverFn/` with the mark's `id`.
 - Is a mark still there? Send its save once more with the same address, headers and body, from the page: the same `id` means yes, a new one
-  that it was gone. Each time stores the mark again, so do it last. In the ten minutes send the first save, not one with `anew`, which
-  always gives a new `id`.
+  that it was gone. Each time stores the mark again, so do it last.
 - More than 60 seconds: move the phone's `Date.now` ahead. The script held back: `page.route('**/assets/*.js')`.
 - A wrong database: `DATABASE_URL=postgres://bruker:hemmelig@base.invalid/marks`, then search `$QA_DIR/app-log` for the host and the password.
 - Many marks, or old ones: catch one save, and send it again from the page with another kind and `at`, as `mark` in `e2e/merkinger.spec.ts` does.

@@ -89,13 +89,13 @@ export async function listMarks(camera: string): Promise<Mark[]> {
   }
 }
 
-/** Stores a mark, or finds the one that is there. `anew` gives that one a new id, so an «Angre» still on its way to the old id finds nothing. */
-export async function storeMark(camera: string, kind: Kind, at: number, anew: boolean): Promise<Mark> {
+/** Stores a mark, or finds the one that is there. */
+export async function storeMark(camera: string, kind: Kind, at: number): Promise<Mark> {
   const [mark] = await change(
     'The mark is not stored',
     withTable(),
-    // Without `anew` the update changes nothing: it makes the statement return the mark that is there.
-    `insert into mark (camera, kind, at) values ($1, $2, $3) on conflict (camera, kind, at) do update set ${anew ? 'id = default' : 'kind = excluded.kind'}
+    // The update changes nothing: it makes the statement return the mark that is there.
+    `insert into mark (camera, kind, at) values ($1, $2, $3) on conflict (camera, kind, at) do update set kind = excluded.kind
      returning ${COLUMNS}`,
     [camera, kind, new Date(at).toISOString()],
   )

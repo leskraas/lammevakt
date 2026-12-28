@@ -654,6 +654,25 @@ for (const end of ['goes through after the new mark is stored', 'is refused'] as
   })
 }
 
+test('in the ten minutes a new mark after «Angre» is one mark, also when a first try that got no answer is stored late', async ({ page, barn }) => {
+  await openTen(page, barn)
+  const sent = sentOf(page)
+  const saves = savesOf(page)
+  await born(page).tap()
+  await expectStored(page)
+  await angre(page).tap()
+  await expect(bar(page)).toBeEmpty()
+  await onSave(page, (route) => route.abort())
+  await born(page).tap()
+  await expect(bar(page)).toHaveText('Lam født 02:24:01 er ikke lagret.')
+  await page.unroute('**/_serverFn/**')
+  await born(page).tap()
+  await expectStored(page)
+  const [first, second] = await saves()
+  expect(second.id).not.toBe(first.id)
+  expect((await resend(page, sent[2])).id, 'so «Angre» still finds it').toBe(second.id)
+})
+
 test('the time under the buttons, and the one stored, is the picture asked for while it is on its way and when it can’t be fetched', async ({ page, barn }) => {
   await openTen(page, barn)
   await page.waitForLoadState('networkidle')

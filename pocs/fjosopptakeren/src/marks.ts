@@ -14,19 +14,19 @@ export type Tapped = { kind: Kind; at: number; state: 'saving' | 'stored' | 'fai
 
 /**
  * `tappedAt` is by the phone's own clock: what the receiver's says can jump at its first answer. `answered` ends when the last save of it has.
- * `undone`: «Angre» was tapped, so it no longer counts, whatever became of «Angre». `anew`: made in the place of such a mark, of the same picture.
+ * `undone`: «Angre» was tapped, so it no longer counts, whatever became of «Angre». `insteadOf`: the id of such a mark, of the same picture, that this one takes the place of.
  */
-type Mark = Tapped & { tappedAt: number; answered: Promise<void>; undone?: boolean; anew: boolean }
+type Mark = Tapped & { tappedAt: number; answered: Promise<void>; undone?: boolean; insteadOf?: number }
 
 /** The last mark of each kind made at the time of the tap, and each one made from a picture. They outlive the page, so a tap after a visit to «Natta» waits for the same answer. */
 const made = new Map<string, Mark>()
 
 async function save(mark: Mark) {
-  const { kind, at, anew } = mark
+  const { kind, at, insteadOf } = mark
   mark.state = 'saving'
   try {
-    // A picture's new mark has the moment of the one «Angre» takes back. It gets an id of its own, so «Angre» never takes it too, however late.
-    const { id } = await saveMark({ data: { kind, at, ...(anew && { anew }) }, signal: AbortSignal.timeout(MARK_PATIENCE) })
+    // A picture's new mark has the moment of the one «Angre» takes back. The save removes that one first, so the new one gets an id that «Angre» never finds, however late.
+    const { id } = await saveMark({ data: { kind, at, ...(insteadOf && { insteadOf }) }, signal: AbortSignal.timeout(MARK_PATIENCE) })
     mark.id = id
     mark.state = 'stored'
   } catch {
@@ -67,7 +67,7 @@ export function useMarks(moment: Moment) {
     let mark = made.get(key)
     // The same picture is the same mark however long after, a tap on «Fjøset» for a minute.
     const same = mark && !mark.undone && (fromPicture || Math.abs(tappedAt - mark.tappedAt) < MINUTE) // a clock set back is no new mark for hours
-    if (!mark || !same) made.set(key, (mark = { kind, at: Math.round(at), state: 'failed', tappedAt, answered: Promise.resolve(), anew: fromPicture && !!mark?.undone }))
+    if (!mark || !same) made.set(key, (mark = { kind, at: Math.round(at), state: 'failed', tappedAt, answered: Promise.resolve(), insteadOf: fromPicture && mark?.undone ? mark.id : undefined }))
     if (mark.state === 'failed') mark.answered = save(mark)
     setBar({ ...mark })
     await mark.answered
