@@ -95,7 +95,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; farmCode: string; 
     const [app, http, ftp, api] = await freePorts(4)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
-    writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\n[cameras]\ncam-1 = "made-up"\n`)
+    writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\npassive_address = "203.0.113.5"\n[cameras]\ncam-1 = "made-up"\n`)
     const claude: Barn['claude'] = { asked: [], answer: () => ({ status: 529, body: { type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } } }) }
     const standIn = createHttpServer(async (question, reply) => {
       let body = ''

@@ -79,6 +79,8 @@ address=$(outside getent ahostsv4 "$host" | awk 'NR == 1 { print $1 }')
 for file in kamera.html kamera.js kamera.css; do
   outside curl -sS -m 10 "http://$address/${file%.html}" | cmp - "receiver/$file" || fail "/${file%.html} at the address"
 done
+code=$(outside curl -s -m 10 -o /dev/null -w '%{http_code}' "http://$address/kamera/pass")
+[ "$code" = 401 ] || fail "/kamera/pass at the address answered $code without a pass"
 for path in /cameras/cam-1/newest /kamera/x; do
   code=$(outside curl -s -m 10 -o /dev/null -w '%{http_code} %{redirect_url}' "http://$address$path")
   [ "$code" = "308 https://$host$path" ] || fail "port 80 at the address answered $code for $path"

@@ -26,6 +26,16 @@ async function open(page: Page, barn: Barn) {
   await expect(page.getByRole('heading', { name: 'Kameraet har ikke logget inn ennå' })).toBeVisible()
 }
 
+test('the same status in «Bruk en PC» asks Claude nothing, and offers no «Ferdig»', async ({ page, barn }) => {
+  await page.goto(`${barn.url}kamera/pc?steg=5`)
+  await expect(page.getByRole('heading', { name: 'Kameraet har ikke logget inn ennå' })).toBeVisible()
+  await barn.upload(page, '#345')
+  await expect(page.getByRole('heading', { name: 'Første bilde er kommet' })).toBeVisible(inTime)
+  await page.waitForTimeout(2_000)
+  expect(barn.claude.asked).toEqual([])
+  await expect(done(page)).toHaveCount(0)
+})
+
 test('the first picture shows at once, then Claude says how many ewes it sees and which side of the pen is outside, and nothing moves', async ({ page, barn }) => {
   test.setTimeout(90_000)
   const answers: Promise<string>[] = []
@@ -56,6 +66,8 @@ test('the first picture shows at once, then Claude says how many ewes it sees an
   expect(body.output_config.format.schema.properties.outside.enum).toEqual(['left', 'right', 'near', 'far', 'none', 'unsure'])
   expect(Buffer.from(body.messages[0].content[0].source.data, 'base64').equals(sent), 'the picture from the receiver').toBe(true)
   expect((await Promise.all(answers)).join() + barn.log(), 'the key is in the log or the browser').not.toContain(CLAUDE_KEY)
+
+  await expect(page.locator('.lv-main'), 'one light button per screen').toHaveText('Ferdig')
 
   await done(page).tap()
   await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeVisible()

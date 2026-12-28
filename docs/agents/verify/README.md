@@ -8,6 +8,7 @@ phone viewport with Playwright, and what counts as evidence.
   Its page «Natta», the last day: [features/natta.md](features/natta.md).
   Its page «Tall for 7 dager»: [features/numbers.md](features/numbers.md).
   Its page «Koble til kamera»: [features/connect-camera.md](features/connect-camera.md).
+  «Bruk en PC» under it, the steps on a PC: [features/pc-way.md](features/pc-way.md).
   «Lam født nå» and «Måtte hjelpe», and its page «Merkinger»: [features/marks.md](features/marks.md).
   Its page «Varsler», which no page links to yet: [features/alerts.md](features/alerts.md).
   It opens with the farm's code: [features/farm-code.md](features/farm-code.md).
@@ -63,8 +64,10 @@ For «Fjøset», «Koble til kamera», «Natta» with its ten minutes, «Tall fo
 
 | What | Limit |
 | --- | --- |
-| Questions to `/_serverFn/` (GET) while «Fjøset» or «Koble til kamera» is open | 1 every 5 seconds, 0 while the phone is asleep, 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» unless one is on its way |
+| Questions to `/_serverFn/` (GET) while «Fjøset» or «Koble til kamera» is open | 1 every 5 seconds, 0 while the phone is asleep, 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» unless one is on its way; a tap on «Let etter kameraet» asks 1 POST, unless one is on its way |
 | Questions to `/_serverFn/` (POST) for each picture that comes while «Koble til kamera» is open, and for any other picture | 1 until «Stemmer ikke» is tapped, and none after; 0, as for all pictures without the two settings |
+| Questions to `/_serverFn/` (GET) from «Bruk en PC» | as «Koble til kamera» on the phone's address page and the last step, 1 when the FTP step opens and 1 for each tap on its «Prøv igjen», 0 on the other steps |
+| Questions to `/kamera/pass` from the receiver's page | 1 when the password step opens, 1 for each tap on «Send bilder hit», then 1 every 3 seconds until a login or the pass is out of time, at most 15 minutes; 0 without a pass |
 | Saves (POST to `/_serverFn/`) for each mark on «Fjøset», and questions to the database while «Fjøset» is open | 1, and 1 more for each new tap on one that is not stored; 0 |
 | Questions to `/_serverFn/` when «Merkinger» is opened, each with one query to the database, and pictures fetched, also with 60 marks | 1, and 1 for each tap on «Prøv igjen»; none when it becomes visible again; 0 pictures |
 | What takes a mark back (POST to `/_serverFn/`) | 1 for each tap on «Angre» or its «Prøv igjen», unless one is on its way |
@@ -75,7 +78,7 @@ For «Fjøset», «Koble til kamera», «Natta» with its ten minutes, «Tall fo
 | Small pictures (`/bilde/<id>`) fetched when «Natta» is opened at 390 × 844 with 17,280 pictures | 30 of 145 |
 | Questions to `/_serverFn/` from «Tall for 7 dager» | 1 when opened, 1 when it becomes visible again and 1 for each tap on «Prøv igjen», and only the last one still waits |
 | Pictures fetched when ten minutes are opened by their address, for each step on inside them, for the step into the next, and in a drag for each place the finger rests | at most 4 (that one, the next two and the previous one), 1, 2 and 4 |
-| Whole downloads of one picture (`/bilde/<id>`) while «Fjøset» or «Koble til kamera» is open, and from when «Natta» is opened until it is left, ten minutes included, counted apart. One given up on the way does not count | 1, 1 |
+| Whole downloads of one picture (`/bilde/<id>`) while «Fjøset», «Koble til kamera» or the last step of «Bruk en PC» is open, and from when «Natta» is opened until it is left, ten minutes included, counted apart. One given up on the way does not count | 1, 1 |
 | Requests for a picture that can't be fetched | 1 ahead, 1 each time it is stepped to, and 1 for each tap on «Prøv igjen» |
 | axe findings, `serious` or `critical`, in any state | 0 |
 

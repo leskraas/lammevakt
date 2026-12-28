@@ -80,7 +80,7 @@ $host {
 	import receiver
 }
 http://$address {
-	@kamera path /kamera /kamera.js /kamera.css
+	@kamera path /kamera /kamera.js /kamera.css /kamera/pass
 	handle @kamera {
 		import receiver
 	}
