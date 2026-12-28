@@ -299,11 +299,10 @@ test('an alert always shows something, and a tap opens Lammevakt where the alert
   await deliver(page, 'not JSON')
   await expect.poll(shown).toEqual([{ title: 'Lammevakt', body: 'Åpne Lammevakt og se fjøset.', tag: 'pictures', lang: 'nb' }])
 
-  const [worker] = page.context().serviceWorkers()
   const tap = async (open: string) => {
-    await deliver(page, { title: 'A', body: 'B', tag: 'pictures', open })
-    await expect.poll(async () => (await shown())[0].title).toBe('A')
-    await worker.evaluate(async () => {
+    await deliver(page, { title: `To ${open}`, body: 'B', tag: 'pictures', open })
+    await expect.poll(async () => (await shown()).map(({ title }) => title)).toEqual([`To ${open}`])
+    await page.context().serviceWorkers()[0].evaluate(async () => {
       const [notification] = await (self as unknown as { registration: ServiceWorkerRegistration }).registration.getNotifications()
       self.dispatchEvent(new (self as any).NotificationEvent('notificationclick', { notification }))
     })
