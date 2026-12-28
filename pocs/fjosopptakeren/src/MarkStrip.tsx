@@ -33,11 +33,11 @@ export function MarkStrip({ onlyUnsaved, onRetry }: { onlyUnsaved?: boolean; onR
 
 /** One button for all its words, so it keeps the focus from «Angre» to «Prøv igjen». */
 const StripButton = ({ busy, name, onTap, children }: { busy: boolean; name: string; onTap: () => void; children: string }) => (
-  <button className="lv-word" ref={useGoingButton(toTitle)} type="button" aria-disabled={busy} aria-label={name} onClick={onTap}>{children}</button>
+  <button className="lv-word" ref={useGoingButton(toTitle)} type="button" aria-busy={busy} aria-label={name} onClick={onTap}>{children}</button>
 )
 
 /** The same for a screen reader, in one place that is there on every page. */
 export function SaidOfMarks() {
   const said = useStrip()
-  return <p className="heard" role="status">{said && `${said.names}${said.state === 'stored' ? ' er lagret.' : said.state === 'saving' ? '' : endingOf[said.state]}`}</p>
+  return <p className="heard" aria-live="polite">{said && `${said.names}${said.state === 'stored' ? ' er lagret.' : said.state === 'saving' ? '' : endingOf[said.state]}`}</p>
 }

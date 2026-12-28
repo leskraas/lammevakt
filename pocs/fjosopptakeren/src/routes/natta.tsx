@@ -65,11 +65,10 @@ function Night() {
   return (
     <Frame title="Natta" tab="/natta" right={now && <span className="lv-muted">{dateOf(now)}</span>}>
       <div className="lv-body">
-        {!seen || isEmpty ? (
-          <div className="lv-glass lv-says" role="status">
-            {!seen ? <p className={silent ? undefined : 'lv-muted'}>{silent ? 'Får ikke kontakt med Lammevakt' : 'Henter natta'}</p> : <p>Ingen bilder ennå. Kameraet er ikke koblet til.</p>}
-          </div>
-        ) : <Strip now={seen.now} gaps={seen.gaps.map(({ from, to }) => ({ from, to: to ?? undefined }))} first={first} marks={marks} />}
+        <div className={seen && !isEmpty ? 'heard' : 'lv-glass lv-says'} role="status">
+          <p className={seen || silent ? undefined : 'lv-muted'}>{isEmpty ? 'Ingen bilder ennå. Kameraet er ikke koblet til.' : seen ? `Natta er hentet, til ${timeOf(seen.now)}` : silent ? 'Får ikke kontakt med Lammevakt' : 'Henter natta'}</p>
+        </div>
+        {seen && !isEmpty && <Strip now={seen.now} gaps={seen.gaps.map(({ from, to }) => ({ from, to: to ?? undefined }))} first={first} marks={marks} />}
         {!seen && silent && <Retry ask={ask} onGone={toTitle} />}
         {isEmpty && <Way className="lv-btn lv-main" to="/kamera">Koble til kameraet</Way>}
         {!seen && !silent && isHydrated && <Rooms now={Date.now()} />}

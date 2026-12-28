@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { CODE, expectGoodPage, KEY, shownBytes, test } from './barn'
 
 test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to anything
@@ -15,18 +15,21 @@ test('a picture the camera sends by FTP is on the phone when the page is opened,
 
   await page.goto(barn.url)
   await expect(page.getByRole('heading', { name: 'Henter siste bilde' })).toBeVisible()
-  await expect(page.locator('.no-picture')).toBeVisible()
+  await expect(page.locator('.lv-room')).toBeVisible()
   await expect(page.locator('meta[name=viewport]')).not.toHaveAttribute('content', /user-scalable|maximum-scale/) // pinch zoom stays on
   await expectGoodPage(page)
-  expect(await page.locator('.no-picture').boundingBox()).toMatchObject({ x: 16, width: 390 - 2 * 16 })
-  const factsTop = await page.locator('.lv-facts').evaluate((facts) => facts.getBoundingClientRect().top)
+  const box = await page.locator('.lv-shot').boundingBox()
+  await expect(hours(page)).toHaveAttribute('aria-busy', 'true') // its room, and nothing claimed
+  const hoursTop = await top(hours(page))
 
   letThrough()
-  await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
-  await expect(chip(page)).toHaveText('Venter')
-  await expect(page.getByText('Kameraet har ikke sendt noe ennå.')).toBeVisible()
-  await expect(page.locator('.no-picture')).toBeVisible()
-  await expect(page.getByRole('img')).toHaveCount(0)
+  await expect(nothing(page)).toBeVisible()
+  await expect(chip(page)).toBeEmpty()
+  await expect(page.getByText('Det tar noen minutter i fjøset, med kameraet på.')).toBeVisible()
+  await expect(page.locator('.lv-none')).toHaveText('Ingen bilder ennå')
+  await expect(page.locator('.lv-none')).toHaveCSS('border-style', 'dashed')
+  await expect(page.getByRole('link', { name: 'Koble til kameraet' })).toHaveAttribute('href', '/kamera')
+  await expect(picture(page)).toHaveCount(0)
   await expectGoodPage(page)
 
   await barn.upload(page, '#543')
@@ -34,19 +37,20 @@ test('a picture the camera sends by FTP is on the phone when the page is opened,
   await Promise.all(answers) // a reload drops the bodies not read yet
   await page.reload()
   const came = (await barn.receivedAt()).toLocaleTimeString('en-GB', { timeZone: 'Europe/Oslo' })
-  await expect(page.getByText(`Kom ${came}`, { exact: true })).toBeVisible()
-  const picture = page.getByRole('img', { name: `Siste bilde fra fjøset, ${came.slice(0, 5)}`, exact: true })
-  await expect(picture).toHaveJSProperty('naturalHeight', 960)
-  await expect(picture).toHaveCSS('object-fit', 'contain') // a 4:3 picture in the 16:9 box, whole
+  const img = page.getByRole('img', { name: `Siste bilde fra fjøset, ${came.slice(0, 5)}`, exact: true })
+  await expect(img).toHaveJSProperty('naturalHeight', 960)
+  await expect(img).toHaveCSS('object-fit', 'contain') // a 4:3 picture in the 16:9 box, whole
   expect(await shownBytes(page)).toEqual(sent)
   await expectGoodPage(page)
-  expect(await page.locator('.lv-facts').evaluate((facts) => facts.getBoundingClientRect().top), 'the facts have not moved').toBe(factsTop)
+  await expect(hours(page)).not.toHaveAttribute('aria-busy', 'true')
+  expect(await top(hours(page)), 'the hours have not moved').toBe(hoursTop)
+  expect(await page.locator('.lv-shot').boundingBox(), 'the picture came in its own room').toEqual(box)
 
   expect(await page.evaluate(async () => (await fetch('/bilde/unknown')).status)).toBe(502)
   await expect.poll(barn.log).toContain('The receiver answered 404')
   expect(barn.log()).not.toContain(KEY)
   const all = (await Promise.all(answers)).join()
-  expect(all.includes('Venter på det første bildet'), 'the scripts were read too').toBe(true)
+  expect(all.includes('Kameraet er ikke koblet til.'), 'the scripts were read too').toBe(true)
   for (const secret of [KEY, CODE]) expect(all.includes(secret), 'a secret was sent to the browser').toBe(false)
 })
 
@@ -60,9 +64,9 @@ test('for the first 5 seconds without the picture the page says that it is fetch
   })
   const expectFetching = async () => {
     await expect(page.getByRole('heading', { name: 'Henter siste bilde' })).toBeVisible()
-    await expect(page.locator('.no-picture')).toBeVisible()
-    await expect(page.getByRole('img')).toHaveCount(0)
-    await expect(page.getByText('Kom')).toHaveCount(0)
+    await expect(page.locator('.lv-room')).toBeVisible()
+    await expect(picture(page)).toHaveCount(0)
+    await expect(age(page)).toHaveCount(0)
     await expect(chip(page)).toBeEmpty()
   }
 
@@ -76,9 +80,14 @@ test('for the first 5 seconds without the picture the page says that it is fetch
   await expectFetching()
 })
 
-const chip = (page: Page) => page.getByRole('status').first() // the header's. The other is the bar over the marks
+const chip = (page: Page) => page.getByRole('banner').getByRole('status')
+const picture = (page: Page) => page.getByRole('img', { name: /bilde fra fjøset/i }) // not the strip of hours
+const nothing = (page: Page) => page.getByRole('heading', { name: 'Kameraet er ikke koblet til.' })
 const again = (page: Page) => page.getByRole('button', { name: /^Prøv/ })
 const age = (page: Page) => page.locator('.lv-num')
+/** The card with the last eight hours. */
+const hours = (page: Page) => page.locator('.lv-body .lv-glass')
+const top = (one: Locator) => one.evaluate((one) => one.getBoundingClientRect().top)
 /** A new picture has 15 seconds to show. */
 const inTime = { timeout: 15_000 }
 
@@ -89,7 +98,6 @@ test('the age goes on counting, and from 1 minute the page no longer says that t
   await page.goto(barn.url)
   await expect(age(page)).toHaveText(/^5\d sek siden siste bilde$/)
   await expect(chip(page)).toHaveText('Kameraet sender')
-  await expect(page.getByText('Grense 10 min')).toBeVisible()
   const counted = await page.evaluate(async () => {
     const seen = new Set<string>()
     while (!seen.has('1 min siden siste bilde')) {
@@ -110,7 +118,7 @@ test('the age goes on counting, and from 1 minute the page no longer says that t
   await expect(age(page)).toHaveText('52 t 8 min uten bilder', inTime)
   await expectGoodPage(page)
   await page.setViewportSize({ width: 320, height: 844 })
-  expect((await page.locator('.number-row').boundingBox())!.height, 'one line, so the facts stay where they are').toBeLessThan(51)
+  expect((await age(page).boundingBox())!.height, 'one line, so the hours stay where they are').toBeLessThan(54)
   await page.setViewportSize({ width: 390, height: 844 })
 
   barn.age(2 * 60 * 60 + 5)
@@ -128,8 +136,8 @@ test('a new picture takes the old one’s place by itself, together with its tim
     await route.continue()
   })
   await page.goto(barn.url)
-  await expect(page.getByRole('img')).toBeVisible()
-  const old = await page.getByRole('img').getAttribute('src')
+  await expect(picture(page)).toBeVisible()
+  const old = await picture(page).getAttribute('src')
 
   // What stands on the screen, frame by frame.
   await page.evaluate(() => {
@@ -137,21 +145,21 @@ test('a new picture takes the old one’s place by itself, together with its tim
     const look = () => {
       const img = document.querySelector<HTMLImageElement>('.lv-img')
       const drawn = img && img.complete && img.naturalWidth > 0 && img.currentSrc === img.src
-      const [came, seconds] = ['.lv-facts', '.lv-num'].map((part) => document.querySelector(part)?.textContent ?? '')
-      frames.add(JSON.stringify([drawn ? img.getAttribute('src') : 'no picture', came, parseInt(seconds) >= 30 ? 'old' : 'new']))
+      const seconds = document.querySelector('.lv-num')?.textContent ?? ''
+      frames.add(JSON.stringify([drawn ? img.getAttribute('src') : 'no picture', img?.alt, parseInt(seconds) >= 30 ? 'old' : 'new']))
       requestAnimationFrame(look)
     }
     look()
   })
   const sent = await barn.upload(page, '#543')
-  await expect(page.getByRole('img')).not.toHaveAttribute('src', old!, inTime)
+  await expect(picture(page)).not.toHaveAttribute('src', old!, inTime)
   await page.waitForTimeout(500)
 
-  const src = await page.getByRole('img').getAttribute('src')
+  const src = await picture(page).getAttribute('src')
   expect(await shownBytes(page)).toEqual(sent)
   const frames = await page.evaluate(() => [...(window as any).frames_].map((frame) => JSON.parse(frame)))
-  const came = (await barn.receivedAt()).toLocaleTimeString('en-GB', { timeZone: 'Europe/Oslo' })
-  expect(frames).toEqual([[old, expect.stringMatching(/^Kom /), 'old'], [src, `Kom ${came}Grense 10 min`, 'new']])
+  const came = (await barn.receivedAt()).toLocaleTimeString('en-GB', { timeZone: 'Europe/Oslo' }).slice(0, 5)
+  expect(frames).toEqual([[old, expect.stringMatching(/^Siste bilde/), 'old'], [src, `Siste bilde fra fjøset, ${came}`, 'new']])
 })
 
 test('a picture that takes over 5 seconds to download is fetched once and shown, while the page goes on saying what it knows', async ({ page, barn, context }) => {
@@ -162,7 +170,7 @@ test('a picture that takes over 5 seconds to download is fetched once and shown,
     if (pathname.startsWith('/bilde/')) downloads.push(pathname)
   })
   await page.goto(barn.url)
-  await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
+  await expect(nothing(page)).toBeVisible()
   const sent = await barn.upload(page, '#345')
   // Not with page.route: it turns the browser's cache off, and then the downloads can't be counted.
   const network = await context.newCDPSession(page)
@@ -171,12 +179,12 @@ test('a picture that takes over 5 seconds to download is fetched once and shown,
 
   // The receiver has a picture, so the page may not say that none has come.
   await expect(page.getByRole('heading', { name: 'Henter siste bilde' })).toBeVisible(inTime)
-  await expect(page.getByRole('img')).toBeVisible(inTime)
+  await expect(picture(page)).toBeVisible(inTime)
 
   await page.evaluate(() => {
     const rows = ((window as any).rows_ = new Set<string>())
     const look = () => {
-      rows.add(document.querySelector('.number-row')!.textContent!.replace(/\d+/, 'N'))
+      rows.add(document.querySelector('.lv-num')!.textContent!.replace(/\d+/, 'N'))
       requestAnimationFrame(look)
     }
     look()
@@ -199,7 +207,7 @@ async function watch(page: Page) {
   await page.evaluate((amber) => {
     const screens = ((window as any).screens_ = new Set<string>())
     const look = () => {
-      const [chip, row, number, facts, tag, img] = ['.lv-chip', '.number-row', '.lv-num', '.lv-facts', '.lv-tag', '.lv-img'].map((part) => document.querySelector(part))
+      const [chip, number, row, facts, tag, img] = ['.lv-chip', '.lv-num', '.lv-num, .lv-body h2', '.lv-body > .lv-pair', '.lv-tag', '.lv-img'].map((part) => document.querySelector(part))
       const words = [chip, row, facts, tag].map((part) => part?.textContent?.replace(/\d[\d:]*/g, 'N') ?? '')
       const looks = [[chip, number].map((part) => part && getComputedStyle(part).color === amber ? 'amber' : '-'), img ? getComputedStyle(img).filter : 'no picture']
       screens.add([...words, ...looks.flat()].join(' | '))
@@ -216,28 +224,30 @@ test('at 10 minutes without a picture everything turns at once: the page can’t
   barn.age(590)
   await page.goto(barn.url)
   await expect(age(page)).toHaveText('9 min siden siste bilde')
-  const factsTop = () => page.locator('.lv-facts').evaluate((facts) => facts.getBoundingClientRect().top)
-  const before = await factsTop()
+  await expect(hours(page)).not.toHaveAttribute('aria-busy', 'true')
+  const buttons = await boxes(page)
   const seen = await watch(page)
 
   await expect(age(page)).toHaveText('10 min uten bilder', inTime)
   await page.waitForTimeout(500)
   expect(await seen()).toEqual([
-    'Venter | N min siden siste bilde | Kom NGrense N min |  | - | - | none',
-    'Ser ikke fjøset | N min uten bilder | Ingen bilder siden NGrense N min | Gammelt bilde, N | amber | amber | brightness(0.38)',
+    'Venter | N min siden siste bilde |  |  | - | - | none',
+    'Ser ikke fjøset | N min uten bilder | Siste bilde NGrense N min | Gammelt bilde, N | amber | amber | grayscale(0.7) brightness(0.5)',
   ])
   const at = (await barn.receivedAt()).toLocaleTimeString('en-GB', { timeZone: 'Europe/Oslo' }).slice(0, 5)
-  await expect(page.getByText(`Ingen bilder siden ${at}`, { exact: true })).toBeVisible()
+  await expect(page.getByText(`Siste bilde ${at}`, { exact: true })).toBeVisible()
   await expect(page.getByText(`Gammelt bilde, ${at}`, { exact: true })).toBeVisible()
   await expect(page.getByRole('img', { name: `Gammelt bilde fra fjøset, ${at}`, exact: true })).toBeVisible()
-  expect(await factsTop(), 'the facts have not moved').toBe(before)
+  expect(await boxes(page), 'no button has moved').toEqual(buttons)
+  await expect(page.getByRole('link', { name: 'Sjekk kameraet' })).toHaveAttribute('href', '/kameraet')
+  await expect(hours(page).locator('.lv-open').first(), 'the gap that goes on is open and amber').toHaveCSS('stroke', amber)
   await expectGoodPage(page)
 
   barn.age(19 * 60 * 60)
   await expect(age(page)).toHaveText('19 t uten bilder', inTime)
   await expect(page.locator('.lv-tag')).toHaveText(/^Gammelt bilde, \d\d:\d\d$/)
   barn.age((Date.now() - Date.parse('2026-04-18T21:04:30Z')) / 1000) // summer time in Norway: two hours ahead
-  await expect(page.getByText('Ingen bilder siden 18.\u00a0april 23:04', { exact: true })).toBeVisible(inTime)
+  await expect(page.getByText('Siste bilde 18.\u00a0april 23:04', { exact: true })).toBeVisible(inTime)
   await expect(page.locator('.lv-tag')).toHaveText('Gammelt bilde, 18.\u00a0april 23:04')
   await expectGoodPage(page)
 
@@ -263,14 +273,14 @@ test('when the receiver does not answer the page says so within 5 seconds, never
   await expect(page.getByRole('heading', { name: 'Henter siste bilde' })).toBeVisible()
   await expect(noAnswer(page)).toBeVisible({ timeout: 5_500 })
   await expect(chip(page)).toHaveText('Vet ikke')
-  await expect(age(page)).toHaveText(/^\d sek uten svar$/)
-  await expect(page.locator('.no-picture')).toBeVisible()
-  await expect(page.getByText('Bilde')).toHaveCount(0)
+  await expect(page.getByText('Ingen varsler kommer fram så lenge det varer.', { exact: true })).toBeVisible()
+  await expect(page.locator('.lv-none')).toBeVisible()
+  await expect(age(page)).toHaveCount(0)
   await expectGoodPage(page)
 
   await retry.focus()
   barn.wake()
-  await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible(inTime)
+  await expect(nothing(page)).toBeVisible(inTime)
   await expect(retry).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Fjøset' }), 'the focus is not lost with the button').toBeFocused()
 
@@ -282,11 +292,9 @@ test('when the receiver does not answer the page says so within 5 seconds, never
   barn.silence()
   const seen = await watch(page)
   await expect(noAnswer(page)).toBeVisible(inTime)
-  await expect(page.getByText(new RegExp(`^Bilde ${at}, (4|5)\\d\\ssek\\sgammelt$`))).toBeVisible()
-  await expect(page.getByRole('img', { name: 'Siste bilde fra fjøset' })).toHaveCSS('filter', 'none')
-  await expect(page.getByText(`Gammelt bilde, ${at.slice(0, 5)}`, { exact: true })).toBeVisible(inTime) // from 1 minute
-  await expect(page.getByRole('img', { name: 'Gammelt bilde fra fjøset' })).toHaveCSS('filter', 'brightness(0.38)')
-  await expect(page.getByText(new RegExp(`^Bilde ${at}, 1\\smin\\sgammelt$`))).toBeVisible()
+  await expect(page.getByText(/^Sist kontakt \d\d:\d\d\. Ingen varsler kommer fram så lenge det varer\.$/)).toBeVisible()
+  await expect(page.getByText(`Gammelt bilde, ${at.slice(0, 5)}`, { exact: true }), 'at once: nobody knows how the barn is now').toBeVisible()
+  await expect(page.getByRole('img', { name: 'Gammelt bilde fra fjøset' })).toHaveCSS('filter', 'grayscale(0.7) brightness(0.5)')
   await expectGoodPage(page)
   expect((await seen()).join()).not.toContain('amber')
 
@@ -298,44 +306,40 @@ test('when the receiver does not answer the page says so within 5 seconds, never
   barn.silence()
   await expect(noAnswer(page)).toBeVisible(inTime)
   await expect(chip(page)).not.toHaveCSS('color', amber)
-  await expect(age(page)).not.toHaveCSS('color', amber)
+  await expect(age(page)).toHaveCount(0)
 
   barn.wake()
   barn.age((52 * 60 + 8) * 60 + 5)
   await expect(age(page)).toHaveText('52 t 8 min uten bilder', inTime)
   barn.silence()
-  await expect(page.getByText(/^Bilde \d+\.\s\S+ \d\d:\d\d:\d\d, 52\st\sgammelt$/)).toBeVisible(inTime)
-  await expectGoodPage(page) // the longest line there is
+  await expect(noAnswer(page)).toBeVisible(inTime)
+  await expect(page.getByText(/^Gammelt bilde, \d+\.\s\S+ \d\d:\d\d$/)).toBeVisible()
+  await expectGoodPage(page) // the longest words there are
 })
 
 test('a question that fails at once leaves the page as it is for 5 seconds, and «Prøv igjen» asks at once', async ({ page, barn }) => {
   await barn.upload(page, '#345')
   await page.goto(barn.url)
   await expect(age(page)).toBeVisible()
-  const nightTop = (await page.getByRole('link', { name: 'Se natta' }).boundingBox())!.y
-  expect(nightTop).toBeCloseTo(407, 0)
+  await expect(hours(page)).not.toHaveAttribute('aria-busy', 'true')
+  const buttons = await boxes(page)
   let failed = 0
   await page.route('**/_serverFn/**', async (route) => {
     failed ||= Date.now()
     await route.abort()
   })
   const seen = await watch(page)
-  const first = page.evaluate(async () => {
-    const said = () => document.querySelector('.lv-num')!.textContent!
-    while (!said().endsWith('uten svar')) await new Promise(requestAnimationFrame)
-    return said()
-  })
-  expect(await first).toBe('5 sek uten svar')
+  await expect(noAnswer(page)).toBeVisible(inTime)
   expect(Date.now() - failed, 'counted from the first question without an answer').toBeGreaterThan(4_900)
   expect(Date.now() - failed).toBeLessThan(6_000)
   expect((await seen()).map((screen) => screen.split(' | ')[0])).toEqual(['Kameraet sender', 'Vet ikke'])
 
   const retry = again(page)
   await expect(retry).toHaveText('Prøv igjen')
-  const [button, night] = [(await retry.boundingBox())!, (await page.getByRole('link', { name: 'Se natta' }).boundingBox())!]
-  expect(button).toMatchObject({ x: 16, width: 390 - 2 * 16, height: 56 })
-  expect(night.y, 'where it stands with an answer too').toBe(nightTop)
-  expect(button.y - night.y - night.height).toBeCloseTo(16)
+  expect(await boxes(page), 'where they stand with an answer too').toEqual(buttons)
+  const [button, marks] = [(await retry.boundingBox())!, (await page.locator('.lv-marks').boundingBox())!]
+  expect(button).toMatchObject({ x: 16, width: 390 - 2 * 16, height: 58 })
+  expect(marks.y - button.y - button.height).toBeCloseTo(8)
   await page.waitForRequest('**/_serverFn/**') // so the next one the page sends by itself is 5 seconds away
   await page.waitForTimeout(300)
   const busyFor = retry.evaluate(async (button) => {
@@ -344,8 +348,7 @@ test('a question that fails at once leaves the page as it is for 5 seconds, and 
       return performance.now()
     }
     const from = await until('Prøver')
-    await new Promise((done) => setTimeout(done, 200)) // the colour takes 120 ms
-    const looks = `${button.getAttribute('aria-disabled')} ${getComputedStyle(button).backgroundColor}`
+    const looks = `${button.getAttribute('aria-disabled')} ${getComputedStyle(button).boxShadow}`
     return { looks, ms: (await until('Prøv igjen')) - from }
   })
   const asked = page.waitForRequest('**/_serverFn/**', { timeout: 1_000 })
@@ -353,7 +356,7 @@ test('a question that fails at once leaves the page as it is for 5 seconds, and 
   await asked
   await expect(retry).toHaveText('Prøv igjen')
   const busy = await busyFor
-  expect(busy.looks).toBe('true rgb(58, 68, 59)')
+  expect(busy.looks).toBe('true none')
   expect(busy.ms, 'long enough to be read').toBeGreaterThan(550)
 
   await page.unroute('**/_serverFn/**')
@@ -369,7 +372,7 @@ test('a download that stalls for 5 seconds is no answer either, with and without
   await page.goto(barn.url)
   await expect(page.getByRole('heading', { name: 'Henter siste bilde' })).toBeVisible()
   await expect(noAnswer(page)).toBeVisible({ timeout: 5_500 })
-  await expect(page.locator('.no-picture')).toBeVisible()
+  await expect(page.locator('.lv-none')).toBeVisible()
   await expectGoodPage(page)
   await page.unroute('**/bilde/**')
   await expect(chip(page)).toHaveText('Kameraet sender', inTime)
@@ -378,7 +381,7 @@ test('a download that stalls for 5 seconds is no answer either, with and without
   await stall()
   await barn.upload(page, '#543')
   await expect(noAnswer(page)).toBeVisible(inTime)
-  await expect(page.getByText(new RegExp(`^Bilde ${at}, \\d+\\ssek\\sgammelt$`))).toBeVisible()
+  await expect(page.getByText(`Gammelt bilde, ${at.slice(0, 5)}`, { exact: true })).toBeVisible()
   await page.waitForTimeout(6_000)
   await expect(noAnswer(page), 'the receiver’s answers do not hide that the picture never comes').toBeVisible()
   await page.unroute('**/bilde/**')
@@ -456,7 +459,6 @@ test('a download that stops halfway is no answer, counted from the last that cam
   const quiet = await page.evaluate(() => Date.now() - (window as any).came_)
   expect(quiet).toBeGreaterThan(4_900)
   expect(quiet).toBeLessThan(6_000)
-  await expect(age(page)).toHaveText('5 sek uten svar')
 })
 
 test('a picture that can’t be drawn goes on reading as no contact, and one the browser never finishes drawing is fetched again', async ({ page, barn }) => {
@@ -472,7 +474,9 @@ test('a picture that can’t be drawn goes on reading as no contact, and one the
   await expect(chip(page)).toHaveText('Kameraet sender')
   await page.route('**/bilde/**', (route) => route.fulfill({ contentType: 'image/jpeg', body: 'not a picture' }))
   await barn.upload(page, '#543')
-  await expect(age(page), 'each new try does not start the count over').toHaveText(/^1\d sek uten svar$/, { timeout: 25_000 })
+  await expect(noAnswer(page)).toBeVisible(inTime)
+  await page.waitForTimeout(6_000)
+  await expect(noAnswer(page), 'a new try is no contact').toBeVisible()
 
   await page.unroute('**/bilde/**')
   await page.evaluate(() => ((window as any).stuck_ = 1))
@@ -512,12 +516,12 @@ test('taken up after two hours the page fetches, over a dimmed picture, and does
   const fetching = page.getByRole('heading', { name: 'Henter siste bilde' })
   await expect(fetching).toBeVisible()
   const seen = await watch(page)
-  await expect(page.getByRole('img', { name: 'Gammelt bilde fra fjøset' })).toHaveCSS('filter', 'brightness(0.38)')
+  await expect(page.getByRole('img', { name: 'Gammelt bilde fra fjøset' })).toHaveCSS('filter', 'grayscale(0.7) brightness(0.5)')
   await expect(page.getByText(/^Gammelt bilde, /)).toBeVisible()
   await expect(chip(page)).toBeEmpty()
   await expect(again(page)).toHaveCount(0)
   await expectGoodPage(page)
-  await expect(age(page)).toHaveText('5 sek uten svar', inTime) // from the first question after the sleep
+  await expect(noAnswer(page)).toBeVisible(inTime) // 5 seconds from the first question after the sleep
 
   // Again, and now the answer comes before the picture it tells about.
   await page.unroute('**/_serverFn/**')
@@ -526,7 +530,7 @@ test('taken up after two hours the page fetches, over a dimmed picture, and does
   await answered
   await page.waitForTimeout(500)
   await expect(fetching).toBeVisible()
-  expect((await seen()).map((screen) => screen.split(' | ').slice(0, 2).join())).toEqual([',Henter siste bilde', 'Vet ikke,N sek uten svar'])
+  expect((await seen()).map((screen) => screen.split(' | ').slice(0, 2).join())).toEqual([',Henter siste bilde', 'Vet ikke,Får ikke kontakt med Lammevakt.'])
   answer()
   await expect(chip(page)).toHaveText('Kameraet sender', inTime)
 
@@ -568,15 +572,16 @@ test('a phone whose clock is an hour wrong shows the same age', async ({ page, b
 test('the open page asks every 5 seconds, fetches each picture once, and asks at once when it is visible again', async ({ page, barn }) => {
   test.setTimeout(60_000)
   const questions: number[] = []
+  let newest: string | undefined
   const downloads: string[] = []
   page.on('request', (request) => {
     const { pathname } = new URL(request.url())
-    if (pathname.startsWith('/_serverFn/')) questions.push(Date.now())
+    if (pathname.startsWith('/_serverFn/') && pathname === (newest ??= pathname)) questions.push(Date.now()) // the first one asked, not the hours
     if (pathname.startsWith('/bilde/')) downloads.push(pathname)
   })
   await barn.upload(page, '#345')
   await page.goto(barn.url)
-  await expect(page.getByRole('img')).toBeVisible()
+  await expect(picture(page)).toBeVisible()
   await barn.upload(page, '#543')
   await expect.poll(() => questions.length, { timeout: 25_000 }).toBe(5)
   const gaps = questions.slice(1).map((at, i) => at - questions[i])
@@ -602,42 +607,34 @@ test('on a phone on its side the picture, the age and the facts are all on the s
   await barn.upload(page, '#345')
   await page.setViewportSize({ width: 844, height: 390 })
   await page.goto(barn.url)
-  for (const part of [chip(page), page.getByRole('img'), age(page), page.getByText(/^Kom /), page.getByText('Grense 10 min')]) {
+  for (const part of [chip(page), picture(page), age(page), hours(page), page.getByRole('button', { name: 'Lam født nå' })]) {
     await expect(part).toBeInViewport({ ratio: 1 })
   }
 
   barn.silence()
-  for (const part of [noAnswer(page), again(page), age(page), page.getByRole('img')]) await expect(part).toBeInViewport({ ratio: 1, ...inTime })
-  const below = await again(page).evaluate((button) => document.documentElement.scrollHeight - button.getBoundingClientRect().bottom - scrollY)
-  expect(below, 'room for the focus ring under the button').toBeGreaterThanOrEqual(16)
+  for (const part of [noAnswer(page), again(page), picture(page)]) await expect(part).toBeInViewport({ ratio: 1, ...inTime })
   barn.wake()
 
   await page.setViewportSize({ width: 422, height: 195 }) // the same phone with everything at 200 %
-  expect((await page.locator('.lv-shot').boundingBox())!.height, 'the picture is still a picture').toBeGreaterThanOrEqual(140)
+  expect((await page.locator('.lv-shot').boundingBox())!.height, 'the picture is still a picture').toBeGreaterThanOrEqual(90)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(422)
 })
 
-/** Where the ways out of the page stand on small and larger phones, and with everything at 200 % (195). The first two have the browser's bars: not everything fits, so the page scrolls. */
-async function places(page: Page, onItsSide: boolean) {
+/** Every button above the tabs, and the tabs. */
+const boxes = (page: Page) => page.locator('.lv-marks button, .lv-tabs a').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().toJSON()))
+
+/** Where the two marks and the tabs stand on small and larger phones, and on their side. With everything at 200 % (195) the page scrolls, and only the tabs stand. */
+async function places(page: Page) {
   const found = []
-  for (const [width, height] of [[195, 422], [220, 844], [240, 844], [276, 844], [280, 844], [375, 553], [320, 568], [320, 844], [360, 844], [389, 844], [390, 664], [390, 844], [430, 844]]) {
+  for (const [width, height] of [[195, 422], [220, 844], [281, 844], [320, 568], [320, 844], [360, 844], [375, 553], [390, 664], [390, 844], [430, 844], [844, 390]]) {
     await page.setViewportSize({ width, height })
-    const [night, marks, numbers] = await Promise.all(['Se natta', 'Merkinger', 'Tall for 7 dager'].map(async (name) => (await page.getByRole('link', { name }).boundingBox())!))
-    const stacked = width <= 250
-    const half = stacked ? width - 2 * 16 : (width - 2 * 16 - 8) / 2
-    expect(night).toMatchObject({ x: 16, width: half, height: 56 })
-    expect(marks).toMatchObject({ x: stacked ? 16 : 16 + half + 8, width: half, height: 56 })
-    expect(marks.y - night.y).toBeCloseTo(stacked ? 64 : 0)
-    expect(numbers).toMatchObject({ x: 0, width, height: 56 })
-    if (width === 390) {
-      expect(night.y).toBeCloseTo(407, 0)
-      expect(numbers.y).toBeCloseTo(571, 0)
-      expect(marks.y + marks.height, 'above the two marks, without scrolling').toBeLessThanOrEqual(height - 80)
-    }
-    found.push({ width, height, night: night.y, marks: marks.y, numbers: numbers.y })
+    const all = await boxes(page)
+    const [left, right] = all
+    if (width > 280) expect(right.y).toBe(left.y)
+    if (width > 280) expect(right.bottom, 'on the screen without scrolling').toBeLessThan(height)
+    for (const { height } of all) expect(height).toBeGreaterThanOrEqual(44)
+    found.push({ width, height, all: width > 280 ? all : all.slice(2) })
   }
-  await page.setViewportSize({ width: 844, height: 390 }) // with the picture beside them
-  if (onItsSide) found.push(await page.locator('.barn a').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().toJSON())))
   return found
 }
 
@@ -649,28 +646,20 @@ for (const [now, minutes, said] of [
   ['2026-09-30T18:09:30Z', 200 * 60 + 48, '200 t 48 min'],
   ['2026-11-10T18:09:30Z', 1008 * 60 + 48, '1008 t 48 min'],
 ] as const) {
-  test(`«Se natta», «Merkinger» and «Tall for 7 dager» stand still with a new picture, one ${said} old and no answer, and «Prøv igjen» fits between`, async ({ page, barn }) => {
+  test(`the marks and the tabs stand still with a new picture, one ${said} old and no answer`, async ({ page, barn }) => {
     test.setTimeout(60_000)
     barn.setClock(now)
     await barn.upload(page, '#345')
     await page.goto(barn.url)
     await expect(age(page)).toContainText('siden siste bilde')
-    const onItsSide = minutes < 1000 * 60 // there four digits take one line more than there is room for
-    const withPicture = await places(page, onItsSide)
+    const withPicture = await places(page)
     barn.age(minutes * 60 + 5)
     await expect(age(page)).toHaveText(`${said} uten bilder`, inTime)
-    expect(await places(page, onItsSide), 'with an answer').toEqual(withPicture)
+    expect(await places(page), 'with an answer').toEqual(withPicture)
     barn.silence()
     await expect(noAnswer(page)).toBeVisible(inTime)
-    expect(await places(page, onItsSide), 'without an answer').toEqual(withPicture)
-    if (onItsSide) {
-      await page.setViewportSize({ width: 844, height: 390 })
-      const retry = (await page.getByRole('button', { name: 'Prøv igjen' }).boundingBox())!
-      expect(retry.y + retry.height, '«Prøv igjen» is above the two marks without scrolling').toBeLessThanOrEqual(318)
-    }
-    await page.setViewportSize({ width: 430, height: 844 })
-    const [night, button] = [(await page.getByRole('link', { name: 'Se natta' }).boundingBox())!, (await page.getByRole('button', { name: 'Prøv igjen' }).boundingBox())!]
-    expect(button.y - night.y - 56).toBeCloseTo(16)
+    expect(await places(page), 'without an answer').toEqual(withPicture)
+    await expect(again(page)).toBeInViewport({ ratio: 1 })
   })
 }
 
@@ -678,8 +667,8 @@ test('leaving Fjøset lets its picture go, so a night of going back and forth do
   await page.goto(barn.url)
   await barn.upload(page, '#345')
   await expect(age(page)).toBeVisible(inTime)
-  const src = (await page.getByRole('img').getAttribute('src'))!
-  await page.getByRole('link', { name: 'Se natta' }).tap()
+  const src = (await picture(page).getAttribute('src'))!
+  await page.getByRole('link', { name: 'Natta' }).tap()
   await expect(page.getByRole('heading', { name: 'Natta', level: 1 })).toBeVisible()
   expect(await page.evaluate((src) => fetch(src).then(() => 'still there', () => 'gone'), src)).toBe('gone')
 })

@@ -4,10 +4,11 @@ import { expectGoodPage, takeUp, test } from './barn'
 test.use({ timezoneId: 'Pacific/Auckland' }) // the farmer's phone may be set to anything
 
 const amber = 'rgb(255, 180, 61)'
-/** A list's rows as they read: the name with its labels, the gap, and the four numbers. */
-const rows = (page: Page, list: number) =>
-  page.locator('.tall ul').nth(list).locator('.lv-day').evaluateAll((all) =>
-    all.map((row) => [...row.querySelectorAll('h3, p, dd')].map((part) => part.textContent!.replace(/\s/g, ' ')).join(' | ')))
+/** The table's rows as they read: the day, the pictures and the longest gap. */
+const rows = (page: Page) => page.locator('.lv-week tbody tr').evaluateAll((all) =>
+  all.map((row) => [...row.children].map((cell) => [...cell.childNodes].filter((part) => !(part as Element).ariaHidden).map((part) => part.textContent).join('').replace(/\s/g, ' ')).join(' | ')))
+const table = (page: Page) => page.getByRole('table')
+const ready = (page: Page) => expect(page.getByRole('status')).toHaveText('Et hull er tida mellom to bilder.')
 
 // Every expected number here is worked out by hand from the pictures, never by the app's own code.
 test('the known set: from «Fjøset» to the numbers, and each one is what the uploaded pictures give by hand', async ({ page, barn }) => {
@@ -18,28 +19,26 @@ test('the known set: from «Fjøset» to the numbers, and each one is what the u
   barn.setClock('2027-04-07T13:00+02:00')
 
   await page.goto(barn.url)
+  await page.getByRole('link', { name: 'Natta' }).tap()
   await page.getByRole('link', { name: 'Tall for 7 dager' }).tap()
-  await expect(page.locator('.lv-num')).toHaveText('7 t største hull om natta')
+  await ready(page)
   await expect(page.locator('h1')).toBeFocused()
-  await expect(page.locator('.lv-facts')).toHaveText('Natt til i dag, fra 22:00Grense 10 min')
-  await expect(page.getByText('Regnet ut 13:00')).toBeVisible()
-  expect(await rows(page, 0)).toEqual([
-    'I dag ikke ferdig | 8 t fra 05:00, pågår | 0,077 | ett bilde | 400 kB | 0,4 MB',
-    '6. april | 20 t fra 01:30 | 0,13 | 10,5 t | 200 kB | 0,6 MB',
-    '5. april startet 12:00 | 6 t fra 12:00 | 0,25 | 5,8 t | 200 kB | 0,6 MB',
+  await expect(table(page).getByRole('columnheader')).toHaveText(['Dag', 'Bilder', 'Største hull'])
+  expect(await rows(page)).toEqual([
+    'I dag | 1 | 8 t, 05:00–nå',
+    '6. april | 3 | 20 t, 01:30',
+    '5. april | 3 | 6 t, 12:00',
     ...[4, 3, 2, 1].map((day) => `${day}. april | Før første bilde`),
   ])
-  expect(await rows(page, 1)).toEqual(['I dag | 7 t fra 22:00', '6. april | 4 t 30 min fra 01:30'])
-  const gaps = await page.locator('.lv-day p').evaluateAll((all) => all.map((gap) => getComputedStyle(gap).color))
-  expect(gaps.map((colour) => colour === amber), 'only the gap going on').toEqual([true, ...Array(8).fill(false)])
-  await expect(page.locator('.lv-num')).not.toHaveCSS('color', amber)
+  const gaps = await page.locator('.lv-week td:last-child').evaluateAll((all) => all.map((gap) => getComputedStyle(gap).color))
+  expect(gaps.map((colour) => colour === amber), 'only the gap going on').toEqual([true, ...Array(6).fill(false)])
   await expectGoodPage(page)
 
   await page.getByRole('link', { name: 'Fjøset' }).tap()
   await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeFocused()
 })
 
-test('a silent camera: days without pictures say so, gaps stand whole over midnight, and from 22 the new night counts', async ({ page, barn }) => {
+test('a silent camera: days without pictures say so, gaps stand whole over midnight, and one that goes on is amber', async ({ page, barn }) => {
   for (const [time, kB] of [
     ['2027-03-20T12:00+01:00', 100], ['2027-04-02T10:00:00+02:00', 1500], ['2027-04-02T10:00:15+02:00', 1500],
     ['2027-04-05T23:40+02:00', 100], ['2027-04-06T00:17+02:00', 100], ['2027-04-06T16:59+02:00', 100],
@@ -47,47 +46,32 @@ test('a silent camera: days without pictures say so, gaps stand whole over midni
   barn.setClock('2027-04-07T23:10+02:00')
 
   await page.goto(`${barn.url}tall`)
-  await expect(page.locator('.lv-num')).toHaveText('8 t største hull om natta')
-  await expect(page.getByText('Natt til i dag, hele natta')).toBeVisible()
-  expect(await rows(page, 0)).toEqual([
-    'I dag ikke ferdig | Ingen bilder siden 6. april 16:59',
-    '6. april | 30 t 11 min fra 16:59, pågår | 0,083 | 16,7 t | 100 kB | 0,2 MB',
-    '5. april | 85 t 39 min fra 2. april 10:00 | 0,042 | ett bilde | 100 kB | 0,1 MB',
-    '4. april | Ingen bilder',
-    '3. april | Ingen bilder',
-    '2. april | 309 t fra 20. mars 12:00 | 0,083 | 15,0 sek | 1,5 MB | 3 MB',
-    '1. april | Ingen bilder',
+  await ready(page)
+  expect(await rows(page)).toEqual([
+    'I dag | 0 | 30 t 11 min, 6. april 16:59–nå',
+    '6. april | 2 | 30 t 11 min, 16:59–nå',
+    '5. april | 1 | 85 t 39 min, 2. april 10:00',
+    '4. april | 0 | 85 t 39 min, 2. april 10:00',
+    '3. april | 0 | 85 t 39 min, 2. april 10:00',
+    '2. april | 2 | 309 t, 20. mars 12:00',
+    '1. april | 0 | 309 t, 20. mars 12:00',
   ])
-  expect(await rows(page, 1)).toEqual([
-    'I morgen ikke ferdig | 1 t 10 min fra 22:00, pågår',
-    'I dag | 8 t hele natta',
-    '6. april | 5 t 43 min fra 00:17',
-    ...[5, 4, 3, 2].map((day) => `${day}. april | 8 t hele natta`),
-  ])
-  await expect(page.getByText('Ingen bilder siden')).toHaveCSS('color', amber)
+  await expect(page.locator('.lv-week td:last-child').first()).toHaveCSS('color', amber)
   await expectGoodPage(page)
 })
 
-test('in the home-screen app the page’s own ground stays behind the status bar, and the headings stick below it', async ({ page, barn }) => {
+test('in the home-screen app the header stands below the status bar, and what scrolls ends under it', async ({ page, barn }) => {
   for (const day of [1, 2, 3, 4, 5, 6, 7]) barn.uploadAt(`2027-04-0${day}T12:00+02:00`, 100)
   barn.setClock('2027-04-07T13:00+02:00')
   const phone = await page.context().newCDPSession(page)
   await phone.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59 } })
+  await page.setViewportSize({ width: 390, height: 500 })
   await page.goto(`${barn.url}tall`)
-  const heads = page.locator('.lv-heads').first()
-  await expect(heads).toBeVisible()
-  await heads.evaluate((row) => scrollBy(0, row.getBoundingClientRect().top + 100))
-  expect((await heads.boundingBox())!.y).toBe(59)
-  const { data } = await phone.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: await page.evaluate(() => scrollY), width: 390, height: 59, scale: 1 } })
-  const colours = await page.evaluate(async (png) => {
-    const image = Object.assign(new Image(), { src: `data:image/png;base64,${png}` })
-    await image.decode()
-    const pen = new OffscreenCanvas(image.naturalWidth, image.naturalHeight).getContext('2d')!
-    pen.drawImage(image, 0, 0)
-    const { data } = pen.getImageData(0, 0, image.naturalWidth, image.naturalHeight)
-    return [...new Set(Array.from({ length: data.length / 4 }, (_, i) => data.slice(i * 4, i * 4 + 3).join()))]
-  }, data)
-  expect(colours, 'only bg behind the clock').toEqual(['17,20,18'])
+  await ready(page)
+  const main = page.getByRole('main')
+  expect((await page.getByRole('link', { name: 'Natta' }).first().boundingBox())!.y).toBeGreaterThanOrEqual(59)
+  expect(await main.evaluate((main) => (main.scrollBy(0, 100), main.scrollTop)), 'there is more than the screen holds').toBeGreaterThan(20)
+  expect((await main.boundingBox())!.y, 'nothing scrolls up behind the clock').toBeGreaterThanOrEqual(59 + 48)
 })
 
 test('before there are numbers the page says why, and it asks again when it is taken up', async ({ page, barn }) => {
@@ -97,33 +81,35 @@ test('before there are numbers the page says why, and it asks again when it is t
   await page.route('**/_serverFn/**', (route) => held.then(() => route.continue()))
   await page.goto(`${barn.url}tall`)
   await expect(page.getByRole('status')).toHaveText('Henter tallene')
+  await expect(page.locator('.lv-week tbody tr'), 'the room for the seven days').toHaveCount(7)
   await expectGoodPage(page)
+  const box = await page.locator('.lv-glass').boundingBox()
   letThrough()
-  await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText('Ingen bilder ennå. Kameraet er ikke koblet til.')
+  await expect(page.getByRole('link', { name: 'Koble til kameraet' })).toHaveAttribute('href', '/kamera')
 
   barn.uploadAt('2027-04-07T02:00+02:00', 100)
   barn.setClock('2027-04-07T02:30+02:00')
   await takeUp(page)
-  await expect(page.locator('.lv-num')).toHaveText('30 min største hull om natta')
-  await expect(page.locator('.lv-num')).toHaveCSS('color', amber)
-  await expect(page.locator('.lv-facts')).toContainText('Natt til i dag (startet 02:00), fra 02:00, pågår')
-  expect((await rows(page, 0)).slice(0, 2)).toEqual(['I dag ikke ferdig startet 02:00 | 30 min fra 02:00, pågår | for tidlig | ett bilde | 100 kB | 0,1 MB', '6. april | Før første bilde'])
-  expect(await rows(page, 1)).toEqual(['I dag ikke ferdig startet 02:00 | 30 min fra 02:00, pågår'])
+  await ready(page)
+  expect((await rows(page)).slice(0, 2)).toEqual(['I dag | 1 | 30 min, 02:00–nå', '6. april | Før første bilde'])
+  await expect(page.locator('.lv-week td:last-child').first()).toHaveCSS('color', amber)
+  expect(await page.locator('.lv-glass').boundingBox(), 'the numbers came in their own room').toEqual(box)
 
   barn.silence()
   await takeUp(page)
   await expect(page.getByRole('status')).toHaveText('Får ikke kontakt med Lammevakt', { timeout: 12_000 })
-  await expect(page.locator('.lv-num, .lv-list'), 'old numbers never stand as new').toHaveCount(0)
+  await expect(table(page), 'old numbers never stand as new').toHaveCount(0)
   await expectGoodPage(page)
   barn.wake()
   await page.getByRole('button', { name: 'Prøv igjen' }).tap()
-  await expect(page.locator('.lv-num')).toBeVisible()
+  await ready(page)
   await expect(page.locator('h1')).toBeFocused()
 })
 
 test('a tap on the link when the phone has lost its line still opens the page, which says so', async ({ page, barn }) => {
-  await page.goto(barn.url)
-  await expect(page.getByRole('heading', { name: 'Venter på det første bildet' })).toBeVisible()
+  await page.goto(`${barn.url}natta`)
+  await expect(page.getByRole('status')).toHaveText('Ingen bilder ennå. Kameraet er ikke koblet til.')
   await page.waitForLoadState('networkidle')
   await page.context().setOffline(true)
   await page.getByRole('link', { name: 'Tall for 7 dager' }).tap()
@@ -136,7 +122,7 @@ test('one question when it is opened, taken up and for each tap, one at a time, 
   page.on('requestfailed', (question) => givenUp.push(question.url()))
   await page.route('**/_serverFn/**', (route) => void asked.push(route))
   await page.goto(`${barn.url}tall`)
-  await expect(page).toHaveTitle('Tall for 7 dager')
+  await expect(page).toHaveTitle('Tall for 7 dager, Lammevakt')
   await expect.poll(() => asked.length).toBe(1)
   for (const times of [2, 3]) {
     await takeUp(page)
@@ -163,16 +149,30 @@ test('one question when it is opened, taken up and for each tap, one at a time, 
   expect(asked, 'one for the tap').toHaveLength(5)
 })
 
-test('the clocks go forward: that night is 7 hours and that day 23', async ({ page, barn }) => {
+test('the clocks go forward: a gap over that night is counted in real hours', async ({ page, barn }) => {
   for (const time of ['2027-03-27T21:00+01:00', '2027-03-28T08:00+02:00', '2027-03-28T20:00+02:00', '2027-03-29T01:00+02:00']) barn.uploadAt(time, 100)
   barn.setClock('2027-03-29T07:00+02:00')
 
   await page.goto(`${barn.url}tall`)
-  await expect(page.locator('.lv-num')).toHaveText('7 t største hull om natta')
-  expect((await rows(page, 0)).slice(0, 3)).toEqual([
-    'I dag ikke ferdig | 6 t fra 01:00, pågår | 0,14 | ett bilde | 100 kB | 0,1 MB',
-    '28. mars | 12 t fra 08:00 | 0,087 | 12,0 t | 100 kB | 0,2 MB', // 2 pictures in 23 hours; in 24 it would be 0,083
-    '27. mars startet 21:00 | 10 t fra 21:00 | 0,33 | ett bilde | 100 kB | 0,1 MB',
+  await ready(page)
+  expect((await rows(page)).slice(0, 3)).toEqual([
+    'I dag | 1 | 6 t, 01:00–nå',
+    '28. mars | 2 | 12 t, 08:00',
+    '27. mars | 1 | 10 t, 21:00', // 21:00 to 08:00 on the clock is 11
   ])
-  expect(await rows(page, 1)).toEqual(['I dag | 5 t fra 01:00', '28. mars | 7 t hele natta'])
+})
+
+test('opened from «Kameraet» the way back is «Kameraet», and from «Natta» it is «Natta»', async ({ page, barn }) => {
+  await barn.upload(page, '#345')
+  const back = page.getByRole('banner').getByRole('link')
+  await page.goto(`${barn.url}kameraet`)
+  await page.getByRole('link', { name: 'Tall for 7 dager' }).tap()
+  await expect(page.getByRole('heading', { name: 'Tall for 7 dager' })).toBeVisible()
+  await expect(back).toHaveText('Kameraet')
+  await expect(page.locator('.lv-tabs [aria-current]')).toHaveText('Gården')
+  await back.tap()
+  await expect(page.getByRole('heading', { name: 'Kameraet', level: 1 })).toBeVisible()
+  await page.goto(`${barn.url}natta`)
+  await page.getByRole('link', { name: 'Tall for 7 dager' }).tap()
+  await expect(back).toHaveText('Natta')
 })

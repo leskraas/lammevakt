@@ -45,6 +45,7 @@ export function Barn({ picture, age, hours, state = 'seeing', lastContact, lambi
       hasStrip
       foot={<>
         {strip ?? deaf}
+        {strip && isDeaf && <DeafRow only="narrow" />}
         <Marks lambs={lambing?.lambs} off={off} onMark={onMark} />
       </>}
     >
@@ -56,7 +57,7 @@ export function Barn({ picture, age, hours, state = 'seeing', lastContact, lambi
         {state === 'waiting' && <><h2 className="lv-say">Kameraet er ikke koblet til.</h2><p className="lv-muted">Det tar noen minutter i fjøset, med kameraet på.</p></>}
         {state === 'seeing' && <><Num ms={age} words="siden siste bilde" />{hours}</>}
         {state === 'blind' && <><Num ms={age} words="uten bilder" over /><p className="lv-pair"><span>Siste bilde {came}</span><span className="lv-muted">Grense 10 min</span></p>{hours}</>}
-        {strip && deaf}
+        {strip && isDeaf && <DeafRow only="wide" />}
       </div>
     </Frame>
   )
@@ -69,7 +70,8 @@ const LambingRow = ({ name, clock }: { name: string; clock: Reading }) => (
   </Way>
 )
 
-function DeafRow() {
+/** Beside another strip it goes last in the body, or with text at 200 % under the marks, where nothing can move them (styles.css). */
+function DeafRow({ only }: { only?: 'wide' | 'narrow' }) {
   const phone = useThisPhone()
-  return <Way className="lv-slip" to="/varsler">{bellOff}<span className="lv-wide">{phone[0].toUpperCase() + phone.slice(1)} får ingen varsler</span><span>Slå på</span></Way>
+  return <Way className={`lv-slip ${only ? `lv-only-${only}` : ''}`} to="/varsler">{bellOff}<span className="lv-wide">{phone[0].toUpperCase() + phone.slice(1)} får ingen varsler</span><span>Slå på</span></Way>
 }

@@ -29,7 +29,8 @@ let shown: Mark[] = []
 /** The one «Angre» did not get through for. */
 let kept: Mark | undefined
 let isRetrying = false
-let isUndoing = false
+/** Those «Angre» is on its way for. */
+const undoing = new Set<Mark>()
 let forgetting: ReturnType<typeof setTimeout> | undefined
 /** The questions on their way, to store or to take back. */
 const onTheirWay = new Set<Promise<unknown>>()
@@ -59,8 +60,8 @@ function say() {
   const isSaving = shown.some(({ state }) => state === 'saving')
   if (isRetrying || (waiting.length && !isSaving)) strip.set({ names: namesOf(isRetrying ? shown : waiting), state: 'unsaved', busy: isRetrying })
   else if (isSaving) strip.set({ names: namesOf(shown), state: 'saving', busy: false })
-  else if (shown.length) strip.set({ names: namesOf(shown), state: 'stored', busy: isUndoing })
-  else if (kept) strip.set({ names: nameOf(kept), state: 'kept', busy: isUndoing })
+  else if (shown.length) strip.set({ names: namesOf(shown), state: 'stored', busy: undoing.has(shown.at(-1)!) })
+  else if (kept) strip.set({ names: nameOf(kept), state: 'kept', busy: undoing.has(kept) })
   else strip.set(null)
 }
 
@@ -68,7 +69,7 @@ function say() {
 function sayForAWhile() {
   clearTimeout(forgetting)
   forgetting = setTimeout(() => {
-    if (isUndoing || shown.some(({ state }) => state !== 'stored')) return
+    if (undoing.has(shown.at(-1)!) || shown.some(({ state }) => state !== 'stored')) return
     shown = []
     say()
   }, SAID_FOR)
@@ -121,7 +122,7 @@ export async function tap(kind: Kind, { at, ofPicture }: Moment) {
   made.set(key, mark)
   if (kept && kept.kind === mark.kind && kept.at === mark.at) kept = undefined // it is wanted after all
   shown = [...shown.filter((one) => one !== mark && one.state !== 'stored'), mark]
-  if (mark.state === 'stored') sayForAWhile() // there already
+  if (mark.state === 'stored' && shown.length === 1) sayForAWhile() // there already
   await sendWaiting()
   say()
 }
@@ -138,13 +139,13 @@ export async function retryWaiting() {
 /** «Angre»: takes back the last one the strip tells about, or tries again to. */
 export async function undo() {
   const mark = shown.at(-1) ?? kept
-  if (!mark?.id || isUndoing) return
+  if (!mark?.id || undoing.has(mark)) return
   const { id } = mark
   mark.undone = true // a tap from now on is a new mark
-  isUndoing = true
+  undoing.add(mark)
   say()
   const isGone = await unhurried(ask((signal) => removeMark({ data: id, signal }))).then(() => true, () => false)
-  isUndoing = false
+  undoing.delete(mark)
   if (isGone) {
     know(id)
     if (kept === mark) kept = undefined

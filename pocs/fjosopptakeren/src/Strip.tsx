@@ -1,5 +1,5 @@
 import { memo, type ReactNode } from 'react'
-import { hourOf, HOUR, MINUTE, TEN, timeOf } from './times'
+import { dateAndTimeOf, hourOf, HOUR, MINUTE, TEN, timeOf } from './times'
 
 type Gap = { from: number; to?: number }
 type Stroke = 'seen' | 'gap' | 'now' | 'mark' | 'unknown'
@@ -30,7 +30,7 @@ function wordsOf(now: number, gaps: Gap[]) {
   if (!over.length) return 'Ingen hull over 10 min'
   if (over.length > 1) return `${over.length} hull over 10 min`
   const [{ from, to }] = over
-  return to ? `Hull ${timeOf(from)}–${timeOf(to)}` : `Hull fra ${timeOf(from)}`
+  return to ? `Hull ${timeOf(from)}–${timeOf(to)}` : `Hull fra ${(from < now - 24 * HOUR ? dateAndTimeOf : timeOf)(from)}`
 }
 
 type Props = {
