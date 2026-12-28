@@ -23,7 +23,7 @@
 
 Launch it as [the guide](../README.md) says. The app's addresses are
 `GET /cameras/<camera>/newest`, `GET /cameras/<camera>/day`, `GET /cameras/<camera>/week` ([numbers.md](numbers.md)),
-`GET /cameras/<camera>/setup`, `GET /cameras/<camera>/ten-minutes/<YYYY-MM-DDTHH:M0Z>`, `GET /cameras/<camera>/pictures/<id>`, `POST /cameras/<camera>/pass`, `POST /code/right` and
+`GET /cameras/<camera>/setup`, `GET /alerts` ([alerts.md](alerts.md)), `GET /cameras/<camera>/ten-minutes/<YYYY-MM-DDTHH:M0Z>`, `GET /cameras/<camera>/pictures/<id>`, `POST /cameras/<camera>/pass`, `POST /code/right` and
 `POST /code/wrong`. With a pass and not the key: `GET /kamera/pass`.
 
 ## Driving it over FTP

@@ -33,7 +33,9 @@ without a picture it says that it can't see the barn, and after 5 seconds withou
 or an «Angre» that is on its way.
 
 «Varsler», `/varsler`, turns alerts on for the phone: one tap stores its push subscription in the same database (`src/alerts.ts`).
-No alert is sent yet, and no page links to it (#20). It needs the key pair under «Put it online», also with `pnpm dev`.
+The receiver notices that no picture has come for 10 minutes, and that they are back, and asks the app at `POST /varsel` until every
+phone knows (`receiver/receiver/watch.py`, `src/alerts.server.ts`, ADR 0011). It needs the key pair under «Put it online», also with
+`pnpm dev`, and the app's address in the receiver's settings ([deploy](receiver/deploy/README.md#alerts)).
 
 «Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first,
 with each gap of more than 10 minutes where it was, and a line over the whole day.
@@ -109,7 +111,7 @@ For the owner, in this order:
    ```
 
    A new pair ends every phone's subscription, so each phone must then turn alerts on again.
-   A phone that had them on does not notice yet: «Varsler» still says «Varsler er på», without a button (#20).
+   A phone that had them on says that they are off the next time Lammevakt is opened.
 
 3. **Put the app online**: deploy `main`, and type the code. What it says when a setting is wrong:
 
