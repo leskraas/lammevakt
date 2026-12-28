@@ -1,22 +1,20 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { helperPage } from '../api'
-import { chevronLeft, chevronRight } from '../icon'
 import { Live } from '../Live'
+import { toTitle } from '../usePassOn'
 
-export const Route = createFileRoute('/kamera')({ component: Page, head: () => ({ meta: [{ title: 'Koble til kamera' }] }) })
+export const Route = createFileRoute('/kamera')({ component: Page, head: () => ({ meta: [{ title: 'Koble til kamera, Lammevakt' }] }) })
 
 function Page() {
-  const title = useRef<HTMLHeadingElement>(null)
   return (
-    <main className="connect">
-      <header className="lv-top">
-        <Link to="/" className="lv-btn lv-bare lv-back">{chevronLeft}Fjøset</Link>
-      </header>
-      <h1 className="lv-h1 setup-title" ref={title} tabIndex={-1}>Koble til kamera</h1>
-      <Live onGone={() => title.current?.focus()} ways={(isNew) => <Search isLight={!isNew} />} />
-      <Link to="/kamera/pc" className="lv-btn lv-bare lv-way">Bruk en PC{chevronRight}</Link>
-    </main>
+    <Live back={{ to: '/kameraet', label: 'Kameraet' }} head={<h1 className="lv-say" tabIndex={-1}>Koble til kamera</h1>} onGone={toTitle} looks foot={(isNew) => (
+      <>
+        {isNew && <Link to="/" className="lv-btn lv-main">Ferdig</Link>}
+        <Search isLight={!isNew} />
+        <Link to="/kamera/pc" className="lv-btn lv-bare">Bruk en PC</Link>
+      </>
+    )} />
   )
 }
 
@@ -34,9 +32,9 @@ function Search({ isLight }: { isLight: boolean }) {
     }
   }
   return (
-    <div className="ways">
-      {state === 'failed' && <p className="lv-unsaved" role="alert">Får ikke åpnet siden som leter.</p>}
+    <>
+      {state === 'failed' && <p className="lv-slip lv-failed" role="alert">Får ikke åpnet siden som leter.</p>}
       <button className={isLight ? 'lv-btn lv-main' : 'lv-btn'} type="button" aria-disabled={state === 'busy'} onClick={open}>{state === 'busy' ? 'Åpner' : 'Let etter kameraet'}</button>
-    </div>
+    </>
   )
 }

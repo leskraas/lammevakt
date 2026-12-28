@@ -17,36 +17,39 @@ night in `src/example/`; neither may import `api.ts`, a `*.server.ts` file or a 
 pnpm one-file   # dist/lammevakt.html: the same as one file that opens anywhere and asks for nothing
 ```
 
-Debt: until #201's next parts, only `/inn` has the new pages. The pages below have the new colours and buttons on the old layout.
+The real pages use the same screens and parts (`src/screens/`, `src/Frame.tsx`, `src/parts.tsx`). «Varsler» and the code page keep the old layout until
+#201's next parts, and «Gården» links to «Hvem er med» and «Se en natt», which come with them.
 
 ## The page
 
 A TanStack Start app in `src/` (ADR 0002). «Fjøset» has the camera's newest picture, when it
-came and how old it is by the receiver's clock. While it is open it asks the receiver every 5 seconds. From 10 minutes
-without a picture it says that it can't see the barn, and after 5 seconds without an answer that it gets none.
+came and how old it is by the receiver's clock. While it is open it asks the receiver every 5 seconds. The first answer also has the gaps
+of the last eight hours (`src/useBarn.ts`). From a minute without a picture it says that it can't see the barn, from 10 minutes in amber, and
+after 5 seconds without an answer that it gets none (`src/status.ts`).
 
 «Måtte hjelpe» and «Lam født nå» at the bottom of «Fjøset» store a mark with one tap (`src/marks.ts`), in Neon through
 `src/db.server.ts`. In the ten minutes «Måtte hjelpe» and «Lam født» do the same for exactly the time of the picture shown. The app makes its own tables the first time it stores something, and neither «Fjøset» nor the ten minutes ask the database when they are opened, so that Neon can sleep.
-«Angre» in the bar takes the mark back, by its id.
+«Angre» in the strip above them takes the last mark back, by its id. A mark that could not be stored waits, is named in that strip on every page,
+and is sent again with its own time by «Prøv igjen» or the next mark. It is lost when the app is closed.
 
-«Merkinger» opens the list of them, `/merkinger`, the newest moment first. It asks the database once, when it is opened, and waits first for a mark
+«Merkinger», from «Natta», opens the list of them, `/merkinger`, the newest moment first. It asks the database once, when it is opened, and waits first for a mark
 or an «Angre» that is on its way.
 
 «Varsler», `/varsler`, turns alerts on for the phone: one tap stores its push subscription in the same database (`src/alerts.ts`).
-No alert is sent yet, and no page links to it (#20). It needs the key pair under «Put it online», also with `pnpm dev`.
+No alert is sent yet (#20). «Gården» links to it, and so does «Fjøset» on a phone that gets none. It needs the key pair under «Put it online», also with `pnpm dev`.
 
-«Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first,
-with each gap of more than 10 minutes where it was, and a line over the whole day.
+«Natta», `/natta`, has the first picture of each ten minutes, newest first, with each gap of more than 10 minutes where it was: four hours at
+first and four more for each tap on «Vis fire timer til», up to 24.
 A tap on a picture opens every picture from its ten minutes, large and one at a time, at an address in UTC such as
 `/natta/2027-04-07T00:20Z`. A slider reaches any of them, and the buttons go on into the ten minutes before and after.
 A picture or a list that is slow or does not come says so, with «Prøv igjen».
 «Natta» fetches only the pictures near the screen, and asks when it is first shown and when the phone is taken up again.
 
-«Tall for 7 dager», behind the link under «Se natta», has the numbers the verdict needs, worked out in `src/numbers.ts`.
+«Tall for 7 dager», from «Natta» and «Kameraet», has the pictures and the largest gap of each day, worked out in `src/numbers.ts`.
 How to drive it by hand: `docs/agents/verify/features/numbers.md`.
 
 «Koble til kamera», `/kamera`, says how far the camera has come: its last login, a wrong password, a file we could not use, or
-the picture. «Fjøset» has the way there until the first picture comes, and «Tall for 7 dager» after that. It needs a receiver
+the picture. «Fjøset» has the way there until the first picture comes, and «Kameraet», `/kameraet`, always. It needs a receiver
 with `/setup`: update the receiver first. «Let etter kameraet» there opens the receiver's own page, which finds the camera and
 sends it our account ([below](#set-up-the-camera-from-the-phone)).
 

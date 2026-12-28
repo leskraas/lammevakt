@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { pictureUrl, type Newest } from './api'
+import { softCopy } from './softCopy'
 import { LIMIT, PATIENCE } from './times'
 
 const ASK_EVERY = 5_000
@@ -9,7 +10,8 @@ const RECENT = 12_000
 let ahead = 0
 
 type Told = NonNullable<Newest['picture']>
-type Shown = Told & { src: string }
+/** `copy`: what lies behind the page. `ratio`: its width by its height. */
+type Shown = Told & { src: string; copy: string; ratio: number }
 
 type Seen<T> = {
   picture: Shown | null
@@ -123,7 +125,7 @@ export function useNewest<T extends Newest>(fetchNewest: (options: { signal: Abo
         saidAt = now
         found = told.picture
         if (!found) show(null)
-        else if (picture && upToDate()) picture = { ...found, src: picture.src }
+        else if (picture && upToDate()) picture = { ...picture, ...found }
         if (upToDate()) failingSince = null
         // A page that knew nothing waits for the picture too, instead of flashing what the old one says.
         if (upToDate() || isRecent(answered)) answered = now
@@ -178,7 +180,7 @@ export function useNewest<T extends Newest>(fetchNewest: (options: { signal: Abo
         image.src = src
         const givenUp = new Promise((_, reject) => stop.signal.addEventListener('abort', reject))
         await Promise.race([image.decode(), givenUp])
-        show({ ...wanted, src })
+        show({ ...wanted, src, copy: softCopy(image), ratio: image.naturalWidth / image.naturalHeight })
         answered = Date.now()
         failingSince = null
         return true

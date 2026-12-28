@@ -9,11 +9,13 @@ export const chevronLeft = icon(20, 2, <path d="M15 5l-7 7 7 7" />)
 export const chevronRight = icon(20, 2, <path d="M9 5l7 7-7 7" />)
 /** Pictures come. */
 export const ringWithDot = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none" /></>)
+/** No pictures. */
+export const ringWithSlash = icon(20, 2, <><circle cx="12" cy="12" r="8.5" /><path d="M6 18L18 6" /></>)
 /** No answer. */
 export const dashedRing = icon(20, 2, <circle cx="12" cy="12" r="8.5" strokeDasharray="3.4 3.3" />)
 const barnShape = <><path d="M3 11 12 4l9 7v9H3z" /><path d="M9 20v-6h6v6" /></>
 /** Where there is no picture. */
-export const barnIcon = icon(56, 1.3, barnShape)
+export const barnIcon = icon(26, 2, barnShape)
 /** «Fjøset», and Lammevakt itself in an alert. */
 export const barn = icon(25, 2, barnShape)
 export const moon = icon(25, 2, <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" />)
