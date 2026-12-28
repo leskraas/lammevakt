@@ -43,7 +43,7 @@ mouse the steps of [kameraoppsett.md](kameraoppsett.md) one at a time, for Fosca
 `src/routes/kamera_.pc.tsx`: change both when a step changes. The server name is the host in `RECEIVER_URL`; the rest of the account comes
 from the receiver, only when the FTP step opens.
 
-Under a picture that comes while that page is open, Claude says how many ewes it sees and which side of the pen is outside
+Under a picture that comes while «Koble til kamera» is open, Claude says how many ewes it sees and which side of the pen is outside
 the picture (`src/claude.server.ts`). See «Let Claude see the barn».
 
 With the receiver running (below), and its key in `$KEY`:
