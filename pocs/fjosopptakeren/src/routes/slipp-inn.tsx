@@ -15,10 +15,12 @@ const WORDS = {
 function LetIn() {
   const [asked, setAsked] = useState<Asking | null>()
   const [state, setState] = useState<'asking' | 'busy' | 'in' | 'out' | 'gone' | 'silent'>('asking')
+  const [given, setGiven] = useState<boolean>() // the yes or no that was tapped, which may have got through though no answer came
   const signal = () => AbortSignal.timeout(10_000)
 
   async function look() {
     setState('asking')
+    setGiven(undefined)
     const id = location.hash.slice(1)
     try {
       const found = /^[\w-]{22}$/.test(id) ? await asking({ data: id, signal: signal() }) : null
@@ -37,6 +39,7 @@ function LetIn() {
   async function say(yes: boolean) {
     if (state === 'busy') return
     setState('busy')
+    setGiven(yes)
     try {
       const isAnswered = await answer({ data: { id: asked!.id, yes }, signal: signal() })
       setState(isAnswered ? (yes ? 'in' : 'out') : 'gone')
@@ -51,7 +54,7 @@ function LetIn() {
     <Frame title="Lammevakt" className="lv-middle" foot={foot}><div className="lv-body" role="status"><h2 className="lv-say">{title}</h2>{why && <p className="lv-muted">{why}</p>}</div></Frame>
   )
   if (state === 'gone') return page('Koden virker ikke lenger.', toBarn, 'Den virker i ti minutter. Lag en ny der du vil inn.')
-  if (state === 'silent') return page('Får ikke kontakt med Lammevakt.', <button className="lv-btn lv-main" onClick={look}>Prøv igjen</button>)
+  if (state === 'silent') return page('Får ikke kontakt med Lammevakt.', <button className="lv-btn lv-main" onClick={() => (given === undefined ? look() : say(given))}>Prøv igjen</button>)
   if (state === 'out') return page('Ikke sluppet inn.', toBarn)
   if (!asked || !words) return <Frame title="Lammevakt" className="lv-middle"><p className="heard" role="status">Et øyeblikk</p></Frame>
   if (state === 'in') return page(words.done, toBarn)

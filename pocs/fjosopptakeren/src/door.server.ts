@@ -7,10 +7,22 @@ import { noAnswerPage, onwardsPage, wayIn } from './ShutPage.server'
 /** Who asks: a phone with an access of its own, one that only has the farm's code, or the receiver. */
 export type Who = { access: number } | { farm: true } | { receiver: true }
 
-/** What is open to anybody, and holds nothing of the farm's: the invitation page and what it asks. Exact, so all else is shut. */
+/** One spelling for an address, whatever capitals, slashes and %-codes it was written with: the router opens the same page for them all. */
+function plain(pathname: string) {
+  try {
+    pathname = decodeURIComponent(pathname)
+  } catch {} // no address of ours
+  return `/${pathname.toLowerCase().split('/').filter(Boolean).join('/')}`
+}
+
+/** What is open to anybody, and holds nothing of the farm's: the invitation page and what it asks. Exactly as written here, so all else is shut. */
 const OPEN = ['GET /inn', 'POST /inn/hvem', 'POST /inn/bli-med', 'POST /inn/bank', 'POST /inn/svar']
 /** What the receiver may ask, with the key it shares with the app, and nobody else (ADR 0011). */
 const FOR_RECEIVER = ['POST /invitasjon', 'POST /varsel']
+/** The door's yes to the receiver. What is the receiver's asks for it too, so that no other way in to the same address opens it. */
+export const isReceiver = (who: Who | undefined) => !!who && 'receiver' in who
+/** The pages about who is in. A phone with only the farm's code gives a name first, also when it sees the barn without one. */
+const WITH_NAME = ['/folk', '/folk/inviter', '/folk/pc', '/slipp-inn']
 
 const digest = (text: string) => createHash('sha256').update(text).digest()
 const same = (a: string, b: string) => timingSafeEqual(digest(a), digest(b))
@@ -76,18 +88,18 @@ export async function judge(): Promise<Judged> {
   }
 }
 
-const empty = (status: number) => new Response(null, { status, headers: { 'cache-control': 'no-store' } })
+export const empty = (status: number) => new Response(null, { status, headers: { 'cache-control': 'no-store' } })
 const page = (status: number, html: string) => new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } })
 
 /** What to answer instead of the app, or who asks. Refused, a page leads on to `/inn`, and all else gets an empty answer. */
 export async function door(request: Request, pathname: string, isData: boolean): Promise<Response | { who?: Who }> {
-  const asked = `${request.method} ${pathname}`
-  if (OPEN.includes(asked)) return {}
-  if (FOR_RECEIVER.includes(asked)) {
+  if (OPEN.includes(`${request.method} ${pathname}`)) return {}
+  const path = plain(pathname)
+  if (FOR_RECEIVER.includes(`${request.method} ${path}`)) {
     const key = receiverKey()
     return key && same(request.headers.get('authorization') ?? '', `Bearer ${key}`) ? { who: { receiver: true } } : empty(401)
   }
-  const isPage = !isData && !pathname.startsWith('/bilde/') && request.method === 'GET' && !!request.headers.get('accept')?.includes('text/html')
+  const isPage = !isData && !path.startsWith('/bilde/') && request.method === 'GET' && !!request.headers.get('accept')?.includes('text/html')
   const judged = await judge()
   switch (judged.state) {
     case 'in':
@@ -95,10 +107,10 @@ export async function door(request: Request, pathname: string, isData: boolean):
       return { who: { access: judged.access } }
     case 'farm':
       // What is open goes on. A page asks for a name first.
-      return isPage && !getCookie(WITHOUT_NAME) ? new Response(null, { status: 303, headers: { location: wayIn(pathname), 'cache-control': 'no-store' } }) : { who: { farm: true } }
+      return isPage && (!getCookie(WITHOUT_NAME) || WITH_NAME.includes(path)) ? new Response(null, { status: 303, headers: { location: wayIn(path), 'cache-control': 'no-store' } }) : { who: { farm: true } }
     case 'unknown':
       return isPage ? page(503, noAnswerPage()) : empty(503)
     default:
-      return isPage ? page(401, onwardsPage(pathname)) : empty(401)
+      return isPage ? page(401, onwardsPage(path)) : empty(401)
   }
 }

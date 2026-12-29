@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 import { devices, expect, type Browser, type BrowserContext, type Page } from '@playwright/test'
+import { encode } from 'uqr'
 import { CODE, expectGoodPage, FARM_COOKIE, farmLogin, KEY, makeKey, test, type Barn } from './barn'
 
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: devices['Pixel 7'].userAgent }
@@ -22,7 +23,29 @@ const status = async (context: BrowserContext, address: string) => {
   const cookie = (await context.cookies()).map(({ name, value }) => `${name}=${value}`).join('; ') // Playwright's own requests leave out a cookie that is only for HTTPS
   return (await fetch(address, { headers: { cookie, 'sec-fetch-site': 'same-origin' }, redirect: 'manual' })).status
 }
+/** An address as somebody may write it. The router takes most of them for the same one, and an extra slash in front is sent on to the one without. */
+const spellings = (path: string) => [
+  path, path.toUpperCase(), path[0].toUpperCase() + path.slice(1), `${path}/`, `/${path}`, `/${path}//`,
+  `%${path.charCodeAt(0).toString(16)}${path.slice(1)}`, `%${path.toUpperCase().charCodeAt(0).toString(16)}${path.slice(1)}/`,
+]
 const cookieOf = async (context: BrowserContext) => (await context.cookies()).find(({ name }) => name === 'lammevakt')
+/** The QR code on the page is drawn square for square as the one for this link. */
+async function expectCode(page: Page, link: string) {
+  const { data, size } = encode(link, { ecc: 'M', border: 0 })
+  const drawn = await page.locator('.ac-qr svg').evaluate((svg: SVGSVGElement, size) => {
+    const path = svg.querySelector('path')!
+    return Array.from({ length: size }, (_, y) => Array.from({ length: size }, (_, x) => path.isPointInFill(new DOMPoint(x + 0.5, y + 0.5))))
+  }, size)
+  expect(drawn).toEqual(data)
+}
+/** Opens «Inviter noen», and gives the link its code holds. */
+async function inviteFrom(page: Page, barn: Barn) {
+  const made = page.waitForResponse((answer) => answer.request().method() === 'POST' && answer.url().includes('/_serverFn/'))
+  await page.goto(`${barn.url}folk/inviter`)
+  const [link] = /http[^"]+\/inn#[\w-]{43}/.exec(await (await made).text())!
+  await expectCode(page, link)
+  return link
+}
 const waiting = (page: Page) => page.getByRole('heading', { name: 'Kameraet er ikke koblet til.' })
 
 /** Opens «Fjøset» with a picture, and gives the addresses it asked for data and the picture at. */
@@ -64,6 +87,7 @@ test('an invitation lets one person in with a tap and a name, is used by nothing
   await page.getByRole('button', { name: 'Send lenke i stedet' }).tap()
   await expect(page.getByText('Lenka er kopiert.')).toBeVisible()
   const link = (await page.evaluate(() => navigator.clipboard.readText())).split(' ').at(-1)!
+  await expectCode(page, link)
 
   // A message app's preview, also one that runs the page.
   const preview = await phone(browser)
@@ -77,7 +101,13 @@ test('an invitation lets one person in with a tap and a name, is used by nothing
   await kari.getByLabel('Hva heter du?').fill('Kari')
   // The answer to the first tap is lost on the way.
   let lost = 0
-  await kari.route('**/inn/bli-med', async (route) => { if (lost++) return route.continue(); await route.fetch(); await route.abort() })
+  await kari.route('**/inn/bli-med', async (route) => {
+    if (lost++) return route.continue()
+    // Asked by this test itself, so that the cookie in the answer is lost too.
+    const answer = await fetch(route.request().url(), { method: 'POST', headers: { origin: new URL(barn.url).origin, 'content-type': 'application/json' }, body: route.request().postData()! })
+    expect(await answer.json()).toEqual({ state: 'in' })
+    await route.abort()
+  })
   await kari.getByRole('button', { name: 'Bli med' }).tap()
   await expect(kari.getByText('Får ikke kontakt med Lammevakt. Prøv igjen.')).toBeVisible()
   await kari.getByRole('button', { name: 'Bli med' }).tap()
@@ -89,6 +119,12 @@ test('an invitation lets one person in with a tap and a name, is used by nothing
   const late = await preview.request.post(`${barn.url}inn/bli-med`, { headers: { origin: new URL(barn.url).origin }, data: { name: 'Per', invitation: link.split('#')[1], key: makeKey() } })
   expect(await late.json()).toEqual({ state: 'used' })
 
+  // An invitation Kari makes, for later.
+  const hers = await inviteFrom(kari, barn)
+  const whatIsSeen = async (link: string) => (await (await preview.request.post(`${barn.url}inn/hvem`, { headers: { origin: new URL(barn.url).origin }, data: { invitation: link.split('#')[1], key: makeKey() } })).json()).state
+  expect(await whatIsSeen(hers)).toBe('invited')
+  await kari.goto(barn.url)
+
   await page.goto(`${barn.url}folk`)
   await expect(page.locator('.lv-row b')).toHaveText(['Ola', 'Kari'])
   await expect(page.getByText('Denne telefonen')).toBeVisible()
@@ -97,6 +133,7 @@ test('an invitation lets one person in with a tap and a name, is used by nothing
   await page.getByRole('button', { name: 'Fjern: Kari' }).tap()
   await expect(page.getByRole('button', { name: 'Angre: Kari' })).toBeVisible()
   await look(page, 'folk-fjernet')
+  expect(await whatIsSeen(hers), 'an invitation from who is removed').toBe('used')
   expect(await Promise.all(data.map((address) => status(kari.context(), address)))).toEqual([401, 401])
   await expect(kari.getByRole('heading', { name: 'Du er ikke med lenger.' })).toBeVisible({ timeout: 10_000 }) // the open page gave way by itself
   await look(kari, 'ute')
@@ -170,6 +207,39 @@ test('a stranger gets nothing at any address but the invitation page', async ({ 
   await expect(page.getByRole('button', { name: 'Er du alt med?' })).toBeVisible()
 })
 
+test('however an address is spelled, what is the receiver’s is the receiver’s alone, and what is shut is shut', async ({ page, barn, playwright }) => {
+  await barn.join(page.context().request, 'Ola')
+  await page.goto(barn.url)
+  const mine = `lammevakt=${(await cookieOf(page.context()))!.value}`
+  const origin = new URL(barn.url).origin
+  const ask = async (path: string, cookie: string, data: object, headers = {}) => {
+    const answer = await fetch(barn.url + path, { method: 'POST', headers: { cookie, origin, 'sec-fetch-site': 'same-origin', 'content-type': 'application/json', ...headers }, body: JSON.stringify(data) })
+    return [answer.status, await answer.text()]
+  }
+  const gap = { camera: 'cam-1', from: '2027-04-07T00:34:12.000Z', to: null, minutes: 10 }
+  for (const [address, data] of [['invitasjon', {}], ['varsel', gap]] as const) {
+    for (const path of spellings(address)) {
+      for (const cookie of [mine, `${FARM_COOKIE}=${farmLogin()}`, `${FARM_COOKIE}=${farmLogin()}; uten-navn=1`, '']) {
+        expect((await ask(path, cookie, data))[0], `${path} for ${cookie.split('=')[0] || 'a stranger'}`).toBe(401)
+      }
+    }
+  }
+  expect((await ask('%2569nvitasjon', mine, {}))[0], 'written twice over it is no address').toBe(404)
+  expect((await ask('invitasjon', '', {}, { authorization: `Bearer ${KEY}` }))[0], 'the receiver itself').toBe(200)
+
+  const stranger = await playwright.request.newContext()
+  for (const address of ['natta', 'folk', 'folk/inviter', 'slipp-inn', 'kamera/pc', 'inn/hvem']) {
+    for (const path of spellings(address)) {
+      const got = await stranger.get(barn.url + path, { headers: { accept: 'text/html' } })
+      expect([got.status(), /_serverFn|<script/.test(await got.text())], path).toEqual([401, false])
+    }
+  }
+  for (const what of ['hvem', 'bli-med', 'bank', 'svar']) {
+    for (const path of [`Inn/${what}`, `INN/${what.toUpperCase()}`, `inn/${what}/`]) expect((await ask(path, '', {}))[0], `${path}: only the exact address is open`).toBe(401)
+  }
+  await stranger.dispose()
+})
+
 test('a PC gets in with a yes from a phone that is in, and goes when the person does', async ({ page, barn, browser }) => {
   await barn.join(page.context().request, 'Ola')
   await page.goto(`${barn.url}folk/pc`)
@@ -222,6 +292,31 @@ test('a PC gets in with a yes from a phone that is in, and goes when the person 
   for (const device of [page, pc]) {
     await device.goto(barn.url)
     await expect(device.getByRole('heading', { name: 'Du er ikke med lenger.' })).toBeVisible()
+  }
+})
+
+test('a yes or a no whose answer is lost is sent again, and a phone that didn’t give it can’t claim it', async ({ page, barn, browser }) => {
+  await barn.join(page.context().request, 'Ola')
+  const kari = await phone(browser)
+  await barn.join(kari.context().request, 'Kari')
+  for (const [button, said] of [['Slipp inn', 'PC-en er inne.'], ['Nei', 'Ikke sluppet inn.']]) {
+    const pc = await browser.newContext()
+    const { id } = await (await pc.request.post(`${barn.url}inn/bank`, { headers: { origin: new URL(barn.url).origin }, data: { kind: 'pc' } })).json()
+    for (const one of [page, kari]) {
+      await one.goto('about:blank')
+      await one.goto(`${barn.url}slipp-inn#${id}`)
+      await expect(one.getByRole('heading', { name: 'Slippe inn denne PC-en?' })).toBeVisible()
+    }
+    let lost = 0
+    await page.route('**/_serverFn/**', async (route) => { if (lost++) return route.continue(); await route.fetch(); await route.abort() })
+    await page.getByRole('button', { name: button }).tap()
+    await expect(page.getByRole('heading', { name: 'Får ikke kontakt med Lammevakt.' })).toBeVisible()
+    await page.getByRole('button', { name: 'Prøv igjen' }).tap()
+    await expect(page.getByRole('heading', { name: said })).toBeVisible()
+    await page.unroute('**/_serverFn/**')
+    await kari.getByRole('button', { name: 'Slipp inn' }).tap()
+    await expect(kari.getByRole('heading', { name: 'Koden virker ikke lenger.' })).toBeVisible()
+    await pc.close()
   }
 })
 
@@ -278,6 +373,65 @@ test('a phone with the farm’s code stays in and gives only a name', async ({ p
   expect(await status(ola.context(), data[0])).toBe(401)
   await ola.context().addCookies(old)
   expect(await status(ola.context(), data[0]), 'who is removed can’t fall back on the code').toBe(401)
+})
+
+test('without a name a phone with the farm’s code sees the barn for an hour, and decides nothing about who is in', async ({ page, context, barn, browser }) => {
+  const kari = await phone(browser)
+  await barn.join(kari.context().request, 'Kari')
+  // What a phone that is in asks when it invites, removes and lets in.
+  const asked: { url: string; method: string; headers: Record<string, string>; body?: string }[] = []
+  kari.on('request', (one) => {
+    if (one.url().includes('/_serverFn/')) asked.push({ url: one.url(), method: one.method(), headers: Object.fromEntries(Object.entries(one.headers()).filter(([name]) => !/^:|^(cookie|host|connection|content-length)$/.test(name))), body: one.postData() ?? undefined })
+  })
+  await barn.join(context.request, 'Per')
+  await kari.goto(`${barn.url}folk/inviter`)
+  await expect(kari.getByRole('img', { name: 'QR-kode med invitasjonen' })).toBeVisible()
+  const pc = await browser.newContext()
+  const { id } = await (await pc.request.post(`${barn.url}inn/bank`, { headers: { origin: new URL(barn.url).origin }, data: { kind: 'pc' } })).json()
+  await kari.goto(`${barn.url}slipp-inn#${id}`)
+  await kari.route('**/_serverFn/**', (route) => (route.request().postData()?.includes('yes') ? route.abort() : route.continue()))
+  await kari.getByRole('button', { name: 'Slipp inn' }).tap()
+  await expect(kari.getByRole('heading', { name: 'Får ikke kontakt med Lammevakt.' })).toBeVisible()
+  await kari.unroute('**/_serverFn/**')
+  await kari.goto(`${barn.url}folk`)
+  await kari.route('**/_serverFn/**', (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()))
+  await kari.getByRole('button', { name: 'Fjern: Per' }).tap()
+  await expect(kari.getByText('Per er ikke fjernet ennå.')).toBeVisible()
+  const theirs = asked.filter(({ url, method }, i) => asked.findIndex((one) => one.url === url && one.method === method) === i)
+  expect(theirs.map(({ method }) => method).sort(), 'invite, ask who waits, let in, the list, remove').toEqual(['GET', 'POST', 'POST', 'POST', 'POST'])
+
+  await context.clearCookies()
+  await context.addCookies([{ name: FARM_COOKIE, value: farmLogin(), url: barn.url }])
+  for (const { body, ...one } of theirs) {
+    const answer = await fetch(one.url, { ...one, headers: { ...one.headers, cookie: `${FARM_COOKIE}=${farmLogin()}; uten-navn=ja` }, body })
+    expect(await answer.text(), `${one.method} ${body ?? ''}`).toContain('Only for somebody who is in with a name')
+  }
+  await kari.unroute('**/_serverFn/**')
+  await kari.reload()
+  await expect(kari.locator('.lv-row b'), 'nobody is added or removed').toHaveText(['Kari', 'Per'])
+  await expect(kari.getByRole('button', { name: /^Fjern/ })).toHaveCount(1)
+  expect(await (await pc.request.post(`${barn.url}inn/svar`, { headers: { origin: new URL(barn.url).origin, cookie: (await pc.cookies()).map(({ name, value }) => `${name}=${value}`).join() }, data: {} })).json()).not.toEqual({ state: 'in' })
+  await pc.close()
+
+  // It is offered when the name can't be stored.
+  await page.route('**/inn/bli-med', (route) => route.abort())
+  await page.goto(barn.url)
+  await page.getByLabel('Hva heter du?').fill('Ola')
+  await page.getByRole('button', { name: 'Fortsett' }).tap()
+  await page.getByRole('button', { name: 'Se fjøset uten navn' }).tap()
+  await expect(waiting(page)).toBeVisible()
+  const until = (await context.cookies()).find(({ name }) => name === 'uten-navn')!.expires * 1000 - Date.now()
+  expect(until).toBeGreaterThan(3_500_000)
+  expect(until).toBeLessThanOrEqual(3_600_000)
+  await page.goto(`${barn.url}natta`)
+  await expect(page).toHaveURL(`${barn.url}natta`)
+  for (const path of ['folk', 'folk/inviter', 'folk/pc', `slipp-inn#${id}`]) { // these need a name, and say so
+    await page.goto(barn.url + path)
+    await expect(page.getByRole('heading', { name: 'Du er alt inne.' }), path).toBeVisible()
+  }
+  await context.clearCookies({ name: 'uten-navn' })
+  await page.goto(`${barn.url}natta`)
+  await expect(page.getByRole('heading', { name: 'Du er alt inne.' }), 'when the hour is over').toBeVisible()
 })
 
 test('the way over is shut when the farm has no code any more, and that is no fault', async ({ page, context, barn }) => {
@@ -382,6 +536,28 @@ test.describe('with a database that can be looked into', () => {
     expect(await ask(late, 'bli-med', { name: 'Kari', invitation, key: makeKey() })).toEqual({ state: 'used' })
     expect(await ask(pc, 'svar')).toEqual({ state: 'gone' })
     expect(await ask(late, 'bli-med', used), 'the first tap sent again').toEqual({ state: 'used' })
+  })
+})
+
+test.describe('with a database that can be changed', () => {
+  test.use({ before: { keepsDatabase: true } })
+  test('a name whose answer was lost can be given again an hour later, by the same phone, and is one person', async ({ barn }) => {
+    const origin = new URL(barn.url).origin, key = makeKey()
+    const give = async () => (await fetch(`${barn.url}inn/bli-med`, { method: 'POST', headers: { origin, 'content-type': 'application/json', cookie: `${FARM_COOKIE}=${farmLogin()}` }, body: JSON.stringify({ name: 'Ola', key }) })).json()
+    expect(await give()).toEqual({ state: 'in' })
+    let people = 0
+    await barn.updateApp(async (folder) => {
+      const database = new PGlite(folder)
+      await database.exec("update access set made_at = now() - interval '61 minutes'")
+      await database.close()
+    })
+    expect(await give()).toEqual({ state: 'in' })
+    await barn.updateApp(async (folder) => {
+      const database = new PGlite(folder)
+      people = (await database.query('select 1 from person')).rows.length
+      await database.close()
+    })
+    expect(people).toBe(1)
   })
 })
 

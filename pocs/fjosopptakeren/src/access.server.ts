@@ -62,7 +62,8 @@ export async function join({ name: given, invitation, key }: { name?: unknown; i
   const mine = token()
   const [let_in] = await changeWhoIsIn(
     'Nobody is let in',
-    [`with again as (update access set hash = $1 where ${AGAIN} returning id),
+    // With the farm's code it is the same tap however late: such a phone is in meanwhile, and its page may ask for the name an hour after.
+    [`with again as (update access set hash = $1 where ${AGAIN} or ($4::boolean and made_with = $2) returning id),
       ticket as (select id from invitation where hash = $3 and ${GOOD} and not exists (select 1 from again)),
       way as (select id from ticket union all select null where $4::boolean and not exists (select 1 from again)),
       who as (insert into person (name) select $5 from way returning id),
@@ -198,7 +199,7 @@ export async function knockFromHome(): Promise<string | null> {
   return found?.id ?? null
 }
 
-/** Answers a device that waits. A yes lets it in as the same person. False when it no longer waits. */
+/** Answers a device that waits. A yes lets it in as the same person. False when it no longer waits. The same answer sent again is done already: the first one's own answer was lost on the way. */
 export async function answerKnock(access: number, id: string, yes: boolean) {
   const [done] = await changeWhoIsIn(
     'The device is not answered',
@@ -206,7 +207,8 @@ export async function answerKnock(access: number, id: string, yes: boolean) {
       asked as (update knock set answer = $2 where id = $1 and answer is null and ${WAITS} and exists (select 1 from me) returning hash),
       added as (insert into access (person_id, hash) select me, hash from me, asked where $2 returning id),
       numbered as (${NEXT} where exists (select 1 from added))
-      select 1 from asked`, [id, yes, access]],
+      select 1 from asked union all
+      select 1 from knock, me where id = $1 and answer = $2 and (not $2 or exists (select 1 from access where access.hash = knock.hash and person_id = me))`, [id, yes, access]],
   )
   return !!done
 }

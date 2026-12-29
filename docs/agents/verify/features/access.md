@@ -13,8 +13,10 @@
 - **«Hvem er med»**, from «Gården»: «Inviter noen», «PC eller ny telefon», and «Fjern» with «Angre» for a day. The one removed is out at the next question
   in every tab, sees «Du er ikke med lenger.», and gets no more alerts. The last person can't be removed.
 - **A phone that is in with the farm's code from before** stays in, and is asked only for a name: «Du er alt inne.» When the name can't be stored it can go on with
-  «Se fjøset uten navn». Typing the code lets nobody in.
+  «Se fjøset uten navn», for an hour. The pages about who is in ask for the name all the same. Typing the code lets nobody in.
 - **A stranger** gets 401 at every address but `/inn`, its four questions, and the files in `public/` and `/assets/`. A page asked for leads to `/inn`.
+- **The receiver's two addresses**, `/invitasjon` and `/varsel`, are its alone, also when a phone that is in spells them another way.
+- **An answer lost on the way**: «Bli med», «Fortsett», «Slipp inn» and «Nei» can be tapped again, and count once.
 - **No contact** with the receiver and the database: a page says so with 503 and nobody is thrown out. One of them is enough.
 - **Every phone lost**: `sudo lammevakt-inviter` on the receiver's machine makes a new invitation.
 

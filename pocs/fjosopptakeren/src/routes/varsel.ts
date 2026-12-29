@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { tellOfGap } from '../alerts.server'
 import type { Gap } from '../api'
 import { bodyOf } from '../body.server'
+import { empty, isReceiver } from '../door.server'
 import { farmCamera } from '../receiver.server'
 
 const toMoment = (text: unknown) => (typeof text === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(text) ? Date.parse(text) : NaN)
@@ -17,11 +18,12 @@ function toGap(body: Record<string, unknown> | null): (Gap & { camera: string; m
 
 const say = (status: number, body: object) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
 
-/** The receiver tells of a gap, or that it is over, and asks again until `told` is true. Only the receiver gets past the door here (ADR 0011). */
+/** The receiver tells of a gap, or that it is over, and asks again until `told` is true. Only for the receiver (ADR 0011). */
 export const Route = createFileRoute('/varsel')({
   server: {
     handlers: {
-      POST: async ({ request }) => {
+      POST: async ({ request, context }) => {
+        if (!isReceiver(context.who)) return empty(401)
         const gap = toGap(await bodyOf(request))
         if (!gap) return say(400, { error: 'not a gap' })
         if (gap.camera !== farmCamera()) return say(404, { error: 'unknown camera' })
