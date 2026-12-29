@@ -1,8 +1,10 @@
 export const MINUTE = 60_000
 export const HOUR = 60 * MINUTE
 export const TEN = 10 * MINUTE
-/** Without a picture this long, the page can't see the barn. */
+/** A gap: longer than this between two pictures, or since the last one. The receiver counts them the same way. */
 export const LIMIT = 10 * MINUTE
+/** Without a picture this long the farmer is alerted, and the page turns amber: what the receiver's own settings say, and 10 minutes while they are not known or it sends no alerts. */
+export const alertLimit = (said: { alertMinutes: number | null } | null) => (said?.alertMinutes ?? 10) * MINUTE
 /** A time longer ago than this has its date. */
 const DATED = 20 * HOUR
 /** How long a question may take to be answered, and a download under way may stand still, before it counts as no answer. The week's question gets twice this (tall.tsx). */
@@ -30,6 +32,9 @@ export const timeOf = (at: number) => minutes.format(at)
 export const timeWithSecondsOf = (at: number) => seconds.format(at)
 export const dateAndTimeOf = (at: number) => `${dateOf(at)} ${timeOf(at)}`
 
+/** When a gap began: with its date when that was over a day ago. */
+export const beganAt = (from: number, now: number) => (from < now - 24 * HOUR ? dateAndTimeOf : timeOf)(from)
+
 /** The address of the ten minutes a time is in: «2027-04-07T00:20Z». In UTC, since 02:20 comes twice when the clocks go back. */
 export const tenOf = (at: number) => `${new Date(Math.floor(at / TEN) * TEN).toISOString().slice(0, 16)}Z`
 export function isTen(text: string) {
@@ -42,8 +47,6 @@ const when = (clock: Intl.DateTimeFormat) => (at: number, age: number) =>
   (age > DATED ? `${dateOf(at)} ` : '') + clock.format(at)
 export const clockTime = when(minutes)
 export const clockTimeWithSeconds = when(seconds)
-/** The age to say after such a time: whole hours when the time has its date, so the line fits a 390 px phone. */
-export const ageAfterTime = (age: number) => (age > DATED ? age - (age % HOUR) : age)
 
 const dateAndHour = inOslo({ year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric' })
 /** The date and hour the clock in Norway shows, as numbers. The month is from 0, as in Date.UTC. */

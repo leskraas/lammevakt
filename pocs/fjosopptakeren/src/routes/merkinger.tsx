@@ -1,18 +1,18 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { allMarks, type Mark } from '../api'
-import { chevronLeft } from '../icon'
-import { WORDS } from '../MarkButtons'
+import { Frame } from '../Frame'
+import { SAID, useMarkSlip } from '../MarkButtons'
 import { marksAnswered } from '../marks'
 import { Retry } from '../Retry'
 import { dateOf, groupBy, inNorway, PATIENCE, timeOf } from '../times'
+import { toTitle } from '../usePassOn'
 
-export const Route = createFileRoute('/merkinger')({ component: Marks, head: () => ({ meta: [{ title: 'Merkinger, Fjøset' }] }) })
+export const Route = createFileRoute('/merkinger')({ component: Marks, head: () => ({ meta: [{ title: 'Merkinger, Lammevakt' }] }) })
 
 /** Asks when it is opened and never again by itself, since a new row would move the others. A mark on its way is waited for, or it would be missing, and so is «Angre», or its mark would look as if it stays. */
 function Marks() {
   const [said, setSaid] = useState<Mark[] | 'asking' | 'silent'>('asking')
-  const title = useRef<HTMLHeadingElement>(null)
   const question = useRef<AbortController>(null)
 
   async function ask() {
@@ -33,39 +33,26 @@ function Marks() {
 
   const marks = typeof said === 'string' ? [] : said
   return (
-    <main>
-      <header className="lv-top">
-        <Link to="/" className="lv-btn lv-bare lv-back">{chevronLeft}Fjøset</Link>
-      </header>
-      <div className="marked">
-        <h1 className="lv-h1" ref={title} tabIndex={-1}>Merkinger</h1>
-        <div role="status">
-          {marks.length > 0 && <p className="heard">Merkingene er hentet</p>}
-          {said === 'asking' && <h2 className="lv-h2">Henter merkingene</h2>}
-          {said === 'silent' && <h2 className="lv-h2">Får ikke kontakt med Lammevakt</h2>}
-          {typeof said !== 'string' && !said.length && (
-            <>
-              <h2 className="lv-h2">Ingen merkinger ennå</h2>
-              <p className="lv-facts">«Lam født nå» og «Måtte hjelpe» på Fjøset kommer hit.</p>
-            </>
-          )}
+    <Frame back={{ to: '/natta', label: 'Natta' }} tab="/natta" foot={useMarkSlip()}>
+      <div className="lv-body">
+        <h1 className="lv-say" tabIndex={-1}>Merkinger</h1>
+        <div className={said === 'asking' ? 'lv-group' : marks.length ? 'heard' : undefined} role="status">
+          {marks.length > 0 && 'Merkingene er hentet'}
+          {said === 'asking' && <><p className="lv-muted">Henter merkingene</p><div className="lv-glass lv-row-waits" /></>}
+          {said === 'silent' && <p className="lv-muted">Får ikke kontakt med Lammevakt.</p>}
+          {typeof said !== 'string' && !said.length && <p className="lv-muted">Trykk «Lam født nå» på Fjøset, så kommer merket her.</p>}
         </div>
-        {said === 'silent' && <Retry ask={ask} onGone={() => title.current?.focus()} />}
+        {said === 'silent' && <Retry ask={ask} onGone={toTitle} />}
         {groupBy(marks, dateInNorway).map((ofDate) => (
-          <section className="day" key={ofDate[0].id}>
-            <h2 className="lv-h2">{dateOf(ofDate[0].at)}</h2>
-            <ol className="lv-list">
-              {ofDate.map((mark) => (
-                <li className="lv-markrow" key={mark.id}>
-                  {WORDS[mark.kind].icon}
-                  <span>{WORDS[mark.kind].said} {timeOf(mark.at)}</span>
-                </li>
-              ))}
+          <section className="lv-group" key={ofDate[0].id}>
+            <h2 className="lv-h3">{dateOf(ofDate[0].at)}</h2>
+            <ol className="lv-glass lv-rows">
+              {ofDate.map(({ id, kind, at, by }) => <li className="lv-row" key={id}><span><b>{SAID[kind]} {timeOf(at)}</b>{by && <small>{by}</small>}</span></li>)}
             </ol>
           </section>
         ))}
       </div>
-    </main>
+    </Frame>
   )
 }
 

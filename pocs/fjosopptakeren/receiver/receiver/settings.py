@@ -4,6 +4,8 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+from .app import origin
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -14,6 +16,8 @@ class Settings:
     http_address: tuple[str, int]
     passive_address: str | None  # None: the machine's own
     passive_ports: range | None  # None: any free port
+    app: str | None  # None: no alerts are sent
+    minutes: int  # without a picture, before an alert
 
 
 def _filled(value):
@@ -49,6 +53,19 @@ def _passive(ftp):
     ):
         raise ValueError("passive_ports under [ftp] must be [first, last], two port numbers")
     return address, range(ports[0], ports[1] + 1)
+
+
+def _alerts(alerts):
+    """The app's address, or None, and the limit."""
+    if not isinstance(alerts, dict):
+        raise ValueError("[alerts] must be a section with app and minutes")
+    app, minutes = alerts.get("app", ""), alerts.get("minutes", 10)
+    if type(minutes) is not int or minutes < 1:
+        raise ValueError("minutes under [alerts] must be a whole number from 1 up, without quotes")
+    try:
+        return (origin(app) if app != "" else None), minutes
+    except (AttributeError, TypeError, ValueError):
+        raise ValueError("app under [alerts] must be the app's address, such as \"https://app.example.no\"") from None
 
 
 def load(path):
@@ -93,6 +110,7 @@ def load(path):
     ftp, ftp_address = _section(raw, "ftp", 2121)
     _, http_address = _section(raw, "http", 8080)
     passive_address, passive_ports = _passive(ftp)
+    app, minutes = _alerts(raw.get("alerts", {}))
     return Settings(
         key=raw["key"],
         cameras=cameras,
@@ -101,4 +119,6 @@ def load(path):
         http_address=http_address,
         passive_address=passive_address,
         passive_ports=passive_ports,
+        app=app,
+        minutes=minutes,
     )

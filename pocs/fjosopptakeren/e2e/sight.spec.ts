@@ -6,33 +6,36 @@ const BOTH = { ANTHROPIC_API_KEY: ` ${CLAUDE_KEY}\n`, CLAUDE_SEES_BARN: 'yes' }
 test.use({ claudeSettings: BOTH })
 
 const inTime = { timeout: 15_000 }
-const sees = (page: Page) => page.getByRole('status').last()
+const sees = (page: Page) => page.locator('#sees')
+const status = (page: Page) => page.getByRole('main').getByRole('status').first()
 const picture = (page: Page) => page.getByRole('img', { name: /bilde fra fjøset/ })
 const notRight = (page: Page) => page.getByRole('button', { name: 'Stemmer ikke' })
 const done = (page: Page) => page.getByRole('link', { name: 'Ferdig' })
 
-/** Where all that is below the words stands, on a phone, a small one, and one with the text at 150 and 200 %. */
+/** Where the picture and the two ways on stand. With the text at 200 % (195) the page scrolls, and only the picture stands. */
 async function tops(page: Page) {
   const found: number[] = []
   for (const width of [195, 260, 320, 390]) {
     await page.setViewportSize({ width, height: 844 })
-    found.push(...await page.locator('.setup li, .setup .lv-main').evaluateAll((all) => all.map((part) => part.getBoundingClientRect().top)))
+    const parts = [page.locator('.lv-shot'), ...(width > 280 ? ['Let etter kameraet', 'Bruk en PC'].map((name) => page.locator('.lv-foot').getByText(name)) : [])]
+    for (const part of parts) found.push(...await part.evaluate((part) => [part.getBoundingClientRect().top, part.getBoundingClientRect().height]))
   }
   return found
 }
 
 async function open(page: Page, barn: Barn) {
   await page.goto(`${barn.url}kamera`)
-  await expect(page.getByRole('heading', { name: 'Kameraet har ikke logget inn ennå' })).toBeVisible()
+  await expect(status(page)).toHaveText('Kameraet har ikke logget inn ennå.')
 }
 
 test('the same status in «Bruk en PC» asks Claude nothing, and offers no «Ferdig»', async ({ page, barn }) => {
   await page.goto(`${barn.url}kamera/pc?steg=5`)
-  await expect(page.getByRole('heading', { name: 'Kameraet har ikke logget inn ennå' })).toBeVisible()
+  await expect(status(page)).toHaveText('Kameraet har ikke logget inn ennå.')
   await barn.upload(page, '#345')
-  await expect(page.getByRole('heading', { name: 'Første bilde er kommet' })).toBeVisible(inTime)
+  await expect(status(page)).toHaveText(/^Første bilde er kommet\./, inTime)
   await page.waitForTimeout(2_000)
   expect(barn.claude.asked).toEqual([])
+  await expect(page.locator('#sees')).toHaveCount(0)
   await expect(done(page)).toHaveCount(0)
 })
 
@@ -47,7 +50,7 @@ test('the first picture shows at once, then Claude says how many ewes it sees an
   await expect(sees(page)).toHaveText('')
   const sent = await barn.upload(page, '#345')
   await expect(picture(page)).toBeVisible(inTime)
-  await expect(page.getByRole('heading', { name: 'Første bilde er kommet' })).toBeVisible()
+  await expect(status(page)).toHaveText(/^Første bilde er kommet\./)
   await expect(sees(page)).toHaveText('Ser etter dyr')
   await expect(notRight(page)).toHaveCount(0)
   await expectGoodPage(page)
@@ -55,8 +58,9 @@ test('the first picture shows at once, then Claude says how many ewes it sees an
 
   answer()
   await expect(sees(page).locator('p')).toHaveText(['Jeg ser fire søyer', 'Høyre side av bingen ser ut til å være utenfor bildet'])
-  await expect(sees(page).locator('p').first()).toHaveCSS('font-size', '19px')
-  await expect(sees(page).locator('p').last()).toHaveCSS('font-size', '17px')
+  await expect(sees(page).locator('b'), 'what it sees stands out').toHaveText('Jeg ser fire søyer')
+  await expect(sees(page).locator('b')).toHaveCSS('font-size', '17px')
+  expect(Number(await sees(page).locator('b').evaluate((words) => getComputedStyle(words).fontWeight))).toBeGreaterThanOrEqual(600)
   expect(await tops(page)).toEqual(before)
   await expectGoodPage(page)
 
@@ -81,9 +85,9 @@ for (const [name, claudeSettings] of [['', BOTH], [' without Claude', {}]] as co
       barn.claude.answer = () => ({ body: recorded({ ewes: 4, outside: 'near' }) })
       const places = async () => {
         const found: number[] = []
-        for (const width of [195, 260, 320, 390, 430]) {
+        for (const width of [281, 320, 390, 430]) {
           await page.setViewportSize({ width, height: 667 })
-          found.push(...await page.locator('.ways .lv-btn, .lv-way').evaluateAll((all) => all.map((button) => button.getBoundingClientRect().top + scrollY)))
+          for (const name of ['Let etter kameraet', 'Bruk en PC']) found.push((await page.locator('.lv-foot').getByText(name).boundingBox())!.y)
         }
         return found
       }
@@ -92,9 +96,9 @@ for (const [name, claudeSettings] of [['', BOTH], [' without Claude', {}]] as co
       await expect(done(page)).toBeVisible(inTime)
       if (!name) await expect(notRight(page)).toBeVisible(inTime)
       const before = await places()
-      expect(before).toHaveLength(10)
+      expect(before).toHaveLength(8)
       barn.sendToFullDisk(await barn.draw(page, '#543')) // the longest message
-      await expect(page.locator('.lv-unsaved')).toBeVisible(inTime)
+      await expect(page.locator('.lv-later')).toBeVisible(inTime)
       expect(await places(), 'with the longest message').toEqual(before)
       barn.silence()
       await expect(page.getByRole('button', { name: 'Prøv igjen' })).toBeVisible({ timeout: 20_000 })
@@ -172,7 +176,7 @@ test('the words do not outlive their picture: they go when it is old, and do not
 
   barn.claude.answer = () => new Promise(() => {})
   await barn.upload(page, '#543')
-  await expect(page.getByRole('heading', { name: 'Nytt bilde er kommet' })).toBeVisible(inTime)
+  await expect(status(page)).toHaveText(/^Nytt bilde er kommet\./, inTime)
   await expect(sees(page)).toHaveText('Ser etter dyr')
   await expect(notRight(page)).toHaveCount(0)
 })
@@ -194,7 +198,7 @@ test('«Stemmer ikke» takes the sentence away and asks the farmer to look, and 
   await expectGoodPage(page)
 
   await barn.upload(page, '#543')
-  await expect(page.getByRole('heading', { name: 'Nytt bilde er kommet' })).toBeVisible(inTime)
+  await expect(status(page)).toHaveText(/^Nytt bilde er kommet\./, inTime)
   await expect(sees(page)).toHaveText('Se selv: Er hele bingen i bildet?')
   expect([posts, barn.claude.asked.length]).toEqual([[], 1])
 })
@@ -205,7 +209,7 @@ test('one question for a picture, none for one from before the page was opened, 
   await barn.upload(page, '#345')
   await page.waitForTimeout(1_500) // the receiver's clock is heard in whole seconds
   await page.goto(`${barn.url}kamera`)
-  await expect(page.getByRole('heading', { name: /^Siste bilde kom/ })).toBeVisible()
+  await expect(status(page)).toHaveText(/^Siste bilde kom/)
   const questions = asksFor(page, '/_serverFn/')
   await barn.upload(page, '#543')
   await expect(sees(page)).toHaveText('Jeg ser to søyer', inTime)
@@ -216,17 +220,17 @@ test('one question for a picture, none for one from before the page was opened, 
   await expect(picture(page)).toBeVisible()
   await barn.upload(page, '#654')
   await page.waitForTimeout(6_000)
-  await page.getByRole('link', { name: 'Se natta' }).tap()
+  await page.getByRole('link', { name: 'Natta' }).tap()
   await expect(page.getByRole('heading', { name: 'Natta', exact: true })).toBeVisible()
   expect(barn.claude.asked).toHaveLength(1)
 })
 
 const alone = async (page: Page) => {
   await expect(picture(page)).toBeVisible(inTime)
-  await expect(page.getByRole('heading', { name: /bilde er kommet/ })).toBeVisible()
+  await expect(status(page)).toHaveText(/bilde er kommet/)
   await expect(sees(page)).toHaveText('')
   await expect(notRight(page)).toHaveCount(0)
-  await expect(page.locator('.lv-unsaved')).toHaveCount(0)
+  await expect(page.locator('.lv-later')).toHaveCount(0)
   await expect(done(page)).toBeVisible()
 }
 

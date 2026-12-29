@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { pictureUrl, type Newest } from './api'
-import { LIMIT, PATIENCE } from './times'
+import { keepShape } from './shape'
+import { softCopy } from './softCopy'
+import { alertLimit, PATIENCE } from './times'
 
 const ASK_EVERY = 5_000
 const RECENT = 12_000
@@ -9,7 +11,8 @@ const RECENT = 12_000
 let ahead = 0
 
 type Told = NonNullable<Newest['picture']>
-type Shown = Told & { src: string }
+/** `copy`: what lies behind the page. `ratio`: its width by its height. */
+type Shown = Told & { src: string; copy: string; ratio: number }
 
 type Seen<T> = {
   picture: Shown | null
@@ -21,7 +24,7 @@ type Seen<T> = {
     | 'silent' // no answer for longer than our patience
     | 'waiting' // the camera has not sent anything
     | 'seeing'
-    | 'blind' // no picture for 10 minutes
+    | 'blind' // no picture for as long as gives an alert
   /** How long the receiver has not answered. */
   silentFor: number
   /** `silent` because the questions get no answer, not only because a picture does not come through. */
@@ -72,7 +75,7 @@ export function useNewest<T extends Newest>(fetchNewest: (options: { signal: Abo
     }
 
     function known(age: number) {
-      if (picture && age < LIMIT) return 'seeing'
+      if (picture && age < alertLimit(said)) return 'seeing'
       if (!upToDate()) return 'fetching' // a newer picture is on its way, so the old one can't say that the barn is out of sight
       return picture ? 'blind' : 'waiting'
     }
@@ -123,7 +126,7 @@ export function useNewest<T extends Newest>(fetchNewest: (options: { signal: Abo
         saidAt = now
         found = told.picture
         if (!found) show(null)
-        else if (picture && upToDate()) picture = { ...found, src: picture.src }
+        else if (picture && upToDate()) picture = { ...picture, ...found }
         if (upToDate()) failingSince = null
         // A page that knew nothing waits for the picture too, instead of flashing what the old one says.
         if (upToDate() || isRecent(answered)) answered = now
@@ -178,7 +181,8 @@ export function useNewest<T extends Newest>(fetchNewest: (options: { signal: Abo
         image.src = src
         const givenUp = new Promise((_, reject) => stop.signal.addEventListener('abort', reject))
         await Promise.race([image.decode(), givenUp])
-        show({ ...wanted, src })
+        keepShape(image)
+        show({ ...wanted, src, copy: softCopy(image), ratio: image.naturalWidth / image.naturalHeight })
         answered = Date.now()
         failingSince = null
         return true

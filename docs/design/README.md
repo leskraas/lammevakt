@@ -5,15 +5,15 @@ here. Where this differs from an earlier sketch on an issue, this wins.
 
 - `tokens.css`: colours, spacing, radius and shadows.
 - `components.css`: the parts, as `lv-` classes.
-- `screens.html`: all 23 screens of the whole app with example data. Open it
+- `screens.html`: the seven screens for births, with example data. Open it
   in a browser; it has no build step.
 - For people: [the canvas](https://claude.ai/artifact/J4AAfniU8TM2mA4xEEa9p1)
   and [the design system with the analysis](https://claude.ai/artifact/2qNExQau7oNhS2og64JdmX).
   Both are private to the owner.
 
-POCs share no code (ADR 0001): copy the tokens and the parts a POC uses into
-it. Never import from this folder. `screens.html` shows the look, not the
-scope: the issue's spec decides which screens and fields a POC gets.
+**What is built is the reference.** `pocs/fjosopptakeren` has every screen of day one in this look (#201), and `pnpm one-file` there makes the
+example night with a lambing, to click through without a server. `screens.html` has only what no app in this look has yet: the births, drawn
+before the look changed. Take the content from it, and the look from here.
 
 ## The idea
 
@@ -25,7 +25,9 @@ screen answers two questions: **how long is left, and can we see the barn?**
 2. **Say only what we know.** An old picture looks old. What we don't know is
    dashed or dotted.
 3. **Amber means a limit is passed**: a Nortura limit, or 10 minutes without a
-   picture. Nothing else is amber. There is no red and no green.
+   picture. Nothing else is amber. There is no red. **Mint, ice and violet are light, not status**: they are only in the
+   light along the edge, in the northern light behind a lambing and on the welcome. The one exception is the dot of
+   the step a lambing is on now, in mint, which also has a ring and a word. Never put them on text, a button or a surface.
 4. **Never tell the farmer what to do.** Only the time and the limit.
 5. **Buttons don't move**, and everything can be undone.
 
@@ -72,8 +74,11 @@ Dark only, because the app is used at night.
 | `fill`, `on-fill` | The one light button per screen and its text |
 | `text` | Numbers, names, body text and the focus ring |
 | `past` | A limit is passed. Only this |
+| `mint`, `ice`, `violet` | The edge light and the northern light. Mint also on the current step's dot |
+| `glass`, `glass-button`, `rim` | A surface and a button: faint light from above over the ground at 78 %, and a 1 px rim, brighter on top |
+| `solid` | In place of glass for people who ask for less transparency or more contrast |
 
-Measured on `bg`: `text` 16.3:1, `past` 10.5:1, `muted` 8.6:1, `edge` 4.3:1.
+Measured on `bg`: `text` 18.0:1, `past` 10.9:1, `muted` 10.6:1, `edge` 6.4:1.
 
 ## Type
 
@@ -84,6 +89,8 @@ The phone's own font, always with `font-variant-numeric: tabular-nums`.
 | The number | 48 / 600 | −0.035em |
 | Its unit (sek, min, lam) | 22 / 600 | −0.015em |
 | Words beside it | 19 / 400 | −0.01em |
+| The welcome's one line | 40 / 650 | −0.04em |
+| What has happened, «Et lam er født.» | 30 / 650 | −0.03em |
 | Screen title | 22 / 600 | −0.015em |
 | Name of a ewe or pen | 19 / 600 | −0.01em |
 | Body and fields | 17 / 400 | |
@@ -96,15 +103,38 @@ The phone's own font, always with `font-variant-numeric: tabular-nums`.
 ## Shape and depth
 
 - One column, 16 px side margin, at most 600 px wide.
-- Three levels, no more: ground, surface (`--shadow-surface`), and lifted above
-  something else (`--shadow-lifted`, the undo bar only).
-- Surfaces have 18 px corners, buttons and fields 12, thumbnails 8.
+- Three levels, no more: ground, glass (`lv-glass`), and a sheet over the page (`lv-sheet`).
+- Glass, buttons, fields and sheets have 30 px corners, an alert 26, thumbnails 8.
+- Behind the picture lies its own blurred copy at 26 % (`lv-behind`), so the light of the barn reaches the page.
 - Things that belong together share a surface. Never put a surface inside a
   surface; the dashed frame for an unsaved step is the only exception.
-- Touch targets are at least 48 px high, and 56 for buttons used in the barn.
-  A text-only button is at least 44 px wide.
+- Touch targets are at least 48 px high, and 58 for buttons used in the barn. The two marks are 58 on every screen, also
+  a low one; there the other buttons at the bottom go down to 50, and the header to 48.
+  A text-only button is at least 44 px wide. The tabs are 44 px high on a phone on its side, where every pixel of height counts.
 
 ## Parts
+
+**Page** (`lv-page`, `lv-head`, `lv-main-part`, `lv-foot`, `lv-tabs`). Always in this order: header 56 px, picture, number,
+glass, strip, marks, tabs. Only the middle scrolls, and fades into what stands under it. On a low screen the picture gives
+way, still whole, so the number is seen without scrolling.
+
+**Strip** (`lv-slip`). One place above the marks for what was just saved with «Angre», who has taken it, or a lambing going
+on. It comes above the marks, so they never move. A white tick says stored.
+
+**Line of steps** (`lv-line-of-steps`). Pressveer, vannblære, lam 1, lam 2. Filled: logged. Dashed ring and dotted line: «ikke
+logget». Mint dot with a halo: where the lambing is now.
+
+**Edge light** (`lv-edge`). Light around the edge for 4.6 s when a lamb is born, 3 s when alerts are on, 2.4 s when something is
+stored. It never starts over while it is lit, takes no taps and says nothing that words don't say too. Its glow is on the
+sides; along the top and the bottom only the line of light is, so the small words there keep 4.5:1. It is off with less
+transparency or more contrast.
+
+**Northern light** (`lv-light`). Behind the header and the top of the picture on a lambing, never over the ewe.
+
+**Sheet** (`lv-sheet`). From the bottom, a 40 px handle, follows the finger, closes past 45 % or with a flick, on Escape and
+on a tap outside. No app has it yet; the lambing (#202) is the first that needs it.
+
+**Dashed note** (`lv-later`). A dashed frame for what did not come about: why a picture from the camera was refused.
 
 **Number block** (`lv-num`, `lv-big`, `lv-unit`, `lv-facts`). Time *left to* a
 limit, *past* it, or *since* something we know. The words change in the same
@@ -118,109 +148,92 @@ hours 2 to 3; for the others it runs to one and a half times the limit, then
 stays full. 10 px high on Fødsler, 5 px in the list on Fjøset. `aria-hidden`:
 the text says the same.
 
-**Watch line** (`lv-watch`). The last 8 hours as 48 strokes, one per ten
-minutes. The last one is now.
+**Hours** (`lv-strip`, `lv-strokes`, `lv-hours`, in `lv-glass`). The last 8 hours as 48 strokes, one per ten
+minutes. The last one is now. It is on «Fjøset» and on top of «Natta».
 
 | Shape | Means |
 | --- | --- |
 | Stroke | Pictures arrived |
 | Dot | More than half of the ten minutes is missing, or we don't know |
-| Open amber frame | A gap going on now, past 10 minutes |
+| Open amber frame | A gap going on now |
 | Tall white stroke | The farmer's mark |
 
 A gap is never rounded in our favour, and stays on the line after pictures
 return. A stroke says that pictures arrived, not that the barn was calm. The
-caption gives the same in numbers; the SVG has a label.
-
-**24-hour line** (`lv-dayline` with `lv-seen`, `lv-hole`, `lv-blind`, then `lv-ends`). The last 24 hours, oldest on
-the left, above Natta. Filled: pictures came. Dashed: a gap over 10 minutes, or the time before the camera's first
-picture. Open amber frame: a gap going on now. The hours 00, 06, 12 and 18 stand under their places. One label with
-the number of gaps for a screen reader. It can't be tapped.
+words above give the same in numbers, or whether this phone has been alerted; the SVG has a label.
 
 **Sight status** (`lv-chip`). Three shapes that differ without colour: a ring
 with a dot, «Kameraet sender»; a ring with a slash in amber, «Ser ikke
 fjøset»; a dashed ring, «Vet ikke», when the app itself gets no answer.
 
-**Camera picture** (`lv-shot`, `lv-img`, `lv-old`, `lv-tag`, `lv-fade`).
+**Camera picture** (`lv-shot`, `lv-img`, `lv-old`, `lv-tag`).
 Edge to edge, 16:9, fading into the ground. Never crop it: the ewe may be at
 the edge. A picture past the limit is dimmed and tagged «Gammelt bilde, 02:34».
-Before the first picture, show a dashed frame, never an example picture.
+Before the first picture, show a dashed frame (`lv-none`), never an example picture.
 In the ten minutes a picture on its way leaves the last one dimmed, tagged «Henter 02:24:46». One that can't be fetched
 is the dashed frame with the barn icon, «Får ikke hentet 02:24:46» and «Prøv igjen» inside, without a tag.
 
 **Night grid** (`lv-grid`, `lv-cell`, `lv-thumb lv-whole`, `lv-missing`, `lv-gap`, `lv-gapnow`). One picture per ten minutes,
-newest first, three across, grouped by hour with what happened on the right:
-«1 lam», «1 hull». The small picture is whole in a 3:2 box: another shape gets
+newest first, three across, a new line for each hour. Four hours at first, and four more for each tap on «Vis fire timer til».
+The small picture is whole in a 16:9 box: another shape gets
 bars, since the ewe may be at the edge. One that can't be fetched is a dashed box of the same size (`lv-missing`),
-with its time. A gap over 10 minutes is a dashed cell with its length,
+with its time. A gap over 10 minutes is a dashed row with its length,
 start and end. One going on now stands on top with an amber frame and «06:03–nå» (`lv-gap lv-gapnow`).
 
 **Slider** (`lv-slider`). Through the pictures of ten minutes, one step for each. A native range input, 48 px high, so
 the arrow keys, Home and End work: a 10 px track, `run` up to the thumb and `track` after it, and a 28 px thumb in
 `text`. It says the time and the place, «02:24:01, bilde 17 av 40». With one picture it is hidden and keeps its room.
 When the list of pictures fails, «Prøv igjen» stands in that room.
-`screens.html` still draws a strip of small pictures instead.
 
-**Lambing** (`lv-lamb`, `lv-steps`). Always name, number, facts, line, steps.
+**Lambing** (`lv-lamb`, `lv-steps`, only in `pocs/fodselsuret` so far). Always name, number, facts, line, steps.
 Sorted by the limit that comes first; passing time alone never reorders the
 list. «Ferdig» sits by the name, far from the steps. A long name wraps. On
 Fjøset a lambing is one row: name, number and a thin limit line.
 
-**Day block** (`lv-heads`, `lv-day`, `lv-line`, `lv-four`). One day in a list: its name and the largest gap on one
-line, four numbers below. The headings stand once, and stay on top while the list scrolls. A gap that doesn't fit takes
-its own line, on the right. At 200 % text each number has its own line and heading. Amber only for a gap going on now,
-from 10 minutes.
+**Table** (`lv-table` in `lv-glass`). One day in a line: its name, how many pictures and the largest gap. At 200 % text each number
+has its own line, with the heading in front. Amber only for a gap going on now, from 10 minutes.
 
-**Two ways in** (`lv-ways` with two `lv-btn lv-tall`). Two pages the farmer opens as often: ordinary buttons of the same width, side
-by side, 8 px between. At 250 px and narrower they stand one below the other.
+**List of rows** (`lv-rows` in `lv-glass`, `lv-row`). A bold name with how it stands under it in `small`, an icon in front when the rows differ,
+and an arrow last when it opens a page. The marks on «Merkinger» are such rows without either, one list per day under its date.
 
-**Row in the list of marks** (`lv-markrow` in an `lv-list`). One mark: its kind's icon, 20 px, then «Lam født 02:24», 17/600. At least
-64 px high, with a `line` between rows from the icon to the right edge. One list per day, 10 px under its date.
-`screens.html` still draws the list as «Merker» under «Natta».
-
-**Way-in link** (`lv-btn lv-bare lv-way`). A quiet door to another page, last on the screen: text on the left, an
-arrow on the right, the full width, 56 high.
-
-**Back link** (`lv-btn lv-bare lv-back`). In the header: an arrow on the left and the name of the page it goes to.
+**Back link** (`lv-word lv-goback`). In the header: an arrow on the left and the name of the page it goes to.
 
 **Button** (`lv-btn`, `lv-main`, `lv-bare`, `lv-logged`). Light, ordinary or
 text only, and one light button per screen. Buttons have no border; fields do.
-`lv-bare` is only the look: a link to another page is a way-in or a back link.
+A link to another page is a row, a strip (`lv-slip`) or a button when it is the one thing to do.
+While pressed a button has the `pressed` tone, and the light one `#b4c2bd`.
 A logged step keeps its place, without a surface, with a check and the time.
 When larger text leaves no room side by side, the two steps stand above each other, the start field above its button,
 the name above «Ferdig», and «Prøv igjen» above «Forkast» in a dashed frame.
 
-**Time form** (`lv-time`). Under a step in the list of steps: «−5 min», «−1 min» and the phone's own time picker on one
+**Time form** (`lv-time`, only in `pocs/fodselsuret` so far). Under a step in the list of steps: «−5 min», «−1 min» and the phone's own time picker on one
 line, 48 high, then the allowed range in `muted`, then «Lagre tid» as the light button. The two buttons change only the
 field. A time outside the range gets a 2 px `text` edge, an icon and «Må være mellom 01:55 og 03:12.» in the range's
 place, and «Lagre tid» in `pressed`. A time that did not get through has a dashed frame there, also while the field is
 changed again, and «Prøv igjen». The place has room for the tallest of them (`lv-off` hides the others), so «Lagre tid»
 never moves. At 350 px and narrower, and with larger text, the picker stands below the two buttons.
 
-**Undo bar** (`lv-undo`). Says what was saved and when, only after the server
+**Undo bar** (`lv-undo`, only in `pocs/fodselsuret` so far; Lammevakt has the strip). Says what was saved and when, only after the server
 answered, in a fixed place above the buttons. No «er du sikker?». An undo that
 did not get through, or that the server refused, makes it dashed and without
 the check (`lv-undo lv-undo-failed`): «er ikke angret.» with «Prøv igjen», or
 with the reason and only «Forkast».
 
-**Marks** (`lv-marks`, `lv-dock`, `lv-undo`). «Måtte hjelpe» and «Lam født nå» fixed at the bottom edge, 1 : 1.15, with
-the bar 12 px above them. The page keeps `--marks` free at its end, so no button moves with the bar. The bar says
-«Lam født 03:12» at once, with «Lagrer» in `muted` and room for the check (`lv-check`), then with the check and «Angre» in
-the place of «Lagrer». A mark that is not stored has no check, and a dashed edge: «Lam født 03:12 er ikke lagret.» So has one that
-is not taken back: «Lam født 03:12 er ikke angret.», with «Prøv igjen». The button is `lv-btn lv-bare`, 48 px high, and has the
-`control` tone while it waits (`aria-busy`). Taken back, the bar goes. Until a tap works the buttons have no surface
-and `muted` words. At 350 px and narrower the icons go, and under 320 px «Lagrer» and the button stand to the right on a line of
-their own under the words, as high for both, so the words stand still. «Lagrer» and the button are as wide as each other, at
-least 76 px, so the words wrap the same before and after.
-In the ten minutes the words are «Måtte hjelpe» and «Lam født», without icons, with the time of the picture under each, 14/400, `muted` in the
-ordinary button and `on-fill` in the light one, and the bar has seconds too: «Lam født 02:24:15».
+**Marks** (`lv-marks`). «Måtte hjelpe» and «Lam født nå» lowest on the page, over the tabs, 1 : 1.15. The strip above them says
+«Lam født 03:12» at once, with «Lagrer» in `muted`, then with a white tick and «Angre» in its place. A mark that is not stored has no tick, and a dashed
+edge (`lv-slip lv-failed`): «Lam født 03:12 er ikke lagret.» So has one that is not taken back: «Lam født 03:12 er ikke angret.», with «Prøv igjen».
+A word that waits is dimmed (`aria-busy`). Taken back, the strip goes. Until a tap works the buttons have no surface and `muted` words.
+In the ten minutes the words are «Måtte hjelpe» and «Lam født», with the time of the picture under each, 14/400, `muted`, and the strip has seconds
+too: «Lam født 02:24:15».
 
-**On its side** (landscape, at most 500 px high and at least 560 wide). «Fjøset» and the ten minutes have the picture as high as the screen on the left
-and the rest in a 264 px column on the right, with the two marks at the bottom of it, 8 px above and below and without icons. The bar
-lies over the foot of the picture, 8 px from the edge. On «Fjøset» the two ways in stand side by side under the facts, with «Prøv igjen»
-or «Koble til kamera» on a line of its own under them.
+**Who is let in** (`lv-middle`, `lv-name`, `ac-`). A page with one thing to do has it in the middle and the buttons at the bottom. The number that
+two phones compare is 48 px, a QR code is black on a white glass. A person is a round first letter, the name, and when they joined. One who is removed stays in
+the list for a day, dimmed, with «Angre»; one who could not be removed yet has a dashed frame.
 
-**Not saved** (`lv-unsaved`). A dashed frame: what was not saved, its time, and
+**On its side** (landscape, at most 480 px high and at least 560 wide). A page with a picture has it on the left, whole, and the number, the
+hours and the buttons on the right. The tabs have their icon and word side by side.
+
+**Not saved** (`lv-unsaved`, only in `pocs/fodselsuret` so far). A dashed frame: what was not saved, its time, and
 that no clock is running, or since when the old one runs. «Prøv igjen» keeps
 the time of the first tap. A step the server refuses has the reason instead of
 the clock, and only «Forkast». Not amber. A step's frame stands under its steps, a
@@ -228,15 +241,17 @@ start's in its own card where its limit puts it, and a refused one under the
 «ferdig» line when the lambing is finished. «Ingen kontakt siden 03:12»
 stands in the bottom bar. The end of the list always keeps room for it, so no
 button moves.
-`screens.html` still draws both on top.
 
 **Alert.** The first line must work half asleep: who, the number, the limit.
 «Søye 2417: 10 min igjen til 2 timer», then «Pressveer i 1 t 50 min. Grense
 2–3 timer.» The 3-hour alert counts past 2 hours, so it has its own words:
 «Søye 2417: pressveer i 3 timer».
+When pictures stop: «Ingen bilder siden 02:34», «Grense 10 min uten bilder.» When they are back: «Bildene er tilbake», «Borte i 37 min,
+02:34–03:11.» On a phone that gets none «Fjøset» says so: «Denne telefonen får ingen varsler». From 20 hours on the start has its date: «Borte i 52 t 9 min, siden 4. april 20:08.» The test: «Prøvevarsel», «Varsler når fram
+til denne telefonen.»
 
-**Tabs** (`lv-tabs`). Fjøset, Natta, Fødsler, Varsler. For the merged app only:
-a POC on its own has no tabs.
+**Tabs** (`lv-tabs`). Fjøset, Natta, Gården. For Lammevakt only: another POC has no tabs, and no tab stands there for what does not
+exist yet.
 
 Icons are 2 px strokes on a 24 px grid, always beside a word. Alerts on is a bell, alerts off a slashed bell, never amber:
 `M6 16v-5.5a6 6 0 0 1 12 0V16l1.8 2H4.2z M10 21.5h4` and
@@ -245,15 +260,20 @@ shapes are used for nothing else.
 
 ## Motion
 
-A press answers in 120 ms (`pressed`, scale 0.98). A new row holds the
-`control` tone for 1.6 s. Taps are ignored for 600 ms after a list changes
-order. Nothing else moves. With reduced motion there is no scaling or fading.
+- A press: scale .98 in .1 s, and springs back in .45 s (`--spring`).
+- Pages: in .32 s, back .28 s, between tabs a .16 s fade. A sheet .48 s. All with `--out`, and all can be interrupted.
+- A new row holds the `control` tone for 1.6 s. Taps are ignored for 600 ms after a list changes order.
+- Only `transform` and `opacity` move, and `filter` in two places: the page that leaves darkens on the way, and a button lightens
+  under a mouse. Nothing moves on its own except the edge light.
+- **Less motion**: only .12 s fades. The edge light stands still.
+- **Less transparency**: `solid` for glass, no blurred copy, no northern light and no edge light.
+- **More contrast**: the same, 2 px edges, and `muted` in the colour of `text`.
 
 ## Open
 
 - Does the camera send pictures when nothing moves? If not, a calm barn looks
-  blind and the 10-minute blind alert fires falsely. Test it on the first
-  farm's camera before building that alert.
+  blind and the blind alert fires falsely. Its limit is a setting on the
+  receiver; the numbers from the farm decide whether 10 minutes holds.
 - Dark only is untested in daylight.
 - Nothing here has been tried on a real phone, or in a barn at night.
 - The app icon and the name are proposals.

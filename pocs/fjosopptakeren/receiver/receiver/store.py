@@ -10,7 +10,7 @@ from typing import NamedTuple
 _LIMIT = timedelta(minutes=10)
 
 
-def _sync(folder):
+def sync(folder):
     """Make the names of new files in the folder survive a power cut."""
     fd = os.open(folder, os.O_RDONLY)
     try:
@@ -42,6 +42,14 @@ class Ten(NamedTuple):
     after: tuple | None  # the first one after them
 
 
+class Gap(NamedTuple):
+    """A gap past the limit that the app is to know of. `end` is None while it goes on. `told`: the app has taken it as it stands here."""
+
+    start: str
+    end: str | None
+    told: bool
+
+
 class Store:
     """Pictures on this machine's disk: the bytes as files, the rest in SQLite.
 
@@ -63,8 +71,12 @@ class Store:
             )
             db.execute("CREATE INDEX IF NOT EXISTS by_camera ON pictures (camera, number)")
             db.execute("CREATE INDEX IF NOT EXISTS by_time ON pictures (camera, received_at)")
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS last_gap"
+                " (camera TEXT PRIMARY KEY, start TEXT NOT NULL, end TEXT, told INTEGER NOT NULL)"
+            )
         for changed in (self._pictures, folder, folder.parent):
-            _sync(changed)
+            sync(changed)
 
     def _db(self):
         db = sqlite3.connect(self._index)
@@ -85,7 +97,7 @@ class Store:
                 file.write(data)
                 file.flush()
                 os.fsync(file.fileno())
-            _sync(path.parent)
+            sync(path.parent)
             with closing(self._db()) as db, db:
                 db.execute(
                     "INSERT INTO pictures (camera, id, received_at, camera_file_name)"
@@ -174,3 +186,25 @@ class Store:
                 "SELECT 1 FROM pictures WHERE camera = ? AND id = ?", (camera, id)
             ).fetchone()
         return self._file(camera, id).read_bytes() if known else None
+
+    def last(self, camera):
+        """What the clock says, and when the last picture came, or None."""
+        with closing(self._db()) as db:
+            (last,) = db.execute("SELECT max(received_at) FROM pictures WHERE camera = ?", (camera,)).fetchone()
+        return as_text(datetime.now(UTC)), last
+
+    def first_after(self, camera, at):
+        with closing(self._db()) as db:
+            return db.execute(
+                "SELECT min(received_at) FROM pictures WHERE camera = ? AND received_at > ?", (camera, at)
+            ).fetchone()[0]
+
+    def gap(self, camera):
+        """The last gap that was kept, or None."""
+        with closing(self._db()) as db:
+            found = db.execute("SELECT start, end, told FROM last_gap WHERE camera = ?", (camera,)).fetchone()
+        return found and Gap(found[0], found[1], bool(found[2]))
+
+    def keep_gap(self, camera, gap):
+        with closing(self._db()) as db, db:
+            db.execute("INSERT OR REPLACE INTO last_gap VALUES (?, ?, ?, ?)", (camera, *gap))

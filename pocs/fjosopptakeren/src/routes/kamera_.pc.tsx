@@ -1,15 +1,17 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { account, type Account } from '../api'
-import { chevronLeft, chevronRight } from '../icon'
+import { Frame } from '../Frame'
 import { Live } from '../Live'
+import { useMarkSlip } from '../MarkButtons'
 import { Retry } from '../Retry'
 import { PATIENCE } from '../times'
+import { toTitle } from '../usePassOn'
 
 /** The step and the chosen interval are in the address, so the browser's own back button and a reload keep them. */
 export const Route = createFileRoute('/kamera_/pc')({
   component: Page,
-  head: () => ({ meta: [{ title: 'Bruk en PC' }] }),
+  head: () => ({ meta: [{ title: 'Bruk en PC, Lammevakt' }] }),
   validateSearch: ({ steg, hvert }: Record<string, unknown>): { steg?: number; hvert?: number } => ({
     ...(STEPS.some((_, i) => i + 1 === steg) && { steg: steg as number }),
     ...(DATA.some(({ seconds }) => seconds === hvert) && { hvert: hvert as number }),
@@ -27,60 +29,57 @@ const useIsPc = () => useSyncExternalStore(never, () => matchMedia('(pointer: fi
 function Page() {
   const isPc = useIsPc()
   const { steg, hvert = 15 } = Route.useSearch()
+  const slip = useMarkSlip()
   const step = steg ?? (isPc ? 1 : undefined)
-  const title = useRef<HTMLHeadingElement>(null)
-  const toTitle = () => title.current?.focus()
-
   const shown = useRef(step)
   useEffect(() => {
     if (shown.current !== undefined && shown.current !== step) toTitle() // not when the page opens
     shown.current = step
   }, [step])
 
+  const back = { to: '/kamera', label: 'Koble til kamera' } as const
+  if (!step) {
+    if (isPc !== false) return <Frame back={back}>{null}</Frame> // nobody knows yet which of the two pages it is
+    return (
+      <Live back={back} onGone={toTitle} foot={() => <Link to="/kamera/pc" search={{ steg: 1 }} className="lv-btn lv-bare">Vis stegene her</Link>} head={<>
+        <h1 className="lv-say" tabIndex={-1}>Bruk en PC</h1>
+        <p>Åpne denne adressen på PC-en:</p>
+        <p className="lv-address">{location.host}/kamera/pc</p>
+        <p>Er den ikke med, slipper du den inn fra «Hvem er med» på Gården. Så kommer stegene ett for ett.</p>
+      </>} />
+    )
+  }
+  const head = <div><p id="step-of" className="lv-muted lv-small">Steg {step} av {STEPS.length}</p><h1 className="lv-say" tabIndex={-1} aria-describedby="step-of">{STEPS[step - 1]}</h1></div>
+  const ways = (
+    <nav className="lv-two lv-equal" aria-label="Steg">
+      {step > 1 ? <Link to="/kamera/pc" search={(now) => ({ ...now, steg: step - 1 })} className="lv-btn">Forrige</Link> : <Link to="/kamera" className="lv-btn">Avbryt</Link>}
+      {step < STEPS.length && <Link to="/kamera/pc" search={(now) => ({ ...now, steg: step + 1 })} className="lv-btn lv-main">Neste</Link>}
+    </nav>
+  )
+  if (step === STEPS.length) {
+    return (
+      <Live back={back} onGone={toTitle} foot={() => ways}
+        head={<>{head}<p>Start kameraet på nytt: <b>Device Settings → System → Reboot</b>. Gå så gjennom bingen, så noe rører seg.</p></>}
+        untilLogin={<>Se etter skrivefeil i <b>FTP server</b> og <b>Username</b>. <b>Mode</b> skal være <b>PASV</b>, og <b>Port</b> <b>21</b>.</>} />
+    )
+  }
   return (
-    <main className="connect">
-      <header className="lv-top">
-        <Link to="/kamera" className="lv-btn lv-bare lv-back">{chevronLeft}Koble til kamera</Link>
-      </header>
-      {step && <p id="step-of" className="lv-muted lv-small step-of">Steg {step} av {STEPS.length}</p>}
-      <h1 className="lv-h1 setup-title" ref={title} tabIndex={-1} aria-describedby={step ? 'step-of' : undefined}>{step ? STEPS[step - 1] : 'Bruk en PC'}</h1>
-      {!step && isPc === false && (
-        <>
-          <div className="step">
-            <p>Åpne denne adressen på PC-en:</p>
-            <p className="address">{location.host}/kamera/pc</p>
-            <p>Skriv gårdskoden der. Så kommer stegene ett for ett.</p>
-          </div>
-          <Live onGone={toTitle} />
-          <Link to="/kamera/pc" search={{ steg: 1 }} className="lv-btn lv-bare lv-way">Vis stegene her{chevronRight}</Link>
-        </>
-      )}
-      {step === 1 && <Position />}
-      {step === 2 && <Ftp onGone={toTitle} />}
-      {step === 3 && <Motion />}
-      {step === 4 && <Snapshot every={hvert} />}
-      {step === 5 && (
-        <>
-          <div className="step">
-            <p>Start kameraet på nytt: <b>Device Settings → System → Reboot</b>. Gå så gjennom bingen, så noe rører seg.</p>
-          </div>
-          <Live onGone={toTitle} untilLogin={<>Se etter skrivefeil i <b>FTP server</b> og <b>Username</b>. <b>Mode</b> skal være <b>PASV</b>, og <b>Port</b> <b>21</b>.</>} />
-        </>
-      )}
-      {step && (
-        <nav className="steps step-nav" aria-label="Steg">
-          {step > 1 ? <Link to="/kamera/pc" search={(now) => ({ ...now, steg: step - 1 })} className="lv-btn">Forrige</Link> : <span />}
-          {step < STEPS.length && <Link to="/kamera/pc" search={(now) => ({ ...now, steg: step + 1 })} className="lv-btn lv-main">Neste</Link>}
-        </nav>
-      )}
-    </main>
+    <Frame back={back} foot={<>{slip}{ways}</>}>
+      <div className="lv-body" key={step}>
+        {head}
+        {step === 1 && <Position />}
+        {step === 2 && <Ftp onGone={toTitle} />}
+        {step === 3 && <Motion />}
+        {step === 4 && <Snapshot every={hvert} />}
+      </div>
+    </Frame>
   )
 }
 
 const Path = ({ children }: { children: string }) => <p><b>Device Settings → {children}</b></p>
 
 const Position = () => (
-  <div className="step">
+  <div className="lv-step">
     <p>Ingen av stegene er prøvd på et ekte SD4 ennå. Vi spør aldri om passordet til kameraet.</p>
     <p>Åpne kameraet i <b>FoscamVMS</b> (foscam.com/vms). Snu med pilene og zoom med <b>+</b> og <b>−</b> ved <b>Focus</b>, til hele bingen synes.</p>
     <p>Trykk <b>+</b> ved <b>Preset</b>, og skriv navnet:</p>
@@ -113,9 +112,9 @@ function Ftp({ onGone }: { onGone: () => void }) {
   }, [])
 
   return (
-    <div className="step">
+    <div className="lv-step">
       <Path>Network → FTP</Path>
-      <div className="account">
+      <div className="lv-account">
         {typeof said === 'object'
           ? <Values of={[['FTP server', said.server], ['Port', String(said.port)], ['Mode', 'PASV'], ['Username', said.user], ['Password', said.password]]} />
           : <p role="status">{said === 'asking' ? 'Henter verdiene' : 'Får ikke kontakt med Lammevakt'}</p>}
@@ -128,7 +127,7 @@ function Ftp({ onGone }: { onGone: () => void }) {
 }
 
 const Motion = () => (
-  <div className="step">
+  <div className="lv-step">
     <p>Bruker du varsler eller opptak, spør oss først.</p>
     <p>I Foscam-appen: <b>More Function → Motion Detection</b>. Velg <b>Motion detection</b>, ikke <b>Device-side Human Detection</b>.</p>
     <Path>Detector → Motion Detection</Path>
@@ -143,9 +142,9 @@ function Snapshot({ every }: { every: number }) {
   const navigate = Route.useNavigate()
   const { day, month } = DATA.find(({ seconds }) => seconds === every)!
   return (
-    <div className="step">
+    <div className="lv-step">
       <p id="every">Et bilde hvert</p>
-      <div className="intervals" role="group" aria-labelledby="every">
+      <div className="lv-intervals" role="group" aria-labelledby="every">
         {DATA.map(({ seconds }) => (
           <button key={seconds} type="button" className="lv-btn" aria-pressed={seconds === every} onClick={() => navigate({ search: (now) => ({ ...now, hvert: seconds }), replace: true, resetScroll: false })}>{seconds} sek</button>
         ))}
@@ -173,17 +172,14 @@ function Values({ of }: { of: [string, string][] }) {
     back.current = setTimeout(() => setLast(null), 2_000)
   }
   return (
-    <ul className="lv-list values">
+    <ul className="lv-glass lv-rows">
       {of.map(([name, value]) => {
         const said = last?.name === name && last.value === value && last.word // another interval is not copied yet
         return (
-          <li key={name} className="value">
-            <div>
-              <p className="lv-muted lv-small">{name}</p>
-              <p className="is">{value}</p>
-            </div>
-            <button type="button" className="lv-btn" aria-label={`${said || 'Kopier'} ${name}`} onClick={() => copy(name, value)}>{said || 'Kopier'}</button>
-            <span className="unseen" role="status">{said}</span>
+          <li key={name} className="lv-row">
+            <span><b>{value}</b><small>{name}</small></span>
+            <button type="button" className="lv-word" aria-label={`${said || 'Kopier'} ${name}`} onClick={() => copy(name, value)}>{said || 'Kopier'}</button>
+            <span className="heard" role="status">{said}</span>
           </li>
         )
       })}

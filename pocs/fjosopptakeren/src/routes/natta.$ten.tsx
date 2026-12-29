@@ -1,10 +1,14 @@
-import { createFileRoute, Link, notFound, useLocation, useRouter } from '@tanstack/react-router'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { createFileRoute, notFound, useLocation, useRouter } from '@tanstack/react-router'
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Picture } from '../api'
-import { barnIcon, chevronLeft, chevronRight } from '../icon'
-import { MarkButtons } from '../MarkButtons'
+import { Frame } from '../Frame'
+import { MarkButtons, useMarkSlip } from '../MarkButtons'
+import { NoPicture } from '../parts'
 import { Retry } from '../Retry'
-import { isTen, TEN, timeOf, timeWithSecondsOf } from '../times'
+import { keepShape } from '../shape'
+import { softCopy } from '../softCopy'
+import { dateOf, isTen, MINUTE, TEN, timeOf, timeWithSecondsOf } from '../times'
+import { toTitle } from '../usePassOn'
 import { usePicture } from '../usePicture'
 import { useTen } from '../useTen'
 
@@ -19,7 +23,7 @@ export const Route = createFileRoute('/natta/$ten')({
   beforeLoad: ({ params }) => {
     if (!isTen(params.ten)) throw notFound()
   },
-  head: ({ params }) => ({ meta: [{ title: `${isTen(params.ten) ? `Bilder fra ${timeOf(Date.parse(params.ten))}` : 'Siden finnes ikke'}, Fjøset` }] }),
+  head: ({ params }) => ({ meta: [{ title: `${isTen(params.ten) ? `Bilder fra ${timeOf(Date.parse(params.ten))}` : 'Siden finnes ikke'}, Lammevakt` }] }),
   component: TenMinutes,
 })
 
@@ -30,13 +34,13 @@ function TenMinutes() {
   const { ten, picture, now, pictures, at, near, silent, askAgain, show, back, on } = useTen(Route.useParams().ten, place, tapped, (ten) => {
     navigate({ to: '/natta/$ten', params: { ten }, replace: true, state: true, resetScroll: false }) // Natta is still one step back
   })
-  const title = useRef<HTMLHeadingElement>(null)
   const left = useRef(false)
   const dragged = useRef(false) // the last move was the slider's
   const [sliding, setSliding] = useState(false) // the slider has the focus and says the time and the place itself, so nothing else says them again
 
   const { drawn, old, failed, retry } = usePicture(picture, near, dragged.current)
-  const toTitle = () => title.current?.focus({ preventScroll: true })
+  const copy = useMemo(() => drawn && softCopy(drawn.image), [drawn?.image])
+  const slip = useMarkSlip()
 
   useLayoutEffect(toTitle, [])
 
@@ -44,54 +48,42 @@ function TenMinutes() {
   const button = ({ off, press }: typeof on) => ({ 'aria-disabled': off, onClick: () => { setSliding(false); dragged.current = false; press() } }) // a tap can leave the focus on the slider
   const name = ({ beyond }: typeof on, inside: string) => (beyond ? `Til ${timeOf(beyond.receivedAt)}` : inside)
 
+  const until = Math.min(start + TEN - MINUTE, now && now > start ? now : Infinity)
   return (
-    <main className="ten-page">
-      <header className="lv-top">
-        <Link className="lv-btn lv-bare lv-back" to="/natta" resetScroll={false} onClick={(event) => {
-          if (!tapped || event.metaKey || event.ctrlKey || event.shiftKey) return
-          event.preventDefault() // Natta is the place before this one, so go there as the phone's own back does
-          if (!left.current) history.back()
-          left.current = true
-        }}>
-          {chevronLeft}
-          Natta
-        </Link>
-      </header>
-      <div className="lv-shot">
-        <div aria-live="polite">
-          {failed && (
-            <div className="no-picture not-fetched">
-              {barnIcon}
-              <p id="which">Får ikke hentet {timeWithSecondsOf(picture!.receivedAt)}</p>
-              <Retry key={picture!.id} ask={retry} onGone={toTitle} about="which" />
-            </div>
-          )}
+    <Frame
+      back={{ to: '/natta', label: 'Natta', onGo: (event) => {
+        if (!tapped || event.metaKey || event.ctrlKey || event.shiftKey) return
+        event.preventDefault() // Natta is the place before this one, so go there as the phone's own back does
+        if (!left.current) history.back()
+        left.current = true
+      } }}
+      behind={copy} dim={old} tab="/natta"
+      foot={<>{slip}<MarkButtons picture={picture} /></>}
+    >
+      {failed || (silent && !picture) ? (
+        <NoPicture>{failed && <><p id="which" role="alert">Får ikke hentet {timeWithSecondsOf(picture!.receivedAt)}</p><Retry key={picture!.id} ask={retry} onGone={toTitle} about="which" /></>}</NoPicture>
+      ) : (
+        <div className={drawn ? 'lv-shot' : 'lv-shot lv-waits'} style={drawn && { '--ratio': drawn.image.naturalWidth / drawn.image.naturalHeight } as CSSProperties}>
+          {drawn && <Drawn image={drawn.image} alt={`Bilde fra fjøset, ${timeWithSecondsOf(drawn.picture.receivedAt)}`} old={old} />}
+          {(old || !drawn) && <span className="lv-tag" role="status">Henter {picture ? timeWithSecondsOf(picture.receivedAt) : 'bildene'}</span>}
         </div>
-        {silent && !picture && <div className="no-picture">{barnIcon}</div>}
-        {!failed && (
-          <>
-            {drawn && <Drawn image={drawn.image} alt={`Bilde fra fjøset, ${timeWithSecondsOf(drawn.picture.receivedAt)}`} old={old} />}
-            {old && <span className="lv-tag">Henter {timeWithSecondsOf(picture!.receivedAt)}</span>}
-          </>
-        )}
-      </div>
-      <div className="ten">
-        <h1 className="lv-big" ref={title} tabIndex={-1} aria-live={sliding ? 'off' : 'polite'}>{picture ? timeWithSecondsOf(picture.receivedAt) : '\u00a0'}</h1>
-        <p className="lv-facts lv-muted">
+      )}
+      <div className="lv-body">
+        <h1 className="lv-big lv-clock" tabIndex={-1} aria-live={sliding ? 'off' : 'polite'}>{picture ? timeWithSecondsOf(picture.receivedAt) : '\u00a0'}</h1>
+        <p className="lv-pair">
           <span id="list" role="status" aria-live={sliding ? 'off' : 'polite'}>{silent ? 'Får ikke hentet bildene' : at < 0 ? '\u00a0' : `Bilde ${at + 1} av ${pictures.length}`}</span>
-          <span className={silent ? 'gives-way' : undefined}>{(now || silent) && `${timeOf(start)}–${timeOf(now && now > start ? Math.min(start + TEN, now) : start + TEN)}`}</span>
+          <span className="lv-muted">{dateOf(start)}, {timeOf(start)}–{timeOf(until)}</span>
         </p>
-        {silent ? <div className="again"><Retry ask={askAgain} onGone={toTitle} about="list" /></div> : picture && pictures.length > 1 ? (
+        {silent ? <Retry ask={askAgain} onGone={toTitle} about="list" /> : picture && pictures.length > 1 ? (
           <input className="lv-slider" type="range" aria-label="Bilde" aria-valuetext={`${timeWithSecondsOf(picture.receivedAt)}, bilde ${at + 1} av ${pictures.length}`} min={0} max={pictures.length - 1} value={at}
-            style={{ '--at': at / (pictures.length - 1) } as React.CSSProperties} onFocus={() => setSliding(true)} onBlur={() => setSliding(false)} onChange={(event) => { dragged.current = true; show(pictures[event.target.valueAsNumber]) }} />
+            style={{ '--at': at / (pictures.length - 1) } as CSSProperties} onFocus={() => setSliding(true)} onBlur={() => setSliding(false)} onChange={(event) => { dragged.current = true; show(pictures[event.target.valueAsNumber]) }} />
         ) : <div className="lv-slider" />}
-        <div className="steps">
-          <button className="lv-btn" type="button" {...button(back)}>{chevronLeft}{name(back, 'Forrige')}</button>
-          <button className="lv-btn" type="button" {...button(on)}>{name(on, 'Neste')}{chevronRight}</button>
+        <div className="lv-two lv-equal">
+          <button className="lv-btn" type="button" {...button(back)}>{name(back, 'Forrige')}</button>
+          <button className="lv-btn" type="button" {...button(on)}>{name(on, 'Neste')}</button>
         </div>
       </div>
-      <MarkButtons picture={picture} onUndone={toTitle} />
-    </main>
+    </Frame>
   )
 }
 
@@ -99,10 +91,11 @@ function TenMinutes() {
 function Drawn({ image, alt, old }: { image: HTMLImageElement; alt: string; old: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
+    keepShape(image)
     image.className = 'lv-img'
     image.alt = alt
     box.current!.replaceChildren(image)
     return () => image.remove() // else the held element keeps the whole page it stood in
   }, [image, alt])
-  return <div className={old ? 'drawn lv-old' : 'drawn'} ref={box} />
+  return <div className={old ? 'lv-drawn lv-old' : 'lv-drawn'} ref={box} />
 }

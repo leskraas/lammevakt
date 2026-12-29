@@ -1,25 +1,70 @@
-import { useState } from 'react'
-import { removeMark, saveMark, type Kind, type Picture } from './api'
+import { useSyncExternalStore } from 'react'
+import { removeMark, saveMark, type Kind } from './api'
+import { LIGHT, shine } from './EdgeLight'
 import { unhurried } from './Retry'
 import { MINUTE } from './times'
 
 /** How long a mark may wait for its answer before it counts as not stored, or not taken back. */
 const MARK_PATIENCE = 10_000
-
-/** What a tap marks: the time `now` gives, or exactly the time of `picture`, once there is one. */
-export type Moment = { now: () => number } | { picture: Picture | undefined }
-
-/** `kept`: «Angre» did not get through. `id`: once it is stored. `undoing`: it is being taken back. */
-export type Tapped = { kind: Kind; at: number; state: 'saving' | 'stored' | 'failed' | 'kept'; id?: number; undoing?: boolean }
+/** How long what was stored is told, with «Angre». */
+const TOLD_FOR = 9_000
 
 /**
- * `tappedAt` is by the phone's own clock: what the receiver's says can jump at its first answer. `answered` ends when the last save of it has.
- * `undone`: «Angre» was tapped, so it no longer counts, whatever became of «Angre». `insteadOf`: the id of such a mark, of the same picture, that this one takes the place of.
+ * `at`: the moment it is about, by the receiver's clock. `exact`: the moment is a picture's. `tappedAt` is by the phone's own clock:
+ * what the receiver's says can jump at its first answer. `waiting`: it could not be stored, and is sent again. `answered` ends when the
+ * last save of it has. `undone`: «Angre» was tapped, so it no longer counts, whatever became of «Angre». `insteadOf`: the id of such a
+ * mark, of the same picture, that this one takes the place of.
  */
-type Mark = Tapped & { tappedAt: number; answered: Promise<void>; undone?: boolean; insteadOf?: number }
+type Mark = { kind: Kind; at: number; exact: boolean; tappedAt: number; state: 'saving' | 'stored' | 'waiting'; answered: Promise<void>; id?: number; undone?: boolean; insteadOf?: number }
 
-/** The last mark of each kind made at the time of the tap, and each one made from a picture. They outlive the page, so a tap after a visit to «Natta» waits for the same answer. */
-const made = new Map<string, Mark>()
+/** What the strip above the marks tells. `kept`: «Angre» did not get through. `busy`: a mark is being taken back. */
+export type Told = { state: 'saving' | 'stored' | 'waiting' | 'kept'; marks: Pick<Mark, 'kind' | 'at' | 'exact'>[]; busy: boolean }
+
+// Everything here outlives the pages, so what waits follows the farmer from one to the next.
+// Debt: a mark that waits is lost when the app is closed or loaded again.
+/** Every mark of this visit that has not been taken back. */
+let all: Mark[] = []
+/** The last mark of each kind made at the time of the tap, and each one made from a picture. */
+const last = new Map<string, Mark>()
+/** The marks sent together, which are told about together. */
+let batch: Mark[] = []
+let kept: Mark | undefined
+const goingBack = new Map<Mark, Promise<unknown>>()
+let hides: ReturnType<typeof setTimeout>
+
+/** The marks taken back on this visit. */
+let takenBack: Pick<Mark, 'kind' | 'at'>[] = []
+const NOTHING = { told: undefined as Told | undefined, stored: [] as number[], takenBack }
+let shown = NOTHING
+const listeners = new Set<() => void>()
+const listen = (listener: () => void) => (listeners.add(listener), () => void listeners.delete(listener))
+
+const waiting = () => all.filter(({ state }) => state === 'waiting')
+
+function whatToTell(): Told | undefined {
+  if (batch.some(({ state }) => state === 'saving')) return { state: 'saving', marks: batch, busy: false }
+  if (waiting().length) return { state: 'waiting', marks: waiting(), busy: false }
+  if (kept) return { state: 'kept', marks: [kept], busy: goingBack.has(kept) }
+  if (batch.length) return { state: 'stored', marks: batch, busy: goingBack.has(batch[batch.length - 1]) }
+}
+
+function tell() {
+  shown = { told: whatToTell(), stored: all.filter((mark) => mark.state === 'stored' && (!mark.undone || mark === kept)).map(({ at }) => at), takenBack }
+  for (const listener of listeners) listener()
+}
+
+/** What to tell about the marks, the moments of those stored on this visit, and those taken back. */
+export const useMarks = () => useSyncExternalStore(listen, () => shown, () => NOTHING)
+
+/** «Angre» goes after a while, but not while it is on its way. */
+function hideLater() {
+  clearTimeout(hides)
+  hides = setTimeout(() => {
+    if (batch.some((mark) => goingBack.has(mark) || mark.state === 'saving')) return hideLater()
+    batch = []
+    tell()
+  }, TOLD_FOR)
+}
 
 async function save(mark: Mark) {
   const { kind, at, insteadOf } = mark
@@ -30,65 +75,71 @@ async function save(mark: Mark) {
     mark.id = id
     mark.state = 'stored'
   } catch {
-    mark.state = 'failed'
+    mark.state = 'waiting'
   }
+  if (!batch.some(({ state }) => state === 'saving') && !waiting().length) {
+    shine(LIGHT.stored)
+    hideLater()
+  }
+  tell()
 }
 
-const isSame = (one: Tapped | null, other: Tapped) => one?.kind === other.kind && one.at === other.at
+/** Sends all that wait, and tells about them together with `mark`, which may be stored already, and what is on its way. */
+function send(mark?: Mark) {
+  const now = waiting()
+  const before = batch.some(({ state }) => state === 'saving') ? batch : []
+  batch = all.filter((one) => one !== mark && (now.includes(one) || before.includes(one)))
+  if (mark) batch.push(mark) // the one just tapped is the one «Angre» takes back, also when it was made first
+  for (const one of now) one.answered = save(one)
+  if (!now.length) hideLater()
+  tell()
+}
 
-/** The marks being taken back. They outlive the page too, and may be gone from `made`. */
-const goingBack = new Set<Promise<unknown>>()
+/** «Prøv igjen»: sends the marks that wait. */
+export const sendWaiting = () => { if (waiting().length) send() }
 
-function takeBack(id: number) {
-  const answer = removeMark({ data: id, signal: AbortSignal.timeout(MARK_PATIENCE) })
-  goingBack.add(answer)
-  const done = () => goingBack.delete(answer)
-  answer.then(done, done)
-  return answer
+const isSame = (one: Mark, other: Mark) => one.kind === other.kind && one.at === other.at
+
+/** Marks a moment with one tap: `at`, which is a picture's own time when `exact`. */
+export function mark(kind: Kind, at: number, exact = false) {
+  const tappedAt = Date.now()
+  const key = exact ? `${kind} ${at}` : kind
+  const before = last.get(key)
+  // The same picture is the same mark however long after, a tap on «Fjøset» for a minute. A clock set back is no new mark for hours.
+  if (before && !before.undone && (exact || Math.abs(tappedAt - before.tappedAt) < MINUTE)) return send(before)
+  const mine: Mark = { kind, at: Math.round(at), exact, tappedAt, state: 'waiting', answered: Promise.resolve(), insteadOf: exact && before?.undone ? before.id : undefined }
+  last.set(key, mine)
+  all.push(mine)
+  if (kept && isSame(kept, mine)) kept = undefined // it is wanted after all
+  send(mine)
+}
+
+/** Takes back the mark the strip offers to: the last one stored, or the one that is kept. */
+export async function undo() {
+  const mine = shown.told?.state === 'kept' ? kept : batch[batch.length - 1]
+  if (!mine?.id || goingBack.has(mine)) return
+  mine.undone = true // a tap from now on is a new mark
+  const answer = removeMark({ data: mine.id, signal: AbortSignal.timeout(MARK_PATIENCE) })
+  goingBack.set(mine, answer)
+  tell()
+  try {
+    await unhurried(answer)
+    if (kept === mine) kept = undefined
+  } catch {
+    if (!all.some((one) => one !== mine && !one.undone && isSame(one, mine))) kept = mine // marked again, the picture's mark is wanted
+  }
+  goingBack.delete(mine)
+  if (kept !== mine) {
+    all = all.filter((one) => one !== mine)
+    takenBack = [...takenBack, mine]
+  }
+  if (batch.includes(mine)) batch = []
+  tell()
 }
 
 /** Ends when no mark is on its way to be stored or taken back, whatever the answers were, and fails when `signal` gives up the wait. */
 export const marksAnswered = (signal: AbortSignal) =>
   Promise.race([
-    Promise.allSettled([...Array.from(made.values(), ({ answered }) => answered), ...goingBack]),
+    Promise.allSettled([...all.map(({ answered }) => answered), ...goingBack.values()]),
     new Promise<never>((_, giveUp) => signal.addEventListener('abort', giveUp)),
   ])
-
-/** Marks a moment with one tap, which does nothing without a picture to mark. `bar`: the mark to tell about. `undo`: takes that mark back. */
-export function useMarks(moment: Moment) {
-  const [bar, setBar] = useState<Tapped | null>(null)
-
-  async function tap(kind: Kind) {
-    const fromPicture = 'picture' in moment
-    const at = fromPicture ? moment.picture?.receivedAt : moment.now()
-    if (at === undefined) return
-    const tappedAt = Date.now()
-    const key = fromPicture ? `${kind} ${at}` : kind
-    let mark = made.get(key)
-    // The same picture is the same mark however long after, a tap on «Fjøset» for a minute.
-    const same = mark && !mark.undone && (fromPicture || Math.abs(tappedAt - mark.tappedAt) < MINUTE) // a clock set back is no new mark for hours
-    if (!mark || !same) made.set(key, (mark = { kind, at: Math.round(at), state: 'failed', tappedAt, answered: Promise.resolve(), insteadOf: fromPicture && mark?.undone ? mark.id : undefined }))
-    if (mark.state === 'failed') mark.answered = save(mark)
-    setBar({ ...mark })
-    await mark.answered
-    // One that is not stored takes the bar, also from a later mark of the other kind.
-    setBar((shown) => (mark.state === 'failed' || isSame(shown, mark) ? { ...mark } : shown))
-  }
-
-  async function undo() {
-    if (!bar?.id || bar.undoing) return
-    const { id } = bar
-    for (const mark of made.values()) if (mark.id === id) mark.undone = true // a tap from now on is a new mark
-    setBar({ ...bar, undoing: true })
-    try {
-      await unhurried(takeBack(id))
-      setBar((shown) => (shown?.id === id ? null : shown)) // not a new mark of the same picture
-    } catch {
-      // Takes the bar also from a later mark, as one that is not stored. But marked again, the picture's mark is wanted after all.
-      const isWanted = [...made.values()].some((mark) => !mark.undone && isSame(bar, mark))
-      setBar((shown) => (isWanted ? shown : { ...bar, state: 'kept' }))
-    }
-  }
-
-  return { bar, tap, undo }
-}

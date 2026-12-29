@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "FARM_CODE=${FARM_CODE:-lam-eksempel} DATABASE_URL=${DATABASE_URL:-memory} vite dev --host 127.0.0.1 --strictPort --port ${PORT:-4110}",
     "build": "vite build",
+    "one-file": "vite build --config one-file.config.ts",
     "test": "cd receiver && uv run --frozen python -W error::ResourceWarning -m unittest discover -s tests -t . && cd .. && playwright test",
     "check": "vite build && tsc && pnpm test"
   },
@@ -15,7 +16,9 @@
     "@tanstack/react-router": "1.171.0",
     "@tanstack/react-start": "1.170.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "uqr": "0.1.3",
+    "web-push": "4.0.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

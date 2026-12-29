@@ -1,6 +1,6 @@
 # A POC workshop: one small app per idea
 
-Status: Accepted · 2026-12-21 (the owner, from the M8 recipe)
+Status: Accepted · 2026-12-21 (the owner, from the M8 recipe) · narrowed by ADR 0009 (Fjøsopptakeren and Fødselsuret become one app)
 
 ## Context
 

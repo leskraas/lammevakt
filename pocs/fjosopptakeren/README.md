@@ -7,34 +7,56 @@
 - **Borrows from**: Corlan's FTP pictures.
 - **Verdict**: open, 2026-12-22.
 
+## Lammevakt
+
+This app is Lammevakt (#201, ADR 0009). The screens are in `src/screens/` and get what they show as props; the pages in `src/routes/` feed them.
+
+**«Se en natt»** is the example night: eight steps on drawn pictures, with a lamb, two alerts and the clock. It shows what Lammevakt can't do yet,
+and says so on every step. It asks the server for nothing, stores nothing and alerts no phone. Those who are in open it from «Gården»
+(`/se-en-natt`), a stranger inside `/inn` ([who gets in](#who-gets-in)). It is in `src/example/`, which like `src/screens/` may not import
+`api.ts`, a `*.server.ts` file or a route.
+
+```bash
+pnpm one-file   # dist/lammevakt.html: the example night as one file that opens anywhere and asks for nothing
+```
+
 ## The page
 
 A TanStack Start app in `src/` (ADR 0002). «Fjøset» has the camera's newest picture, when it
-came and how old it is by the receiver's clock. While it is open it asks the receiver every 5 seconds. From 10 minutes
-without a picture it says that it can't see the barn, and after 5 seconds without an answer that it gets none.
+came and how old it is by the receiver's clock. While it is open it asks the receiver every 5 seconds. The first answer also has the gaps
+of the last eight hours (`src/useBarn.ts`). From a minute without a picture it says that it can't see the barn, from 10 minutes in amber, and
+after 5 seconds without an answer that it gets none (`src/status.ts`).
 
 «Måtte hjelpe» and «Lam født nå» at the bottom of «Fjøset» store a mark with one tap (`src/marks.ts`), in Neon through
 `src/db.server.ts`. In the ten minutes «Måtte hjelpe» and «Lam født» do the same for exactly the time of the picture shown. The app makes its own tables the first time it stores something, and neither «Fjøset» nor the ten minutes ask the database when they are opened, so that Neon can sleep.
-«Angre» in the bar takes the mark back, by its id.
+«Angre» in the strip above them takes the last mark back, by its id. A mark that could not be stored waits, is named in that strip on every page,
+and is sent again with its own time by «Prøv igjen» or the next mark. It is lost when the app is closed.
 
-«Merkinger» opens the list of them, `/merkinger`, the newest moment first. It asks the database once, when it is opened, and waits first for a mark
+«Merkinger», from «Natta», opens the list of them, `/merkinger`, the newest moment first. It asks the database once, when it is opened, and waits first for a mark
 or an «Angre» that is on its way.
 
-«Varsler», `/varsler`, turns alerts on for the phone: one tap stores its push subscription in the same database (`src/alerts.ts`).
-No alert is sent yet, and no page links to it (#20). It needs the key pair under «Put it online», also with `pnpm dev`.
+«Varsler», `/varsler`, turns alerts on for the phone, sends it a test and turns them off (`src/alerts.ts`). A phone that can't get them says why.
+A phone with alerts on gets one when no picture has come for the receiver's limit, and one when they are back: the receiver asks at `/varsel`
+([below](#alerts)), and `src/alerts.server.ts` writes the words and sends them by web push. `public/sw.js` shows what comes and keeps the last one of each
+kind on the phone, so «Fjøset» can say «Varsel sendt 02:44» without asking anybody. «På» holds only while the phone allows alerts and the app last said that
+it has the phone; it asks once each time the app is loaded, and when «Varsler» is opened. «Gården» links to the page, and so does «Fjøset» on a phone that gets
+none. It needs the key pair under «Put it online», also with `pnpm dev`.
 
-«Se natta» opens «Natta», `/natta`: the first picture of each ten minutes in the last 24 hours, newest first,
-with each gap of more than 10 minutes where it was, and a line over the whole day.
+«Natta», `/natta`, has the first picture of each ten minutes, newest first, with each gap of more than 10 minutes where it was: four hours at
+first and four more for each tap on «Vis fire timer til», up to 24.
 A tap on a picture opens every picture from its ten minutes, large and one at a time, at an address in UTC such as
 `/natta/2027-04-07T00:20Z`. A slider reaches any of them, and the buttons go on into the ten minutes before and after.
 A picture or a list that is slow or does not come says so, with «Prøv igjen».
 «Natta» fetches only the pictures near the screen, and asks when it is first shown and when the phone is taken up again.
 
-«Tall for 7 dager», behind the link under «Se natta», has the numbers the verdict needs, worked out in `src/numbers.ts`.
+«Gården», `/garden`, says how the camera, the alerts and who is in stand, with a row to each. It asks the receiver once and the database once,
+when it is opened and when the phone is taken up again.
+
+«Tall for 7 dager», from «Natta» and «Kameraet», has the pictures and the largest gap of each day, worked out in `src/numbers.ts`.
 How to drive it by hand: `docs/agents/verify/features/numbers.md`.
 
 «Koble til kamera», `/kamera`, says how far the camera has come: its last login, a wrong password, a file we could not use, or
-the picture. «Fjøset» has the way there until the first picture comes, and «Tall for 7 dager» after that. It needs a receiver
+the picture. «Fjøset» has the way there until the first picture comes, and «Kameraet», `/kameraet`, always. It needs a receiver
 with `/setup`: update the receiver first. «Let etter kameraet» there opens the receiver's own page, which finds the camera and
 sends it our account ([below](#set-up-the-camera-from-the-phone)).
 
@@ -54,23 +76,27 @@ RECEIVER_URL=http://127.0.0.1:8080 RECEIVER_KEY="$KEY" pnpm dev   # http://127.0
 ```
 
 `DATABASE_URL` is `memory` with `pnpm dev`: a database in the server's memory, gone when it stops. `CAMERA` picks the camera, `cam-1` when it is not set. The key stays on the server.
-`FARM_CODE` is the farm's code, 10 to 200 characters; `pnpm dev` uses the made-up `lam-eksempel` when it is not set.
+`FARM_CODE` is the code from before, for phones that are in with it; `pnpm dev` uses the made-up `lam-eksempel` when it is not set.
+The page shows the way in first. Make yourself a link:
+
+```bash
+curl -X POST -H "Authorization: Bearer $KEY" http://127.0.0.1:4110/invitasjon
+```
 
 ### Who gets in
 
-A phone gets in with the farm's code, typed once. `src/start.ts` puts one check, `src/door.server.ts`, in front of every
-address, so an address added later is shut too. Open to all are only the files in `public/` and the built scripts and
-styles. An address the framework can't read, such as `/%E0%A4%A`, gets its short error before the check.
+Each person has their own access (ADR 0010). An invitation, a link or a QR code from «Hvem er med», lets one person in with a tap and a name, once and
+within 24 hours. A PC or a new phone gets in as the same person with a yes from a phone that is in. «Fjern» shuts that person out at the next question.
+The first link, and one when every phone is lost, comes from `sudo lammevakt-inviter` on the receiver's machine.
 
-The app compares the code, and the receiver counts: the tenth wrong code within 10 minutes makes it refuse every try, the
-right code too, for 10 minutes. It is one count for the whole farm, and a restart of the receiver forgets it. A phone already
-let in notices nothing. What such a phone keeps is made from the code and the receiver's key, so a stranger can't try codes
-past the count, and a new code or a new key logs every phone out. **An older receiver can't count, so with one this app lets nobody new in:** update the receiver first.
+`src/start.ts` puts one check, `src/door.server.ts`, in front of every address, so an address added later is shut too. Open to all are only `/inn` with
+its four questions, the files in `public/` and the built scripts and styles. An address the framework can't read, such as `/%E0%A4%A`, gets its short
+error before the check. The app's database is the source of who is in, and the receiver keeps a copy of the hashes, so «Fjøset» doesn't wake the database
+(`src/access.server.ts`). With neither to ask, a page says that it gets no contact, and nobody is thrown out.
 
-A page that is open gives way at its next question: a data call that is refused hides the page and loads it again (`src/start.ts`), and the
-code page then stands there with «Koden er byttet. Skriv den nye.». «Fjøset» asks every 5 seconds, «Natta» and
-«Tall for 7 dager» when they are opened and when the phone is taken up again. «Merkinger» asks only when it is opened, so one that
-is open keeps its list until it is left or loaded again. A new key says the same, though the code is the old one.
+A phone that is in with the farm's code from before stays in, and is asked for a name; when that can't be stored it can see the barn without. Nobody can type the code any more. Without `FARM_CODE` that way is shut.
+
+A page that is open gives way at its next question: a data call that is refused hides the page and loads it again (`src/start.ts`), and that leads on to `/inn`.
 
 ### Put it online
 
@@ -81,7 +107,7 @@ For the owner, in this order:
 
    | Setting | Value |
    | --- | --- |
-   | `FARM_CODE` | the farm's code, the same as in Fødselsuret's project |
+   | `FARM_CODE` | the farm's code from before, only until every phone that is in with it has a name |
    | `RECEIVER_URL` | the receiver's address, `https://fjos.example.no` |
    | `RECEIVER_KEY` | the key from the receiver's settings |
    | `CAMERA` | only when it is not `cam-1` |
@@ -96,22 +122,19 @@ For the owner, in this order:
    npx web-push@4.0.0 generate-vapid-keys
    ```
 
-   A new pair ends every phone's subscription, so each phone must then turn alerts on again.
-   A phone that had them on does not notice yet: «Varsler» still says «Varsler er på», without a button (#20).
+   A new pair ends every phone's subscription. Each phone says so the next time the app is loaded, and must then turn alerts on again.
 
-3. **Put the app online**: deploy `main`, and type the code. What it says when a setting is wrong:
+3. **Put the app online**: deploy `main`, and open the link from `sudo lammevakt-inviter` on the receiver's machine.
+   On each phone, turn alerts on under «Gården», «Varsler», and see that the test comes. What it says when a setting is wrong:
 
    | It says | Look at |
    | --- | --- |
-   | «Får ikke kontakt. Prøv igjen.» | `FARM_CODE` is missing or too short or long, or `RECEIVER_URL` or `RECEIVER_KEY` is missing or wrong. The log says why |
-   | «Feil kode. Prøv igjen.» for the right code | `FARM_CODE` is mistyped. The log says nothing |
-   | «Får ikke kontakt med Lammevakt» on «Fjøset», behind the code | `CAMERA` is wrong, when it is there from the start. The log says why |
+   | «Får ikke kontakt med Lammevakt.» on every page | `RECEIVER_URL` or `RECEIVER_KEY`, and `DATABASE_URL`, are missing or wrong. The log says why |
+   | «Får ikke kontakt med Lammevakt» on «Fjøset» alone | `CAMERA` is wrong, when it is there from the start. The log says why |
    | «Lam født 03:12 er ikke lagret.» for every mark, and «Får ikke kontakt med Lammevakt» on «Merkinger» | `DATABASE_URL` is missing or wrong. All else works. The log says why, without the address |
    | «Ikke slått på. Får ikke kontakt med Lammevakt.» on «Varsler» | `VAPID_PUBLIC_KEY` or `VAPID_PRIVATE_KEY` is missing or wrong, or they are not from the same pair, or `DATABASE_URL` is wrong. All else works. The log says which, without the keys. When the log says nothing, the phone could not subscribe or could not reach the app |
-
-The code must be hard to guess: Fødselsuret opens with the same one, and each app allows ten wrong tries per 10 minutes. The app only checks that it has
-10 to 200 characters. For a new code, small letters, digits and single hyphens are easy to type on a phone. Change it in
-both projects and deploy both: a new code logs every phone out.
+   | «Varsler kommer ikke ennå.» | the receiver is older than the app, or `app` is missing in its settings: step 1 |
+   | «Ikke sendt. Får ikke kontakt med Lammevakt.» on «Varsler» | the log has the push service's host and what it answered. `404` or `410`: the phone is forgotten; open «Varsler» again and send one more |
 
 ### Let Claude see the barn
 
@@ -133,14 +156,14 @@ nothing is sent to Claude, and the log says once, after each start, which one is
 
 ### On the farmer's phone
 
-Open the page in Safari and type the code there first, then add it to the home screen: the app there should then be let in already
-(not tried on an iPhone yet, #1). In the other order he types it twice.
+Open the link in Safari and say your name there first, then add the page to the home screen: the app there should then be let in already
+(not tried on an iPhone yet, #1). If it is not, it shows a number, and Safari on the same phone asks whether to let it in.
 
 ### Test it
 
 `pnpm test` drives the receiver, then the page on a phone-sized browser with a real receiver behind it. It needs
 uv and curl, and `pnpm exec playwright install chromium` once. How to drive it by hand:
-`docs/agents/verify/features/newest-picture.md`, and `connect-camera.md`, `pc-way.md`, `natta.md`, `ten-minutes.md`, `marks.md` and `alerts.md` beside it.
+`docs/agents/verify/README.md`, which has a guide for each page.
 
 ## The receiver
 
@@ -184,8 +207,8 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 
 | Answer | Means |
 | --- | --- |
-| `200 {"camera": "cam-1", "picture": null}` | the camera has sent nothing yet |
-| `200 {"camera": "cam-1", "picture": {"id": "…", "receivedAt": "2026-12-22T09:46:20.303Z", "isFirst": false}}` | the picture received last, and whether it is the camera's first ever; its bytes are at `/cameras/cam-1/pictures/<id>` |
+| `200 {"camera": "cam-1", "picture": null, "alertMinutes": 10}` | the camera has sent nothing yet; `alertMinutes` is how long without pictures gives an alert, or `null` when none are sent |
+| `200 {"camera": "cam-1", "picture": {"id": "…", "receivedAt": "2026-12-22T09:46:20.303Z", "isFirst": false}, "alertMinutes": 10}` | the picture received last, and whether it is the camera's first ever; its bytes are at `/cameras/cam-1/pictures/<id>` |
 | `200 {"camera": "cam-1", "now": "…", "before": true, "pictures": [{"id": "…", "receivedAt": "…"}, …], "gaps": [{"from": "…", "to": "…"}, …]}` | from `/cameras/cam-1/day`: the first picture of each ten minutes in the 24 hours up to `now`, the receiver's clock, newest first; `before` says whether any picture came earlier; `gaps` has the times of the last picture before and the first after each stretch of more than 10 minutes without any, newest first, with `"to": null` while it goes on |
 | `200 {"camera": "cam-1", "now": "…", "pictures": [{…}, …], "before": {…}, "after": {…}}` | from `/cameras/cam-1/ten-minutes/2027-04-07T00:20Z`, in UTC: every picture in the ten minutes in the order received; `before` and `after` are the pictures on each side, also across a gap, or `null` when there is none, and `before` also when it is from before the last 24 hours |
 | `200 {"now": "…", "first": "…", "pictures": [["2026-12-22T09:46:20.303Z", 350000], …]}` | from `/cameras/cam-1/week`: the clock, when the first picture ever came, and the time and bytes of each from the last 8 days, after the last one before them, which has `null` for its bytes |
@@ -200,13 +223,31 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 `POST /cameras/cam-1/pass` with `{"host": "<the receiver's name>", "app": "<the app's address>"}` gives `{"address": "…", "pass": "…"}`,
 `400` without both of them, or `409` without a `passive_address`. For 15 minutes, or until a restart, the pass opens `GET /kamera/pass`: the upload account and its logins.
 
-After a try of the farm's code the app sends `POST /code/right` or `POST /code/wrong`, never the code itself:
+After a try of the farm's code an app from before #201 sends `POST /code/right` or `POST /code/wrong`, never the code itself:
 
 | Answer | Means |
 | --- | --- |
 | `200 {"answer": "in", "until": null}` | let the phone in |
 | `200 {"answer": "wrong", "until": null}` | it was wrong, and has been counted |
 | `200 {"answer": "refused", "until": "2027-04-07T01:22:20.000Z"}` | too many wrong ones: no code is taken before `until` |
+
+### Alerts
+
+With `app` under `[alerts]` in its settings the receiver watches for silence (`receiver/receiver/watch.py`): a minute after it starts, and then every
+10 seconds. When the last picture is `minutes` old it asks the app at `/varsel`, with the key the two share and only over HTTPS, and asks again
+until the app answers that every phone has been told: every 30 seconds for an hour, then every 15 minutes. When pictures are back it asks once more,
+with the time of the first one, and gives up after a day or when a new gap begins. What has been told is in its database, so a restart repeats nothing.
+A camera that has never sent gives no alert. `alertMinutes` in the answer about the newest picture tells the app the limit, so no page says that
+alerts are on when none are sent. With a disk that can't be read the last picture it knew of stands, and the alert comes in time.
+
+| The log says | Look at |
+| --- | --- |
+| `no alerts are sent: …` at the start | `app` is missing under `[alerts]`. Pictures are taken as before |
+| `alert not taken …: the app answered 401` | `RECEIVER_KEY` in the app is not the key in the settings, or the app is older than its alerts |
+| `alert not taken …: the app answered 503` | a phone was not reached, or the key pair or the database is wrong. The app's log says which |
+| `alert not taken …: the app shows another camera` | `CAMERA` in the app is another one than this account. It is asked again every 15 minutes |
+| `the watch can't read the pictures …` | the disk or the index fails. It is said once, until it works again |
+| `alert not taken …: the answer is not the app's` | the address belongs to something else |
 
 ### Set up the camera from the phone
 

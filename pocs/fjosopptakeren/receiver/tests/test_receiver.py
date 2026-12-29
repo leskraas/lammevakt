@@ -18,12 +18,17 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from threading import Thread
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from receiver.ftp import RateLimit
 from receiver.passes import Passes
+from receiver.store import Store
 from receiver.tries import CodeTries
+from receiver.watch import Watch
 
 ROOT = Path(__file__).parent.parent
 KEY = "app-key-1"
@@ -34,6 +39,7 @@ QUIET_AFTER_1_S = "import receiver.ftp; receiver.ftp.Upload.timeout = 1"
 NO_CONNECTION_AFTER_1_S = "import receiver.ftp; receiver.ftp.PassiveDTP.timeout = 1"
 REFUSED_AFTER_200_MS = "import receiver.ftp; receiver.ftp.FTPHandler.auth_failed_timeout = 0.2"  # not 3 seconds
 FULL_AFTER_50_KB = "import resource; resource.setrlimit(resource.RLIMIT_FSIZE, (50_000, 50_000))"
+HURRIED = "import receiver.watch as watch; watch.START, watch.LOOK, watch.OFTEN = 0, 0.1, 0.3"
 CLOCK_STOPPED = (
     "import datetime, receiver.store; receiver.store.datetime = type('Stopped', (datetime.datetime,),"
     " {'now': lambda zone: datetime.datetime(2027, 4, 7, 4, 41, 20, tzinfo=zone)})"
@@ -64,13 +70,14 @@ class ReceiverTest(unittest.TestCase):
         self.settings = self.folder / "settings.toml"
         self.command = [sys.executable, "-m", "receiver", str(self.settings)]
 
-    def start(self, before="pass"):
-        """`before` is Python the receiver's process runs first."""
+    def start(self, before="pass", alerts=""):
+        """`before` is Python the receiver's process runs first. `alerts` is what stands under [alerts]."""
         self.port, self.ftp_port = free_port(), free_port()
         self.settings.write_text(
             f'data = "{self.folder / "data"}"\n{GOOD}cam-2 = "{OTHER_PASSWORD}"\n'
             f"[http]\nport = {self.port}\n[ftp]\nport = {self.ftp_port}\n"
             'passive_address = "127.0.0.2"\npassive_ports = [21000, 21199]\n'
+            f"[alerts]\n{alerts}"
         )
         code = f"{before}\nfrom receiver.__main__ import main; main()"
         with open(self.folder / "log", "a") as log:
@@ -117,8 +124,8 @@ class ReceiverTest(unittest.TestCase):
             call(*args)
 
     def assert_not_stored(self, *reasons):
-        """The log's lines after the first, `receiver ready`, are these."""
-        lines = [line.split(" ", 2)[2] for line in self.log().splitlines()[1:]]
+        """The log's lines after `receiver ready` are these."""
+        lines = [line.split(" ", 2)[2] for line in self.log().split("receiver ready", 1)[1].splitlines()[1:]]
         expected = [f"picture not stored camera=cam-1 reason={reason}" for reason in reasons]
         self.assertEqual(lines, expected)
 
@@ -135,7 +142,7 @@ class ReceiverTest(unittest.TestCase):
     def test_1_a_camera_that_has_sent_nothing_has_no_picture_yet(self):
         self.start()
         status, _, body = self.ask("/cameras/cam-1/newest")
-        self.assertEqual((status, body), (200, b'{"camera": "cam-1", "picture": null}'))
+        self.assertEqual((status, body), (200, b'{"camera": "cam-1", "picture": null, "alertMinutes": null}'))
 
     def test_2_a_camera_without_an_account_is_unknown(self):
         self.start()
@@ -164,6 +171,10 @@ class ReceiverTest(unittest.TestCase):
             (GOOD + "[http]\nport = 99999\n", "port under [http]"),
             ("data = 1\n" + GOOD, "data must be a folder"),
             (GOOD + '[ftp]\npassive_address = "farm.example"\n', "must be an IPv4 address"),
+            (GOOD + "[alerts]\nminutes = 0\n", "minutes under [alerts] must be a whole number from 1 up"),
+            (GOOD + "[alerts]\nminutes = 2.5\n", "minutes under [alerts]"),
+            *((GOOD + f"[alerts]\napp = {app}\n", "app under [alerts] must be the app's address")
+              for app in ('"http://app.example.no"', '"app.example.no"', f'"https://{PASSWORD}@app.example.no"', "5")),
             (GOOD + "[ftp]\npassive_ports = [50099, 50000]\n", "must be [first, last]"),
         ):
             with self.subTest(settings):
@@ -755,6 +766,153 @@ class ReceiverTest(unittest.TestCase):
             self.assertEqual((passes.opens(name), passes.opens("")), ("cam-1", None))
             clock.return_value = 1000 + 15 * 60
             self.assertIsNone(passes.opens(name))
+
+    def access(self, hash):
+        status, _, body = self.ask("/access", method="POST", body=json.dumps({"hash": hash}).encode())
+        return status, json.loads(body)
+
+    def put_list(self, number, accesses):
+        status, _, body = self.ask("/access", method="PUT", body=json.dumps({"number": number, "accesses": accesses}).encode())
+        return status, json.loads(body)
+
+    def test_35_who_is_in_is_the_newest_list_told_also_after_a_kill(self):
+        self.start()
+        ola, kari = "a" * 64, "b" * 64
+        self.assertEqual(self.access(ola), (200, {"access": None}))
+        self.assertEqual(self.put_list(7, {ola: 1, kari: 2}), (200, {"number": 7}))
+        self.assertEqual(self.access(ola), (200, {"access": 1}))
+        self.assertEqual(self.put_list(9, {ola: 1}), (200, {"number": 9}))
+        self.assertEqual(self.put_list(8, {ola: 1, kari: 2}), (200, {"number": 9}), "an older list changes nothing")
+        self.process.kill()
+        self.process.wait()
+        self.start()
+        self.assertEqual([self.access(hash)[1]["access"] for hash in (ola, kari)], [1, None])
+        for wrong in ([], {"number": "10", "accesses": {}}, {"number": 10, "accesses": {"kort": 1}}, {"number": 10, "accesses": {ola: "1"}}):
+            self.assertEqual(self.ask("/access", method="PUT", body=json.dumps(wrong).encode())[0], 400)
+        self.assertEqual(self.ask("/access", method="PUT", authorization="Bearer wrong", body=b"{}")[0], 401)
+        self.assertEqual(self.access(ola)[1]["access"], 1)
+        self.assertNotIn(ola, self.log())
+
+    def test_36_says_the_limit_only_when_it_sends_alerts(self):
+        limit = lambda: json.loads(self.ask("/cameras/cam-1/newest")[2])["alertMinutes"]
+        for alerts, minutes in ("minutes = 3\n", None), ('app = "https://app.example"\n', 10), ('app = "https://app.example"\nminutes = 3\n', 3):
+            self.start(alerts=alerts)
+            self.assertEqual(limit(), minutes)
+            self.process.kill()
+            self.process.wait()
+        self.assertEqual(self.log().count("no alerts are sent"), 1)
+
+    def app(self):
+        """A stand-in for the app: what it was asked, in order, and the status it answers from now on."""
+        asked, says = [], {"status": 200}
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                asked.append((self.path, self.headers["Authorization"], body))
+                self.send_response(says["status"])
+                self.send_header("Location", f"http://127.0.0.1:{server.server_port}/elsewhere")
+                self.end_headers()
+                self.wfile.write(b'{"told": true}')
+
+            def log_message(self, *args):
+                pass
+
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        Thread(target=server.serve_forever, daemon=True).start()
+        return asked, says, f'app = "http://127.0.0.1:{server.server_port}"\n'
+
+    def within(self, seconds, holds, what):
+        until = time.monotonic() + seconds
+        while not holds():
+            self.assertLess(time.monotonic(), until, f"not in time: {what}\n{self.log()}")
+            time.sleep(0.05)
+
+    def age(self, minutes):
+        """Makes the newest picture this old, and gives its time."""
+        at = (datetime.now(UTC) - timedelta(minutes=minutes)).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        with closing(sqlite3.connect(self.folder / "data/pictures.db", timeout=5)) as db, db:
+            db.execute("UPDATE pictures SET received_at = ? WHERE number = (SELECT max(number) FROM pictures)", (at,))
+        return at
+
+    def test_37_one_alert_when_pictures_stop_and_one_when_they_are_back_also_through_a_restart(self):
+        asked, says, alerts = self.app()
+        self.start(HURRIED, alerts)
+        time.sleep(0.5)
+        self.assertEqual(asked, [], "a camera that has never sent gives none")
+        self.upload(self.camera(), "a.jpg", PICTURE)
+        says["status"] = 307
+        start = self.age(11)
+        self.within(5, lambda: len(asked) > 2, "asked again after a redirect")
+        self.assertEqual({path for path, *_ in asked}, {"/varsel"}, "the redirect is not followed")
+        says["status"] = 200
+        self.within(5, lambda: "alert taken" in self.log(), "taken")
+        blind = ("/varsel", f"Bearer {KEY}", {"camera": "cam-1", "from": start, "to": None, "minutes": 10})
+        self.assertEqual(asked[-1], blind)
+        count = len(asked)
+        self.process.kill()
+        self.process.wait()
+        self.start(HURRIED, alerts)
+        time.sleep(1)
+        self.assertEqual(len(asked), count, "a restart repeats nothing")
+
+        says["status"] = 503
+        self.upload(self.camera(), "b.jpg", PICTURE)
+        self.within(5, lambda: "the app answered 503" in self.log(), "back")
+        self.process.kill()
+        self.process.wait()
+        says["status"] = 200
+        self.start(HURRIED, alerts)
+        self.within(5, lambda: self.log().count("alert taken") == 2, "taken after the restart")
+        self.assertEqual(asked[-1][2], {**blind[2], "to": self.newest()["receivedAt"]})
+        log = self.log()
+        self.assertEqual(log.count(f"alert asked for camera=cam-1 from={start} to=None"), 1)
+        self.assertIn("the app answered 307", log)
+        self.assertIn("the app answered 503", log)
+        self.assertNotIn(KEY, log)
+
+    def test_38_the_tries_get_fewer_and_a_message_that_is_too_late_is_given_up(self):
+        now = datetime(2027, 4, 7, 0, 0, tzinfo=UTC)
+        ticks, asked, answers = [0.0], [], [None]
+        clock = type("Clock", (datetime,), {"now": staticmethod(lambda zone: now + timedelta(seconds=ticks[0]))})
+
+        def ask(app, key, path, body):
+            asked.append((ticks[0], body["from"][11:16], body["to"] and body["to"][11:16]))
+            return answers[0]
+
+        def go_on(seconds, sends=False, step=10):
+            asked.clear()
+            for _ in range(0, seconds, step):
+                ticks[0] += step
+                if sends:
+                    store.save("cam-1", "a.jpg", PICTURE)
+                watch.look("cam-1")
+            return len(asked)
+
+        settings = SimpleNamespace(app="https://app.example.no", key=KEY, minutes=10, cameras={"cam-1": PASSWORD})
+        with patch("receiver.store.datetime", clock), patch("receiver.watch.ask_app", ask), \
+                patch("receiver.watch.time.monotonic", lambda: ticks[0]), self.assertLogs(level="INFO") as log:
+            store = Store(self.folder / "data", settings.cameras)
+            watch = Watch(settings, store)
+            store.save("cam-1", "a.jpg", PICTURE)
+            self.assertEqual(go_on(590), 0)
+            self.assertEqual(go_on(3600), 120, "every 30 seconds for an hour")
+            self.assertEqual(go_on(3600), 4, "then every 15 minutes")
+            self.assertGreater(go_on(60, sends=True), 0)
+            self.assertEqual({to for _, _, to in asked}, {"02:10"}, "the blind one is not sent any more")
+            go_on(700)
+            self.assertEqual(asked[-1][2], None, "a new gap")
+            self.assertTrue(any("given up" in line and "a new gap" in line for line in log.output))
+            go_on(60, sends=True)
+            go_on(86_400, sends=True, step=300)
+            self.assertEqual(go_on(3600, sends=True), 0, "given up after a day")
+            answers[0] = {"told": True}
+            self.assertEqual(go_on(3600), 1, "one that is taken is not repeated")
+            go_on(10, sends=True)
+            ticks[0] += 660  # the watch is held up while a whole gap comes and goes
+            self.assertEqual((go_on(10, sends=True), asked[0][2] is None), (1, False))
 
 
 if __name__ == "__main__":
