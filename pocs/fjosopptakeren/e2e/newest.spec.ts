@@ -198,7 +198,7 @@ for (const [minutes, before, after] of [[5, 4, 5], [20, 12, 20]]) {
       barn.age(before * 60 + 5)
       await page.goto(barn.url)
       await expect(age(page)).toHaveText(`${before} min uten bilder`, inTime)
-      await expect(page.getByText(`Grense ${minutes}\u00a0min`, { exact: true })).toBeVisible()
+      await expect(page.getByText(`Grense ${minutes} min`, { exact: true })).toBeVisible()
       await expect(chip(page)).not.toHaveCSS('color', amber)
       barn.age(after * 60 + 5)
       await expect(age(page)).toHaveText(`${after} min uten bilder`, inTime)

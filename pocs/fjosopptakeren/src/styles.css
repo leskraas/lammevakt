@@ -149,7 +149,7 @@ button.lv-slip, a.lv-slip { transition: transform .45s var(--spring); } button.l
 
 /* Who is let in: the closed doors, the codes and the list of who is in */
 .lv-middle .lv-body { justify-content: center; align-items: center; gap: 14px; text-align: center; } .lv-middle .lv-body > * { max-width: 100%; }
-.lv-middle .lv-say, .lv-name .lv-say { font-size: 28px; } .lv-middle .lv-foot { gap: 4px; } .lv-middle label { width: 100%; text-align: left; }
+.lv-middle .lv-foot { gap: 4px; } .lv-middle label { width: 100%; text-align: left; }
 .lv-name .lv-body { justify-content: center; }
 .ac-number { font-size: 48px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .ac-qr, .lv-middle .ac-qr { width: 60%; max-width: 236px; min-width: min(180px, 100%); padding: 20px; border-radius: 30px; background: #fff; } .ac-qr svg { display: block; width: 100%; height: auto; fill: #000; }

@@ -94,8 +94,10 @@ test('the QR code is at most 236 px, and is seen whole at once on a phone on its
   await expect(code).toBeVisible()
   for (const [width, height] of [[390, 844], [844, 390], [1440, 900]]) {
     await page.setViewportSize({ width, height })
-    await code.scrollIntoViewIfNeeded()
-    await expect(code, `${width} × ${height}`).toBeInViewport({ ratio: 1 })
-    expect((await code.boundingBox())!.width).toBeLessThanOrEqual(236)
+    await code.evaluate((code) => code.scrollIntoView({ block: 'center' }))
+    await expect(code.locator('svg'), `${width} × ${height}`).toBeInViewport({ ratio: 1 })
+    const [box, room] = await code.evaluate((code) => [code.getBoundingClientRect(), code.closest('.lv-main-part')!.getBoundingClientRect()].map(({ width, height }) => ({ width, height })))
+    expect(box.width).toBeLessThanOrEqual(236)
+    expect(box.height, 'with its white edge, above where the list fades').toBeLessThanOrEqual(room.height - 16)
   }
 })

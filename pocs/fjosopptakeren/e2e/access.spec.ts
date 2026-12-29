@@ -116,6 +116,7 @@ test('an invitation lets one person in with a tap and a name, is used by nothing
   await preview.reload()
   await expect(preview.getByRole('heading', { name: 'Lenka virker ikke lenger.' })).toBeVisible()
   await look(preview, 'lenke-brukt')
+  await expect(preview.getByRole('heading', { name: 'Lenka virker ikke lenger.' }), 'as large as on the other pages').toHaveCSS('font-size', '30px')
   const late = await preview.request.post(`${barn.url}inn/bli-med`, { headers: { origin: new URL(barn.url).origin }, data: { name: 'Per', invitation: link.split('#')[1], key: makeKey() } })
   expect(await late.json()).toEqual({ state: 'used' })
 
