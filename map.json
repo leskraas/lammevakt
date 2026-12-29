@@ -587,12 +587,86 @@
             "sketches/188/kamera-status.html"
           ]
         }
-      ]
+      ],
+      "changed_by": {
+        "folk-inviter": [
+          201
+        ],
+        "lamming-lam": [
+          201
+        ],
+        "kamera-leter": [
+          201
+        ],
+        "kamera-ser": [
+          201
+        ],
+        "sesongen": [
+          201
+        ],
+        "varsel-lamming": [
+          201
+        ],
+        "natta": [
+          201
+        ],
+        "fjoset": [
+          201
+        ],
+        "varsler": [
+          201
+        ],
+        "varsel-blind": [
+          201
+        ],
+        "lamming-grense": [
+          201
+        ],
+        "varsel-grense": [
+          201
+        ],
+        "klar": [
+          201
+        ],
+        "bilder": [
+          201
+        ],
+        "kamera-passord": [
+          201
+        ],
+        "velkommen": [
+          201
+        ],
+        "fjoset-blind": [
+          201
+        ],
+        "lammevakt": [
+          201
+        ],
+        "garden": [
+          201
+        ],
+        "lamming": [
+          201
+        ],
+        "folk": [
+          201
+        ],
+        "fodsler": [
+          201
+        ],
+        "kamera-status": [
+          201
+        ],
+        "fodsel": [
+          201
+        ]
+      }
     },
     {
       "issue": 201,
       "at": "2026-12-28T12:38:57Z",
-      "state": "building",
+      "state": "built",
       "screens": [
         {
           "id": "lammevakt",
@@ -1141,7 +1215,7 @@
       ]
     }
   ],
-  "shows": "20ec6526b0ae",
+  "shows": "979d00963722",
   "setup": 191,
   "page": {
     "url": "https://claude.ai/artifact/7Ad8qXo3pc2tCEXzya1da8",
