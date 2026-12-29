@@ -1,0 +1,56 @@
+(node:8505) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 32 tests using 2 workers
+
+(node:8537) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8538) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+  ✓   2 e2e/access.spec.ts:163:1 › a stranger gets nothing at any address but the invitation page (5.2s)
+  ✓   3 e2e/access.spec.ts:211:1 › however an address is spelled, what is the receiver’s is the receiver’s alone, and what is shut is shut (3.0s)
+  ✓   4 e2e/access.spec.ts:244:1 › a PC gets in with a yes from a phone that is in, and goes when the person does (15.5s)
+  ✓   5 e2e/access.spec.ts:299:1 › a yes or a no whose answer is lost is sent again, and a phone that didn’t give it can’t claim it (2.6s)
+  ✓   1 e2e/access.spec.ts:60:1 › an invitation lets one person in with a tap and a name, is used by nothing else, and «Fjern» shuts them out (32.0s)
+
+  ✓   7 e2e/access.spec.ts:359:1 › a phone with the farm’s code stays in and gives only a name (3.9s)
+  ✓   6 e2e/access.spec.ts:324:1 › the Home Screen app gets in with a yes in the same phone’s Safari, and not from another network (12.0s)
+  ✓   9 e2e/access.spec.ts:444:1 › the way over is shut when the farm has no code any more, and that is no fault (876ms)
+  ✓   8 e2e/access.spec.ts:385:1 › without a name a phone with the farm’s code sees the barn for an hour, and decides nothing about who is in (3.8s)
+  ✓  10 e2e/access.spec.ts:455:5 › with a FARM_CODE of 8 characters › the way over is shut, and only the log says why, without the code (756ms)
+  ✓  11 e2e/access.spec.ts:455:5 › with a FARM_CODE of 208 characters › the way over is shut, and only the log says why, without the code (514ms)
+  ✓  12 e2e/access.spec.ts:467:3 › without the receiver’s key › a login made without it opens nothing, and the log says why (594ms)
+  ✓  13 e2e/access.spec.ts:478:1 › two who remove each other at once can’t leave the farm without anybody (2.5s)
+  ✓  14 e2e/access.spec.ts:491:1 › two taps at once with one invitation give one person (2.3s)
+  ✓  16 e2e/access.spec.ts:551:3 › with a database that can be changed › a name whose answer was lost can be given again an hour later, by the same phone, and is one person (3.8s)
+  ✓  15 e2e/access.spec.ts:508:3 › with a database that can be looked into › an invitation is good for 24 hours, a device waits for 10 minutes, and no token can be read from the database or the log (4.6s)
+  ✓  17 e2e/access.spec.ts:571:1 › at most 20 devices wait at a time (2.1s)
+  ✓  18 e2e/access.spec.ts:581:1 › a browser that stores nothing for the page gets in too (2.4s)
+  ✓  19 e2e/access.spec.ts:589:1 › the invitation page and the pages behind it have the name, the icon and the way to open for the home screen (2.5s)
+
+  ✓  21 e2e/access.spec.ts:647:3 › with a database that does not answer › nobody is thrown out: data gets 503, and a page says that there is no contact (1.8s)
+  ✓  22 e2e/access.spec.ts:657:3 › with a database that does not answer › a phone with the farm’s code sees the barn without a name (2.1s)
+  ✓  23 e2e/db.spec.ts:13:1 › what is there from before is kept in a database without the new columns, and the app before can still write in it (1.4s)
+  ✓  24 e2e/folk.spec.ts:18:1 › «Hvem er med» says that it fetches, that it got no answer, and «Prøv igjen» stays while it tries (5.3s)
+  ✓  25 e2e/folk.spec.ts:36:1 › the focus stays with who is removed, and each button says that it works (5.0s)
+  ✓  26 e2e/folk.spec.ts:62:1 › a long name breaks instead of lying over the button or ending outside the screen (3.6s)
+  ✓  27 e2e/folk.spec.ts:91:1 › the QR code is at most 236 px, and is seen whole at once on a phone on its side (2.0s)
+  ✓  28 e2e/receiver.spec.ts:9:1 › whatever goes wrong with the receiver, the caller hears only "No answer" and the log says why, without the key (5.0s)
+(node:14811) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓  20 e2e/access.spec.ts:619:1 › while the way in is slow to come, a refused page shows nothing, and asks once more when that came to nothing (42.8s)
+(node:15100) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓  29 e2e/day-one.spec.ts:10:1 › day one in one run: in by an invitation, the newest picture, the test alert, one blind alert that opens «Fjøset», and one when the pictures are back (20.1s)
+
+  ✓  30 e2e/day-one.spec.ts:63:5 › with neither setting › no picture from the barn is sent to Claude from any page (16.9s)
+
+  ✓  31 e2e/day-one.spec.ts:63:5 › with a key and no yes › no picture from the barn is sent to Claude from any page (17.2s)
+
+  ✓  32 e2e/day-one.spec.ts:63:5 › with a yes and no key › no picture from the barn is sent to Claude from any page (16.7s)
+
+  32 passed (2.1m)

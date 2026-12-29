@@ -1,0 +1,65 @@
+(node:25701) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 40 tests using 2 workers
+
+(node:25717) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25718) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 e2e/contrast.spec.ts:47:3 › with prefers-reduced-transparency, over an all-white picture (3.8s)
+  ✓   3 e2e/contrast.spec.ts:47:3 › with prefers-contrast, over an all-white picture (3.5s)
+  ✓   4 e2e/contrast.spec.ts:47:3 › with prefers-reduced-motion, over an all-white picture (3.5s)
+  ✓   1 e2e/contrast.spec.ts:27:1 › over an all-white picture, new and old (12.2s)
+  ✓   6 e2e/contrast.spec.ts:87:1 › a mark that waits, over an all-white picture that has just come (8.5s)
+  ✓   5 e2e/contrast.spec.ts:62:1 › the light round the edge leaves every word readable while it shines, wherever its colours are (10.1s)
+  ✓   8 e2e/insets.spec.ts:31:1 › no page has anything behind the status bar, the notch or the home indicator (3.1s)
+  ✓   9 e2e/insets.spec.ts:47:3 › when nobody can say who is in › the page that says so keeps inside too (341ms)
+  ✓  10 e2e/natta.spec.ts:10:1 › «Natta» opens the last day, newest first: the first picture of each ten minutes, whole, under its own time (4.5s)
+  ✓  11 e2e/natta.spec.ts:43:1 › the page says that it fetches, that the camera has sent nothing, and when the first picture of a new camera came (4.6s)
+  ✓  12 e2e/natta.spec.ts:100:1 › a stretch of more than 10 minutes without pictures is a row between its pictures, and at its place in the strip (2.7s)
+  ✓  13 e2e/natta.spec.ts:121:1 › a gap going on now stands on top in amber, and one from before the day keeps its length and has its date (7.7s)
+  ✓  14 e2e/natta.spec.ts:139:1 › after 52 hours without a picture that one gap is the whole day (3.7s)
+  ✓  15 e2e/natta.spec.ts:149:1 › a gap that has just begun is open in the strip up to now (2.2s)
+  ✓   7 e2e/contrast.spec.ts:98:1 › over the drawn pictures: the way in, and every step of the night (29.9s)
+  ✓  16 e2e/natta.spec.ts:157:1 › four hours are shown, each tap shows four more, and the last one what is left (2.4s)
+  ✓  17 e2e/natta.spec.ts:171:1 › in a long gap a tap goes on to the next picture, and never shows nothing (2.5s)
+  ✓  19 e2e/natta.spec.ts:202:1 › the most gaps a day can have are asked for once, in under 35 kB (3.3s)
+  ✓  18 e2e/natta.spec.ts:183:1 › 28 gaps, the longest texts and pictures alone between two gaps fit on every width (5.7s)
+  ✓  20 e2e/natta.spec.ts:214:1 › a day of 17,280 pictures is asked for once, in under 20 kB, only the small pictures near the screen are fetched, and nothing moves when they come (4.1s)
+  ✓  21 e2e/natta.spec.ts:254:1 › a small picture that can’t be fetched becomes a dashed box with its time, and nothing around it moves (4.2s)
+  ✓  22 e2e/natta.spec.ts:281:1 › between gap rows, small pictures are fetched only near the screen, and one that can’t be fetched is a dashed box in its place (9.9s)
+  ✓  23 e2e/natta.spec.ts:323:1 › without an answer in 5 seconds the page says so, never in amber, and «Prøv igjen» asks again and moves the focus to «Natta» (10.3s)
+  ✓  24 e2e/natta.spec.ts:350:1 › taken up again while it asks, the page does not say that no answer came (2.9s)
+  ✓  25 e2e/natta.spec.ts:361:1 › a new day tries only the failed pictures near the screen again (3.7s)
+
+  ✓  27 e2e/sight.spec.ts:31:1 › the same status in «Bruk en PC» asks Claude nothing, and offers no «Ferdig» (9.4s)
+
+  ✓  26 e2e/natta.spec.ts:389:1 › taken up again, the phone asks once and shows the new day, with its strip and gaps. Without an answer the old one stays (18.1s)
+
+  ✓  28 e2e/sight.spec.ts:42:1 › the first picture shows at once, then Claude says how many ewes it sees and which side of the pen is outside, and nothing moves (10.2s)
+
+  ✓  29 e2e/sight.spec.ts:83:5 › after the first picture no message moves «Let etter kameraet» or «Bruk en PC» (22.1s)
+
+  ✓  30 e2e/sight.spec.ts:83:5 › after the first picture without Claude no message moves «Let etter kameraet» or «Bruk en PC» (22.0s)
+
+  ✓  31 e2e/sight.spec.ts:110:1 › each answer has its sentence, a new picture gets its own, and one that is not sure never has a number (22.0s)
+
+  ✓  32 e2e/sight.spec.ts:130:1 › pictures that come faster than Claude answers: the words and «Stemmer ikke» stay until the next answer, and each picture is asked about once (22.4s)
+
+  ✓  34 e2e/sight.spec.ts:184:1 › «Stemmer ikke» takes the sentence away and asks the farmer to look, and neither a tap nor a new picture sends anything (12.1s)
+  ✓  33 e2e/sight.spec.ts:162:1 › the words do not outlive their picture: they go when it is old, and do not stand under one that comes long after (17.0s)
+
+  ✓  36 e2e/sight.spec.ts:244:5 › without the key no words show, nothing is sent to Claude, and the log says what is missing (13.5s)
+
+  ✓  35 e2e/sight.spec.ts:206:1 › one question for a picture, none for one from before the page was opened, and none from «Fjøset» or «Natta» (21.1s)
+
+  ✓  37 e2e/sight.spec.ts:244:5 › without the yes to pictures from the farm no words show, nothing is sent to Claude, and the log says what is missing (13.1s)
+
+  ✓  38 e2e/sight.spec.ts:244:5 › without both no words show, nothing is sent to Claude, and the log says what is missing (13.2s)
+
+  ✓  40 e2e/sight.spec.ts:289:1 › when Claude has not answered in 10 seconds, the words go and the picture stands alone (16.9s)
+
+  ✓  39 e2e/sight.spec.ts:264:1 › when Claude is down or answers something else than asked, the picture stands alone (38.5s)
+
+  40 passed (3.6m)

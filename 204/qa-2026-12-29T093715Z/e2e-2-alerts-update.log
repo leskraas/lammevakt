@@ -1,0 +1,52 @@
+(node:15483) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 33 tests using 2 workers
+
+(node:15499) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15500) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 e2e/blind.spec.ts:40:3 › told by the receiver › each phone hears it once, and that the pictures are back once; one that fails is told again alone, and one that is gone is forgotten (3.8s)
+  ✓   3 e2e/blind.spec.ts:79:3 › told by the receiver › nonsense, and a camera the app does not show, alert nobody (3.3s)
+  ✓   2 e2e/blind.spec.ts:65:3 › told by the receiver › one push service that is silent, down or points elsewhere holds nobody up, and the receiver hears no yes (8.9s)
+  ✓   4 e2e/blind.spec.ts:95:5 › without a key pair › the receiver hears no yes, and asks again (1.9s)
+  ✓   6 e2e/blind.spec.ts:95:5 › without a database › the receiver hears no yes, and asks again (238ms)
+  ✓   5 e2e/blind.spec.ts:95:5 › with two keys that do not belong together › the receiver hears no yes, and asks again (2.0s)
+  ✓   7 e2e/blind.spec.ts:103:1 › the installer’s check is a yes when alerts can be sent, and alerts nobody (3.6s)
+  ✓   8 e2e/blind.spec.ts:114:3 › with a database that can be changed › when who was told can’t be stored, no phone rings again at each try (4.7s)
+
+  ✓   9 e2e/blind.spec.ts:135:3 › with a database that can be changed › a phone without a name is told while the farm has a code, and not after (5.2s)
+
+  ✓  10 e2e/blind.spec.ts:155:3 › with a receiver that watches › a phone that can not be reached is told when it can, and «Fjøset» says which (10.0s)
+
+  ✓  11 e2e/garden.spec.ts:7:1 › «Gården» says how the camera, the alerts and who is in stand, and asks once for each, also when it is taken up again (13.2s)
+
+  ✓  12 e2e/update.spec.ts:89:3 › the app is updated first › the phone keeps its pictures and marks through it all, and no address opens to a stranger (17.9s)
+
+  ✓  13 e2e/varsler.spec.ts:25:3 › through a night › from «Slå på» to a test alert, one blind alert that opens «Fjøset», and one when the pictures are back (17.9s)
+
+  ✓  15 e2e/varsler.spec.ts:91:1 › a phone the app has lost is stored again, one from another key pair is off, and «Slå av» works without contact (8.1s)
+  ✓  16 e2e/varsler.spec.ts:140:3 › a phone that can't get alerts says why: safari (3.2s)
+
+  ✓  17 e2e/varsler.spec.ts:140:3 › a phone that can't get alerts says why: gammel (3.3s)
+  ✓  14 e2e/update.spec.ts:116:3 › the receiver is updated first › the app from before goes on with it, and what its phones have is there in the new one (21.7s)
+  ✓  18 e2e/varsler.spec.ts:140:3 › a phone that can't get alerts says why: uten (3.3s)
+  ✓  20 e2e/varsler.spec.ts:180:1 › only the receiver’s key opens `/varsel`, and it opens nothing else (2.1s)
+  ✓  19 e2e/varsler.spec.ts:157:1 › the question dismissed, then refused, then opened again in the phone’s settings (6.4s)
+  ✓  21 e2e/varsler.spec.ts:193:1 › the words of a gap, and nobody who is removed gets them (5.8s)
+  ✓  23 e2e/varsler.spec.ts:276:3 › with alerts after 3 minutes › the page says 3 minutes (1.9s)
+
+  ✓  24 e2e/varsler.spec.ts:284:3 › the receiver sends no alerts › no page says that they are on, though the phone has turned them on (7.7s)
+  ✓  25 e2e/varsler.spec.ts:307:1 › a test alert that does not come says so, and one that comes late still counts (6.4s)
+  ✓  26 e2e/varsler.spec.ts:318:1 › without an answer they are not turned on, and the same button then turns them on (4.3s)
+  ✓  22 e2e/varsler.spec.ts:227:1 › «Varsler» asks once for each thing, and nothing while it stays open (23.7s)
+  ✓  27 e2e/varsler.spec.ts:338:1 › an alert always shows something, and a tap opens only our own pages (3.7s)
+  ✓  29 e2e/varsler.spec.ts:382:5 › the key pair missing › only turning alerts on fails, and the log says why without a secret (3.3s)
+  ✓  30 e2e/varsler.spec.ts:382:5 › only the public key › only turning alerts on fails, and the log says why without a secret (2.9s)
+  ✓  31 e2e/varsler.spec.ts:382:5 › only the private key › only turning alerts on fails, and the log says why without a secret (3.0s)
+  ✓  28 e2e/varsler.spec.ts:352:1 › only a push address is stored (13.2s)
+  ✓  32 e2e/varsler.spec.ts:382:5 › two keys that do not belong together › only turning alerts on fails, and the log says why without a secret (2.9s)
+  ✓  33 e2e/varsler.spec.ts:382:5 › the database out of reach › only turning alerts on fails, and the log says why without a secret (1.5s)
+
+  33 passed (1.9m)

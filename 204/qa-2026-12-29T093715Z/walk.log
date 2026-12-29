@@ -1,0 +1,98 @@
+OWNER COMMAND: Open this link on the phone that is to get in. It works once, for 24 hours. Send it to nobody else.
+http://127.0.0.1:33179/inn#<redacted>
+preview GET 200
+preview GET 200
+preview HEAD 401
+welcome [/inn]: Se fjøset fra senga. Slår du på varsler, får du beskjed når bildene stopper. Hva heter du? Bli med Se en natt
+before first picture [/]: Fjøset Ingen bilder ennå Kameraet er ikke koblet til. Det tar noen minutter i fjøset, med kameraet på. Denne telefonen får ingen varsler Slå på Koble til kameraet Måtte hjelpe Lam født nå Fjøset Natta Gården
+alone [/folk]: Gården Hvem er med Hvem er med Alle ser bildene fra fjøset. Hver telefon slår på varsler selv. Lista er hentet O Ola Denne telefonen Den siste som er med, kan ikke fjernes. Inviter noen PC eller ny telefon Fjøset Natta Gården
+invite message: Hei! Her er Lammevakt til fjøset. Lenka er bare til deg. http://127.0.0.1:43687/inn#<redacted>
+invited, second opening [/inn]: Ola vil ha deg med i fjøset. Du ser bildene fra fjøset. Varsler slår du på etterpå. Hva heter du? Bli med
+used link [/inn]: Lammevakt Lenka virker ikke lenger. Den virker én gang, i ett døgn. Be om en ny fra en som er med. Er du alt med? Se en natt
+pc stranger [/inn]: Se fjøset fra senga. Er du ny? Be om en lenke fra en på gården. Er du alt med? Se en natt
+knock answer keys: state,id,number
+pc code [/inn]: Lammevakt Er du alt med? Pek på koden med en telefon som er med. Er du ny? Be om en lenke fra en på gården.
+phone asked [/slipp-inn]: Lammevakt Slippe inn denne PC-en? 70 Det samme tallet skal stå på PC-en. Den ser bildene som deg. Slipp inn Nei
+pc number [/inn]: Lammevakt Si ja på telefonen. 70 Se etter det samme tallet. Så kommer du inn her av deg selv.
+fjoset [/]: Fjøset Kameraet sender 7 sek siden siste bilde Ingen hull over 10 min siste 8 timer 02 04 06 08 nå Denne telefonen får ingen varsler Slå på Måtte hjelpe Lam født nå Fjøset Natta Gården
+garden off [/garden]: Gården Kameraet Sender Varsler Av for denne telefonen Hvem er med Du Se en natt Et tegnet eksempel Bare de som er med, ser bildene fra fjøset. Fjøset Natta Gården
+varsler off [/varsler]: Gården Varsler er av. Slå dem på, så får denne telefonen ett varsel når det ikke har kommet bilder på 10 min, og ett når de er tilbake. Lammevakt leter ikke etter lam ennå Se en natt slik det blir Når du ikke hører varselet Telefonen er på lydløs eller Ikke forstyrr Lammevakt selv er nede Da sier Fjøset fra når du åpner den Slå på varsler Fjøset Natta Gården
+pc in [/]: Fjøset Kameraet sender 9 sek siden siste bilde Ingen hull over 10 min siste 8 timer 02 04 06 08 nå Denne PC-en får ingen varsler Slå på Måtte hjelpe Lam født nå Fjøset Natta Gården
+kari imgs ["blob:",1]
+two people [/folk]: Gården Hvem er med Hvem er med Alle ser bildene fra fjøset. Hver telefon slår på varsler selv. Lista er hentet O Ola Denne telefonen K Kari Ble med i dag Fjern Inviter noen PC eller ny telefon Fjøset Natta Gården
+removed [/folk]: Gården Hvem er med Hvem er med Alle ser bildene fra fjøset. Hver telefon slår på varsler selv. Lista er hentet O Ola Denne telefonen K Kari Er ikke med lenger Angre Den siste som er med, kan ikke fjernes. Inviter noen PC eller ny telefon Fjøset Natta Gården
+test sent [/varsler]: Gården Varsler er på. Denne telefonen får ett varsel når det ikke har kommet bilder på 10 min, og ett når de er tilbake. Prøvevarsel sendt 10:05 Lammevakt leter ikke etter lam ennå Se en natt slik det blir Når du ikke hører varselet Telefonen er på lydløs eller Ikke forstyrr iPhone: slipp Lammevakt gjennom under Fokus Lammevakt selv er nede Da sier Fjøset fra når du åpner den Prøv varselet Slå av varsler Fjøset Natta Gården
+test arrived [/varsler]: Gården Varsler er på. Denne telefonen får ett varsel når det ikke har kommet bilder på 10 min, og ett når de er tilbake. Prøvevarsel kom 10:05 Lammevakt leter ikke etter lam ennå Se en natt slik det blir Når du ikke hører varselet Telefonen er på lydløs eller Ikke forstyrr iPhone: slipp Lammevakt gjennom under Fokus Lammevakt selv er nede Da sier Fjøset fra når du åpner den Prøv varselet Slå av varsler Fjøset Natta Gården
+mark stored [/]: Fjøset Kameraet sender 11 sek siden siste bilde Ingen hull over 10 min siste 8 timer 02 04 06 08 nå Lam født 10:05 Angre Måtte hjelpe Lam født nå Fjøset Natta Gården Lagret: Lam født 10:05
+after angre lamb [/]: Fjøset Kameraet sender 12 sek siden siste bilde Ingen hull over 10 min siste 8 timer 02 04 06 08 nå Måtte hjelpe Lam født nå Fjøset Natta Gården
+save/remove POST statuses: 200,200,200,200
+mark not stored [/]: Fjøset Kameraet sender 13 sek siden siste bilde Ingen hull over 10 min siste 8 timer 02 04 06 08 nå Lam født 10:05 er ikke lagret. Prøv igjen Måtte hjelpe Lam født nå Fjøset Natta Gården Ikke lagret: Lam født 10:05
+kari's open Fjøset shut after 4363 ms
+kari's second tab (Natta) shut at its next tap
+kari GET / after: 401
+gap after removal: ola 1->2, kari 1->1
+after Angre Kari sees Fjøset: http://127.0.0.1:43687/
+after Angre Kari gets alerts again: Ingen bilder siden 09:54
+token or invitation in app log: false
+GET / -> page 401, data 401
+GET /natta -> page 401, data 401
+GET /natta/2027-04-07T02:20 -> page 401, data 401
+GET /merkinger -> page 401, data 401
+GET /folk -> page 401, data 401
+GET /folk/inviter -> page 401, data 401
+GET /folk/pc -> page 401, data 401
+GET /garden -> page 401, data 401
+GET /varsler -> page 401, data 401
+GET /kameraet -> page 401, data 401
+GET /tall -> page 401, data 401
+GET /kamera -> page 401, data 401
+GET /kamera/pc -> page 401, data 401
+GET /se-en-natt -> page 401, data 401
+GET /slipp-inn -> page 401, data 401
+GET /bilde/abc -> page 401, data 401
+GET /bilde/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -> page 401, data 401
+GET /nothing-here -> page 401, data 401
+GET /inn -> page 200, data 200 text/html; charset=utf-8
+GET /inn/hvem -> page 401, data 401
+GET /inn/noe -> page 401, data 401
+GET /manifest.webmanifest -> page 200, data 200 application/manifest+json
+GET /sw.js -> page 200, data 200 text/javascript; charset=utf-8
+GET /icon.svg -> page 200, data 200 image/svg+xml
+GET /%66olk -> page 401, data 401
+GET /FOLK -> page 401, data 401
+GET ///folk -> page 308, data 308
+POST /varsel -> 401
+POST /invitasjon -> 401
+POST / -> 401
+POST /folk -> 401
+POST /inn/noe -> 401
+serverFn POST d79816fc72cd0e83 -> 401 (0 bytes)
+serverFn GET 1d9ad42d7d861158 -> 401 (0 bytes)
+serverFn GET a4bb57f0db67297e -> 401 (0 bytes)
+serverFn GET 7e0d60e91620d948 -> 401 (0 bytes)
+serverFn GET 84688eff35c7dd6b -> 401 (0 bytes)
+serverFn POST 4bc987463448b0d3 -> 401 (0 bytes)
+serverFn GET 7fbcb4c911337fda -> 401 (0 bytes)
+serverFn GET ead8fafd0c1c0038 -> 401 (0 bytes)
+serverFn GET 7b64a90bf4e9faa8 -> 401 (0 bytes)
+serverFn POST 64e5df011fc669fb -> 401 (0 bytes)
+receiver GET /cameras/cam-1/newest -> 401
+receiver GET /cameras/cam-1/pictures/abc -> 401
+receiver GET /cameras/cam-1/day -> 401
+receiver GET /alerts -> 401
+receiver GET /access -> 401
+receiver GET /code/right -> 401
+receiver POST /access -> 401
+receiver PUT /access -> 401
+tapped 10:05, stored by retry at 10:06
+merkinger rows: ["Lam født 10:05\nMads"]
+blind alert on phone: [{"title":"Ingen bilder siden 09:55","body":"Grense 10 min uten bilder.","tag":"gap"}]
+blind [/]: Fjøset Ser ikke fjøset Gammelt bilde, 09:55 11 min uten bilder Siste bilde 09:55 Grense 10 min Varsel sendt 10:06 02 04 06 08 nå Sjekk kameraet Måtte hjelpe Lam født nå Fjøset Natta Gården
+back: Bildene er tilbake | Borte i 11 min, 09:55–10:06.
+phone now: [{"title":"Bildene er tilbake","body":"Borte i 11 min, 09:55–10:06.","tag":"gap"}]
+back [/]: Fjøset Kameraet sender 3 sek siden siste bilde Hull 09:55–10:06 siste 8 timer 02 04 06 08 nå Måtte hjelpe Lam født nå Fjøset Natta Gården
+varsler on [/varsler]: Gården Kameraet Sender Varsler På for denne telefonen Hvem er med Du Se en natt Et tegnet eksempel Bare de som er med, ser bildene fra fjøset. Fjøset Natta Gården
+alerts off [/]: Fjøset Kameraet sender 6 sek siden siste bilde Hull 09:55–10:06 siste 8 timer 02 04 06 08 nå Denne telefonen får ingen varsler Slå på Måtte hjelpe Lam født nå Fjøset Natta Gården
+off: no alert for the next gap; log tail: ➜ Listening on: http://127.0.0.1:33179/
+
+token in app log: false, invitation in log: false

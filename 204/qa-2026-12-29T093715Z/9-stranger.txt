@@ -1,0 +1,50 @@
+GET / -> page 401, data 401
+GET /natta -> page 401, data 401
+GET /natta/2027-04-07T02:20 -> page 401, data 401
+GET /merkinger -> page 401, data 401
+GET /folk -> page 401, data 401
+GET /folk/inviter -> page 401, data 401
+GET /folk/pc -> page 401, data 401
+GET /garden -> page 401, data 401
+GET /varsler -> page 401, data 401
+GET /kameraet -> page 401, data 401
+GET /tall -> page 401, data 401
+GET /kamera -> page 401, data 401
+GET /kamera/pc -> page 401, data 401
+GET /se-en-natt -> page 401, data 401
+GET /slipp-inn -> page 401, data 401
+GET /bilde/abc -> page 401, data 401
+GET /bilde/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa -> page 401, data 401
+GET /nothing-here -> page 401, data 401
+GET /inn -> page 200, data 200 text/html; charset=utf-8
+GET /inn/hvem -> page 401, data 401
+GET /inn/noe -> page 401, data 401
+GET /manifest.webmanifest -> page 200, data 200 application/manifest+json
+GET /sw.js -> page 200, data 200 text/javascript; charset=utf-8
+GET /icon.svg -> page 200, data 200 image/svg+xml
+GET /%66olk -> page 401, data 401
+GET /FOLK -> page 401, data 401
+GET ///folk -> page 308, data 308
+POST /varsel -> 401
+POST /invitasjon -> 401
+POST / -> 401
+POST /folk -> 401
+POST /inn/noe -> 401
+serverFn POST d79816fc72cd0e83 -> 401 (0 bytes)
+serverFn GET 1d9ad42d7d861158 -> 401 (0 bytes)
+serverFn GET a4bb57f0db67297e -> 401 (0 bytes)
+serverFn GET 7e0d60e91620d948 -> 401 (0 bytes)
+serverFn GET 84688eff35c7dd6b -> 401 (0 bytes)
+serverFn POST 4bc987463448b0d3 -> 401 (0 bytes)
+serverFn GET 7fbcb4c911337fda -> 401 (0 bytes)
+serverFn GET ead8fafd0c1c0038 -> 401 (0 bytes)
+serverFn GET 7b64a90bf4e9faa8 -> 401 (0 bytes)
+serverFn POST 64e5df011fc669fb -> 401 (0 bytes)
+receiver GET /cameras/cam-1/newest -> 401
+receiver GET /cameras/cam-1/pictures/abc -> 401
+receiver GET /cameras/cam-1/day -> 401
+receiver GET /alerts -> 401
+receiver GET /access -> 401
+receiver GET /code/right -> 401
+receiver POST /access -> 401
+receiver PUT /access -> 401

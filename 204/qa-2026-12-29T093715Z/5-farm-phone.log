@@ -1,0 +1,25 @@
+(node:21046) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:21062) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] e2e/zz-qa-farm.spec.ts:8:1 › farm-code phone
+e2e/zz-qa-farm.spec.ts:8:1 › farm-code phone
+
+
+TEXT first: Lammevakt | Du er alt inne. |  | Koden på gården er borte. Nå er du med med navn, og merkingene dine er her fortsatt. |  | Hva heter du? | Fortsett
+
+cookies: lammevakt
+
+stranger GET / 401 fields 0 
+
+POST code / 401 cookies 0
+
+//folk 308 http://127.0.0.1:37117/folk
+
+//example.com/x 308 http://127.0.0.1:37117/example.com/x
+
+  1 passed (7.1s)

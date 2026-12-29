@@ -1,0 +1,22 @@
+ok   a picture sent by FTP from outside comes back over HTTPS
+ok   port 80 only points to HTTPS, but for /kamera at the machine's address
+ok   installed: only SSH, FTP with its passive range, and 80 and 443 are open
+ok   install.sh ran again: a picture from cam-1 is taken after 1 s
+ok   install.sh ran again: the earlier picture is still there
+ok   an old settings file got the app's address: a picture from cam-1 is taken after 0 s
+ok   an old settings file got the app's address: the earlier picture is still there
+ok   install.sh was stopped on the way: a picture from cam-1 is taken after 0 s
+ok   install.sh was stopped on the way: the earlier picture is still there
+ok   a new version did not start: a picture from cam-1 is taken after 0 s
+ok   a new version did not start: the earlier picture is still there
+ok   lammevakt-inviter says that the app does not answer
+ok   the receiver was killed: a picture from cam-1 is taken after 7 s
+ok   the receiver was killed: the earlier picture is still there
+ok   Caddy was killed: the app gets an answer after 6 s
+ok   the receiver hangs: the app is told so, and does not wait for ever
+ok   the machine restarted: a picture from cam-1 is taken after 1 s
+ok   the machine restarted: the earlier picture is still there
+ok   the machine restarted: only SSH, FTP with its passive range, and 80 and 443 are open
+ok   an account was added: a picture from cam-2 is taken after 1 s
+ok   its password was changed: a picture from cam-2 is taken after 0 s
+ok   the old password is refused

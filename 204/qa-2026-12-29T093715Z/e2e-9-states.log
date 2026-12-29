@@ -1,0 +1,122 @@
+(node:9661) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 44 tests using 2 workers
+
+(node:9679) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:9678) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/44] e2e/access.spec.ts:163:1 › a stranger gets nothing at any address but the invitation page
+[2/44] e2e/access.spec.ts:60:1 › an invitation lets one person in with a tap and a name, is used by nothing else, and «Fjern» shuts them out
+e2e/access.spec.ts:60:1 › an invitation lets one person in with a tap and a name, is used by nothing else, and «Fjern» shuts them out
+warning: The `UV_NATIVE_TLS` environment variable is deprecated and will be removed in a future release. Use `UV_SYSTEM_CERTS` instead.
+
+e2e/access.spec.ts:163:1 › a stranger gets nothing at any address but the invitation page
+
+
+e2e/access.spec.ts:60:1 › an invitation lets one person in with a tap and a name, is used by nothing else, and «Fjern» shuts them out
+
+
+[3/44] e2e/access.spec.ts:211:1 › however an address is spelled, what is the receiver’s is the receiver’s alone, and what is shut is shut
+[4/44] e2e/access.spec.ts:244:1 › a PC gets in with a yes from a phone that is in, and goes when the person does
+[5/44] e2e/access.spec.ts:299:1 › a yes or a no whose answer is lost is sent again, and a phone that didn’t give it can’t claim it
+[6/44] e2e/access.spec.ts:324:1 › the Home Screen app gets in with a yes in the same phone’s Safari, and not from another network
+[7/44] e2e/access.spec.ts:359:1 › a phone with the farm’s code stays in and gives only a name
+e2e/access.spec.ts:359:1 › a phone with the farm’s code stays in and gives only a name
+
+
+[8/44] e2e/access.spec.ts:385:1 › without a name a phone with the farm’s code sees the barn for an hour, and decides nothing about who is in
+[9/44] e2e/access.spec.ts:444:1 › the way over is shut when the farm has no code any more, and that is no fault
+  1) e2e/access.spec.ts:385:1 › without a name a phone with the farm’s code sees the barn for an hour, and decides nothing about who is in 
+
+    Error: invite, ask who waits, let in, the list, remove
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+        "GET",
+        "POST",
+        "POST",
+        "POST",
+    -   "POST",
+      ]
+
+      406 |   await expect(kari.getByText('Per er ikke fjernet ennå.')).toBeVisible()
+      407 |   const theirs = asked.filter(({ url, method }, i) => asked.findIndex((one) => one.url === url && one.method === method) === i)
+    > 408 |   expect(theirs.map(({ method }) => method).sort(), 'invite, ask who waits, let in, the list, remove').toEqual(['GET', 'POST', 'POST', 'POST', 'POST'])
+          |                                                                                                        ^
+      409 |
+      410 |   await context.clearCookies()
+      411 |   await context.addCookies([{ name: FARM_COOKIE, value: farmLogin(), url: barn.url }])
+        at /tmp/claude-0/s/438465945575/scratchpad/f201/wt/204-qa/pocs/fjosopptakeren/e2e/access.spec.ts:408:104
+
+    Error Context: ../../../../../../../../../qa-pw9/access-without-a-name-a-ph-fccb0-des-nothing-about-who-is-in/error-context.md
+
+
+(node:11450) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[10/44] e2e/access.spec.ts:455:5 › with a FARM_CODE of 8 characters › the way over is shut, and only the log says why, without the code
+[11/44] e2e/access.spec.ts:455:5 › with a FARM_CODE of 208 characters › the way over is shut, and only the log says why, without the code
+[12/44] e2e/access.spec.ts:467:3 › without the receiver’s key › a login made without it opens nothing, and the log says why
+[13/44] e2e/access.spec.ts:478:1 › two who remove each other at once can’t leave the farm without anybody
+[14/44] e2e/access.spec.ts:491:1 › two taps at once with one invitation give one person
+[15/44] e2e/access.spec.ts:508:3 › with a database that can be looked into › an invitation is good for 24 hours, a device waits for 10 minutes, and no token can be read from the database or the log
+[16/44] e2e/access.spec.ts:551:3 › with a database that can be changed › a name whose answer was lost can be given again an hour later, by the same phone, and is one person
+[17/44] e2e/access.spec.ts:571:1 › at most 20 devices wait at a time
+[18/44] e2e/access.spec.ts:581:1 › a browser that stores nothing for the page gets in too
+[19/44] e2e/access.spec.ts:589:1 › the invitation page and the pages behind it have the name, the icon and the way to open for the home screen
+[20/44] e2e/access.spec.ts:619:1 › while the way in is slow to come, a refused page shows nothing, and asks once more when that came to nothing
+[21/44] e2e/access.spec.ts:647:3 › with a database that does not answer › nobody is thrown out: data gets 503, and a page says that there is no contact
+e2e/access.spec.ts:619:1 › while the way in is slow to come, a refused page shows nothing, and asks once more when that came to nothing
+
+
+[22/44] e2e/access.spec.ts:657:3 › with a database that does not answer › a phone with the farm’s code sees the barn without a name
+[23/44] e2e/se-en-natt.spec.ts:50:1 › «Se en natt» on Gården plays the eight steps, asks the server for nothing and goes back
+[24/44] e2e/se-en-natt.spec.ts:72:1 › the example night as one file asks for nothing
+e2e/se-en-natt.spec.ts:72:1 › the example night as one file asks for nothing
+
+
+(node:12733) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[25/44] e2e/varsler.spec.ts:25:3 › through a night › from «Slå på» to a test alert, one blind alert that opens «Fjøset», and one when the pictures are back
+e2e/varsler.spec.ts:25:3 › through a night › from «Slå på» to a test alert, one blind alert that opens «Fjøset», and one when the pictures are back
+
+
+(node:12957) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[26/44] e2e/varsler.spec.ts:91:1 › a phone the app has lost is stored again, one from another key pair is off, and «Slå av» works without contact
+[27/44] e2e/varsler.spec.ts:140:3 › a phone that can't get alerts says why: safari
+
+
+[28/44] e2e/varsler.spec.ts:140:3 › a phone that can't get alerts says why: gammel
+[29/44] e2e/varsler.spec.ts:140:3 › a phone that can't get alerts says why: uten
+[30/44] e2e/varsler.spec.ts:157:1 › the question dismissed, then refused, then opened again in the phone’s settings
+[31/44] e2e/varsler.spec.ts:180:1 › only the receiver’s key opens `/varsel`, and it opens nothing else
+[32/44] e2e/varsler.spec.ts:193:1 › the words of a gap, and nobody who is removed gets them
+[33/44] e2e/varsler.spec.ts:227:1 › «Varsler» asks once for each thing, and nothing while it stays open
+[34/44] e2e/varsler.spec.ts:276:3 › with alerts after 3 minutes › the page says 3 minutes
+[35/44] e2e/varsler.spec.ts:284:3 › the receiver sends no alerts › no page says that they are on, though the phone has turned them on
+e2e/varsler.spec.ts:284:3 › the receiver sends no alerts › no page says that they are on, though the phone has turned them on
+
+
+[36/44] e2e/varsler.spec.ts:307:1 › a test alert that does not come says so, and one that comes late still counts
+[37/44] e2e/varsler.spec.ts:318:1 › without an answer they are not turned on, and the same button then turns them on
+[38/44] e2e/varsler.spec.ts:338:1 › an alert always shows something, and a tap opens only our own pages
+[39/44] e2e/varsler.spec.ts:352:1 › only a push address is stored
+[40/44] e2e/varsler.spec.ts:382:5 › the key pair missing › only turning alerts on fails, and the log says why without a secret
+[41/44] e2e/varsler.spec.ts:382:5 › only the public key › only turning alerts on fails, and the log says why without a secret
+[42/44] e2e/varsler.spec.ts:382:5 › only the private key › only turning alerts on fails, and the log says why without a secret
+[43/44] e2e/varsler.spec.ts:382:5 › two keys that do not belong together › only turning alerts on fails, and the log says why without a secret
+[44/44] e2e/varsler.spec.ts:382:5 › the database out of reach › only turning alerts on fails, and the log says why without a secret
+  1 failed
+    e2e/access.spec.ts:385:1 › without a name a phone with the farm’s code sees the barn for an hour, and decides nothing about who is in 
+  43 passed (2.6m)

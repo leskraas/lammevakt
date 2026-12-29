@@ -1,0 +1,153 @@
+(node:18875) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 58 tests using 2 workers
+
+(node:18891) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18892) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 e2e/marks.spec.ts:89:3 › with the script held back 3 seconds «Lam født nå» never looks ready before a tap on it is stored (5.3s)
+  ✓   1 e2e/marks.spec.ts:50:1 › one tap stores one mark at the time of the tap by the receiver’s clock, and a new tap within 60 seconds is the same one (5.8s)
+  ✓   3 e2e/marks.spec.ts:89:3 › with the script held back 3 seconds «Måtte hjelpe» never looks ready before a tap on it is stored (5.1s)
+  ✓   5 e2e/marks.spec.ts:139:3 › a new tap after a visit to «Natta», while the mark is still on its way, hears that it is stored (2.4s)
+  ✓   6 e2e/marks.spec.ts:139:3 › a new tap after a visit to «Natta», while the mark is still on its way, hears that it is refused (2.3s)
+  ✓   7 e2e/marks.spec.ts:162:1 › «Angre» takes the stored mark back: the bar goes, nothing moves, and the focus is on the heading (5.2s)
+  ✓   4 e2e/marks.spec.ts:108:1 › a mark that is refused or gets no answer in 10 seconds says so, and a new tap sends the same one (15.8s)
+
+  ✓   8 e2e/marks.spec.ts:195:1 › the second tap of a double tap on «Angre» does nothing, also when the answer came between them (3.3s)
+  ✓  10 e2e/marks.spec.ts:252:1 › «Angre» on a mark that went with the whole database counts as taken back (4.9s)
+  ✓  11 e2e/marks.spec.ts:263:3 › a tap on the same button while «Angre» is on its way makes a new mark that stays stored when «Angre» goes through (4.1s)
+  ✓  12 e2e/marks.spec.ts:263:3 › a tap on the same button while «Angre» is on its way makes a new mark that stays stored when «Angre» is refused (3.8s)
+  ✓   9 e2e/marks.spec.ts:214:1 › «Angre» refused or without an answer in 10 seconds says so, and «Prøv igjen» takes back that mark alone, also when it is already gone (16.1s)
+  ✓  13 e2e/marks.spec.ts:306:1 › a tap on the other button while «Angre» is on its way keeps the bar when «Angre» goes through (3.0s)
+  ✓  14 e2e/marks.spec.ts:331:1 › in a browser that does not focus a tapped button, as Safari, the focus still ends on the heading (3.4s)
+  ✓  15 e2e/marks.spec.ts:340:1 › back from «Natta» a tap has the receiver’s time before the receiver has answered again (2.5s)
+  ✓  16 e2e/marks.spec.ts:354:3 › on a small phone, with text at 200 % and on its side, the words of the bar in «Fjøset» stand clear of «Lagrer» and still when it goes (3.1s)
+  ✓  17 e2e/marks.spec.ts:354:3 › on a small phone, with text at 200 % and on its side, the words of the bar in the ten minutes stand clear of «Lagrer» and still when it goes (3.1s)
+  ✓  18 e2e/marks.spec.ts:390:1 › «Måtte hjelpe» is on one line from 281 px (2.6s)
+  ✓  19 e2e/marks.spec.ts:403:1 › the server takes only the two kinds and a real time, and the camera from its own settings (2.6s)
+
+  ✓  20 e2e/marks.spec.ts:421:1 › the server takes back a mark by a real id only (5.7s)
+
+  ✓  21 e2e/marks.spec.ts:454:5 › DATABASE_URL missing › only the marks fail, the log says why without the address, and «Fjøset» never asks the database (8.3s)
+
+  ✓  22 e2e/marks.spec.ts:454:5 › DATABASE_URL malformed › only the marks fail, the log says why without the address, and «Fjøset» never asks the database (8.2s)
+
+  ✓  23 e2e/marks.spec.ts:454:5 › DATABASE_URL mistyped, which the driver refuses › only the marks fail, the log says why without the address, and «Fjøset» never asks the database (8.1s)
+
+  ✓  24 e2e/marks.spec.ts:454:5 › DATABASE_URL out of reach › only the marks fail, the log says why without the address, and «Fjøset» never asks the database (8.1s)
+
+  ✘  26 e2e/marks.spec.ts:486:1 › no button moves with the strip, nothing ends under it, and the keyboard reaches everything (2.5s)
+(node:20732) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  25 e2e/marks.spec.ts:454:5 › DATABASE_URL an address the driver can’t ask › only the marks fail, the log says why without the address, and «Fjøset» never asks the database (8.1s)
+  ✓  27 e2e/marks.spec.ts:524:1 › «Angre» and «Prøv igjen» are 48 px high and reached with the keyboard (4.3s)
+  ✓  28 e2e/marks.spec.ts:559:1 › in the ten minutes a tap marks exactly the time of the picture, once for each button and picture, also after a reload (5.1s)
+  ✓  29 e2e/marks.spec.ts:589:1 › in the ten minutes «Angre» takes back the picture’s mark, and the same button makes a new one (3.6s)
+  ✓  30 e2e/marks.spec.ts:605:3 › in the ten minutes the same button while «Angre» is on its way makes a new mark at once, which stays stored and in the bar when «Angre» goes through after the new mark is stored (5.3s)
+  ✓  31 e2e/marks.spec.ts:605:3 › in the ten minutes the same button while «Angre» is on its way makes a new mark at once, which stays stored and in the bar when «Angre» is refused (5.0s)
+  ✓  32 e2e/marks.spec.ts:641:1 › in the ten minutes a new mark after «Angre» is one mark, also when a first try that got no answer is stored late (3.4s)
+  ✓  33 e2e/marks.spec.ts:660:1 › «Merkinger» waits for the mark of a picture that is on its way (4.2s)
+  ✓  35 e2e/marks.spec.ts:709:1 › in the ten minutes both buttons look off and store nothing until the script and a picture are here (4.3s)
+  ✓  34 e2e/marks.spec.ts:681:1 › the time under the buttons, and the one stored, is the picture asked for while it is on its way and when it can’t be fetched (8.1s)
+  ✓  37 e2e/marks.spec.ts:786:1 › on a low screen on its side the bar is clear of «Prøv igjen» on a picture that can’t be fetched (5.3s)
+  ✓  36 e2e/marks.spec.ts:746:1 › in the ten minutes nothing moves with the bar, and nothing ends under it or the buttons (7.2s)
+  ✓  39 e2e/marks.spec.ts:831:1 › with a home indicator on its side, the tabs stand above it, and nothing is under the camera at the edge (2.2s)
+  ✓  38 e2e/marks.spec.ts:805:1 › on a phone on its side both pages have the picture beside the words, and the strip and the buttons at the bottom of the column, which scrolls when it is low (4.9s)
+
+  ✓  40 e2e/marks.spec.ts:843:1 › each mark is a tall stroke at its time on «Natta», also on another phone and after the app is opened again (3.0s)
+
+  ✓  41 e2e/marks.spec.ts:865:1 › a mark that is taken back on «Natta» leaves the strip there (3.8s)
+  ✓  43 e2e/merkinger.spec.ts:45:1 › from «Fjøset» to every mark, newest moment first, under its date in Norway (3.0s)
+  ✓  42 e2e/marks.spec.ts:879:1 › the edge of the screen lights up when a mark is stored, and not when the page opens, a mark is refused or taken back (7.2s)
+  ✓  45 e2e/merkinger.spec.ts:106:1 › a mark on its way is waited for, never called no marks, and one that takes over 5 seconds is no answer (10.2s)
+  ✘  44 e2e/merkinger.spec.ts:72:1 › it says that it asks, that there are none, and after 5 seconds that no answer comes, and «Prøv igjen» brings the list (15.3s)
+(node:22308) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  47 e2e/merkinger.spec.ts:137:3 › a mark that is being taken back is never in the list as if it stays, and when «Angre» is refused the list is what is stored (3.9s)
+  ✓  46 e2e/merkinger.spec.ts:137:3 › a mark that is being taken back is never in the list as if it stays, and when «Angre» goes through the list is what is stored (9.0s)
+  ✓  48 e2e/merkinger.spec.ts:169:1 › the first mark comes where its place was, and nothing moves (2.1s)
+
+  ✓  49 e2e/merkinger.spec.ts:186:1 › while it asks the page is good at every width (3.5s)
+  ✓  51 e2e/merkinger.spec.ts:231:5 › a Neon database with a mark › gets one question when the page is opened, also from a server that has just started (666ms)
+  ✓  52 e2e/merkinger.spec.ts:231:5 › a Neon database before its table is made › gets its tables, once, when the page is opened, also from a server that has just started (423ms)
+  ✓  50 e2e/merkinger.spec.ts:197:1 › with 60 marks it asks once, fetches no pictures, and is good at every width (6.6s)
+  ✓  53 e2e/merkinger.spec.ts:246:3 › a Neon database that takes the question and says nothing › is given up by the server before the page gives up, so the log says why (4.9s)
+
+  ✓  55 e2e/se-en-natt.spec.ts:72:1 › the example night as one file asks for nothing (7.2s)
+
+  ✓  54 e2e/se-en-natt.spec.ts:50:1 › «Se en natt» on Gården plays the eight steps, asks the server for nothing and goes back (23.8s)
+  ✓  56 e2e/waiting.spec.ts:10:1 › marks that wait are named together with their own times, follow the farmer to every page, and one tap stores them all (14.1s)
+
+  ✓  57 e2e/waiting.spec.ts:44:1 › «Gården» says how the camera and the alerts stand and who is in, and leads to them (4.3s)
+  ✓  58 e2e/waiting.spec.ts:73:1 › «Kameraet» says what to look at when no pictures come, and has the way to connect it (23.9s)
+
+
+  1) e2e/marks.spec.ts:486:1 › no button moves with the strip, nothing ends under it, and the keyboard reaches everything 
+
+    Error: the browser of the tests says that it is on a PC
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    +   "0 sek siden siste bildeIngen hull over 10 minsiste 8 timer01030507nåDenne PC-en får ingen varslerSlå på",
+        "Denne PC-en får ingen varslerSlå på",
+        "Prøv igjen",
+        "Måtte hjelpe",
+        "Lam født nå",
+        "Fjøset",
+        "Natta",
+    -   "Gården",
+      ]
+
+      519 |     stops.push(await page.evaluate(() => document.activeElement!.textContent!))
+      520 |   }
+    > 521 |   expect(stops, 'the browser of the tests says that it is on a PC').toEqual(['Denne PC-en får ingen varslerSlå på', 'Prøv igjen', 'Måtte hjelpe', 'Lam født nå', 'Fjøset', 'Natta', 'Gården'])
+          |                                                                     ^
+      522 | })
+      523 |
+      524 | test('«Angre» and «Prøv igjen» are 48 px high and reached with the keyboard', async ({ page, barn }) => {
+        at /tmp/claude-0/s/438465945575/scratchpad/f201/wt/204-qa/pocs/fjosopptakeren/e2e/marks.spec.ts:521:69
+
+    Error Context: ../../../../../../../../../qa-pw3/marks-no-button-moves-with-383e7-keyboard-reaches-everything/error-context.md
+
+  2) e2e/merkinger.spec.ts:72:1 › it says that it asks, that there are none, and after 5 seconds that no answer comes, and «Prøv igjen» brings the list 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('listitem')
+    Timeout: 5000ms
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "Lam født 02:24Ola",
+    +   "Lam født 09:43Ola",
+      ]
+
+    Call log:
+      - Expect "toHaveText" getByRole('listitem') with timeout 5000ms
+      - waiting for getByRole('listitem')
+        - locator resolved to 0 elements
+        13 × locator resolved to 2 elements
+
+
+       99 |   await page.unroute('**/_serverFn/**')
+      100 |   await retry.tap()
+    > 101 |   await expect(rows(page)).toHaveText(['Lam født 02:24Ola'])
+          |                            ^
+      102 |   await expect(retry).toHaveCount(0)
+      103 |   await expect(page.getByRole('heading', { name: 'Merkinger' })).toBeFocused()
+      104 | })
+        at /tmp/claude-0/s/438465945575/scratchpad/f201/wt/204-qa/pocs/fjosopptakeren/e2e/merkinger.spec.ts:101:28
+
+    Error Context: ../../../../../../../../../qa-pw3/merkinger-it-says-that-it--704af-Prøv-igjen»-brings-the-list/error-context.md
+
+  2 failed
+    e2e/marks.spec.ts:486:1 › no button moves with the strip, nothing ends under it, and the keyboard reaches everything 
+    e2e/merkinger.spec.ts:72:1 › it says that it asks, that there are none, and after 5 seconds that no answer comes, and «Prøv igjen» brings the list 
+  56 passed (3.1m)

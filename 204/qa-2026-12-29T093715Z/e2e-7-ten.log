@@ -1,0 +1,37 @@
+(node:448) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 26 tests using 2 workers
+
+(node:464) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:465) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 e2e/ten.spec.ts:103:1 › the slider reaches any picture in one drag and with the keyboard, and with one picture it is hidden and nothing moves (3.3s)
+  ✓   3 e2e/ten.spec.ts:142:1 › the buttons go on into the ten minutes before and after, also across a gap, and «Natta» is still one step back (3.4s)
+  ✓   1 e2e/ten.spec.ts:39:1 › a tap on a picture in Natta opens its ten minutes on that picture, and «Forrige» and «Neste» step through every one (6.8s)
+  ✓   5 e2e/ten.spec.ts:237:1 › a list that has not come in 5 seconds says so where the count and the slider stand, nothing moves, and «Prøv igjen» brings it (10.5s)
+  ✓   6 e2e/ten.spec.ts:299:1 › a button into other ten minutes opens the nearest end of them, also when two pictures were numbered in the other order (3.2s)
+  ✓   4 e2e/ten.spec.ts:199:1 › taps while the list is on its way are kept, and taken when it comes, also on into other ten minutes (14.0s)
+  ✓   7 e2e/ten.spec.ts:318:1 › a jump in the history between two ten minutes shows the ones in the address (3.4s)
+  ✓   8 e2e/ten.spec.ts:338:1 › on a phone on its side the picture fills its side, and all the rest is beside it without scrolling (6.0s)
+  ✓   9 e2e/ten.spec.ts:381:1 › while a picture is slow the time, the count and the slider follow at once, and the old picture is dimmed with «Henter» on it (4.7s)
+  ✓  10 e2e/ten.spec.ts:405:1 › a picture that can’t be fetched has a dashed frame with «Prøv igjen», and the others can still be stepped to (6.7s)
+  ✓  12 e2e/ten.spec.ts:475:1 › on a slow link the picture wanted does not wait for those passed by or fetched ahead (8.5s)
+  ✓  13 e2e/ten.spec.ts:492:1 › opened by its address without contact the page says which ten minutes it can’t show, in a dashed frame (3.2s)
+  ✓  11 e2e/ten.spec.ts:455:1 › a picture that stands still counts as not fetched after 20 seconds, and is shown all the same if it comes (24.1s)
+  ✓  15 e2e/ten.spec.ts:534:3 › the night the clocks go back › ten minutes that have not started are whole, and the ones that run end now (1.8s)
+  ✓  14 e2e/ten.spec.ts:502:1 › stepping forward on a normal link never shows «Henter», each picture comes once, and a drag fetches only where the finger rests (11.8s)
+  ✓  16 e2e/ten.spec.ts:541:3 › the night the clocks go back › each 02:20 has its own address, a reload opens the same one, and another address is no page (2.7s)
+  ✓  17 e2e/ten.spec.ts:564:1 › «Natta» and the phone’s own back lead to the same place and the same picture, and Natta is not asked for again (5.6s)
+  ✓  18 e2e/ten.spec.ts:616:1 › each picture is downloaded once, on the way back to Natta and through ten minutes too, also when the browser has let go of all it may (10.3s)
+  ✓  19 e2e/ten.spec.ts:654:1 › a small picture still on its way when ten minutes are opened is not downloaded again on the way back (7.0s)
+  ✓  20 e2e/ten.spec.ts:679:1 › the page for ten minutes does not stay in the phone when it is left, though its pictures do (3.1s)
+  ✓  21 e2e/ten.spec.ts:692:1 › leaving Natta lets go of its pictures, small and large, so they do not stay in the phone (3.7s)
+  ✓  22 e2e/ten.spec.ts:707:1 › the phone taken up on ten minutes asks for the day then, so going back asks for nothing and the farmer is not moved again (4.5s)
+  ✓  24 e2e/ten.spec.ts:774:1 › Natta opened again after a question without an answer asks again (2.6s)
+  ✓  23 e2e/ten.spec.ts:737:1 › back in a newer day the opened picture stands where it stood, with the focus. Has it left the day, the focus is on «Natta» (6.3s)
+  ✓  26 e2e/ten.spec.ts:826:1 › a press on a picture in Natta answers with its tone, also with reduced motion (2.1s)
+  ✓  25 e2e/ten.spec.ts:797:1 › the walk from Natta and back works with the keyboard alone, at every width (5.3s)
+
+  26 passed (1.4m)

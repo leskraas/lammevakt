@@ -1,0 +1,6 @@
+$ git diff origin/main...d8729e8 -- pocs/fjosopptakeren/src/claude.server.ts (lines of output)
+0
+$ day-one tests about Claude
+  ✓  30 e2e/day-one.spec.ts:63:5 › with neither setting › no picture from the barn is sent to Claude from any page (16.9s)
+  ✓  31 e2e/day-one.spec.ts:63:5 › with a key and no yes › no picture from the barn is sent to Claude from any page (17.2s)
+  ✓  32 e2e/day-one.spec.ts:63:5 › with a yes and no key › no picture from the barn is sent to Claude from any page (16.7s)

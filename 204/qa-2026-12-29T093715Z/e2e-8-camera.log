@@ -1,0 +1,39 @@
+(node:3399) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 24 tests using 2 workers
+
+(node:3415) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3416) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓   2 e2e/connect-camera.spec.ts:90:1 › with a camera that sends: the picture from before is not called new, and the next one is (7.9s)
+  ✓   3 e2e/connect-camera.spec.ts:111:1 › without an answer for 5 seconds the page says that it gets no contact, never that the camera is not sending (23.2s)
+
+  ✓   1 e2e/connect-camera.spec.ts:34:1 › from «Fjøset» to the first picture: the page says by itself each thing that happens, and nothing moves (37.8s)
+  ✓   5 e2e/connect-camera.spec.ts:157:1 › the camera’s first picture ever is called the first, also when it came before the page had heard anything (1.8s)
+  ✓   6 e2e/connect-camera.spec.ts:172:1 › the last of several pictures that came while the phone slept is not called the first (1.8s)
+  ✓   7 e2e/connect-camera.spec.ts:185:1 › the time the phone slept does not count as silence, also after a lost question (20.4s)
+  ✓   4 e2e/connect-camera.spec.ts:130:1 › a picture that does not come through is not taken for a receiver that is silent, and hides nothing newer (32.1s)
+
+  ✓   8 e2e/connect-camera.spec.ts:203:1 › times with a date fit in the rows, and nothing moves when a picture comes (12.3s)
+
+  ✓  10 e2e/connect-camera.spec.ts:245:1 › «Koble til kameraet» on «Fjøset» goes when the first picture comes, and the marks and the tabs stand still (7.2s)
+  ✓  11 e2e/connect-camera.spec.ts:266:1 › on a phone on its side «Koble til kamera» has the picture beside the words, over nothing (1.9s)
+  ✓  12 e2e/kamera.spec.ts:26:1 › the phone finds the camera by itself, and with the password its picture shows; the password goes nowhere else (8.5s)
+  ✓   9 e2e/connect-camera.spec.ts:227:1 › the open page asks one question every 5 seconds, none while the phone is asleep, and one at once when it is taken up, and fetches a picture once (28.9s)
+  ✓  14 e2e/kamera.spec.ts:194:1 › one tap sends the camera our account, and the page says when it has logged in; the pass is seen nowhere (9.0s)
+  ✓  13 e2e/kamera.spec.ts:83:1 › when nothing answers it says so within 60 seconds, and finds the cameras from the router’s number; only the one picked gets the password (51.1s)
+  ✓  16 e2e/kamera.spec.ts:284:1 › without a valid pass the picture shows as before, and the camera is sent nothing, also when the time runs out before the tap (3.0s)
+  ✓  17 e2e/kamera.spec.ts:312:1 › going back while our server is slow leaves the first camera for good (3.2s)
+  ✓  18 e2e/kamera.spec.ts:340:1 › without our server the picture does not wait, nothing moves when it is back, and the pass outlives a new load (4.7s)
+  ✓  19 e2e/kamera.spec.ts:380:1 › without our server the page stops asking when the pass is out of time (2.5s)
+  ✓  20 e2e/pc-way.spec.ts:62:1 › from the phone’s address, through every step on the PC, to the first picture on both without a reload (24.8s)
+  ✓  15 e2e/kamera.spec.ts:234:1 › 60 seconds without a login it says so, «Feil passord» only when the receiver saw one, and a late login still counts (1.4m)
+  ✓  21 e2e/pc-way.spec.ts:159:1 › the phone can read the steps too, and nobody without the code gets the account (13.1s)
+  ✓  22 e2e/pc-way.spec.ts:184:1 › without an answer the FTP step says so, and «Prøv igjen» gets the values (10.8s)
+  ✓  23 e2e/pc-way.spec.ts:202:3 › the link at the bottom of /kamera stands still when a message comes above it (17.5s)
+  ✓  24 e2e/pc-way.spec.ts:202:3 › the link at the bottom of /kamera/pc stands still when a message comes above it (17.4s)
+
+  24 passed (3.6m)

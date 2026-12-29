@@ -1,0 +1,72 @@
+(node:24022) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 12 tests using 1 worker
+
+(node:24038) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓   1 e2e/marks.spec.ts:486:1 › no button moves with the strip, nothing ends under it, and the keyboard reaches everything (2.6s)
+  ✓   2 e2e/merkinger.spec.ts:72:1 › it says that it asks, that there are none, and after 5 seconds that no answer comes, and «Prøv igjen» brings the list (10.0s)
+(node:24315) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓   3 e2e/marks.spec.ts:486:1 › no button moves with the strip, nothing ends under it, and the keyboard reaches everything (2.6s)
+  ✓   4 e2e/merkinger.spec.ts:72:1 › it says that it asks, that there are none, and after 5 seconds that no answer comes, and «Prøv igjen» brings the list (10.0s)
+(node:24585) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓   5 e2e/marks.spec.ts:486:1 › no button moves with the strip, nothing ends under it, and the keyboard reaches everything (2.6s)
+  ✓   6 e2e/merkinger.spec.ts:72:1 › it says that it asks, that there are none, and after 5 seconds that no answer comes, and «Prøv igjen» brings the list (10.0s)
+(node:24860) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓   7 e2e/marks.spec.ts:486:1 › no button moves with the strip, nothing ends under it, and the keyboard reaches everything (2.5s)
+  ✓   8 e2e/merkinger.spec.ts:72:1 › it says that it asks, that there are none, and after 5 seconds that no answer comes, and «Prøv igjen» brings the list (10.0s)
+(node:25130) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓   9 e2e/marks.spec.ts:486:1 › no button moves with the strip, nothing ends under it, and the keyboard reaches everything (2.5s)
+  ✘  10 e2e/merkinger.spec.ts:72:1 › it says that it asks, that there are none, and after 5 seconds that no answer comes, and «Prøv igjen» brings the list (14.9s)
+(node:25405) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ✓  11 e2e/marks.spec.ts:486:1 › no button moves with the strip, nothing ends under it, and the keyboard reaches everything (2.5s)
+  ✓  12 e2e/merkinger.spec.ts:72:1 › it says that it asks, that there are none, and after 5 seconds that no answer comes, and «Prøv igjen» brings the list (10.0s)
+
+
+  1) e2e/merkinger.spec.ts:72:1 › it says that it asks, that there are none, and after 5 seconds that no answer comes, and «Prøv igjen» brings the list 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('listitem')
+    Timeout: 5000ms
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        "Lam født 02:24Ola",
+    +   "Lam født 09:46Ola",
+      ]
+
+    Call log:
+      - Expect "toHaveText" getByRole('listitem') with timeout 5000ms
+      - waiting for getByRole('listitem')
+        - locator resolved to 0 elements
+        13 × locator resolved to 2 elements
+
+
+       99 |   await page.unroute('**/_serverFn/**')
+      100 |   await retry.tap()
+    > 101 |   await expect(rows(page)).toHaveText(['Lam født 02:24Ola'])
+          |                            ^
+      102 |   await expect(retry).toHaveCount(0)
+      103 |   await expect(page.getByRole('heading', { name: 'Merkinger' })).toBeFocused()
+      104 | })
+        at /tmp/claude-0/s/438465945575/scratchpad/f201/wt/204-qa/pocs/fjosopptakeren/e2e/merkinger.spec.ts:101:28
+
+    Error Context: ../../../../../../../../../qa-pw4/merkinger-it-says-that-it--704af-Prøv-igjen»-brings-the-list-repeat4/error-context.md
+
+  1 failed
+    e2e/merkinger.spec.ts:72:1 › it says that it asks, that there are none, and after 5 seconds that no answer comes, and «Prøv igjen» brings the list 
+  11 passed (1.4m)

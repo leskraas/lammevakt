@@ -1,0 +1,16 @@
+«Fjøset» open, alerts on, one new picture a minute, the app's database statements logged by a preload (10 before counting began)
+minute 1: GET 12, POST 0, pictures 1, database statements since start of count 0
+minute 2: GET 24, POST 0, pictures 2, database statements since start of count 0
+minute 3: GET 36, POST 0, pictures 3, database statements since start of count 0
+minute 4: GET 48, POST 0, pictures 4, database statements since start of count 0
+minute 5: GET 60, POST 0, pictures 5, database statements since start of count 0
+minute 6: GET 72, POST 0, pictures 6, database statements since start of count 0
+minute 7: GET 84, POST 0, pictures 7, database statements since start of count 0
+minute 8: GET 96, POST 0, pictures 8, database statements since start of count 0
+minute 9: GET 108, POST 0, pictures 9, database statements since start of count 0
+minute 10: GET 120, POST 0, pictures 10, database statements since start of count 0
+minute 11: GET 132, POST 0, pictures 11, database statements since start of count 0
+minute 12: GET 144, POST 0, pictures 12, database statements since start of count 0
+minute 13: GET 156, POST 0, pictures 13, database statements since start of count 0
+minute 14: GET 168, POST 0, pictures 14, database statements since start of count 0
+minute 15: GET 180, POST 0, pictures 15, database statements since start of count 0
