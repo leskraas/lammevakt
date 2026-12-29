@@ -192,13 +192,13 @@ export async function findPhone(endpoint: string, access?: number) {
   return phone as Reachable | undefined
 }
 
-/** The phones that have not been told of this gap, or of its end when it has one. None whose person is removed, so «Angre» gives them back. */
-export const phonesToTell = (from: number, to: number | null) =>
+/** The phones that have not been told of this gap, or of its end when it has one. None whose person is removed, so «Angre» gives them back. One without a person only when `farm`: a phone with the farm's code is let in. */
+export const phonesToTell = (from: number, to: number | null, farm: boolean) =>
   read(
     'The phones are not read',
     `select phone.id, endpoint, p256dh, auth from phone left join access on access.id = access_id left join person on person.id = person_id
-     where removed_at is null and (told_gap is distinct from $1::timestamptz or ($2::timestamptz is not null and told_end is distinct from $2::timestamptz))`,
-    [new Date(from).toISOString(), to && new Date(to).toISOString()],
+     where removed_at is null and (access_id is not null or $3::boolean) and (told_gap is distinct from $1::timestamptz or ($2::timestamptz is not null and told_end is distinct from $2::timestamptz))`,
+    [new Date(from).toISOString(), to && new Date(to).toISOString(), farm],
     LIST_PATIENCE,
   ) as Promise<Reachable[]>
 

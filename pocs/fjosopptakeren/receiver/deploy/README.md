@@ -93,13 +93,13 @@ minutes = 10
 
 The log says `alert asked for`, then `alert taken` or `alert not taken` and why.
 To see whether the app takes alerts from this receiver, without alerting anyone, run
-`install.sh` again and read its last line.
+`install.sh` again and read its last line. The app then looks at its key pair and its database too.
 
 | The last line, or the log | What to do |
 | --- | --- |
 | «Varsler er IKKE slått på», or `no alerts are sent` | Run `install.sh` with `$APP` |
 | `another key than this receiver, or is older than its alerts` | `RECEIVER_KEY` in the app must be `key` in the settings. If it is, put the new app online |
-| `the app answered 503` | The app's own log says why: the key pair, the database, or a phone's push service |
+| `can't send alerts now`, or `the app answered 503` | The app's own log says why: the key pair, the database, or a phone's push service |
 | `no answer` | The app is down, or `app` is the wrong address |
 | `the app shows another camera` | `CAMERA` in the app is another account. It is asked again every 15 minutes |
 

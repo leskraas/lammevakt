@@ -44,11 +44,15 @@ export async function deliver(page: Page, alert: object | string) {
   }))
   await session.send('ServiceWorker.enable')
   const message = { origin: new URL(page.url()).origin, registrationId: await found, data: typeof alert === 'string' ? alert : JSON.stringify(alert) }
-  const heard = () => page.context().serviceWorkers()[0].evaluate(() => {
-    const worker = globalThis as unknown as { heard?: number; addEventListener: typeof addEventListener }
-    if (worker.heard === undefined) worker.addEventListener('push', () => worker.heard!++)
-    return (worker.heard ??= 0)
-  })
+  // A worker that is stopped answers nothing, and would hold the test until its time is out.
+  const heard = () => Promise.race([
+    page.context().serviceWorkers()[0].evaluate(() => {
+      const worker = globalThis as unknown as { heard?: number; addEventListener: typeof addEventListener }
+      if (worker.heard === undefined) worker.addEventListener('push', () => worker.heard!++)
+      return (worker.heard ??= 0)
+    }),
+    new Promise<never>((_, fail) => setTimeout(fail, 10_000, new Error('The service worker does not answer'))),
+  ])
   const before = await heard()
   for (let tries = 0; tries < 5 && (await heard()) === before; tries++) {
     await session.send('ServiceWorker.deliverPushMessage', message)

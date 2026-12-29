@@ -2,6 +2,7 @@ import { getRequestUrl } from '@tanstack/react-start/server'
 import { generateRequestDetails } from 'web-push'
 import type { Device, Gap, Phone } from './api'
 import { findPhone, forgetPhones, markTold, phonesToTell } from './db.server'
+import { farmIsIn } from './door.server'
 import { keyPair } from './keyPair.server'
 import { clockTime, duration, inNorway, MINUTE, timeOf } from './times'
 
@@ -72,13 +73,30 @@ function wordsOf({ from, to }: Gap, minutes: number, now: number) {
   return { title: title.replaceAll('\u00a0', ' '), body: body.replaceAll('\u00a0', ' ') }
 }
 
+/** The phones this server has reached with the last gap's alert. The database knows it too, unless it could not store it: then no phone rings each time the receiver asks. */
+// Debt: another server of the app doesn't know, so while the database can be read and not written a phone may hear it once from each.
+let heard = { id: '', phones: new Set<number>() }
+
+/** Whether an alert could be sent now: the key pair is right, and the phones can be read. Sends none. */
+export async function canTell() {
+  keyPair()
+  await phonesToTell(0, null, farmIsIn())
+}
+
 /** Tells every phone with alerts on about a gap, or that it is over, unless it has been told already. True when none is left to tell. One that fails is not told twice for another's sake: the receiver asks again (ADR 0011). */
 export async function tellOfGap(gap: Gap, minutes: number): Promise<boolean> {
   keyPair() // without it nobody is told, also when no phone has alerts on
   const { from, to } = gap, now = Date.now()
-  const phones = await phonesToTell(from, to)
+  const phones = await phonesToTell(from, to, farmIsIn())
   const alert: Alert = { ...wordsOf(gap, minutes, now), tag: 'gap', open: '/', id: to === null ? `${from}` : `${from}-${to}`, at: now }
-  const said = await Promise.all(phones.map((phone) => send(phone, alert)))
+  if (heard.id !== alert.id) heard = { id: alert.id, phones: new Set() }
+  const { phones: reachedBefore } = heard
+  const said = await Promise.all(phones.map(async (phone) => {
+    if (reachedBefore.has(phone.id)) return 'reached'
+    const became = await send(phone, alert)
+    if (became === 'reached') reachedBefore.add(phone.id)
+    return became
+  }))
   const those = (what: (typeof said)[number]) => phones.filter((_, i) => said[i] === what)
   const reached = those('reached'), gone = those('gone')
   if (reached.length) await markTold(reached.map(({ id }) => id), from, to)

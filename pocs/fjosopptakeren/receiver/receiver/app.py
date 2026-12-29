@@ -34,7 +34,7 @@ def origin(app):
 
 
 def ask_app(app, key, path, body=None):
-    """What the app answers. Raises OSError or ValueError without an answer that makes sense."""
+    """What the app answers. Raises OSError, HTTPException or ValueError without an answer that makes sense."""
     request = urllib.request.Request(
         origin(app) + path, json.dumps(body or {}).encode(), method="POST",
         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
@@ -44,15 +44,17 @@ def ask_app(app, key, path, body=None):
 
 
 def refusal(app, key):
-    """None when the app would take an alert from here, and else why not. What is sent is no gap, so it alerts nobody."""
+    """None when the app would take an alert from here and could send it, and else why not. It alerts nobody."""
     try:
-        ask_app(app, key, "/varsel")
-        return "it is not Lammevakt that answers there"
+        said = ask_app(app, key, "/varsel", {"check": True})
+        return None if isinstance(said, dict) and said.get("ready") is True else "it is not Lammevakt that answers there"
     except urllib.error.HTTPError as error:
         error.close()
         if error.code == 401:
             return "it has another key than this receiver, or is older than its alerts"
-        return None if error.code == 400 else f"it answered {error.code}"
+        if error.code == 503:
+            return "it can't send alerts now, and its log says why"
+        return f"it answered {error.code}"
     except (OSError, HTTPException, ValueError) as error:
         return f"no answer: {type(error).__name__} {getattr(error, 'reason', '')}".strip()
 

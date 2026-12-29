@@ -25,7 +25,7 @@ test('what is there from before is kept in a database without the new columns, a
     const marks = await listMarks('cam-1') // a read meets the old tables first
     expect(marks).toMatchObject([{ id: 1, kind: 'lamb', at: Date.parse('2027-04-07T01:12:00Z') }])
     expect(marks[0]).not.toHaveProperty('by')
-    expect(await phonesToTell(Date.now(), null), 'a phone from before gets alerts too').toMatchObject([{ endpoint: 'https://push.example/1' }])
+    expect(await phonesToTell(Date.now(), null, true), 'a phone from before gets alerts too, while the farm has a code').toMatchObject([{ endpoint: 'https://push.example/1' }])
     // As the app before writes them, without a word about the new columns.
     await changeWhoIsIn('x', ["insert into mark (camera, kind, at) values ('cam-1', 'helped', now()) on conflict (camera, kind, at) do update set kind = excluded.kind returning id"])
     expect(await changeWhoIsIn('x', ["insert into phone (endpoint, p256dh, auth) values ('https://push.example/1', 'q', 'b') on conflict (endpoint) do update set p256dh = excluded.p256dh returning id, access_id"])).toEqual([{ id: 1, access_id: null }])

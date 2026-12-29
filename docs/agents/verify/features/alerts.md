@@ -45,7 +45,7 @@ curl -s -X POST -H "Authorization: Bearer $KEY" -H 'content-type: application/js
   -d "{\"camera\": \"cam-1\", \"from\": \"$(date -u -d '-11 min' +%FT%T.000Z)\", \"to\": null, \"minutes\": 10}"   # {"told":true}
 ```
 
-`{}` gives 400 and alerts nobody. Another camera gives `404 {"error": "unknown camera"}`, and a wrong key 401.
+`{"check": true}` is the installer's question: 200 when the key pair and the database are in order, else 503, and it alerts nobody. `{}` gives 400. Another camera gives `404 {"error": "unknown camera"}`, and a wrong key 401.
 
 ## Driving it with Playwright
 
@@ -61,6 +61,6 @@ curl -s -X POST -H "Authorization: Bearer $KEY" -H 'content-type: application/js
 
 ## Gotchas
 
-- Only an address with `https:`, or `http:` to 127.0.0.1, is stored.
+- Only an address with `https:` to a named machine is stored. A stand-in push service on this machine is named to the app in `PUSH_STAND_IN`, such as `http://127.0.0.1:18098`, as `e2e/barn.ts` does.
 - A camera that has never sent a picture gives no alert.
 - What a real iPhone does with the alert is only met on one (#1).

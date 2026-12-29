@@ -257,6 +257,7 @@ test('a test alert that does not come says so, and one that comes late still cou
 })
 
 test('without an answer they are not turned on, and the same button then turns them on', async ({ page, context, barn }) => {
+  test.setTimeout(60_000) // it waits three times for as long as the first question to the database may take
   await giveSubscription(context, barn, '/mine')
   await page.goto(`${barn.url}varsler`)
   await page.route('**/_serverFn/**', (route) => route.abort())
@@ -276,10 +277,13 @@ test('without an answer they are not turned on, and the same button then turns t
 })
 
 test('an alert always shows something, and a tap opens only our own pages', async ({ page, context, barn }) => {
+  test.setTimeout(60_000) // what it may wait for, turning alerts on and three deliveries, is more than 30 seconds
   await giveSubscription(context, barn, '/mine')
   await turnOn(page, barn)
   await deliver(page, 'not JSON')
   await expect.poll(() => onPhone(page)).toEqual([{ title: 'Lammevakt', body: 'Åpne Lammevakt og se fjøset.', tag: 'other' }])
+  await deliver(page, { title: 'T' })
+  await expect.poll(() => onPhone(page), 'one without a tag too').toEqual([{ title: 'T', body: 'Åpne Lammevakt og se fjøset.', tag: 'other' }])
   await deliver(page, { title: 'Et annet sted', body: 'B', tag: 'gap', open: '//elsewhere.example/folk', id: '1', at: Date.now() })
   await expect.poll(() => onPhone(page)).toHaveLength(2)
   await tapAlert(context)
@@ -287,11 +291,11 @@ test('an alert always shows something, and a tap opens only our own pages', asyn
 })
 
 test('only a push address is stored', async ({ page, context, barn }) => {
-  test.setTimeout(60_000)
+  test.setTimeout(120_000)
   await giveSubscription(context, barn, '/mine')
   await page.goto(`${barn.url}varsler`)
   // The browser's part is ours, so it can give the app anything.
-  for (const address of ['http://push.example/a', 'http://127.0.0.1.push.example/a', 'http://localhost/a', 'file:///a', 'a', ['https://push.example/a']]) {
+  for (const address of ['http://push.example/a', 'http://127.0.0.1.push.example/a', 'http://localhost/a', 'file:///a', 'a', ['https://push.example/a'], 'http://127.0.0.1:1/a', 'https://127.0.0.1/a', 'https://[::1]/a', 'https://localhost/a', 'https://push.example:8443/a', 'https://name@push.example/a']) {
     await page.evaluate(() => localStorage.clear())
     await page.reload()
     await page.evaluate((address) => {

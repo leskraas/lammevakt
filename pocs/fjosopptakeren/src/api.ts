@@ -154,11 +154,12 @@ export const alertKey = createServerFn().handler(() => keyPair().publicKey)
 /** A phone's push subscription: the address an alert to it goes to, and the phone's own keys for what is in it. */
 export type Phone = { endpoint: string; p256dh: string; auth: string }
 
-/** The push services are all on https:. The tests have their own on this machine. */
+/** The push services are all on https:, by name. A phone chooses the address and the app calls it, so none may lead to a machine of ours. Only a test sets PUSH_STAND_IN. */
 function isPushAddress(address: unknown): address is string {
   if (typeof address !== 'string' || address.length > 2_000 || !URL.canParse(address)) return false
-  const { protocol, hostname } = new URL(address)
-  return protocol === 'https:' || (protocol === 'http:' && hostname === '127.0.0.1')
+  const { origin, protocol, hostname, port, username } = new URL(address)
+  if (process.env.PUSH_STAND_IN && origin === process.env.PUSH_STAND_IN) return true
+  return protocol === 'https:' && !port && !username && /\.[a-z][a-z\d-]*$/.test(hostname) && !/\.(localhost|local|internal)$/.test(hostname)
 }
 function toPushAddress(address: string) {
   if (!isPushAddress(address)) throw new Error('Not a phone')

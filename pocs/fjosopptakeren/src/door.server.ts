@@ -52,6 +52,9 @@ function farmCode() {
   return null
 }
 
+/** Whether a phone with only the farm's code is still let in. */
+export const farmIsIn = () => farmCode() !== null
+
 let made: { code: string; key: string; login: string } | undefined
 /** What a phone let in with the farm's code keeps, or null without the code or the receiver's key. Slow to make, so neither can be guessed from it. */
 function farmLogin() {

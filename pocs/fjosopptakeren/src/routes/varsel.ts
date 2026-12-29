@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { tellOfGap } from '../alerts.server'
+import { canTell, tellOfGap } from '../alerts.server'
 import type { Gap } from '../api'
 import { bodyOf } from '../body.server'
 import { empty, isReceiver } from '../door.server'
@@ -18,13 +18,18 @@ function toGap(body: Record<string, unknown> | null): (Gap & { camera: string; m
 
 const say = (status: number, body: object) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
 
-/** The receiver tells of a gap, or that it is over, and asks again until `told` is true. Only for the receiver (ADR 0011). */
+/** The receiver tells of a gap, or that it is over, and asks again until `told` is true. `{"check": true}` asks whether an alert could be sent, for the installer. Only for the receiver (ADR 0011). */
 export const Route = createFileRoute('/varsel')({
   server: {
     handlers: {
       POST: async ({ request, context }) => {
         if (!isReceiver(context.who)) return empty(401)
-        const gap = toGap(await bodyOf(request))
+        const body = await bodyOf(request)
+        if (body?.check === true) {
+          const ready = await canTell().then(() => true, () => false) // the log has why
+          return say(ready ? 200 : 503, { ready })
+        }
+        const gap = toGap(body)
         if (!gap) return say(400, { error: 'not a gap' })
         if (gap.camera !== farmCamera()) return say(404, { error: 'unknown camera' })
         const told = await tellOfGap(gap, gap.minutes).catch(() => false) // the log has why

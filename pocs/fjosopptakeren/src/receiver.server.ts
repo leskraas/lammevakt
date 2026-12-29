@@ -78,7 +78,7 @@ export const findOnReceiver = (hash: string) =>
 /** Gives the receiver the whole list. The answer is the number of the list it keeps, which is higher when it had a newer one. */
 const giveList = (list: { number: number; accesses: Record<string, number> }) => askAboutAccess('PUT', list, ({ number }) => Number(number))
 
-/** Gives the receiver the list as it is now. True when it has it, or is too old to have any. Throws without an answer. */
+/** Gives the receiver the list as it is now. One that is too old to have any counts as told. Throws without an answer, and when it has not taken it. */
 export async function tellReceiver() {
   const [list] = await read(
     'Who is in is not read',

@@ -4,6 +4,7 @@ settings, the owner's command and the installer's edit of the settings."""
 import json
 import runpy
 import shutil
+import socketserver
 import sqlite3
 import subprocess
 import sys
@@ -122,11 +123,11 @@ class WatchTest(Apart):
 
 class AppTest(Apart):
     def test_the_check_says_whether_the_app_takes_alerts_and_sends_no_gap(self):
-        address, asked = self.an_app(400)
+        address, asked = self.an_app(200, b'{"ready": true}')
         self.assertIsNone(app.refusal(address, KEY))
-        self.assertEqual(asked, [("/varsel", f"Bearer {KEY}", {})])
+        self.assertEqual(asked, [("/varsel", f"Bearer {KEY}", {"check": True})])
         elsewhere, got = self.an_app()
-        for answer, why in ((401,), "another key"), ((503,), "503"), ((200,), "not Lammevakt"), ((200, b"<html>"), "no answer"), ((307, b"", [("Location", elsewhere)]), "307"):
+        for answer, why in ((401,), "another key"), ((503,), "can't send alerts"), ((400,), "400"), ((200,), "not Lammevakt"), ((200, b"[]"), "not Lammevakt"), ((200, b"<html>"), "no answer"), ((307, b"", [("Location", elsewhere)]), "307"):
             said = app.refusal(self.an_app(*answer)[0], KEY)
             self.assertIn(why, said)
             self.assertNotIn(KEY, said)
@@ -195,6 +196,14 @@ class SettingsTest(Apart):
 
 
 class InviteTest(Apart):
+    def no_http(self):
+        """The address of something that answers, but not by HTTP."""
+        server = socketserver.TCPServer(("127.0.0.1", 0), lambda call, *_: (call.recv(65536), call.sendall(b"SSH-2.0\r\n")))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return f"http://127.0.0.1:{server.server_address[1]}"
+
     def invite(self, settings="", *more):
         file = self.folder / "settings.toml"
         file.write_text(GOOD + settings)
@@ -211,7 +220,7 @@ class InviteTest(Apart):
         elsewhere, got = self.an_app(body=b'{"link": "x"}')
         for address, why in (
             (None, "write the app's address"), ("http://app.example", "https://"), ("http://127.0.0.1:1", "refused"), (self.an_app(401)[0], "RECEIVER_KEY"),
-            (self.an_app(503)[0], "503"), (self.an_app(200, b"<html>")[0], "no invitation"), (self.an_app(302, b"", [("Location", elsewhere)])[0], "302"),
+            (self.an_app(503)[0], "503"), (self.no_http(), "not Lammevakt"), (self.an_app(200, b"<html>")[0], "no invitation"), (self.an_app(302, b"", [("Location", elsewhere)])[0], "302"),
         ):
             said = self.invite("", *([address] if address else []))
             self.assertEqual((said.returncode, said.stdout), (1, ""), address)

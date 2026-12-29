@@ -168,7 +168,7 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; before: { folder?:
     await once(pushService, 'listening')
     const receiverUrl = `http://127.0.0.1:${http}`
     const env: NodeJS.ProcessEnv = {
-      ...process.env, ANTHROPIC_API_KEY: '', CLAUDE_SEES_BARN: '', ...claudeSettings, CLAUDE_STAND_IN: `http://127.0.0.1:${api}`,
+      ...process.env, ANTHROPIC_API_KEY: '', CLAUDE_SEES_BARN: '', ...claudeSettings, CLAUDE_STAND_IN: `http://127.0.0.1:${api}`, PUSH_STAND_IN: push.url,
       RECEIVER_URL: receiverUrl, RECEIVER_KEY: appKey, FARM_CODE: farmCode, DATABASE_URL: databaseUrl, VAPID_PUBLIC_KEY: keyPair.public, VAPID_PRIVATE_KEY: keyPair.private, HOST: '127.0.0.1', PORT: String(app),
     }
     const first = preload + (before.folder || before.keepsDatabase ? keepIn(join(folder, 'database')) : '')

@@ -1,5 +1,6 @@
+import { PGlite } from '@electric-sql/pglite'
 import { devices, expect, type APIRequestContext, type Page } from '@playwright/test'
-import { KEY, makeKeyPair, makePhone, test, type Barn } from './barn'
+import { CODE, FARM_COOKIE, farmLogin, KEY, makeKeyPair, makePhone, test, type Barn } from './barn'
 import { giveSubscription, inTime, turnOn } from './push'
 
 test.use({ channel: 'chromium', userAgent: devices['Pixel 7'].userAgent })
@@ -93,10 +94,61 @@ for (const [what, settings] of [
     test.use(settings)
     test('the receiver hears no yes, and asks again', async ({ barn, request }) => {
       expect((await tell(request, barn)).status()).toBe(503)
-      expect((await tell(request, barn, {})).status(), 'the installer’s check of the key alerts nobody').toBe(400)
+      expect((await tell(request, barn, { check: true })).status(), 'the installer’s check says so too').toBe(503)
+      expect((await tell(request, barn, {})).status(), 'nonsense').toBe(400)
     })
   })
 }
+
+test('the installer’s check is a yes when alerts can be sent, and alerts nobody', async ({ page, barn, request }) => {
+  test.setTimeout(60_000)
+  const { mine } = await start(page, barn)
+  const answer = await tell(request, barn, { check: true })
+  expect([answer.status(), await answer.json()]).toEqual([200, { ready: true }])
+  expect(mine.got()).toHaveLength(0)
+})
+
+test.describe('with a database that can be changed', () => {
+  test.use({ before: { keepsDatabase: true } })
+
+  test('when who was told can’t be stored, no phone rings again at each try', async ({ page, barn, request }) => {
+    test.setTimeout(60_000)
+    const { mine, another } = await start(page, barn)
+    const hers = await another('/hers')
+    const change = (sql: string) => barn.updateApp(async (folder) => {
+      const database = new PGlite(folder)
+      await database.exec(sql)
+      await database.close()
+    })
+    await change(`create function refuse() returns trigger language plpgsql as $$ begin raise exception 'full'; end $$; create trigger refuse before update of told_gap on phone execute function refuse()`)
+    barn.push.answer = (path) => (path === '/hers' ? 503 : 201)
+    for (let i = 0; i < 3; i++) expect((await tell(request, barn)).status()).toBe(503)
+    expect([mine.got().length, hers.got().length], 'only the one that has not heard is told again').toEqual([1, 3])
+    barn.push.answer = () => 201
+    expect((await tell(request, barn)).status(), 'all have heard, but that is not stored').toBe(503)
+    expect((await tell(request, barn)).status()).toBe(503)
+    expect([mine.got().length, hers.got().length]).toEqual([1, 4])
+    expect((await tell(request, barn, { ...GAP, to: TO })).status()).toBe(503)
+    expect(mine.got().map(({ title }) => title.split(' siden')[0]), 'that the pictures are back is another alert').toEqual(['Ingen bilder', 'Bildene er tilbake'])
+  })
+
+  test('a phone without a name is told while the farm has a code, and not after', async ({ page, context, barn, request }) => {
+    test.setTimeout(60_000)
+    const farm = { name: FARM_COOKIE, value: farmLogin(), url: barn.url }
+    await context.clearCookies()
+    await context.addCookies([farm, { name: 'uten-navn', value: 'ja', url: barn.url }])
+    const { mine } = await start(page, barn)
+    expect((await tell(request, barn)).status()).toBe(200)
+    expect(mine.got()).toHaveLength(1)
+    await barn.changeCode('')
+    expect((await page.request.get(barn.url, { headers: { cookie: `${FARM_COOKIE}=${farmLogin()}` } })).status()).toBe(401)
+    expect((await tell(request, barn, { ...GAP, to: TO })).status()).toBe(200)
+    expect(mine.got(), 'it is shut out, and hears nothing').toHaveLength(1)
+    await barn.changeCode(CODE)
+    expect((await tell(request, barn, { ...GAP, from: TO })).status()).toBe(200)
+    expect(mine.got(), 'and is not lost if the code comes back').toHaveLength(2)
+  })
+})
 
 test.describe('with a receiver that watches', () => {
   test.use({ watches: true })

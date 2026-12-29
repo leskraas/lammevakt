@@ -12,13 +12,14 @@ addEventListener('notificationclick', (event) => {
   event.waitUntil(go(event.notification.data))
 })
 
-/** The alert, or one that is right whatever came: a push that shows nothing can lose the phone its alerts. */
+/** The alert, or one that is right whatever came: a push that shows nothing can lose the phone its alerts. What an alert lacks is from that one too. */
 function read(data) {
+  let alert
   try {
-    const alert = data.json()
-    if (alert.title) return alert
+    alert = data.json()
   } catch {}
-  return { title: 'Lammevakt', body: 'Åpne Lammevakt og se fjøset.', tag: 'other', open: '/', id: '', at: Date.now() }
+  const other = { title: 'Lammevakt', body: 'Åpne Lammevakt og se fjøset.', tag: 'other', open: '/', id: '', at: Date.now() }
+  return alert?.title ? { ...other, ...alert, tag: alert.tag || other.tag } : other
 }
 
 const pages = () => clients.matchAll({ type: 'window', includeUncontrolled: true })
