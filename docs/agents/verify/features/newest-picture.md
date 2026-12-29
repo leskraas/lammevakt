@@ -7,8 +7,8 @@
 - The newest picture, whole, over a soft copy of itself. The page's name and the state stand on top: «Kameraet sender» while the
   picture is under 1 minute old.
 - The age, «8 sek siden siste bilde», counting by itself by the receiver's clock.
-- From 1 minute without a picture: «Ser ikke fjøset», «4 min uten bilder», «Siste bilde 03:08» and «Grense 10 min», with the
-  picture dimmed and tagged «Gammelt bilde, 03:08», and «Sjekk kameraet», which opens «Kameraet». From 10 minutes the state and the
+- From 1 minute without a picture: «Ser ikke fjøset», «4 min uten bilder», «Siste bilde 03:08» and «Grense 10 min» (the minutes the receiver's settings say), with the
+  picture dimmed and tagged «Gammelt bilde, 03:08», and «Sjekk kameraet», which opens «Kameraet». From the limit the state and the
   number turn amber in the same frame. A time more than 20 hours old has its date.
 - «Får ikke kontakt med Lammevakt.», «Vet ikke» and «Prøv igjen», 5 seconds after the first question without an answer, or when nothing
   has come of a picture's download for 5 seconds. Never amber. An earlier picture stays, dimmed, with its time; without one

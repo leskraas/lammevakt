@@ -717,7 +717,7 @@ test('the phone taken up on ten minutes asks for the day then, so going back ask
   await toNatta(page).tap()
   await cell(page, '06:41').tap()
   await expect(count(page)).toHaveText('Bilde 1 av 1')
-  expect(asked).toHaveLength(3)
+  expect(asked, 'its ten minutes twice, the day and the marks').toHaveLength(4)
   barn.setClock('2027-04-07T05:12:00+00:00')
   barn.fill(picture, [Date.parse('2027-04-07T05:11:00Z')])
   await dayComes(page)
@@ -725,7 +725,7 @@ test('the phone taken up on ten minutes asks for the day then, so going back ask
   await expect(page.getByRole('main').getByRole('status')).toHaveText('Natta er hentet, til 07:12')
   await expect(cell(page, '06:41')).toBeFocused()
   await page.waitForTimeout(500)
-  expect(asked, 'one for the day, none on the way back').toHaveLength(4)
+  expect(asked, 'the day and the marks, none on the way back').toHaveLength(6)
 
   await cell(page, '07:11').focus()
   barn.setClock('2027-04-07T05:13:00+00:00')

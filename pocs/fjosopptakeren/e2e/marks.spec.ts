@@ -206,6 +206,7 @@ test('the second tap of a double tap on «Angre» does nothing, also when the an
   await page.waitForTimeout(100)
   await page.touchscreen.tap(x, y)
   await expect(bar(page)).toHaveCount(0)
+  expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('a'), [x, y]), 'a link lies behind the button').toBe(true)
   await expect(page.getByRole('heading', { name: 'Fjøset' })).toBeFocused()
   expect(new URL(page.url()).pathname).toBe('/')
 })
@@ -495,6 +496,7 @@ test('no button moves with the strip, nothing ends under it, and the keyboard re
     before.push(await places())
     const [left, right] = before.at(-1)!
     if (width > 280) expect([left.y, right.x - left.right]).toEqual([right.y, 8])
+    if (width > 280) expect([left.height, right.height], `${width} × ${height}: for cold hands`).toEqual([58, 58])
   }
   await helped(page).tap() // the longest words
   await expect(bar(page)).toContainText('er ikke lagret.')
@@ -542,7 +544,7 @@ const next = (page: Page) => page.getByRole('button', { name: 'Neste' })
 /** To the nearest pixel. */
 const boxes = (all: Locator) => all.evaluateAll((all) => all.map((one) => {
   const { x, y, right, bottom } = one.getBoundingClientRect()
-  return { x: Math.round(x), y: Math.round(y), right: Math.round(right), bottom: Math.round(bottom) }
+  return { x: Math.round(x), y: Math.round(y), right: Math.round(right), bottom: Math.round(bottom), height: Math.round(bottom - y) }
 }))
 /** Five pictures from 02:24:01.250, 15 seconds apart, with the ten minutes open on the first. */
 const FIRST = Date.parse('2027-04-07T00:24:01.250Z')
@@ -836,4 +838,68 @@ test('with a home indicator on its side, the tabs stand above it, and nothing is
     expect(right).toBeLessThanOrEqual(844 - 47)
     expect(bottom).toBeLessThanOrEqual(390 - 21)
   }
+})
+
+test('each mark is a tall stroke at its time on «Natta», also on another phone and after the app is opened again', async ({ page, barn, browser }) => {
+  const strokes = (page: Page) => page.locator('.lv-strokes .lv-tall')
+  await barn.upload(page, '#345')
+  await page.goto(barn.url)
+  await lamb(page).tap()
+  await expectStored(page)
+  await page.getByRole('link', { name: 'Natta' }).tap()
+  await expect(page.getByRole('main').getByRole('status')).toHaveText(/^Natta er hentet/)
+  await expect(strokes(page)).toHaveCount(1)
+  const place = await page.locator('.lv-strokes g').evaluateAll((all) => all.findIndex((one) => one.querySelector('.lv-tall')))
+  expect(place, 'it was made now').toBeGreaterThanOrEqual(46) // a new ten minutes can begin meanwhile
+
+  await page.reload()
+  await expect(strokes(page), 'from the database').toHaveCount(1)
+  const kari = await browser.newContext()
+  await barn.join(kari.request, 'Kari')
+  const hers = await kari.newPage()
+  await hers.goto(`${barn.url}natta`)
+  await expect(strokes(hers), 'on her phone').toHaveCount(1)
+  await kari.close()
+})
+
+test('a mark that is taken back on «Natta» leaves the strip there', async ({ page, barn }) => {
+  await barn.upload(page, '#345')
+  await page.goto(barn.url)
+  await lamb(page).tap()
+  await expect(angre(page)).toBeVisible(inTime)
+  const read = page.waitForResponse(async (answer) => answer.url().includes('/_serverFn/') && (await answer.text().catch(() => '')).includes('"by"'))
+  await page.getByRole('link', { name: 'Natta' }).tap()
+  await read
+  await expect(page.locator('.lv-strokes .lv-tall')).toHaveCount(1)
+  await angre(page).tap()
+  await expect(page.locator('.lv-strokes .lv-tall')).toHaveCount(0)
+  await expect(bar(page)).toHaveCount(0)
+})
+
+test('the edge of the screen lights up when a mark is stored, and not when the page opens, a mark is refused or taken back', async ({ page, barn }) => {
+  await page.addInitScript(() => {
+    const lit = ((window as any).lit_ = [] as string[])
+    const look = () => {
+      const light = document.querySelector('.lv-edge')
+      if (light && lit.at(-1) !== 'on') lit.push('on')
+      if (!light && lit.at(-1) === 'on') lit.push('off')
+      requestAnimationFrame(look)
+    }
+    look()
+  })
+  const lit = () => page.evaluate(() => (window as any).lit_ as string[])
+  await open(page, barn.url)
+  await onSave(page, (route) => route.abort())
+  await lamb(page).tap()
+  await expect(again(page)).toBeVisible()
+  await page.waitForTimeout(500)
+  expect(await lit(), 'opened, and refused').toEqual([])
+  await page.unroute('**/_serverFn/**')
+  await again(page).tap()
+  await expect(angre(page)).toBeVisible(inTime)
+  await expect.poll(lit, 'it goes by itself').toEqual(['on', 'off'])
+  await angre(page).tap()
+  await expect(bar(page)).toHaveCount(0)
+  await page.waitForTimeout(500)
+  expect(await lit(), 'taken back').toEqual(['on', 'off'])
 })

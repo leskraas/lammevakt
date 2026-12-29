@@ -404,8 +404,8 @@ html:has(.lv-marks) {
   object-fit: cover;
   border-radius: 8px;
 }
-.lv-whole { /* with lv-thumb: another shape than 3:2 gets bars, never a crop */
-  aspect-ratio: 3/2;
+.lv-whole { /* with lv-thumb: another shape than 16:9 gets bars, never a crop */
+  aspect-ratio: 16/9;
   min-height: 0; /* so that the text of a picture that fails does not stretch the box */
   overflow: hidden;
   object-fit: contain;
@@ -590,7 +590,7 @@ button.lv-slip, a.lv-slip { transition: transform .45s var(--spring); } button.l
 .lv-page:has(> .lv-sky) { overflow: hidden auto; } .lv-page:has(> .lv-sky) > .lv-main-part { flex: 1 0 auto; overflow: visible; -webkit-mask: none; mask: none; } /* the picture follows, so that no word slides over the house */
 .lv-sky img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
 .lv-welcome .lv-body { justify-content: flex-end; gap: 10px; padding-top: 240px; }
-.lv-hello { font-size: 40px; font-weight: 650; line-height: 1.03; letter-spacing: -.04em; text-wrap: balance; }
+.lv-hello { font-size: 40px; font-weight: 650; line-height: 1.03; letter-spacing: -.04em; text-wrap: balance; overflow-wrap: anywhere; }
 .lv-body label, .lv-sheet label { display: block; margin-top: 6px; font-weight: 600; } .lv-body .lv-field, .lv-sheet .lv-field { margin-top: 8px; font-weight: 400; }
 .lv-welcome .lv-main { margin-top: 12px; }
 
@@ -599,8 +599,8 @@ button.lv-slip, a.lv-slip { transition: transform .45s var(--spring); } button.l
 .lv-middle .lv-say, .lv-name .lv-say { font-size: 28px; } .lv-middle .lv-foot { gap: 4px; } .lv-middle label { width: 100%; text-align: left; }
 .lv-name .lv-body { justify-content: center; }
 .ac-number { font-size: 48px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.ac-qr { width: 60%; max-width: 236px; min-width: min(180px, 100%); padding: 20px; border-radius: 30px; background: #fff; } .ac-qr svg { display: block; width: 100%; height: auto; fill: #000; }
-.lv-rows .lv-row > span.ac-first:first-of-type { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: #263033; font-weight: 600; } .lv-rows .ac-first + span { flex: 1; min-width: 0; }
+.ac-qr, .lv-middle .ac-qr { width: 60%; max-width: 236px; min-width: min(180px, 100%); padding: 20px; border-radius: 30px; background: #fff; } .ac-qr svg { display: block; width: 100%; height: auto; fill: #000; }
+.lv-rows .lv-row > span.ac-first:first-of-type { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: #263033; font-weight: 600; } .lv-rows .ac-first + span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .ac-steps { counter-reset: step; } .ac-steps .lv-row::before { counter-increment: step; content: counter(step); display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 12px; background: #263033; font-weight: 600; }
 .ac-out > :is(.ac-first, span:not(.ac-first)) { opacity: .6; } .ac-out small, .ac-waits small { color: var(--text); }
 .ac-waits { margin: 6px 0; padding: 8px 12px !important; border: 2px dashed var(--edge); border-radius: 22px; }
@@ -618,8 +618,8 @@ button.lv-slip, a.lv-slip { transition: transform .45s var(--spring); } button.l
 .lv-page .lv-failed { background: none !important; box-shadow: none; border: 2px dashed var(--edge); } .lv-slip > .lv-word { flex: none; }
 div.lv-slip > .lv-word { min-width: 76px; justify-content: flex-end; } div.lv-slip > .lv-muted { display: grid; align-items: center; min-width: 76px; min-height: 48px; text-align: right; } /* as wide and as high as each other, so the words stand still when one takes the other's place */
 .lv-tick-waits { background: none; } /* its place, so the words stand still when it comes */
-.lv-slip .lv-word[aria-busy=true] { opacity: .6; }
-.lv-page .lv-marks .lv-btn { padding: 4px; } .lv-marks small { color: var(--muted); font-size: 14px; line-height: 1.2; }
+.lv-word:is([aria-busy=true], [aria-disabled=true]) { opacity: .6; }
+.lv-page .lv-marks .lv-btn { min-height: 58px; padding: 4px; } .lv-marks small { color: var(--muted); font-size: 14px; line-height: 1.2; }
 .lv-page .lv-marks .lv-btn[aria-disabled=true], .lv-page .lv-equal .lv-btn[aria-disabled=true] { background: none; box-shadow: none; color: var(--muted); cursor: default; } /* until a tap works */
 .lv-equal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .lv-clock { line-height: 1.05; }
@@ -655,6 +655,7 @@ div.lv-slip > .lv-word { min-width: 76px; justify-content: flex-end; } div.lv-sl
 /* Light along the edge of the screen. The light turns as one layer, so the phone only has to move it. */
 .lv-edge { position: absolute; z-index: 20; inset: 0; overflow: hidden; pointer-events: none; animation: lv-shine 4.6s ease both; }
 .lv-edge i { position: absolute; inset: 0; --wide: 2.5px; } .lv-edge i:nth-child(2) { --wide: 8px; filter: blur(8px); } .lv-edge i:nth-child(3) { --wide: 16px; filter: blur(22px); opacity: .8; }
+.lv-edge i:nth-child(n+2) { -webkit-mask: linear-gradient(#0004, #0004 40px, #000 110px, #000 calc(100% - 120px), #0000 calc(100% - 40px)); mask: linear-gradient(#0004, #0004 40px, #000 110px, #000 calc(100% - 120px), #0000 calc(100% - 40px)); } /* the glow is on the sides, and nearly gone behind the small words at the top and the bottom, so they can be read */
 .lv-edge b { position: absolute; inset: 0; overflow: hidden; padding: var(--wide); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .lv-edge b::before { content: ''; position: absolute; top: 50%; left: 50%; width: 200vmax; height: 200vmax; margin: -100vmax; background: conic-gradient(var(--mint), var(--ice), var(--violet), var(--mint), #23d184, var(--ice), var(--mint)); animation: lv-turn 7s linear; }
 @keyframes lv-shine { 0%, 100% { opacity: 0; } 20%, 80% { opacity: 1; } }
@@ -669,7 +670,7 @@ div.lv-slip > .lv-word { min-width: 76px; justify-content: flex-end; } div.lv-sl
 
 /* A low screen: the picture gives way, still whole, so the number is there without scrolling */
 @media (max-height: 760px) and (max-width: 600px) and (min-width: 281px) and (orientation: portrait) {
-  .lv-page .lv-shot { height: min(56.25vw, max(140px, 100dvh - 494px)); aspect-ratio: auto; } .lv-lambing .lv-shot { height: min(56.25vw, max(140px, 100dvh - 502px)); }
+  .lv-page .lv-shot { height: min(56.25vw, max(140px, 100dvh - 502px)); aspect-ratio: auto; } .lv-lambing .lv-shot { height: min(56.25vw, max(140px, 100dvh - 502px)); }
   .lv-page .lv-head { min-height: 48px; padding-block: 0; } .lv-page .lv-foot { padding-block: 6px 8px; } .lv-foot .lv-btn, .lv-page .lv-slip { min-height: 50px; padding-block: 4px !important; } .lv-body { padding-top: 10px; }
   .lv-page .lv-shot .lv-img { width: auto; max-width: 100%; margin-inline: auto; -webkit-mask: linear-gradient(#0000, #000 7%, #000 92%, #0000), linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); -webkit-mask-composite: source-in; mask: linear-gradient(#0000, #000 7%, #000 92%, #0000) intersect, linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); } /* narrower than the page: the sides fade too */
   .lv-welcome .lv-body { padding-top: 190px; }
@@ -696,7 +697,7 @@ div.lv-slip > .lv-word { min-width: 76px; justify-content: flex-end; } div.lv-sl
   .lv-page:has(.lv-shot) { display: grid; grid-template: auto minmax(0, 1fr) auto auto auto / minmax(0, 55fr) minmax(0, 45fr); } .lv-page:has(.lv-shot) > * { max-width: none !important; }
   .lv-page:has(.lv-shot) > :is(.lv-head, .lv-note, .lv-tabs) { grid-column: 1 / -1; } .lv-page:has(.lv-shot) .lv-main-part { display: contents; }
   .lv-page .lv-shot { grid-area: 2 / 1 / 4 / 2; align-self: start; height: auto; aspect-ratio: 16/9; max-height: 100%; margin: 0; }
-  .lv-page:has(.lv-shot) .lv-body { grid-area: 2 / 2; min-height: 0; overflow: hidden auto; padding: 4px 16px; } .lv-page:has(.lv-shot) .lv-foot { grid-area: 3 / 2; padding: 6px 16px; }
+  .lv-page:has(.lv-shot) .lv-body { grid-area: 2 / 2; min-height: 0; overflow: hidden auto; padding: 2px 16px; } .lv-page:has(.lv-shot) .lv-foot { grid-area: 3 / 2; padding: 4px 16px; }
   .lv-page .lv-head { min-height: 46px; padding-block: 0; } .lv-say { font-size: 24px; } .lv-page .lv-num .lv-big { font-size: 40px; } .lv-page .lv-btn, .lv-slip { min-height: 48px; }
   .lv-note { padding-bottom: 4px; } .lv-tabs { padding-bottom: calc(2px + env(safe-area-inset-bottom)); } .lv-tabs > * { grid-auto-flow: column; justify-content: center; align-items: center; gap: 8px; min-height: 44px; padding: 0 !important; font-size: 14px !important; }
   .lv-lock h1 { padding-top: 6px; } .lv-lock time { font-size: 60px; } .lv-welcome .lv-body { padding-top: 20px; } .lv-sky { opacity: .4; } .lv-light { width: 100%; opacity: .3; }
@@ -707,9 +708,9 @@ div.lv-slip > .lv-word { min-width: 76px; justify-content: flex-end; } div.lv-sl
   .lv-slip, .lv-alert { animation: lv-in .12s; } .lv-page *, .lv-sheet * { transition: none !important; } .lv-btn:active, .lv-slip:active, .lv-alert:active { transform: none !important; }
   .lv-edge b::before { animation: none; }
 }
-@media (prefers-reduced-transparency: reduce) { :root { --glass: #263033; --glass-button: #263033; } .lv-behind, .lv-light { display: none; } .lv-field { background: var(--bg); } }
+@media (prefers-reduced-transparency: reduce) { :root { --glass: #263033; --glass-button: #263033; } .lv-behind, .lv-light, .lv-edge { display: none; } .lv-field { background: var(--bg); } }
 @media (prefers-contrast: more) {
-  :root { --glass: #263033; --glass-button: #263033; --muted: #f4f7f5; --rim: inset 0 0 0 2px #f4f7f5; } .lv-behind, .lv-light { display: none; } .lv-field { background: var(--bg); border-width: 2px; }
+  :root { --glass: #263033; --glass-button: #263033; --muted: #f4f7f5; --rim: inset 0 0 0 2px #f4f7f5; } .lv-behind, .lv-light, .lv-edge { display: none; } .lv-field { background: var(--bg); border-width: 2px; }
 }
 /* What waits is as high as what comes, also where the words are on more lines */
 @media (max-width: 280px) {

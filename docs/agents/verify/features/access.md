@@ -12,6 +12,8 @@
 - **The Home Screen app on an iPhone** gets in with a yes in the same phone's Safari, from the same network.
 - **«Hvem er med»**, from «Gården»: «Inviter noen», «PC eller ny telefon», and «Fjern» with «Angre» for a day. The one removed is out at the next question
   in every tab, sees «Du er ikke med lenger.», and gets no more alerts. The last person can't be removed.
+  «Henter hvem som er med» until the list comes, and «Får ikke kontakt med Lammevakt.» with «Prøv igjen» without an answer. The focus stays on the button
+  through «Fjern», «Fjerner» and «Angre», and the other rows are dimmed meanwhile.
 - **A phone that is in with the farm's code from before** stays in, and is asked only for a name: «Du er alt inne.» When the name can't be stored it can go on with
   «Se fjøset uten navn», for an hour. The pages about who is in ask for the name all the same. Typing the code lets nobody in.
 - **A stranger** gets 401 at every address but `/inn`, its four questions, and the files in `public/` and `/assets/`. A page asked for leads to `/inn`.

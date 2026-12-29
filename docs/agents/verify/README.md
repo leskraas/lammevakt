@@ -65,7 +65,7 @@ Set from what the pages do on 2026-12-28. `pnpm --dir pocs/fjosopptakeren test` 
 
 | What | Limit |
 | --- | --- |
-| Questions to `/_serverFn/` (GET) while «Fjøset» or «Koble til kamera» is open | 1 every 5 seconds, 0 while the phone is asleep, 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» unless one is on its way; a tap on «Let etter kameraet» asks 1 POST, unless one is on its way |
+| Questions to `/_serverFn/` (GET) while «Fjøset» or «Koble til kamera» is open | 1 every 5 seconds, 0 while the phone is asleep, 1 when it becomes visible again, 1 at once when a gap is over, and 1 for each tap on «Prøv igjen» unless one is on its way; a tap on «Let etter kameraet» asks 1 POST, unless one is on its way |
 | Questions to `/_serverFn/` (POST) for each picture that comes while «Koble til kamera» is open, and for any other picture | 1 until «Stemmer ikke» is tapped, and none after; 0, as for all pictures without the two settings |
 | Questions to `/_serverFn/` (GET) from «Bruk en PC» | as «Koble til kamera» on the phone's address page and the last step, 1 when the FTP step opens and 1 for each tap on its «Prøv igjen», 0 on the other steps |
 | Questions to `/kamera/pass` from the receiver's page | 1 when the password step opens, 1 for each tap on «Send bilder hit», then 1 every 3 seconds until a login or the pass is out of time, at most 15 minutes; 0 without a pass |
@@ -74,14 +74,15 @@ Set from what the pages do on 2026-12-28. `pnpm --dir pocs/fjosopptakeren test` 
 | What takes a mark back (POST to `/_serverFn/`) | 1 for each tap on «Angre» or its «Prøv igjen», unless one is on its way |
 | Questions to `/_serverFn/` when «Varsler» is opened, for a tap on «Slå på varsler», on «Prøv varselet» and on «Slå av varsler» | 1 for the limit, and 1 save when alerts are on; 1 for the key, 1 save and 1 test; 1; 1 |
 | Saves (POST to `/_serverFn/`) from any other page of a phone with alerts on | 1 each time the app is loaded, and none while a page stays open; 0 with alerts off |
+| Whether a Home Screen app waits for a yes (POST to `/_serverFn/`, one query to the database), from Safari on an iPhone alone | 1 when the app is loaded and 1 when it is taken up again; 0 while a page stays open, and in every other browser |
 | Questions to `/_serverFn/` when «Gården» is opened, when it is taken up again, and while it stays open | 1 to the receiver and 1 to the database, with 1 save more when the app is loaded there with alerts on; 2; 0 |
 | Questions to the database for the person's own access while the receiver answers | 0 |
 | Questions from «Se en natt», of any kind, after it has loaded | 0 |
 | Alerts for one gap to one phone | 1 when the pictures stop and 1 when they are back |
-| Questions to `/_serverFn/` when «Natta» is opened, and the size of the answer | 1, under 20 kB for a day without gaps; under 35 kB with 144 gaps, the most a day can have |
+| Questions to `/_serverFn/` when «Natta» is opened, and the size of the first answer | 1, and 1 for the marks when it has its answer, with one query to the database; under 20 kB for a day without gaps; under 35 kB with 144 gaps, the most a day can have |
 | Questions to `/_serverFn/` when ten minutes are opened from «Natta», for each ten minutes gone on into, for ones that are over gone back into, and on the way back to «Natta» | 1, 1, 0, 0 |
-| Questions to `/_serverFn/` while «Natta», or ten minutes opened from it, stays open | 1 when it becomes visible again, and 1 for each tap on «Prøv igjen» |
-| Small pictures (`/bilde/<id>`) fetched when «Natta» is opened at 390 × 844 with 17,280 pictures | 30 of 145 |
+| Questions to `/_serverFn/` while «Natta», or ten minutes opened from it, stays open | when it becomes visible again 1, and 1 for the marks when that has its answer; and 1 for each tap on «Prøv igjen» |
+| Small pictures (`/bilde/<id>`) fetched when «Natta» is opened at 390 × 844 with 17,280 pictures | 24 of 145 |
 | Questions to `/_serverFn/` from «Tall for 7 dager» | 1 when opened, 1 when it becomes visible again and 1 for each tap on «Prøv igjen», and only the last one still waits |
 | Pictures fetched when ten minutes are opened by their address, for each step on inside them, for the step into the next, and in a drag for each place the finger rests | at most 4 (that one, the next two and the previous one), 1, 2 and 4 |
 | Whole downloads of one picture (`/bilde/<id>`) while «Fjøset», «Koble til kamera» or the last step of «Bruk en PC» is open, and from when «Natta» is opened until it is left, ten minutes included, counted apart. One given up on the way does not count | 1, 1 |

@@ -206,7 +206,8 @@ test('the most gaps a day can have are asked for once, in under 35 kB', async ({
   await page.goto(`${barn.url}natta`)
   await showAll(page)
   await expect(rows(page).filter({ hasText: 'uten bilder' })).toHaveCount(144)
-  expect(sizes).toHaveLength(1)
+  await page.waitForLoadState('networkidle')
+  expect(sizes, 'the day, then the marks').toHaveLength(2)
   expect(await sizes[0]).toBeLessThan(35_000)
 })
 
@@ -232,10 +233,10 @@ test('a day of 17,280 pictures is asked for once, in under 20 kB, only the small
 
   await expect(page.getByText('Ingen hull over 10 min', { exact: true })).toBeVisible()
   expect(await strokes(page)).toEqual([['seen', 48]])
-  expect(sizes).toHaveLength(1)
+  expect(sizes, 'the day, then the marks').toHaveLength(2)
   expect(await sizes[0]).toBeLessThan(20_000)
 
-  expect(fetched.length, 'on opening').toBeLessThanOrEqual(30)
+  expect(fetched.length, 'on opening').toBeLessThanOrEqual(24)
   await showAll(page)
   await expect(cells).toHaveCount(145) // the day starts inside a ten minutes
   await toTop(page)
@@ -402,7 +403,7 @@ test('taken up again, the phone asks once and shows the new day, with its strip 
   barn.setClock('2027-04-07T05:12:00+00:00')
   barn.fill(picture, [at('7 06:50:20'), at('7 07:11:00')])
   await page.waitForTimeout(6_000)
-  expect(asked, 'never while he looks').toHaveLength(1)
+  expect(asked, 'the day, then the marks, and never while he looks').toHaveLength(2)
 
   await takeUp(page)
   const newDay = async () => {
@@ -415,7 +416,7 @@ test('taken up again, the phone asks once and shows the new day, with its strip 
   await expect(page.locator('.lv-missing'), 'the picture that failed is tried again').toHaveCount(0)
   await expect(page.getByRole('img', { name: /^Bilde fra/ })).toHaveCount(3)
   await expectGoodPage(page)
-  expect(asked).toHaveLength(2)
+  expect(asked).toHaveLength(4)
 
   barn.setClock('2027-04-07T06:00:00+00:00')
   barn.silence()
@@ -424,5 +425,5 @@ test('taken up again, the phone asks once and shows the new day, with its strip 
   await newDay()
   await expect(page.getByRole('button')).toHaveCount(0)
   await expectGoodPage(page)
-  expect(asked).toHaveLength(3)
+  expect(asked, 'no day, so no marks').toHaveLength(5)
 })

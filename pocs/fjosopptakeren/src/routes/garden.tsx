@@ -4,7 +4,8 @@ import { people } from '../access'
 import { newest, type Newest } from '../api'
 import { useMarkSlip } from '../MarkButtons'
 import { Farm, whoIsIn } from '../screens/Farm'
-import { clockTime, MINUTE, PATIENCE } from '../times'
+import { cameraNow } from '../status'
+import { PATIENCE } from '../times'
 import { useAlerts } from '../useAlerts'
 
 export const Route = createFileRoute('/garden')({ component: Page, head: () => ({ meta: [{ title: 'Gården, Lammevakt' }] }) })
@@ -46,12 +47,4 @@ function Page() {
       slip={useMarkSlip()}
     />
   )
-}
-
-function cameraNow(said: Newest | 'asking' | 'silent') {
-  if (said === 'asking') return '\u00a0'
-  if (said === 'silent') return 'Får ikke kontakt med Lammevakt'
-  if (!said.picture) return 'Ikke koblet til'
-  const age = said.now - said.picture.receivedAt
-  return age < MINUTE ? 'Sender' : `Ingen bilder siden ${clockTime(said.picture.receivedAt, age)}`
 }

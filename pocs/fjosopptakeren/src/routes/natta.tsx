@@ -1,15 +1,15 @@
 import { createFileRoute, Link, Outlet, useHydrated, useLocation, useParams, useRouter } from '@tanstack/react-router'
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { pictureUrl, type Gap, type Picture } from '../api'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { allMarks, pictureUrl, type Gap, type Mark, type Picture } from '../api'
 import { Frame, scrollerOf } from '../Frame'
 import { hold, letGo } from '../held'
 import { chevronRight } from '../icon'
 import { useMarkSlip } from '../MarkButtons'
-import { useMarks } from '../marks'
+import { marksAnswered, useMarks } from '../marks'
 import { NoPicture } from '../parts'
 import { Retry } from '../Retry'
 import { Strip, StripWaits } from '../Strip'
-import { dateAndTimeOf, dateOf, duration, groupBy, HOUR, TEN, tenOf, timeOf } from '../times'
+import { beganAt, dateAndTimeOf, dateOf, duration, groupBy, HOUR, PATIENCE, TEN, tenOf, timeOf } from '../times'
 import { useNight } from '../useNight'
 import { toTitle } from '../usePassOn'
 import { Way } from '../way'
@@ -30,7 +30,7 @@ function Night() {
   const opened = useRef<{ ten: string; top?: number }>(undefined)
   const { seen, silent, ask } = useNight(!ten)
   const [hours, setHours] = useState(HOURS)
-  const { stored } = useMarks()
+  const marks = useAllMarks(seen)
   const slip = useMarkSlip()
 
   useEffect(() => letGo, [])
@@ -71,7 +71,7 @@ function Night() {
         </div>
         {!seen ? silent ? <Retry ask={ask} onGone={toTitle} /> : <NightWaits /> : !isEmpty && (
           <>
-            <Strip now={seen.now} gaps={seen.gaps} first={first} marks={stored} />
+            <Strip now={seen.now} gaps={seen.gaps} first={first} marks={marks} />
             {groupBy(shown!, dateOf).map((ofDate, i) => (
               <Fragment key={dateOf(ofDate[0].at)}>
                 {i > 0 && <h2 className="lv-h3">{dateOf(ofDate[0].at)}</h2>}
@@ -94,6 +94,23 @@ function Night() {
       </div>
     </Frame>
   )
+}
+
+/** The moments of all marks: those the database had when the day came, as on «Merkinger», and what has been stored or taken back here since. Without an answer only these, and the strip says nothing of marks in words. */
+function useAllMarks(day: unknown) {
+  const [read, setRead] = useState<Mark[]>([])
+  const { stored, takenBack } = useMarks()
+  useEffect(() => {
+    if (!day) return
+    const question = new AbortController(), { signal } = question
+    const limit = setTimeout(() => question.abort(), 2 * PATIENCE) // the database may have to wake
+    marksAnswered(signal).then(() => allMarks({ signal })).then((all) => signal.aborted || setRead(all), () => {})
+    return () => {
+      clearTimeout(limit)
+      question.abort()
+    }
+  }, [day])
+  return useMemo(() => [...read.filter((one) => !takenBack.some(({ kind, at }) => kind === one.kind && at === one.at)).map(({ at }) => at), ...stored], [read, stored, takenBack])
 }
 
 /** The places of the pictures, with the times the phone's own clock says they will have. */
@@ -156,10 +173,9 @@ function SmallPicture({ picture, dayTo }: { picture: Picture; dayTo: number }) {
 
 /** A gap keeps its place among the pictures. One going on now stands on top. */
 function GapRow({ gap: { from, to }, now }: { gap: Gap; now: number }) {
-  const began = from < now - 24 * HOUR ? dateAndTimeOf(from) : timeOf(from)
   return (
     <li className={to ? 'lv-gap' : 'lv-gap lv-gapnow'}>
-      {duration((to ?? now) - from).flat().join('\u00a0')} uten bilder, {began}–{to ? timeOf(to) : 'nå'}
+      {duration((to ?? now) - from).flat().join('\u00a0')} uten bilder, {beganAt(from, now)}–{to ? timeOf(to) : 'nå'}
     </li>
   )
 }

@@ -1,6 +1,6 @@
 import css from './styles.css?url'
 
-/** The head of every page, the code page too: whichever is added to the home screen gets the name and the icon. */
+/** The head of every page, the page a stranger gets too: whichever is added to the home screen gets the name and the icon. */
 export const head = {
   meta: [
     { charSet: 'utf-8' },

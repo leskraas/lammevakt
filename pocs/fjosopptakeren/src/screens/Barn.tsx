@@ -45,7 +45,7 @@ export function Barn({ status, picture, hours, lambing, slip, again, noAlertsOn,
         {state === 'gone' && (
           <div>
             <Num ms={status.age} words="uten bilder" over={status.past} />
-            <p className="lv-facts"><span>Siste bilde {status.since}</span><span className="lv-muted">Grense 10 min</span></p>
+            <p className="lv-facts"><span>Siste bilde {status.since}</span><span className="lv-muted">Grense {status.limit}{'\u00a0'}min</span></p>
           </div>
         )}
         {state === 'silent' && <NoContact last={status.last} />}

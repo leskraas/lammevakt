@@ -108,8 +108,9 @@ The phone's own font, always with `font-variant-numeric: tabular-nums`.
 - Behind the picture lies its own blurred copy at 26 % (`lv-behind`), so the light of the barn reaches the page.
 - Things that belong together share a surface. Never put a surface inside a
   surface; the dashed frame for an unsaved step is the only exception.
-- Touch targets are at least 48 px high, and 58 for buttons used in the barn.
-  A text-only button is at least 44 px wide.
+- Touch targets are at least 48 px high, and 58 for buttons used in the barn. The two marks are 58 on every screen, also
+  a low one; there the other buttons at the bottom go down to 50, and the header to 48.
+  A text-only button is at least 44 px wide. The tabs are 44 px high on a phone on its side, where every pixel of height counts.
 
 ## Parts
 
@@ -124,14 +125,16 @@ on. It comes above the marks, so they never move. A white tick says stored.
 logget». Mint dot with a halo: where the lambing is now.
 
 **Edge light** (`lv-edge`). Light around the edge for 4.6 s when a lamb is born, 3 s when alerts are on, 2.4 s when something is
-stored. It never starts over while it is lit, takes no taps and says nothing that words don't say too.
+stored. It never starts over while it is lit, takes no taps and says nothing that words don't say too. Its glow is on the
+sides; along the top and the bottom only the line of light is, so the small words there keep 4.5:1. It is off with less
+transparency or more contrast.
 
 **Northern light** (`lv-light`). Behind the header and the top of the picture on a lambing, never over the ewe.
 
 **Sheet** (`lv-sheet`). From the bottom, a 40 px handle, follows the finger, closes past 45 % or with a flick, on Escape and
-on a tap outside.
+on a tap outside. No app has it yet; the lambing (#202) is the first that needs it.
 
-**Kommer senere** (`lv-later`). A dashed frame where a trial version has nothing to show yet.
+**Dashed note** (`lv-later`). A dashed frame for what did not come about: why a picture from the camera was refused.
 
 **Number block** (`lv-num`, `lv-big`, `lv-unit`, `lv-facts`). Time *left to* a
 limit, *past* it, or *since* something we know. The words change in the same
@@ -260,9 +263,10 @@ shapes are used for nothing else.
 - A press: scale .98 in .1 s, and springs back in .45 s (`--spring`).
 - Pages: in .32 s, back .28 s, between tabs a .16 s fade. A sheet .48 s. All with `--out`, and all can be interrupted.
 - A new row holds the `control` tone for 1.6 s. Taps are ignored for 600 ms after a list changes order.
-- Only `transform` and `opacity` move. Nothing moves on its own except the edge light.
+- Only `transform` and `opacity` move, and `filter` in two places: the page that leaves darkens on the way, and a button lightens
+  under a mouse. Nothing moves on its own except the edge light.
 - **Less motion**: only .12 s fades. The edge light stands still.
-- **Less transparency**: `solid` for glass, no blurred copy and no northern light.
+- **Less transparency**: `solid` for glass, no blurred copy, no northern light and no edge light.
 - **More contrast**: the same, 2 px edges, and `muted` in the colour of `text`.
 
 ## Open

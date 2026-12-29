@@ -152,6 +152,64 @@ test('the age goes on counting, and from 1 minute the page no longer says that t
   await expect(age(page)).toHaveText('0 sek siden siste bilde', inTime)
 })
 
+/** Everything the strip has said, frame by frame, from now on. */
+async function wordsOfStrip(page: Page) {
+  await page.evaluate(() => {
+    const said = ((window as any).said_ = new Set<string>())
+    const look = () => {
+      said.add(document.querySelector('.lv-strip b')?.textContent ?? '')
+      requestAnimationFrame(look)
+    }
+    look()
+  })
+  return () => page.evaluate(() => [...(window as any).said_] as string[])
+}
+
+test('when the pictures come back, «Fjøset» tells of the gap at once, and never that there was none', async ({ page, barn }) => {
+  barn.setClock('2027-04-07T01:20:00Z')
+  await barn.upload(page, '#345')
+  await page.goto(barn.url)
+  await expect(hours(page)).toContainText('Ingen hull over 10 min', inTime)
+  barn.setClock('2027-04-07T01:32:00Z')
+  await expect(age(page)).toHaveText('12 min uten bilder', inTime)
+  await expect(hours(page)).toContainText('Ikke varslet på denne PC-en')
+  const said = await wordsOfStrip(page)
+  await barn.upload(page, '#543')
+  await expect(chip(page)).toHaveText('Kameraet sender', inTime)
+  await expect(hours(page)).toContainText('Hull 03:20–03:32', { timeout: 1_000 })
+  await page.waitForTimeout(6_000)
+  expect(await said()).not.toContain('Ingen hull over 10 min')
+})
+
+test('the first picture ever does not make the hours before it look seen', async ({ page, barn }) => {
+  await page.goto(barn.url)
+  await expect(nothing(page)).toBeVisible()
+  await barn.upload(page, '#345')
+  await expect(hours(page)).toBeVisible(inTime)
+  await expect(page.locator('.lv-strokes .lv-dot')).toHaveCount(47, { timeout: 1_000 })
+})
+
+for (const [minutes, before, after] of [[5, 4, 5], [20, 12, 20]]) {
+  test.describe(`with alerts after ${minutes} minutes`, () => {
+    test.use({ watches: true, minutes })
+    test(`«Fjøset» and «Kameraet» have ${minutes} minutes as their limit too`, async ({ page, barn }) => {
+      test.setTimeout(60_000)
+      await barn.upload(page, '#345')
+      barn.age(before * 60 + 5)
+      await page.goto(barn.url)
+      await expect(age(page)).toHaveText(`${before} min uten bilder`, inTime)
+      await expect(page.getByText(`Grense ${minutes}\u00a0min`, { exact: true })).toBeVisible()
+      await expect(chip(page)).not.toHaveCSS('color', amber)
+      barn.age(after * 60 + 5)
+      await expect(age(page)).toHaveText(`${after} min uten bilder`, inTime)
+      await expect(chip(page)).toHaveCSS('color', amber)
+      await expect(hours(page)).toContainText('Ikke varslet på denne PC-en')
+      await page.goto(`${barn.url}kameraet`)
+      await expect(chip(page)).toHaveCSS('color', amber, inTime)
+    })
+  })
+}
+
 test('a new picture takes the old one’s place by itself, together with its time and age', async ({ page, barn }) => {
   await barn.upload(page, '#345')
   barn.age(30)
@@ -638,7 +696,7 @@ test('on a phone on its side the picture, the age and the facts are all on the s
   barn.wake()
 
   await page.setViewportSize({ width: 422, height: 195 }) // the same phone with everything at 200 %
-  expect((await page.locator('.lv-shot').boundingBox())!.height, 'the picture is still a picture').toBeGreaterThanOrEqual(90)
+  expect((await page.locator('.lv-shot').boundingBox())!.height, 'the picture is still a picture').toBeGreaterThanOrEqual(140)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(422)
 })
 

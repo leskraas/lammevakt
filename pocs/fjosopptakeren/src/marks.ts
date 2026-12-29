@@ -32,7 +32,9 @@ let kept: Mark | undefined
 const goingBack = new Map<Mark, Promise<unknown>>()
 let hides: ReturnType<typeof setTimeout>
 
-const NOTHING = { told: undefined as Told | undefined, stored: [] as number[] }
+/** The marks taken back on this visit. */
+let takenBack: Pick<Mark, 'kind' | 'at'>[] = []
+const NOTHING = { told: undefined as Told | undefined, stored: [] as number[], takenBack }
 let shown = NOTHING
 const listeners = new Set<() => void>()
 const listen = (listener: () => void) => (listeners.add(listener), () => void listeners.delete(listener))
@@ -47,11 +49,11 @@ function whatToTell(): Told | undefined {
 }
 
 function tell() {
-  shown = { told: whatToTell(), stored: all.filter((mark) => mark.state === 'stored' && (!mark.undone || mark === kept)).map(({ at }) => at) }
+  shown = { told: whatToTell(), stored: all.filter((mark) => mark.state === 'stored' && (!mark.undone || mark === kept)).map(({ at }) => at), takenBack }
   for (const listener of listeners) listener()
 }
 
-/** What to tell about the marks, and the moments of those stored on this visit. */
+/** What to tell about the marks, the moments of those stored on this visit, and those taken back. */
 export const useMarks = () => useSyncExternalStore(listen, () => shown, () => NOTHING)
 
 /** «Angre» goes after a while, but not while it is on its way. */
@@ -127,7 +129,10 @@ export async function undo() {
     if (!all.some((one) => one !== mine && !one.undone && isSame(one, mine))) kept = mine // marked again, the picture's mark is wanted
   }
   goingBack.delete(mine)
-  if (kept !== mine) all = all.filter((one) => one !== mine)
+  if (kept !== mine) {
+    all = all.filter((one) => one !== mine)
+    takenBack = [...takenBack, mine]
+  }
   if (batch.includes(mine)) batch = []
   tell()
 }

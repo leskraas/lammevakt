@@ -111,8 +111,7 @@ export const tenMinutes = createServerFn()
 export const week = createServerFn().handler((): Promise<Day[] | null> =>
   askCamera('week', async (answer) => {
     const { now, first, pictures } = await answer.json()
-    const stored = pictures.map(([at, bytes]: [string, number | null]) => ({ at: toTime(at), bytes }))
-    return first && numbers(stored, toTime(first), toTime(now))
+    return first && numbers(pictures.map(([at]: [string]) => toTime(at)), toTime(first), toTime(now))
   }),
 )
 

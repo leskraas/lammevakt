@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { expectReadable, test, type Barn } from './barn'
+import { expectAccessible, expectReadable, test, type Barn } from './barn'
 
 /** Criterion 11 of #201: text keeps 4.5:1 over an all-white picture, and over the drawn ones. */
 async function readable(page: Page, when: string) {
@@ -31,7 +31,7 @@ test('over an all-white picture, new and old', async ({ page, barn }) => {
   await expect(page.getByRole('img', { name: /bilde fra fjøset/ })).toBeVisible({ timeout: 10_000 })
   await readable(page, 'Fjøset')
   const at = (await barn.receivedAt()).toISOString()
-  for (const path of ['kameraet', 'kamera', 'natta', `natta/${at.slice(0, 15)}0Z`]) {
+  for (const path of ['kameraet', 'kamera', 'kamera/pc', 'natta', `natta/${at.slice(0, 15)}0Z`]) {
     await page.goto(barn.url + path)
     await expect(page.getByRole('img', { name: /bilde/i }).first()).toBeVisible()
     await page.waitForLoadState('networkidle')
@@ -41,6 +41,47 @@ test('over an all-white picture, new and old', async ({ page, barn }) => {
   barn.age(11 * 60)
   await expect(page.getByText(/^Gammelt bilde/)).toBeVisible({ timeout: 10_000 })
   await readable(page, 'an old picture')
+})
+
+for (const [setting, value] of [['prefers-reduced-transparency', 'reduce'], ['prefers-contrast', 'more'], ['prefers-reduced-motion', 'reduce']]) {
+  test(`with ${setting}, over an all-white picture`, async ({ page, barn }) => {
+    test.setTimeout(90_000)
+    await (await page.context().newCDPSession(page)).send('Emulation.setEmulatedMedia', { features: [{ name: setting, value }] })
+    await page.goto(barn.url)
+    await white(page, barn)
+    await expect(page.getByRole('img', { name: /bilde fra fjøset/ })).toBeVisible({ timeout: 10_000 })
+    await page.getByRole('button', { name: 'Lam født nå' }).tap()
+    await expect(page.locator('.lv-edge')).toBeAttached({ timeout: 12_000 })
+    const isSeen = await page.evaluate(() => ['.lv-behind', '.lv-edge'].map((light) => document.querySelector(light)!.checkVisibility()))
+    expect(isSeen, 'the picture’s copy behind the page, and the light round it').toEqual(setting === 'prefers-reduced-motion' ? [true, true] : [false, false])
+    await readable(page, setting)
+    await expectAccessible(page, setting)
+  })
+}
+
+test('the light round the edge leaves every word readable while it shines, wherever its colours are', async ({ page, barn }) => {
+  test.setTimeout(150_000)
+  await page.goto(barn.url)
+  await white(page, barn)
+  await expect(page.getByRole('img', { name: /bilde fra fjøset/ })).toBeVisible({ timeout: 10_000 })
+  const lit = async (when: string) => {
+    for (const [width, height] of [[390, 844], [320, 568], [844, 390]]) {
+      await page.setViewportSize({ width, height })
+      for (const turn of [0, 60, 120, 180, 240, 300]) {
+        await expectReadable(page, `${when} at ${width} × ${height}, turned ${turn}°`, `.lv-edge { animation: none !important; opacity: 1 !important } .lv-edge b::before { animation: none !important; transform: rotate(${turn}deg) }`)
+      }
+    }
+  }
+  // The app's own light, held on the page: it is there for 2.4 seconds.
+  await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<div class="lv-edge"><i><b></b></i><i><b></b></i><i><b></b></i></div>'))
+  await lit('Fjøset')
+
+  await page.goto(`${barn.url}se-en-natt`)
+  for (const next of ['La natta gå', 'La natta gå', 'La natta gå', /Nytt lam i fjøset/]) await page.getByRole('button', { name: next }).last().tap()
+  await expect(page.getByRole('status').filter({ hasText: 'Steg 5 av 8.' })).toHaveCount(1)
+  await expect(page.locator('.lv-layer')).toHaveCount(1)
+  await expect(page.locator('.lv-edge')).toBeAttached()
+  await lit('step 5')
 })
 
 test('a mark that waits, over an all-white picture that has just come', async ({ page, barn }) => {

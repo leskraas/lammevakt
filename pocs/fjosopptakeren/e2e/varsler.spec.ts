@@ -31,11 +31,14 @@ test.describe('through a night', () => {
     await page.getByRole('link', { name: 'Denne telefonen får ingen varsler' }).tap()
     await expect(heading(page, 'Varsler er av.')).toBeFocused()
     await expect(page.getByText('når det ikke har kommet bilder på 10 min')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Lammevakt leter ikke etter lam ennå' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Når du ikke hører varselet' })).toBeVisible()
     await look(page, 'varsler-av')
     await page.getByRole('button', { name: 'Slå på varsler' }).tap()
     await expect(heading(page, 'Varsler er på.')).toBeFocused(inTime)
     await expect(says(page)).toHaveText(/^Prøvevarsel sendt \d\d:\d\d$/, inTime)
     await look(page, 'varsler-sendt')
+    await expect(page.getByText('iPhone: slipp Lammevakt gjennom under Fokus')).toBeVisible()
     const [sent] = mine.got()
     expect(sent).toMatchObject({ title: 'Prøvevarsel', body: 'Varsler når fram til denne telefonen.', open: '/' })
     await deliver(page, sent)
@@ -129,10 +132,10 @@ test('a phone the app has lost is stored again, one from another key pair is off
 })
 
 const OLD = 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.3 Mobile/15E148 Safari/604.1'
-for (const [name, userAgent, words] of [
-  ['safari', devices['iPhone 15'].userAgent, 'iPhone gir bare varsler fra en app på Hjem-skjermen, og fra iOS 16.4.'],
-  ['gammel', OLD, 'iPhone gir varsler fra iOS 16.4. Denne har en eldre versjon.'],
-  ['uten', PHONE.userAgent, 'Denne nettleseren kan ikke få varsler.'],
+for (const [name, userAgent, words, steps] of [
+  ['safari', devices['iPhone 15'].userAgent, 'iPhone gir bare varsler fra en app på Hjem-skjermen, og fra iOS 16.4.', 4],
+  ['gammel', OLD, 'iPhone gir varsler fra iOS 16.4. Denne har en eldre versjon.', 0],
+  ['uten', PHONE.userAgent, 'Denne nettleseren kan ikke få varsler.', 0],
 ] as const) {
   test(`a phone that can't get alerts says why: ${name}`, async ({ barn, browser }) => {
     const context = await browser.newContext({ ...PHONE, userAgent })
@@ -144,6 +147,7 @@ for (const [name, userAgent, words] of [
     const page = await context.newPage()
     await page.goto(`${barn.url}varsler`)
     await expect(page.getByText(words)).toBeVisible()
+    await expect(page.locator('.ac-steps li'), 'what to do about it').toHaveCount(steps)
     await expect(page.getByRole('button')).toHaveCount(0)
     await look(page, `varsler-${name}`)
     await context.close()
@@ -218,6 +222,61 @@ test('the words of a gap, and nobody who is removed gets them', async ({ page, c
   await tell('2026-11-01T00:00:00.000Z', null)
   expect([mine.got().length, hers.got().length]).toEqual([5, 5])
   await kari.close()
+})
+
+test('«Varsler» asks once for each thing, and nothing while it stays open', async ({ page, context, barn }) => {
+  test.setTimeout(60_000)
+  const mine = await giveSubscription(context, barn, '/mine')
+  const asked = asksFor(page, '/_serverFn/')
+  /** What was asked since the last look, when the page is quiet. */
+  const since = async () => {
+    await page.waitForLoadState('networkidle')
+    await page.waitForTimeout(700)
+    return asked.splice(0).length
+  }
+  await page.goto(`${barn.url}varsler`)
+  await expect(heading(page, 'Varsler er av.')).toBeVisible()
+  expect(await since(), 'opened with them off: the limit').toBe(1)
+  await page.getByRole('button', { name: 'Slå på varsler' }).tap()
+  await expect(says(page)).toHaveText(/sendt/, inTime)
+  expect(await since(), 'the key, the phone and the test').toBe(3)
+  await page.getByRole('button', { name: 'Prøv varselet' }).tap()
+  await expect.poll(() => mine.got().length).toBe(2)
+  await expect(says(page)).toHaveText(/sendt/)
+  expect(await since(), 'the test').toBe(1)
+  await page.waitForTimeout(6_000)
+  expect(await since(), 'open').toBe(0)
+
+  const [first, second] = mine.got()
+  await deliver(page, first)
+  await page.waitForTimeout(500)
+  await expect(says(page), 'an earlier test says nothing about this one').toHaveText(/^Prøvevarsel sendt/)
+  await deliver(page, second)
+  await expect(says(page)).toHaveText(/^Prøvevarsel kom/)
+
+  await page.reload()
+  await expect(heading(page, 'Varsler er på.')).toBeVisible()
+  expect(await since(), 'opened with them on: the limit, and that the app still has the phone').toBe(2)
+  const saves: string[] = []
+  page.on('request', (request) => request.method() === 'POST' && saves.push(request.url()))
+  await page.goto(barn.url)
+  await expect(heading(page, 'Fjøset')).toBeVisible()
+  await page.waitForTimeout(6_000)
+  expect(saves, '«Fjøset» with them on, for 6 seconds').toHaveLength(1)
+  await page.goto(`${barn.url}varsler`)
+  await expect(heading(page, 'Varsler er på.')).toBeVisible()
+  await since()
+  await page.getByRole('button', { name: 'Slå av varsler' }).tap()
+  await expect(heading(page, 'Varsler er av.')).toBeVisible()
+  expect(await since(), 'turned off').toBe(1)
+})
+
+test.describe('with alerts after 3 minutes', () => {
+  test.use({ minutes: 3 })
+  test('the page says 3 minutes', async ({ page, barn }) => {
+    await page.goto(`${barn.url}varsler`)
+    await expect(page.getByText('når det ikke har kommet bilder på 3\u00a0min')).toBeVisible()
+  })
 })
 
 test.describe('the receiver sends no alerts', () => {

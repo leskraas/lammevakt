@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 import { devices, expect, type Browser, type BrowserContext, type Page } from '@playwright/test'
 import { encode } from 'uqr'
-import { CODE, expectGoodPage, FARM_COOKIE, farmLogin, KEY, makeKey, test, type Barn } from './barn'
+import { CODE, expectGoodPage, FARM_COOKIE, farmLogin, KEY, makeKey, takeUp, test, type Barn } from './barn'
 
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: devices['Pixel 7'].userAgent }
 test.use({ letIn: false, userAgent: PHONE.userAgent })
@@ -334,10 +334,16 @@ test('the Home Screen app gets in with a yes in the same phone’s Safari, and n
   await elsewhere.addInitScript(as(false))
   await barn.join(elsewhere.context().request, 'Kari')
   const asked = elsewhere.waitForResponse((answer) => answer.request().method() === 'POST' && answer.url().includes('/_serverFn/'))
+  const posts: string[] = []
+  elsewhere.on('request', (request) => request.method() === 'POST' && posts.push(request.url()))
   await elsewhere.goto(barn.url)
   await asked
   await expect(waiting(elsewhere)).toBeVisible()
   expect(elsewhere.url()).toBe(barn.url)
+  await elsewhere.waitForTimeout(6_000)
+  expect(posts, 'once when it is opened').toHaveLength(1)
+  await takeUp(elsewhere)
+  await expect.poll(() => posts.length, 'and once when it is taken up').toBe(2)
 
   await page.context().setExtraHTTPHeaders({ 'x-forwarded-for': '2001:db8:1:2:bbbb::2' })
   await page.addInitScript(as(false))

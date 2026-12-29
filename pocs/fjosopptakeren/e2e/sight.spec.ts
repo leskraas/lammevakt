@@ -59,6 +59,8 @@ test('the first picture shows at once, then Claude says how many ewes it sees an
   answer()
   await expect(sees(page).locator('p')).toHaveText(['Jeg ser fire søyer', 'Høyre side av bingen ser ut til å være utenfor bildet'])
   await expect(sees(page).locator('b'), 'what it sees stands out').toHaveText('Jeg ser fire søyer')
+  await expect(sees(page).locator('b')).toHaveCSS('font-size', '17px')
+  expect(Number(await sees(page).locator('b').evaluate((words) => getComputedStyle(words).fontWeight))).toBeGreaterThanOrEqual(600)
   expect(await tops(page)).toEqual(before)
   await expectGoodPage(page)
 

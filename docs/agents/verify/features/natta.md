@@ -5,7 +5,7 @@
 ## Sub-features
 
 - The tab «Natta» opens it from every page. The date stands beside the heading.
-- The strip of the last eight hours, as on «Fjøset», then the pictures of the last four hours, newest first, three across, a new row for each hour. Each is the
+- The strip of the last eight hours, as on «Fjøset», with a tall stroke for every mark, whoever made it, then the pictures of the last four hours, newest first, three across, a new row for each hour. Each is the
   first in its ten minutes, with its own time under it. Ten minutes without a picture are left out. A date stands over what is from the day before.
 - «Vis fire timer til» brings four hours more, or the next ones that have something in them when a gap is longer. At the end of the day:
   «Døgnet starter 6. april 06:41», or «Første bilde kom 04:12» when nothing came before the day.
@@ -13,7 +13,7 @@
   under the first picture after it: «37 min uten bilder, 23:41–00:18». A gap from before
   the day has its date and its whole length. One going on now is on top in amber: «38 min uten bilder, 06:03–nå».
 - Times are Norwegian, and the day is counted from the receiver's clock, whatever the phone is set to.
-- A picture is whole in a 3:2 box, with bars when it has another shape. The box is there before the picture.
+- A picture is whole in a 16:9 box, with bars when it has another shape. The box is there before the picture.
 - A small picture is fetched when it is less than 300 px from the screen, 24 on opening at 390 × 844. One that
   can't be fetched is a dashed box of the same size with its time. After a new day has come, or on the way back from ten
   minutes, it is tried again when it is near the screen.

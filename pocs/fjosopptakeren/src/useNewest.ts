@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { pictureUrl, type Newest } from './api'
 import { keepShape } from './shape'
 import { softCopy } from './softCopy'
-import { LIMIT, PATIENCE } from './times'
+import { alertLimit, PATIENCE } from './times'
 
 const ASK_EVERY = 5_000
 const RECENT = 12_000
@@ -24,7 +24,7 @@ type Seen<T> = {
     | 'silent' // no answer for longer than our patience
     | 'waiting' // the camera has not sent anything
     | 'seeing'
-    | 'blind' // no picture for 10 minutes
+    | 'blind' // no picture for as long as gives an alert
   /** How long the receiver has not answered. */
   silentFor: number
   /** `silent` because the questions get no answer, not only because a picture does not come through. */
@@ -75,7 +75,7 @@ export function useNewest<T extends Newest>(fetchNewest: (options: { signal: Abo
     }
 
     function known(age: number) {
-      if (picture && age < LIMIT) return 'seeing'
+      if (picture && age < alertLimit(said)) return 'seeing'
       if (!upToDate()) return 'fetching' // a newer picture is on its way, so the old one can't say that the barn is out of sight
       return picture ? 'blind' : 'waiting'
     }

@@ -128,12 +128,14 @@ export type Barn = {
 }
 
 /** Runs the real receiver and the built app. The phone is in as Ola, unless `letIn` is false. */
-export const test = base.extend<{ barn: Barn; letIn: boolean; before: { folder?: string; app?: boolean; receiver?: boolean; keepsDatabase?: boolean }; watches: boolean; farmCode: string; appKey: string; databaseUrl: string; preload: string; keyPair: { public: string; private: string }; claudeSettings: Record<string, string> }>({
+export const test = base.extend<{ barn: Barn; letIn: boolean; before: { folder?: string; app?: boolean; receiver?: boolean; keepsDatabase?: boolean }; watches: boolean; minutes?: number; farmCode: string; appKey: string; databaseUrl: string; preload: string; keyPair: { public: string; private: string }; claudeSettings: Record<string, string> }>({
   letIn: [true, { option: true }],
   /** The folder with an earlier version of this POC, and what is started from it. With a folder, or `keepsDatabase`, the database outlives the app, and `between` can open it. */
   before: [{}, { option: true }],
   /** The receiver looks for silence, and has the app's address. */
   watches: [false, { option: true }],
+  /** How long it waits before it alerts, when that is not the 10 minutes it waits by itself. */
+  minutes: [undefined, { option: true }],
   farmCode: [` ${CODE}\n`, { option: true }],
   /** The receiver's key as the app has it. */
   appKey: [KEY, { option: true }],
@@ -143,11 +145,11 @@ export const test = base.extend<{ barn: Barn; letIn: boolean; before: { folder?:
   keyPair: [makeKeyPair(), { option: true }],
   /** The two settings that let Claude see the barn. Empty, also when the machine that runs the tests has them. */
   claudeSettings: [{}, { option: true }],
-  barn: async ({ request, context, letIn, before, watches, farmCode, appKey, databaseUrl, preload, keyPair, claudeSettings }, use) => {
+  barn: async ({ request, context, letIn, before, watches, minutes, farmCode, appKey, databaseUrl, preload, keyPair, claudeSettings }, use) => {
     const [app, http, ftp, api, pushes] = await freePorts(5)
     const folder = mkdtempSync(join(tmpdir(), 'barn-'))
     const settings = join(folder, 'settings.toml')
-    writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\npassive_address = "203.0.113.5"\n${watches ? `[alerts]\napp = "http://127.0.0.1:${app}"\n` : ''}[cameras]\ncam-1 = "made-up"\n`)
+    writeFileSync(settings, `key = "${KEY}"\ndata = "${folder}/data"\n[http]\nport = ${http}\n[ftp]\nport = ${ftp}\npassive_address = "203.0.113.5"\n${watches ? `[alerts]\napp = "http://127.0.0.1:${app}"\n${minutes ? `minutes = ${minutes}\n` : ''}` : ''}[cameras]\ncam-1 = "made-up"\n`)
     const claude: Barn['claude'] = { asked: [], answer: () => ({ status: 529, body: { type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } } }) }
     const standIn = createHttpServer(async (question, reply) => {
       let body = ''
@@ -402,8 +404,9 @@ export async function expectAccessible(page: Page, when: string) {
 /**
  * Each piece of text on the screen has 4.5:1 to what really lies behind it, also a picture, which axe can't measure. Large text needs 3:1.
  * The page is drawn once more without its text and icons, and the hardest hundredth of the points behind each line decides.
+ * `asDrawn`: more style for that drawing, to hold still what moves.
  */
-export async function expectReadable(page: Page, when: string) {
+export async function expectReadable(page: Page, when: string, asDrawn = '') {
   // What is on its way in is half there: its text is measured when it stands. The slow lights go on.
   await expect.poll(() => page.evaluate(() => document.getAnimations().filter(({ playState, effect }) => playState === 'running' && Number(effect?.getComputedTiming().endTime) < 2_000).length), 'what comes in has come').toBe(0)
   const texts = await page.evaluate(() => {
@@ -427,7 +430,7 @@ export async function expectReadable(page: Page, when: string) {
     return found
   })
   expect(texts.length, when).toBeGreaterThan(0)
-  const style = await page.addStyleTag({ content: '* { color: transparent !important; -webkit-text-fill-color: transparent !important; transition: none !important } .lv-page svg { visibility: hidden !important }' })
+  const style = await page.addStyleTag({ content: '* { color: transparent !important; -webkit-text-fill-color: transparent !important; transition: none !important } .lv-page svg { visibility: hidden !important }' + asDrawn })
   const drawn = (await page.screenshot({ scale: 'css', animations: 'disabled' })).toString('base64')
   await style.evaluate((element: Element) => element.remove())
   const poor = await page.evaluate(async ({ texts, drawn }) => {
