@@ -1,6 +1,6 @@
 # The receiver keeps watch, and calls the app at named addresses
 
-Status: Accepted · 2026-12-28 (the owner, @leskraas, answered «Ja til planen i sak 201», [#201](https://github.com/leskraas/lammevakt/issues/201)) · builds on ADR 0004
+Status: Accepted · 2026-12-28 (the owner, @leskraas, answered «Ja til planen i sak 201», [#201](https://github.com/leskraas/lammevakt/issues/201)) · builds on ADR 0004 · ADR 0012 and 0013 give it more to watch
 
 Only the receiver is always on, so what must happen by the clock runs there, and it
 calls the app. The app has the phones, the key pair for web push and the words. The

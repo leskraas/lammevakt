@@ -1,6 +1,6 @@
 # The camera is set up from an open page over plain HTTP, on the receiver
 
-Status: Accepted · 2026-12-24 (the owner, @leskraas, answered «ja» to the spec of [#144](https://github.com/leskraas/lammevakt/issues/144))
+Status: Accepted · 2026-12-24 (the owner, @leskraas, answered «ja» to the spec of [#144](https://github.com/leskraas/lammevakt/issues/144)) · widened with [#160](https://github.com/leskraas/lammevakt/issues/160): the pass also tells when the last two pictures came, never what is in them
 
 The phone in the barn can reach the camera, but a page on HTTPS may not call
 `http://192.168.x.x`. So the receiver serves one page over plain HTTP, `/kamera`,

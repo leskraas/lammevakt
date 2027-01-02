@@ -1,6 +1,6 @@
 # Claude sees pictures from the barn only with a key and a separate yes
 
-Status: Accepted · 2026-12-24 (the owner, @leskraas, answered «ja» to the spec of [#144](https://github.com/leskraas/lammevakt/issues/144)) · narrows ADR 0004
+Status: Accepted · 2026-12-24 (the owner, @leskraas, answered «ja» to the spec of [#144](https://github.com/leskraas/lammevakt/issues/144)) · narrows ADR 0004 · ADR 0012 has the same two settings on the receiver, and ADR 0015 says what the key alone opens
 
 ADR 0004 keeps the pictures on the receiver. To say «Jeg ser fire søyer» the
 app must send one to Claude's API. It does that only with both settings:
