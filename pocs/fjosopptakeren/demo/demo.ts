@@ -48,11 +48,33 @@ async function bodyOf(question: IncomingMessage) {
 
 /** How the stand-in for Claude behaves: it can be silent, or answer that it can't tell. */
 let claude: 'answers' | 'silent' | 'unsure' = 'answers'
-/** What Claude would have said about a drawn picture: it reads the comment, not the drawing. */
+/** How many lambs it sees in a drawn picture: it reads the comment, not the drawing. */
+function lambsIn(image: string) {
+  const comment = Buffer.from(image, 'base64').toString('latin1', 0, 40)
+  return { lambs: claude === 'unsure' ? 'unsure' : Number(/lambs=(\d)/.exec(comment)?.[1]), posture: lambs ? 'lying' : 'upright' }
+}
+/** «Spør»: it knows a few words, and takes the first answer that fits both them and the step. */
+const WORDS: [RegExp, string[]][] = [
+  [/søy|sau|lamming/, ['animal']], [/godtar/, ['form']], [/passord/, ['password', 'ours']], [/adresse/, ['router', 'where', 'openPc']], [/finner ikke kamera/, ['network']],
+  [/FTP/, ['ftp']], [/test/, ['test']], [/bilde|ingenting/, ['motion', 'reboot', 'light', 'wait']], [/rører seg/, ['still']], [/lagre/, ['save', 'preset']],
+  [/kobler/, ['open']], [/hvilken/, ['which']], [/program/, ['program']], [/innstilling/, ['setup']], [/slipper/, ['letIn']], [/PC/, ['openPc']], [/bevegelse/, ['detection']],
+  [/område/, ['area']], [/Snapshot/, ['snapshot']], [/data/, ['interval']], [/på nytt/, ['reboot']],
+]
+function helpWith(said: string, choices: string[]) {
+  if (claude === 'unsure') return 'unsure'
+  for (const [words, answers] of WORDS) {
+    const fits = words.test(said) && answers.find((one) => choices.includes(one))
+    if (fits) return fits
+  }
+  return 'unsure'
+}
+/** What Claude would have said. The form it must answer in tells which question it is: lambs in a picture, «Spør», or «Vis meg skjermen», where every photo is of the same screen. */
 function answerAsClaude(body: Buffer) {
-  const { model, messages } = JSON.parse(body.toString())
-  const image = Buffer.from(messages[0].content[0].source.data, 'base64').toString('latin1', 0, 40)
-  const text = JSON.stringify({ lambs: claude === 'unsure' ? 'unsure' : Number(/lambs=(\d)/.exec(image)?.[1]), posture: lambs ? 'lying' : 'upright' })
+  const { model, messages, output_config } = JSON.parse(body.toString()), [asked] = messages[0].content, { answer, name } = output_config.format.schema.properties
+  const text = JSON.stringify(
+    answer ? { answer: helpWith(asked.text, answer.enum) }
+      : name ? (claude === 'unsure' ? { name: 'unsure', where: 'unsure' } : { name: 'FTP Settings', where: 'bottom of a list' })
+        : lambsIn(asked.source.data))
   return { id: 'msg_stand_in', type: 'message', role: 'assistant', model, content: [{ type: 'text', text }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 1_200, output_tokens: 60 } }
 }
 
@@ -155,7 +177,8 @@ start('uv', ['run', '--frozen', 'python', '-m', 'receiver', settings], { cwd: jo
 start(process.execPath, [join(here, 'node_modules/vite/bin/vite.js'), 'dev', '--host', '127.0.0.1', '--strictPort', '--port', String(APP)], {
   cwd: here,
   env: {
-    ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, DATABASE_URL: isQuiet ? `memory:${folder}/app` : 'memory', FARM_CODE: '', CAMERA: 'cam-1', ANTHROPIC_API_KEY: '', CLAUDE_SEES_BARN: '',
+    ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, DATABASE_URL: isQuiet ? `memory:${folder}/app` : 'memory', FARM_CODE: '', CAMERA: 'cam-1', CLAUDE_SEES_BARN: '',
+    ANTHROPIC_API_KEY: 'made-up', CLAUDE_STAND_IN: standInsUrl, // never the one without the other: then the app would ask the real Claude
     VAPID_PUBLIC_KEY: pair.public, VAPID_PRIVATE_KEY: pair.private, PUSH_STAND_IN: standInsUrl, LAMB_ALERTS: isQuiet ? '' : 'yes', PUSHOVER_TOKEN: 'made-up', PUSHOVER_USER: 'made-up', PUSHOVER_STAND_IN: standInsUrl, VITE_STAND_IN: standInsUrl,
   },
 })
@@ -174,7 +197,7 @@ let sentAt = 0 // while this camera sends, the other one doesn't: the page looks
 const camera = home ? await startCamera('lam', 0, false, { host: home, picture: () => { sentAt = Date.now(); return picture() } }) : undefined
 async function cameraLink() {
   const answer = await fetch(`http://127.0.0.1:${http}/cameras/cam-1/pass`, { method: 'POST', headers: { authorization: `Bearer ${KEY}` }, body: JSON.stringify({ host: '127.0.0.1', app: `http://127.0.0.1:${APP}` }) })
-  return `http://127.0.0.1:${http}/kamera#${((await answer.json()) as { pass: string }).pass}`
+  return `http://127.0.0.1:${http}/kamera#${((await answer.json()) as { pass: string }).pass}.spor`
 }
 function birth() {
   if (lambs) return
@@ -193,7 +216,7 @@ Open each link in a window of its own, side by side. They can be in the same bro
 
 ${camera ? `Set up a camera: ${await cameraLink()}
   Tap «Let etter kameraet», then «Skriv inn adressen selv». Its address is ${home}:${camera.port} and its password is lam.
-  The link lasts 15 minutes. Type k and Enter for a new one.` : 'No camera to set up: this machine is on no home network.'}
+  The link lasts 15 minutes. Type k and Enter for a new one. «Spør» there opens the app, so use the browser of person 1.` : 'No camera to set up: this machine is on no home network.'}
 
 Press Enter here, and a lamb is born. Ctrl+C stops it all.${isQuiet ? ' It is only noted: lamb alerts are off.' : ''}
 Type s and Enter, and what looks for lambs stops answering. Type u, and it can't tell. Either gives an alert after a minute. Type a, and it answers again.

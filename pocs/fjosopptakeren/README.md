@@ -26,6 +26,8 @@ in the drawn pictures, the app alerts both, and «Jeg tar den» shows on the oth
 camera to set up and turn, on this machine's own address on the home network. The same page opened from «Koble til kamera» does not work there. The camera, Claude, the push services and the emergency alert are
 stand-ins, which the pages say. Nothing leaves the machine. In the one file the lamb is played, not found.
 
+«Spør» and «Vis meg skjermen» are on in the demo too, with a stand-in that knows the examples and a few words, and sees the same button in every photo. Open the camera's page in the browser of person 1, who is let in to the app.
+
 `pnpm demo stille` is the silent test: lamb alerts off, with eight made-up nights behind it. Both print how to have a limit passed, the model fall silent and no alert get through.
 
 **The clock** (ADR 0013). `src/due.ts` says what is due and when something is due next: a Nortura limit, the next person after 5 minutes without an answer, or noon for the silent
