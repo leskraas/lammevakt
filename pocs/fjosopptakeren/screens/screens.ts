@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { chromium, devices, expect, type Browser, type BrowserContext, type Page } from '@playwright/test'
 
@@ -60,14 +60,22 @@ function check(id: string, state: string) {
 const files = () => SCREENS.flatMap(({ id, states }) => states.flatMap((state) => [...DEVICES.map((device) => `${id}.${state}.${device}.png`), pageOf(id, state)]))
 const pageOf = (id: string, state: string) => (state === 'full' ? `${id}.html` : `${id}.${state}.html`)
 
-/** Run first: takes away what an earlier run left, or a picture that is not taken now would look as if it was. */
-export function clear() {
+/** Run first: takes away what an earlier run left, or a picture that is not taken now would look as if it was. Gives what is run last. */
+export default function clear() {
   mkdirSync(FOLDER, { recursive: true })
-  for (const name of [...files(), 'screens.json']) rmSync(join(FOLDER, name), { force: true })
+  const list = join(FOLDER, 'screens.json')
+  const before: { id: string }[] = existsSync(list) ? JSON.parse(readFileSync(list, 'utf8')) : [] // may have a screen that is gone since
+  const ids = new Set([...SCREENS, ...before].map(({ id }) => id))
+  for (const name of readdirSync(FOLDER)) {
+    const id = /^([a-z0-9-]+)(\.[a-z0-9-]+\.(mobile|desktop)\.png|(\.[a-z0-9-]+)?\.html)$/.exec(name)?.[1]
+    if (id && ids.has(id)) rmSync(join(FOLDER, name))
+  }
+  rmSync(list, { force: true })
+  return finish
 }
 
 /** Run when all pictures are taken: writes the list, and fails when a screen lacks one. */
-export default function finish() {
+function finish() {
   const there = new Set(readdirSync(FOLDER))
   const missing = files().filter((name) => !there.has(name))
   if (missing.length) throw new Error(`Not taken: ${missing.join(', ')}`)

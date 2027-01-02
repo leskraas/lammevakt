@@ -9,7 +9,6 @@ export default defineConfig({
   timeout: 240_000,
   globalTimeout: 300_000, // for a run by hand; `screens.sh` gives what is left of its own time
   expect: { timeout: 20_000 },
-  globalSetup: './screens/clear.ts',
-  globalTeardown: './screens/screens.ts',
+  globalSetup: './screens/screens.ts', // and it gives the check that is run last
   reporter: 'list',
 })
