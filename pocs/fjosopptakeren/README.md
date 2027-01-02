@@ -22,7 +22,8 @@ pnpm one-file   # dist/lammevakt.html: the journey with a lamb, and the example 
 ```
 
 **`pnpm demo`** (`demo/demo.ts`) needs uv and curl. It prints a link for each of two people, and a lamb is born when you press Enter. The receiver finds it
-in the drawn pictures, the app alerts both, and «Jeg tar den» shows on the other one's page. The camera, Claude, the push services and the emergency alert are
+in the drawn pictures, the app alerts both, and «Jeg tar den» shows on the other one's page. It also prints a link to the receiver's page, with a stand-in
+camera to set up and turn, on this machine's own address on the home network. The same page opened from «Koble til kamera» does not work there. The camera, Claude, the push services and the emergency alert are
 stand-ins, which the pages say. Nothing leaves the machine. In the one file the lamb is played, not found.
 
 **Lambings** (#202, under way). The receiver asks the model how many lambs it sees (`receiver/receiver/look.py`, ADR 0012), and tells the app at `/lam`.

@@ -4,8 +4,9 @@ import { once } from 'node:events'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type IncomingMessage } from 'node:http'
 import { createServer as createSocket, type AddressInfo } from 'node:net'
-import { tmpdir } from 'node:os'
+import { networkInterfaces, tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { startCamera } from '../e2e/camera.ts'
 import { makeKeyPair, makePhone } from './phone.ts'
 
 // `pnpm demo`: the real receiver and the real app on this machine, and stand-ins for all that is outside them: the camera, Claude and
@@ -79,6 +80,7 @@ data = "${folder}/data"
 port = ${http}
 [ftp]
 port = ${ftp}
+passive_address = "127.0.0.1"
 [alerts]
 app = "http://127.0.0.1:${APP}"
 [look]
@@ -131,6 +133,14 @@ async function invite(host: string) {
     await new Promise((done) => setTimeout(done, 500))
   }
 }
+/* A camera to set up on the receiver's page. The page sends a password only to an address on a home network, so the camera needs this machine's own. */
+const home = Object.values(networkInterfaces()).flat().find((at) => at?.family === 'IPv4' && /^(10|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(at.address))?.address
+let sentAt = 0 // while this camera sends, the other one doesn't: the page looks at the time between pictures
+const camera = home ? await startCamera('lam', 0, false, { host: home, picture: () => { sentAt = Date.now(); return picture() } }) : undefined
+async function cameraLink() {
+  const answer = await fetch(`http://127.0.0.1:${http}/cameras/cam-1/pass`, { method: 'POST', headers: { authorization: `Bearer ${KEY}` }, body: JSON.stringify({ host: '127.0.0.1', app: `http://127.0.0.1:${APP}` }) })
+  return `http://127.0.0.1:${http}/kamera#${((await answer.json()) as { pass: string }).pass}`
+}
 function birth() {
   if (lambs) return
   lambs = 1
@@ -140,13 +150,20 @@ function birth() {
 console.log('Starting the receiver and the app …')
 const first = await invite('127.0.0.1'), second = await invite('localhost')
 sendPicture(ftp)
-setInterval(() => sendPicture(ftp), 5_000)
+setInterval(() => { if (Date.now() - sentAt > 20_000) sendPicture(ftp) }, 5_000)
 console.log(`
 Open each link in a window of its own, side by side. They can be in the same browser.
   Person 1: ${first}
   Person 2: ${second}
 
+${camera ? `Set up a camera: ${await cameraLink()}
+  Tap «Let etter kameraet», then «Skriv inn adressen selv». Its address is ${home}:${camera.port} and its password is lam.
+  The link lasts 15 minutes. Type k and Enter for a new one.` : 'No camera to set up: this machine is on no home network.'}
+
 Press Enter here, and a lamb is born. Ctrl+C stops it all.
 (Without a keyboard: curl -X POST ${standInsUrl}/lamb)
 `)
-process.stdin.on('data', birth)
+process.stdin.on('data', async (typed) => {
+  if (typed.toString().trim() === 'k' && camera) console.log(await cameraLink())
+  else birth()
+})

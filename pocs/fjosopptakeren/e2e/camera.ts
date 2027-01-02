@@ -13,9 +13,9 @@ const draw = ({ x, y, zoom }: { x: number; y: number; zoom: number }) => {
 /** What it uploads: 16 × 12 grey pixels. */
 const UPLOAD = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wAALCAAMABABAREA/8QAFQABAQAAAAAAAAAAAAAAAAAAAAL/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAA/AJAf/9k=', 'base64')
 
-function upload(to: URLSearchParams, user: string, password: string) {
+function upload(to: URLSearchParams, user: string, password: string, picture: Buffer) {
   const curl = spawn('curl', ['-sS', '-m', '10', '--user', `${to.get(user)}:${to.get(password)}`, '-T', '-', new URL('snap.jpg', to.get('ftpAddr')!.replace(/\/$/, `:${to.get('ftpPort')}/`)).href])
-  curl.stdin.on('error', () => {}).end(UPLOAD) // it may be refused before it has read the picture
+  curl.stdin.on('error', () => {}).end(picture) // it may be refused before it has read the picture
 }
 
 const MOVES: Record<string, [number, number, number]> = { ptzMoveUp: [0, -1, 0], ptzMoveDown: [0, 1, 0], ptzMoveLeft: [-1, 0, 0], ptzMoveRight: [1, 0, 0], zoomIn: [0, 0, 1], zoomOut: [0, 0, -1] }
@@ -25,9 +25,10 @@ const MOVES: Record<string, [number, number, number]> = { ptzMoveUp: [0, -1, 0],
  * and the rest with XML, with -2 for a wrong name or password and -3 for what it refuses. Everything is off when it starts. It uploads
  * a picture at `testFtpServer`, and then as often as `setScheduleSnapConfig` says, where `setFtpConfig` told it to. It turns and zooms
  * until it is told to stop, and keeps points by name. `refuses`: none of the commands for uploads, or only the two that have a `New` one.
+ * `picture`: what it uploads, instead of a few grey pixels.
  * By hand: `node --experimental-strip-types e2e/camera.ts <port> <password> [refuses|refuses-old]`.
  */
-export async function startCamera(password: string, port = 0, refuses: boolean | 'old' = false) {
+export async function startCamera(password: string, port = 0, refuses: boolean | 'old' = false, { host = '127.0.0.1', picture = () => UPLOAD } = {}) {
   const asked: { url: string; referer?: string }[] = []
   const at = { x: 0, y: 0, zoom: 1 }
   const points = new Map<string, { x: number; y: number }>()
@@ -67,12 +68,12 @@ export async function startCamera(password: string, port = 0, refuses: boolean |
     } else if (cmd === 'setPTZSelfTestMode' || cmd === 'snapPicture2') return 0
     else if (refuses === true || (refuses === 'old' && ['setFtpConfig', 'testFtpServer'].includes(cmd))) return -3
     else if (cmd === 'setFtpConfig' || cmd === 'setFtpConfigNew') account = values
-    else if (cmd === 'testFtpServer' || cmd === 'testFtpServerNew') upload(values, 'fptuserName', 'ftppassword')
+    else if (cmd === 'testFtpServer' || cmd === 'testFtpServerNew') upload(values, 'fptuserName', 'ftppassword', picture())
     else if (cmd === 'setSnapConfig') byFtp = values.get('saveLocation') === '2'
     else if (cmd === 'setScheduleSnapConfig') {
       clearInterval(timer)
       const isAlways = Array.from({ length: 7 }, (_, day) => values.get(`schedule${day}`)).every((day) => day === String(2 ** 48 - 1))
-      if (values.get('isEnable') === '1' && isAlways) timer = setInterval(() => { if (account && byFtp) upload(account, 'userName', 'password') }, Number(values.get('snapInterval')) * 1000)
+      if (values.get('isEnable') === '1' && isAlways) timer = setInterval(() => { if (account && byFtp) upload(account, 'userName', 'password', picture()) }, Number(values.get('snapInterval')) * 1000)
     } else if (cmd !== 'setMotionDetectConfig') return -3
     return 0
   }
@@ -85,7 +86,7 @@ export async function startCamera(password: string, port = 0, refuses: boolean |
     const result = searchParams.get('usr') !== 'admin' || searchParams.get('pwd') !== password ? -2 : run(cmd, searchParams)
     if (result === 0 && cmd === 'snapPicture2') answer.setHeader('Content-Type', 'image/svg+xml').end(draw(at))
     else answer.setHeader('Content-Type', 'text/xml').end(`<CGI_Result><result>${result}</result></CGI_Result>`)
-  }).listen(port, '127.0.0.1')
+  }).listen(port, host)
   await once(server, 'listening')
   const stop = () => {
     clearInterval(timer)
