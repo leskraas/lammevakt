@@ -38,15 +38,39 @@
     if (pass) sessionStorage.setItem('pass', pass)
     else pass = sessionStorage.getItem('pass')
   } catch {} // the farmer has turned it off
+  let hasHelp // the app has somebody to ask, and has said so after the pass
+  ;[pass, hasHelp] = (pass ?? '').split('.')
+  let app // the app's address, once our server has said it
 
   function show(step) {
     for (const section of document.querySelectorAll('section')) section.hidden = section.id !== step
     $('up').hidden = step === 'fixed'
     $('to-framing').hidden = step !== 'fixed'
+    leadToHelp()
     offerAnswer(step, ['not-found', 'sending', 'fixed'].includes(step))
     $(step).querySelector('h1').focus({ preventScroll: true })
     scrollTo(0, 0) // else a phone on its side starts at the heading, past the top of the picture
   }
+
+  /**
+   * «Spør» and «Vis meg skjermen» are the app's own pages, each in a tab of its own, so this page is as it was when the farmer is back. This page is open
+   * to anybody and without encryption: nothing he asks is written here, and only the name of the step goes along, after the `#`.
+   */
+  function leadToHelp() {
+    const isOffered = !!(hasHelp && app)
+    $('ask').hidden = !isOffered
+    for (const link of document.querySelectorAll('.screen')) link.hidden = !isOffered
+    $('fixed-pc').classList.toggle('lv-bare', isOffered)
+    if (!isOffered) return
+    const step = [...document.querySelectorAll('section')].find(({ hidden }) => !hidden).id
+    $('ask').href = `${app}/spor#${step}`
+    for (const name of ['address', 'fixed']) $(`${name}-screen`).href = `${app}/skjermen#${name}`
+  }
+  /** What a button under an answer in «Spør» does here. Only the app may ask, and only for these, none of which sends the camera anything. */
+  const ERRANDS = new Map([['search', () => search(toTry(''))], ['address', askAddress], ['fixed', () => show('fixed')]])
+  addEventListener('message', ({ origin, data }) => {
+    if (origin === app) ERRANDS.get(data)?.()
+  })
 
   function offerAnswer(step, isOffered) {
     $(step).querySelector('.dock').before($('answer'))
@@ -179,6 +203,8 @@
       if (answer.status === 401) return null
       if (!answer.ok) return
       const setup = await answer.json()
+      app = setup.app
+      leadToHelp()
       // Only our server knows the app's address. Until then its links keep their room.
       for (const [links, path] of [['#up', '/kameraet'], ['.pc', '/kamera/pc'], ['.app-camera', '/kamera']]) {
         for (const link of document.querySelectorAll(links)) {
