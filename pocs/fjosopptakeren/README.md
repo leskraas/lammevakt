@@ -122,6 +122,7 @@ For the owner, in this order:
    | `RECEIVER_KEY` | the key from the receiver's settings |
    | `CAMERA` | only when it is not `cam-1` |
    | `DATABASE_URL` | the address of a Neon database that nothing else uses, `postgres://…`. For production only |
+   | `FODSELSURET_DATABASE_URL` | the address of Fødselsuret's database, only while its lambings are copied. The app only reads it |
    | `VAPID_PUBLIC_KEY` | the public key of the pair for alerts. Not secret: each phone gets it. For production only |
    | `VAPID_PRIVATE_KEY` | the private key of the same pair. **Secret**: enter it here and nowhere else. For production only |
    | `ANTHROPIC_API_KEY`, `CLAUDE_SEES_BARN` | can wait: see «Let Claude see the barn» |

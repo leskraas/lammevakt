@@ -58,3 +58,7 @@ The tenth wrong code within 10 minutes makes every try refused for 10 minutes, t
 farm, in the database (`src/tries.server.ts`). A phone already let in notices nothing. What such a phone keeps is made from
 the code and the database's address, so a stranger can't try codes as logins, past the count.
 To let everyone try again at once: `update code_tries set wrong = '{}', refused_until = null`.
+
+**When it is shut.** The births are in Lammevakt (#202). `MOVED_TO`, Lammevakt's address such as `https://lammevakt.example.no`, leads
+every page on to «Fødsler» there, and everything else is answered with 410, so no tap is stored. Take it out again, and it works as
+before. Without it nothing changes.

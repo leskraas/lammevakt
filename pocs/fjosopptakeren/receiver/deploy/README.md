@@ -66,6 +66,18 @@ Then make the farm's first invitation. It prints a link that lets one person in,
 ssh -t ubuntu@$HOST sudo lammevakt-inviter
 ```
 
+### The lambings from Fødselsuret
+
+Once Fødselsuret is shut (`MOVED_TO`, in [its README](../../../fodselsuret/README.md)), set `FODSELSURET_DATABASE_URL` in
+Lammevakt's project in Vercel to the address of its database, put the app online again, and run:
+
+```bash
+ssh -t ubuntu@$HOST sudo lammevakt-hent-fodsler
+```
+
+It copies every lambing with its steps, and says how many there are on each side. Run it as often as you like: a
+lambing somebody has changed in Lammevakt since is left as it is, and named. Nothing is changed in Fødselsuret.
+
 ## 3. Check it from your own computer
 
 ```bash
