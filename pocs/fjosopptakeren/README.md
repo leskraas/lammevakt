@@ -175,6 +175,15 @@ nothing is sent to Claude, and the log says once, after each start, which one is
   about 0.40 dollars. Estimated, not measured: nobody has asked the real Claude from here yet.
 - **When Claude is slow, over 10 seconds, or down**, the picture stands alone and the log says why, also when the spending limit is used up.
 
+### The help: «Spør» and «Vis meg skjermen»
+
+`ANTHROPIC_API_KEY` alone opens them (ADR 0015). Without it neither button is there, and every step can be done as before.
+
+- **What is sent**: what the farmer writes, or the photo he takes of a screen, when he taps «Send» or one of the examples. Never a picture from the barn.
+  Neither is stored, or in a log. The photo is made smaller on the phone first, which also takes out where it was taken.
+- **What comes back**: the name of one of our own answers in `src/help.ts`, or the name of a button in the photo. The app checks it and writes the sentence.
+- **What it costs**: at most 200 questions a day for the farm, counted in `help_day` before each is asked: about 0.30 dollars at most.
+
 ### On the farmer's phone
 
 Open the link in Safari and say your name there first, then add the page to the home screen: the app there should then be let in already

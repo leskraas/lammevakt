@@ -29,6 +29,7 @@ label { display: block; margin-bottom: 8px; font-weight: 600; }
 .lv-word { display: inline-flex; align-items: center; gap: 5px; min-height: 48px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .lv-word:active { opacity: .6; }
 header .lv-word { margin-left: -5px; }
+header .ask { gap: 7px; margin-left: auto; } .ask svg { width: 24px; height: 24px; }
 .lv-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; padding: 8px 14px; border: 0; border-radius: 30px; background: var(--glass-button); box-shadow: var(--rim); color: var(--text); font: inherit; font-size: 16px; font-weight: 600; line-height: 1.2; letter-spacing: -.005em; text-align: center; text-decoration: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: transform .45s var(--spring); }
 .lv-btn:active { background: var(--pressed); transform: scale(.98); transition-duration: .1s; }
 .lv-main { background: linear-gradient(#fff, #e3ebe8); box-shadow: none; color: var(--on-fill); font-size: 17px; }

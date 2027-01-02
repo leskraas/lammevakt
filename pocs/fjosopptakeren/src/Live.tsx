@@ -45,6 +45,8 @@ function lastOf({ picture, notStored, wrongPasswordAt, loggedInAt }: Reached): L
 
 type Props = {
   back: { to: Page; label: string }
+  /** Last in the header. */
+  right?: ReactNode
   /** The heading, and what stands before how far the camera has come. */
   head: ReactNode
   /** What stays at the bottom, told whether a new picture has come. */
@@ -58,7 +60,7 @@ type Props = {
 }
 
 /** A page that says how far the camera has come, and asks for as long as it is open. */
-export function Live({ back, head, foot, untilLogin, onGone, looks }: Props) {
+export function Live({ back, right, head, foot, untilLogin, onGone, looks }: Props) {
   const seenNow = useNewest(reached)
   const { picture, age, state, noAnswer, said, isRecent, openedAt, ask, now } = seenNow
   const slip = useMarkSlip()
@@ -99,7 +101,7 @@ export function Live({ back, head, foot, untilLogin, onGone, looks }: Props) {
   }
 
   return (
-    <Frame back={back} behind={shown?.copy} dim={!!shown?.old} foot={<>{slip}{foot(isNew)}</>}>
+    <Frame back={back} right={right} behind={shown?.copy} dim={!!shown?.old} foot={<>{slip}{foot(isNew)}</>}>
       {shown ? <Picture {...shown} /> : state === 'waiting' ? <NoPicture>Ingen bilder ennå</NoPicture> : state === 'silent' ? <NoPicture /> : <PictureWaits />}
       <div className="lv-body">
         {head}
