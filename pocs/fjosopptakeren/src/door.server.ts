@@ -18,13 +18,13 @@ function plain(pathname: string) {
 /** What is open to anybody, and holds nothing of the farm's: the invitation page and what it asks. Exactly as written here, so all else is shut. */
 const OPEN = ['GET /inn', 'POST /inn/hvem', 'POST /inn/bli-med', 'POST /inn/bank', 'POST /inn/svar']
 /** What the receiver may ask, with the key it shares with the app, and nobody else (ADR 0011). */
-const FOR_RECEIVER = ['POST /invitasjon', 'POST /varsel', 'POST /lam']
+const FOR_RECEIVER = ['POST /invitasjon', 'POST /varsel', 'POST /lam', 'POST /fodsler/hent']
 /** The door's yes to the receiver. What is the receiver's asks for it too, so that no other way in to the same address opens it. */
 export const isReceiver = (who: Who | undefined) => !!who && 'receiver' in who
 /** The pages about who is in. A phone with only the farm's code gives a name first, also when it sees the barn without one. */
 const WITH_NAME = ['/folk', '/folk/inviter', '/folk/pc', '/slipp-inn']
 /** So does one who opens a lambing: each step says who logged it. */
-const needsName = (path: string) => WITH_NAME.includes(path) || path.startsWith('/lamming/')
+const needsName = (path: string) => WITH_NAME.includes(path) || ['/lamming/', '/fodsler', '/fodsel/'].some((start) => path.startsWith(start))
 
 const digest = (text: string) => createHash('sha256').update(text).digest()
 const same = (a: string, b: string) => timingSafeEqual(digest(a), digest(b))

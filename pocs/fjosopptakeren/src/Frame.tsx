@@ -1,11 +1,11 @@
 import { createContext, useContext, useEffect, useRef, type MouseEventHandler, type ReactNode } from 'react'
-import { barn, chevronLeft, moon, people } from './icon'
+import { barn, chevronLeft, lambTab, moon, people } from './icon'
 import { Way, type Page } from './way'
 
 /** One muted line at the bottom of every page of the example: what Lammevakt can't do yet. */
 export const FootNote = createContext<string | undefined>(undefined)
 
-const TABS = [['/', 'Fjøset', barn], ['/natta', 'Natta', moon], ['/garden', 'Gården', people]] as const
+const TABS = [['/', 'Fjøset', barn], ['/natta', 'Natta', moon], ['/fodsler', 'Fødsler', lambTab], ['/garden', 'Gården', people]] as const
 
 type Back = {
   to: Page

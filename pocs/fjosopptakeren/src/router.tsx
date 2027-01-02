@@ -2,9 +2,10 @@ import { createRouter } from '@tanstack/react-router'
 import { Frame } from './Frame'
 import { routeTree } from './routeTree.gen'
 
-/** How far in a page is: the three tabs first. A page behind another comes from the right, and goes back the same way. */
+/** How far in a page is: the four tabs first. A page behind another comes from the right, and goes back the same way. */
 function depthOf(path: string) {
-  if (path === '/' || path === '/natta' || path === '/garden') return 1
+  if (path === '/' || path === '/natta' || path === '/fodsler' || path === '/garden') return 1
+  if (path.startsWith('/fodsel/')) return 4 // also from the lambing under way
   if (path.startsWith('/kamera/')) return 4
   return path === '/kamera' ? 3 : path.split('/').length
 }

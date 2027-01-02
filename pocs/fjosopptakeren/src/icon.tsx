@@ -25,4 +25,7 @@ export const check = icon(20, 2, <path d="M5 12.5l4.5 4.5L19 7.5" />)
 export const bell = icon(22, 2, <><path d="M6 16v-5.5a6 6 0 0 1 12 0V16l1.8 2H4.2z" /><path d="M10 21.5h4" /></>)
 /** Alerts are off. */
 export const bellOff = icon(22, 2, <><path d="M9 5.3a6 6 0 0 1 9 5.2V14M6 9.5V16l-1.8 2H17" /><path d="M10 21.5h4M3.5 4l17 17" /></>)
-export const lamb = icon(22, 2, <><path d="M8 9.2C8 6.6 9.8 5 12 5s4 1.6 4 4.2v4.6c0 3-1.7 5.4-4 5.4s-4-2.4-4-5.4z" /><path d="M8 9.6C6.2 7.8 4.1 7.7 2.8 8.7c.7 2 2.8 3.1 5.2 2.9M16 9.6c1.8-1.8 3.9-1.9 5.2-.9-.7 2-2.8 3.1-5.2 2.9" /><path d="M10.9 15.6h2.2" /></>)
+const lambShape = <><path d="M8 9.2C8 6.6 9.8 5 12 5s4 1.6 4 4.2v4.6c0 3-1.7 5.4-4 5.4s-4-2.4-4-5.4z" /><path d="M8 9.6C6.2 7.8 4.1 7.7 2.8 8.7c.7 2 2.8 3.1 5.2 2.9M16 9.6c1.8-1.8 3.9-1.9 5.2-.9-.7 2-2.8 3.1-5.2 2.9" /><path d="M10.9 15.6h2.2" /></>
+export const lamb = icon(22, 2, lambShape)
+/** «Fødsler». */
+export const lambTab = icon(25, 2, lambShape)

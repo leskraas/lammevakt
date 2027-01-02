@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Frame } from '../Frame'
-import { bell, bellOff, camera, chevronRight, moon, people } from '../icon'
+import { bell, bellOff, camera, chevronRight, lambTab, moon, people } from '../icon'
 import { Way } from '../way'
 
 /** «Du, Kari og Per», and with more than three «Du, Kari, Per og 6 til». `others` are the ones beside the one who looks. */
@@ -16,15 +16,18 @@ type Props = {
   /** This phone gets none. */
   noAlerts?: boolean
   who: string
+  /** «17 lamminger». */
+  season: string
   slip?: ReactNode
 }
 
 /** «Gården»: how everything stands, and the way to it. */
-export function Farm({ camera: cam, alerts, noAlerts, who, slip }: Props) {
+export function Farm({ camera: cam, alerts, noAlerts, who, season, slip }: Props) {
   const rows = [
     ['/kameraet', 'Kameraet', cam, camera],
     ['/varsler', 'Varsler', alerts, noAlerts ? bellOff : bell],
     ['/folk', 'Hvem er med', who, people],
+    ['/sesongen', 'Sesongen', season, lambTab],
     ['/se-en-natt', 'Se en natt', 'Et tegnet eksempel', moon],
   ] as const
   return (

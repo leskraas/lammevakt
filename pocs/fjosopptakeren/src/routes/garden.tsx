@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { people } from '../access'
-import { newest, type Newest } from '../api'
+import { newest, season, type Newest } from '../api'
 import { useMarkSlip } from '../MarkButtons'
 import { Farm, whoIsIn } from '../screens/Farm'
 import { cameraNow } from '../status'
@@ -14,6 +14,7 @@ export const Route = createFileRoute('/garden')({ component: Page, head: () => (
 function Page() {
   const [said, setSaid] = useState<Newest | 'asking' | 'silent'>('asking')
   const [who, setWho] = useState('\u00a0')
+  const [lambings, setLambings] = useState('\u00a0')
   const alerts = useAlerts()
   useEffect(() => {
     let question: AbortController | undefined
@@ -25,6 +26,9 @@ function Page() {
       people({ signal: AbortSignal.timeout(15_000) }) // the database may have to wake, and the camera's row doesn't wait for it
         .then((all) => whoIsIn(all.filter(({ me, state }) => !me && state === 'in').map(({ name }) => name)), () => 'Alle som ser bildene')
         .then((words) => { if (question === mine) setWho(words) })
+      season({ signal: AbortSignal.timeout(15_000) })
+        .then(({ lambings }) => (lambings ? `${lambings} lamming${lambings > 1 ? 'er' : ''}` : 'Ingen lamminger ennå'), () => 'Lam for lam')
+        .then((words) => { if (question === mine) setLambings(words) })
       const answer = await newest({ signal: mine.signal }).catch(() => 'silent' as const)
       clearTimeout(limit)
       if (question === mine) setSaid(answer)
@@ -44,6 +48,7 @@ function Page() {
       alerts={alerts.on === undefined ? '\u00a0' : alerts.on && !isSet ? 'Kommer ikke ennå' : `${alerts.on ? 'På' : 'Av'} for denne ${alerts.device}`}
       noAlerts={alerts.on === false || (alerts.on && !isSet)}
       who={who}
+      season={lambings}
       slip={useMarkSlip()}
     />
   )

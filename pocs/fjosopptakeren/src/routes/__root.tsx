@@ -18,7 +18,7 @@ export const Route = createRootRoute({
 /** The address of the stand-in for the push services, in `pnpm demo` alone. */
 const DEMO: string | undefined = import.meta.env.VITE_STAND_IN
 
-const RealWay = (props: WayProps) => <Link {...props} to={props.to as '/'} />
+const RealWay = ({ to, ...rest }: WayProps) => { const [path, hash] = to.split('#'); return <Link {...rest} to={path as '/'} hash={hash} /> }
 
 function Root() {
   useAskedFromHome()

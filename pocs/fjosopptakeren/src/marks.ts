@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { removeMark, saveMark, type Kind } from './api'
 import { LIGHT, shine } from './EdgeLight'
+import { lambingsChanged } from './lambings'
 import { unhurried } from './Retry'
 import { MINUTE } from './times'
 
@@ -13,12 +14,13 @@ const TOLD_FOR = 9_000
  * `at`: the moment it is about, by the receiver's clock. `exact`: the moment is a picture's. `tappedAt` is by the phone's own clock:
  * what the receiver's says can jump at its first answer. `waiting`: it could not be stored, and is sent again. `answered` ends when the
  * last save of it has. `undone`: «Angre» was tapped, so it no longer counts, whatever became of «Angre». `insteadOf`: the id of such a
- * mark, of the same picture, that this one takes the place of.
+ * mark, of the same picture, that this one takes the place of. `key`: this tap's own, so that the lamb it logs is logged once however often it is
+ * sent. `joined`: the lambing that lamb is on, when it was under way already.
  */
-type Mark = { kind: Kind; at: number; exact: boolean; tappedAt: number; state: 'saving' | 'stored' | 'waiting'; answered: Promise<void>; id?: number; undone?: boolean; insteadOf?: number }
+type Mark = { key: string; joined?: string; kind: Kind; at: number; exact: boolean; tappedAt: number; state: 'saving' | 'stored' | 'waiting'; answered: Promise<void>; id?: number; undone?: boolean; insteadOf?: number }
 
 /** What the strip above the marks tells. `kept`: «Angre» did not get through. `busy`: a mark is being taken back. */
-export type Told = { state: 'saving' | 'stored' | 'waiting' | 'kept'; marks: Pick<Mark, 'kind' | 'at' | 'exact'>[]; busy: boolean }
+export type Told = { state: 'saving' | 'stored' | 'waiting' | 'kept'; marks: Pick<Mark, 'kind' | 'at' | 'exact' | 'joined'>[]; busy: boolean }
 
 // Everything here outlives the pages, so what waits follows the farmer from one to the next.
 // Debt: a mark that waits is lost when the app is closed or loaded again.
@@ -67,12 +69,14 @@ function hideLater() {
 }
 
 async function save(mark: Mark) {
-  const { kind, at, insteadOf } = mark
+  const { kind, at, key, insteadOf } = mark
   mark.state = 'saving'
   try {
     // A picture's new mark has the moment of the one «Angre» takes back. The save removes that one first, so the new one gets an id that «Angre» never finds, however late.
-    const { id } = await saveMark({ data: { kind, at, ...(insteadOf && { insteadOf }) }, signal: AbortSignal.timeout(MARK_PATIENCE) })
+    const { id, joined } = await saveMark({ data: { kind, at, key, ...(insteadOf && { insteadOf }) }, signal: AbortSignal.timeout(MARK_PATIENCE) })
     mark.id = id
+    mark.joined = joined
+    if (kind === 'lamb') lambingsChanged()
     mark.state = 'stored'
   } catch {
     mark.state = 'waiting'
@@ -100,15 +104,15 @@ export const sendWaiting = () => { if (waiting().length) send() }
 
 const isSame = (one: Mark, other: Mark) => one.kind === other.kind && one.at === other.at
 
-/** Marks a moment with one tap: `at`, which is a picture's own time when `exact`. */
-export function mark(kind: Kind, at: number, exact = false) {
+/** Marks a moment with one tap: `at`, which is a picture's own time when `exact`. `lambs`: how many there were when the button was tapped, since the next one is another lamb, however soon. */
+export function mark(kind: Kind, at: number, exact = false, lambs = 0) {
   const tappedAt = Date.now()
-  const key = exact ? `${kind} ${at}` : kind
-  const before = last.get(key)
+  const place = exact ? `${kind} ${at}` : `${kind} ${lambs}`
+  const before = last.get(place)
   // The same picture is the same mark however long after, a tap on «Fjøset» for a minute. A clock set back is no new mark for hours.
   if (before && !before.undone && (exact || Math.abs(tappedAt - before.tappedAt) < MINUTE)) return send(before)
-  const mine: Mark = { kind, at: Math.round(at), exact, tappedAt, state: 'waiting', answered: Promise.resolve(), insteadOf: exact && before?.undone ? before.id : undefined }
-  last.set(key, mine)
+  const mine: Mark = { key: crypto.randomUUID(), kind, at: Math.round(at), exact, tappedAt, state: 'waiting', answered: Promise.resolve(), insteadOf: exact && before?.undone ? before.id : undefined }
+  last.set(place, mine)
   all.push(mine)
   if (kept && isSame(kept, mine)) kept = undefined // it is wanted after all
   send(mine)
@@ -124,6 +128,10 @@ export async function undo() {
   tell()
   try {
     await unhurried(answer)
+    if (mine.kind === 'lamb') {
+      for (const one of all) one.joined = undefined // one that was «Lam 2» may be the first now
+      lambingsChanged()
+    }
     if (kept === mine) kept = undefined
   } catch {
     if (!all.some((one) => one !== mine && !one.undone && isSame(one, mine))) kept = mine // marked again, the picture's mark is wanted

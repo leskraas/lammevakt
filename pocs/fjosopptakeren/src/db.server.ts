@@ -4,8 +4,8 @@ import type { Kind, Mark, Phone } from './api'
 /** `patience`: how long the database may take, in ms, when it is not as long as for a mark. */
 type Query = (sql: string, params?: unknown[], patience?: number) => Promise<Record<string, any>[]>
 export type Statement = [sql: string, params?: unknown[]]
-/** `transaction` saves every statement or none, and gives the rows of each. Each one sees what others saved before it began. */
-type Database = { query: Query; transaction: (statements: Statement[]) => Promise<Record<string, any>[][]> }
+/** `transaction` saves every statement or none, and gives the rows of each. Each one sees what others saved before it began. `isReadOnly`: the database refuses every change in it, and all see the same moment. */
+type Database = { query: Query; transaction: (statements: Statement[], isReadOnly?: boolean) => Promise<Record<string, any>[][]> }
 
 // One statement behind a lock, so two servers starting at once can't collide.
 // A database that has a table keeps it as it is: a later change needs its own `alter`.
@@ -140,6 +140,7 @@ const SCHEMA = `do $$ begin
   alter table phone add column if not exists wants_lambs boolean not null default true;
   alter table phone add column if not exists wants_limits boolean not null default true;
   alter table phone add column if not exists wants_blind boolean not null default true;
+  create table if not exists undone_mark (like mark, undone_at timestamptz not null default now()); -- a mark with a key, so that «Angre» can put it back
 end $$`
 
 let db: Promise<Database> | undefined
@@ -147,7 +148,7 @@ let ready: Promise<Database> | undefined
 
 /** The connection. Opening it sends no question. */
 const database = () =>
-  (db ??= connect().catch((error) => {
+  (db ??= connect(process.env.DATABASE_URL).catch((error) => {
     db = undefined // the next one tries again
     throw error
   }))
@@ -162,27 +163,29 @@ const withTable = () =>
     throw error
   }))
 
-async function connect(): Promise<Database> {
-  const url = (process.env.DATABASE_URL ?? '').trim()
+async function connect(given = '', name = 'DATABASE_URL'): Promise<Database> {
+  const url = given.trim()
   if (url === 'memory') return inMemory()
+  if (url.startsWith('/') && (process.env.DATABASE_URL ?? '').trim() === 'memory') return inMemory(url)
   // Read as the driver reads it, by the stricter rules for http: addresses.
-  if (!/^postgres(ql)?:\/\//.test(url) || !URL.canParse(url.replace(/^postgres(ql)?:/, 'http:'))) throw new Error('DATABASE_URL must be set to a postgres:// address')
+  if (!/^postgres(ql)?:\/\//.test(url) || !URL.canParse(url.replace(/^postgres(ql)?:/, 'http:'))) throw new Error(`${name} must be set to a postgres:// address`)
   const sql = neon(url)
   const within = (patience = 8_000) => ({ fetchOptions: { signal: AbortSignal.timeout(patience) } })
   return {
     query: (text, params, patience) => sql.query(text, params, within(patience)),
-    transaction: (statements) => sql.transaction(statements.map(([text, params]) => sql.query(text, params)), { isolationLevel: 'ReadCommitted', ...within() }) as Promise<Record<string, any>[][]>,
+    transaction: (statements, isReadOnly = false) => sql.transaction(statements.map(([text, params]) => sql.query(text, params)), { isolationLevel: isReadOnly ? 'RepeatableRead' : 'ReadCommitted', readOnly: isReadOnly, ...within() }) as Promise<Record<string, any>[][]>,
   }
 }
 
-/** For a developer and the tests: gone when the server stops. */
-async function inMemory(): Promise<Database> {
+/** For a developer and the tests: gone when the server stops, unless it has a folder. */
+async function inMemory(folder?: string): Promise<Database> {
   const name = '@electric-sql/pglite' // not a literal, so the bundler leaves this dev dependency out of the build
   const { PGlite } = (await import(/* @vite-ignore */ name)) as typeof import('@electric-sql/pglite')
-  const local = new PGlite()
+  const local = new PGlite(folder)
   return {
     query: async (sql, params) => (await local.query<Record<string, any>>(sql, params)).rows,
-    transaction: (statements) => local.transaction(async (tx) => {
+    transaction: (statements, isReadOnly) => local.transaction(async (tx) => {
+      if (isReadOnly) await tx.query('set transaction isolation level repeatable read, read only')
       const rows: Record<string, any>[][] = []
       for (const [sql, params] of statements) rows.push((await tx.query<Record<string, any>>(sql, params)).rows)
       return rows
@@ -226,7 +229,7 @@ export async function read(failure: string, sql: string, params: unknown[], pati
   }
 }
 
-/** Stores a mark, or finds the one that is there. `access`: the phone that made it, unless it only has the farm's code. */
+/** Stores a mark without a lamb, or finds the one that is there. `access`: the phone that made it, unless it only has the farm's code. */
 export async function storeMark(camera: string, kind: Kind, at: number, access?: number): Promise<Mark> {
   const [mark] = await change(
     'The mark is not stored',
@@ -237,6 +240,19 @@ export async function storeMark(camera: string, kind: Kind, at: number, access?:
     [camera, kind, new Date(at).toISOString(), access ?? null],
   )
   return mark as Mark
+}
+
+/** The mark of a moment, or of the key it was made with, also when it has been taken back since. */
+export async function findMark(camera: string, by: { kind: Kind; at: number; key: string } | { id: number }) {
+  const [mark] = 'id' in by
+    ? await read('The mark is not read', `select ${COLUMNS}, key from mark where camera = $1 and id = $2`, [camera, by.id])
+    : await read(
+        'The mark is not read',
+        `select ${COLUMNS}, key from mark where camera = $1 and ((kind = $2 and at = $3) or key = $4)
+         union all select ${COLUMNS}, key from undone_mark mark where camera = $1 and key = $4 limit 1`,
+        [camera, by.kind, new Date(by.at).toISOString(), by.key],
+      )
+  return mark as (Mark & { key: string | null }) | undefined
 }
 
 /** Removes one mark. One that is already gone is no error, so it is safe to send twice. */
@@ -309,6 +325,16 @@ export const transact = async (statements: Statement[]) => (await withTable()).t
 export async function changeWhoIsIn(failure: string, ...statements: Statement[]) {
   try {
     return (await (await withTable()).transaction([['select pg_advisory_xact_lock(20)'], ...statements])).at(-1)!
+  } catch (error) {
+    logFailure(failure, error)
+    throw new Error(failure)
+  }
+}
+
+/** Reads from another database, in a transaction that can only read. */
+export async function readElsewhere(failure: string, setting: string, statements: Statement[]) {
+  try {
+    return await (await connect(process.env[setting], setting)).transaction(statements, true)
   } catch (error) {
     logFailure(failure, error)
     throw new Error(failure)
