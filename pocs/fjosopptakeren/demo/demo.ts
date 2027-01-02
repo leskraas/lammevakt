@@ -74,7 +74,7 @@ const numberIn = (word = '') => (/^\d+$/.test(word) ? Number(word) : NUMBERS.fin
 function happened(said: string) {
   const text = said.toLowerCase(), has = (words: RegExp) => words.test(text)
   const what = claude === 'unsure' ? 'unsure' : has(/hjelpe|bør|råd|syk|puster/) ? 'animal' : has(/slå av|fjern|angre|slett/) ? 'app' : has(/avslutt|ferdig/) ? 'finish' : has(/ikke/) ? 'unsure'
-    : has(/født|kom/) && has(/pressveer|vannblær/) ? 'several' : has(/lam(met|ma)? (er )?(født|kom)|nytt lam|født/) ? 'lamb' : has(/press/) ? 'straining' : has(/vannblær|vannet/) ? 'water bag' : has(/i gang|begynt/) ? 'begun' : 'unsure'
+    : has(/født|nytt lam/) && has(/pressveer|vannblær/) ? 'several' : has(/lam(met|ma)? (er )?(født|kom)|nytt lam|født/) ? 'lamb' : has(/press/) ? 'straining' : has(/vannblær|vannet/) ? 'water bag' : has(/i gang|begynt/) ? 'begun' : 'unsure'
   const ago = /for (?:(\S+) min|(en halv)time|(\S+) time)/.exec(text), clock = /\b(\d{1,2})[:.](\d\d)\b/.exec(text)
   return {
     what, when: ago ? 'minutes' : clock ? 'clock' : has(/i natt|siden|i sta/) ? 'unclear' : 'now',
