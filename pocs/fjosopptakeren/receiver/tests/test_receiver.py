@@ -741,9 +741,11 @@ class ReceiverTest(unittest.TestCase):
         self.assertEqual((status, dict(headers)["Cache-Control"]), (200, "no-store"))
         self.assert_just_now(setup.pop("now"))
         account = {"host": told["host"], "port": self.ftp_port, "user": "cam-1", "password": PASSWORD}
-        self.assertEqual(setup, {"app": told["app"], "ftp": account, "loggedInAt": None, "wrongPasswordAt": None})
+        self.assertEqual(setup, {"app": told["app"], "ftp": account, "loggedInAt": None, "wrongPasswordAt": None, "picturesAt": []})
         self.upload(self.camera(), "a.jpg", PICTURE)
-        self.assert_just_now(json.loads(self.ask("/kamera/pass", name)[2])["loggedInAt"])
+        setup = json.loads(self.ask("/kamera/pass", name)[2])
+        self.assert_just_now(setup["loggedInAt"])
+        self.assertEqual(setup["picturesAt"], [self.newest()["receivedAt"]], "when it came, and nothing else of it")
 
         picture = f"/cameras/cam-1/pictures/{self.newest()['id']}"
         for path in (picture, "/cameras/cam-1/newest", "/cameras/cam-1/setup", "/cameras/cam-1/day", "/code/right"):
