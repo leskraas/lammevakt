@@ -24,14 +24,14 @@ export const makeKey = () => randomBytes(32).toString('base64url')
 
 /** Runs the receiver with the clock a test has set, or the machine's own until then. */
 const RECEIVER = `
-import sys, http.server, receiver.progress, receiver.store, receiver.tries
+import sys, http.server, receiver.progress, receiver.store
 from pathlib import Path
 class Clock(receiver.store.datetime):
     @classmethod
     def now(cls, tz=None):
         said = Path(sys.argv[1] + ".clock")
         return cls.fromisoformat(said.read_text()) if said.exists() else super().now(tz)
-receiver.progress.datetime = receiver.store.datetime = receiver.tries.datetime = Clock
+receiver.progress.datetime = receiver.store.datetime = Clock
 said_at = http.server.BaseHTTPRequestHandler.date_time_string
 http.server.BaseHTTPRequestHandler.date_time_string = lambda self, at=None: said_at(self, at or Clock.now().timestamp())
 from receiver.__main__ import main
