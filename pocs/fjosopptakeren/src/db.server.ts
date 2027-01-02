@@ -140,6 +140,20 @@ const SCHEMA = `do $$ begin
   alter table phone add column if not exists wants_lambs boolean not null default true;
   alter table phone add column if not exists wants_limits boolean not null default true;
   alter table phone add column if not exists wants_blind boolean not null default true;
+  -- The clock and the alerts.
+  alter table lambing add column if not exists clock_step int; -- the step whose clock runs, the time it had when it began to, and when that was
+  alter table lambing add column if not exists clock_from timestamptz;
+  alter table lambing add column if not exists clock_at timestamptz;
+  alter table alert add column if not exists missing int[] not null default '{}'; -- the phones it did not reach
+  alter table alert add column if not exists again int[] not null default '{}'; -- the persons who had it once more, since nobody answered
+  alter table alert add column if not exists rings boolean not null default false; -- the emergency alert may be ringing, and must be asked about or called off
+  alter table alert drop constraint if exists alert_lambing_id_key_moment_key;
+  create unique index if not exists alert_once on alert (lambing_id, key, moment, due_at); -- a step that gets another time has other moments
+  alter table farm add column if not exists busy_until timestamptz; -- one server at a time sends the alerts
+  alter table farm add column if not exists reported_at timestamptz; -- when it was told that the silent test is passed
+  alter table farm add column if not exists judged_at timestamptz; -- when it was last looked at whether it is
+  alter table phone add column if not exists told_blind timestamptz; -- as told_gap and told_end, for when nobody could look for lambs
+  alter table phone add column if not exists told_sighted timestamptz;
   create table if not exists undone_mark (like mark, undone_at timestamptz not null default now()); -- a mark with a key, so that «Angre» can put it back
 end $$`
 
@@ -166,7 +180,8 @@ const withTable = () =>
 async function connect(given = '', name = 'DATABASE_URL'): Promise<Database> {
   const url = given.trim()
   if (url === 'memory') return inMemory()
-  if (url.startsWith('/') && (process.env.DATABASE_URL ?? '').trim() === 'memory') return inMemory(url)
+  if (url.startsWith('memory:/')) return inMemory(url.slice(7)) // the demo fills one beforehand
+  if (url.startsWith('/') && (process.env.DATABASE_URL ?? '').trim().startsWith('memory')) return inMemory(url)
   // Read as the driver reads it, by the stricter rules for http: addresses.
   if (!/^postgres(ql)?:\/\//.test(url) || !URL.canParse(url.replace(/^postgres(ql)?:/, 'http:'))) throw new Error(`${name} must be set to a postgres:// address`)
   const sql = neon(url)
@@ -281,28 +296,37 @@ export async function findPhone(endpoint: string, access?: number) {
   return phone as Reachable | undefined
 }
 
-/** The phones that have not been told of this gap, or of its end when it has one. None whose person is removed, so «Angre» gives them back. One without a person only when `farm`: a phone with the farm's code is let in. */
-export const phonesToTell = (from: number, to: number | null, farm: boolean) =>
-  read(
+/** What a phone wants alerts about: a new lamb, a limit, or pictures that stop. */
+export const WANTS = { lambs: 'wants_lambs', limits: 'wants_limits', blind: 'wants_blind' } as const
+/** What a phone has been told last about each kind of blindness: when it began, and when it was over. */
+const TOLD = { gap: ['told_gap', 'told_end', WANTS.blind], look: ['told_blind', 'told_sighted', WANTS.lambs] } as const
+export type Blindness = keyof typeof TOLD
+
+/** The phones of those who are in, so «Angre» gives a removed one's back. One without a person only when `farm`: a phone with the farm's code is let in. */
+const IN = (n: number) => `phone left join access on access.id = access_id left join person on person.id = person_id where removed_at is null and (access_id is not null or $${n}::boolean)`
+
+/** The phones that want to know, and have not been told of this time without sight, or of its end when it has one. */
+export const phonesToTell = (kind: Blindness, from: number, to: number | null, farm: boolean) => {
+  const [began, ended, wants] = TOLD[kind]
+  return read(
     'The phones are not read',
-    `select phone.id, endpoint, p256dh, auth from phone left join access on access.id = access_id left join person on person.id = person_id
-     where removed_at is null and (access_id is not null or $3::boolean) and (told_gap is distinct from $1::timestamptz or ($2::timestamptz is not null and told_end is distinct from $2::timestamptz))`,
+    `select phone.id, endpoint, p256dh, auth from ${IN(3)} and ${wants} and (${began} is distinct from $1::timestamptz or ($2::timestamptz is not null and ${ended} is distinct from $2::timestamptz))`,
     [new Date(from).toISOString(), to && new Date(to).toISOString(), farm],
     LIST_PATIENCE,
   ) as Promise<Reachable[]>
+}
 
-/** The phones of everybody who is in, but for one person's. */
-export const phonesBut = (person: number | null, farm: boolean) =>
+/** Every phone of those who are in, with whose it is and what it wants. */
+export const allPhones = (farm: boolean) =>
   read(
     'The phones are not read',
-    `select phone.id, endpoint, p256dh, auth from phone left join access on access.id = access_id left join person on person.id = person_id
-     where removed_at is null and (access_id is not null or $2::boolean) and ($1::int is null or person.id is distinct from $1::int)`,
-    [person, farm],
+    `select phone.id, endpoint, p256dh, auth, person.id as person, wants_lambs as lambs, wants_limits as limits from ${IN(1)}`,
+    [farm],
     LIST_PATIENCE,
-  ) as Promise<Reachable[]>
+  ) as Promise<(Reachable & { person: number | null; lambs: boolean; limits: boolean })[]>
 
-export const markTold = (ids: number[], from: number, to: number | null) =>
-  change('Who was told is not stored', database(), 'update phone set told_gap = $2, told_end = $3 where id = any($1::int[])', [ids, new Date(from).toISOString(), to && new Date(to).toISOString()])
+export const markTold = (kind: Blindness, ids: number[], from: number, to: number | null) =>
+  change('Who was told is not stored', database(), `update phone set ${TOLD[kind][0]} = $2, ${TOLD[kind][1]} = $3 where id = any($1::int[])`, [ids, new Date(from).toISOString(), to && new Date(to).toISOString()])
 
 export const forgetPhones = (endpoints: string[]) => change('The phone is not forgotten', database(), 'delete from phone where endpoint = any($1::text[])', [endpoints], isBehind)
 

@@ -26,9 +26,16 @@ in the drawn pictures, the app alerts both, and «Jeg tar den» shows on the oth
 camera to set up and turn, on this machine's own address on the home network. The same page opened from «Koble til kamera» does not work there. The camera, Claude, the push services and the emergency alert are
 stand-ins, which the pages say. Nothing leaves the machine. In the one file the lamb is played, not found.
 
+`pnpm demo stille` is the silent test: lamb alerts off, with eight made-up nights behind it. Both print how to have a limit passed, the model fall silent and no alert get through.
+
+**The clock** (ADR 0013). `src/due.ts` says what is due and when something is due next: a Nortura limit, the next person after 5 minutes without an answer, or noon for the silent
+test. After every change `src/alarm.server.ts` gives the receiver the lambings and that one time, and the receiver calls `/klokka` then, and every 30 seconds until all is done. An
+alert is a row before it is sent, so what was not sent is on the lambing's page. One server at a time sends. **The silent test** is counted in `src/silentTest.ts`, from the notes, the
+marks and the receiver's `/cameras/<camera>/looked`, and shown on «Varsler», «Lam den fant» (`/varsler/lam`).
+
 **Lambings** (#202, under way). The receiver asks the model how many lambs it sees (`receiver/receiver/look.py`, ADR 0012), and tells the app at `/lam`.
 Every rule is in `src/lambing.ts`, and `runAction` in `src/actions.server.ts` is the only way to change one. The receiver keeps the lambings under way, so the
-pages ask it and not the database. It looks only with `key` and `sees_barn` under `[look]` in its settings, and the app alerts about a lamb only with
+pages ask it and not the database. «Fjøset» says so when it can't look (`/leter`). It looks only with `key` and `sees_barn` under `[look]` in its settings, and the app alerts about a lamb only with
 `LAMB_ALERTS=yes`. Neither is set as delivered.
 
 ## The page
@@ -126,6 +133,8 @@ For the owner, in this order:
    | `FODSELSURET_DATABASE_URL` | the address of Fødselsuret's database, only while its lambings are copied. The app only reads it |
    | `VAPID_PUBLIC_KEY` | the public key of the pair for alerts. Not secret: each phone gets it. For production only |
    | `VAPID_PRIVATE_KEY` | the private key of the same pair. **Secret**: enter it here and nowhere else. For production only |
+   | `LAMB_ALERTS` | `yes` turns alerts about new lambs on. Leave it out until the silent test is passed. Limits on a lambing are alerted about without it |
+   | `PUSHOVER_TOKEN`, `PUSHOVER_USER` | the emergency alert, which rings every minute until somebody answers ([Pushover](https://pushover.net), about 5 dollars once for each kind of phone). An application's token, and the key of the person or the group it rings. **Secret**. Without both it is off. Then tap «Prøv» beside «Nødvarsel» on «Varsler» |
    | `ANTHROPIC_API_KEY`, `CLAUDE_SEES_BARN` | can wait: see «Let Claude see the barn» |
 
    Make the pair on your own machine, once, and copy each key into its setting:
@@ -225,6 +234,7 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 | `200 {"camera": "cam-1", "now": "…", "pictures": [{…}, …], "before": {…}, "after": {…}}` | from `/cameras/cam-1/ten-minutes/2027-04-07T00:20Z`, in UTC: every picture in the ten minutes in the order received; `before` and `after` are the pictures on each side, also across a gap, or `null` when there is none, and `before` also when it is from before the last 24 hours |
 | `200 {"now": "…", "first": "…", "pictures": [["2026-12-22T09:46:20.303Z", 350000], …]}` | from `/cameras/cam-1/week`: the clock, when the first picture ever came, and the time and bytes of each from the last 8 days, after the last one before them, which has `null` for its bytes |
 | `200 {"camera": "cam-1", "ftp": {"port": 2121, "user": "cam-1", "password": "…"}, "loggedInAt": "…", "wrongPasswordAt": "…", "notStored": {"at": "…", "reason": "over 5 MB"}}` | from `/cameras/cam-1/setup`: what the camera needs, and the last time the account logged in, was refused for a wrong password, and sent a file that was not stored, with the log's reason. Each is `null` until it has happened, and again after a restart. A login with a name no account has shows nowhere |
+| `200 {"camera": "cam-1", "on": true, "since": "…", "blind": [{"from": "…", "to": "…"}, …]}` | from `/cameras/cam-1/looked`: whether lambs are looked for, since when, and each time over 10 minutes that nothing could be judged since, oldest first, with `"to": null` while it goes on |
 | `404 {"error": "unknown address"}` | no such address, or not a real ten minutes |
 | `404 {"error": "unknown picture"}` | this camera has no picture with that id |
 | `404 {"error": "unknown camera"}` | no account has that name |
@@ -235,13 +245,7 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 `POST /cameras/cam-1/pass` with `{"host": "<the receiver's name>", "app": "<the app's address>"}` gives `{"address": "…", "pass": "…"}`,
 `400` without both of them, or `409` without a `passive_address`. For 15 minutes, or until a restart, the pass opens `GET /kamera/pass`: the upload account and its logins.
 
-After a try of the farm's code an app from before #201 sends `POST /code/right` or `POST /code/wrong`, never the code itself:
-
-| Answer | Means |
-| --- | --- |
-| `200 {"answer": "in", "until": null}` | let the phone in |
-| `200 {"answer": "wrong", "until": null}` | it was wrong, and has been counted |
-| `200 {"answer": "refused", "until": "2027-04-07T01:22:20.000Z"}` | too many wrong ones: no code is taken before `until` |
+The answer about the newest picture also has `looking`: `{"on": false}`, or with when the last picture that could be judged came, and since when and why nobody can look now.
 
 ### Alerts
 

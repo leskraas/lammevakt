@@ -20,7 +20,8 @@ port = 8080
 app = ""            # the app's address, "https://app.example.no". Empty: no alerts are sent
 minutes = 10
 
-# Looking for lambs. No picture is sent to the model without both the key and the yes (ADR 0012).
+# Looking for lambs. No picture is sent to the model without both the key and the yes (ADR 0012). On the machine:
+# sudo lammevakt-modell
 [look]
 key = ""            # the model's key, from a workspace of its own with a spending limit
 sees_barn = ""      # "yes", only when both the owner and the farmer have said yes to it

@@ -78,6 +78,18 @@ ssh -t ubuntu@$HOST sudo lammevakt-hent-fodsler
 It copies every lambing with its steps, and says how many there are on each side. Run it as often as you like: a
 lambing somebody has changed in Lammevakt since is left as it is, and named. Nothing is changed in Fødselsuret.
 
+### Looking for lambs
+
+Only when both you and the farmer have said yes to sending pictures from the barn to Claude. Make a key in a workspace of its own with a spending
+limit ([Claude Console](https://platform.claude.com/settings/keys)), and run:
+
+```bash
+ssh -t ubuntu@$HOST sudo lammevakt-modell
+```
+
+It asks for both yeses and for the key, which it doesn't show, and starts the receiver again. Run it once more to turn the looking off or change the key.
+It costs at most `dollars_a_day` under `[look]`, 1 unless you change it. A lamb it finds is only noted until `LAMB_ALERTS` is `yes` in Vercel.
+
 ## 3. Check it from your own computer
 
 ```bash

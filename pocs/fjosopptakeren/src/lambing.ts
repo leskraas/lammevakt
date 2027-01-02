@@ -6,9 +6,21 @@ import { clockTime, HOUR, inNorway, MINUTE, timeOf } from './times'
 export type StepKind = 'started' | 'water_bag' | 'lamb' | 'finished'
 /** One thing logged. `from`: it came between two pictures, and this is the first of them. `late`: a lamb logged more than an hour after it came, so no clock runs. `key`: the tap, the mark or the sighting it came with. `madeAt`: when it was logged. `corrected`: who gave it another time. */
 export type Step = { id: number; lambing: number; kind: StepKind; at: number; madeAt: number; corrected?: string; from?: number; late?: boolean; key?: string; camera?: boolean; by?: string; sighting?: string; picture?: string }
-export type Lambing = { id: number; key: string; name?: string; steps: Step[]; taken?: { person: number; by: string; at: number; accesses: number[] } }
-/** The lambings as they are. `number` rises with every change. `undone`: the steps taken back. */
-export type State = { number: number; lambings: Lambing[]; undone: { key: string; lambing: number; step: number }[] }
+/** `clockAt`: when the clock that runs now began to run, so that a moment from before it gives no alert. */
+export type Lambing = { id: number; key: string; name?: string; steps: Step[]; clockAt?: number; taken?: { person: number; by: string; at: number; accesses: number[] } }
+/**
+ * An alert about a lambing, written before anything is sent (ADR 0013). `key`: of the step it is about. `moment`: «born», or which limit is near or passed.
+ * `sent`: when the first phone had it. `missing`: the phones it did not reach. `again`: who has had it once more, since nobody answered. `stopped`: nobody is
+ * to have it any more. `rings`: the emergency alert with this `receipt` may be ringing.
+ */
+export type Alert = {
+  id: number; lambing: number; key: string; moment: string; due: number; title: string; body: string; picture?: string
+  sent?: number; got: number[]; missing: number[]; again: number[]; answered?: number; stopped?: number; notSent?: 'failed' | 'missed' | 'nobody'; receipt?: string; rings?: boolean
+}
+/** Somebody who is in with alerts on, and about what. */
+export type Reached = { id: number; name: string; lambs: boolean; limits: boolean }
+/** The lambings as they are. `number` rises with every change. `undone`: the steps taken back. `alerts`: those that are not over, and the last days'. `people`: in the order of «Hvem er med». */
+export type State = { number: number; lambings: Lambing[]; undone: { key: string; lambing: number; step: number }[]; alerts: Alert[]; people: Reached[] }
 
 export type Actor = { person: number } | 'camera'
 
@@ -18,6 +30,8 @@ export type Inputs = {
   water_bag: { key: string; at: number; lambing: number }
   /** `lambing`: the one whose page it was logged on. The rest counts only from the camera: the picture before it, and how many were seen at once. */
   lamb: { key: string; at: number; lambing?: number; from?: number; lambs?: number }
+  /** «Stemmer» on a silent note: what the camera saw, and a person says is right. */
+  confirm: { key: string; at: number; from?: number; lambs?: number }
   /** Only a person ends a lambing. */
   finish: { key: string; at: number; lambing: number }
   /** `isBack`: «Angre» gives the step the time it had, with the `from` it had. */
@@ -44,8 +58,11 @@ export type Write =
   | { do: 'time'; lambing: number; step: number; at: number; from?: number; late: boolean; by: number | null }
   | { do: 'name'; lambing: number; name: string | null }
   | { do: 'take'; lambing: number; person: number }
-  | { do: 'give_back'; lambing: number }
+  /** `reopen`: the alerts that were answered with it, and are about the clock that still runs. */
+  | { do: 'give_back'; lambing: number; reopen: number[] }
   | { do: 'alert'; lambing: number | string; key: string; title: string; body: string }
+  /** A limit is near or passed. `missed`: it is too late to say so, as another has come since. */
+  | { do: 'due'; lambing: number; key: string; moment: string; at: number; title: string; body: string; missed: boolean }
 
 /** A rule said no, so the same again changes nothing. */
 export type Refused = { refused: 'finished' | 'taken' | 'unknown' | 'future' | 'out of order' | 'not the camera’s' }
@@ -59,7 +76,7 @@ const AHEAD = MINUTE
 
 /** By the minute they are about, then as they were logged. The last one decides the clock. */
 export const inOrder = <One extends Pick<Step, 'id' | 'at'>>(steps: One[]) => [...steps].sort((a, b) => minuteOf(a.at) - minuteOf(b.at) || a.id - b.id)
-const lastOf = ({ steps }: Lambing) => inOrder(steps).at(-1)
+export const lastOf = ({ steps }: Lambing) => inOrder(steps).at(-1)
 const isUnderWay = (lambing: Lambing) => lambing.steps.length > 0 && !lambing.steps.some(({ kind }) => kind === 'finished')
 /** When something was last logged on a lambing, whenever it was about. */
 const loggedLast = ({ steps }: Lambing) => Math.max(...steps.map(({ madeAt }) => madeAt))
@@ -67,7 +84,7 @@ const loggedLast = ({ steps }: Lambing) => Math.max(...steps.map(({ madeAt }) =>
 const isThere = ({ steps }: Lambing) => steps.some(({ kind }) => kind !== 'finished')
 /** The first moment it can have been. */
 export const earliest = ({ at, from = at }: Pick<Step, 'at' | 'from'>) => from
-const minuteOf = (at: number) => Math.floor(at / MINUTE)
+export const minuteOf = (at: number) => Math.floor(at / MINUTE)
 
 /** Where a lamb goes when nobody has said: the lambing where something was logged last, or none. */
 function belongsTo(lambings: Lambing[], at: number, late: boolean) {
@@ -94,21 +111,28 @@ export const isAllowed = (at: number, { from = -Infinity, to }: { from?: number;
 /** At most 40 characters on one line, or nothing. */
 const clean = (name = '') => name.normalize('NFC').replace(/[\p{Cc}\p{Cf}\s]+/gu, ' ').trim().slice(0, 40).trim() || undefined
 
-function lamb({ lambings }: State, who: Actor, input: Inputs['lamb'], now: number): Write[] | Refused {
-  const camera = who === 'camera'
+/** An alert that somebody is still to answer. */
+export const isOpen = ({ stopped }: Alert) => stopped === undefined
+const openOf = ({ alerts }: State, lambing: number) => alerts.filter((alert) => alert.lambing === lambing && isOpen(alert))
+
+/** The lambings whose steps a change touches: what was alerted about before it is over, and another clock may run. */
+export const touchedBy = (writes: Write[]) => writes.flatMap((write) => (['step', 'undo', 'redo', 'time'].includes(write.do) && 'lambing' in write && typeof write.lambing === 'number' ? [write.lambing] : []))
+
+/** `isSeen`: the camera saw it, also when it is a person who says so. */
+function lamb({ lambings }: State, who: Actor, input: Inputs['lamb'], now: number, isSeen = who === 'camera'): Write[] | Refused {
   const { key, lambing: id } = input
   const at = Math.min(input.at, now) // a phone's clock can be ahead
-  const { from, lambs = 1 } = camera ? input : {}
+  const { from, lambs = 1 } = isSeen ? input : {}
   const late = now - at > LATE
   const given = id === undefined ? undefined : lambings.find((one) => one.id === id)
   if (id !== undefined && !given) return { refused: 'unknown' }
   if (given && !isUnderWay(given)) return { refused: 'finished' }
 
-  const writes: Write[] = camera ? [] : [{ do: 'mark', key, at: input.at }]
+  const writes: Write[] = isSeen ? [] : [{ do: 'mark', key, at: input.at }]
   // Two people marked the same picture: that is one lamb.
-  if (!camera && id === undefined && lambings.some(({ steps }) => steps.some((step) => step.kind === 'lamb' && step.at === at))) return writes
+  if (!isSeen && id === undefined && lambings.some(({ steps }) => steps.some((step) => step.kind === 'lamb' && step.at === at))) return writes
   let left = lambs
-  if (camera) {
+  if (isSeen) {
     // The farmer often taps before two looks have seen it.
     const own = lambings.flatMap(({ steps }) => steps).filter((step) => step.kind === 'lamb' && !step.camera && !step.sighting && step.at >= at - LATE)
     for (const step of own.slice(0, left)) writes.push({ do: 'match', step: step.id, key })
@@ -116,10 +140,10 @@ function lamb({ lambings }: State, who: Actor, input: Inputs['lamb'], now: numbe
     if (!left) return writes
   }
   const there = given ?? belongsTo(lambings, at, late)
-  if (!there) writes.push({ do: 'open', key, takenBy: camera ? undefined : who.person })
+  if (!there) writes.push({ do: 'open', key, takenBy: who === 'camera' ? undefined : who.person })
   const lambing = there?.id ?? key
   for (let i = 0; i < left; i++) writes.push({ do: 'step', lambing, kind: 'lamb', at, from, late, key })
-  if (camera) writes.push({ do: 'alert', lambing, key, ...lambAlert(left, from, at) })
+  if (who === 'camera') writes.push({ do: 'alert', lambing, key, ...lambAlert(left, from, at) })
   return writes
 }
 
@@ -131,10 +155,12 @@ export function decide(state: State, name: ActionName, who: Actor, input: any, n
   const withKey = (key: string) => lambings.filter(({ steps }) => steps.some((step) => step.key === key))
   if ('at' in input) {
     if (input.at > now + AHEAD && !(name === 'lamb' && who !== 'camera')) return { refused: 'future' }
+    if (name === 'confirm' && undone.some(({ key }) => key === input.key)) return [{ do: 'redo', lambing: undone.find(({ key }) => key === input.key)!.lambing, key: input.key }]
     if (input.key && (undone.some(({ key }) => key === input.key) || withKey(input.key).length)) return []
   }
   switch (name) {
     case 'lamb': return lamb(state, who, input, now)
+    case 'confirm': return lamb(state, who, input, now, true)
     case 'start': {
       const { key, at, name: called } = input as Inputs['start']
       return [{ do: 'open', key, name: clean(called), takenBy: (who as { person: number }).person }, { do: 'step', lambing: key, kind: 'started', at, key }]
@@ -167,8 +193,13 @@ export function decide(state: State, name: ActionName, who: Actor, input: any, n
       const mine = lambings.find(({ id }) => id === input.lambing)
       const { person } = who as { person: number }
       if (!mine || !mine.steps.length) return { refused: 'unknown' }
-      if (name === 'give_back') return mine.taken?.person === person ? [{ do: 'give_back', lambing: mine.id }] : []
-      if (mine.taken) return mine.taken.person === person ? [] : { refused: 'taken' }
+      if (name === 'give_back') {
+        const { taken } = mine
+        if (taken?.person !== person) return []
+        return [{ do: 'give_back', lambing: mine.id, reopen: state.alerts.filter((alert) => alert.lambing === mine.id && alert.answered === taken.at && alert.key === lastOf(mine)!.key).map(({ id }) => id).slice(-1) }]
+      }
+      // A new alert asks anew, whoever took the one before.
+      if (mine.taken && !openOf(state, mine.id).length) return mine.taken.person === person ? [] : { refused: 'taken' }
       return isUnderWay(mine) ? [{ do: 'take', lambing: mine.id, person }] : { refused: 'finished' }
     }
     case 'take_back': {
@@ -199,7 +230,12 @@ export type Shown = {
   seen?: string
   /** The picture the last lamb was seen in. */
   picture?: string
+  /** Who answered last. */
   taken?: { by: string; at: number; mine: boolean }
+  /** An alert has come that nobody has answered. */
+  asks?: boolean
+  /** When an alert was due that is not sent yet. */
+  unsent?: number
 }
 /** As the receiver has it. `accesses`: the phones of the one who has taken it, so that each phone can be told «Du» without asking the database. */
 export type Copied = Omit<Shown, 'taken'> & { taken?: { by: string; at: number; accesses: number[] } }
@@ -207,17 +243,21 @@ export type Copied = Omit<Shown, 'taken'> & { taken?: { by: string; at: number; 
 /** A lambing without a name is called by when it began. */
 export const nameOf = ({ name, steps }: Pick<Lambing, 'name' | 'steps'>) => name ?? `Lamming ${timeOf(inOrder(steps)[0].at)}`
 
+/** How long after the last step a lambing is no longer shown as going on. */
+export const FORGOTTEN = 24 * HOUR
 /** «Fjøset» forgets one nobody has logged on for a day. It is under way on «Fødsler» until somebody ends it. */
-const isOnBarn = (lambing: Lambing, now: number) => isUnderWay(lambing) && lastOf(lambing)!.at > now - 24 * HOUR
+export const isOnBarn = (lambing: Lambing, now: number) => isUnderWay(lambing) && lastOf(lambing)!.at > now - FORGOTTEN
 
 /** The lambings under way, the one where something was logged last first. */
-export function underWay({ lambings }: State, now: number): Copied[] {
-  return lambings.filter((lambing) => isOnBarn(lambing, now)).sort((a, b) => loggedLast(b) - loggedLast(a)).map((lambing) => {
+export function underWay(state: State, now: number): Copied[] {
+  return state.lambings.filter((lambing) => isOnBarn(lambing, now)).sort((a, b) => loggedLast(b) - loggedLast(a)).map((lambing) => {
     const steps = inOrder(lambing.steps), lambs = steps.filter(({ kind }) => kind === 'lamb'), last = lambs.at(-1) ?? steps.at(-1)!
+    const open = openOf(state, lambing.id), isLate = ({ sent, notSent, due }: Alert) => sent === undefined && (notSent === 'failed' || due < now - MINUTE)
     return {
       id: lambing.id, name: nameOf(lambing), lambs: lambs.length, steps: steps.map(({ kind, at, from, late, madeAt }) => ({ kind, at, from, late, madeAt })),
       by: last.camera ? null : last.by ?? '', seen: last.camera ? last.key : undefined, picture: last.picture,
       taken: lambing.taken && { by: lambing.taken.by, at: lambing.taken.at, accesses: lambing.taken.accesses },
+      asks: open.some(({ sent }) => sent !== undefined) || undefined, unsent: open.find(isLate)?.due,
     }
   })
 }

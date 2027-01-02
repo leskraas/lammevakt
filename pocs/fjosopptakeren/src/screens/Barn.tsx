@@ -7,12 +7,31 @@ import { Chip, NoContact, NoPicture, Num, Picture, PictureWaits } from '../parts
 import type { Status } from '../status'
 import { Way } from '../way'
 
+/** Pictures come, and nobody can look for lambs in them. `for`: how long, in ms. `until`: when it is looked again, when that is known. */
+export type NotLooking = { why: 'no answer' | 'unclear' | 'limit'; for: number; since: string; until?: string }
+const WHY = {
+  'no answer': 'Bildene kommer, men det som ser etter lam, svarer ikke.',
+  unclear: 'Bildene kommer, men det går ikke å se om det er lam i dem.',
+  limit: 'Dagens grense for kostnad er nådd. Bildene kommer som før.',
+}
+/** How long without looking gives an alert, in minutes. */
+const LIMIT = 10
+const NotLookingCard = ({ why, for: ms, since, until }: NotLooking) => (
+  <div className="lv-glass" role="status">
+    {why === 'limit' ? <p><b>Leter ikke etter lam nå</b></p> : <Num minutes={Math.floor(ms / 60_000)} hours words="uten å lete etter lam" over={ms >= LIMIT * 60_000} />}
+    <p className="lv-facts"><span>Siden {since}</span><span className="lv-muted">{why === 'limit' ? until && `Igjen fra ${until}` : `Grense ${LIMIT} min`}</span></p>
+    <p className="lv-muted lv-small lv-after">{WHY[why]}</p>
+  </div>
+)
+
 type Props = {
   status: Status
   /** The newest picture. `copy` is what lies behind the page; without it the picture itself does. */
   picture?: { src: string; alt: string; old?: string; copy?: string; ratio?: number }
   /** The strip of the last eight hours. */
   hours: ReactNode
+  /** It stands in the strip's place while pictures come. */
+  notLooking?: NotLooking
   /** The lambing under way. */
   lambing?: { id: number; name: string; clock?: Reading }
   /** What was just stored, or waits to be. It takes the place above the marks from all else. */
@@ -27,7 +46,7 @@ type Props = {
 }
 
 /** «Fjøset»: the newest picture, how old it is, and whether any were missing. */
-export function Barn({ status, picture, hours, lambing, slip, again, noAlertsOn, isOn, marks }: Props) {
+export function Barn({ status, picture, hours, notLooking, lambing, slip, again, noAlertsOn, isOn, marks }: Props) {
   const { state } = status
   const isEmpty = state === 'empty'
   const alertsOff = noAlertsOn && <Way className="lv-slip" to="/varsler">{bellOff}<p>{noAlertsOn === 'PC-en' ? 'Denne PC-en' : 'Denne telefonen'} får ingen varsler</p><span className="lv-word">{isOn ? 'Se hvorfor' : 'Slå på'}</span></Way>
@@ -50,7 +69,7 @@ export function Barn({ status, picture, hours, lambing, slip, again, noAlertsOn,
         )}
         {state === 'silent' && <NoContact last={status.last} />}
         {isEmpty && <div><h2 className="lv-say">Kameraet er ikke koblet til.</h2><p className="lv-muted lv-after">Det tar noen minutter i fjøset, med kameraet på.</p></div>}
-        {state !== 'silent' && !isEmpty && hours}
+        {state !== 'silent' && !isEmpty && (state === 'seeing' && notLooking ? <NotLookingCard {...notLooking} /> : hours)}
         {next && alertsOff}
       </div>
     </Frame>

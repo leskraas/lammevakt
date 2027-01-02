@@ -47,6 +47,7 @@ def summary(run):
     """The run in one table row, by column. The report holds the same numbers."""
     rows = scored(run)
     without, season = _answered_without(rows), _cost_a_season(run)
+    asks_pawing = run["wording"] != "count"
     sizes = sorted({len(row["pictures"]) for row in rows})
     if without:
         alarms = f"{_a_night(without, run['questions_a_night'])} ({len(_says(without, 'lamb', 'yes'))} of {len(without)})"
@@ -59,8 +60,8 @@ def summary(run):
         "Lambs found": _seen_of("lamb", "yes", rows),
         "False alarms per night": alarms,
         "Posture right": _right_in_all("posture", rows),
-        "Pawing seen": _seen_of("pawing", "yes", rows),
-        "Pawing claimed where there was none": _claimed_pawing(rows),
+        "Pawing seen": _seen_of("pawing", "yes", rows) if asks_pawing else "not asked",
+        "Pawing claimed where there was none": _claimed_pawing(rows) if asks_pawing else "not asked",
         "Cost per season": f"${season:.2f}" if season is not None else "not known" if "price" in run else "nothing paid",
         "Outcome": outcome_of(run)[0],
     }
@@ -78,6 +79,7 @@ def report(run):
         why.removesuffix(".") + ".",
         "",
         *(["- The question about the lamb was turned round. Its answers are turned back here."] if run["wording"] == "turned" else []),
+        *(["- The barn's own question: how many lambs there are. 1 or more is a yes. It doesn't ask about pawing."] if run["wording"] == "count" else []),
         f"- Pictures used: {len(used)}",
         f"- Clips used: {len(clips)} (pictures from no clip: {loose})",
         *(_no_answers(run["pictures"]) if paid else []),
@@ -91,6 +93,8 @@ def report(run):
         *_false_alarms(_answered_without(rows), run["questions_a_night"], noun(run)),
     ]
     for question, values in QUESTIONS.items():
+        if question == "pawing" and run["wording"] == "count":
+            continue
         lines += ["", f"## {question.capitalize()}", "", *_score(question, values, rows)]
         if question == "pawing":
             lines += [f"- Claimed where there was none: {_claimed_pawing(rows)}"]
@@ -98,7 +102,7 @@ def report(run):
         (row["picture"], row["kind"], question, row[question], row["given"][question])
         for row in rows
         for question in QUESTIONS
-        if row[question] and row["given"][question] != row[question]
+        if row[question] and row["given"][question] != row[question] and not (question == "pawing" and run["wording"] == "count")
     ]
     lines += ["", "## Wrong pictures", ""]
     if wrong:

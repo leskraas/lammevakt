@@ -2,15 +2,18 @@ import { createServerFn } from '@tanstack/react-start'
 import { lookAtPicture, mayLook } from './claude.server'
 import { setResponseHeader } from '@tanstack/react-start/server'
 import type { Who } from './door.server'
+import { alertSettings, changeAlerts, type AlertSettings, type Switch } from './alertSettings.server'
 import { dropMark, findMark, forgetPhones, listMarks, storeMark, storePhone } from './db.server'
 import { accessOf } from './access.server'
-import { runAction, toTold } from './actions.server'
-import { sendTest } from './alerts.server'
+import { answerNote, runAction, toTold } from './actions.server'
+import { lambAlertsAreOn, sendTest } from './alerts.server'
 import { keyPair } from './keyPair.server'
 import { countSeason, findBorn, listBorn } from './births.server'
 import { joined, seenBy, type Copied, type Inputs, type Shown } from './lambing'
 import { numbers, type Day } from './numbers'
+import { emergencyIsOn, ring } from './pushover.server'
 import { askCamera, farmCamera, helperPageUrl, receiverHost, toTime } from './receiver.server'
+import { countSilent } from './silentTest.server'
 import { isTen } from './times'
 
 export type { Sight } from './claude.server'
@@ -24,18 +27,26 @@ const toGap = ({ from, to }: { from: string; to: string | null }): Gap => ({ fro
 const toPicture = ({ id, receivedAt }: Told): Picture => ({ id, receivedAt: toTime(receivedAt) })
 
 /** The camera's newest picture, or null before the first, and what the receiver's own clock says now. `isFirst`: the camera never sent one before it. `alertMinutes`: how many minutes without a picture give an alert, or null when the receiver sends none. */
-export type Newest = { picture: (Picture & { isFirst: boolean }) | null; now: number; alertMinutes: number | null; underWay: UnderWay }
+export type Newest = { picture: (Picture & { isFirst: boolean }) | null; now: number; alertMinutes: number | null; underWay: UnderWay; looking: Looking | null }
 
-/** The lambings under way, as this phone sees them. `number` rises with every change, so an older answer never undoes a newer one. */
-export type UnderWay = { number: number; lambings: Shown[] }
+/** How the looking for lambs goes, from the receiver. `lastAt`: when the last picture that could be judged came. `blind`: nobody can look now, since when and why, and when it is looked again when that is known. */
+export type Looking = { lastAt?: number; blind?: { from: number; why: 'no answer' | 'unclear' | 'limit'; until?: number } }
+type ToldLooking = { on: boolean; lastAt?: string | null; blind?: { from: string; why: 'no answer' | 'unclear' | 'limit'; until: string | null } | null }
+/** Null when nobody looks, or the receiver is from before it could. */
+const toLooking = (told?: ToldLooking): Looking | null =>
+  told?.on ? { lastAt: told.lastAt ? toTime(told.lastAt) : undefined, blind: told.blind ? { from: toTime(told.blind.from), why: told.blind.why, until: told.blind.until ? toTime(told.blind.until) : undefined } : undefined } : null
+
+/** The lambings under way, as this phone sees them. `number` rises with every change, so an older answer never undoes a newer one. `isReady`: false after a change the receiver could not be told of, so that the next alert may not come. */
+export type UnderWay = { number: number; lambings: Shown[]; isReady?: boolean }
 
 const askNewest = (who: Who | undefined) =>
   askCamera('newest', async (answer): Promise<Newest> => {
-    const { picture, alertMinutes, underWay } = await answer.json()
+    const { picture, alertMinutes, underWay, looking } = await answer.json()
     return {
       picture: picture && { ...toPicture(picture), isFirst: picture.isFirst === true }, now: toTime(answer.headers.get('date')),
       alertMinutes: Number.isInteger(alertMinutes) ? alertMinutes : null, // missing from a receiver from before the alerts
       underWay: underWay ? { number: underWay.number, lambings: seenBy(accessIn(who), underWay.lambings as Copied[]) } : { number: -1, lambings: [] },
+      looking: toLooking(looking),
     }
   })
 
@@ -191,6 +202,39 @@ export const act = createServerFn({ method: 'POST' })
     const lambing = 'key' in input ? state.lambings.find(({ steps }) => steps.some(({ key }) => key === input.key))?.id : undefined
     return { ...toTold(state, access), lambing }
   })
+
+/** What a person says of a silent note, by its key: «Stemmer» (true) logs the lamb, «Stemmer ikke» (false) doesn't, and null takes the answer back. Safe to send twice. */
+export const sayOfNote = createServerFn({ method: 'POST' })
+  .validator(({ key, isRight }: { key: string; isRight: boolean | null }) => {
+    if (typeof key !== 'string' || ![true, false, null].includes(isRight)) throw new Error('Not an answer')
+    return { key, isRight }
+  })
+  .handler(async ({ data: { key, isRight }, context }): Promise<UnderWay> => {
+    const access = accessOf(context.who)
+    return toTold(await answerNote(key, isRight, access), access)
+  })
+
+/** «Lam den fant»: the silent test as it stands. `lambAlerts`: the owner has turned them on. */
+export const silentNumbers = createServerFn().handler(async () => ({ ...(await countSilent()), lambAlerts: lambAlertsAreOn() }))
+
+export type { AlertSettings, Switch }
+/** What «Varsler» shows beside whether this phone has them on. `endpoint`: this phone's address, when it has. */
+export const alertChoices = createServerFn({ method: 'POST' })
+  .validator(({ endpoint }: { endpoint?: string }) => ({ endpoint: endpoint === undefined ? undefined : toPushAddress(endpoint) }))
+  .handler(({ data, context }): Promise<AlertSettings> => alertSettings(data.endpoint, accessIn(context.who)))
+/** Turns one of them on or off: three are the phone's own, and `again` is the farm's. Gives them as they are then. */
+export const chooseAlerts = createServerFn({ method: 'POST' })
+  .validator(({ endpoint, what, on }: { endpoint: string; what: Switch; on: boolean }) => {
+    if (!['lambs', 'limits', 'blind', 'again'].includes(what) || typeof on !== 'boolean') throw new Error('Not a switch')
+    return { endpoint: toPushAddress(endpoint), what, on }
+  })
+  .handler(({ data: { endpoint, what, on }, context }): Promise<AlertSettings> => changeAlerts(endpoint, what, on, accessIn(context.who)))
+/** Has the emergency alert ring as a test, for at most 5 minutes. */
+export const testEmergency = createServerFn({ method: 'POST' }).handler(async ({ context }): Promise<{ sent: boolean }> => {
+  accessOf(context.who)
+  if (!emergencyIsOn()) return { sent: false }
+  return ring({ title: 'Prøve fra Lammevakt', body: 'Et nødvarsel kommer slik, hvert minutt til noen bekrefter det.' }, true).then(() => ({ sent: true }), () => ({ sent: false })) // the log has why
+})
 
 /** What a phone needs to turn alerts on. */
 export const alertKey = createServerFn().handler(() => keyPair().publicKey)

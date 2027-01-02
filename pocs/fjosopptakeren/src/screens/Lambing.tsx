@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Reading } from '../clock'
 import { Frame } from '../Frame'
-import { chevronRight } from '../icon'
+import { bellOff, chevronRight } from '../icon'
 import { Limit } from '../Limit'
 import { LineOfSteps, Marks, NoPicture, Num, Picture, Slip, type MarkKind } from '../parts'
 
@@ -31,6 +31,8 @@ type Props = {
   onWaterBag?: () => void
   /** What it has come to, when that isn't how many lambs there are. */
   say?: string
+  /** An alert that is not ready, or not sent. */
+  warning?: string
   /** What stands where the clock would, when none runs. */
   noClock?: string
 }
@@ -38,7 +40,7 @@ type Props = {
 const COUNTS = ['Ingen', 'Et', 'To', 'Tre', 'Fire', 'Fem', 'Seks']
 
 /** A lambing under way: the picture first, then the clock, then who has taken it. */
-export const Lambing = ({ name, picture, lambs, by, clock, steps, taken, slip, onTake, onGiveBack, onWrong, onOpen, onDone, onMark, onWaterBag, say, noClock = 'Ingen klokke går.' }: Props) => (
+export const Lambing = ({ name, picture, lambs, by, clock, steps, taken, slip, onTake, onGiveBack, onWrong, onOpen, onDone, onMark, onWaterBag, say, warning, noClock = 'Ingen klokke går.' }: Props) => (
   <Frame
     title={name}
     className="lv-lambing"
@@ -69,6 +71,7 @@ export const Lambing = ({ name, picture, lambs, by, clock, steps, taken, slip, o
           {clock.may && <p className="lv-small lv-may">{clock.may}</p>}
         </> : <p>{noClock}</p>}
       </div>
+      {warning && <p className="lv-warning" role="status">{bellOff}{warning}</p>}
       <LineOfSteps steps={steps} missing="ikke logget" />
     </div>
   </Frame>

@@ -43,12 +43,14 @@ type Props = {
   first?: number
   /** What stands on top instead of the gaps, such as whether an alert has been sent. */
   words?: string
+  /** What stands beside them. */
+  fact?: string
 }
 
 /** The last eight hours: whether pictures came, and the farmer's marks. The words above say the same. */
-export const Strip = memo(({ now, gaps, marks, first, words }: Props) => (
+export const Strip = memo(({ now, gaps, marks, first, words, fact }: Props) => (
   <div className="lv-glass lv-strip">
-    <p className="lv-pair"><b>{words ?? gapWords(now, gaps)}</b>{!words && <span className="lv-muted">siste 8 timer</span>}</p>
+    <p className="lv-pair"><b>{words ?? gapWords(now, gaps)}</b>{(!words || fact) && <span className="lv-muted">{fact ?? 'siste 8 timer'}</span>}</p>
     <svg className="lv-strokes" viewBox="0 0 480 44" preserveAspectRatio="none" role="img" aria-label={`Bilder de siste åtte timene. ${gapWords(now, gaps)}`}>
       {strokes(now, gaps, marks, first).map((kind, i) => <g key={i}>{SHAPES[kind](i * 10 + 3)}</g>)}
     </svg>

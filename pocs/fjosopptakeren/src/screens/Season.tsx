@@ -26,7 +26,7 @@ export function Season({ year, numbers, back, silent, slip }: Props) {
           : <>
             <div>
               <p className="lv-num"><span className="lv-big">{numbers.alerted}</span>{' '}<span>av {numbers.lambings} lamming{numbers.lambings === 1 ? '' : 'er'} varslet</span></p>
-              <p className="lv-facts"><span>{numbers.unseen} ikke sett</span><span className="lv-muted">{numbers.falseAlerts === 1 ? '1 falskt varsel' : `${numbers.falseAlerts} falske varsler`}</span></p>
+              <p className="lv-facts"><span>{numbers.unseen !== undefined && `${numbers.unseen} ikke sett`}</span><span className="lv-muted">{numbers.falseAlerts === 1 ? '1 falskt varsel' : `${numbers.falseAlerts} falske varsler`}</span></p>
             </div>
             {numbers.days.length > 0 && <Days days={numbers.days} />}
           </>)}
