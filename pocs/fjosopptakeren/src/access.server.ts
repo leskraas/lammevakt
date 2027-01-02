@@ -44,7 +44,7 @@ export async function whatIsSeen({ invitation, key }: { invitation?: unknown; ke
     [hashOf(invitation), tapOf(key, invitation)],
   )
   if (!found?.good) return { state: 'used' }
-  return found.by === null ? { state: 'first', lambs: lambAlertsAreOn() } : { state: 'invited', by: found.by }
+  return found.by === null ? { state: 'first', ...(lambAlertsAreOn() && { lambs: true }) } : { state: 'invited', by: found.by }
 }
 
 /** A given name, as it stands on everybody's list, or null. */
