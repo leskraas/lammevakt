@@ -10,7 +10,10 @@ export const NOW = '2027-04-07T06:12:20+02:00'
 export const DEVICES = ['mobile', 'desktop'] as const
 export type Device = (typeof DEVICES)[number]
 
-/** Every screen in the order of the menu, with its states. An `id` is the one the screen has on the master sketch. The state `full` is saved as `<id>.html`. */
+/**
+ * Every screen in the order of the menu, with its states. An `id` is the one the screen has on the master sketch. The state `full` is saved as `<id>.html`.
+ * A link leads to the first screen with its route.
+ */
 const SCREENS: { id: string; title: string; route: string; states: string[] }[] = [
   { id: 'velkommen', title: 'Velkommen', route: '/inn', states: ['full', 'ny', 'invitert'] },
   { id: 'lenke-brukt', title: 'Lenka er brukt', route: '/inn', states: ['full'] },
@@ -37,16 +40,20 @@ const SCREENS: { id: string; title: string; route: string; states: string[] }[] 
   { id: 'pc-ny', title: 'PC eller ny telefon', route: '/folk/pc', states: ['full'] },
   { id: 'slipp-inn', title: 'Slipp inn', route: '/slipp-inn', states: ['full'] },
   { id: 'eks', title: 'Se en natt', route: '/se-en-natt', states: ['full', 'steg-2', 'steg-3', 'steg-4', 'steg-5', 'steg-6', 'steg-7', 'steg-8'] },
-  { id: 'fodselsuret-kode', title: 'Fødselsuret: gårdskoden', route: 'Fødselsuret /', states: ['full', 'feil'] },
   { id: 'fodselsuret', title: 'Fødselsuret: i gang', route: 'Fødselsuret /', states: ['full', 'tom'] },
+  { id: 'fodselsuret-kode', title: 'Fødselsuret: gårdskoden', route: 'Fødselsuret /', states: ['full', 'feil'] },
   { id: 'fodselsuret-fodsel', title: 'Fødselsuret: én fødsel', route: 'Fødselsuret /fodsel/$id', states: ['full', 'ferdig'] },
   { id: 'fodselsuret-ferdige', title: 'Fødselsuret: ferdige', route: 'Fødselsuret /ferdige', states: ['full', 'tom'] },
 ]
 
-/** The screen a link leads to, in Lammevakt and in Fødselsuret. */
-const LEADS: Record<'lammevakt' | 'fodselsuret', [address: string, id: string][]> = {
-  lammevakt: [['^/$', 'fjoset'], ['^/natta$', 'natta'], ['^/natta/', 'bilder'], ['^/merkinger$', 'merkinger'], ['^/tall$', 'tall'], ['^/garden$', 'garden'], ['^/kameraet$', 'kamera-status'], ['^/kamera$', 'kamera-koble'], ['^/kamera/pc', 'kamera-pc'], ['^/varsler$', 'varsler'], ['^/folk$', 'folk'], ['^/folk/inviter$', 'folk-inviter'], ['^/folk/pc$', 'pc-ny'], ['^/se-en-natt$', 'eks']],
-  fodselsuret: [['^/$', 'fodselsuret'], ['^/ferdige$', 'fodselsuret-ferdige'], ['^/fodsel/', 'fodselsuret-fodsel']],
+/** The screen a link leads to, by its address as a pattern, in Lammevakt or in Fødselsuret. */
+const leadsIn = (app: App) => SCREENS
+  .filter(({ route }) => route.startsWith('Fødselsuret ') === (app === 'fodselsuret'))
+  .map(({ id, route }): [address: string, id: string] => [`^${route.replace('Fødselsuret ', '').replace(/\$\w+/, '[^/]+')}$`, id])
+type App = 'lammevakt' | 'fodselsuret'
+
+function check(id: string, state: string) {
+  if (!SCREENS.find((screen) => screen.id === id)?.states.includes(state)) throw new Error(`${id}.${state} is not in the list`)
 }
 
 /** Every file a whole run leaves, but the list itself. */
@@ -99,12 +106,16 @@ syncBuiltinESMExports()
 `
 
 /** `go`: what a button leads to, by its words: another screen's id, or a state of this one with a dot in front. */
-type Options = { app?: keyof typeof LEADS; go?: Record<string, string> }
+type Options = { app?: App; go?: Record<string, string> }
 
 /** Takes the picture of a screen as it stands, and on the phone saves the page too, as one file that asks for nothing. */
 export async function shoot(page: Page, id: string, state = 'full', { app = 'lammevakt', go = {} }: Options = {}) {
   const device: Device = page.viewportSize()!.width === 390 ? 'mobile' : 'desktop'
-  if (!SCREENS.find((screen) => screen.id === id)?.states.includes(state)) throw new Error(`${id}.${state} is not in the list`)
+  check(id, state)
+  for (const to of Object.values(go)) {
+    if (to[0] === '.') check(id, to.slice(1))
+    else check(to, 'full')
+  }
   await page.mouse.move(0, 0)
   await page.evaluate(() => document.fonts.ready)
   // Whole: nothing waits or moves, and it is the same twice in a row.
@@ -121,7 +132,10 @@ export async function shoot(page: Page, id: string, state = 'full', { app = 'lam
     return isStill
   }, { message: `${id}.${state} is whole`, intervals: [300], timeout: 20_000 }).toBe(true)
   await page.screenshot({ path: join(FOLDER, `${id}.${state}.${device}.png`), animations: 'disabled', fullPage: true })
-  if (device === 'mobile') writeFileSync(join(FOLDER, pageOf(id, state)), await still(page, id, LEADS[app], go))
+  if (device === 'desktop') return
+  const { html, lost } = await still(page, id, leadsIn(app), go)
+  if (lost.length) throw new Error(`${id}.${state}: no button or no screen for ${lost.join(', ')}`)
+  writeFileSync(join(FOLDER, pageOf(id, state)), html)
 }
 
 /** The page as it stands, in one file: styles and pictures inside, and no script. */
@@ -135,7 +149,7 @@ async function still(page: Page, id: string, leads: [string, string][], go: Reco
   return page.evaluate(makeStill, { id, leads, go, foreign })
 }
 
-/** Runs in the page. */
+/** Runs in the page. `lost`: the words in `go` that no button has, and the links that lead to no screen in the list. */
 async function makeStill({ id, leads, go, foreign }: { id: string; leads: [string, string][]; go: Record<string, string>; foreign: Record<string, string> }) {
   const copy = document.documentElement.cloneNode(true) as HTMLElement
   const both = <K extends keyof HTMLElementTagNameMap>(name: K) => [...document.querySelectorAll(name)].map((real, i) => [real, copy.querySelectorAll(name)[i]] as const)
@@ -155,20 +169,28 @@ async function makeStill({ id, leads, go, foreign }: { id: string; leads: [strin
   const styles = await Promise.all([...document.querySelectorAll<HTMLLinkElement>('link[rel=stylesheet]')].map(async ({ href }) => (await fetch(href)).text()))
   for (const gone of copy.querySelectorAll('script, link, noscript')) gone.remove()
   copy.querySelector('head')!.append(Object.assign(document.createElement('style'), { textContent: styles.join('\n') }))
-  const lead = (element: Element, to: string) => element.setAttribute(to[0] === '.' ? 'data-to-state' : 'data-screen', to.replace('.', ''))
+  const lost = new Set(Object.keys(go))
+  const lead = (element: Element, to: string) => {
+    if (to[0] !== '.') element.setAttribute('data-screen', to)
+    else element.setAttribute('data-to-state', to === '.full' ? 'start' : to.slice(1)) // `start` is what the master sketch calls the page with no state in its name
+  }
   for (const link of copy.querySelectorAll('a')) {
     const { pathname, search } = new URL(link.getAttribute('href') ?? '', location.href)
     const to = leads.find(([address]) => new RegExp(address).test(pathname))?.[1]
     const step = /steg=(\d)/.exec(search)?.[1]
     if (to) lead(link, step && to === id ? `.steg-${step}` : to)
+    else lost.add(pathname)
     link.setAttribute('href', '#')
   }
   for (const button of copy.querySelectorAll('button')) {
-    const to = go[button.getAttribute('aria-label') ?? ''] ?? go[button.textContent!]
-    if (to) lead(button, to)
+    const words = [button.getAttribute('aria-label') ?? '', button.textContent!].find((words) => go[words])
+    if (words) {
+      lead(button, go[words])
+      lost.delete(words)
+    }
     button.type = 'button'
   }
-  return `<!doctype html>\n${copy.outerHTML}\n`
+  return { html: `<!doctype html>\n${copy.outerHTML}\n`, lost: [...lost] }
 }
 
 /** Every clock of this phone stands at `time` from now on. */

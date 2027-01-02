@@ -96,7 +96,8 @@ master sketch (the `app-map` branch). It takes about a minute and a half, needs 
 stops what it starts. It fails when a screen is not taken.
 
 - The list of screens and states is `SCREENS` in `pocs/fjosopptakeren/screens/screens.ts`, and `lammevakt.spec.ts` and `fodselsuret.spec.ts` beside it
-  walk to them. A PR that adds, removes or moves a screen changes both, with the `id` the screen has on the master sketch, and a new address in `LEADS`.
+  walk to them. A PR that adds, removes or moves a screen changes both, with the `id` the screen has on the master sketch.
+  It fails too when a link leads to an address that is not in the list, or a button named in `go` is not on the page.
 - The same commit gives the same bytes on the same machine: the clocks of the browser, the app and the receiver stand still at `NOW`, what the app draws by lot is
   the same each time, and the apps have names instead of ports. Run it twice and compare with `cmp` after a change. Another Chromium or other fonts give other bytes.
 - Since the clock stands still, what waits for it never comes: Fødselsuret takes no tap for 600 ms after its list changed, so open the link's address instead.

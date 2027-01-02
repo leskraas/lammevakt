@@ -108,7 +108,7 @@ for (const device of DEVICES) {
       await button(ola, /Lam født nå/)
       await see(ola, 'Angre')
       await expect(ola.locator('.lv-edge')).toHaveCount(0)
-      await shoot(ola, 'fjoset', 'merket', { go: { Angre: '.start' } })
+      await shoot(ola, 'fjoset', 'merket', { go: { Angre: '.full' } })
 
       // The night and the numbers.
       await ola.goto(`${APP}/natta`)
@@ -149,7 +149,7 @@ for (const device of DEVICES) {
       await button(ola, 'Slå på varsler')
       await see(ola, 'Prøvevarsel sendt 06:12')
       await expect(ola.locator('.lv-edge')).toHaveCount(0)
-      await shoot(ola, 'varsler', 'paa', { go: { 'Slå av varsler': '.start' } })
+      await shoot(ola, 'varsler', 'paa', { go: { 'Slå av varsler': '.full' } })
       const shut = await open(browser, device)
       await shut.addInitScript(() => Object.defineProperty(Notification, 'permission', { get: () => 'denied' }))
       const per = await shut.newPage()
@@ -180,7 +180,7 @@ for (const device of DEVICES) {
       await shoot(ola, 'folk', 'full', { go: { 'Fjern: Kari': '.fjernet' } })
       await button(ola, 'Fjern: Kari')
       await see(ola, 'Er ikke med lenger')
-      await shoot(ola, 'folk', 'fjernet', { go: { 'Angre: Kari': '.start' } })
+      await shoot(ola, 'folk', 'fjernet', { go: { 'Angre: Kari': '.full' } })
       await kari.goto(APP)
       await see(kari, 'Du er ikke med lenger.')
       await shoot(kari, 'ute', 'full', { go: { 'Se en natt': 'eks' } })
@@ -229,7 +229,7 @@ for (const device of DEVICES) {
         await expect(ola.locator('.lv-layer')).toHaveCount(1)
         const next = ola.locator('.lv-foot button').last()
         const words = (await next.textContent())!
-        await shoot(ola, 'eks', state(i), { go: i === NIGHT.length - 1 ? { Tilbake: 'garden', 'Se den igjen': '.start', Avslutt: 'garden' } : { [words]: `.${state(i + 1)}`, Avslutt: 'garden' } })
+        await shoot(ola, 'eks', state(i), { go: i === NIGHT.length - 1 ? { Tilbake: 'garden', 'Se den igjen': '.full', Avslutt: 'garden' } : { [words]: `.${state(i + 1)}`, Avslutt: 'garden' } })
         if (i === NIGHT.length - 1) break
         await next.click()
         if ('take' in moment) await ola.locator('.lv-foot button').last().click()
@@ -285,7 +285,7 @@ for (const device of DEVICES) {
       ] as const) {
         await page.goto(`${APP}${path}`)
         await see(page, words)
-        await shoot(page, id, 'tom', { go: { 'Let etter kameraet': 'kamera-leter' } })
+        await shoot(page, id, 'tom', { go: id === 'kamera-koble' ? { 'Let etter kameraet': 'kamera-leter' } : {} })
       }
     } finally {
       await browser.close()
