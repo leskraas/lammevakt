@@ -15,7 +15,11 @@ done
 cd fjosopptakeren
 # Only when it is missing: an install may take away the browsers of others on the machine.
 node -e 'process.exit(require("fs").existsSync(require("@playwright/test").chromium.executablePath()) ? 0 : 1)' || pnpm exec playwright install chromium
-# Playwright stops what it started when it is interrupted, so a stop goes on to it.
-node node_modules/@playwright/test/cli.js test --config screens.config.ts & PICTURES=$!
+# Who asked for the pictures gives up at seven minutes, and a stop from outside doesn't reach the receivers. So Playwright
+# gets what is left of six and a half, and then ends by itself and stops what it started.
+LEFT=$((390 - SECONDS))
+[ "$LEFT" -gt 0 ] || { echo "The install and the builds took $SECONDS seconds, so there is no time left for the pictures" >&2; exit 1; }
+# It does the same when it is interrupted, so a stop goes on to it.
+node node_modules/@playwright/test/cli.js test --config screens.config.ts --global-timeout "${LEFT}000" & PICTURES=$!
 trap 'kill -INT $PICTURES; wait $PICTURES || true; exit 1' INT TERM
 wait $PICTURES
