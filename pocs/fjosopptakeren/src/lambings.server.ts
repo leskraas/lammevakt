@@ -34,9 +34,12 @@ export async function readState(access?: number): Promise<Read> {
   return found as Read
 }
 
+const NEXT = 'greatest(number + 1, (extract(epoch from clock_timestamp()) * 1000)::bigint)'
+/** What became of an alert is shown with the lambings, so an open page must hear of it. It rests on nothing that was read. */
+export const ANOTHER_NUMBER: Statement = [`update farm set number = ${NEXT}`]
 /** First in every change to the lambings. By the clock too, so a new database never starts below what the receiver has. Without the number that was read, it divides by 0 and nothing is saved. */
 export const nextNumber = (read: number): Statement =>
-  ['with moved as (update farm set number = greatest(number + 1, (extract(epoch from clock_timestamp()) * 1000)::bigint) where number = $1 returning 1) select 1 / (select count(*) from moved)', [read]]
+  [`with moved as (update farm set number = ${NEXT} where number = $1 returning 1) select 1 / (select count(*) from moved)`, [read]]
 /** The number is another than the one that was read: somebody changed the lambings meanwhile. */
 export const isBehind = (error: unknown) => (error as { code?: string }).code === '22012'
 

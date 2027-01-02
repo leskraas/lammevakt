@@ -70,7 +70,7 @@ export function comeDue(state: State, now: number): Extract<Write, { do: 'due' }
     const passed = momentsOf(lambing, now).filter(({ at }) => at <= now)
     return passed.flatMap(({ step, at, moment }, i) =>
       state.alerts.some((alert) => alert.lambing === lambing.id && alert.key === step.key && alert.moment === moment && alert.due === at) ? []
-        : [{ do: 'due' as const, lambing: lambing.id, key: step.key!, moment, at, ...limitWords(lambing, step, at !== plus(earliest(step), +moment.split(' ')[1]) || !isUncertain(step), now), missed: i < passed.length - 1 }])
+        : [{ do: 'due' as const, lambing: lambing.id, key: step.key!, moment, at, ...limitWords(lambing, step, at !== plus(earliest(step), +moment.split(' ')[1]) || !isUncertain(step), i < passed.length - 1 ? at : now), missed: i < passed.length - 1 }])
   })
 }
 /** The words of an alert as it is sent now, when it is about a limit. */

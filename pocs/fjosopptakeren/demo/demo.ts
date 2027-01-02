@@ -69,10 +69,13 @@ function answerAsPushover(url: string, body: Buffer) {
   return { status: 1, receipt: made.receipt }
 }
 
+let isPushDown = false // the push services take nothing, and neither does Pushover
 const phones: { phone: ReturnType<typeof makePhone>; got: object[] }[] = []
 const standIns = createServer(async (question, reply) => {
   const { method, url = '' } = question, body = await bodyOf(question)
   const say = (answer: object, status = 200) => reply.writeHead(status, { 'content-type': 'application/json', 'access-control-allow-origin': '*' }).end(JSON.stringify(answer))
+  if (method === 'POST' && (url === '/push/down' || url === '/push/up')) return (isPushDown = url === '/push/down'), say({ isPushDown })
+  if (url.startsWith('/1/') && isPushDown) return say({ status: 0 }, 503)
   if (url.startsWith('/1/')) return say(answerAsPushover(url, body))
   if (url === '/pushover') {
     const now = ringing()
@@ -91,6 +94,7 @@ const standIns = createServer(async (question, reply) => {
   const found = phones[Number(/^\/phone\/(\d+)$/.exec(url)?.[1])]
   if (!found) return say({}, 410) // a phone from an earlier run
   if (method === 'GET') return say(found.got)
+  if (isPushDown) return say({}, 503)
   found.got.push(found.phone.read(body))
   say({}, 201)
 }).listen(0, '127.0.0.1')
@@ -193,13 +197,15 @@ ${camera ? `Set up a camera: ${await cameraLink()}
 
 Press Enter here, and a lamb is born. Ctrl+C stops it all.${isQuiet ? ' It is only noted: lamb alerts are off.' : ''}
 Type s and Enter, and what looks for lambs stops answering. Type u, and it can't tell. Either gives an alert after a minute. Type a, and it answers again.
+Type p and Enter, and no alert gets through. Type it once more, and they do.
 An alert about a limit: start a lambing under «Fødsler», and move its start 1 h 49 min back, in two goes. It comes within two minutes.
-(Without a keyboard: curl -X POST ${standInsUrl}/lamb, or /claude/silent, /claude/unsure and /claude/answers)
+(Without a keyboard: curl -X POST ${standInsUrl}/lamb, or /claude/silent, /claude/unsure, /claude/answers, /push/down and /push/up)
 `)
 const MODES = { s: 'silent', u: 'unsure', a: 'answers' } as const
 process.stdin.on('data', async (typed) => {
   const said = typed.toString().trim()
   if (said === 'k' && camera) console.log(await cameraLink())
+  else if (said === 'p') console.log((isPushDown = !isPushDown) ? 'No alert gets through from now on.' : 'Alerts get through again.')
   else if (said in MODES) claude = MODES[said as keyof typeof MODES]
   else birth()
 })

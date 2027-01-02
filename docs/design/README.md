@@ -196,6 +196,14 @@ has its own line, with the heading in front. Amber only for a gap going on now, 
 **List of rows** (`lv-rows` in `lv-glass`, `lv-row`). A bold name with how it stands under it in `small`, an icon in front when the rows differ,
 and an arrow last when it opens a page. The marks on «Merkinger» are such rows without either, one list per day under its date.
 
+**Switch** (`lv-switch`, a row in `lv-rows`). The whole row is the button: a name, and a 52 × 32 px track on the right. On: the light fill with a dark knob. Off: an outline in `edge`. It moves at
+once, and back when it is not stored.
+
+**Can't look** (`lv-glass` in the strip's place on «Fjøset»). «13 min uten å lete etter lam», amber from 10 min, with since when, the limit, and why in `muted`. When the day's limit is reached: «Leter ikke
+etter lam nå» and «Igjen fra 00:00», never amber.
+
+**An alert that did not go** (`lv-warning`). Under the clock on a lambing: a crossed bell and «Varsel 03:08 er ikke sendt» or «Varselet er ikke klart», 15/600, not amber. Nothing stands there when all is well.
+
 **Back link** (`lv-word lv-goback`). In the header: an arrow on the left and the name of the page it goes to.
 
 **Button** (`lv-btn`, `lv-main`, `lv-bare`, `lv-logged`). Light, ordinary or
@@ -251,6 +259,8 @@ button moves.
 «Søye 2417: 10 min igjen til 2 timer», then «Pressveer i 1 t 50 min. Grense
 2–3 timer.» The 3-hour alert counts past 2 hours, so it has its own words:
 «Søye 2417: pressveer i 3 timer».
+By the earliest time of a lamb seen between two pictures: «Lamming 03:14: kan ha gått 1 time», «Lam 1 kom 03:13–03:14. Grense 1 time mellom lam.» To the next person: «Ola har ikke svart på 5 min.» When it
+can't look: «Leter ikke etter lam siden 01:20», «Bildene kommer, men blir ikke sett på.» A name over 12 characters is cut, and a number at its end is kept: «Kystsa…12417».
 When pictures stop: «Ingen bilder siden 02:34», «Grense 10 min uten bilder.» When they are back: «Bildene er tilbake», «Borte i 37 min,
 02:34–03:11.» On a phone that gets none «Fjøset» says so: «Denne telefonen får ingen varsler». From 20 hours on the start has its date: «Borte i 52 t 9 min, siden 4. april 20:08.» The test: «Prøvevarsel», «Varsler når fram
 til denne telefonen.»

@@ -6,7 +6,7 @@ import { farmIsIn } from './door.server'
 import { keyPair } from './keyPair.server'
 import { isAboutLambs, nextPerson, tasksOf, titleFor, unansweredWords, wordsNow, type Rules } from './due'
 import { takenAlert, type Alert as Due } from './lambing'
-import type { Read } from './lambings.server'
+import { ANOTHER_NUMBER, type Read } from './lambings.server'
 import { callOff, howItRings, ring } from './pushover.server'
 import { perNight, type SilentTest } from './silentTest'
 import { clockTime, duration, inNorway, MINUTE, timeOf } from './times'
@@ -150,7 +150,7 @@ export async function sendAlerts(state: Read, rules: Rules): Promise<boolean> {
         const { confirmedAt, isOver } = tasks.callOff ? { ...(await callOff(alert.receipt!)), isOver: true } : await howItRings(alert.receipt!)
         // A confirmation there is an answer, as «Jeg tar den» is. Nobody knows whose.
         await transact([[`update alert set rings = not $2::boolean, answered_at = coalesce(answered_at, $3::timestamptz), stopped_at = coalesce(stopped_at, case when $3::timestamptz is not null then now() end) where id = $1`,
-          [alert.id, isOver, confirmedAt ? new Date(confirmedAt).toISOString() : null]]])
+          [alert.id, isOver, confirmedAt ? new Date(confirmedAt).toISOString() : null]], ...(confirmedAt ? [ANOTHER_NUMBER] : [])])
         if (confirmedAt) continue
       } catch {
         isDone = false // and it is tried again, or the phone goes on ringing for nothing
@@ -190,7 +190,7 @@ async function sendOne(state: Read, due: Due, tasks: ReturnType<typeof tasksOf>,
     `update alert set got = got || $2::int[], missing = $3, sent_at = coalesce(sent_at, case when $4::boolean then now() end), title = case when $5::boolean then $6 else title end, body = case when $5::boolean then $7 else body end,
       receipt = coalesce($8, receipt), rings = rings or $8::text is not null, again = case when $9::int is null then again else again || $9::int end, not_sent = $10, stopped_at = case when $10 = 'nobody' then now() else stopped_at end where id = $1`,
     [due.id, said.reached, said.failed, said.reached.length > 0 || !!receipt, isFirst, words.title, words.body, receipt ?? null, again, isNobody ? 'nobody' : isFirst && !said.reached.length && !receipt ? 'failed' : null],
-  ]])
+  ], ...(isFirst ? [ANOTHER_NUMBER] : [])])
   return !hasFailed
 }
 
