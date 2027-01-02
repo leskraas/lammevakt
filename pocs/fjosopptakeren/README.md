@@ -11,14 +11,34 @@
 
 This app is Lammevakt (#201, ADR 0009). The screens are in `src/screens/` and get what they show as props; the pages in `src/routes/` feed them.
 
-**«Se en natt»** is the example night: eight steps on drawn pictures, with a lamb, two alerts and the clock. It shows what Lammevakt can't do yet,
-and says so on every step. It asks the server for nothing, stores nothing and alerts no phone. Those who are in open it from «Gården»
+**«Se en natt»** is the example night: eight steps on drawn pictures, with a lamb, two alerts and the clock. Only there does the app see
+straining and the water bag, and every step says that a person logs them. It asks the server for nothing, stores nothing and alerts no phone. Those who are in open it from «Gården»
 (`/se-en-natt`), a stranger inside `/inn` ([who gets in](#who-gets-in)). It is in `src/example/`, which like `src/screens/` may not import
 `api.ts`, a `*.server.ts` file or a route.
 
 ```bash
-pnpm one-file   # dist/lammevakt.html: the example night as one file that opens anywhere and asks for nothing
+pnpm demo       # the real receiver and app on this machine, with a lamb on the way
+pnpm one-file   # dist/lammevakt.html: the journey with a lamb, and the example night, as one file that opens anywhere and asks for nothing
 ```
+
+**`pnpm demo`** (`demo/demo.ts`) needs uv and curl. It prints a link for each of two people, and a lamb is born when you press Enter. The receiver finds it
+in the drawn pictures, the app alerts both, and «Jeg tar den» shows on the other one's page. It also prints a link to the receiver's page, with a stand-in
+camera to set up and turn, on this machine's own address on the home network. «Still inn bildet» in the app leads to the same page. The camera, Claude, the push services and the emergency alert are
+stand-ins, which the pages say. Nothing leaves the machine. In the one file the lamb is played, not found.
+
+«Skriv eller si det», «Spør» and «Vis meg skjermen» are on in the demo too, with a stand-in that knows the examples, a few words, the numbers to twelve and times such as 03:14, and sees the same button in every photo. Open the camera's page in the browser of person 1, who is let in to the app.
+
+`pnpm demo stille` is the silent test: lamb alerts off, with eight made-up nights behind it and a note on «Natta» to answer. Both have a drawn day behind them, so «Natta» has a film. Both print how to have a limit passed, the model fall silent and no alert get through.
+
+**The clock** (ADR 0013). `src/due.ts` says what is due and when something is due next: a Nortura limit, the next person after 5 minutes without an answer, or noon for the silent
+test. After every change `src/alarm.server.ts` gives the receiver the lambings and that one time, and the receiver calls `/klokka` then, and every 30 seconds until all is done. An
+alert is a row before it is sent, so what was not sent is on the lambing's page. One server at a time sends. **The silent test** is counted in `src/silentTest.ts`, from the notes, the
+marks and the receiver's `/cameras/<camera>/looked`, and shown on «Varsler», «Lam den fant» (`/varsler/lam`).
+
+**Lambings** (#202, under way). The receiver asks the model how many lambs it sees (`receiver/receiver/look.py`, ADR 0012), and tells the app at `/lam`.
+Every rule is in `src/lambing.ts`, and `runAction` in `src/actions.server.ts` is the only way to change one. The receiver keeps the lambings under way, so the
+pages ask it and not the database. «Fjøset» says so when it can't look (`/leter`). It looks only with `key` and `sees_barn` under `[look]` in its settings, and the app alerts about a lamb only with
+`LAMB_ALERTS=yes`. Neither is set as delivered.
 
 ## The page
 
@@ -33,7 +53,8 @@ after 5 seconds without an answer that it gets none (`src/status.ts`).
 and is sent again with its own time by «Prøv igjen» or the next mark. It is lost when the app is closed.
 
 «Merkinger», from «Natta», opens the list of them, `/merkinger`, the newest moment first. It asks the database once, when it is opened, and waits first for a mark
-or an «Angre» that is on its way.
+or an «Angre» that is on its way. «Fjern» takes a mark away, and the lamb it logged, and «Angre» in the same row puts both back. A mark opens the pictures from ten minutes before it to
+ten minutes after, `/merkinger/<id>` (`src/Around.tsx`), however old it is. A step of a lambing has the same page, where «Flytt tida hit» gives it the time of the picture shown.
 
 «Varsler», `/varsler`, turns alerts on for the phone, sends it a test and turns them off (`src/alerts.ts`). A phone that can't get them says why.
 A phone with alerts on gets one when no picture has come for the receiver's limit, and one when they are back: the receiver asks at `/varsel`
@@ -42,17 +63,21 @@ kind on the phone, so «Fjøset» can say «Varsel sendt 02:44» without asking 
 it has the phone; it asks once each time the app is loaded, and when «Varsler» is opened. «Gården» links to the page, and so does «Fjøset» on a phone that gets
 none. It needs the key pair under «Put it online», also with `pnpm dev`.
 
-«Natta», `/natta`, has the first picture of each ten minutes, newest first, with each gap of more than 10 minutes where it was: four hours at
+«Natta», `/natta`, says what the night from 22:00 to 06:00 came to (`src/night.ts`): the lambs, the silent notes with «Stemmer» and «Stemmer ikke», and where there were no pictures or nobody looked. It asks the
+receiver and the database each by itself, so either is shown without the other. «Se natta på 40 sek» plays the pictures «Alle bildene» has the names of, and those of the lambs; they are
+fetched when «Spill av» is tapped.
+
+«Alle bildene», `/natta/bilder`, has the first picture of each ten minutes, newest first, with each gap of more than 10 minutes where it was: four hours at
 first and four more for each tap on «Vis fire timer til», up to 24.
 A tap on a picture opens every picture from its ten minutes, large and one at a time, at an address in UTC such as
 `/natta/2027-04-07T00:20Z`. A slider reaches any of them, and the buttons go on into the ten minutes before and after.
 A picture or a list that is slow or does not come says so, with «Prøv igjen».
-«Natta» fetches only the pictures near the screen, and asks when it is first shown and when the phone is taken up again.
+«Alle bildene» fetches only the pictures near the screen, and asks when it is first shown and when the phone is taken up again.
 
 «Gården», `/garden`, says how the camera, the alerts and who is in stand, with a row to each. It asks the receiver once and the database once,
 when it is opened and when the phone is taken up again.
 
-«Tall for 7 dager», from «Natta» and «Kameraet», has the pictures and the largest gap of each day, worked out in `src/numbers.ts`.
+«Tall for 7 dager», from «Kameraet», has the pictures and the largest gap of each day, worked out in `src/numbers.ts`.
 How to drive it by hand: `docs/agents/verify/features/numbers.md`.
 
 «Koble til kamera», `/kamera`, says how far the camera has come: its last login, a wrong password, a file we could not use, or
@@ -112,8 +137,11 @@ For the owner, in this order:
    | `RECEIVER_KEY` | the key from the receiver's settings |
    | `CAMERA` | only when it is not `cam-1` |
    | `DATABASE_URL` | the address of a Neon database that nothing else uses, `postgres://…`. For production only |
+   | `FODSELSURET_DATABASE_URL` | the address of Fødselsuret's database, only while its lambings are copied. The app only reads it |
    | `VAPID_PUBLIC_KEY` | the public key of the pair for alerts. Not secret: each phone gets it. For production only |
    | `VAPID_PRIVATE_KEY` | the private key of the same pair. **Secret**: enter it here and nowhere else. For production only |
+   | `LAMB_ALERTS` | `yes` turns alerts about new lambs on. Leave it out until the silent test is passed. Limits on a lambing are alerted about without it |
+   | `PUSHOVER_TOKEN`, `PUSHOVER_USER` | the emergency alert, which rings every minute until somebody answers ([Pushover](https://pushover.net), about 5 dollars once for each kind of phone). An application's token, and the key of the person or the group it rings. **Secret**. Without both it is off. Then tap «Prøv» beside «Nødvarsel» on «Varsler» |
    | `ANTHROPIC_API_KEY`, `CLAUDE_SEES_BARN` | can wait: see «Let Claude see the barn» |
 
    Make the pair on your own machine, once, and copy each key into its setting:
@@ -153,6 +181,18 @@ nothing is sent to Claude, and the log says once, after each start, which one is
   tokens, and the answer with its thinking is cut at 2,000. A camera that sends every 5 seconds makes 720 questions an hour,
   about 0.40 dollars. Estimated, not measured: nobody has asked the real Claude from here yet.
 - **When Claude is slow, over 10 seconds, or down**, the picture stands alone and the log says why, also when the spending limit is used up.
+
+### The help: «Skriv eller si det», «Spør» and «Vis meg skjermen»
+
+`ANTHROPIC_API_KEY` alone opens them (ADR 0015). Without it none of the buttons is there, and everything can be done as before.
+
+- **«Skriv eller si det»** is the icon on «Fjøset». Claude fills in a form: what, when, where and how many lambs. `src/words.ts` checks it, and the page then runs the same action as a
+  button, asks one question, or says one of our own sentences. It can't end a lambing, turn off an alert or remove anybody.
+- **«Spør»** is on every step of connecting the camera, and on «Varsler».
+- **What is sent**: what the farmer writes and what time it is, or the photo he takes of a screen, when he taps «Send» or one of the examples. Never a picture from the barn.
+  Neither is stored, or in a log. The photo is made smaller on the phone first, which also takes out where it was taken.
+- **What comes back**: the name of one of our own answers in `src/help.ts`, or the name of a button in the photo. The app checks it and writes the sentence.
+- **What it costs**: at most 200 questions a day for the farm, counted in `help_day` before each is asked: about 0.30 dollars at most.
 
 ### On the farmer's phone
 
@@ -213,6 +253,7 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 | `200 {"camera": "cam-1", "now": "…", "pictures": [{…}, …], "before": {…}, "after": {…}}` | from `/cameras/cam-1/ten-minutes/2027-04-07T00:20Z`, in UTC: every picture in the ten minutes in the order received; `before` and `after` are the pictures on each side, also across a gap, or `null` when there is none, and `before` also when it is from before the last 24 hours |
 | `200 {"now": "…", "first": "…", "pictures": [["2026-12-22T09:46:20.303Z", 350000], …]}` | from `/cameras/cam-1/week`: the clock, when the first picture ever came, and the time and bytes of each from the last 8 days, after the last one before them, which has `null` for its bytes |
 | `200 {"camera": "cam-1", "ftp": {"port": 2121, "user": "cam-1", "password": "…"}, "loggedInAt": "…", "wrongPasswordAt": "…", "notStored": {"at": "…", "reason": "over 5 MB"}}` | from `/cameras/cam-1/setup`: what the camera needs, and the last time the account logged in, was refused for a wrong password, and sent a file that was not stored, with the log's reason. Each is `null` until it has happened, and again after a restart. A login with a name no account has shows nowhere |
+| `200 {"camera": "cam-1", "on": true, "since": "…", "blind": [{"from": "…", "to": "…"}, …]}` | from `/cameras/cam-1/looked`: whether lambs are looked for, since when, and each time over 10 minutes that nothing could be judged since, oldest first, with `"to": null` while it goes on |
 | `404 {"error": "unknown address"}` | no such address, or not a real ten minutes |
 | `404 {"error": "unknown picture"}` | this camera has no picture with that id |
 | `404 {"error": "unknown camera"}` | no account has that name |
@@ -223,13 +264,7 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 `POST /cameras/cam-1/pass` with `{"host": "<the receiver's name>", "app": "<the app's address>"}` gives `{"address": "…", "pass": "…"}`,
 `400` without both of them, or `409` without a `passive_address`. For 15 minutes, or until a restart, the pass opens `GET /kamera/pass`: the upload account and its logins.
 
-After a try of the farm's code an app from before #201 sends `POST /code/right` or `POST /code/wrong`, never the code itself:
-
-| Answer | Means |
-| --- | --- |
-| `200 {"answer": "in", "until": null}` | let the phone in |
-| `200 {"answer": "wrong", "until": null}` | it was wrong, and has been counted |
-| `200 {"answer": "refused", "until": "2027-04-07T01:22:20.000Z"}` | too many wrong ones: no code is taken before `until` |
+The answer about the newest picture also has `looking`: `{"on": false}`, or with when the last picture that could be judged came, and since when and why nobody can look now.
 
 ### Alerts
 

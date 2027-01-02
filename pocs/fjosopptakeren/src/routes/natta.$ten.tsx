@@ -1,18 +1,13 @@
 import { createFileRoute, notFound, useLocation, useRouter } from '@tanstack/react-router'
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import type { Picture } from '../api'
-import { Frame } from '../Frame'
 import { MarkButtons, useMarkSlip } from '../MarkButtons'
-import { NoPicture } from '../parts'
-import { Retry } from '../Retry'
-import { keepShape } from '../shape'
-import { softCopy } from '../softCopy'
-import { dateOf, isTen, MINUTE, TEN, timeOf, timeWithSecondsOf } from '../times'
-import { toTitle } from '../usePassOn'
-import { usePicture } from '../usePicture'
+import { Through } from '../Through'
+import { dateOf, isTen, MINUTE, TEN, timeOf } from '../times'
 import { useTen } from '../useTen'
+import { useNightPages } from '../useNight'
 
-/** What Natta knows when a picture is tapped. It stays with the place in the history, also through a reload. */
+/** What «Alle bildene» knows when a picture is tapped. It stays with the place in the history, also through a reload. */
 declare module '@tanstack/react-router' {
   interface HistoryState {
     tapped?: { picture: Picture; now: number; top?: number }
@@ -31,71 +26,28 @@ function TenMinutes() {
   const { tapped, __TSR_index: place } = useLocation().state
   const { history } = useRouter()
   const navigate = Route.useNavigate()
-  const { ten, picture, now, pictures, at, near, silent, askAgain, show, back, on } = useTen(Route.useParams().ten, place, tapped, (ten) => {
-    navigate({ to: '/natta/$ten', params: { ten }, replace: true, state: true, resetScroll: false }) // Natta is still one step back
+  const address = Route.useParams().ten
+  const { ten, picture, now, pictures, at, near, silent, askAgain, show, back, on } = useTen(address, place, tapped, (ten) => {
+    navigate({ to: '/natta/$ten', params: { ten }, replace: true, state: true, resetScroll: false }) // the list is still one step back
   })
   const left = useRef(false)
-  const dragged = useRef(false) // the last move was the slider's
-  const [sliding, setSliding] = useState(false) // the slider has the focus and says the time and the place itself, so nothing else says them again
-
-  const { drawn, old, failed, retry } = usePicture(picture, near, dragged.current)
-  const copy = useMemo(() => drawn && softCopy(drawn.image), [drawn?.image])
   const slip = useMarkSlip()
+  const { opened } = useNightPages()
+  useLayoutEffect(() => opened(tapped, address), [address])
 
-  useLayoutEffect(toTitle, [])
-
-  const start = Date.parse(ten)
-  const button = ({ off, press }: typeof on) => ({ 'aria-disabled': off, onClick: () => { setSliding(false); dragged.current = false; press() } }) // a tap can leave the focus on the slider
-  const name = ({ beyond }: typeof on, inside: string) => (beyond ? `Til ${timeOf(beyond.receivedAt)}` : inside)
-
-  const until = Math.min(start + TEN - MINUTE, now && now > start ? now : Infinity)
+  const start = Date.parse(ten), until = Math.min(start + TEN - MINUTE, now && now > start ? now : Infinity)
   return (
-    <Frame
-      back={{ to: '/natta', label: 'Natta', onGo: (event) => {
+    <Through
+      back={{ to: '/natta/bilder', label: 'Alle bildene', onGo: (event) => {
         if (!tapped || event.metaKey || event.ctrlKey || event.shiftKey) return
-        event.preventDefault() // Natta is the place before this one, so go there as the phone's own back does
+        event.preventDefault() // the list is the place before this one, so go there as the phone's own back does
         if (!left.current) history.back()
         left.current = true
       } }}
-      behind={copy} dim={old} tab="/natta"
-      foot={<>{slip}<MarkButtons picture={picture} /></>}
-    >
-      {failed || (silent && !picture) ? (
-        <NoPicture>{failed && <><p id="which" role="alert">Får ikke hentet {timeWithSecondsOf(picture!.receivedAt)}</p><Retry key={picture!.id} ask={retry} onGone={toTitle} about="which" /></>}</NoPicture>
-      ) : (
-        <div className={drawn ? 'lv-shot' : 'lv-shot lv-waits'} style={drawn && { '--ratio': drawn.image.naturalWidth / drawn.image.naturalHeight } as CSSProperties}>
-          {drawn && <Drawn image={drawn.image} alt={`Bilde fra fjøset, ${timeWithSecondsOf(drawn.picture.receivedAt)}`} old={old} />}
-          {(old || !drawn) && <span className="lv-tag" role="status">Henter {picture ? timeWithSecondsOf(picture.receivedAt) : 'bildene'}</span>}
-        </div>
-      )}
-      <div className="lv-body">
-        <h1 className="lv-big lv-clock" tabIndex={-1} aria-live={sliding ? 'off' : 'polite'}>{picture ? timeWithSecondsOf(picture.receivedAt) : '\u00a0'}</h1>
-        <p className="lv-pair">
-          <span id="list" role="status" aria-live={sliding ? 'off' : 'polite'}>{silent ? 'Får ikke hentet bildene' : at < 0 ? '\u00a0' : `Bilde ${at + 1} av ${pictures.length}`}</span>
-          <span className="lv-muted">{dateOf(start)}, {timeOf(start)}–{timeOf(until)}</span>
-        </p>
-        {silent ? <Retry ask={askAgain} onGone={toTitle} about="list" /> : picture && pictures.length > 1 ? (
-          <input className="lv-slider" type="range" aria-label="Bilde" aria-valuetext={`${timeWithSecondsOf(picture.receivedAt)}, bilde ${at + 1} av ${pictures.length}`} min={0} max={pictures.length - 1} value={at}
-            style={{ '--at': at / (pictures.length - 1) } as CSSProperties} onFocus={() => setSliding(true)} onBlur={() => setSliding(false)} onChange={(event) => { dragged.current = true; show(pictures[event.target.valueAsNumber]) }} />
-        ) : <div className="lv-slider" />}
-        <div className="lv-two lv-equal">
-          <button className="lv-btn" type="button" {...button(back)}>{name(back, 'Forrige')}</button>
-          <button className="lv-btn" type="button" {...button(on)}>{name(on, 'Neste')}</button>
-        </div>
-      </div>
-    </Frame>
+      tab="/natta" foot={<>{slip}<MarkButtons picture={picture} /></>}
+      picture={picture} pictures={pictures} at={at} near={near} range={`${dateOf(start)}, ${timeOf(start)}–${timeOf(until)}`}
+      silent={silent} askAgain={() => again()} show={show} previous={back} next={on}
+    />
   )
-}
-
-/** The held element itself, not a new `<img>` with its address: that one could download the picture again, and be empty until it came. */
-function Drawn({ image, alt, old }: { image: HTMLImageElement; alt: string; old: boolean }) {
-  const box = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    keepShape(image)
-    image.className = 'lv-img'
-    image.alt = alt
-    box.current!.replaceChildren(image)
-    return () => image.remove() // else the held element keeps the whole page it stood in
-  }, [image, alt])
-  return <div className={old ? 'lv-drawn lv-old' : 'lv-drawn'} ref={box} />
+  async function again() { await askAgain() }
 }

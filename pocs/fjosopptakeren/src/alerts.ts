@@ -33,8 +33,17 @@ async function keptSubscription() {
   return subscription && localStorage.getItem(STORED) === subscription.endpoint ? subscription : null
 }
 
+/** In `pnpm demo` the stand-in phone of this browser has alerts on, until they are turned off (src/StandIn.tsx). */
+export const STAND_IN = { service: import.meta.env.VITE_STAND_IN as string | undefined, kept: 'stedfortreder', off: 'av' }
+const standIn = (): string | undefined => {
+  const kept = STAND_IN.service && localStorage.getItem(STAND_IN.kept)
+  return kept && kept !== STAND_IN.off ? JSON.parse(kept).endpoint : undefined
+}
+
+/** The address alerts to this phone go to, when it gets any. */
+export const myAddress = async () => standIn() ?? (await keptSubscription())?.endpoint
 /** Whether this phone gets alerts: it allows them, and the app last said that it can send them. */
-export const areAlertsOn = async () => !!(await keptSubscription())
+export const areAlertsOn = async () => !!(await myAddress())
 
 /** What stands in the way of turning alerts on. `home`: an iPhone gives them only to an app on the Home Screen. */
 export type Hindrance = 'blocked' | 'home' | 'old' | 'none'
@@ -61,6 +70,7 @@ let leaving: Promise<unknown> | undefined
 
 /** Asks the phone, and has the app store it. `dismissed`: the phone's question was not answered. Throws when it isn't stored. Call it in the tap itself, or an iPhone refuses to ask. */
 export async function turnOn(): Promise<'on' | 'dismissed' | 'blocked'> {
+  if (STAND_IN.service) return localStorage.removeItem(STAND_IN.kept), 'on'
   const said = await Notification.requestPermission()
   if (said !== 'granted') {
     changed()
@@ -91,6 +101,12 @@ async function subscribe(signal: AbortSignal) {
 
 /** Off at once, also without contact. Then the push service says that the phone is gone, and the app forgets it. */
 export async function turnOff() {
+  const drawn = standIn()
+  if (drawn) {
+    localStorage.setItem(STAND_IN.kept, STAND_IN.off)
+    changed()
+    return void (await dropPhone({ data: drawn }))
+  }
   const found = subscriptionNow()
   localStorage.removeItem(STORED)
   changed()
@@ -111,13 +127,18 @@ export async function confirmAlerts() {
 
 /** Sends a test to this phone. Throws when it isn't sent. */
 export async function sendTest(id: string) {
-  const subscription = await keptSubscription()
-  const said = subscription && (await testAlert({ data: { endpoint: subscription.endpoint, id, device: thisDevice() }, signal: AbortSignal.timeout(TEST_PATIENCE) }))
+  const endpoint = await myAddress()
+  const said = endpoint === undefined ? undefined : (await testAlert({ data: { endpoint, id, device: thisDevice() }, signal: AbortSignal.timeout(TEST_PATIENCE) }))
   if (!said?.sent) throw new Error('Not sent')
 }
 
 /** An alert this phone has shown: what it was about, and when it was sent and shown. */
 export type Shown = { id: string; at: number; shownAt: number }
+/** What `public/sw.js` does, for the stand-in phone. */
+export async function keepShown(tag: string, shown: Shown) {
+  await (await caches.open(STORED)).put(`/${tag}`, Response.json(shown)).catch(() => {})
+  changed()
+}
 /** The last one shown with this tag, as `public/sw.js` keeps it. */
 export async function lastShown(tag: 'gap' | 'test'): Promise<Shown | undefined> {
   try {

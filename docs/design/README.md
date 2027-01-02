@@ -132,7 +132,10 @@ transparency or more contrast.
 **Northern light** (`lv-light`). Behind the header and the top of the picture on a lambing, never over the ewe.
 
 **Sheet** (`lv-sheet`). From the bottom, a 40 px handle, follows the finger, closes past 45 % or with a flick, on Escape and
-on a tap outside. No app has it yet; the lambing (#202) is the first that needs it.
+on a tap outside. It is a `dialog` of the browser's own. The start of a lambing, its name and the time of a step have it.
+
+**One thing in, one thing out** (`he-` in `src/help.css`). «Skriv eller si det» is a 24 px speech bubble alone in 44 × 44, last in the header of «Fjøset»; «Spør» is the same with its word. Both open a sheet: a 26/650
+heading, one field, two or three examples to tap, and where the words go. Then the farmer's words in «», 16 in `muted`, one sentence of ours, and at most three buttons. Three stand under each other, all alike.
 
 **Dashed note** (`lv-later`). A dashed frame for what did not come about: why a picture from the camera was refused.
 
@@ -185,6 +188,15 @@ the arrow keys, Home and End work: a 10 px track, `run` up to the thumb and `tra
 `text`. It says the time and the place, «02:24:01, bilde 17 av 40». With one picture it is hidden and keeps its room.
 When the list of pictures fails, «Prøv igjen» stands in that room.
 
+**Stroke over the slider** (`lv-stroke` in `lv-slides`). 3 × 9 px in `text`, at the top of the slider's box, over what was marked or logged. It stays when the thumb moves. In the film each lamb
+and each «Måtte hjelpe» has one.
+
+**Silent note** (`lv-glass lv-silent`, on «Natta»). «Så et lam 03:14. Varslet ikke.» in 17/600, which opens the pictures, the question in `small`, then «Stemmer ikke» and «Stemmer», both alike. Once
+answered, what was said stands there, with «Angre».
+
+**What Lammevakt answers with** (`lv-comes`, `src/Words.tsx`). «Første bilde er kommet.», «Jeg ser én søye.» and «Varsler er på.» come word by word: 55 ms between them, .7 s each, from 8 px below. Only
+when it has just happened, and never a time, a number or a limit. With less motion they are there at once.
+
 **Lambing** (`lv-lamb`, `lv-steps`, only in `pocs/fodselsuret` so far). Always name, number, facts, line, steps.
 Sorted by the limit that comes first; passing time alone never reorders the
 list. «Ferdig» sits by the name, far from the steps. A long name wraps. On
@@ -194,7 +206,16 @@ Fjøset a lambing is one row: name, number and a thin limit line.
 has its own line, with the heading in front. Amber only for a gap going on now, from 10 minutes.
 
 **List of rows** (`lv-rows` in `lv-glass`, `lv-row`). A bold name with how it stands under it in `small`, an icon in front when the rows differ,
-and an arrow last when it opens a page. The marks on «Merkinger» are such rows without either, one list per day under its date.
+and an arrow last when it opens a page. The marks on «Merkinger» are such rows without either, one list per day under its date,
+with «Fjern» on the right. One that is removed keeps its place (`lv-removed`): its name in 400 and `muted`, «Fjernet», no link, and «Angre» where «Fjern» stood. «Ikke fjernet» has «Prøv igjen» there.
+
+**Switch** (`lv-switch`, a row in `lv-rows`). The whole row is the button: a name, and a 52 × 32 px track on the right. On: the light fill with a dark knob. Off: an outline in `edge`. It moves at
+once, and back when it is not stored.
+
+**Can't look** (`lv-glass` in the strip's place on «Fjøset»). «13 min uten å lete etter lam», amber from 10 min, with since when, the limit, and why in `muted`. When the day's limit is reached: «Leter ikke
+etter lam nå» and «Igjen fra 00:00», never amber.
+
+**An alert that did not go** (`lv-warning`). Under the clock on a lambing: a crossed bell and «Varsel 03:08 er ikke sendt» or «Varselet er ikke klart», 15/600, not amber. Nothing stands there when all is well.
 
 **Back link** (`lv-word lv-goback`). In the header: an arrow on the left and the name of the page it goes to.
 
@@ -212,6 +233,11 @@ field. A time outside the range gets a 2 px `text` edge, an icon and «Må være
 place, and «Lagre tid» in `pressed`. A time that did not get through has a dashed frame there, also while the field is
 changed again, and «Prøv igjen». The place has room for the tallest of them (`lv-off` hides the others), so «Lagre tid»
 never moves. At 350 px and narrower, and with larger text, the picker stands below the two buttons.
+
+**Time sheet** (`lv-when`). The same in Lammevakt, in a sheet: the step's name, «−5 min», «−1 min» and the time picker, «Mellom 02:13 og 04:26.», «Lagre tid»
+as the light button, then «Se bildene» and «Fjern steget». A time outside gets the 2 px `text` edge and «Velg en tid der.»
+
+**Bars** (`lv-bars`). Lambs for each day of the season, in `run`, with the day under them. Over ten days they stand closer and fewer have their day.
 
 **Undo bar** (`lv-undo`, only in `pocs/fodselsuret` so far; Lammevakt has the strip). Says what was saved and when, only after the server
 answered, in a fixed place above the buttons. No «er du sikker?». An undo that
@@ -246,11 +272,13 @@ button moves.
 «Søye 2417: 10 min igjen til 2 timer», then «Pressveer i 1 t 50 min. Grense
 2–3 timer.» The 3-hour alert counts past 2 hours, so it has its own words:
 «Søye 2417: pressveer i 3 timer».
+By the earliest time of a lamb seen between two pictures: «Lamming 03:14: kan ha gått 1 time», «Lam 1 kom 03:13–03:14. Grense 1 time mellom lam.» To the next person: «Ola har ikke svart på 5 min.» When it
+can't look: «Leter ikke etter lam siden 01:20», «Bildene kommer, men blir ikke sett på.» A name over 12 characters is cut, and a number at its end is kept: «Kystsa…12417».
 When pictures stop: «Ingen bilder siden 02:34», «Grense 10 min uten bilder.» When they are back: «Bildene er tilbake», «Borte i 37 min,
 02:34–03:11.» On a phone that gets none «Fjøset» says so: «Denne telefonen får ingen varsler». From 20 hours on the start has its date: «Borte i 52 t 9 min, siden 4. april 20:08.» The test: «Prøvevarsel», «Varsler når fram
 til denne telefonen.»
 
-**Tabs** (`lv-tabs`). Fjøset, Natta, Gården. For Lammevakt only: another POC has no tabs, and no tab stands there for what does not
+**Tabs** (`lv-tabs`). Fjøset, Natta, Fødsler, Gården. For Lammevakt only: another POC has no tabs, and no tab stands there for what does not
 exist yet.
 
 Icons are 2 px strokes on a 24 px grid, always beside a word. Alerts on is a bell, alerts off a slashed bell, never amber:

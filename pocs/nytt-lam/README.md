@@ -65,7 +65,7 @@ from the first farm to Claude before the owner and the farmer have said yes.
   one without, the picture is left out of the false alarms.
 - **Claude is down**: after three failures in a row (no reply, no connection, an
   error), or when a spending limit is used up, the run stops as "not complete".
-- **The words** of the question are in `picture_test/question.py`. The report
+- **The words** of the question are in `picture_test/question.py`, and those of `count` in the receiver. The report
   names their version, and `answers.json` holds them in full.
 - **Prices** are in `picture_test/claude.py`, with the date they were read. A
   model that is not there is refused.
@@ -88,6 +88,12 @@ Two settings, for any model:
   There are few such clips, so read the counts: a run can pass by luck. And a good
   result does not carry over to the barn, where the pictures are further apart.
 
+A third wording is the one that counts for Lammevakt:
+
+- **`--wording count`** asks how many lambs there are, with the words, the form and the room for an answer that the receiver in the barn uses:
+  they stand in [its `question.py`](../fjosopptakeren/receiver/receiver/question.py), and so does the price of its model. 1 or more is a yes. Each number is in
+  `answers.json`, but the answer file only says whether there is a lamb, so nothing says whether the number is right. Pawing isn't asked about, and it can't be used with `--in-a-row`.
+
 Put two or more saved runs side by side. It asks nothing, costs nothing and needs no key:
 
 ```bash
@@ -106,7 +112,7 @@ run's folder says `turned` and `in-a-row`.
 
 **The order of the real run**, a dry run before each:
 
-1. On `--part tune`: run each model with both wordings and with `--in-a-row`,
+1. On `--part tune`: run each model with all three wordings and with `--in-a-row`,
    put them side by side, and change the words in `picture_test/question.py`. Repeat until it stops getting better.
 2. Choose the model, wording and pictures per question, and leave the words alone from here.
 3. Run that once on `--part judge`. That is the verdict. With `--in-a-row` it needs as

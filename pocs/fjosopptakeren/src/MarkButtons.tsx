@@ -22,7 +22,7 @@ export function useMarkSlip(also?: () => void) {
     case 'saving': return <Slip text={words} saving />
     case 'waiting': return <Slip text={`${words} er ikke lagret.`} onAgain={() => { sendWaiting(); also?.() }} />
     case 'kept': return <Slip text={`${words} er ikke angret.`} busy={told.busy} onAgain={undo} />
-    case 'stored': return <Slip text={words} busy={told.busy} onUndo={undo} undoName={`Angre ${last}`} />
+    case 'stored': return <Slip text={words} fact={told.marks.at(-1)!.joined} busy={told.busy} onUndo={undo} undoName={`Angre ${last}`} />
   }
 }
 
@@ -33,10 +33,10 @@ export function MarksSaid() {
   return <p className="heard" role="status">{told && `${became}: ${wordsOf(told.marks)}`}</p>
 }
 
-/** The two marks. `now` gives the time of a tap; with `picture` they mark its moment, when there is one. */
-export function MarkButtons(moment: { now: () => number } | { picture: { receivedAt: number } | undefined }) {
+/** The two marks. `now` gives the time of a tap, and `lambs` how many the lambing under way has; with `picture` they mark its moment, when there is one. */
+export function MarkButtons(moment: { now: () => number; lambs?: number } | { picture: { receivedAt: number } | undefined }) {
   const isReady = useHydrated() // before the script has loaded a tap is lost, so the buttons must not look ready
-  if ('now' in moment) return <Marks ready={isReady} onMark={(kind) => mark(kind, moment.now())} />
+  if ('now' in moment) return <Marks ready={isReady} lambs={moment.lambs} onMark={(kind) => mark(kind, moment.now(), false, kind === 'lamb' ? moment.lambs : 0)} />
   const at = moment.picture?.receivedAt
   return <Marks ready={isReady && at !== undefined} at={at === undefined ? '\u00a0' : timeWithSecondsOf(at)} onMark={(kind) => at !== undefined && mark(kind, at, true)} />
 }

@@ -40,7 +40,7 @@ function Page() {
 
   const days = said && typeof said === 'object' ? said : null
   return (
-    <Frame back={{ to: '/natta', label: 'Natta' }} tab="/natta" foot={useMarkSlip()}>
+    <Frame back={{ to: '/kameraet', label: 'Kameraet' }} tab="/garden" foot={useMarkSlip()}>
       <div className="lv-body">
         <h1 className="lv-say" tabIndex={-1}>Tall for 7 dager</h1>
         {(days || said === 'asking') && (

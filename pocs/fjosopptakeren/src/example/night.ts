@@ -43,7 +43,7 @@ export const NIGHT: Moment[] = [
   { at: at('03:16'), picture: eweWithRing, say: 'Et lam er født.', clock: { came: 'Sett 03:14' }, signs: true, no: 'Ikke lam', take: true },
   { at: at('04:04'), alert: { title: '10 min igjen til 1 time', body: 'Lam 1 kom 03:14. Grense 1 time mellom lam.' } },
   { at: at('04:18'), picture: eweWithLamb, say: 'Ett lam så langt.', under: 'Du tar den. Svarte 03:16.', clock: { came: 'Lam 1 sett 03:14', limit: 'Grense 1 time' }, on: ['Ferdig', 'Lam 2 født nå'] },
-  { at: at('06:40'), picture: eweWithLamb, say: 'God morgen. Slik kan ei natt bli.', under: 'Lammevakt leter ikke etter lam ennå. Nå ser du fjøset, og får beskjed når bildene stopper.' },
+  { at: at('06:40'), picture: eweWithLamb, say: 'God morgen. Slik kan ei natt bli.', under: 'Lammevakt ser etter lam. Pressveer og vannblære logger dere selv.' },
 ]
 
 /** What the clock of the last sign shows at a moment. With words of its own the number is the time since the sign, not to the limit. */

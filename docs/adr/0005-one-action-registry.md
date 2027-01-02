@@ -1,6 +1,6 @@
 # One action registry that every caller uses
 
-Status: Accepted · 2026-12-22 (the owner, on a small `runAction` without chat or MCP: «kjør») · narrowed by ADR 0010 (the actor is a person, not the farm)
+Status: Accepted · 2026-12-22 (the owner, on a small `runAction` without chat or MCP: «kjør») · narrowed by ADR 0010 (the actor is a person, not the farm) and ADR 0015 (what a person says to the app is that person's action)
 
 ## Context
 

@@ -24,8 +24,23 @@ function read(data) {
 
 const pages = () => clients.matchAll({ type: 'window', includeUncontrolled: true })
 
-async function show({ title, body, tag, open, id, at }) {
-  await registration.showNotification(title, { body, tag, renotify: true, timestamp: at, icon: '/icon-192.png', lang: 'nb', data: open })
+/** The picture as the phone itself may see it, or nothing after 3 seconds, without one, or where an alert can't show any. */
+async function fetchPicture(address) {
+  if (!address || !('image' in Notification.prototype)) return
+  try {
+    const answer = await fetch(address, { signal: AbortSignal.timeout(3_000) })
+    if (!answer.ok) return
+    const reader = new FileReader()
+    const read = new Promise((done) => { reader.onloadend = done })
+    reader.readAsDataURL(await answer.blob())
+    await read
+    return reader.result ?? undefined
+  } catch {} // the words are enough alone
+}
+
+async function show({ title, body, tag, open, id, at, picture }) {
+  const image = await fetchPicture(picture)
+  await registration.showNotification(title, { body, tag, renotify: true, timestamp: at, icon: '/icon-192.png', lang: 'nb', data: open, ...(image && { image }) })
   const shown = { id, at, shownAt: Date.now() }
   await (await caches.open(SHOWN)).put(`/${tag}`, Response.json(shown)).catch(() => {}) // a full phone has still shown it
   for (const page of await pages()) page.postMessage({ tag, ...shown })

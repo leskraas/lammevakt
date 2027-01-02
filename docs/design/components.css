@@ -228,6 +228,15 @@
 .lv-slider::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(to right, var(--run) var(--to), var(--track) var(--to)); }
 .lv-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -9px; border: 0; border-radius: 50%; background: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.6); }
 .lv-slider::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.6); }
+/* What was marked, over the slider. Set --at as on the slider. */
+.lv-slides { position: relative; }
+.lv-stroke { position: absolute; top: 0; left: calc(14px + (100% - 28px) * var(--at)); width: 3px; height: 9px; margin-left: -1.5px; border-radius: 2px; background: var(--text); pointer-events: none; }
+/* A mark that is removed: its row stays, and has «Angre». */
+.lv-removed b { color: var(--muted); font-weight: 400; }
+/* What Lammevakt answers with, word by word. */
+.lv-comes { display: inline-block; animation: lv-word .7s var(--out) backwards; }
+@keyframes lv-word { from { opacity: 0; transform: translateY(8px); filter: blur(6px); } }
+@media (prefers-reduced-motion: reduce) { .lv-comes { animation: none; } }
 .lv-row {
   box-sizing: border-box;
   display: flex;
@@ -661,12 +670,21 @@ div.lv-slip > .lv-word { min-width: 76px; justify-content: flex-end; } div.lv-sl
 @keyframes lv-shine { 0%, 100% { opacity: 0; } 20%, 80% { opacity: 1; } }
 @keyframes lv-turn { to { transform: rotate(360deg); } }
 
-/* A sheet over the page */
-.lv-over-page { position: absolute; z-index: 10; inset: 0; overflow: hidden; }
+/* A sheet over the page: a dialog of the browser's own. */
+.lv-over-page { position: fixed; z-index: 10; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: inherit; } .lv-over-page::backdrop { background: none; }
 .lv-scrim { position: absolute; inset: 0; background: #0009; opacity: 0; }
-.lv-sheet { position: absolute; inset: auto 0 0; max-width: 600px; max-height: 100%; margin: 0 auto; padding: 0 16px calc(20px + env(safe-area-inset-bottom)); border-radius: 30px 30px 0 0; background: #1a2023; box-shadow: inset 0 1px 0 #ffffff47, 0 60px 0 #1a2023; outline: none; touch-action: none; }
+.lv-sheet { position: absolute; inset: auto 0 0; max-width: 600px; max-height: 100%; margin: 0 auto; padding: 0 16px calc(20px + env(safe-area-inset-bottom)); border-radius: 30px 30px 0 0; background: #1a2023; box-shadow: inset 0 1px 0 #ffffff47, 0 60px 0 #1a2023; line-height: 1.4; outline: none; overflow: hidden auto; overscroll-behavior: contain; }
+.lv-handle { margin: 0 -16px; padding: 2px 0 4px; cursor: grab; touch-action: none; }
 .lv-grab { display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: #ffffff55; border-block: 12px solid #0000; box-sizing: content-box; background-clip: padding-box; }
-.lv-sheet .lv-top-pair { margin-bottom: 12px; } .lv-form { display: grid; gap: 14px; }
+.lv-sheet .lv-top-pair { margin-bottom: 12px; } .lv-form { display: grid; gap: 12px; }
+
+/* The births: the time of a step, their rows, and the bars of the season */
+.lv-when { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 8px; } .lv-when .lv-field { margin: 0 !important; padding: 0 10px; text-align: center; } .lv-when [aria-invalid=true] { border: 2px solid var(--text); } .lv-when .lv-btn { padding-inline: 6px; }
+.lv-much { flex: none !important; } .lv-named { align-items: flex-start; font-size: inherit; } .lv-named .lv-say { flex: 1; min-width: min(100%, 180px); overflow-wrap: anywhere; } .lv-named .lv-word { margin-top: -8px; }
+.lv-times time { flex: none; min-width: 48px; color: var(--muted); } .lv-wide-times .lv-times:first-of-type time { min-width: 108px; } .lv-times .lv-word { min-height: 48px; }
+.lv-may { margin-top: 8px; }
+.lv-bars { display: flex; gap: 8px; margin-top: 12px; } .lv-bars > span { flex: 1; min-width: 0; display: grid; grid-template-rows: 104px auto; gap: 8px; align-items: end; text-align: center; } .lv-bars i { min-height: 1px; border-radius: 7px 7px 3px 3px; background: var(--run); }
+.lv-page .lv-bars small { min-height: 1.3em; font-size: 13px; white-space: nowrap; } .lv-bars.lv-many { gap: 2px; } .lv-many i { border-radius: 2px 2px 0 0; } .lv-many small { display: flex; justify-content: center; width: 0; justify-self: center; }
 
 /* A low screen: the picture gives way, still whole, so the number is there without scrolling */
 @media (max-height: 760px) and (max-width: 600px) and (min-width: 281px) and (orientation: portrait) {
@@ -721,3 +739,8 @@ div.lv-slip > .lv-word { min-width: 76px; justify-content: flex-end; } div.lv-sl
   .lv-page:has(.lv-shot) .lv-body { gap: 8px; } .lv-page:has(.lv-shot) .lv-body > * { flex-shrink: 0; } /* it scrolls when it is low */
   .lv-num-waits { min-height: 42px; } .lv-strip { min-height: 113px; padding: 10px 16px; } .lv-page .lv-none { margin: 0 0 0 16px; }
 }
+
+/* Alerts: what is chosen, and one that is not sent */
+.lv-switch > i { position: relative; flex: none; width: 52px; height: 32px; border-radius: 16px; background: var(--track); box-shadow: inset 0 0 0 2px var(--edge); transition: background .2s; } .lv-switch > i::after { content: ''; position: absolute; inset: 4px auto 4px 4px; width: 24px; border-radius: 50%; background: var(--edge); transition: transform .3s var(--out), background .2s; }
+.lv-switch[aria-checked=true] > i { background: linear-gradient(#fff, #e3ebe8); box-shadow: none; } .lv-switch[aria-checked=true] > i::after { background: var(--on-fill); transform: translateX(20px); } .lv-switch[aria-busy=true] > i { opacity: .6; }
+.lv-warning { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; } .lv-warning svg { width: 18px; height: 18px; }

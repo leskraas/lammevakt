@@ -38,6 +38,7 @@ type View = Seen['state'] | 'asking' | 'silent' | 'knock' | 'example'
 function WayIn() {
   const [view, setView] = useState<View>('asking')
   const [by, setBy] = useState<string>()
+  const [lambs, setLambs] = useState(false)
   const [failed, setFailed] = useState<string>()
   const [busy, setBusy] = useState(false)
   const [invitation] = useState(() => /^#([\w-]{43})$/.exec(location.hash)?.[1])
@@ -50,6 +51,7 @@ function WayIn() {
       const seen = await whatISee(invitation, key)
       if (seen.state === 'in') return goIn()
       if (seen.state === 'invited') setBy(seen.by)
+      setLambs(!!seen.lambs)
       setView(seen.state === 'stranger' && isHomeScreen() ? 'knock' : seen.state)
     } catch {
       setView('silent')
@@ -92,7 +94,7 @@ function WayIn() {
     case 'knock':
       return <Knocking home={isHomeScreen()} onSeen={look} />
     case 'invited': case 'first':
-      return <Welcome sky={cabin().src} by={by} failed={failed} busy={busy} onJoin={join} onExample={by ? undefined : seeNight} />
+      return <Welcome sky={cabin().src} by={by} lambs={lambs} failed={failed} busy={busy} onJoin={join} onExample={by ? undefined : seeNight} />
     case 'farm':
       return <OnlyName failed={failed} busy={busy} onJoin={join} />
     case 'used':

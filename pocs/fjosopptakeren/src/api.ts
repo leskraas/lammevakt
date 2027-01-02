@@ -2,11 +2,19 @@ import { createServerFn } from '@tanstack/react-start'
 import { lookAtPicture, mayLook } from './claude.server'
 import { setResponseHeader } from '@tanstack/react-start/server'
 import type { Who } from './door.server'
-import { dropMark, forgetPhones, listMarks, storeMark, storePhone } from './db.server'
-import { sendTest } from './alerts.server'
+import { alertSettings, changeAlerts, type AlertSettings, type Switch } from './alertSettings.server'
+import { dropMark, findMark, findRemoved, forgetPhones, listMarks, putBackMark, storeMark, storePhone } from './db.server'
+import { accessOf } from './access.server'
+import { answerNote, runAction, toTold } from './actions.server'
+import { lambAlertsAreOn, sendTest } from './alerts.server'
 import { keyPair } from './keyPair.server'
+import { countSeason, findBorn, listBorn } from './births.server'
+import { joined, seenBy, toldOf, type Born, type Copied, type Inputs, type Shown } from './lambing'
+import { picturesAround, readNight } from './night.server'
 import { numbers, type Day } from './numbers'
+import { emergencyIsOn, ring } from './pushover.server'
 import { askCamera, farmCamera, helperPageUrl, receiverHost, toTime } from './receiver.server'
+import { countSilent } from './silentTest.server'
 import { isTen } from './times'
 
 export type { Sight } from './claude.server'
@@ -20,29 +28,41 @@ const toGap = ({ from, to }: { from: string; to: string | null }): Gap => ({ fro
 const toPicture = ({ id, receivedAt }: Told): Picture => ({ id, receivedAt: toTime(receivedAt) })
 
 /** The camera's newest picture, or null before the first, and what the receiver's own clock says now. `isFirst`: the camera never sent one before it. `alertMinutes`: how many minutes without a picture give an alert, or null when the receiver sends none. */
-export type Newest = { picture: (Picture & { isFirst: boolean }) | null; now: number; alertMinutes: number | null }
+export type Newest = { picture: (Picture & { isFirst: boolean }) | null; now: number; alertMinutes: number | null; underWay: UnderWay; looking: Looking | null }
 
-const askNewest = () =>
+/** How the looking for lambs goes, from the receiver. `lastAt`: when the last picture that could be judged came. `blind`: nobody can look now, since when and why, and when it is looked again when that is known. */
+export type Looking = { lastAt?: number; blind?: { from: number; why: 'no answer' | 'unclear' | 'limit'; until?: number } }
+type ToldLooking = { on: boolean; lastAt?: string | null; blind?: { from: string; why: 'no answer' | 'unclear' | 'limit'; until: string | null } | null }
+/** Null when nobody looks, or the receiver is from before it could. */
+const toLooking = (told?: ToldLooking): Looking | null =>
+  told?.on ? { lastAt: told.lastAt ? toTime(told.lastAt) : undefined, blind: told.blind ? { from: toTime(told.blind.from), why: told.blind.why, until: told.blind.until ? toTime(told.blind.until) : undefined } : undefined } : null
+
+/** The lambings under way, as this phone sees them. `number` rises with every change, so an older answer never undoes a newer one. `isReady`: false after a change the receiver could not be told of, so that the next alert may not come. */
+export type UnderWay = { number: number; lambings: Shown[]; isReady?: boolean }
+
+const askNewest = (who: Who | undefined) =>
   askCamera('newest', async (answer): Promise<Newest> => {
-    const { picture, alertMinutes } = await answer.json()
+    const { picture, alertMinutes, underWay, looking } = await answer.json()
     return {
       picture: picture && { ...toPicture(picture), isFirst: picture.isFirst === true }, now: toTime(answer.headers.get('date')),
       alertMinutes: Number.isInteger(alertMinutes) ? alertMinutes : null, // missing from a receiver from before the alerts
+      underWay: underWay ? { number: underWay.number, lambings: seenBy(accessIn(who), underWay.lambings as Copied[]) } : { number: -1, lambings: [] },
+      looking: toLooking(looking),
     }
   })
 
-export const newest = createServerFn().handler(askNewest)
+export const newest = createServerFn().handler(({ context }) => askNewest(context.who))
 
 /** The gaps of the last 24 hours, newest first. `first`: when the camera's first picture ever came, if that was in them. */
 export type Hours = { first?: number; gaps: Gap[] }
 
 /** The newest picture and the gaps in one question. `hours` is null when only they could not be read. */
-export const newestAndHours = createServerFn().handler(async (): Promise<Newest & { hours: Hours | null }> => {
+export const newestAndHours = createServerFn().handler(async ({ context }): Promise<Newest & { hours: Hours | null }> => {
   const hours = askCamera('day', async (answer): Promise<Hours> => {
     const { before, pictures, gaps } = await answer.json()
     return { first: before || !pictures.length ? undefined : toPicture(pictures[pictures.length - 1]).receivedAt, gaps: gaps.map(toGap) }
   }).catch(() => null) // the log has it
-  const [seen, day] = await Promise.all([askNewest(), hours])
+  const [seen, day] = await Promise.all([askNewest(context.who), hours])
   return { ...seen, hours: day }
 })
 
@@ -50,8 +70,8 @@ export const newestAndHours = createServerFn().handler(async (): Promise<Newest 
 export type Reached = Newest & { loggedInAt: number | null; wrongPasswordAt: number | null; notStored: { at: number; reason: string } | null; mayLook: boolean }
 
 /** The receiver's answer also holds the account's password, which goes no further than here: only `account` gives it. */
-export const reached = createServerFn().handler(async (): Promise<Reached> => {
-  const [seen, setup] = await Promise.all([askNewest(), askCamera('setup', async (answer) => {
+export const reached = createServerFn().handler(async ({ context }): Promise<Reached> => {
+  const [seen, setup] = await Promise.all([askNewest(context.who), askCamera('setup', async (answer) => {
     const { loggedInAt, wrongPasswordAt, notStored } = await answer.json()
     return {
       loggedInAt: loggedInAt && toTime(loggedInAt),
@@ -125,27 +145,124 @@ const accessIn = (who: Who | undefined) => (who && 'access' in who ? who.access 
 
 const isId = (id: number) => Number.isInteger(id) && id >= 1 && id < 2 ** 31
 
-/** Stores a mark on the farm's camera, and gives it as the database holds it. The same kind and moment again is the same mark. `insteadOf`: the id of one that «Angre» is taking back, which goes first. Safe to send twice. */
+/** Takes back a mark, and with it the lamb it logged. */
+async function takeBack(id: number, access: number | undefined) {
+  const mark = await findMark(farmCamera(), { id })
+  if (mark?.key && mark.kind === 'lamb') await runAction('take_back', { access: accessOf(access === undefined ? undefined : { access }) }, { key: mark.key })
+  await dropMark(farmCamera(), id) // one without a lamb
+}
+
+/**
+ * Stores a mark on the farm's camera, and gives it as the database holds it. A mark for a lamb logs the lamb too, when the phone has a name to log it in, and
+ * `joined` then says where: «Lam 2 på Binge 3». The same kind and moment again is the same mark. `key`: this tap's own. An open page from before sends
+ * none, and its mark is a mark only. `insteadOf`: the id of one that «Angre» is taking back, which goes first. Safe to send twice.
+ */
 export const saveMark = createServerFn({ method: 'POST' })
-  .validator(({ kind, at, insteadOf }: { kind: Kind; at: number; insteadOf?: number }) => {
+  .validator(({ kind, at, key, insteadOf }: { kind: Kind; at: number; key?: string; insteadOf?: number }) => {
     if (!KINDS.includes(kind) || !Number.isInteger(at) || at <= 0 || at >= Date.UTC(10_000, 0) || (insteadOf !== undefined && !isId(insteadOf))) throw new Error('Not a mark')
-    return { kind, at, insteadOf }
+    return { kind, at, key, insteadOf }
   })
-  .handler(async ({ data, context }): Promise<Mark> => {
-    if (data.insteadOf) await dropMark(farmCamera(), data.insteadOf)
-    return storeMark(farmCamera(), data.kind, data.at, accessIn(context.who))
+  .handler(async ({ data: { kind, at, key, insteadOf }, context }): Promise<Mark & { joined?: string }> => {
+    const access = accessIn(context.who)
+    if (insteadOf) await takeBack(insteadOf, access)
+    if (kind !== 'lamb' || !key || access === undefined) return storeMark(farmCamera(), kind, at, access)
+    const state = await runAction('lamb', { access }, { key, at })
+    const { key: _, ...mark } = (await findMark(farmCamera(), { kind, at, key }))!
+    return { ...mark, joined: joined(state, key) }
   })
 
 /** Every mark on the farm's camera, the newest moment first. */
 export const allMarks = createServerFn().handler((): Promise<Mark[]> => listMarks(farmCamera()))
 
-/** Takes back one mark on the farm's camera. One that is already gone counts as taken back. */
+/** Takes back one mark on the farm's camera, and the lamb it logged. One that is already gone counts as taken back. */
 export const removeMark = createServerFn({ method: 'POST' })
   .validator((id: number) => {
     if (!isId(id)) throw new Error('Not a mark')
     return id
   })
-  .handler(({ data }) => dropMark(farmCamera(), data))
+  .handler(({ data, context }) => takeBack(data, accessIn(context.who)))
+
+/** «Angre» for a mark that was removed, and for the lamb it had logged. Safe to send twice. */
+export const returnMark = createServerFn({ method: 'POST' })
+  .validator((id: number) => {
+    if (!isId(id)) throw new Error('Not a mark')
+    return id
+  })
+  .handler(async ({ data: id, context }) => {
+    const mark = await findRemoved(farmCamera(), id)
+    if (mark?.key && mark.kind === 'lamb') await runAction('put_back', { access: accessOf(context.who) }, { key: mark.key })
+    await putBackMark(farmCamera(), id) // one without a lamb
+  })
+
+/** What has happened since the night began, for «Natta». */
+export const night = createServerFn().handler(readNight)
+
+/** What the pictures are around: a mark, a step of a lambing, or what the camera saw. */
+export type Around = { mark: number } | { lambing: number; step: number } | { sighting: string }
+/** `kind`: of a mark. `born` and `i`: the lambing, and which of its steps, when its time can be changed. */
+export type About = { at: number; kind?: Kind; name?: string; of?: string; born?: Born; i?: number }
+/** A moment with every picture from ten minutes before it to ten minutes after, in the order received. `about` is null when it is gone, and `pictures` when they could not be fetched. */
+export const around = createServerFn()
+  .validator((asked: Around) => {
+    if (!('mark' in asked ? isId(asked.mark) : 'step' in asked ? isId(asked.step) && isId(asked.lambing) : /^[\da-f-]{36}$/.test(asked.sighting))) throw new Error('Not a moment')
+    return asked
+  })
+  .handler(({ data }): Promise<{ about: About | null; now: number; pictures: Picture[] | null }> => picturesAround(data))
+
+/** What a person may do with a lambing from the page. */
+export type Act = { [Name in keyof Inputs]: { action: Name; input: Inputs[Name] } }[keyof Inputs]
+
+/** Every lambing, the last one to begin first, for «Fødsler». */
+export const births = createServerFn().handler(listBorn)
+/** One lambing with its alerts, or null. */
+export const birth = createServerFn().validator((id: number) => {
+  if (!isId(id)) throw new Error('Not a lambing')
+  return id
+}).handler(({ data }) => findBorn(data))
+/** The numbers of the season. */
+export const season = createServerFn().handler(countSeason)
+
+/** Runs one action on the lambings as the person who asks (ADR 0005), and gives them as they are then. `lambing`: the one that now has the action's key, and `told` what the strip says of that. Safe to send twice. */
+export const act = createServerFn({ method: 'POST' })
+  .validator((asked: Act) => asked) // `runAction` checks it
+  .handler(async ({ data: { action, input }, context }): Promise<UnderWay & { lambing?: number; told?: { text: string; fact: string } }> => {
+    const access = accessOf(context.who), state = await runAction(action, { access }, input)
+    const lambing = 'key' in input ? state.lambings.find(({ steps }) => steps.some(({ key }) => key === input.key))?.id : undefined
+    return { ...toTold(state, access), lambing, told: 'key' in input ? toldOf(state, input.key) : undefined }
+  })
+
+/** What a person says of a silent note, by its key: «Stemmer» (true) logs the lamb, «Stemmer ikke» (false) doesn't, and null takes the answer back. Safe to send twice. */
+export const sayOfNote = createServerFn({ method: 'POST' })
+  .validator(({ key, isRight }: { key: string; isRight: boolean | null }) => {
+    if (typeof key !== 'string' || ![true, false, null].includes(isRight)) throw new Error('Not an answer')
+    return { key, isRight }
+  })
+  .handler(async ({ data: { key, isRight }, context }): Promise<UnderWay> => {
+    const access = accessOf(context.who)
+    return toTold(await answerNote(key, isRight, access), access)
+  })
+
+/** «Lam den fant»: the silent test as it stands. `lambAlerts`: the owner has turned them on. */
+export const silentNumbers = createServerFn().handler(async () => ({ ...(await countSilent()), lambAlerts: lambAlertsAreOn() }))
+
+export type { AlertSettings, Switch }
+/** What «Varsler» shows beside whether this phone has them on. `endpoint`: this phone's address, when it has. */
+export const alertChoices = createServerFn({ method: 'POST' })
+  .validator(({ endpoint }: { endpoint?: string }) => ({ endpoint: endpoint === undefined ? undefined : toPushAddress(endpoint) }))
+  .handler(({ data, context }): Promise<AlertSettings> => alertSettings(data.endpoint, accessIn(context.who)))
+/** Turns one of them on or off: three are the phone's own, and `again` is the farm's. Gives them as they are then. */
+export const chooseAlerts = createServerFn({ method: 'POST' })
+  .validator(({ endpoint, what, on }: { endpoint: string; what: Switch; on: boolean }) => {
+    if (!['lambs', 'limits', 'blind', 'again'].includes(what) || typeof on !== 'boolean') throw new Error('Not a switch')
+    return { endpoint: toPushAddress(endpoint), what, on }
+  })
+  .handler(({ data: { endpoint, what, on }, context }): Promise<AlertSettings> => changeAlerts(endpoint, what, on, accessIn(context.who)))
+/** Has the emergency alert ring as a test, for at most 5 minutes. */
+export const testEmergency = createServerFn({ method: 'POST' }).handler(async ({ context }): Promise<{ sent: boolean }> => {
+  accessOf(context.who)
+  if (!emergencyIsOn()) return { sent: false }
+  return ring({ title: 'Prøve fra Lammevakt', body: 'Et nødvarsel kommer slik, hvert minutt til noen bekrefter det.' }, true).then(() => ({ sent: true }), () => ({ sent: false })) // the log has why
+})
 
 /** What a phone needs to turn alerts on. */
 export const alertKey = createServerFn().handler(() => keyPair().publicKey)

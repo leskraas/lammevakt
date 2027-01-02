@@ -170,6 +170,20 @@ cd $app/now && exec .venv/bin/python -B -m receiver.invite $settings "\$@"
 EOF
 chmod 755 /usr/local/sbin/lammevakt-inviter
 
+# Copies the lambings from Fødselsuret, as often as wanted: sudo lammevakt-hent-fodsler
+cat > /usr/local/sbin/lammevakt-hent-fodsler <<EOF
+#!/bin/sh
+cd $app/now && exec .venv/bin/python -B -m receiver.births $settings "\$@"
+EOF
+chmod 755 /usr/local/sbin/lammevakt-hent-fodsler
+
+# Turns the looking for lambs on or off, with the model's key: sudo lammevakt-modell
+cat > /usr/local/sbin/lammevakt-modell <<EOF
+#!/bin/sh
+cd $app/now && .venv/bin/python -B -m receiver.model $settings && systemctl restart fjosopptakeren
+EOF
+chmod 755 /usr/local/sbin/lammevakt-modell
+
 # The new receiver takes the old one's place in one step, and gives it back when it does not take pictures.
 unit=/etc/systemd/system/fjosopptakeren.service
 [ ! -e "$unit" ] || cp "$unit" "$log.unit"

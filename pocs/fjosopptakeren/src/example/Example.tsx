@@ -42,7 +42,7 @@ export function Example({ onLeave, done }: Props) {
     </>
   )
   return (
-    <FootNote.Provider value={isLast ? undefined : 'Lammevakt leter ikke etter lam ennå.'}>
+    <FootNote.Provider value={isLast ? undefined : 'Lammevakt ser etter lam. Pressveer og vannblære logger dere selv.'}>
       <div className="lv-fill ex-night">
         <Stage id={`${step}`} move={move}>
           {'alert' in moment
@@ -111,9 +111,11 @@ function Seen({ moment, head, answer, onAnswer, onNext, end }: SeenProps) {
   )
 }
 
-/** The farmer's locked phone, drawn, with one alert on it. No phone gets it. */
-const Locked = ({ at, alert, head, onOpen }: { at: number; alert: { title: string; body: string }; head: ReactNode; onOpen: () => void }) => (
-  <Frame className="lv-lock" right={head} foot={<button className="lv-alert" onClick={onOpen}>{barn}<span><b>{alert.title}</b>{alert.body}</span><small>nå</small></button>}>
+type Alert = { title: string; body: string }
+const AlertOn = ({ title, body, onOpen }: Alert & { onOpen: () => void }) => <button className="lv-alert" onClick={onOpen}>{barn}<span><b>{title}</b>{body}</span><small>nå</small></button>
+/** The farmer's locked phone, drawn, with an alert on it, and the one before it. No phone gets them. */
+export const Locked = ({ at, alert, before, head, onOpen }: { at: number; alert: Alert; before?: Alert; head: ReactNode; onOpen: () => void }) => (
+  <Frame className="lv-lock" right={head} foot={<><AlertOn {...alert} onOpen={onOpen} />{before && <AlertOn {...before} onOpen={onOpen} />}</>}>
     <h1 tabIndex={-1}><span>{dayOf(at)}</span>{' '}<time>{minute(at)}</time></h1>
   </Frame>
 )

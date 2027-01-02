@@ -8,21 +8,29 @@ import anthropic
 from PIL import Image
 
 from .answers import CANNOT_TELL, NO_ANSWER, QUESTIONS
-from .question import PICTURE_LABEL, WORDINGS, form, read, words
+from .question import BARN, COUNT, PICTURE_LABEL, WORDING_NAMES, form, read, words
 
+# The price of the model the barn uses stands in the receiver too, with its words.
 PRICES_READ = "2026-12-23 from https://platform.claude.com/docs/en/about-claude/pricing"
 # Dollars per million tokens in and out. A model that is not here is refused: its cost can't be limited.
 # Haiku costs more above 100,000 tokens in, which three pictures never reach.
-PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-6": (2.00, 10.00)}
+PRICES = {BARN.MODEL: (BARN.DOLLARS_IN, BARN.DOLLARS_OUT), "claude-sonnet-5-6": (2.00, 10.00)}
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 MEDIA_TYPES = {"JPEG": "image/jpeg", "MPO": "image/jpeg", "PNG": "image/png", "GIF": "image/gif", "WEBP": "image/webp"}
 
 ANSWER_TOKENS = 600  # assumed for the estimate; both models think first, and that is paid as tokens out
-QUESTION_TOKENS = max(len(words(w, True)) for w in WORDINGS) // 3 + 300  # a guess on the high side, with the form
+QUESTION_TOKENS = max(len(words(w, True)) for w in WORDING_NAMES) // 3 + 300  # a guess on the high side, with the form
 MOST_PICTURE_TOKENS = 4784  # a larger picture is made smaller by the API
 # Above these the API refuses the picture: pixels on a side, and bytes, which base64 makes a third larger.
 MOST_PIXELS, MOST_BYTES = 8000, 10_000_000 * 3 // 4
 ROOM_FOR_ANSWER = 16000
+
+
+def room_for(wording):
+    """As much as the barn gives it, when its words are judged."""
+    return BARN.MOST_TOKENS_OUT if wording == COUNT else ROOM_FOR_ANSWER
+
+
 SECONDS_TO_ANSWER = 120
 RETRIES = 2  # by the SDK, when there was no answer
 # How the API's message starts when a limit the owner set is used up. It has no code of its own:
@@ -86,7 +94,7 @@ class Claude:
         if self.lost_tries:
             # Each may be paid for though no answer says so, and one that took too long may be a long one.
             answer["lost_tries"] = self.lost_tries
-            answer["may_have_cost"] = self.lost_tries * price(self.model, estimated_tokens_in(pictures), ROOM_FOR_ANSWER)
+            answer["may_have_cost"] = self.lost_tries * price(self.model, estimated_tokens_in(pictures), room_for(self.wording))
         return answer
 
     def _ask(self, pictures):
@@ -103,7 +111,7 @@ class Claude:
             # No fallback to another model on a refusal: the test is about this one.
             message = self.client.messages.create(
                 model=self.model,
-                max_tokens=ROOM_FOR_ANSWER,
+                max_tokens=room_for(self.wording),
                 thinking={"type": "adaptive"},
                 output_config={"effort": self.effort, "format": {"type": "json_schema", "schema": form(self.wording)}},
                 messages=[{"role": "user", "content": content}],
@@ -144,7 +152,7 @@ def _read(message, wording):
     try:
         given = read(wording, json.loads(texts[-1]))
         if message.stop_reason == "end_turn" and all(given[q] in (*values, CANNOT_TELL) for q, values in QUESTIONS.items()):
-            return {"given": {question: given[question] for question in QUESTIONS}}
+            return {"given": {question: given[question] for question in QUESTIONS}, **({"lambs": given["lambs"]} if wording == COUNT else {})}
     except (IndexError, KeyError, TypeError, ValueError):
         pass
     return _no_answer("wrong form")

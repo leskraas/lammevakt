@@ -1,15 +1,15 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react'
 import { barnIcon, check, dashedRing, ringWithDot, ringWithSlash } from './icon'
 import { useGoingButton } from './Retry'
-import { duration } from './times'
+import { duration, MINUTE } from './times'
 import { toTitle } from './usePassOn'
 
-type NumProps = { words: string; over?: boolean } & ({ ms: number } | { minutes: number })
-/** The one number on a screen. `minutes` stays in minutes, also from an hour on: «60 min». */
+type NumProps = { words: string; over?: boolean } & ({ ms: number } | { minutes: number; hours?: boolean })
+/** The one number on a screen. `minutes` stays in minutes, also from an hour on: «60 min». With `hours` it is «1 t». */
 export const Num = ({ words, over, ...long }: NumProps) => (
   <p className={over ? 'lv-num lv-over' : 'lv-num'}>
     <span className="lv-big">
-      {('ms' in long ? duration(long.ms) : [[long.minutes, 'min'] as const]).map(([n, unit], i) => <Fragment key={unit}>{i > 0 && ' '}<span>{n}<span className="lv-unit"> {unit}</span></span></Fragment>)}
+      {('ms' in long ? duration(long.ms) : long.hours && long.minutes >= 60 ? duration(long.minutes * MINUTE) : [[long.minutes, 'min'] as const]).map(([n, unit], i) => <Fragment key={unit}>{i > 0 && ' '}<span>{n}<span className="lv-unit"> {unit}</span></span></Fragment>)}
     </span>{' '}
     <span>{words}</span>
   </p>
@@ -60,11 +60,13 @@ type SlipProps = {
   /** What is not stored: a dashed strip, with «Prøv igjen». */
   onAgain?: () => void
   busy?: boolean
+  /** Nothing was stored, and the same again won't be: dashed, and without the tick. */
+  isNot?: boolean
 }
 /** What just happened, in the one place above the marks. «Angre» comes only when the answer has: `onUndo` is missing until then. */
-export const Slip = ({ text, fact, saving, onUndo, undoName, onAgain, busy }: SlipProps) => (
-  <div className={onAgain ? 'lv-slip lv-failed' : 'lv-slip'}>
-    {!onAgain && (saving ? <span className="lv-tick lv-tick-waits" /> : tick)}
+export const Slip = ({ text, fact, saving, onUndo, undoName, onAgain, busy, isNot }: SlipProps) => (
+  <div className={onAgain || isNot ? 'lv-slip lv-failed' : 'lv-slip'}>
+    {!onAgain && !isNot && (saving ? <span className="lv-tick lv-tick-waits" /> : tick)}
     <p>{text}{fact && <small>{fact}</small>}</p>
     {saving && <span className="lv-muted">Lagrer</span>}
     {onAgain ? <Going busy={busy} onTap={onAgain}>Prøv igjen</Going> : onUndo && <Going busy={busy} onTap={onUndo} name={undoName}>Angre</Going>}
@@ -79,6 +81,8 @@ const Going = ({ busy, onTap, name, children }: { busy?: boolean; onTap: () => v
 export type MarkKind = 'helped' | 'lamb'
 type MarksProps = {
   lambs?: number
+  /** «Vannblære» in the first one's place, for as long as it is the next step. */
+  onWaterBag?: () => void
   onMark: (kind: MarkKind) => void
   /** A tap does something. */
   ready?: boolean
@@ -86,19 +90,19 @@ type MarksProps = {
   at?: string
 }
 /** The two marks, always lowest on the screen. */
-export const Marks = ({ lambs = 0, onMark, ready = true, at }: MarksProps) => (
+export const Marks = ({ lambs = 0, onMark, onWaterBag, ready = true, at }: MarksProps) => (
   <div className="lv-two lv-marks">
     {(['helped', 'lamb'] as const).map((kind) => (
-      <button key={kind} type="button" className="lv-btn" aria-disabled={!ready} onClick={() => ready && onMark(kind)}>
-        <span>{kind === 'helped' ? 'Måtte hjelpe' : `${lambs ? `Lam ${lambs + 1}` : 'Lam'} født${at === undefined ? ' nå' : ''}`}{at !== undefined && <>{' '}<small>{at}</small></>}</span>
+      <button key={kind} type="button" className="lv-btn" aria-disabled={!ready} onClick={() => ready && (kind === 'helped' && onWaterBag ? onWaterBag() : onMark(kind))}>
+        <span>{kind === 'helped' ? (onWaterBag ? 'Vannblære' : 'Måtte hjelpe') : `${lambs ? `Lam ${lambs + 1}` : 'Lam'} født${at === undefined ? ' nå' : ''}`}{at !== undefined && <>{' '}<small>{at}</small></>}</span>
       </button>
     ))}
   </div>
 )
 
 type StepsProps = {
-  /** One without a time has not happened, as far as anybody knows. */
-  steps: { name: string; at?: string }[]
+  /** One without a time has not happened, as far as anybody knows. `missing`: its own word for that. */
+  steps: { name: string; at?: string; missing?: string }[]
   /** What stands in the time's place. */
   missing: string
 }
@@ -109,7 +113,7 @@ export const LineOfSteps = ({ steps, missing }: StepsProps) => {
     <ol className="lv-line-of-steps">
       {steps.map((step, i) => (
         <li key={step.name} className={step.at ? (i === here ? 'lv-has lv-here' : 'lv-has') : undefined}>
-          <span>{step.name}<small>{step.at ?? missing}</small></span>
+          <span>{step.name}<small>{step.at ?? step.missing ?? missing}</small></span>
         </li>
       ))}
     </ol>

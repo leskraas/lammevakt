@@ -9,7 +9,6 @@ from pathlib import Path
 
 from .passes import Passes, Setup
 from .store import as_text
-from .tries import CodeTries
 
 # The page that finds the camera from the phone in the barn, open to all (ADR 0007). Nothing of the farm's is in it.
 OPEN = {path: (content_type, (Path(__file__).parent / file).read_bytes()) for path, content_type, file in (
@@ -43,8 +42,7 @@ def _ten_minutes(text):
         return None
 
 
-def web_server(settings, store, progress, access):
-    tries = CodeTries()
+def web_server(settings, store, progress, access, lambings, looks):
     passes = Passes()
     accounts = {camera: {"port": settings.ftp_address[1], "user": camera, "password": password} for camera, password in settings.cameras.items()}
 
@@ -68,7 +66,7 @@ def web_server(settings, store, progress, access):
                 return self._answer(200, *OPEN[self.path], OPEN_HEADERS)
             if self.path == PASS:
                 return self._setup_for_pass()
-            match = re.fullmatch(r"/cameras/([^/]+)/(newest|day|week|setup|(pictures|ten-minutes)/([^/]+))", self.path)
+            match = re.fullmatch(r"/cameras/([^/]+)/(newest|day|week|setup|looked|(pictures|ten-minutes)/([^/]+))", self.path)
             start = _ten_minutes(match[4]) if match and match[3] == "ten-minutes" else None
             if not match or (match[3] == "ten-minutes" and not start):
                 return self._json(404, {"error": "unknown address"})
@@ -78,8 +76,10 @@ def web_server(settings, store, progress, access):
             if asked == "setup":
                 return self._json(200, {"camera": camera, "ftp": accounts[camera], **progress.of(camera)})
             try:
+                if asked == "looked":
+                    return self._json(200, {"camera": camera, **looks.looked(camera)})
                 if asked == "newest":
-                    found = store.newest(camera)
+                    found, looking = store.newest(camera), looks.now(camera)
                 elif asked == "day":
                     found = store.day(camera)
                 elif asked == "week":
@@ -94,7 +94,7 @@ def web_server(settings, store, progress, access):
             # Sent out here: an app that has hung up is an OSError too, and says nothing about the disk.
             if asked == "newest":
                 return self._json(200, {"camera": camera, "picture": found and {**_picture(found), "isFirst": found[2]},
-                                        "alertMinutes": settings.minutes if settings.app else None})
+                                        "alertMinutes": settings.minutes if settings.app else None, "underWay": lambings.now(), "looking": looking})
             if asked == "day":
                 day = {"now": found.now, "before": found.before, "pictures": [_picture(row) for row in found.pictures],
                        "gaps": [{"from": a, "to": b} for a, b in found.gaps]}
@@ -110,13 +110,18 @@ def web_server(settings, store, progress, access):
             self._answer(200, "image/jpeg", found)
 
         def _setup_for_pass(self):
-            """The account that can only upload, and whether it has logged in. Never a picture, nor when one came."""
+            """The account that can only upload, whether it has logged in, and when the last two pictures came, newest first. Never a picture."""
             setup = passes.opens(self.headers.get("Authorization", "").removeprefix("Bearer "))
             if not setup:
                 return self._json(401, {"error": "pass missing or out of time"}, OPEN_HEADERS)
             reached = progress.of(setup.camera)
+            try:
+                pictures = store.last_two(setup.camera)
+            except (OSError, sqlite3.Error):
+                logging.exception("pictures can't be read camera=%s", setup.camera)
+                return self._json(500, {"error": "the pictures can't be read"}, OPEN_HEADERS)
             self._json(200, {"now": as_text(datetime.now(UTC)), "app": setup.app, "ftp": {"host": setup.host, **accounts[setup.camera]},
-                             "loggedInAt": reached["loggedInAt"], "wrongPasswordAt": reached["wrongPasswordAt"]}, OPEN_HEADERS)
+                             "loggedInAt": reached["loggedInAt"], "wrongPasswordAt": reached["wrongPasswordAt"], "picturesAt": pictures}, OPEN_HEADERS)
 
         def _give_pass(self, camera):
             """The app tells its own address, and the receiver's host name, which only the app knows."""
@@ -141,15 +146,16 @@ def web_server(settings, store, progress, access):
             return json.loads(self.rfile.read(length))
 
         def do_PUT(self):
-            """The app's whole list of who is in. An older one than ours changes nothing, and the answer has the number we keep."""
-            if self.path != "/access":
+            """The app's whole list of who is in, or its lambings under way. An older one than ours changes nothing, and the answer has the number we keep."""
+            kept = {"/access": access, "/lambings": lambings}.get(self.path)
+            if not kept:
                 return self._json(404, {"error": "unknown address"})
             try:
-                number = access.take(self._sent())
+                number = kept.take(self._sent())
             except (TypeError, ValueError):
                 number = None
             except OSError:
-                logging.exception("the list of who is in can't be stored")
+                logging.exception("what the app gave can't be stored address=%s", self.path)
                 return self._json(500, {"error": "the list can't be stored"})
             if number is None:
                 return self._json(400, {"error": "not a list"})
@@ -170,12 +176,7 @@ def web_server(settings, store, progress, access):
                 return self._find_access()
             if asked := re.fullmatch(r"/cameras/([^/]+)/pass", self.path):
                 return self._give_pass(asked[1])
-            # The app has compared the code: only what it found comes here, never the code.
-            match = re.fullmatch(r"/code/(right|wrong)", self.path)
-            if not match:
-                return self._json(404, {"error": "unknown address"})
-            answer, until = tries.take(match[1] == "right")
-            self._json(200, {"answer": answer, "until": until and as_text(until)})
+            self._json(404, {"error": "unknown address"})
 
         def _json(self, status, body, headers=None):
             self._answer(status, "application/json", json.dumps(body).encode(), headers)

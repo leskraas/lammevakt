@@ -9,7 +9,7 @@ from pathlib import Path
 from .answers import CANNOT_TELL, MOST_IN_A_ROW, PARTS, QUESTIONS, in_a_row, one_at_a_time, read_answers, version_of, version_of_pictures
 from .claude import ANSWER_TOKENS, EFFORTS, KEY, PRICES, PRICES_READ, CannotGoOn, Claude, estimated_tokens_in, price
 from .models import ALWAYS_RIGHT, MODELS, always_right
-from .question import VERSION, WORDINGS, translated, words
+from .question import COUNT, VERSION, WORDING_NAMES, translated, words
 from .report import outcome_of, report
 
 FAILURES_IN_A_ROW = 3  # then the API is down or the request is wrong, and the rest would say nothing about the model
@@ -65,7 +65,7 @@ def main(argv=None):
     parser.add_argument("answers", type=Path, help="the answer file, a CSV")
     parser.add_argument("model", type=a_model, help=", ".join([*MODELS, ALWAYS_RIGHT, *PRICES]))
     parser.add_argument("--part", choices=PARTS, required=True, help="only judge can say passed or failed")
-    parser.add_argument("--wording", choices=WORDINGS, default="plain", help="plain asks if there is a lamb, turned if there is none (plain)")
+    parser.add_argument("--wording", choices=WORDING_NAMES, default="plain", help="plain asks if there is a lamb, turned if there is none, count how many there are, as the barn does (plain)")
     parser.add_argument("--in-a-row", action="store_true", help=f"ask about clips: up to {MOST_IN_A_ROW} pictures in order, and the first alone")
     parser.add_argument("--questions-a-minute", type=positive, default=1)
     parser.add_argument("--hours-a-night", type=positive, default=8)
@@ -75,6 +75,8 @@ def main(argv=None):
     parser.add_argument("--effort", choices=EFFORTS, default="low", help="how much Claude thinks (low)")
     parser.add_argument("--runs", type=Path, default=RUNS, help="where the run gets its folder")
     args = parser.parse_args(argv)
+    if args.wording == COUNT and args.in_a_row:
+        parser.error("count asks about one picture at a time, as the barn does")
     # All of it is saved with the answers, for the report and to put runs side by side.
     run = {
         "model": args.model, "part": args.part, "wording": args.wording, "in_a_row": args.in_a_row,
@@ -109,7 +111,7 @@ def main(argv=None):
         run["pictures_version"] = version_of_pictures(rows, args.folder)
         # Before the first question, so that no answer is lost for want of a place to save it.
         started = datetime.now(UTC).strftime("%Y%m%d-%H%M%S-%f")
-        settings = ("turned-" if args.wording == "turned" else "") + ("in-a-row-" if args.in_a_row else "")
+        settings = (f"{args.wording}-" if args.wording != "plain" else "") + ("in-a-row-" if args.in_a_row else "")
         folder = args.runs / f"{started}-{settings}{args.model}-{args.part}"
         folder.mkdir(parents=True)
     except (OSError, ValueError, CannotGoOn) as error:

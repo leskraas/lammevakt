@@ -3,9 +3,12 @@ import { useEffect } from 'react'
 import { askingFromHome, isSafariOnPhone } from '../access'
 import { confirmAlerts } from '../alerts'
 import { AppLight } from '../EdgeLight'
+import { FootNote } from '../Frame'
 import { head } from '../head'
+import { LambingsSaid } from '../lambings'
 import { MarksSaid } from '../MarkButtons'
 import { KEPT_SHAPE } from '../shape'
+import { StandIn } from '../StandIn'
 import { Ways, type WayProps } from '../way'
 
 export const Route = createRootRoute({
@@ -13,7 +16,10 @@ export const Route = createRootRoute({
   component: Root,
 })
 
-const RealWay = (props: WayProps) => <Link {...props} to={props.to as '/'} /> // `/lamming` has no page until #202
+/** The address of the stand-in for the push services, in `pnpm demo` alone. */
+const DEMO: string | undefined = import.meta.env.VITE_STAND_IN
+
+const RealWay = ({ to, ...rest }: WayProps) => { const [path, hash] = to.split('#'); return <Link {...rest} to={path as '/'} hash={hash} /> }
 
 function Root() {
   useAskedFromHome()
@@ -23,8 +29,10 @@ function Root() {
     <html lang="nb" suppressHydrationWarning>{/* its style is from KEPT_SHAPE */}
       <head><HeadContent /><script dangerouslySetInnerHTML={{ __html: KEPT_SHAPE }} /></head>
       <body>
-        <Ways.Provider value={RealWay}><Outlet /></Ways.Provider>
+        <Ways.Provider value={RealWay}><FootNote.Provider value={DEMO && 'Prøveversjon: tegnede bilder, ingen ekte varsler.'}><Outlet /></FootNote.Provider></Ways.Provider>
+        {DEMO && <StandIn service={DEMO} />}
         <MarksSaid />
+        <LambingsSaid />
         <AppLight />
         <Scripts />
       </body>

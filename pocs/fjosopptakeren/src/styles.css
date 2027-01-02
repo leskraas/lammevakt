@@ -179,6 +179,42 @@ button.lv-slip, a.lv-slip { transition: transform .45s var(--spring); } button.l
 @keyframes lv-shine { 0%, 100% { opacity: 0; } 20%, 80% { opacity: 1; } }
 @keyframes lv-turn { to { transform: rotate(360deg); } }
 
+/* A sheet over the page: a dialog of the browser's own. */
+.lv-over-page { position: fixed; z-index: 10; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: inherit; } .lv-over-page::backdrop { background: none; }
+.lv-scrim { position: absolute; inset: 0; background: #0009; opacity: 0; }
+.lv-sheet { position: absolute; inset: auto 0 0; max-width: 600px; max-height: 100%; margin: 0 auto; padding: 0 16px calc(20px + env(safe-area-inset-bottom)); border-radius: 30px 30px 0 0; background: #1a2023; box-shadow: inset 0 1px 0 #ffffff47, 0 60px 0 #1a2023; line-height: 1.4; outline: none; overflow: hidden auto; overscroll-behavior: contain; }
+.lv-handle { margin: 0 -16px; padding: 2px 0 4px; cursor: grab; touch-action: none; }
+.lv-grab { display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: #ffffff55; border-block: 12px solid #0000; box-sizing: content-box; background-clip: padding-box; }
+.lv-sheet label { display: block; font-weight: 600; } .lv-sheet .lv-field { margin-top: 8px; font-weight: 400; } .lv-form { display: grid; gap: 12px; }
+
+/* The births: the time of a step, their rows, and the bars of the season */
+.lv-when { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 8px; } .lv-when .lv-field { margin: 0 !important; padding: 0 10px; text-align: center; } .lv-when [aria-invalid=true] { border: 2px solid var(--text); } .lv-when .lv-btn { padding-inline: 6px; }
+.lv-much { flex: none !important; } .lv-named { align-items: flex-start; font-size: inherit; } .lv-named .lv-say { flex: 1; min-width: min(100%, 180px); overflow-wrap: anywhere; } .lv-named .lv-word { margin-top: -8px; }
+.lv-times time { flex: none; min-width: 48px; color: var(--muted); } .lv-wide-times .lv-times:first-of-type time { min-width: 108px; } .lv-times .lv-word { min-height: 48px; }
+.lv-may { margin-top: 8px; }
+.lv-bars { display: flex; gap: 8px; margin-top: 12px; } .lv-bars > span { flex: 1; min-width: 0; display: grid; grid-template-rows: 104px auto; gap: 8px; align-items: end; text-align: center; } .lv-bars i { min-height: 1px; border-radius: 7px 7px 3px 3px; background: var(--run); }
+.lv-page .lv-bars small { min-height: 1.3em; font-size: 13px; white-space: nowrap; } .lv-bars.lv-many { gap: 2px; } .lv-many i { border-radius: 2px 2px 0 0; } .lv-many small { display: flex; justify-content: center; width: 0; justify-self: center; }
+
+/* «Natta», its film, and the marks */
+.lv-film { align-self: flex-start; width: auto; min-height: 48px; padding: 8px 20px 8px 16px; } .lv-told > .lv-say + .lv-film { margin-top: -2px; }
+.lv-silent { display: grid; gap: 10px; } .lv-silent h3 { font-size: 17px; font-weight: 600; } .lv-silent .lv-two { margin-top: 2px; }
+.lv-to-pictures { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; margin: -10px 0 -12px; } .lv-to-pictures:active { opacity: .6; }
+.lv-page .lv-take-back { justify-self: start; margin: -6px 0 -8px; }
+.lv-times .lv-row > .lv-little { flex: none; width: 86px; border-radius: 8px; }
+.lv-slides { position: relative; } .lv-stroke { position: absolute; top: 0; left: calc(14px + (100% - 28px) * var(--at)); width: 3px; height: 9px; margin-left: -1.5px; border-radius: 2px; background: var(--text); pointer-events: none; }
+.lv-passed { min-height: 24px; font-weight: 600; } .lv-ends { margin-top: -14px; }
+.lv-to { flex: 1; min-width: 0; align-self: stretch; display: grid; align-content: center; min-height: 48px; } .lv-to:active { opacity: .6; }
+.lv-rows .lv-row > .lv-word { min-width: 76px; justify-content: flex-end; } .lv-removed b { color: var(--muted); font-weight: 400; } /* as wide for «Prøv igjen» as for «Fjern» */
+.lv-none .lv-none-said { color: var(--text); font-size: 19px; font-weight: 600; } .lv-right { text-align: right; overflow-wrap: anywhere; min-width: 0; }
+/* What Lammevakt answers with comes word by word. Nothing is held when it is over, so the page is still. */
+.lv-comes { display: inline-block; animation: lv-word .7s var(--out) backwards; } @keyframes lv-word { from { opacity: 0; transform: translateY(8px); filter: blur(6px); } }
+
+/* Alerts: what is chosen, and one that is not sent */
+.lv-switch > i { position: relative; flex: none; width: 52px; height: 32px; border-radius: 16px; background: var(--track); box-shadow: inset 0 0 0 2px var(--edge); transition: background .2s; } .lv-switch > i::after { content: ''; position: absolute; inset: 4px auto 4px 4px; width: 24px; border-radius: 50%; background: var(--edge); transition: transform .3s var(--out), background .2s; }
+.lv-switch[aria-checked=true] > i { background: linear-gradient(#fff, #e3ebe8); box-shadow: none; } .lv-switch[aria-checked=true] > i::after { background: var(--on-fill); transform: translateX(20px); } .lv-switch[aria-busy=true] > i { opacity: .6; }
+.lv-choices-wait { min-height: 372px; display: grid; place-items: center; color: var(--muted); }
+.lv-warning { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; } .lv-warning svg { width: 18px; height: 18px; }
+
 /* A low screen: the picture gives way, still whole, so the number is there without scrolling */
 @media (max-height: 760px) and (max-width: 600px) and (min-width: 281px) and (orientation: portrait) {
   .lv-page .lv-shot { height: min(56.25vw, max(140px, 100dvh - 502px)); aspect-ratio: auto; } .lv-lambing .lv-shot { height: min(56.25vw, max(140px, 100dvh - 502px)); }
@@ -190,8 +226,9 @@ button.lv-slip, a.lv-slip { transition: transform .45s var(--spring); } button.l
   :is(.lv-lambing, .lv-page:has(.lv-far)) .lv-shot .lv-img { width: auto; max-width: 100%; margin-inline: auto; -webkit-mask: linear-gradient(#0000, #000 7%, #000 92%, #0000), linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); -webkit-mask-composite: source-in; mask: linear-gradient(#0000, #000 7%, #000 92%, #0000) intersect, linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); } }
 
 /* 320 px, and 390 px with the text at 200 %: then the page scrolls as one, and only the tabs stay */
-@media (max-width: 350px) { .lv-page :is(.lv-head, .lv-body, .lv-foot) { padding-inline: 12px; } .lv-who { flex-wrap: wrap; } .lv-two .lv-btn { padding-inline: 8px; } .lv-page .lv-strip { padding-inline: 14px; } .lv-body > .lv-pair { min-height: 42px; align-content: flex-start; } }
+@media (max-width: 350px) { .lv-when { grid-template-columns: 1fr 1fr; } .lv-when .lv-field { grid-column: 1 / -1; } .lv-page :is(.lv-head, .lv-body, .lv-foot) { padding-inline: 12px; } .lv-who { flex-wrap: wrap; } .lv-two .lv-btn { padding-inline: 8px; } .lv-page .lv-strip { padding-inline: 14px; } .lv-body > .lv-pair { min-height: 42px; align-content: flex-start; } }
 @media (max-width: 280px) {
+  .lv-times .lv-row { flex-wrap: wrap; } .lv-times time { min-width: 100% !important; } .lv-sheet { padding-inline: 12px; }
   .lv-page { overflow: hidden auto; } .lv-page > .lv-main-part { flex: 1 0 auto; overflow: visible; -webkit-mask: none; mask: none; } .lv-page > :not(.lv-tabs) { overflow-wrap: anywhere; hyphens: auto; }
   .lv-head { flex-wrap: wrap; } .lv-chip { white-space: normal !important; }
   .lv-two, .lv-limit { grid-template-columns: minmax(0, 1fr); } .lv-limit { grid-template-columns: 2fr 1fr; }
@@ -217,7 +254,7 @@ button.lv-slip, a.lv-slip { transition: transform .45s var(--spring); } button.l
 /* The person's own settings */
 @media (prefers-reduced-motion: reduce) {
   .lv-slip, .lv-alert { animation: lv-in .12s; } .lv-page * { transition: none !important; } .lv-btn:active, .lv-slip:active, .lv-alert:active { transform: none !important; }
-  .lv-edge b::before { animation: none; }
+  .lv-edge b::before, .lv-comes { animation: none; }
 }
 @media (prefers-reduced-transparency: reduce) { :root { --glass: #263033; --glass-button: #263033; } .lv-behind, .lv-light, .lv-edge { display: none; } .lv-field { background: var(--bg); } }
 @media (prefers-contrast: more) {
@@ -268,6 +305,7 @@ div.lv-slip > .lv-word { min-width: 76px; justify-content: flex-end; } div.lv-sl
 .lv-said { min-height: 26px; display: flex; align-items: center; gap: 8px; font-size: 15px; } /* keeps its place, so what is under it stands still */
 @media (max-width: 280px) {
   .lv-page .lv-head { min-height: 57px; } .lv-page :is(.lv-num, .lv-num-waits) { min-height: 60px; } .lv-page .lv-strip { min-height: 159px; } .lv-body > .lv-pair { min-height: 63px; } /* the words here are on two lines, or three */
+  .lv-row:has(> .lv-to), .lv-removed { flex-wrap: wrap; gap: 0 9px; } .lv-rows .lv-row > :is(.lv-to, .lv-to + .lv-word), .lv-removed > span:first-child { flex: 1 0 100%; } .lv-rows .lv-row > .lv-word { margin-left: auto; }
   .lv-intervals { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lv-equal, .lv-two.lv-equal { grid-template-columns: minmax(0, 1fr); }
   .lv-table, .lv-table :is(tbody, tr, th, td) { display: block; } .lv-table thead { display: none; } .lv-table :is(th, td) { height: auto; min-height: 0; text-align: left !important; } .lv-table td + td { padding: 0; } .lv-table th { margin-top: 8px; font-weight: 600; }
   .lv-slip > p { flex-basis: 100% !important; } .lv-slip > :is(svg, .lv-tick) + p { flex-basis: calc(100% - 44px) !important; } .lv-slip > .lv-word, .lv-slip > .lv-muted { margin-left: auto; } /* the words first, and the button on a line of its own */
@@ -299,3 +337,13 @@ div.lv-slip > .lv-word { min-width: 76px; justify-content: flex-end; } div.lv-sl
 .ex-night :is(.lv-line-of-steps, .lv-line-of-steps small) { font-size: 14px; }
 @media (max-width: 350px) and (min-width: 281px) { .ex-night :is(.lv-line-of-steps, .lv-line-of-steps small) { font-size: 13px; } .ex-night .lv-glass:has(> ol) { padding-inline: 8px; } }
 @media (max-width: 280px) { .ex-night .lv-head time { margin-left: 0; } }
+
+/* Only in `pnpm demo`: the alerts of the stand-in phone, over the page. */
+.st-alerts { position: fixed; z-index: 20; inset: 8px 0 auto; display: grid; gap: 8px; width: min(100% - 16px, 584px); margin: auto; }
+.st-alerts i { display: block; color: var(--muted); font-size: 13px; font-style: normal; } .st-alerts .lv-alert { box-shadow: var(--rim), 0 12px 40px #000c; }
+.st-alerts p button { min-height: 32px; padding: 0 8px; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline; cursor: pointer; } .st-alerts p { padding: 8px 14px; border-radius: 18px; background: #0b0e10f2; color: var(--muted); font-size: 13px; text-align: center; }
+
+/* Only in the one-file journey: whose phone is shown. */
+.jo-journey { display: flex; flex-direction: column; } .jo-phone { position: relative; flex: 1; min-height: 0; }
+.jo-head { display: flex; flex: none; justify-content: space-between; gap: 4px; padding: 0 12px; background: #1a2124; } .jo-head .lv-word { min-height: 48px; padding: 0 4px; border: 0; background: none; color: var(--muted); font: 600 14px/1.2 var(--font-system); } .jo-head [aria-pressed=true] { color: var(--text); text-decoration: underline; text-underline-offset: 6px; }
+.jo-waits { padding: 12px 8px; font-size: 15px; text-align: center; }

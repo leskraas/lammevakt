@@ -1,0 +1,28 @@
+/* «Spør» and «Vis meg skjermen». The rest of the look is in styles.css. */
+.he-ask { gap: 7px; margin-left: auto; }
+/* «Skriv eller si det»: the icon alone, after the camera. */
+.he-right { display: flex; align-items: center; gap: 10px; min-width: 0; margin-left: auto; }
+.he-tell { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -10px; }
+.he-tell:active { opacity: .6; }
+.he-stacked { display: grid; gap: 8px; margin-top: auto; }
+.he-sheet { align-content: start; min-height: 214px; } /* with the handle and the edge: 250 px */
+.he-sheet .lv-say { font-size: 26px; line-height: 1.15; outline: none; }
+.he-sheet .lv-field { margin: 0; }
+.he-sheet .lv-two { margin-top: auto; }
+.he-under { margin-top: 10px; }
+.he-asked { font-size: 16px; overflow-wrap: anywhere; }
+.he-alone { grid-column: 1 / -1; }
+.he-examples li + li { border-top: 1px solid var(--line); }
+.he-examples button { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 6px 0 !important; font-size: 16px !important; font-weight: 600 !important; line-height: 1.25; }
+.he-hidden { visibility: hidden; }
+
+.he-page .lv-body { justify-content: center; }
+.he-photo { display: block; width: auto; max-width: 100%; max-height: min(56dvh, 560px); margin: 0 auto; border-radius: 8px; } /* whole, whatever its shape */
+.he-answer { display: grid; align-content: start; gap: 8px; min-height: 84px; } /* the sentence comes where it says that it looks */
+.he-answer > :first-child { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.he-file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.he-file:focus-visible + label { outline: 3px solid var(--text); outline-offset: 2px; }
+@media (max-width: 250px) { .he-sheet .lv-say { font-size: 22px; } }
+@media (max-height: 480px) and (min-width: 560px) { .he-photo { max-height: 46dvh; } .he-sheet { min-height: 0; } }
+.he-page .lv-body:has(.he-photo) { justify-content: flex-start; } /* the photo stands still while the words under it change */
+.he-sheet .lv-field::placeholder { color: var(--muted); opacity: 1; }

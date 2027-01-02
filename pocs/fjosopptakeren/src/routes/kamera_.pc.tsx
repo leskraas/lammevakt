@@ -1,11 +1,14 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { account, type Account } from '../api'
+import { Ask } from '../Ask'
 import { Frame } from '../Frame'
+import type { PlaceId } from '../help'
 import { Live } from '../Live'
 import { useMarkSlip } from '../MarkButtons'
 import { Retry } from '../Retry'
 import { PATIENCE } from '../times'
+import { useHelp } from '../useHelp'
 import { toTitle } from '../usePassOn'
 
 /** The step and the chosen interval are in the address, so the browser's own back button and a reload keep them. */
@@ -30,6 +33,7 @@ function Page() {
   const isPc = useIsPc()
   const { steg, hvert = 15 } = Route.useSearch()
   const slip = useMarkSlip()
+  const isHelpOn = useHelp()
   const step = steg ?? (isPc ? 1 : undefined)
   const shown = useRef(step)
   useEffect(() => {
@@ -41,7 +45,7 @@ function Page() {
   if (!step) {
     if (isPc !== false) return <Frame back={back}>{null}</Frame> // nobody knows yet which of the two pages it is
     return (
-      <Live back={back} onGone={toTitle} foot={() => <Link to="/kamera/pc" search={{ steg: 1 }} className="lv-btn lv-bare">Vis stegene her</Link>} head={<>
+      <Live back={back} right={<Ask place="pc" />} onGone={toTitle} foot={() => <Link to="/kamera/pc" search={{ steg: 1 }} className="lv-btn lv-bare">Vis stegene her</Link>} head={<>
         <h1 className="lv-say" tabIndex={-1}>Bruk en PC</h1>
         <p>Åpne denne adressen på PC-en:</p>
         <p className="lv-address">{location.host}/kamera/pc</p>
@@ -50,21 +54,25 @@ function Page() {
     )
   }
   const head = <div><p id="step-of" className="lv-muted lv-small">Steg {step} av {STEPS.length}</p><h1 className="lv-say" tabIndex={-1} aria-describedby="step-of">{STEPS[step - 1]}</h1></div>
-  const ways = (
+  const place = `pc-${step}` as PlaceId
+  const ask = <Ask key={place} place={place} />
+  const ways = <>
     <nav className="lv-two lv-equal" aria-label="Steg">
       {step > 1 ? <Link to="/kamera/pc" search={(now) => ({ ...now, steg: step - 1 })} className="lv-btn">Forrige</Link> : <Link to="/kamera" className="lv-btn">Avbryt</Link>}
       {step < STEPS.length && <Link to="/kamera/pc" search={(now) => ({ ...now, steg: step + 1 })} className="lv-btn lv-main">Neste</Link>}
     </nav>
-  )
+    {/* Its room is there until it is known whether there is anybody to show it to: else it would move the buttons over it. */}
+    {isHelpOn !== false && <Link to="/skjermen" hash={place} className={isHelpOn ? 'lv-btn lv-bare' : 'lv-btn lv-bare he-hidden'}>Vis meg skjermen</Link>}
+  </>
   if (step === STEPS.length) {
     return (
-      <Live back={back} onGone={toTitle} foot={() => ways}
+      <Live back={back} right={ask} onGone={toTitle} foot={() => ways}
         head={<>{head}<p>Start kameraet på nytt: <b>Device Settings → System → Reboot</b>. Gå så gjennom bingen, så noe rører seg.</p></>}
         untilLogin={<>Se etter skrivefeil i <b>FTP server</b> og <b>Username</b>. <b>Mode</b> skal være <b>PASV</b>, og <b>Port</b> <b>21</b>.</>} />
     )
   }
   return (
-    <Frame back={back} foot={<>{slip}{ways}</>}>
+    <Frame back={back} right={ask} foot={<>{slip}{ways}</>}>
       <div className="lv-body" key={step}>
         {head}
         {step === 1 && <Position />}

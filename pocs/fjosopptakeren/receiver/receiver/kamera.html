@@ -5,80 +5,130 @@
 <title>Koble til kamera</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#111412">
+<meta name="theme-color" content="#0b0e10">
 <link rel="stylesheet" href="/kamera.css">
 <script src="/kamera.js" defer></script>
 </head>
 <body>
 <main>
+<header>
+  <a class="lv-word gone" id="up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Kameraet</a>
+  <button class="lv-word" id="to-framing" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Utsnittet</button>
+  <a class="lv-word ask" id="ask" target="_blank" rel="opener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11.5h-8.5L7 20.5v-4H4z"/><path d="M8 9.3h8M8 12.4h5"/></svg>Spør</a>
+</header>
 <section id="start">
-  <h1 class="lv-h1" tabindex="-1">Koble til kamera</h1>
-  <p class="lv-muted">Telefonen må være på nettet i fjøset.</p>
-  <svg class="rings" viewBox="0 0 390 340" aria-hidden="true"><g id="rings"><circle cx="195" cy="170" r="60"/><circle cx="195" cy="170" r="108"/><circle cx="195" cy="170" r="156"/><rect x="182" y="146" width="26" height="48" rx="6"/></g></svg>
-  <div class="dock"><button class="lv-btn lv-main" id="search">Let etter kameraet</button></div>
+  <div class="body middle">
+    <div class="orb" aria-hidden="true"></div>
+    <h1 class="lv-say" tabindex="-1">Stå i fjøset med kameraet på.</h1>
+    <p class="lv-muted">Mobilen må være på samme nett som kameraet.</p>
+  </div>
+  <div class="dock"><button class="lv-btn lv-main" id="search">Let etter kameraet</button><a class="lv-btn lv-bare pc gone">Gjør det på en PC</a></div>
 </section>
 <section id="searching" hidden>
-  <h1 class="lv-h1" tabindex="-1">Leter i fjøset</h1>
-  <p class="lv-muted">Det tar opptil et minutt.</p>
-  <svg class="rings" viewBox="0 0 390 340" aria-hidden="true"><use href="#rings"/></svg>
+  <div class="body middle">
+    <div class="orb turns" aria-hidden="true"></div>
+    <h1 class="lv-say shimmer" tabindex="-1">Leter i fjøset</h1>
+    <p class="lv-muted">Det kan ta et minutt.</p>
+  </div>
+  <div class="dock"><button class="lv-btn lv-bare write">Skriv inn adressen selv</button></div>
 </section>
-<section id="found" hidden>
-  <h1 class="lv-h1" tabindex="-1"></h1>
-  <p class="lv-muted"></p>
-  <svg class="rings" viewBox="0 0 390 340" aria-hidden="true"><use href="#rings"/><path d="M208 160L282 92"/><circle class="dot" cx="300" cy="78" r="24"/></svg>
-  <div id="several"></div>
-  <div class="dock"><button class="lv-btn lv-main" id="go-on">Fortsett</button><button class="lv-btn lv-bare" id="write">Skriv adressen</button></div>
+<section id="several" hidden>
+  <div class="body">
+    <h1 class="lv-say" tabindex="-1">Flere svarte.</h1>
+    <p class="lv-muted">Velg kameraet ditt.</p>
+    <div id="those"></div>
+  </div>
+  <div class="dock"><button class="lv-btn lv-bare write">Skriv inn adressen selv</button></div>
+</section>
+<section id="not-found" hidden>
+  <div class="body middle">
+    <div class="stopped"><h1 tabindex="-1">Fant ikke kameraet</h1><p class="lv-muted">Se at mobilen er på nettet i fjøset, og at kameraet har strøm.</p></div>
+  </div>
+  <div class="dock"><button class="lv-btn lv-main" id="once-more">Let en gang til</button><button class="lv-btn lv-bare write">Skriv inn adressen selv</button><a class="lv-btn lv-bare pc gone">Gjør det på en PC</a></div>
 </section>
 <section id="address" hidden>
-  <h1 class="lv-h1" tabindex="-1"></h1>
-  <p class="lv-muted">Telefonen må være på nettet i fjøset.</p>
   <form novalidate>
-    <p id="hint">Skriv tallet ved «Ruter» i Wi-Fi-innstillingene på iPhone, eller adressen til kameraet.</p>
-    <label for="typed">Ruter eller kamera</label>
-    <input class="lv-field" id="typed" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-describedby="example">
-    <p class="lv-muted" id="example" role="status">For eksempel 192.168.50.1 eller 192.168.50.20:88</p>
-    <div class="dock"><button class="lv-btn lv-main">Let igjen</button></div>
+    <div class="body">
+      <h1 class="lv-say" tabindex="-1">Hvor er kameraet?</h1>
+      <p class="lv-muted">Adressen står i kameraets egen app, under nettverk. Tallet ved «Ruter» i Wi-Fi-innstillingene på iPhone virker også.</p>
+      <div><label for="typed">Adresse</label>
+      <input class="lv-field" id="typed" placeholder="Fire tall med punktum" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-describedby="example">
+      <p class="lv-muted lv-small" id="example" role="status">For eksempel 192.168.50.1 eller 192.168.50.20:88</p></div>
+    </div>
+    <div class="dock"><button class="lv-btn lv-main">Bruk denne</button><a class="lv-btn lv-bare screen" id="address-screen" target="_blank" rel="opener" hidden>Vis meg skjermen</a></div>
   </form>
 </section>
 <section id="password" hidden>
-  <h1 class="lv-h1" tabindex="-1">Passordet til kameraet</h1>
-  <p class="lv-muted">Det samme som i Foscam-appen.</p>
   <form novalidate>
-    <label for="pwd">Passord</label>
-    <input class="lv-field" id="pwd" type="password" autocomplete="off" enterkeyhint="go" aria-describedby="plain">
-    <p class="lv-muted" id="plain">Passordet sendes bare til kameraet<span class="at"></span>. Siden og kameraet er uten kryptering.</p>
-    <details>
-      <summary class="lv-btn lv-bare">Annet brukernavn</summary>
-      <label for="usr">Brukernavn</label>
-      <input class="lv-field" id="usr" value="admin" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
-    </details>
-    <div role="status"><p class="lv-unsaved" id="none" hidden>Ingen bilde. Feil passord, eller kameraet svarer ikke på dette.</p></div>
-    <div class="dock"><button class="lv-btn lv-main">Vis bilde</button><button class="lv-btn lv-bare" id="back" type="button">Annet kamera</button></div>
+    <div class="body">
+      <h1 class="lv-say by-word" tabindex="-1">Fant kameraet.</h1>
+      <p class="lv-muted">Skriv passordet du bruker i kameraets egen app. Det går bare til kameraet på <span id="at"></span>, uten kryptering.</p>
+      <div><label for="pwd">Passord</label>
+      <input class="lv-field" id="pwd" type="password" autocomplete="off" enterkeyhint="go"></div>
+      <details>
+        <summary class="lv-word">Annet brukernavn</summary>
+        <label for="usr">Brukernavn</label>
+        <input class="lv-field" id="usr" value="admin" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      </details>
+      <p class="lv-muted lv-small" id="changes" hidden>Lyd, opptak, e-post og varsler fra kameraet slås av. Opplastingen det har fra før, blir erstattet. Vi kan ikke stille det tilbake. Bildene bruker ca. 1,7&nbsp;GB i døgnet.</p>
+      <div role="status"><p class="stopped" id="none" hidden></p></div>
+    </div>
+    <div class="dock"><button class="lv-btn lv-main" id="use"></button><button class="lv-btn lv-bare" id="only-frame" type="button" hidden>Still inn bildet</button><button class="lv-btn lv-bare" id="not-mine" type="button">Det er ikke mitt kamera</button></div>
   </form>
 </section>
-<section id="picture" hidden>
-  <div class="lv-shot"></div>
-  <h1 class="lv-h1" tabindex="-1">Bilde fra kameraet</h1>
-  <p class="lv-muted">Kameraet<span class="at"></span> svarer på passordet. Hentet <span id="when"></span>.</p>
-  <div role="status"><p class="lv-unsaved" id="no-new" hidden>Får ikke hentet nytt bilde.</p></div>
-  <ul class="lv-list" id="reached" hidden>
-    <li class="row" id="sent"><span class="ring" role="img" aria-label="Vet ikke"></span><span>Innstillinger til kameraet</span><span class="row-time"></span></li>
-    <li class="row" id="logged-in"><span class="ring" role="img" aria-label="Ikke ennå"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Kameraet har logget inn</span><span class="row-time"></span></li>
-  </ul>
+<section id="sending" class="with-shot" hidden>
+  <div class="lv-shot fades"></div>
+  <div class="body">
+    <div role="status"><h1 class="lv-say" id="how-far" tabindex="-1">Stiller inn kameraet</h1></div>
+    <ul class="lv-glass">
+      <li class="row" id="logged-in"><span>Logget inn hos oss</span><span class="row-time"></span><span class="ring" role="img" aria-label="Ikke ennå"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></li>
+      <li class="row" id="sends"><span>Sender bilder</span><span class="row-time"></span><span class="ring" role="img" aria-label="Ikke ennå"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></li>
+      <li class="row" id="every"><span>Bilde hvert 15. sekund</span><span class="row-time"></span><span class="ring" role="img" aria-label="Ikke ennå"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></li>
+      <li class="row" id="motion"><span>Ser etter bevegelse</span><span class="row-time"></span><span class="ring" role="img" aria-label="Vet ikke"></span></li>
+    </ul>
+    <div class="says" role="status"><p id="says"></p></div>
+  </div>
   <div class="dock">
-    <button class="lv-btn lv-main" id="again">Nytt bilde</button>
-    <div id="offer" hidden>
-      <div class="says" role="status"><p id="says">Erstatter opplastingen kameraet har fra før. Vi kan ikke stille den tilbake.</p></div>
-      <button class="lv-btn lv-main" id="send">Send bilder hit</button>
-      <a class="lv-btn lv-bare" id="pc">Bruk en PC</a>
-    </div>
+    <button class="lv-btn lv-main" id="send">Send bilder hit</button><a class="lv-btn lv-main app-camera" id="see" hidden>Se bildet</a>
+    <a class="lv-btn lv-bare pc" id="pc">Gjør det på en PC</a><button class="lv-btn lv-bare" id="frame" hidden>Still inn bildet</button>
   </div>
 </section>
+<section id="framing" class="with-shot" hidden>
+  <div class="lv-shot"></div>
+  <div class="body">
+    <h1 class="lv-say" tabindex="-1">Få med hele bingen</h1>
+    <p class="lv-muted" id="moves" role="status"></p>
+    <div class="steer">
+      <div class="pad" role="group" aria-label="Drei">
+        <button data-move="ptzMoveUp" aria-label="Opp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+        <button data-move="ptzMoveLeft" aria-label="Venstre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button data-move="ptzMoveRight" aria-label="Høyre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button data-move="ptzMoveDown" aria-label="Ned"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+      </div>
+      <div class="zoom">
+        <button data-move="zoomIn" aria-label="Zoom inn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <span aria-hidden="true">Zoom</span>
+        <button data-move="zoomOut" aria-label="Zoom ut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      </div>
+    </div>
+    <p class="lv-muted lv-small">Kameraet husker kanskje ikke zoomen.</p>
+  </div>
+  <div class="dock"><button class="lv-btn lv-main" id="save">Lagre utsnittet</button><div class="two"><button class="lv-btn lv-bare" id="return">Tilbake til utsnittet</button><button class="lv-btn lv-bare" id="stuck">Rører seg ikke</button></div></div>
+</section>
+<section id="fixed" hidden>
+  <div class="body">
+    <h1 class="lv-say" tabindex="-1">Flytt bildet på en PC</h1>
+    <p class="lv-muted">Noen kameraer kan ikke dreies herfra.</p>
+    <ol class="lv-glass"><li class="row"><b>1</b><span>Åpne kameraets eget program</span></li><li class="row"><b>2</b><span>Drei til du ser hele bingen</span></li><li class="row"><b>3</b><span>Lagre stedet som startsted</span></li></ol>
+  </div>
+  <div class="dock"><a class="lv-btn screen" id="fixed-screen" target="_blank" rel="opener" hidden>Vis meg skjermen</a><a class="lv-btn pc gone" id="fixed-pc">Gjør det på en PC</a><a class="lv-btn lv-bare app-camera gone">Bildet er bra nå</a></div>
+</section>
 <div id="answer" hidden>
-  <button class="lv-btn lv-bare" id="copy">Kopier svaret</button>
+  <button class="lv-btn lv-bare" id="copy" type="button">Kopier svaret</button>
   <div role="status"><p id="no-copy" hidden>Fikk ikke kopiert. Teksten står her.</p></div>
   <textarea class="lv-field" id="text" aria-label="Svaret" readonly hidden></textarea>
 </div>
 </main>
+<div id="edge" aria-hidden="true" hidden><i><b></b></i><i><b></b></i><i><b></b></i></div>
 </body>
 </html>
