@@ -7,7 +7,7 @@ import { browserWith, DEVICES, NOW, open, shoot, stillServer } from './screens'
 const APP = 'http://fodselsuret.localhost'
 const CODE = 'lam-eksempel'
 /** Minutes since each step: two under way, one of them past its limit, and two finished. */
-const SEED = 'Søye 2417:50,Binge 3:132:85:62:18,Søye 2388:400:310:290:255/230,Søye 2291:1700:1650:1640/1600'
+const SEED = 'Søye 2417:130,Binge 3:132:85:62:18,Søye 2388:400:310:290:255/230,Søye 2291:1700:1650:1640/1600'
 
 /** Fødselsuret from `pocs/fodselsuret`, until it moves into Lammevakt (#202). Gives the port it is at. */
 const test = base.extend<{ serve: (seed: string) => Promise<number> }>({
@@ -57,6 +57,7 @@ for (const device of DEVICES) {
         await letIn(page)
         await see(page, seed ? 'Søye 2417' : 'Ingen fødsler i gang')
         await page.goto(APP) // as it opens for a phone that is in
+        if (seed) await see(page, 'over 2 timer')
         await shoot(page, 'fodselsuret', seed ? 'full' : 'tom', { app })
         if (seed) {
           await follow(page, 'Endre, Binge 3')
