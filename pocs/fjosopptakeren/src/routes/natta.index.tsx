@@ -36,7 +36,7 @@ function Page() {
       now={seen?.now ?? 0} gaps={seen?.gaps} told={told && { ...told, notes }} isEmpty={!!isEmpty}
       picture={useTop(isWaiting ? undefined : top ?? null)}
       hasFilm={ofNight.length > 1}
-      silent={!seen && silent ? <><h2 className="lv-say" role="status">Får ikke kontakt med Lammevakt.</h2><Retry ask={ask} onGone={toTitle} /></> : undefined}
+      silent={!seen && silent ? <><h2 className="lv-say" role="status">Får ikke kontakt med Lammevakt.</h2><Retry ask={async () => void (await Promise.all([ask(), again()]))} onGone={toTitle} /></> : undefined}
       untold={isSilent ? <><h2 className="lv-say" role="status">Får ikke hentet det som er logget.</h2><Retry ask={again} onGone={toTitle} /></> : undefined}
       thumb={(one) => <Thumb picture={one.picture ?? nearest(seen?.pictures, one)?.id} at={one.at} />}
       onSay={async ({ key }, isRight) => {
