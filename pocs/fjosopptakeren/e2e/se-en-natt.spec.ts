@@ -79,6 +79,6 @@ plain('the example night as one file asks for nothing', async ({ page }) => {
   await page.getByRole('button', { name: 'Se en natt' }).tap()
   await playNight(page, async () => {})
   await page.getByRole('button', { name: 'Ferdig' }).tap()
-  await expect(page.getByRole('heading', { name: 'Slik kan ei natt bli.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Et lam kommer, og telefonen sier fra.' })).toBeVisible()
   expect(asked).toEqual([])
 })
