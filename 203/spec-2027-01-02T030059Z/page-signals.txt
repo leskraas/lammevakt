@@ -1,0 +1,14 @@
+What a page on another origin learns from the stand-in camera (pocs/fjosopptakeren/e2e/camera.ts at origin/main 7933337), Chromium, 2027-01-02.
+img: snapPicture2 as an image. root: a no-cors question to the camera's own page. body: reading the answer.
+
+right password  {
+  img: 'loads',
+  root: 'answers (type opaque, status 0)',
+  body: 'unreadable: TypeError'
+}
+wrong password  {
+  img: 'fails',
+  root: 'answers (type opaque, status 0)',
+  body: 'unreadable: TypeError'
+}
+nothing there   { img: 'fails', root: 'no answer', body: 'unreadable: TypeError' }
