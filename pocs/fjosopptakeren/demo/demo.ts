@@ -7,11 +7,13 @@ import { createServer as createSocket, type AddressInfo } from 'node:net'
 import { networkInterfaces, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { startCamera } from '../e2e/camera.ts'
+import { fileURLToPath } from 'node:url'
 import { makeKeyPair, makePhone } from './phone.ts'
 
-// `pnpm demo`: the real receiver and the real app on this machine, and stand-ins for all that is outside them: the camera, Claude and
+// `pnpm demo`, and `pnpm demo stille` for the silent test: lamb alerts off, and eight made-up nights behind it. The real receiver and the real app on this machine, and stand-ins for all that is outside them: the camera, Claude and
 // the push services. Nothing leaves the machine, nothing costs money, and all of it is gone when it stops.
 
+const isQuiet = process.argv[2] === 'stille'
 const APP = Number(process.env.PORT ?? 4120)
 const KEY = randomBytes(24).toString('hex')
 const here = new URL('..', import.meta.url).pathname
@@ -44,18 +46,41 @@ async function bodyOf(question: IncomingMessage) {
   return Buffer.concat(parts)
 }
 
+/** How the stand-in for Claude behaves: it can be silent, or answer that it can't tell. */
+let claude: 'answers' | 'silent' | 'unsure' = 'answers'
 /** What Claude would have said about a drawn picture: it reads the comment, not the drawing. */
 function answerAsClaude(body: Buffer) {
   const { model, messages } = JSON.parse(body.toString())
   const image = Buffer.from(messages[0].content[0].source.data, 'base64').toString('latin1', 0, 40)
-  const text = JSON.stringify({ lambs: Number(/lambs=(\d)/.exec(image)?.[1]), posture: lambs ? 'lying' : 'upright' })
+  const text = JSON.stringify({ lambs: claude === 'unsure' ? 'unsure' : Number(/lambs=(\d)/.exec(image)?.[1]), posture: lambs ? 'lying' : 'upright' })
   return { id: 'msg_stand_in', type: 'message', role: 'assistant', model, content: [{ type: 'text', text }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 1_200, output_tokens: 60 } }
+}
+
+/** The stand-in for Pushover: it keeps what rings, until it is confirmed on the page, called off, or its time is out. */
+const rung: { receipt: string; title: string; until: number; confirmedAt?: number; isOff?: boolean }[] = []
+const ringing = () => rung.find(({ until, confirmedAt, isOff }) => !confirmedAt && !isOff && until > Date.now())
+function answerAsPushover(url: string, body: Buffer) {
+  const [, receipt, isCancel] = /^\/1\/receipts\/(\w+?)(\/cancel)?\.json/.exec(url) ?? [], found = rung.find((one) => one.receipt === receipt)
+  if (found && isCancel) return (found.isOff = true), { status: 1 }
+  if (found) return { status: 1, acknowledged: found.confirmedAt ? 1 : 0, acknowledged_at: Math.floor((found.confirmedAt ?? 0) / 1_000), expired: found.until < Date.now() || found.isOff ? 1 : 0 }
+  const said = new URLSearchParams(body.toString()), made = { receipt: randomBytes(15).toString('hex'), title: said.get('title')!, until: Date.now() + Number(said.get('expire')) * 1_000 }
+  rung.push(made)
+  console.log(`The emergency alert would ring now: «${said.get('title')}». ${said.get('message')}`)
+  return { status: 1, receipt: made.receipt }
 }
 
 const phones: { phone: ReturnType<typeof makePhone>; got: object[] }[] = []
 const standIns = createServer(async (question, reply) => {
   const { method, url = '' } = question, body = await bodyOf(question)
   const say = (answer: object, status = 200) => reply.writeHead(status, { 'content-type': 'application/json', 'access-control-allow-origin': '*' }).end(JSON.stringify(answer))
+  if (url.startsWith('/1/')) return say(answerAsPushover(url, body))
+  if (url === '/pushover') {
+    const now = ringing()
+    if (method === 'POST' && now) now.confirmedAt = Date.now()
+    return say({ title: ringing()?.title ?? null })
+  }
+  if (method === 'POST' && url.startsWith('/claude/')) return (claude = url.slice(8) as typeof claude), say({ claude })
+  if (method === 'POST' && url === '/v1/messages' && claude === 'silent') return say({ type: 'error', error: { type: 'overloaded_error', message: 'made up' } }, 529)
   if (method === 'POST' && url === '/v1/messages') return say(answerAsClaude(body))
   if (method === 'POST' && url === '/lamb') return birth(), say({ lambs })
   if (method === 'POST' && url === '/phone') {
@@ -92,6 +117,12 @@ seconds = 5
 cam-1 = "made-up"
 `, { mode: 0o600 })
 
+if (isQuiet) {
+  const seeding = spawn(process.execPath, ['--experimental-strip-types', '--disable-warning=ExperimentalWarning', fileURLToPath(new URL('seed.ts', import.meta.url)), folder], { stdio: 'inherit' })
+  const [code] = await once(seeding, 'exit')
+  if (code) process.exit(code)
+}
+
 const pair = makeKeyPair()
 const running: ChildProcess[] = []
 const start = (command: string, args: string[], options: object) => {
@@ -120,8 +151,8 @@ start('uv', ['run', '--frozen', 'python', '-m', 'receiver', settings], { cwd: jo
 start(process.execPath, [join(here, 'node_modules/vite/bin/vite.js'), 'dev', '--host', '127.0.0.1', '--strictPort', '--port', String(APP)], {
   cwd: here,
   env: {
-    ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, DATABASE_URL: 'memory', FARM_CODE: '', CAMERA: 'cam-1', ANTHROPIC_API_KEY: '', CLAUDE_SEES_BARN: '',
-    VAPID_PUBLIC_KEY: pair.public, VAPID_PRIVATE_KEY: pair.private, PUSH_STAND_IN: standInsUrl, LAMB_ALERTS: 'yes', VITE_STAND_IN: standInsUrl,
+    ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, DATABASE_URL: isQuiet ? `memory:${folder}/app` : 'memory', FARM_CODE: '', CAMERA: 'cam-1', ANTHROPIC_API_KEY: '', CLAUDE_SEES_BARN: '',
+    VAPID_PUBLIC_KEY: pair.public, VAPID_PRIVATE_KEY: pair.private, PUSH_STAND_IN: standInsUrl, LAMB_ALERTS: isQuiet ? '' : 'yes', PUSHOVER_TOKEN: 'made-up', PUSHOVER_USER: 'made-up', PUSHOVER_STAND_IN: standInsUrl, VITE_STAND_IN: standInsUrl,
   },
 })
 
@@ -160,10 +191,15 @@ ${camera ? `Set up a camera: ${await cameraLink()}
   Tap «Let etter kameraet», then «Skriv inn adressen selv». Its address is ${home}:${camera.port} and its password is lam.
   The link lasts 15 minutes. Type k and Enter for a new one.` : 'No camera to set up: this machine is on no home network.'}
 
-Press Enter here, and a lamb is born. Ctrl+C stops it all.
-(Without a keyboard: curl -X POST ${standInsUrl}/lamb)
+Press Enter here, and a lamb is born. Ctrl+C stops it all.${isQuiet ? ' It is only noted: lamb alerts are off.' : ''}
+Type s and Enter, and what looks for lambs stops answering. Type u, and it can't tell. Either gives an alert after a minute. Type a, and it answers again.
+An alert about a limit: start a lambing under «Fødsler», and move its start 1 h 49 min back, in two goes. It comes within two minutes.
+(Without a keyboard: curl -X POST ${standInsUrl}/lamb, or /claude/silent, /claude/unsure and /claude/answers)
 `)
+const MODES = { s: 'silent', u: 'unsure', a: 'answers' } as const
 process.stdin.on('data', async (typed) => {
-  if (typed.toString().trim() === 'k' && camera) console.log(await cameraLink())
+  const said = typed.toString().trim()
+  if (said === 'k' && camera) console.log(await cameraLink())
+  else if (said in MODES) claude = MODES[said as keyof typeof MODES]
   else birth()
 })

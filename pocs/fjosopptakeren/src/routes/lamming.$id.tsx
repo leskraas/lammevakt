@@ -27,7 +27,7 @@ function lineOf({ steps }: Shown) {
 function Page() {
   const id = Number(Route.useParams().id)
   const router = useRouter()
-  const { lambings, isHeard, isSilent, now, picture: newest } = useUnderWay()
+  const { lambings, isHeard, isSilent, isReady, now, picture: newest } = useUnderWay()
   const markSlip = useMarkSlip(), lambingSlip = useLambingSlip()
   const lambing = lambings.find((one) => one.id === id)
   if (!lambing) {
@@ -39,7 +39,7 @@ function Page() {
       </Frame>
     )
   }
-  const { name, lambs, by, seen, picture, taken } = lambing, last = lambing.steps.at(-1)!
+  const { name, lambs, by, seen, picture, taken, asks, unsent } = lambing, last = lambing.steps.at(-1)!
   return (
     <Lambing
       name={name}
@@ -50,7 +50,8 @@ function Page() {
       clock={clockOf(lambing, now)}
       noClock={last.late ? lateWords(last.madeAt) : undefined}
       steps={lineOf(lambing)}
-      taken={taken && { by: taken.by, at: timeOf(taken.at), mine: taken.mine }}
+      taken={taken && !asks ? { by: taken.by, at: timeOf(taken.at), mine: taken.mine } : undefined}
+      warning={!isReady ? 'Varselet er ikke klart' : unsent ? `Varsel ${timeOf(unsent)} er ikke sendt` : undefined}
       slip={markSlip ?? lambingSlip}
       onTake={() => take(lambing)}
       onGiveBack={() => giveBack(lambing)}

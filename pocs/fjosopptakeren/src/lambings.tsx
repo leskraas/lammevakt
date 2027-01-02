@@ -18,6 +18,8 @@ type Said = { text: string; fact?: string; undo?: () => void; again?: () => void
 
 // It outlives the pages, so «Angre» follows from the lambing to «Fjøset».
 let underWay: UnderWay | undefined
+/** The receiver knows when the next alert is due. It does once it has told of the lambings as they are now. */
+let isReady = true
 /** Every lamb of the camera's this phone has heard of, so that «Angre» is no new one. */
 const known = new Set<string>()
 let said: Said | undefined
@@ -30,6 +32,9 @@ const listen = (listener: () => void) => (listeners.add(listener), () => void li
 
 /** Takes what was heard, unless something newer is known: the receiver can be a moment behind the app. */
 function hear(heard: UnderWay) {
+  const wasReady = isReady
+  isReady = heard.isReady ?? (isReady || heard.number >= (underWay?.number ?? 0))
+  if (isReady !== wasReady) changed()
   if (underWay && heard.number <= underWay.number) return
   const fresh = heard.lambings.flatMap(({ seen }) => (seen && !known.has(seen) ? [seen] : []))
   if (underWay && fresh.length) shine(LIGHT.lamb) // never for one that was there when the page was opened
@@ -163,5 +168,5 @@ export function useUnderWay() {
       document.removeEventListener('visibilitychange', ask)
     }
   }, [])
-  return { lambings: useLambings(), isHeard, isSilent, picture, now: now + ahead.current }
+  return { lambings: useLambings(), isReady: useSyncExternalStore(listen, () => isReady, () => true), isHeard, isSilent, picture, now: now + ahead.current }
 }

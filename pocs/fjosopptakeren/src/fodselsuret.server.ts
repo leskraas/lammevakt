@@ -1,5 +1,7 @@
-import { isBehind, nextNumber, readState, tellReceiver } from './actions.server'
+import { SET_CLOCKS } from './actions.server'
+import { settle } from './alarm.server'
 import { read, readElsewhere, transact } from './db.server'
+import { isBehind, nextNumber, readState } from './lambings.server'
 
 /** A lambing in Fødselsuret's database, with every time as the database writes it. */
 type Old = { key: string; name: string; steps: OldStep[]; undone: OldStep[]; log: { action: string; actor: string; at: string }[] }
@@ -53,6 +55,7 @@ export async function copyLambings(): Promise<Copied> {
         // The log is only ever added to.
         [`insert into action_log (action, actor, lambing_id, at) select a->>'action', 'farm', lambing.id, (a->>'at')::timestamptz from ${from}, jsonb_array_elements(l->'log') with ordinality as one(a, n)
           where not exists (select 1 from action_log there where there.lambing_id = lambing.id and there.actor = 'farm' and there.action = a->>'action' and there.at = (a->>'at')::timestamptz) order by (a->>'at')::timestamptz, n`, [made]],
+        SET_CLOCKS, // from now on, so that a limit passed in Fødselsuret is not alerted about here
       ])
       break
     } catch (error) {
@@ -61,7 +64,7 @@ export async function copyLambings(): Promise<Copied> {
       throw new Error('The lambings are not copied')
     }
   }
-  await tellReceiver(await readState()).catch(() => {}) // the log has why, and the next change tells it
+  await settle(await readState())
   const [{ here }] = await read('The lambings are not counted', 'select count(*)::int as here from lambing where key = any($1::uuid[])', [keys])
   return { old: old.length, here, left: (await changedHere(keys)).map(({ name }) => name) }
 }

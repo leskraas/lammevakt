@@ -17,7 +17,9 @@ type Props = {
 }
 
 const spanOf = ({ at, from = at }: { at: number; from?: number }) => (timeOf(from) === timeOf(at) ? timeOf(at) : <>{timeOf(from)}–<wbr />{timeOf(at)}</>)
-const answerOf = ({ isSent, by, answeredAt }: Told) => (by ? `${by} svarte ${timeOf(answeredAt!)}` : isSent ? 'Sendt, ikke bekreftet' : 'Ikke sendt')
+const NOT_SENT = { trying: 'Ikke sendt, prøver igjen', nobody: 'Ikke sendt. Ingen har slått på varsler', late: 'Ikke sendt' }
+const answerOf = ({ by, rang, answeredAt, why }: Told) => (by ? `${by} svarte ${timeOf(answeredAt!)}` : rang ? `Nødvarselet bekreftet ${timeOf(answeredAt!)}` : why ? NOT_SENT[why] : 'Sendt, ikke bekreftet')
+const capital = (text: string) => text[0].toUpperCase() + text.slice(1)
 
 /** One lambing: its name, each step with its time and who logged it, and the alerts about it. */
 export function Birth({ born, alerts, slip, onName, onStep, onDone }: Props) {
@@ -47,7 +49,7 @@ export function Birth({ born, alerts, slip, onName, onStep, onDone }: Props) {
         {alerts.length > 0 ? <>
           <h2 className="lv-h3">Varsler</h2>
           <ul className="lv-glass lv-rows lv-times">
-            {alerts.map((alert, i) => <li className="lv-row" key={i}><time>{timeOf(alert.at)}</time><span><b>{alert.title.replace(' i fjøset', '')}</b><small>{answerOf(alert)}</small></span></li>)}
+            {alerts.map((alert, i) => <li className="lv-row" key={i}><time>{timeOf(alert.at)}</time><span><b>{capital(alert.title.replace(' i fjøset', ''))}</b><small>{answerOf(alert)}</small></span></li>)}
           </ul>
         </> : !last.late && <p className="lv-muted lv-small">Ingen varsler.</p>}
       </div>

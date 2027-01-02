@@ -7,7 +7,7 @@ import { Retry } from '../Retry'
 import { Barn } from '../screens/Barn'
 import { shownOf, statusOf } from '../status'
 import { Strip, StripWaits } from '../Strip'
-import { clockTime, MINUTE } from '../times'
+import { clockTime, MINUTE, timeOf } from '../times'
 import { useAlerts } from '../useAlerts'
 import { useBarn } from '../useBarn'
 import { toTitle } from '../usePassOn'
@@ -23,6 +23,8 @@ function Page() {
   const lambingSlip = useLambingSlip()
   const lambings = useLambings(seen.said?.underWay)
   const [lambing] = lambings
+  const looking = seen.said?.looking, blind = looking?.blind
+  const lastLamb = lambing?.seen && looking ? lambing.steps.findLast(({ kind }) => kind === 'lamb') : undefined
   const status = statusOf(seen)
   const isSet = seen.said?.alertMinutes !== null // the receiver's word, once it has given it
   // The alert's id is when the gap began. It is known from the phone itself, so «Fjøset» asks nobody for it.
@@ -32,12 +34,14 @@ function Page() {
     : status.past && (alerts.on === false || !isSet) ? `Ikke varslet på denne ${alerts.device}`
     : status.past && alerts.on === undefined ? undefined // not read yet
     : 'Ingen varsel ennå'
+  const seenWords = words === undefined && lastLamb ? { words: `Siste lam sett ${timeOf(lastLamb.at)}`, fact: looking?.lastAt === undefined ? undefined : `så sist ${timeOf(looking.lastAt)}` } : { words }
   return (
     <Barn
       status={status}
       picture={shownOf(seen)}
       // Debt: the strip has only the marks made here since the app was opened. The rest are in the database, which «Fjøset» may not wake.
-      hours={hours ? <Strip now={Math.floor(now() / MINUTE) * MINUTE} {...hours} marks={stored} words={words} /> : <StripWaits />}
+      hours={hours ? <Strip now={Math.floor(now() / MINUTE) * MINUTE} {...hours} marks={lastLamb ? [...stored, lastLamb.at] : stored} {...seenWords} /> : <StripWaits />}
+      notLooking={blind && { why: blind.why, for: now() - blind.from, since: clockTime(blind.from, now() - blind.from), until: blind.until === undefined ? undefined : timeOf(blind.until) }}
       slip={slip ?? lambingSlip}
       lambing={lambing && { id: lambing.id, name: lambing.name, clock: clockOf(lambing, now()) }}
       again={<Retry ask={() => { sendWaiting(); return ask() }} onGone={toTitle} />}

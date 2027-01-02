@@ -1,17 +1,17 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { confirmAlerts, sendTest, turnOff, turnOn, type Hindrance } from '../alerts'
-import { newest } from '../api'
+import { confirmAlerts, myAddress, sendTest, turnOff, turnOn, type Hindrance } from '../alerts'
+import { alertChoices, chooseAlerts, newest, silentNumbers, testEmergency, type AlertSettings, type Looking } from '../api'
 import { LIGHT, shine } from '../EdgeLight'
 import { Frame } from '../Frame'
-import { chevronRight } from '../icon'
 import { useMarkSlip } from '../MarkButtons'
 import { tick } from '../parts'
-import { unhurried } from '../Retry'
+import { Retry, unhurried } from '../Retry'
+import { AlertChoices, AlertsMore, ChoicesWait, type Choice } from '../screens/AlertChoices'
+import { perNight } from '../silentTest'
 import { PATIENCE, timeOf } from '../times'
 import { useAlerts } from '../useAlerts'
 import { toTitle } from '../usePassOn'
-import { Way } from '../way'
 
 export const Route = createFileRoute('/varsler')({ component: Alerts, head: () => ({ meta: [{ title: 'Varsler, Lammevakt' }] }) })
 
@@ -24,15 +24,16 @@ type Test = { id: string; state: 'sending' | 'sent' | 'late' | 'failed'; at: num
 function Alerts() {
   const { on, device, hindrance, test: shown } = useAlerts()
   const [minutes, setMinutes] = useState<number | null>() // null: the receiver sends none
+  const [looking, setLooking] = useState<Looking | null>(null)
   const [turning, setTurning] = useState<'working' | 'dismissed' | 'failed'>()
   const [test, setTest] = useState<Test>()
   const mine = useRef<string>(undefined) // the last test, for an answer that comes late
   const slip = useMarkSlip()
 
   useEffect(() => {
-    confirmAlerts()
-    newest({ signal: AbortSignal.timeout(PATIENCE + 1_000) }).then((said) => setMinutes(said.alertMinutes), () => {})
+    newest({ signal: AbortSignal.timeout(PATIENCE + 1_000) }).then((said) => { setMinutes(said.alertMinutes); setLooking(said.looking) }, () => {})
   }, [])
+  const choices = useChoices(on)
   // When the page opens, and when the button that had the focus has gone.
   useEffect(() => {
     if (document.activeElement === document.body) toTitle()
@@ -99,13 +100,20 @@ function Alerts() {
           <h1 className="lv-say" tabIndex={-1}>{!on ? 'Varsler er av.' : isSet ? 'Varsler er på.' : 'Varsler kommer ikke ennå.'}</h1>
           <p className="lv-muted">
             {isAble && !isSet ? 'Lammevakt varsler ikke ennå når bildene stopper. Maskinen som tar imot bildene, må settes opp først.'
-              : on ? `Denne ${device} får ett varsel når det ikke har kommet bilder på ${forHow}, og ett når de er tilbake.`
+              : on ? undefined
               : hindrance ? WHY[hindrance](device)
-              : `Slå dem på, så får denne ${device} ett varsel når det ikke har kommet bilder på ${forHow}, og ett når de er tilbake.`}
+              : `Slå dem på, så får denne ${device} varsel når en grense er nær, og når det ikke har kommet bilder på ${forHow}.`}
           </p>
           {!isAble && STEPS[hindrance!] && <ol className="lv-glass lv-rows ac-steps">{STEPS[hindrance!]!.map((step, i) => <li className="lv-row" key={i}><span>{step}</span></li>)}</ol>}
+          {(on || choices.settings) && <ChoicesWait>{choices.isSilent ? <><p className="lv-muted" role="status">Får ikke hentet valgene.</p><Retry ask={choices.again} onGone={toTitle} /></> : choices.settings && <>
+            {on && <AlertChoices
+              on={{ lambs: true, limits: true, blind: true, ...choices.settings.phone, again: choices.settings.again }} isLooking={looking !== null} areLambsTold={choices.settings.lambAlerts} minutes={minutes ?? 10}
+              next={choices.settings.next && (choices.settings.next.me ? 'deg' : choices.settings.next.name)} busy={choices.busy} onChoose={choices.choose}
+            />}
+            {choices.failed && <p className="lv-said" role="status">Ikke lagret. Får ikke kontakt med Lammevakt.</p>}
+            <AlertsMore found={choices.found} emergency={choices.settings.emergency} tested={choices.tested} onTest={choices.test} />
+          </>}</ChoicesWait>}
           <p className="lv-said" role="status">{says}</p>
-          <Way className="lv-slip lv-small" to="/se-en-natt"><span><b>Lammevakt leter ikke etter lam ennå</b><small>Se en natt slik det blir</small></span>{chevronRight}</Way>
           {isAble && <>
             <h2 className="lv-h3">Når du ikke hører varselet</h2>
             <ul className="lv-glass lv-rows">
@@ -117,6 +125,54 @@ function Alerts() {
       </div>
     </Frame>
   )
+}
+
+/** What is chosen on «Varsler», and how the silent test stands. Asked when the page opens, and again when alerts are turned on or off. */
+function useChoices(on: boolean | undefined) {
+  const [settings, setSettings] = useState<AlertSettings>()
+  const [isSilent, setSilent] = useState(false)
+  const [found, setFound] = useState('\u00a0')
+  const [busy, setBusy] = useState<Choice>()
+  const [failed, setFailed] = useState(false)
+  const [tested, setTested] = useState<string>()
+  const wait = () => ({ signal: AbortSignal.timeout(3 * PATIENCE) }) // the database may have to wake
+
+  async function again() {
+    try {
+      await confirmAlerts() // the app may have lost the phone
+      setSettings(await alertChoices({ data: { endpoint: await myAddress() }, ...wait() }))
+      setSilent(false)
+    } catch {
+      setSilent(true)
+    }
+  }
+  useEffect(() => { if (on !== undefined) again() }, [on])
+  useEffect(() => {
+    silentNumbers(wait()).then(({ found, lambs, nights, isEnough, falseANight, on, lambAlerts }) => setFound(
+      !lambs ? (on || nights ? 'Ingen lam merket ennå' : 'Ikke begynt ennå') : `${found} av ${lambs}. ${(isEnough || lambAlerts) && falseANight !== undefined ? `${perNight(falseANight)} falske per natt` : 'Prøven er ikke ferdig'}`,
+    ), () => setFound('Får ikke hentet tallene'))
+  }, [])
+
+  async function choose(what: Choice, isOn: boolean) {
+    if (busy || !settings) return
+    setBusy(what)
+    setFailed(false)
+    const before = settings
+    setSettings({ ...settings, ...(what === 'again' ? { again: isOn } : { phone: { lambs: true, limits: true, blind: true, ...settings.phone, [what]: isOn } }) }) // at once, and back when it isn't stored
+    try {
+      setSettings(await chooseAlerts({ data: { endpoint: (await myAddress())!, what, on: isOn }, ...wait() }))
+    } catch {
+      setSettings(before)
+      setFailed(true)
+    }
+    setBusy(undefined)
+  }
+  async function test() {
+    setTested('Sender')
+    const { sent } = await unhurried(testEmergency(wait())).catch(() => ({ sent: false }))
+    setTested(sent ? `Prøve sendt ${timeOf(Date.now())}. Bekreft den i Pushover.` : 'Prøven er ikke sendt.')
+  }
+  return { settings, isSilent, found, busy, failed, tested, again, choose, test }
 }
 
 const capital = (text: string) => text[0].toUpperCase() + text.slice(1)
