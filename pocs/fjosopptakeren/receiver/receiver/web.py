@@ -110,13 +110,18 @@ def web_server(settings, store, progress, access, lambings):
             self._answer(200, "image/jpeg", found)
 
         def _setup_for_pass(self):
-            """The account that can only upload, and whether it has logged in. Never a picture, nor when one came."""
+            """The account that can only upload, whether it has logged in, and when the last two pictures came, newest first. Never a picture."""
             setup = passes.opens(self.headers.get("Authorization", "").removeprefix("Bearer "))
             if not setup:
                 return self._json(401, {"error": "pass missing or out of time"}, OPEN_HEADERS)
             reached = progress.of(setup.camera)
+            try:
+                pictures = store.last_two(setup.camera)
+            except (OSError, sqlite3.Error):
+                logging.exception("pictures can't be read camera=%s", setup.camera)
+                return self._json(500, {"error": "the pictures can't be read"}, OPEN_HEADERS)
             self._json(200, {"now": as_text(datetime.now(UTC)), "app": setup.app, "ftp": {"host": setup.host, **accounts[setup.camera]},
-                             "loggedInAt": reached["loggedInAt"], "wrongPasswordAt": reached["wrongPasswordAt"]}, OPEN_HEADERS)
+                             "loggedInAt": reached["loggedInAt"], "wrongPasswordAt": reached["wrongPasswordAt"], "picturesAt": pictures}, OPEN_HEADERS)
 
         def _give_pass(self, camera):
             """The app tells its own address, and the receiver's host name, which only the app knows."""

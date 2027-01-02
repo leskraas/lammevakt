@@ -204,6 +204,11 @@ class Store:
             (last,) = db.execute("SELECT max(received_at) FROM pictures WHERE camera = ?", (camera,)).fetchone()
         return as_text(datetime.now(UTC)), last
 
+    def last_two(self, camera):
+        """When the last two pictures came, newest first. Fewer when fewer have."""
+        with closing(self._db()) as db:
+            return [at for at, in db.execute("SELECT received_at FROM pictures WHERE camera = ? ORDER BY number DESC LIMIT 2", (camera,))]
+
     def first_after(self, camera, at):
         with closing(self._db()) as db:
             return db.execute(
