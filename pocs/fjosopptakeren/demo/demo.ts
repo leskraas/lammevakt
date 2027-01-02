@@ -55,7 +55,7 @@ function lambsIn(image: string) {
 }
 /** «Spør»: it knows a few words, and takes the first answer that fits both them and the step. */
 const WORDS: [RegExp, string[]][] = [
-  [/søy|sau|lamming/, ['animal']], [/godtar/, ['form']], [/passord/, ['password', 'ours']], [/adresse/, ['router', 'where', 'openPc']], [/finner ikke kamera/, ['network']],
+  [/hører|lyd/, ['quiet']], [/får ingen varsler|slår jeg|slå dem på/, ['tryIt', 'turnOn', 'steps']], [/søy|sau|lamming/, ['animal']], [/godtar/, ['form']], [/passord/, ['password', 'ours']], [/adresse/, ['router', 'where', 'openPc']], [/finner ikke kamera/, ['network']],
   [/FTP/, ['ftp']], [/test/, ['test']], [/bilde|ingenting/, ['motion', 'reboot', 'light', 'wait']], [/rører seg/, ['still']], [/lagre/, ['save', 'preset']],
   [/kobler/, ['open']], [/hvilken/, ['which']], [/program/, ['program']], [/innstilling/, ['setup']], [/slipper/, ['letIn']], [/PC/, ['openPc']], [/bevegelse/, ['detection']],
   [/område/, ['area']], [/Snapshot/, ['snapshot']], [/data/, ['interval']], [/på nytt/, ['reboot']],
@@ -68,11 +68,25 @@ function helpWith(said: string, choices: string[]) {
   }
   return 'unsure'
 }
-/** What Claude would have said. The form it must answer in tells which question it is: lambs in a picture, «Spør», or «Vis meg skjermen», where every photo is of the same screen. */
+const NUMBERS = ['null', 'en|ett|én', 'to', 'tre', 'fire', 'fem', 'seks', 'sju|syv', 'åtte', 'ni', 'ti', 'elleve', 'tolv']
+const numberIn = (word = '') => (/^\d+$/.test(word) ? Number(word) : NUMBERS.findIndex((names) => names.split('|').includes(word)))
+/** «Skriv eller si det»: it knows a few words, the numbers to twelve, and times such as 03:14. */
+function happened(said: string) {
+  const text = said.toLowerCase(), has = (words: RegExp) => words.test(text)
+  const what = claude === 'unsure' ? 'unsure' : has(/hjelpe|bør|råd|syk|puster/) ? 'animal' : has(/slå av|fjern|angre|slett/) ? 'app' : has(/avslutt|ferdig/) ? 'finish' : has(/ikke/) ? 'unsure'
+    : has(/født|kom/) && has(/pressveer|vannblær/) ? 'several' : has(/lam(met|ma)? (er )?(født|kom)|nytt lam|født/) ? 'lamb' : has(/press/) ? 'straining' : has(/vannblær|vannet/) ? 'water bag' : has(/i gang|begynt/) ? 'begun' : 'unsure'
+  const ago = /for (?:(\S+) min|(en halv)time|(\S+) time)/.exec(text), clock = /\b(\d{1,2})[:.](\d\d)\b/.exec(text)
+  return {
+    what, when: ago ? 'minutes' : clock ? 'clock' : has(/i natt|siden|i sta/) ? 'unclear' : 'now',
+    minutes: ago ? (ago[1] ? numberIn(ago[1]) : ago[2] ? 30 : numberIn(ago[3]) * 60) : null, clock: clock && !ago ? `${clock[1].padStart(2, '0')}:${clock[2]}` : null,
+    where: /(?:binge|søye) \S+/.exec(text)?.[0] ?? null, lambs: what === 'lamb' ? Math.max(1, numberIn(/(\S+) lam/.exec(text)?.[1])) : null,
+  }
+}
+/** What Claude would have said. The form it must answer in tells which question it is: lambs in a picture, «Spør», «Skriv eller si det», or «Vis meg skjermen», where every photo is of the same screen. */
 function answerAsClaude(body: Buffer) {
-  const { model, messages, output_config } = JSON.parse(body.toString()), [asked] = messages[0].content, { answer, name } = output_config.format.schema.properties
+  const { model, messages, output_config } = JSON.parse(body.toString()), [asked] = messages[0].content, { answer, name, what } = output_config.format.schema.properties
   const text = JSON.stringify(
-    answer ? { answer: helpWith(asked.text, answer.enum) }
+    what ? happened(asked.text) : answer ? { answer: helpWith(asked.text, answer.enum) }
       : name ? (claude === 'unsure' ? { name: 'unsure', where: 'unsure' } : { name: 'FTP Settings', where: 'bottom of a list' })
         : lambsIn(asked.source.data))
   return { id: 'msg_stand_in', type: 'message', role: 'assistant', model, content: [{ type: 'text', text }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 1_200, output_tokens: 60 } }

@@ -43,10 +43,12 @@ type Props = {
   /** It has them on, but the receiver sends none. */
   isOn?: boolean
   marks: ReactNode
+  /** «Skriv eller si det», last in the header. */
+  tell?: ReactNode
 }
 
 /** «Fjøset»: the newest picture, how old it is, and whether any were missing. */
-export function Barn({ status, picture, hours, notLooking, lambing, slip, again, noAlertsOn, isOn, marks }: Props) {
+export function Barn({ status, picture, hours, notLooking, lambing, slip, again, noAlertsOn, isOn, marks, tell }: Props) {
   const { state } = status
   const isEmpty = state === 'empty'
   const alertsOff = noAlertsOn && <Way className="lv-slip" to="/varsler">{bellOff}<p>{noAlertsOn === 'PC-en' ? 'Denne PC-en' : 'Denne telefonen'} får ingen varsler</p><span className="lv-word">{isOn ? 'Se hvorfor' : 'Slå på'}</span></Way>
@@ -56,7 +58,7 @@ export function Barn({ status, picture, hours, notLooking, lambing, slip, again,
     : isEmpty ? <Way className="lv-btn lv-main" to="/kamera">Koble til kameraet</Way>
     : undefined)
   return (
-    <Frame title="Fjøset" right={<Chip state={state} past={state === 'gone' && status.past} />} behind={picture?.copy ?? picture?.src} dim={!!picture?.old} tab="/" foot={<>{next ?? alertsOff}{marks}</>}>
+    <Frame title="Fjøset" right={tell ? <div className="he-right"><Chip state={state} past={state === 'gone' && status.past} />{tell}</div> : <Chip state={state} past={state === 'gone' && status.past} />} behind={picture?.copy ?? picture?.src} dim={!!picture?.old} tab="/" foot={<>{next ?? alertsOff}{marks}</>}>
       {isEmpty ? <NoPicture>Ingen bilder ennå</NoPicture> : picture ? <Picture {...picture} /> : state === 'fetching' ? <PictureWaits>Henter siste bilde</PictureWaits> : <NoPicture />}
       <div className="lv-body">
         {state === 'fetching' && <p className="lv-num-waits" role="status">{picture && 'Henter siste bilde'}</p>}

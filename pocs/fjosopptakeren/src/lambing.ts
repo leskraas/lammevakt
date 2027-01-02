@@ -27,9 +27,10 @@ export type Actor = { person: number } | 'camera'
 /** What each action takes. `at` is the moment it is about. */
 export type Inputs = {
   start: { key: string; at: number; name?: string }
-  water_bag: { key: string; at: number; lambing: number }
-  /** `lambing`: the one whose page it was logged on. The rest counts only from the camera: the picture before it, and how many were seen at once. */
-  lamb: { key: string; at: number; lambing?: number; from?: number; lambs?: number }
+  /** Without `lambing` it goes to the one called `name`, or to the last one logged on that has no more than straining, or opens one. */
+  water_bag: { key: string; at: number; lambing?: number; name?: string }
+  /** `lambing`: the one whose page it was logged on. `lambs`: how many came at once. `name`: what a person called the lambing. `from`, the picture before it, counts only from the camera. */
+  lamb: { key: string; at: number; lambing?: number; from?: number; lambs?: number; name?: string }
   /** «Stemmer» on a silent note: what the camera saw, and a person says is right. */
   confirm: { key: string; at: number; from?: number; lambs?: number }
   /** Only a person ends a lambing. */
@@ -48,7 +49,8 @@ export type ActionName = keyof Inputs
 
 /** A change to store. `lambing` is the id of one that is there, or the key of the one opened in the same go. */
 export type Write =
-  | { do: 'open'; key: string; name?: string; takenBy?: number }
+  /** `isNameOfStep`: the name came with what was logged, and goes with it. */
+  | { do: 'open'; key: string; name?: string; takenBy?: number; isNameOfStep?: boolean }
   | { do: 'step'; lambing: number | string; kind: StepKind; at: number; from?: number; late?: boolean; key: string }
   /** A lamb the camera found is one a person has logged already. */
   | { do: 'match'; step: number; key: string }
@@ -56,7 +58,8 @@ export type Write =
   | { do: 'mark'; key: string; at: number }
   | { do: 'undo' | 'redo'; lambing: number; key: string; step?: number }
   | { do: 'time'; lambing: number; step: number; at: number; from?: number; late: boolean; by: number | null }
-  | { do: 'name'; lambing: number; name: string | null }
+  /** `key`: of the step it came with, which it goes back with. */
+  | { do: 'name'; lambing: number; name: string | null; key?: string }
   | { do: 'take'; lambing: number; person: number }
   /** `reopen`: the alerts that were answered with it, and are about the clock that still runs. */
   | { do: 'give_back'; lambing: number; reopen: number[] }
@@ -93,6 +96,24 @@ function belongsTo(lambings: Lambing[], at: number, late: boolean) {
   return mine && Math.abs(at - lastOf(mine)!.at) <= TOGETHER ? mine : undefined
 }
 
+const NUMBERS: Record<string, string> = { en: '1', én: '1', ett: '1', to: '2', tre: '3', fire: '4', fem: '5', seks: '6', sju: '7', syv: '7', åtte: '8', ni: '9', ti: '10', elleve: '11', tolv: '12' }
+/** Words as they can be compared: «Binge 3» and «binge tre» are the same. */
+export const plain = (text: string) => text.normalize('NFC').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).map((word) => NUMBERS[word] ?? word).join(' ')
+/** Whether two names are of the same ewe or pen. The number is enough: «2417» is «Søye 2417». */
+export function isCalled(one: string | undefined, other: string) {
+  const [short, long] = [plain(one ?? ''), plain(other)].sort((a, b) => a.length - b.length)
+  return !!short && (short === long || (/\d/.test(short) && long.endsWith(` ${short}`)))
+}
+/** Where something goes that a person has said the name of, or not: to the lambing called that, or to one without a name, which then gets it. */
+function placeFor(lambings: Lambing[], at: number, late: boolean, name?: string) {
+  if (name === undefined) return belongsTo(lambings, at, late)
+  const named = lambings.filter((lambing) => isUnderWay(lambing) && isCalled(lambing.name, name) && Math.abs(at - lastOf(lambing)!.at) <= FORGOTTEN)
+  return named.sort((a, b) => loggedLast(b) - loggedLast(a))[0] ?? belongsTo(lambings.filter((lambing) => lambing.name === undefined), at, late)
+}
+/** Opens a lambing for what has no place, or gives the one it goes to the name that was said. */
+const placed = (there: Lambing | undefined, key: string, name: string | undefined, takenBy: number | undefined): Write[] =>
+  !there ? [{ do: 'open', key, name, takenBy, isNameOfStep: true }] : name !== undefined && there.name === undefined ? [{ do: 'name', lambing: there.id, name, key }] : []
+
 const spanOf = (from: number | undefined, at: number) => (from !== undefined && timeOf(from) !== timeOf(at) ? `mellom ${timeOf(from)} og ${timeOf(at)}` : timeOf(at))
 /** The words of the alert for a new lamb. They are enough alone, and claim no more than was seen. */
 export const lambAlert = (lambs: number, from: number | undefined, at: number) => ({
@@ -122,7 +143,7 @@ export const touchedBy = (writes: Write[]) => writes.flatMap((write) => (['step'
 function lamb({ lambings }: State, who: Actor, input: Inputs['lamb'], now: number, isSeen = who === 'camera'): Write[] | Refused {
   const { key, lambing: id } = input
   const at = Math.min(input.at, now) // a phone's clock can be ahead
-  const { from, lambs = 1 } = isSeen ? input : {}
+  const from = isSeen ? input.from : undefined, called = isSeen ? undefined : clean(input.name), { lambs = 1 } = input
   const late = now - at > LATE
   const given = id === undefined ? undefined : lambings.find((one) => one.id === id)
   if (id !== undefined && !given) return { refused: 'unknown' }
@@ -130,7 +151,7 @@ function lamb({ lambings }: State, who: Actor, input: Inputs['lamb'], now: numbe
 
   const writes: Write[] = isSeen ? [] : [{ do: 'mark', key, at: input.at }]
   // Two people marked the same picture: that is one lamb.
-  if (!isSeen && id === undefined && lambings.some(({ steps }) => steps.some((step) => step.kind === 'lamb' && step.at === at))) return writes
+  if (!isSeen && id === undefined && called === undefined && lambings.some(({ steps }) => steps.some((step) => step.kind === 'lamb' && step.at === at))) return writes
   let left = lambs
   if (isSeen) {
     // The farmer often taps before two looks have seen it.
@@ -139,8 +160,8 @@ function lamb({ lambings }: State, who: Actor, input: Inputs['lamb'], now: numbe
     left -= writes.length
     if (!left) return writes
   }
-  const there = given ?? belongsTo(lambings, at, late)
-  if (!there) writes.push({ do: 'open', key, takenBy: who === 'camera' ? undefined : who.person })
+  const there = given ?? placeFor(lambings, at, late, called)
+  writes.push(...placed(there, key, called, who === 'camera' ? undefined : who.person))
   const lambing = there?.id ?? key
   for (let i = 0; i < left; i++) writes.push({ do: 'step', lambing, kind: 'lamb', at, from, late, key })
   if (who === 'camera') writes.push({ do: 'alert', lambing, key, ...lambAlert(left, from, at) })
@@ -166,14 +187,22 @@ export function decide(state: State, name: ActionName, who: Actor, input: any, n
       return [{ do: 'open', key, name: clean(called), takenBy: (who as { person: number }).person }, { do: 'step', lambing: key, kind: 'started', at, key }]
     }
     case 'water_bag': case 'finish': {
-      const { key, at, lambing } = input as Inputs['finish']
+      const { key, at, name: said } = input as Inputs['water_bag'], called = clean(said)
+      let { lambing } = input as Inputs['water_bag']
+      if (name === 'water_bag' && lambing === undefined) {
+        const there = placeFor(lambings.filter(({ name, steps }) => steps.every(({ kind }) => kind === 'started') || (called && isCalled(name, called))), at, false, called)
+        const writes = placed(there, key, called, (who as { person: number }).person)
+        if (!there) return [...writes, { do: 'step', lambing: key, kind: 'water_bag', at, key }]
+        const rest = decide(state, name, who, { key, at, lambing: there.id }, now)
+        return 'refused' in rest || !rest.length ? rest : [...writes, ...rest]
+      }
       const mine = lambings.find(({ id }) => id === lambing)
       if (!mine || !isThere(mine)) return { refused: 'unknown' }
       const last = lastOf(mine)!, kind = name === 'finish' ? 'finished' : name
       if (mine.steps.some((step) => step.kind === kind)) return [] // the first one counts, when two phones log it
       if (!isUnderWay(mine)) return { refused: 'finished' }
       if (kind === 'water_bag' && mine.steps.some((step) => step.kind === 'lamb')) return { refused: 'out of order' }
-      return [{ do: 'step', lambing, kind, at: Math.max(at, last.at), key }]
+      return [{ do: 'step', lambing: mine.id, kind, at: Math.max(at, last.at), key }]
     }
     case 'set_time': {
       const { step: id, at, from, isBack } = input as Inputs['set_time']
@@ -285,6 +314,17 @@ export function joined({ lambings }: State, key: string) {
   if (!mine || mine.steps.length < 2) return
   const steps = inOrder(mine.steps)
   return `${stepName(steps, steps.findIndex((step) => step.key === key))} på ${nameOf(mine)}`
+}
+
+/** What the strip says of what was logged with this key: «Lam født 21:58, Binge 3», and whether a clock runs. Nothing when it was logged from before. */
+export function toldOf({ lambings }: State, key: string) {
+  const mine = lambings.find(({ steps }) => steps.some((step) => step.key === key))
+  if (!mine) return
+  const steps = inOrder(mine.steps), own = steps.filter((step) => step.key === key), [{ kind, at }] = own
+  const nth = steps.filter((step) => step.kind === 'lamb').indexOf(own[0]) + 1
+  const what = kind !== 'lamb' ? stepName(own, 0) : `${own.length > 1 ? `${own.length} lam` : nth > 1 ? `Lam ${nth}` : 'Lam'} født`
+  const where = mine.name ?? (steps.length > own.length ? nameOf(mine) : undefined)
+  return { text: `${what} ${timeOf(at)}${where ? `, ${where}` : ''}`, fact: steps.at(-1)!.late ? 'Ingen klokke går' : 'Klokka går' }
 }
 
 /** A lambing as «Fødsler» and its own page show it, finished or not. */

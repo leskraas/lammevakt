@@ -15,7 +15,7 @@ export async function readState(access?: number): Promise<Read> {
     'The lambings are not read',
     `select (select number::float8 from farm) as number,
       (select person.id from access join person on person.id = person_id where access.id = $1 and removed_at is null) as person,
-      coalesce((select json_agg(json_strip_nulls(json_build_object('id', l.id, 'key', l.key, 'name', l.name,
+      coalesce((select json_agg(json_strip_nulls(json_build_object('id', l.id, 'key', l.key, 'name', case when name_key is null or exists (select 1 from step where lambing_id = l.id and key = name_key) then l.name end,
         'clockAt', ${ms('clock_at')}, 'taken', case when taken_by is not null then json_build_object('person', taken_by, 'by', p.name, 'at', ${ms('taken_at')}, 'accesses', coalesce((select json_agg(id) from access where person_id = taken_by), '[]')) end,
         'steps', coalesce((select json_agg(json_strip_nulls(json_build_object('id', s.id, 'lambing', s.lambing_id, 'kind', s.kind, 'at', ${ms('s.at')}, 'from', ${ms('s.from_at')}, 'late', s.late, 'key', s.key, 'madeAt', ${ms('s.made_at')},
           'camera', s.actor = 'camera', 'by', who.name, 'corrected', fixer.name, 'sighting', s.sighting, 'picture', seen.picture)))

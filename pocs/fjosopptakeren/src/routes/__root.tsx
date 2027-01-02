@@ -5,6 +5,7 @@ import { confirmAlerts } from '../alerts'
 import { AppLight } from '../EdgeLight'
 import { FootNote } from '../Frame'
 import { head } from '../head'
+import { LambingsSaid } from '../lambings'
 import { MarksSaid } from '../MarkButtons'
 import { KEPT_SHAPE } from '../shape'
 import { StandIn } from '../StandIn'
@@ -31,6 +32,7 @@ function Root() {
         <Ways.Provider value={RealWay}><FootNote.Provider value={DEMO && 'Prøveversjon: tegnede bilder, ingen ekte varsler.'}><Outlet /></FootNote.Provider></Ways.Provider>
         {DEMO && <StandIn service={DEMO} />}
         <MarksSaid />
+        <LambingsSaid />
         <AppLight />
         <Scripts />
       </body>

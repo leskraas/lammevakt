@@ -6,6 +6,8 @@ const FAR = 0.45, FAST = 0.5
 
 type Props = {
   label: string
+  /** When it begins to go. */
+  onClosing?: () => void
   /** When it is off the screen. */
   onClosed: () => void
   /** `close` sends it away. */
@@ -16,7 +18,7 @@ type Props = {
  * A sheet from the bottom, over the page. It follows the finger from its handle, and closes past 45 % or with a flick, on Escape and on a tap
  * outside. A new move starts from where it is. The browser's own dialog keeps the page behind out of reach, and gives the focus back.
  */
-export function Sheet({ label, onClosed, children }: Props) {
+export function Sheet({ label, onClosing, onClosed, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null), sheet = useRef<HTMLDivElement>(null), scrim = useRef<HTMLDivElement>(null)
   const drag = useRef<{ from: number; began: number; last: number; at: number; speed: number }>(undefined)
   const isClosing = useRef(false)
@@ -48,6 +50,7 @@ export function Sheet({ label, onClosed, children }: Props) {
   function close() {
     if (isClosing.current) return
     isClosing.current = true
+    onClosing?.()
     move(1, 280, onClosed)
   }
 

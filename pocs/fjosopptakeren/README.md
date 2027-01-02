@@ -26,7 +26,7 @@ in the drawn pictures, the app alerts both, and «Jeg tar den» shows on the oth
 camera to set up and turn, on this machine's own address on the home network. The same page opened from «Koble til kamera» does not work there. The camera, Claude, the push services and the emergency alert are
 stand-ins, which the pages say. Nothing leaves the machine. In the one file the lamb is played, not found.
 
-«Spør» and «Vis meg skjermen» are on in the demo too, with a stand-in that knows the examples and a few words, and sees the same button in every photo. Open the camera's page in the browser of person 1, who is let in to the app.
+«Skriv eller si det», «Spør» and «Vis meg skjermen» are on in the demo too, with a stand-in that knows the examples, a few words, the numbers to twelve and times such as 03:14, and sees the same button in every photo. Open the camera's page in the browser of person 1, who is let in to the app.
 
 `pnpm demo stille` is the silent test: lamb alerts off, with eight made-up nights behind it. Both print how to have a limit passed, the model fall silent and no alert get through.
 
@@ -177,11 +177,14 @@ nothing is sent to Claude, and the log says once, after each start, which one is
   about 0.40 dollars. Estimated, not measured: nobody has asked the real Claude from here yet.
 - **When Claude is slow, over 10 seconds, or down**, the picture stands alone and the log says why, also when the spending limit is used up.
 
-### The help: «Spør» and «Vis meg skjermen»
+### The help: «Skriv eller si det», «Spør» and «Vis meg skjermen»
 
-`ANTHROPIC_API_KEY` alone opens them (ADR 0015). Without it neither button is there, and every step can be done as before.
+`ANTHROPIC_API_KEY` alone opens them (ADR 0015). Without it none of the buttons is there, and everything can be done as before.
 
-- **What is sent**: what the farmer writes, or the photo he takes of a screen, when he taps «Send» or one of the examples. Never a picture from the barn.
+- **«Skriv eller si det»** is the icon on «Fjøset». Claude fills in a form: what, when, where and how many lambs. `src/words.ts` checks it, and the page then runs the same action as a
+  button, asks one question, or says one of our own sentences. It can't end a lambing, turn off an alert or remove anybody.
+- **«Spør»** is on every step of connecting the camera, and on «Varsler».
+- **What is sent**: what the farmer writes and what time it is, or the photo he takes of a screen, when he taps «Send» or one of the examples. Never a picture from the barn.
   Neither is stored, or in a log. The photo is made smaller on the phone first, which also takes out where it was taken.
 - **What comes back**: the name of one of our own answers in `src/help.ts`, or the name of a button in the photo. The app checks it and writes the sentence.
 - **What it costs**: at most 200 questions a day for the farm, counted in `help_day` before each is asked: about 0.30 dollars at most.

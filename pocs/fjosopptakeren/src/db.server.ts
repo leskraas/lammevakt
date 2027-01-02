@@ -141,6 +141,7 @@ const SCHEMA = `do $$ begin
   alter table phone add column if not exists wants_limits boolean not null default true;
   alter table phone add column if not exists wants_blind boolean not null default true;
   -- The clock and the alerts.
+  alter table lambing add column if not exists name_key uuid; -- of the step the name was said with: it has the name for as long as that step is there
   alter table lambing add column if not exists clock_step int; -- the step whose clock runs, the time it had when it began to, and when that was
   alter table lambing add column if not exists clock_from timestamptz;
   alter table lambing add column if not exists clock_at timestamptz;

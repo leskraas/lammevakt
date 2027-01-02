@@ -1,7 +1,8 @@
 import { createServerFn } from '@tanstack/react-start'
+import { accessOf } from './access.server'
 import { mayHelp } from './claude.server'
 import { isPlace, canShow, LARGEST_PHOTO, LONGEST_QUESTION } from './help'
-import { askAboutScreen, askForStep } from './help.server'
+import { askAboutScreen, askForStep, askWhatHappened } from './help.server'
 
 export type { Helped } from './help.server'
 
@@ -16,6 +17,18 @@ export const askHelp = createServerFn({ method: 'POST' })
     return { place, said }
   })
   .handler(({ data: { place, said } }) => askForStep(place, said))
+
+/** What has happened in the barn, in the farmer's own words. */
+export const tellWhat = createServerFn({ method: 'POST' })
+  .validator((words: string) => {
+    const said = typeof words === 'string' ? words.trim() : ''
+    if (!said || said.length > LONGEST_QUESTION) throw new Error('Not words')
+    return said
+  })
+  .handler(({ data, context }) => {
+    accessOf(context.who) // only somebody with a name can log anything
+    return askWhatHappened(data)
+  })
 
 /** A photo of a screen, as a form with `place` and `photo`. */
 export const askScreen = createServerFn({ method: 'POST' })

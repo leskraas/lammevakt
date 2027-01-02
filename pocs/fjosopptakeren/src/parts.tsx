@@ -60,11 +60,13 @@ type SlipProps = {
   /** What is not stored: a dashed strip, with «Prøv igjen». */
   onAgain?: () => void
   busy?: boolean
+  /** Nothing was stored, and the same again won't be: dashed, and without the tick. */
+  isNot?: boolean
 }
 /** What just happened, in the one place above the marks. «Angre» comes only when the answer has: `onUndo` is missing until then. */
-export const Slip = ({ text, fact, saving, onUndo, undoName, onAgain, busy }: SlipProps) => (
-  <div className={onAgain ? 'lv-slip lv-failed' : 'lv-slip'}>
-    {!onAgain && (saving ? <span className="lv-tick lv-tick-waits" /> : tick)}
+export const Slip = ({ text, fact, saving, onUndo, undoName, onAgain, busy, isNot }: SlipProps) => (
+  <div className={onAgain || isNot ? 'lv-slip lv-failed' : 'lv-slip'}>
+    {!onAgain && !isNot && (saving ? <span className="lv-tick lv-tick-waits" /> : tick)}
     <p>{text}{fact && <small>{fact}</small>}</p>
     {saving && <span className="lv-muted">Lagrer</span>}
     {onAgain ? <Going busy={busy} onTap={onAgain}>Prøv igjen</Going> : onUndo && <Going busy={busy} onTap={onUndo} name={undoName}>Angre</Going>}

@@ -5,6 +5,7 @@ import { LIGHT, shine } from './EdgeLight'
 import { stepName, type Born, type Shown } from './lambing'
 import { Slip } from './parts'
 import { unhurried } from './Retry'
+import type { Log } from './words'
 import { MINUTE, PATIENCE, timeOf } from './times'
 
 /** How long an action may take before it counts as not stored. */
@@ -14,7 +15,8 @@ const TOLD_FOR = 9_000
 const ASK_EVERY = 5_000
 
 /** What the strip tells of the last thing done to a lambing. */
-type Said = { text: string; fact?: string; undo?: () => void; again?: () => void; busy?: boolean; saving?: boolean }
+/** `isNot`: nothing was stored. */
+type Said = { isNot?: boolean; text: string; fact?: string; undo?: () => void; again?: () => void; busy?: boolean; saving?: boolean }
 
 // It outlives the pages, so «Angre» follows from the lambing to «Fjøset».
 let underWay: UnderWay | undefined
@@ -65,29 +67,36 @@ export const useChanges = () => useSyncExternalStore(listen, () => changes, () =
 /** The strip about what was last done to a lambing, or nothing. */
 export function useLambingSlip() {
   const now = useSyncExternalStore(listen, () => said, () => undefined)
-  return now && <Slip text={now.text} fact={now.fact} busy={now.busy} saving={now.saving} onUndo={now.undo} onAgain={now.again} />
+  return now && <Slip text={now.text} fact={now.fact} isNot={now.isNot} busy={now.busy} saving={now.saving} onUndo={now.undo} onAgain={now.again} />
+}
+
+/** Says for a screen reader what the strip says, on every page. */
+export function LambingsSaid() {
+  const now = useSyncExternalStore(listen, () => said, () => undefined)
+  return <p className="heard" role="status">{now && !now.busy && `${now.saving ? 'Lagrer: ' : ''}${now.text}${now.fact ? `, ${now.fact}` : ''}`}</p>
 }
 
 let busy = false
 /** `failed`: what to say when it is not stored. `done`: what to tell when it is. `isNew`: something is stored that was not there, so the strip says so at once and the edge lights up; never for «Angre». */
-type Telling = { failed: string; done?: Said; isNew?: boolean }
+type Telling = { failed: string; done?: Said | ((answer: Answer) => Said); isNew?: boolean; /** What it says while it is stored, when `done` rests on the answer. */ saving?: string; /** What to tell when a rule says no. */ refused?: Said }
+type Answer = Awaited<ReturnType<typeof act>>
 /** Runs an action, and tells what became of it, with «Prøv igjen» when it is not stored. Gives the id of the lambing it was about, or nothing when it failed. */
 async function run(asked: Act, telling: Telling): Promise<{ lambing?: number } | undefined> {
   if (busy) return
   busy = true
-  const { failed, done, isNew } = telling
-  if (isNew && done) tell({ text: done.text, saving: true })
+  const { failed, done, isNew, saving = typeof done === 'object' ? done.text : undefined, refused } = telling
+  if (isNew && saving) tell({ text: saving, saving: true })
   else if (said) { said = { ...said, busy: true }; changed() }
   try {
     const answer = await unhurried(act({ data: asked, signal: AbortSignal.timeout(ACT_PATIENCE) }))
     hear(answer)
     if (isNew) shine(LIGHT.stored)
-    tell(done)
+    tell(typeof done === 'function' ? done(answer) : done)
     return answer
   } catch (error) {
     const isRefused = (error as Error).message?.startsWith('Refused') // somebody was first, and the next answer says who
     changes++
-    tell(isRefused ? undefined : { text: failed, again: () => run(asked, telling) })
+    tell(isRefused ? refused : { text: failed, again: () => run(asked, telling) })
   } finally {
     busy = false
   }
@@ -116,6 +125,20 @@ export const waterBag = ({ id }: Shown, at: number) => log('water_bag', { lambin
 export const finish = ({ id }: { id: number }, at: number) => log('finish', { lambing: id }, at, 'Ferdig')
 /** «Fødsel i gang». Without a name it is called by when it began. */
 export const start = (name: string, at: number) => log('start', { name: name || undefined }, at, 'Startet')
+
+/** What the farmer wrote or said (ADR 0015), by the same actions as the buttons. `log` has its time. */
+export async function logSaid({ action, at, name, lambs }: Log & { at: number }) {
+  while (busy) await new Promise((done) => setTimeout(done, 100)) // what was tapped just before
+  const key = crypto.randomUUID(), what = `${{ start: 'Pressveer', water_bag: 'Vannblære', lamb: lambs > 1 ? `${lambs} lam født` : 'Lam født' }[action]} ${timeOf(at)}`
+  const back = (text: string) => () => run({ action: 'take_back', input: { key } }, { failed: `${text} er ikke angret.` })
+  return run({ action, input: { key, at, name, ...(action === 'lamb' && { lambs }) } } as Act, {
+    isNew: true, saving: what, failed: `${what} er ikke lagret.`,
+    done: ({ told }) => (told ? { ...told, undo: back(told.text) } : { text: `${what} er logget fra før` }),
+    refused: { text: `${what} er ikke logget`, fact: 'Se på lamminga under «Fødsler»', isNot: true },
+  })
+}
+/** The sheet was closed before the answer came, and nothing was logged. */
+export const notLogged = (again: () => void) => tell({ text: 'Det du skrev, er ikke logget.', again: () => { tell(undefined); again() } })
 
 /** Gives a step another time. «Angre» gives it the one it had, also when that lay between two pictures. */
 export function setTime({ steps }: Born, i: number, at: number) {

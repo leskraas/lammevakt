@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import './help.css'
 import { LONGEST_QUESTION, nextAfter, placeOf, shownFrom, stepOf, type Deed, type Other, type PlaceId, type StepId } from './help'
 import { askHelp } from './helpApi'
@@ -8,7 +8,7 @@ import { Sheet } from './Sheet'
 import { helped, lookAgain, useHelp } from './useHelp'
 import { toTitle } from './usePassOn'
 
-const bubble = icon(24, 2, <><path d="M4 5h16v11.5h-8.5L7 20.5v-4H4z" /><path d="M8 9.3h8M8 12.4h5" /></>)
+export const bubble = icon(24, 2, <><path d="M4 5h16v11.5h-8.5L7 20.5v-4H4z" /><path d="M8 9.3h8M8 12.4h5" /></>)
 
 export type Deeds = Partial<Record<Deed, () => void>>
 type Props = {
@@ -30,7 +30,31 @@ export function Ask(props: Props) {
   )
 }
 
-const SAYS: Record<Other | 'silent' | 'full' | 'off', string> = {
+type WriteProps = { title: string; examples: string[]; note: string; typed: string; heading: Ref<HTMLHeadingElement>; onType: (words: string) => void; onSend: (words: string) => void }
+/** The sheet before it is sent: one field, a few examples to tap, and where the words go. */
+export const Write = ({ title, examples, note, typed, heading, onType, onSend }: WriteProps) => (
+  <form className="lv-form he-sheet" onSubmit={(event) => { event.preventDefault(); if (typed.trim()) onSend(typed.trim()) }}>
+    <h2 className="lv-say" ref={heading} tabIndex={-1} id="he-what">{title}</h2>
+    <div>
+      <input className="lv-field" aria-labelledby="he-what" aria-describedby="he-sent" value={typed} maxLength={LONGEST_QUESTION} autoComplete="off" enterKeyHint="send" placeholder="Skriv eller snakk" onChange={(event) => onType(event.target.value)} />
+      <p className="lv-small lv-muted he-under">Mikrofonen på tastaturet skriver det du sier.</p>
+    </div>
+    <ul className="he-examples">{examples.map((words) => <li key={words}><button type="button" onClick={() => onSend(words)}>«{words}»</button></li>)}</ul>
+    <button className="lv-btn lv-main">Send</button>
+    <p className="lv-small lv-muted" id="he-sent">{note}</p>
+  </form>
+)
+/** The sheet after it is sent: the farmer's words, one thing back, and at most three buttons. */
+export const Answered = ({ asked, says, heading, isStacked, children }: { asked: string; says: string; heading: Ref<HTMLHeadingElement>; isStacked?: boolean; children?: ReactNode }) => (
+  <div className="lv-form he-sheet">
+    <p className="lv-muted he-asked">«{asked}»</p>
+    <h2 className="lv-say" ref={heading} tabIndex={-1} role="status">{says}</h2>
+    {children && <div className={isStacked ? 'he-stacked' : 'lv-two lv-equal'}>{children}</div>}
+  </div>
+)
+export const SENT = 'Det du skriver, sendes til Claude. Bilder blir ikke sendt.'
+
+export const SAYS: Record<Other | 'silent' | 'full' | 'off', string> = {
   unsure: 'Det skjønte jeg ikke. Skriv det på en annen måte.',
   animal: 'Lammevakt gir ikke råd om dyret. Det gjør veterinæren.',
   silent: 'Får ikke svar nå. Alt annet i appen virker som før.',
@@ -64,31 +88,19 @@ export function AskSheet({ place, deeds, onClosed }: Props & { onClosed: () => v
     pc: () => navigate({ to: '/kamera/pc' }),
     people: () => navigate({ to: '/folk' }),
     screen: () => navigate({ to: '/skjermen', hash: shownFrom(place) }),
+    // «Varsler» itself does these. From anywhere else the way to them is that page.
+    turnOn: () => navigate({ to: '/varsler' }),
+    test: () => navigate({ to: '/varsler' }),
   }
-  const { examples } = placeOf(place)
+  const { examples, doing } = placeOf(place)
   return (
     <Sheet label="Hva står du fast på?" onClosed={onClosed}>
       {(close) => {
         if (!said) return (
-          <form className="lv-form he-sheet" onSubmit={(event) => { event.preventDefault(); send(typed.trim()) }}>
-            <h2 className="lv-say" ref={heading} tabIndex={-1} id="he-what">Hva står du fast på?</h2>
-            <div>
-              <input className="lv-field" aria-labelledby="he-what" aria-describedby="he-sent" value={typed} maxLength={LONGEST_QUESTION} autoComplete="off" enterKeyHint="send" placeholder="Skriv eller snakk" onChange={(event) => setTyped(event.target.value)} />
-              <p className="lv-small lv-muted he-under">Mikrofonen på tastaturet skriver det du sier.</p>
-            </div>
-            <ul className="he-examples">{examples.map((words) => <li key={words}><button type="button" onClick={() => send(words)}>«{words}»</button></li>)}</ul>
-            <button className="lv-btn lv-main">Send</button>
-            <p className="lv-small lv-muted" id="he-sent">Ikke skriv passord her. Det du skriver, sendes til Claude. Bilder blir ikke sendt.</p>
-          </form>
+          <Write title="Hva står du fast på?" examples={examples} note={doing ? SENT : `Ikke skriv passord her. ${SENT}`} typed={typed} heading={heading} onType={setTyped} onSend={send} />
         )
         const words = said === 'reading' ? 'Leser' : said in SAYS ? SAYS[said as keyof typeof SAYS] : stepOf(said as StepId).says
-        return (
-          <div className="lv-form he-sheet">
-            <p className="lv-muted he-asked">«{asked}»</p>
-            <h2 className="lv-say" ref={heading} tabIndex={-1} role="status">{words}</h2>
-            {said !== 'reading' && <div className="lv-two lv-equal">{buttons(said, close)}</div>}
-          </div>
-        )
+        return <Answered asked={asked} says={words} heading={heading}>{said !== 'reading' && buttons(said, close)}</Answered>
       }}
     </Sheet>
   )

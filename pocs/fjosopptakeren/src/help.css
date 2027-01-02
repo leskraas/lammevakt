@@ -1,5 +1,10 @@
 /* «Spør» and «Vis meg skjermen». The rest of the look is in styles.css. */
 .he-ask { gap: 7px; margin-left: auto; }
+/* «Skriv eller si det»: the icon alone, after the camera. */
+.he-right { display: flex; align-items: center; gap: 10px; min-width: 0; margin-left: auto; }
+.he-tell { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -10px; }
+.he-tell:active { opacity: .6; }
+.he-stacked { display: grid; gap: 8px; margin-top: auto; }
 .he-sheet { align-content: start; min-height: 214px; } /* with the handle and the edge: 250 px */
 .he-sheet .lv-say { font-size: 26px; line-height: 1.15; outline: none; }
 .he-sheet .lv-field { margin: 0; }

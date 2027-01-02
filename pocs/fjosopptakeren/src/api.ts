@@ -9,7 +9,7 @@ import { answerNote, runAction, toTold } from './actions.server'
 import { lambAlertsAreOn, sendTest } from './alerts.server'
 import { keyPair } from './keyPair.server'
 import { countSeason, findBorn, listBorn } from './births.server'
-import { joined, seenBy, type Copied, type Inputs, type Shown } from './lambing'
+import { joined, seenBy, toldOf, type Copied, type Inputs, type Shown } from './lambing'
 import { numbers, type Day } from './numbers'
 import { emergencyIsOn, ring } from './pushover.server'
 import { askCamera, farmCamera, helperPageUrl, receiverHost, toTime } from './receiver.server'
@@ -194,13 +194,13 @@ export const birth = createServerFn().validator((id: number) => {
 /** The numbers of the season. */
 export const season = createServerFn().handler(countSeason)
 
-/** Runs one action on the lambings as the person who asks (ADR 0005), and gives them as they are then. `lambing`: the one that now has the action's key. Safe to send twice. */
+/** Runs one action on the lambings as the person who asks (ADR 0005), and gives them as they are then. `lambing`: the one that now has the action's key, and `told` what the strip says of that. Safe to send twice. */
 export const act = createServerFn({ method: 'POST' })
   .validator((asked: Act) => asked) // `runAction` checks it
-  .handler(async ({ data: { action, input }, context }): Promise<UnderWay & { lambing?: number }> => {
+  .handler(async ({ data: { action, input }, context }): Promise<UnderWay & { lambing?: number; told?: { text: string; fact: string } }> => {
     const access = accessOf(context.who), state = await runAction(action, { access }, input)
     const lambing = 'key' in input ? state.lambings.find(({ steps }) => steps.some(({ key }) => key === input.key))?.id : undefined
-    return { ...toTold(state, access), lambing }
+    return { ...toTold(state, access), lambing, told: 'key' in input ? toldOf(state, input.key) : undefined }
   })
 
 /** What a person says of a silent note, by its key: «Stemmer» (true) logs the lamb, «Stemmer ikke» (false) doesn't, and null takes the answer back. Safe to send twice. */

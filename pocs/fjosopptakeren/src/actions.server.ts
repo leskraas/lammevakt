@@ -28,14 +28,14 @@ export const SET_CLOCKS: Statement = [`update lambing set clock_step = last.id, 
 /** The statements that store one change. `sighting`: the key of what the camera saw, when it acts. */
 export function toStatements(write: Write, actor: 'person' | 'camera', person: number | null, sighting: string | null): Statement[] {
   switch (write.do) {
-    case 'open': return [['insert into lambing (key, name, taken_by, taken_at) values ($1, $2, $3::int, case when $3::int is not null then now() end)', [write.key, write.name ?? null, write.takenBy ?? null]]]
+    case 'open': return [['insert into lambing (key, name, taken_by, taken_at, name_key) values ($1, $2, $3::int, case when $3::int is not null then now() end, $4)', [write.key, write.name ?? null, write.takenBy ?? null, write.isNameOfStep && write.name ? write.key : null]]]
     case 'step': return [[`insert into step (lambing_id, kind, at, from_at, late, key, actor, person_id, sighting) values (${lambingIs(1, write.lambing)}, $2, $3, $4, $5, $6, $7, $8, $9)`,
       [write.lambing, write.kind, time(write.at), time(write.from), write.late ?? false, write.key, actor, person, sighting]]]
     case 'match': return [['update step set sighting = $2 where id = $1', [write.step, write.key]]]
     // A mark of the same moment that is there already, from before or another phone, is the same mark.
     case 'mark': return [[`insert into mark (camera, kind, at, person_id, key) values ($1, 'lamb', $2, $3, $4) on conflict (camera, kind, at) do update set key = coalesce(mark.key, excluded.key)`, [farmCamera(), time(write.at), person, write.key]]]
     case 'time': return [['update step set at = $2, from_at = $3, late = $4, corrected_by = $5 where id = $1', [write.step, time(write.at), time(write.from), write.late, write.by]]]
-    case 'name': return [['update lambing set name = $2 where id = $1', [write.lambing, write.name]]]
+    case 'name': return [['update lambing set name = $2, name_key = $3 where id = $1', [write.lambing, write.name, write.key ?? null]]]
     case 'undo': return [
       [`with gone as (delete from step where key = $1 and lambing_id = $2 and ($3::int is null or id = $3::int) returning ${STEP}) insert into undone_step (${STEP}) select ${STEP} from gone`, [write.key, write.lambing, write.step ?? null]],
       ...(write.step === undefined ? [[`with gone as (delete from mark where key = $1 returning ${MARK}) insert into undone_mark (${MARK}) select ${MARK} from gone`, [write.key]] as Statement] : []),
@@ -66,7 +66,7 @@ const isUuid = (key: unknown) => typeof key === 'string' && /^[\da-f]{8}(-[\da-f
 /** Throws for anything that is not what the action takes. */
 function check(name: ActionName, input: any) {
   const wants = ({
-    start: 'key at', water_bag: 'lambing key at', lamb: 'key at', confirm: 'key at', finish: 'lambing key at', set_time: 'step at', name: 'lambing',
+    start: 'key at', water_bag: 'key at', lamb: 'key at', confirm: 'key at', finish: 'lambing key at', set_time: 'step at', name: 'lambing',
     take: 'lambing', give_back: 'lambing', take_back: 'key', put_back: 'key',
   } satisfies Record<ActionName, string>)[name]?.split(' ')
   const isInt = (value: unknown) => Number.isInteger(value) && (value as number) > 0
@@ -74,6 +74,7 @@ function check(name: ActionName, input: any) {
   if (wants.includes('key') && !isUuid(input.key)) throw new Error('Expected a UUID as key')
   for (const moment of ['at', 'from']) if ((wants.includes(moment) || input[moment] !== undefined) && !(isInt(input[moment]) && input[moment] < Date.UTC(10_000, 0))) throw new Error('Expected a time')
   for (const id of ['lambing', 'step']) if ((wants.includes(id) || input[id] !== undefined) && !(isInt(input[id]) && input[id] < 2 ** 31)) throw new Error(`Expected the id of a ${id}`)
+  if (input.lambs !== undefined && !(isInt(input.lambs) && input.lambs < 100)) throw new Error('Expected how many')
   if (input.name !== undefined && (typeof input.name !== 'string' || input.name.length > 200)) throw new Error('Expected a name')
 }
 

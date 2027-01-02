@@ -4,7 +4,7 @@
  */
 
 /** What a button under a step does. `screen`: «Vis meg skjermen». `close`: the farmer does it himself. */
-export type Deed = 'search' | 'address' | 'fixed' | 'pc' | 'people' | 'screen' | 'close'
+export type Deed = 'search' | 'address' | 'fixed' | 'pc' | 'people' | 'screen' | 'turnOn' | 'test' | 'close'
 export type HelpStep = {
   /** One thing to do, in our words. */
   says: string
@@ -15,7 +15,7 @@ export type HelpStep = {
 }
 
 const DOES: Record<Exclude<Deed, 'close'>, string> = {
-  search: 'Let en gang til', address: 'Skriv inn adressen', fixed: 'Flytt på en PC', pc: 'Gjør det på en PC', people: 'Åpne Hvem er med', screen: 'Vis meg skjermen',
+  search: 'Let en gang til', address: 'Skriv inn adressen', fixed: 'Flytt på en PC', pc: 'Gjør det på en PC', people: 'Åpne Hvem er med', screen: 'Vis meg skjermen', turnOn: 'Slå på varsler', test: 'Prøv varselet',
 }
 const step = (when: string, says: string, does: Deed = 'close', button = does === 'close' ? 'Jeg prøver' : DOES[does]): HelpStep => ({ when, says, does, button })
 
@@ -64,6 +64,17 @@ const STEPS = {
   interval: step('they wonder how often, or how much data it uses', 'Velg 15 sek. Det er rundt 2 GB i døgnet.'),
   lit: step('the camera may be off or without network', 'Se på kameraet. Lyser det, og lyser 4G-ruteren?'),
   reboot: step('no picture has come yet', 'Start kameraet på nytt: «Device Settings», så «System», så «Reboot». Gå så gjennom bingen.'),
+  /* «Varsler» */
+  tryIt: step('they get no alerts, or wonder whether alerts work', 'Prøv varselet først, så ser du om det kommer hit.', 'test'),
+  quiet: step('the alert comes without a sound, or they do not hear it', 'Se om det er lydløst eller Ikke forstyrr. På iPhone slipper du Lammevakt gjennom under Fokus.'),
+  allowed: step('the test does not come, or they wonder about the settings of the phone', 'Åpne innstillingene for varslinger, og velg Lammevakt. Alt skal være på der.'),
+  chosen: step('some alerts come and others do not, or they want to choose which', 'Se på valgene øverst på siden. Et varsel som er av der, kommer ikke hit.'),
+  newLamb: step('they wonder why no alert comes for a new lamb', 'Se på «Et nytt lam» øverst. Der står det om Lammevakt varsler om lam ennå.'),
+  others: step('somebody else gets no alerts, or they want more people to get them', 'Hver telefon slår på varsler for seg. Se at den andre er med.', 'people'),
+  untilAwake: step('they want an alert that rings until they wake', 'Nødvarselet gjentas til noen svarer. Se på «Nødvarsel» lenger ned.'),
+  turnOn: step('they get no alerts, or want to have them', 'Varsler er av her. Slå dem på, og si ja når du blir spurt.', 'turnOn'),
+  steps: step('they get no alerts, or can not turn them on', 'Gå gjennom det som står på denne siden, ovenfra og ned. Åpne så Lammevakt på nytt.'),
+  another: step('they have done all of it, or this phone can not get alerts', 'Slå på varsler på en annen telefon også. Slipp den inn fra «Hvem er med».', 'people'),
   show: step('none of the others fits, and they can not find something on the screen', 'Ta et bilde av skjermen, så ser vi hva du skal trykke på.', 'screen'),
 } satisfies Record<string, HelpStep>
 
@@ -71,6 +82,8 @@ export type StepId = keyof typeof STEPS
 export const stepOf = (id: StepId): HelpStep => STEPS[id]
 
 type Place = {
+  /** What the farmer is doing. Connecting a camera, when it is missing. */
+  doing?: string
   /** For Claude: where the farmer is. */
   is: string
   /** In the farmer's own words, to tap. */
@@ -90,12 +103,16 @@ type Place = {
 const ADDRESS = { of: 'skjermen', looksFor: 'The camera’s own app on a phone, such as Foscam. They look for the page that shows the camera’s IP address: settings, then network, such as «Network Settings», «Network» or «Device Info».', says: 'Finn nettverk i kameraets egen app. Adressen er fire tall med punktum.' } as const
 const MOVE = { of: 'PC-skjermen', looksFor: 'The program FoscamVMS on a computer. First they turn the camera with the arrows and press + at «Preset» to save the position. Then: the icon with three lines under the camera in «Device List», «Setup», «PTZ», «PTZ parameters», «Start-up option», «Save».', says: 'Trykk ikonet med tre streker under kameraet i «Device List», så «Setup», «PTZ» og «PTZ parameters».' } as const
 
+const ALERTS = 'wants alerts on a phone or a computer when something happens in the barn'
 const LOOKING: StepId[][] = [['light', 'network', 'app'], ['where'], ['usePc']]
 const FIND = ['den finner ikke kameraet', 'hvor står adressen']
 const NOT_FOUND = 'The farmer’s phone looks for the camera on the network in the barn. '
 
 /** Where somebody can be stuck, by the name it has in an address. */
 export const PLACES = {
+  varsler: { doing: ALERTS, is: 'The page about alerts. They are turned on here. It has a button that sends a test, and choices of which alerts come.', examples: ['jeg får ingen varsler', 'jeg hører ikke varselet'], rows: [['tryIt', 'allowed', 'quiet'], ['quiet', 'allowed'], ['chosen'], ['newLamb'], ['others'], ['untilAwake']] },
+  'varsler-av': { doing: ALERTS, is: 'The page about alerts. They are turned off here, and can be turned on with a button.', examples: ['jeg får ingen varsler', 'hvordan slår jeg dem på'], rows: [['turnOn', 'allowed', 'another'], ['others'], ['untilAwake']] },
+  'varsler-sperret': { doing: ALERTS, is: 'The page about alerts. They can not be turned on here yet: the browser or the phone stops them, and the page says why, and what to do when something can be done.', examples: ['jeg får ingen varsler', 'det går ikke å slå dem på'], rows: [['steps', 'another'], ['others']] },
   app: { is: 'The page in the app that leads to the search for the camera, and shows whether pictures come.', examples: ['hvordan kobler jeg til', 'det kommer ikke noe bilde'], rows: [['open', 'usePc'], ['light', 'open']] },
   start: { is: `${NOT_FOUND}The search has not begun.`, examples: FIND, rows: LOOKING },
   searching: { is: `${NOT_FOUND}It is searching now, for up to a minute.`, examples: FIND, rows: LOOKING },

@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { confirmAlerts, myAddress, sendTest, turnOff, turnOn, type Hindrance } from '../alerts'
 import { alertChoices, chooseAlerts, newest, silentNumbers, testEmergency, type AlertSettings, type Looking } from '../api'
+import { Ask } from '../Ask'
 import { LIGHT, shine } from '../EdgeLight'
 import { Frame } from '../Frame'
 import { useMarkSlip } from '../MarkButtons'
@@ -89,7 +90,7 @@ function Alerts() {
   const isAble = on || !hindrance
   const isSet = minutes !== null
   return (
-    <Frame back={{ to: '/garden', label: 'Gården' }} tab="/garden" foot={<>
+    <Frame back={{ to: '/garden', label: 'Gården' }} right={on !== undefined && <Ask place={on ? 'varsler' : hindrance ? 'varsler-sperret' : 'varsler-av'} deeds={{ turnOn: start, test: () => isSending || sendOne() }} />} tab="/garden" foot={<>
       {slip}
       {on && <button className="lv-btn" type="button" aria-disabled={isSending} onClick={() => isSending || sendOne()}>{isSending ? 'Sender' : 'Prøv varselet'}</button>}
       {on && <button className="lv-btn lv-bare" type="button" onClick={stop}>Slå av varsler</button>}

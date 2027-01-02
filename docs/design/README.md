@@ -134,6 +134,9 @@ transparency or more contrast.
 **Sheet** (`lv-sheet`). From the bottom, a 40 px handle, follows the finger, closes past 45 % or with a flick, on Escape and
 on a tap outside. It is a `dialog` of the browser's own. The start of a lambing, its name and the time of a step have it.
 
+**One thing in, one thing out** (`he-` in `src/help.css`). «Skriv eller si det» is a 24 px speech bubble alone in 44 × 44, last in the header of «Fjøset»; «Spør» is the same with its word. Both open a sheet: a 26/650
+heading, one field, two or three examples to tap, and where the words go. Then the farmer's words in «», 16 in `muted`, one sentence of ours, and at most three buttons. Three stand under each other, all alike.
+
 **Dashed note** (`lv-later`). A dashed frame for what did not come about: why a picture from the camera was refused.
 
 **Number block** (`lv-num`, `lv-big`, `lv-unit`, `lv-facts`). Time *left to* a
