@@ -1,0 +1,4 @@
+the first with number 0: saved
+the second with number 0: refused, 22P02 invalid input syntax for type integer: "1 is the number now"
+steps [ { kind: 'lamb' } ] number 1
+decided again on number 1: saved, steps 2
