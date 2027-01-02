@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { reading } from '../clock'
 import { EdgeLight, LIGHT } from '../EdgeLight'
-import { FootNote } from '../Frame'
+import { FootNote, Frame } from '../Frame'
 import { lambAlert, takenAlert } from '../lambing'
 import { Slip } from '../parts'
 import { Barn } from '../screens/Barn'
@@ -10,12 +10,13 @@ import { Stage } from '../Stage'
 import { Strip } from '../Strip'
 import { MINUTE, timeOf } from '../times'
 import { Ways, type WayProps } from '../way'
+import { PlayedFilm, PlayedNight } from './PlayedNight'
 import { Locked } from './Example'
 import { ewe, eweWithLamb } from './pictures'
 
 const PEOPLE = ['Mads', 'Kari'] as const
 type Who = (typeof PEOPLE)[number]
-type View = 'barn' | 'locked' | 'lambing'
+type View = 'barn' | 'locked' | 'lambing' | 'night' | 'film' | 'other'
 
 /** How long the barn is calm before the lamb comes. */
 const CALM = 6_000
@@ -45,7 +46,7 @@ export function Journey({ onLeave }: { onLeave: () => void }) {
       <button className="lv-word" onClick={onLeave}>Avslutt</button>
     </div>
   )
-  const MyWay = ({ to, ...rest }: WayProps) => <a {...rest} href="#" onClick={(event) => { event.preventDefault(); if (to === '/') show('barn'); if (to.startsWith('/lamming')) show('lambing') }} />
+  const MyWay = ({ to, ...rest }: WayProps) => <a {...rest} href="#" onClick={(event) => { event.preventDefault(); if (to === '/') show('barn'); else if (to.startsWith('/lamming')) show('lambing'); else show(to === '/natta' ? 'night' : to === '/natta/film' ? 'film' : 'other') }} />
 
   const from = born && born - MINUTE
   const isUnderWay = born !== undefined && !isWrong
@@ -57,7 +58,10 @@ export function Journey({ onLeave }: { onLeave: () => void }) {
   if (view === 'locked' && born !== undefined) {
     const lamb = lambAlert(1, from, born), isTold = taken && taken.by !== who
     page = <Locked at={now} alert={isTold ? takenAlert(taken.by, name, taken.at) : lamb} before={isTold ? lamb : undefined} head={undefined} onOpen={() => show('lambing')} />
-  } else if (view === 'lambing' && isUnderWay) {
+  } else if (view === 'night') page = <PlayedNight now={now} by={who} />
+  else if (view === 'film') page = <PlayedFilm now={now} />
+  else if (view === 'other') page = <Frame title="Lammevakt" back={{ to: '/', label: 'Fjøset' }}><div className="lv-body"><h2 className="lv-say">Denne siden er ikke med i fila.</h2><p className="lv-muted">Den er med i «pnpm demo».</p></div></Frame>
+  else if (view === 'lambing' && isUnderWay) {
     page = (
       <Lambing
         name={name} picture={eweWithLamb()} lambs={steps.length} by={isMore ? `Logget av ${who}` : 'Sett av Lammevakt'} clock={clock}

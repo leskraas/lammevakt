@@ -188,6 +188,15 @@ the arrow keys, Home and End work: a 10 px track, `run` up to the thumb and `tra
 `text`. It says the time and the place, «02:24:01, bilde 17 av 40». With one picture it is hidden and keeps its room.
 When the list of pictures fails, «Prøv igjen» stands in that room.
 
+**Stroke over the slider** (`lv-stroke` in `lv-slides`). 3 × 9 px in `text`, at the top of the slider's box, over what was marked or logged. It stays when the thumb moves. In the film each lamb
+and each «Måtte hjelpe» has one.
+
+**Silent note** (`lv-glass lv-silent`, on «Natta»). «Så et lam 03:14. Varslet ikke.» in 17/600, which opens the pictures, the question in `small`, then «Stemmer ikke» and «Stemmer», both alike. Once
+answered, what was said stands there, with «Angre».
+
+**What Lammevakt answers with** (`lv-comes`, `src/Words.tsx`). «Første bilde er kommet.», «Jeg ser én søye.» and «Varsler er på.» come word by word: 55 ms between them, .7 s each, from 8 px below. Only
+when it has just happened, and never a time, a number or a limit. With less motion they are there at once.
+
 **Lambing** (`lv-lamb`, `lv-steps`, only in `pocs/fodselsuret` so far). Always name, number, facts, line, steps.
 Sorted by the limit that comes first; passing time alone never reorders the
 list. «Ferdig» sits by the name, far from the steps. A long name wraps. On
@@ -197,7 +206,8 @@ Fjøset a lambing is one row: name, number and a thin limit line.
 has its own line, with the heading in front. Amber only for a gap going on now, from 10 minutes.
 
 **List of rows** (`lv-rows` in `lv-glass`, `lv-row`). A bold name with how it stands under it in `small`, an icon in front when the rows differ,
-and an arrow last when it opens a page. The marks on «Merkinger» are such rows without either, one list per day under its date.
+and an arrow last when it opens a page. The marks on «Merkinger» are such rows without either, one list per day under its date,
+with «Fjern» on the right. One that is removed keeps its place (`lv-removed`): its name in 400 and `muted`, «Fjernet», no link, and «Angre» where «Fjern» stood. «Ikke fjernet» has «Prøv igjen» there.
 
 **Switch** (`lv-switch`, a row in `lv-rows`). The whole row is the button: a name, and a 52 × 32 px track on the right. On: the light fill with a dark knob. Off: an outline in `edge`. It moves at
 once, and back when it is not stored.

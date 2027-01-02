@@ -26,7 +26,7 @@ const shot = new Map<number, string>()
 for (const [i, at] of [...times].sort((a, b) => a - b).entries()) {
   const own = id(BEFORE + i)
   shot.set(at, own)
-  writeFileSync(join(folder, 'data', 'pictures', 'cam-1', `${own}.jpg`), picture(at >= BORN && at < night(0, 4) ? 1 : 0))
+  writeFileSync(join(folder, 'data', 'pictures', 'cam-1', `${own}.jpg`), picture(isQuiet && at >= BORN && at < night(0, 4) ? 1 : 0))
   keep.run(own, text(at))
 }
 store.exec('commit')

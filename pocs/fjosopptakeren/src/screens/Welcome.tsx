@@ -4,6 +4,8 @@ type Props = {
   sky: string
   /** Who has sent the invitation. */
   by?: string
+  /** Lambs are alerted about, and not only pictures that stop. */
+  lambs?: boolean
   /** Why the last tap let nobody in. */
   failed?: string
   busy?: boolean
@@ -12,7 +14,7 @@ type Props = {
 }
 
 /** The first screen: what Lammevakt is, and a name. */
-export function Welcome({ sky, by, failed, busy, onJoin, onExample }: Props) {
+export function Welcome({ sky, by, lambs, failed, busy, onJoin, onExample }: Props) {
   const [name, setName] = useState('')
   const field = useRef<HTMLInputElement>(null)
   const join = () => (name.trim() ? onJoin(name.trim()) : field.current?.focus())
@@ -21,8 +23,8 @@ export function Welcome({ sky, by, failed, busy, onJoin, onExample }: Props) {
       <div className="lv-sky" aria-hidden="true"><img src={sky} alt="" /></div>
       <main className="lv-main-part">
         <div className="lv-body">
-          <h1 className="lv-hello">{by ? `${by} vil ha deg med i fjøset.` : 'Se fjøset fra senga.'}</h1>
-          <p>{by ? 'Du ser bildene fra fjøset. Varsler slår du på etterpå.' : 'Slår du på varsler, får du beskjed når bildene stopper.'}</p>
+          <h1 className="lv-hello">{by ? `${by} vil ha deg med i fjøset.` : lambs ? 'Sov. Du får beskjed når det skjer noe.' : 'Se fjøset fra senga.'}</h1>
+          <p>{by ? 'Du ser bildene fra fjøset. Varsler slår du på etterpå.' : lambs ? 'Lammevakt følger kameraet i fjøset hele natta. Varsler slår du på etterpå.' : 'Slår du på varsler, får du beskjed når bildene stopper.'}</p>
           <label>Hva heter du?
             <input ref={field} className="lv-field" value={name} onChange={(event) => setName(event.target.value)} autoComplete="given-name" autoCapitalize="words" spellCheck={false} maxLength={24} enterKeyHint="go" onKeyDown={(event) => { if (event.key === 'Enter') join() }} />
           </label>

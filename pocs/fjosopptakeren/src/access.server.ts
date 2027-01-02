@@ -1,3 +1,4 @@
+import { lambAlertsAreOn } from './alerts.server'
 import { randomBytes, randomInt } from 'node:crypto'
 import { getRequestIP, getRequestUrl } from '@tanstack/react-start/server'
 import { changeWhoIsIn, read, type Statement } from './db.server'
@@ -24,7 +25,8 @@ export function accessOf(who: Who | undefined) {
 
 /* What the invitation page asks, from anybody. */
 
-export type Seen = { state: 'in' | 'farm' | 'used' | 'removed' | 'stranger' | 'first' } | { state: 'invited'; by: string }
+/** `lambs`: lambs are alerted about, so the welcome may say so. */
+export type Seen = { lambs?: boolean } & ({ state: 'in' | 'farm' | 'used' | 'removed' | 'stranger' | 'first' } | { state: 'invited'; by: string })
 /** With neither to ask, the page says that it gets no answer. */
 export const NO_ANSWER = 'no answer'
 
@@ -42,7 +44,7 @@ export async function whatIsSeen({ invitation, key }: { invitation?: unknown; ke
     [hashOf(invitation), tapOf(key, invitation)],
   )
   if (!found?.good) return { state: 'used' }
-  return found.by === null ? { state: 'first' } : { state: 'invited', by: found.by }
+  return found.by === null ? { state: 'first', lambs: lambAlertsAreOn() } : { state: 'invited', by: found.by }
 }
 
 /** A given name, as it stands on everybody's list, or null. */

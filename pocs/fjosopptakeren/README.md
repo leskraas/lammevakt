@@ -11,8 +11,8 @@
 
 This app is Lammevakt (#201, ADR 0009). The screens are in `src/screens/` and get what they show as props; the pages in `src/routes/` feed them.
 
-**«Se en natt»** is the example night: eight steps on drawn pictures, with a lamb, two alerts and the clock. It shows what Lammevakt can't do yet,
-and says so on every step. It asks the server for nothing, stores nothing and alerts no phone. Those who are in open it from «Gården»
+**«Se en natt»** is the example night: eight steps on drawn pictures, with a lamb, two alerts and the clock. Only there does the app see
+straining and the water bag, and every step says that a person logs them. It asks the server for nothing, stores nothing and alerts no phone. Those who are in open it from «Gården»
 (`/se-en-natt`), a stranger inside `/inn` ([who gets in](#who-gets-in)). It is in `src/example/`, which like `src/screens/` may not import
 `api.ts`, a `*.server.ts` file or a route.
 
@@ -23,12 +23,12 @@ pnpm one-file   # dist/lammevakt.html: the journey with a lamb, and the example 
 
 **`pnpm demo`** (`demo/demo.ts`) needs uv and curl. It prints a link for each of two people, and a lamb is born when you press Enter. The receiver finds it
 in the drawn pictures, the app alerts both, and «Jeg tar den» shows on the other one's page. It also prints a link to the receiver's page, with a stand-in
-camera to set up and turn, on this machine's own address on the home network. The same page opened from «Koble til kamera» does not work there. The camera, Claude, the push services and the emergency alert are
+camera to set up and turn, on this machine's own address on the home network. «Still inn bildet» in the app leads to the same page. The camera, Claude, the push services and the emergency alert are
 stand-ins, which the pages say. Nothing leaves the machine. In the one file the lamb is played, not found.
 
 «Skriv eller si det», «Spør» and «Vis meg skjermen» are on in the demo too, with a stand-in that knows the examples, a few words, the numbers to twelve and times such as 03:14, and sees the same button in every photo. Open the camera's page in the browser of person 1, who is let in to the app.
 
-`pnpm demo stille` is the silent test: lamb alerts off, with eight made-up nights behind it. Both print how to have a limit passed, the model fall silent and no alert get through.
+`pnpm demo stille` is the silent test: lamb alerts off, with eight made-up nights behind it and a note on «Natta» to answer. Both have a drawn day behind them, so «Natta» has a film. Both print how to have a limit passed, the model fall silent and no alert get through.
 
 **The clock** (ADR 0013). `src/due.ts` says what is due and when something is due next: a Nortura limit, the next person after 5 minutes without an answer, or noon for the silent
 test. After every change `src/alarm.server.ts` gives the receiver the lambings and that one time, and the receiver calls `/klokka` then, and every 30 seconds until all is done. An
@@ -53,7 +53,8 @@ after 5 seconds without an answer that it gets none (`src/status.ts`).
 and is sent again with its own time by «Prøv igjen» or the next mark. It is lost when the app is closed.
 
 «Merkinger», from «Natta», opens the list of them, `/merkinger`, the newest moment first. It asks the database once, when it is opened, and waits first for a mark
-or an «Angre» that is on its way.
+or an «Angre» that is on its way. «Fjern» takes a mark away, and the lamb it logged, and «Angre» in the same row puts both back. A mark opens the pictures from ten minutes before it to
+ten minutes after, `/merkinger/<id>` (`src/Around.tsx`), however old it is. A step of a lambing has the same page, where «Flytt tida hit» gives it the time of the picture shown.
 
 «Varsler», `/varsler`, turns alerts on for the phone, sends it a test and turns them off (`src/alerts.ts`). A phone that can't get them says why.
 A phone with alerts on gets one when no picture has come for the receiver's limit, and one when they are back: the receiver asks at `/varsel`
@@ -62,17 +63,21 @@ kind on the phone, so «Fjøset» can say «Varsel sendt 02:44» without asking 
 it has the phone; it asks once each time the app is loaded, and when «Varsler» is opened. «Gården» links to the page, and so does «Fjøset» on a phone that gets
 none. It needs the key pair under «Put it online», also with `pnpm dev`.
 
-«Natta», `/natta`, has the first picture of each ten minutes, newest first, with each gap of more than 10 minutes where it was: four hours at
+«Natta», `/natta`, says what the night from 22:00 to 06:00 came to (`src/night.ts`): the lambs, the silent notes with «Stemmer» and «Stemmer ikke», and where there were no pictures or nobody looked. It asks the
+receiver and the database each by itself, so either is shown without the other. «Se natta på 40 sek» plays the pictures «Alle bildene» has the names of, and those of the lambs; they are
+fetched when «Spill av» is tapped.
+
+«Alle bildene», `/natta/bilder`, has the first picture of each ten minutes, newest first, with each gap of more than 10 minutes where it was: four hours at
 first and four more for each tap on «Vis fire timer til», up to 24.
 A tap on a picture opens every picture from its ten minutes, large and one at a time, at an address in UTC such as
 `/natta/2027-04-07T00:20Z`. A slider reaches any of them, and the buttons go on into the ten minutes before and after.
 A picture or a list that is slow or does not come says so, with «Prøv igjen».
-«Natta» fetches only the pictures near the screen, and asks when it is first shown and when the phone is taken up again.
+«Alle bildene» fetches only the pictures near the screen, and asks when it is first shown and when the phone is taken up again.
 
 «Gården», `/garden`, says how the camera, the alerts and who is in stand, with a row to each. It asks the receiver once and the database once,
 when it is opened and when the phone is taken up again.
 
-«Tall for 7 dager», from «Natta» and «Kameraet», has the pictures and the largest gap of each day, worked out in `src/numbers.ts`.
+«Tall for 7 dager», from «Kameraet», has the pictures and the largest gap of each day, worked out in `src/numbers.ts`.
 How to drive it by hand: `docs/agents/verify/features/numbers.md`.
 
 «Koble til kamera», `/kamera`, says how far the camera has come: its last login, a wrong password, a file we could not use, or

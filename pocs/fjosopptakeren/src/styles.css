@@ -305,6 +305,7 @@ div.lv-slip > .lv-word { min-width: 76px; justify-content: flex-end; } div.lv-sl
 .lv-said { min-height: 26px; display: flex; align-items: center; gap: 8px; font-size: 15px; } /* keeps its place, so what is under it stands still */
 @media (max-width: 280px) {
   .lv-page .lv-head { min-height: 57px; } .lv-page :is(.lv-num, .lv-num-waits) { min-height: 60px; } .lv-page .lv-strip { min-height: 159px; } .lv-body > .lv-pair { min-height: 63px; } /* the words here are on two lines, or three */
+  .lv-row:has(> .lv-to), .lv-removed { flex-wrap: wrap; gap: 0 9px; } .lv-rows .lv-row > :is(.lv-to, .lv-to + .lv-word), .lv-removed > span:first-child { flex: 1 0 100%; } .lv-rows .lv-row > .lv-word { margin-left: auto; }
   .lv-intervals { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lv-equal, .lv-two.lv-equal { grid-template-columns: minmax(0, 1fr); }
   .lv-table, .lv-table :is(tbody, tr, th, td) { display: block; } .lv-table thead { display: none; } .lv-table :is(th, td) { height: auto; min-height: 0; text-align: left !important; } .lv-table td + td { padding: 0; } .lv-table th { margin-top: 8px; font-weight: 600; }
   .lv-slip > p { flex-basis: 100% !important; } .lv-slip > :is(svg, .lv-tick) + p { flex-basis: calc(100% - 44px) !important; } .lv-slip > .lv-word, .lv-slip > .lv-muted { margin-left: auto; } /* the words first, and the button on a line of its own */

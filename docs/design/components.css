@@ -228,6 +228,15 @@
 .lv-slider::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(to right, var(--run) var(--to), var(--track) var(--to)); }
 .lv-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -9px; border: 0; border-radius: 50%; background: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.6); }
 .lv-slider::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.6); }
+/* What was marked, over the slider. Set --at as on the slider. */
+.lv-slides { position: relative; }
+.lv-stroke { position: absolute; top: 0; left: calc(14px + (100% - 28px) * var(--at)); width: 3px; height: 9px; margin-left: -1.5px; border-radius: 2px; background: var(--text); pointer-events: none; }
+/* A mark that is removed: its row stays, and has «Angre». */
+.lv-removed b { color: var(--muted); font-weight: 400; }
+/* What Lammevakt answers with, word by word. */
+.lv-comes { display: inline-block; animation: lv-word .7s var(--out) backwards; }
+@keyframes lv-word { from { opacity: 0; transform: translateY(8px); filter: blur(6px); } }
+@media (prefers-reduced-motion: reduce) { .lv-comes { animation: none; } }
 .lv-row {
   box-sizing: border-box;
   display: flex;
