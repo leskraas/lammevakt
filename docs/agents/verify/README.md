@@ -89,6 +89,22 @@ Set from what the pages do on 2026-12-28. `pnpm --dir pocs/fjosopptakeren test` 
 | Requests for a picture that can't be fetched | 1 ahead, 1 each time it is stepped to, and 1 for each tap on «Prøv igjen» |
 | axe findings, `serious` or `critical`, in any state | 0 |
 
+## The picture script
+
+`bash docs/agents/verify/screens.sh <folder>` takes every screen of both apps and of the receiver's page, at 390 and 1440 px, for the
+master sketch (the `app-map` branch). It takes about a minute and a half, needs `uv`, `pnpm` and `curl`, uses free ports and made-up data, and
+stops what it starts. It fails when a screen is not taken.
+
+- The list of screens and states is `SCREENS` in `pocs/fjosopptakeren/screens/screens.ts`, and `lammevakt.spec.ts` and `fodselsuret.spec.ts` beside it
+  walk to them. A PR that adds, removes or moves a screen changes both, with the `id` the screen has on the master sketch.
+  It fails too when a link leads to an address that is not in the list, or a button named in `go` is not on the page.
+- The same commit gives the same bytes on the same machine: the clocks of the browser, the app and the receiver stand still at `NOW`, what the app draws by lot is
+  the same each time, and the apps have names instead of ports. Run it twice and compare with `cmp` after a change. Another Chromium or other fonts give other bytes.
+- Since the clock stands still, what waits for it never comes: Fødselsuret takes no tap for 600 ms after its list changed, so open the link's address instead.
+- The text «made-up» as a password and the QR codes are made for the run, and open nothing.
+- To take some of them while you work, after a build: `SCREENS_FOLDER=<folder> pnpm exec playwright test --config screens.config.ts -g Fødselsuret`, in `pocs/fjosopptakeren`.
+  It takes the others away from the folder, and ends with «Not taken».
+
 ## Cleanup
 
 `kill $RECEIVER` in the shell that launched it, then `rm -r "$QA_DIR"`.
