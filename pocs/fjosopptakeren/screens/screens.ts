@@ -15,7 +15,7 @@ const SCREENS: { id: string; title: string; route: string; states: string[] }[] 
   { id: 'velkommen', title: 'Velkommen', route: '/inn', states: ['full', 'ny', 'invitert'] },
   { id: 'lenke-brukt', title: 'Lenka er brukt', route: '/inn', states: ['full'] },
   { id: 'bare-navn', title: 'Alt inne med gårdens kode', route: '/inn', states: ['full'] },
-  { id: 'pc-ny', title: 'Er du alt med?', route: '/inn', states: ['full', 'tall'] },
+  { id: 'alt-med', title: 'Er du alt med?', route: '/inn', states: ['full', 'tall'] },
   { id: 'hjem', title: 'Hjem-skjermen', route: '/inn', states: ['full'] },
   { id: 'ute', title: 'Ikke med lenger', route: '/inn', states: ['full'] },
   { id: 'fjoset', title: 'Fjøset', route: '/', states: ['full', 'merket', 'ingen-kontakt', 'tom'] },
@@ -34,7 +34,7 @@ const SCREENS: { id: string; title: string; route: string; states: string[] }[] 
   { id: 'varsler', title: 'Varsler', route: '/varsler', states: ['full', 'paa', 'sperret'] },
   { id: 'folk', title: 'Hvem er med', route: '/folk', states: ['full', 'fjernet'] },
   { id: 'folk-inviter', title: 'Inviter noen', route: '/folk/inviter', states: ['full'] },
-  { id: 'folk-pc', title: 'PC eller ny telefon', route: '/folk/pc', states: ['full'] },
+  { id: 'pc-ny', title: 'PC eller ny telefon', route: '/folk/pc', states: ['full'] },
   { id: 'slipp-inn', title: 'Slipp inn', route: '/slipp-inn', states: ['full'] },
   { id: 'eks', title: 'Se en natt', route: '/se-en-natt', states: ['full', 'steg-2', 'steg-3', 'steg-4', 'steg-5', 'steg-6', 'steg-7', 'steg-8'] },
   { id: 'fodselsuret-kode', title: 'Fødselsuret: gårdskoden', route: 'Fødselsuret /', states: ['full', 'feil'] },
@@ -45,7 +45,7 @@ const SCREENS: { id: string; title: string; route: string; states: string[] }[] 
 
 /** The screen a link leads to, in Lammevakt and in Fødselsuret. */
 const LEADS: Record<'lammevakt' | 'fodselsuret', [address: string, id: string][]> = {
-  lammevakt: [['^/$', 'fjoset'], ['^/natta$', 'natta'], ['^/natta/', 'bilder'], ['^/merkinger$', 'merkinger'], ['^/tall$', 'tall'], ['^/garden$', 'garden'], ['^/kameraet$', 'kamera-status'], ['^/kamera$', 'kamera-koble'], ['^/kamera/pc', 'kamera-pc'], ['^/varsler$', 'varsler'], ['^/folk$', 'folk'], ['^/folk/inviter$', 'folk-inviter'], ['^/folk/pc$', 'folk-pc'], ['^/se-en-natt$', 'eks']],
+  lammevakt: [['^/$', 'fjoset'], ['^/natta$', 'natta'], ['^/natta/', 'bilder'], ['^/merkinger$', 'merkinger'], ['^/tall$', 'tall'], ['^/garden$', 'garden'], ['^/kameraet$', 'kamera-status'], ['^/kamera$', 'kamera-koble'], ['^/kamera/pc', 'kamera-pc'], ['^/varsler$', 'varsler'], ['^/folk$', 'folk'], ['^/folk/inviter$', 'folk-inviter'], ['^/folk/pc$', 'pc-ny'], ['^/se-en-natt$', 'eks']],
   fodselsuret: [['^/$', 'fodselsuret'], ['^/ferdige$', 'fodselsuret-ferdige'], ['^/fodsel/', 'fodselsuret-fodsel']],
 }
 
