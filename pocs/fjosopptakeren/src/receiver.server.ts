@@ -75,6 +75,10 @@ export const findOnReceiver = (hash: string) =>
     return access
   }, 2_000)
 
+/** Gives the receiver the lambings under way, and when it is to call (ADR 0013). An older one than it has changes nothing. Throws without an answer. */
+export const giveLambings = (copy: { number: number; next: string | null; lambings: object[] }) =>
+  askReceiver('/lambings', async (answer) => void (await answer.body?.cancel()), 'PUT', copy)
+
 /** Gives the receiver the whole list. The answer is the number of the list it keeps, which is higher when it had a newer one. */
 const giveList = (list: { number: number; accesses: Record<string, number> }) => askAboutAccess('PUT', list, ({ number }) => Number(number))
 

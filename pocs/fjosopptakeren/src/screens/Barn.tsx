@@ -14,7 +14,7 @@ type Props = {
   /** The strip of the last eight hours. */
   hours: ReactNode
   /** The lambing under way. */
-  lambing?: { name: string; clock: Reading }
+  lambing?: { id: number; name: string; clock?: Reading }
   /** What was just stored, or waits to be. It takes the place above the marks from all else. */
   slip?: ReactNode
   /** «Prøv igjen», for when there is no answer. */
@@ -57,9 +57,9 @@ export function Barn({ status, picture, hours, lambing, slip, again, noAlertsOn,
   )
 }
 
-const LambingRow = ({ name, clock }: { name: string; clock: Reading }) => (
-  <Way className="lv-slip" to="/lamming">
-    <span className={clock.past ? 'lv-over' : undefined}>{name}: {clock.minutes} min {clock.words}<Limit {...clock} thin /></span>
+const LambingRow = ({ id, name, clock }: { id: number; name: string; clock?: Reading }) => (
+  <Way className="lv-slip" to={`/lamming/${id}`}>
+    {clock ? <span className={clock.past ? 'lv-over' : undefined}>{name}: {clock.minutes} min {clock.words}<Limit {...clock} thin /></span> : <span>{name}</span>}
     {chevronRight}
   </Way>
 )

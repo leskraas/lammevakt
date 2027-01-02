@@ -1,5 +1,5 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
-import { createDecipheriv, createECDH, createHash, hkdfSync, randomBytes, scryptSync } from 'node:crypto'
+import { createHash, randomBytes, scryptSync } from 'node:crypto'
 import { once } from 'node:events'
 import { linkSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer as createHttpServer, type IncomingHttpHeaders } from 'node:http'
@@ -10,6 +10,9 @@ import { pathToFileURL } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test as base, type APIRequestContext, type Page } from '@playwright/test'
+import { makeKeyPair } from '../demo/phone'
+
+export { makeKeyPair, makePhone } from '../demo/phone'
 
 export const KEY = 'made-up-key'
 export const CODE = 'lam-eksempel'
@@ -18,14 +21,6 @@ export const FARM_COOKIE = 'fjosopptakeren'
 export const farmLogin = (code = CODE) => scryptSync(code, `${FARM_COOKIE} ${KEY}`, 32).toString('hex')
 /** The key a phone sends with its tap on «Bli med». */
 export const makeKey = () => randomBytes(32).toString('base64url')
-
-/** A key pair for web push, made up on each run. */
-export function makeKeyPair() {
-  const pair = createECDH('prime256v1')
-  const publicKey = pair.generateKeys('base64url')
-  const short = pair.getPrivateKey() // without the zeros in front
-  return { public: publicKey, private: Buffer.concat([Buffer.alloc(32 - short.length), short]).toString('base64url') }
-}
 
 /** Runs the receiver with the clock a test has set, or the machine's own until then. */
 const RECEIVER = `
@@ -47,21 +42,6 @@ const HURRIED = `
 import receiver.watch
 receiver.watch.START, receiver.watch.LOOK, receiver.watch.OFTEN = 0, 0.3, 1
 `
-
-/** The keys a stand-in phone subscribes with, and what reads an alert that was made for them (RFC 8291). */
-export function makePhone() {
-  const mine = createECDH('prime256v1'), p256dh = mine.generateKeys(), auth = randomBytes(16)
-  const read = (body: Buffer) => {
-    const salt = body.subarray(0, 16), theirs = body.subarray(21, 21 + body[20]), locked = body.subarray(21 + body[20])
-    const derive = (key: Buffer, salt: Buffer, info: string | Buffer, length: number) => Buffer.from(hkdfSync('sha256', key, salt, info, length))
-    const secret = derive(mine.computeSecret(theirs), auth, Buffer.concat([Buffer.from('WebPush: info\0'), p256dh, theirs]), 32)
-    const opener = createDecipheriv('aes-128-gcm', derive(secret, salt, 'Content-Encoding: aes128gcm\0', 16), derive(secret, salt, 'Content-Encoding: nonce\0', 12))
-    opener.setAuthTag(locked.subarray(-16))
-    const text = Buffer.concat([opener.update(locked.subarray(0, -16)), opener.final()]).toString()
-    return JSON.parse(text.slice(0, text.lastIndexOf('\x02')))
-  }
-  return { p256dh: p256dh.toString('base64url'), auth: auth.toString('base64url'), read }
-}
 
 /** Run before the app: then its database in memory is in this folder instead, and is there after an update. */
 const keepIn = (folder: string) => `

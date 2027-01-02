@@ -19,6 +19,17 @@ def sync(folder):
         os.close(fd)
 
 
+def write_safely(file, data):
+    """The whole file or the one before it, also after a power cut. Only for our own eyes."""
+    new = file.with_suffix(".new")
+    with open(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as opened:
+        opened.write(data)
+        opened.flush()
+        os.fsync(opened.fileno())
+    os.replace(new, file)
+    sync(file.parent)
+
+
 def as_text(at):
     """Always as long, so that texts sort as the times do, and the first 15 characters name the ten minutes."""
     return at.isoformat(timespec="milliseconds").replace("+00:00", "Z")

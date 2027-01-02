@@ -43,7 +43,7 @@ def _ten_minutes(text):
         return None
 
 
-def web_server(settings, store, progress, access):
+def web_server(settings, store, progress, access, lambings):
     tries = CodeTries()
     passes = Passes()
     accounts = {camera: {"port": settings.ftp_address[1], "user": camera, "password": password} for camera, password in settings.cameras.items()}
@@ -94,7 +94,7 @@ def web_server(settings, store, progress, access):
             # Sent out here: an app that has hung up is an OSError too, and says nothing about the disk.
             if asked == "newest":
                 return self._json(200, {"camera": camera, "picture": found and {**_picture(found), "isFirst": found[2]},
-                                        "alertMinutes": settings.minutes if settings.app else None})
+                                        "alertMinutes": settings.minutes if settings.app else None, "underWay": lambings.now()})
             if asked == "day":
                 day = {"now": found.now, "before": found.before, "pictures": [_picture(row) for row in found.pictures],
                        "gaps": [{"from": a, "to": b} for a, b in found.gaps]}
@@ -141,15 +141,16 @@ def web_server(settings, store, progress, access):
             return json.loads(self.rfile.read(length))
 
         def do_PUT(self):
-            """The app's whole list of who is in. An older one than ours changes nothing, and the answer has the number we keep."""
-            if self.path != "/access":
+            """The app's whole list of who is in, or its lambings under way. An older one than ours changes nothing, and the answer has the number we keep."""
+            kept = {"/access": access, "/lambings": lambings}.get(self.path)
+            if not kept:
                 return self._json(404, {"error": "unknown address"})
             try:
-                number = access.take(self._sent())
+                number = kept.take(self._sent())
             except (TypeError, ValueError):
                 number = None
             except OSError:
-                logging.exception("the list of who is in can't be stored")
+                logging.exception("what the app gave can't be stored address=%s", self.path)
                 return self._json(500, {"error": "the list can't be stored"})
             if number is None:
                 return self._json(400, {"error": "not a list"})

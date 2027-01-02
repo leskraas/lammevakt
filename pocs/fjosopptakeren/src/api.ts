@@ -3,8 +3,11 @@ import { lookAtPicture, mayLook } from './claude.server'
 import { setResponseHeader } from '@tanstack/react-start/server'
 import type { Who } from './door.server'
 import { dropMark, forgetPhones, listMarks, storeMark, storePhone } from './db.server'
+import { accessOf } from './access.server'
+import { runAction, toTold } from './actions.server'
 import { sendTest } from './alerts.server'
 import { keyPair } from './keyPair.server'
+import { seenBy, type Copied, type Inputs, type Shown } from './lambing'
 import { numbers, type Day } from './numbers'
 import { askCamera, farmCamera, helperPageUrl, receiverHost, toTime } from './receiver.server'
 import { isTen } from './times'
@@ -20,29 +23,33 @@ const toGap = ({ from, to }: { from: string; to: string | null }): Gap => ({ fro
 const toPicture = ({ id, receivedAt }: Told): Picture => ({ id, receivedAt: toTime(receivedAt) })
 
 /** The camera's newest picture, or null before the first, and what the receiver's own clock says now. `isFirst`: the camera never sent one before it. `alertMinutes`: how many minutes without a picture give an alert, or null when the receiver sends none. */
-export type Newest = { picture: (Picture & { isFirst: boolean }) | null; now: number; alertMinutes: number | null }
+export type Newest = { picture: (Picture & { isFirst: boolean }) | null; now: number; alertMinutes: number | null; underWay: UnderWay }
 
-const askNewest = () =>
+/** The lambings under way, as this phone sees them. `number` rises with every change, so an older answer never undoes a newer one. */
+export type UnderWay = { number: number; lambings: Shown[] }
+
+const askNewest = (who: Who | undefined) =>
   askCamera('newest', async (answer): Promise<Newest> => {
-    const { picture, alertMinutes } = await answer.json()
+    const { picture, alertMinutes, underWay } = await answer.json()
     return {
       picture: picture && { ...toPicture(picture), isFirst: picture.isFirst === true }, now: toTime(answer.headers.get('date')),
       alertMinutes: Number.isInteger(alertMinutes) ? alertMinutes : null, // missing from a receiver from before the alerts
+      underWay: underWay ? { number: underWay.number, lambings: seenBy(accessIn(who), underWay.lambings as Copied[]) } : { number: -1, lambings: [] },
     }
   })
 
-export const newest = createServerFn().handler(askNewest)
+export const newest = createServerFn().handler(({ context }) => askNewest(context.who))
 
 /** The gaps of the last 24 hours, newest first. `first`: when the camera's first picture ever came, if that was in them. */
 export type Hours = { first?: number; gaps: Gap[] }
 
 /** The newest picture and the gaps in one question. `hours` is null when only they could not be read. */
-export const newestAndHours = createServerFn().handler(async (): Promise<Newest & { hours: Hours | null }> => {
+export const newestAndHours = createServerFn().handler(async ({ context }): Promise<Newest & { hours: Hours | null }> => {
   const hours = askCamera('day', async (answer): Promise<Hours> => {
     const { before, pictures, gaps } = await answer.json()
     return { first: before || !pictures.length ? undefined : toPicture(pictures[pictures.length - 1]).receivedAt, gaps: gaps.map(toGap) }
   }).catch(() => null) // the log has it
-  const [seen, day] = await Promise.all([askNewest(), hours])
+  const [seen, day] = await Promise.all([askNewest(context.who), hours])
   return { ...seen, hours: day }
 })
 
@@ -50,8 +57,8 @@ export const newestAndHours = createServerFn().handler(async (): Promise<Newest 
 export type Reached = Newest & { loggedInAt: number | null; wrongPasswordAt: number | null; notStored: { at: number; reason: string } | null; mayLook: boolean }
 
 /** The receiver's answer also holds the account's password, which goes no further than here: only `account` gives it. */
-export const reached = createServerFn().handler(async (): Promise<Reached> => {
-  const [seen, setup] = await Promise.all([askNewest(), askCamera('setup', async (answer) => {
+export const reached = createServerFn().handler(async ({ context }): Promise<Reached> => {
+  const [seen, setup] = await Promise.all([askNewest(context.who), askCamera('setup', async (answer) => {
     const { loggedInAt, wrongPasswordAt, notStored } = await answer.json()
     return {
       loggedInAt: loggedInAt && toTime(loggedInAt),
@@ -146,6 +153,17 @@ export const removeMark = createServerFn({ method: 'POST' })
     return id
   })
   .handler(({ data }) => dropMark(farmCamera(), data))
+
+/** What a person may do with a lambing from the page. */
+export type Act = { [Name in keyof Inputs]: { action: Name; input: Inputs[Name] } }[keyof Inputs]
+
+/** Runs one action on the lambings as the person who asks (ADR 0005), and gives them as they are then. Safe to send twice. */
+export const act = createServerFn({ method: 'POST' })
+  .validator((asked: Act) => asked) // `runAction` checks it
+  .handler(async ({ data: { action, input }, context }): Promise<UnderWay> => {
+    const access = accessOf(context.who)
+    return toTold(await runAction(action, { access }, input), access)
+  })
 
 /** What a phone needs to turn alerts on. */
 export const alertKey = createServerFn().handler(() => keyPair().publicKey)

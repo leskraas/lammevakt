@@ -3,15 +3,17 @@ import type { Reading } from '../clock'
 import { Frame } from '../Frame'
 import { chevronRight } from '../icon'
 import { Limit } from '../Limit'
-import { LineOfSteps, Marks, Num, Picture, Slip, type MarkKind } from '../parts'
+import { LineOfSteps, Marks, NoPicture, Num, Picture, Slip, type MarkKind } from '../parts'
 
 type Props = {
   name: string
-  picture: { src: string; alt: string }
+  /** Missing when nobody knows which picture shows it. */
+  picture?: { src: string; alt: string }
   lambs: number
   /** Who logged the last step: «Sett av Lammevakt». */
   by: string
-  clock: Reading
+  /** Missing when none runs, as for a lamb logged long after it came. */
+  clock?: Reading
   /** The steps in a line. One without a time is not logged. */
   steps: { name: string; at?: string }[]
   /** Who has taken it, and when. */
@@ -21,8 +23,9 @@ type Props = {
   onGiveBack: () => void
   /** Only for what the camera saw. */
   onWrong?: () => void
-  onOpen: () => void
-  onDone: () => void
+  /** Its times and its name, and «Ferdig». */
+  onOpen?: () => void
+  onDone?: () => void
   onMark: (kind: MarkKind) => void
 }
 
@@ -34,8 +37,8 @@ export const Lambing = ({ name, picture, lambs, by, clock, steps, taken, slip, o
     title={name}
     className="lv-lambing"
     back={{ to: '/', label: 'Fjøset' }}
-    right={<button className="lv-word" onClick={onDone}>Ferdig</button>}
-    behind={picture.src}
+    right={onDone && <button className="lv-word" onClick={onDone}>Ferdig</button>}
+    behind={picture?.src}
     light
     foot={<>
       {slip ?? (taken
@@ -44,17 +47,19 @@ export const Lambing = ({ name, picture, lambs, by, clock, steps, taken, slip, o
       <Marks lambs={lambs} onMark={onMark} />
     </>}
   >
-    <Picture {...picture} />
+    {picture ? <Picture {...picture} /> : <NoPicture />}
     <div className="lv-body">
       <h2 className="lv-say">{COUNTS[lambs] ?? lambs} lam er født.</h2>
       <div className="lv-who">
-        <button onClick={onOpen}><b>{name}{chevronRight}</b><small>{by}</small></button>
+        {onOpen ? <button onClick={onOpen}><b>{name}{chevronRight}</b><small>{by}</small></button> : <p><b>{name}</b><small className="lv-muted">{by}</small></p>}
         {onWrong && <button className="lv-word" onClick={onWrong}>Stemmer ikke</button>}
       </div>
       <div className="lv-glass">
-        <Num minutes={clock.minutes} words={clock.words} over={clock.past} />
-        <p className="lv-pair"><span>{clock.came}</span><span className="lv-muted">{clock.limitText}</span></p>
-        <Limit {...clock} />
+        {clock ? <>
+          <Num minutes={clock.minutes} words={clock.words} over={clock.past} />
+          <p className="lv-pair"><span>{clock.came}</span><span className="lv-muted">{clock.limitText}</span></p>
+          <Limit {...clock} />
+        </> : <p>Ingen klokke går.</p>}
       </div>
       <LineOfSteps steps={steps} missing="ikke logget" />
     </div>

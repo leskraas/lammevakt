@@ -5,6 +5,8 @@ import threading
 
 from .access import Access
 from .ftp import ftp_server
+from .lambings import Lambings
+from .look import Looking
 from .progress import Progress
 from .settings import load
 from .store import Store
@@ -20,8 +22,10 @@ def main():
         store = Store(settings.data, settings.cameras)
         progress = Progress(settings.cameras)
         access = Access(settings.data)
+        lambings = Lambings(settings.data)
         watch = Watch(settings, store)
-        web = web_server(settings, store, progress, access)
+        looking = Looking(settings, store) if settings.look and settings.app else None
+        web = web_server(settings, store, progress, access, lambings)
         ftp = ftp_server(settings, store, progress)
     except (OSError, ValueError, sqlite3.Error) as error:
         sys.exit(f"receiver not started: {error}")
@@ -31,6 +35,10 @@ def main():
         threading.Thread(target=watch.run, daemon=True).start()
     else:
         logging.warning("no alerts are sent: write the app's address, app = \"https://...\", under [alerts] in the settings")
+    if looking:
+        threading.Thread(target=looking.run, daemon=True).start()
+    else:
+        logging.info("nobody looks for lambs: that needs key and sees_barn under [look], and app under [alerts]")
     threading.Thread(target=web.serve_forever, daemon=True).start()
     logging.info("receiver ready ftp=%s:%s http=%s:%s", *ftp.address, *web.server_address)
     ftp.serve_forever()

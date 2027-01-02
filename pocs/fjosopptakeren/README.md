@@ -17,8 +17,18 @@ and says so on every step. It asks the server for nothing, stores nothing and al
 `api.ts`, a `*.server.ts` file or a route.
 
 ```bash
-pnpm one-file   # dist/lammevakt.html: the example night as one file that opens anywhere and asks for nothing
+pnpm demo       # the real receiver and app on this machine, with a lamb on the way
+pnpm one-file   # dist/lammevakt.html: the journey with a lamb, and the example night, as one file that opens anywhere and asks for nothing
 ```
+
+**`pnpm demo`** (`demo/demo.ts`) needs uv and curl. It prints a link for each of two people, and a lamb is born when you press Enter. The receiver finds it
+in the drawn pictures, the app alerts both, and «Jeg tar den» shows on the other one's page. The camera, Claude, the push services and the emergency alert are
+stand-ins, which the pages say. Nothing leaves the machine. In the one file the lamb is played, not found.
+
+**Lambings** (#202, under way). The receiver asks the model how many lambs it sees (`receiver/receiver/look.py`, ADR 0012), and tells the app at `/lam`.
+Every rule is in `src/lambing.ts`, and `runAction` in `src/actions.server.ts` is the only way to change one. The receiver keeps the lambings under way, so the
+pages ask it and not the database. It looks only with `key` and `sees_barn` under `[look]` in its settings, and the app alerts about a lamb only with
+`LAMB_ALERTS=yes`. Neither is set as delivered.
 
 ## The page
 

@@ -1,29 +1,32 @@
 import { getRequestUrl } from '@tanstack/react-start/server'
 import { generateRequestDetails } from 'web-push'
 import type { Device, Gap, Phone } from './api'
-import { findPhone, forgetPhones, markTold, phonesToTell } from './db.server'
+import { findPhone, forgetPhones, markTold, phonesBut, phonesToTell, read, transact } from './db.server'
 import { farmIsIn } from './door.server'
 import { keyPair } from './keyPair.server'
+import { takenAlert } from './lambing'
 import { clockTime, duration, inNorway, MINUTE, timeOf } from './times'
 
 /** What a phone gets. `sw.js` shows it as it is, and knows no kinds: one with the same `tag` takes the place of the one before. */
 type Alert = {
   title: string
   body: string
-  /** The page's strip looks up `gap`, and «Varsler» looks up `test`. */
-  tag: 'gap' | 'test'
+  /** The page's strip looks up `gap`, and «Varsler» looks up `test`. A lambing has one of its own. */
+  tag: 'gap' | 'test' | `lambing-${number}`
   /** The page a tap opens. */
   open: string
   /** What it is about, for the page to know it by. */
   id: string
   /** When it was sent. */
   at: number
+  /** The address of a picture that a phone which can show one fetches itself. */
+  picture?: string
 }
 
 /** How long a push service may take. */
 const PATIENCE = 5_000
 /** How long, in seconds, it keeps an alert for a phone without network. */
-const KEPT = { gap: 86_400, test: 600 }
+const keptFor = (tag: Alert['tag']) => (tag === 'gap' ? 86_400 : tag === 'test' ? 600 : 3_600)
 
 /** The one way out to a phone. The push service sees only the address: what is in the alert is encrypted for the phone. */
 async function send({ endpoint, p256dh, auth }: Phone, alert: Alert): Promise<'reached' | 'gone' | 'failed'> {
@@ -31,7 +34,7 @@ async function send({ endpoint, p256dh, auth }: Phone, alert: Alert): Promise<'r
   try {
     const { headers, body } = generateRequestDetails({ endpoint, keys: { p256dh, auth } }, JSON.stringify(alert), {
       vapidDetails: { subject: `https://${getRequestUrl().host}`, ...keyPair() }, // the app's own address, never a person's
-      TTL: KEPT[alert.tag], urgency: 'high', topic: alert.tag,
+      TTL: keptFor(alert.tag), urgency: 'high', topic: alert.tag,
     })
     const answer = await fetch(endpoint, { method: 'POST', headers, body, redirect: 'manual', signal: AbortSignal.timeout(PATIENCE) })
     await answer.body?.cancel()
@@ -102,4 +105,38 @@ export async function tellOfGap(gap: Gap, minutes: number): Promise<boolean> {
   if (reached.length) await markTold(reached.map(({ id }) => id), from, to)
   if (gone.length) await forgetPhones(gone.map(({ endpoint }) => endpoint))
   return !those('failed').length
+}
+
+/** Only the owner turns alerts about new lambs on. Without it a lamb the camera finds is noted in silence. */
+export const lambAlertsAreOn = () => (process.env.LAMB_ALERTS ?? '').trim() === 'yes'
+
+/** Sends every alert about a lambing that is due and not sent. True when none is left. A phone that has one is not told twice for another's sake. */
+// Debt: the clock's moments, who is next and the emergency alert come with the timers.
+export async function sendDue(): Promise<boolean> {
+  const due = await read('The alerts are not read', `select id, lambing_id, key, title, body, picture, got from alert where sent_at is null and stopped_at is null and due_at <= now() order by id`, [])
+  if (!due.length) return true
+  keyPair()
+  const phones = await phonesBut(null, farmIsIn())
+  let isDone = true
+  for (const { id, lambing_id, key, title, body, picture, got } of due) {
+    const alert: Alert = { title, body, tag: `lambing-${lambing_id}`, open: `/lamming/${lambing_id}`, id: key, at: Date.now(), picture: picture ? `/bilde/${picture}` : undefined }
+    const said = await tell(phones.filter((phone) => !got.includes(phone.id)), alert)
+    if (said.failed) isDone = false
+    await transact([['update alert set got = got || $2::int[], sent_at = case when $3::boolean then now() end where id = $1', [id, said.reached, !said.failed]]])
+  }
+  return isDone
+}
+
+/** «Ola tar den», to everybody but Ola. Not tried again: the page says it too. */
+export async function tellWhoTookIt(person: number, by: string, lambing: { id: number; name: string }, at: number) {
+  const alert: Alert = { ...takenAlert(by, lambing.name, at), tag: `lambing-${lambing.id}`, open: `/lamming/${lambing.id}`, id: `${lambing.id}-${at}`, at: Date.now() }
+  await tell(await phonesBut(person, farmIsIn()), alert)
+}
+
+/** One alert to several phones at once. Gives the ids of those it reached, and how many it did not. One that is gone is forgotten. */
+async function tell(phones: Awaited<ReturnType<typeof phonesBut>>, alert: Alert) {
+  const said = await Promise.all(phones.map((phone) => send(phone, alert)))
+  const gone = phones.filter((_, i) => said[i] === 'gone')
+  if (gone.length) await forgetPhones(gone.map(({ endpoint }) => endpoint))
+  return { reached: phones.filter((_, i) => said[i] === 'reached').map(({ id }) => id), failed: said.filter((one) => one === 'failed').length }
 }

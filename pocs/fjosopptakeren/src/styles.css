@@ -299,3 +299,13 @@ div.lv-slip > .lv-word { min-width: 76px; justify-content: flex-end; } div.lv-sl
 .ex-night :is(.lv-line-of-steps, .lv-line-of-steps small) { font-size: 14px; }
 @media (max-width: 350px) and (min-width: 281px) { .ex-night :is(.lv-line-of-steps, .lv-line-of-steps small) { font-size: 13px; } .ex-night .lv-glass:has(> ol) { padding-inline: 8px; } }
 @media (max-width: 280px) { .ex-night .lv-head time { margin-left: 0; } }
+
+/* Only in `pnpm demo`: the alerts of the stand-in phone, over the page. */
+.st-alerts { position: fixed; z-index: 20; inset: 8px 0 auto; display: grid; gap: 8px; width: min(100% - 16px, 584px); margin: auto; }
+.st-alerts i { display: block; color: var(--muted); font-size: 13px; font-style: normal; } .st-alerts .lv-alert { box-shadow: var(--rim), 0 12px 40px #000c; }
+.st-alerts p { padding: 8px 14px; border-radius: 18px; background: #0b0e10f2; color: var(--muted); font-size: 13px; text-align: center; }
+
+/* Only in the one-file journey: whose phone is shown. */
+.jo-journey { display: flex; flex-direction: column; } .jo-phone { position: relative; flex: 1; min-height: 0; }
+.jo-head { display: flex; flex: none; justify-content: space-between; gap: 4px; padding: 0 12px; background: #1a2124; } .jo-head .lv-word { min-height: 48px; padding: 0 4px; border: 0; background: none; color: var(--muted); font: 600 14px/1.2 var(--font-system); } .jo-head [aria-pressed=true] { color: var(--text); text-decoration: underline; text-underline-offset: 6px; }
+.jo-waits { padding: 12px 8px; font-size: 15px; text-align: center; }

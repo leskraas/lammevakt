@@ -6,6 +6,18 @@ from pathlib import Path
 
 from .app import origin
 
+LOOK_EVERY = 55  # seconds, so that ten looks fit in ten minutes
+
+
+@dataclass(frozen=True)
+class Look:
+    """What looking for lambs needs: the owner's key, and the yes of both him and the farmer (ADR 0012)."""
+
+    key: str
+    dollars_a_day: float
+    seconds: float  # from one look to the next
+    address: str | None  # None: the real model. A stand-in is on this machine only
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -18,6 +30,7 @@ class Settings:
     passive_ports: range | None  # None: any free port
     app: str | None  # None: no alerts are sent
     minutes: int  # without a picture, before an alert
+    look: Look | None  # None: no picture is sent to a model
 
 
 def _filled(value):
@@ -66,6 +79,25 @@ def _alerts(alerts):
         return (origin(app) if app != "" else None), minutes
     except (AttributeError, TypeError, ValueError):
         raise ValueError("app under [alerts] must be the app's address, such as \"https://app.example.no\"") from None
+
+
+def _look(look):
+    """Nothing is looked at without both the key and the yes."""
+    if not isinstance(look, dict):
+        raise ValueError("[look] must be a section with key, sees_barn and dollars_a_day")
+    key, dollars, address = look.get("key", ""), look.get("dollars_a_day", 1), look.get("address")
+    if type(dollars) not in (int, float) or not 0 <= dollars <= 100:
+        raise ValueError("dollars_a_day under [look] must be a number up to 100, without quotes")
+    if not isinstance(key, str) or not re.fullmatch(r"[!-~]*", key.strip()):
+        raise ValueError("key under [look] may only hold A-Z, a-z, digits and signs, no spaces")
+    if address is not None and not (isinstance(address, str) and re.fullmatch(r"http://127\.0\.0\.1:\d+", address)):
+        raise ValueError("address under [look] is for a stand-in on this machine only, such as http://127.0.0.1:9000")
+    if not key.strip() or look.get("sees_barn") != "yes":
+        return None
+    seconds = look.get("seconds", LOOK_EVERY) if address else LOOK_EVERY  # only a stand-in is asked more often
+    if type(seconds) not in (int, float) or seconds < 1:
+        raise ValueError("seconds under [look] must be a number from 1 up, without quotes")
+    return Look(key.strip(), dollars, seconds, address)
 
 
 def load(path):
@@ -121,4 +153,5 @@ def load(path):
         passive_ports=passive_ports,
         app=app,
         minutes=minutes,
+        look=_look(raw.get("look", {})),
     )

@@ -142,7 +142,7 @@ class ReceiverTest(unittest.TestCase):
     def test_1_a_camera_that_has_sent_nothing_has_no_picture_yet(self):
         self.start()
         status, _, body = self.ask("/cameras/cam-1/newest")
-        self.assertEqual((status, body), (200, b'{"camera": "cam-1", "picture": null, "alertMinutes": null}'))
+        self.assertEqual((status, body), (200, b'{"camera": "cam-1", "picture": null, "alertMinutes": null, "underWay": {"number": -1, "lambings": []}}'))
 
     def test_2_a_camera_without_an_account_is_unknown(self):
         self.start()

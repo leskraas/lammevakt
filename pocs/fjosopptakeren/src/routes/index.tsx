@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { clockOf, useLambings, useLambingSlip } from '../lambings'
 import { MarkButtons, useMarkSlip } from '../MarkButtons'
 import { sendWaiting, useMarks } from '../marks'
 import { Retry } from '../Retry'
@@ -18,6 +19,8 @@ function Page() {
   const { stored } = useMarks()
   const alerts = useAlerts()
   const slip = useMarkSlip(ask)
+  const lambingSlip = useLambingSlip()
+  const [lambing] = useLambings(seen.said?.underWay)
   const status = statusOf(seen)
   const isSet = seen.said?.alertMinutes !== null // the receiver's word, once it has given it
   // The alert's id is when the gap began. It is known from the phone itself, so «Fjøset» asks nobody for it.
@@ -33,7 +36,8 @@ function Page() {
       picture={shownOf(seen)}
       // Debt: the strip has only the marks made here since the app was opened. The rest are in the database, which «Fjøset» may not wake.
       hours={hours ? <Strip now={Math.floor(now() / MINUTE) * MINUTE} {...hours} marks={stored} words={words} /> : <StripWaits />}
-      slip={slip}
+      slip={slip ?? lambingSlip}
+      lambing={lambing && { id: lambing.id, name: lambing.name, clock: clockOf(lambing, now()) }}
       again={<Retry ask={() => { sendWaiting(); return ask() }} onGone={toTitle} />}
       noAlertsOn={alerts.on === false || (alerts.on && !isSet) ? alerts.device : undefined}
       isOn={alerts.on}

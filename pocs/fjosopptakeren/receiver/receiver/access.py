@@ -1,10 +1,9 @@
 import json
 import logging
-import os
 import re
 import threading
 
-from .store import sync
+from .store import write_safely
 
 
 def _is_list(told):
@@ -50,14 +49,5 @@ class Access:
         with self._lock:
             if told["number"] >= self._list["number"]:
                 self._list = {"number": told["number"], "accesses": told["accesses"]}
-                self._store()
+                write_safely(self._file, json.dumps(self._list).encode())
             return self._list["number"]
-
-    def _store(self):
-        new = self._file.with_suffix(".new")
-        with open(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as file:
-            file.write(json.dumps(self._list).encode())
-            file.flush()
-            os.fsync(file.fileno())
-        os.replace(new, self._file)
-        sync(self._file.parent)

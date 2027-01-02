@@ -7,7 +7,8 @@
     "types": ["node", "vite/client"],
     "strict": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true
   },
-  "include": ["src", "e2e", "screens", "*.ts"]
+  "include": ["src", "e2e", "screens", "demo", "*.ts"]
 }
