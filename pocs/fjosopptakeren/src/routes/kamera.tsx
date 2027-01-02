@@ -14,16 +14,16 @@ function Page() {
   return (
     <Live back={{ to: '/kameraet', label: 'Kameraet' }} right={<Ask place="app" deeds={{ search: () => open.current?.() }} />} head={<h1 className="lv-say" tabIndex={-1}>Koble til kamera</h1>} onGone={toTitle} looks foot={(isNew) => (
       <>
-        {isNew && <Link to="/" className="lv-btn lv-main">Ferdig</Link>}
-        <Search isLight={!isNew} isHelpOn={!!isHelpOn} way={open} />
-        <Link to="/kamera/pc" className="lv-btn lv-bare">Bruk en PC</Link>
+        {isNew && <Link to="/klar" className="lv-btn lv-main">Ser riktig ut</Link>}
+        <Search isFraming={isNew} isHelpOn={!!isHelpOn} way={open} />
+        {!isNew && <Link to="/kamera/pc" className="lv-btn lv-bare">Bruk en PC</Link>}
       </>
     )} />
   )
 }
 
-/** The way to the page that finds the camera. The phone must leave the app for it: a page on HTTPS may not call the camera (ADR 0007). Not light beside «Ferdig»: one light button per screen. `isHelpOn`: that page has «Spør» too, which it can't know by itself. `way`: for «Spør» here, which opens it too. */
-function Search({ isLight, isHelpOn, way }: { isLight: boolean; isHelpOn: boolean; way: RefObject<(() => void) | undefined> }) {
+/** The way to the page that finds the camera. The phone must leave the app for it: a page on HTTPS may not call the camera (ADR 0007). `isFraming`: pictures come, so the farmer goes there to turn the camera; it is the same page, which offers that once it has found it. `isHelpOn`: that page has «Spør» too, which it can't know by itself. `way`: for «Spør» here, which opens it too. */
+function Search({ isFraming, isHelpOn, way }: { isFraming: boolean; isHelpOn: boolean; way: RefObject<(() => void) | undefined> }) {
   const [state, setState] = useState<'ready' | 'busy' | 'failed'>('ready')
   async function open() {
     if (state === 'busy') return
@@ -38,8 +38,8 @@ function Search({ isLight, isHelpOn, way }: { isLight: boolean; isHelpOn: boolea
   way.current = open
   return (
     <>
-      {state === 'failed' && <p className="lv-slip lv-failed" role="alert">Får ikke åpnet siden som leter.</p>}
-      <button className={isLight ? 'lv-btn lv-main' : 'lv-btn'} type="button" aria-disabled={state === 'busy'} onClick={open}>{state === 'busy' ? 'Åpner' : 'Let etter kameraet'}</button>
+      {state === 'failed' && <p className="lv-slip lv-failed" role="alert">Får ikke åpnet siden for kameraet.</p>}
+      <button className={isFraming ? 'lv-btn lv-bare' : 'lv-btn lv-main'} type="button" aria-disabled={state === 'busy'} onClick={open}>{state === 'busy' ? 'Åpner' : isFraming ? 'Still inn bildet' : 'Let etter kameraet'}</button>
     </>
   )
 }

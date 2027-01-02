@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type IncomingMessage } from 'node:http'
 import { createServer as createSocket, type AddressInfo } from 'node:net'
 import { networkInterfaces, tmpdir } from 'node:os'
@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { startCamera } from '../e2e/camera.ts'
 import { fileURLToPath } from 'node:url'
 import { makeKeyPair, makePhone } from './phone.ts'
+import { picture } from './picture.ts'
 
 // `pnpm demo`, and `pnpm demo stille` for the silent test: lamb alerts off, and eight made-up nights behind it. The real receiver and the real app on this machine, and stand-ins for all that is outside them: the camera, Claude and
 // the push services. Nothing leaves the machine, nothing costs money, and all of it is gone when it stops.
@@ -27,17 +28,11 @@ async function freePort() {
   return port
 }
 
-/* The camera: a drawn picture every 5 seconds, by FTP. How many lambs are in it stands in a comment in the JPEG, for the stand-in for Claude. */
+/* The camera: a drawn picture every 5 seconds, by FTP. */
 let lambs = 0
-const PICTURES = [readFileSync(new URL('ewe.jpg', import.meta.url)), readFileSync(new URL('lamb.jpg', import.meta.url))]
-function picture() {
-  const drawn = PICTURES[lambs], comment = Buffer.from(`lambs=${lambs}`)
-  const head = Buffer.from([0xff, 0xfe, 0, comment.length + 2])
-  return Buffer.concat([drawn.subarray(0, 2), head, comment, drawn.subarray(2)])
-}
 function sendPicture(ftp: number) {
   const curl = spawn('curl', ['-sS', '--user', 'cam-1:made-up', '-T', '-', `ftp://127.0.0.1:${ftp}/snap.jpg`], { stdio: ['pipe', 'ignore', 'inherit'] })
-  curl.stdin.on('error', () => {}).end(picture())
+  curl.stdin.on('error', () => {}).end(picture(lambs))
 }
 
 async function bodyOf(question: IncomingMessage) {
@@ -84,9 +79,9 @@ function happened(said: string) {
 }
 /** What Claude would have said. The form it must answer in tells which question it is: lambs in a picture, «Spør», «Skriv eller si det», or «Vis meg skjermen», where every photo is of the same screen. */
 function answerAsClaude(body: Buffer) {
-  const { model, messages, output_config } = JSON.parse(body.toString()), [asked] = messages[0].content, { answer, name, what } = output_config.format.schema.properties
+  const { model, messages, output_config } = JSON.parse(body.toString()), [asked] = messages[0].content, { answer, name, what, ewes } = output_config.format.schema.properties
   const text = JSON.stringify(
-    what ? happened(asked.text) : answer ? { answer: helpWith(asked.text, answer.enum) }
+    ewes ? { ewes: claude === 'unsure' ? 'unsure' : 1, outside: 'none' } : what ? happened(asked.text) : answer ? { answer: helpWith(asked.text, answer.enum) }
       : name ? (claude === 'unsure' ? { name: 'unsure', where: 'unsure' } : { name: 'FTP Settings', where: 'bottom of a list' })
         : lambsIn(asked.source.data))
   return { id: 'msg_stand_in', type: 'message', role: 'assistant', model, content: [{ type: 'text', text }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 1_200, output_tokens: 60 } }
@@ -157,8 +152,8 @@ seconds = 5
 cam-1 = "made-up"
 `, { mode: 0o600 })
 
-if (isQuiet) {
-  const seeding = spawn(process.execPath, ['--experimental-strip-types', '--disable-warning=ExperimentalWarning', fileURLToPath(new URL('seed.ts', import.meta.url)), folder], { stdio: 'inherit' })
+{
+  const seeding = spawn(process.execPath, ['--experimental-strip-types', '--disable-warning=ExperimentalWarning', fileURLToPath(new URL('seed.ts', import.meta.url)), folder, isQuiet ? 'stille' : ''], { stdio: 'inherit' })
   const [code] = await once(seeding, 'exit')
   if (code) process.exit(code)
 }
@@ -191,7 +186,7 @@ start('uv', ['run', '--frozen', 'python', '-m', 'receiver', settings], { cwd: jo
 start(process.execPath, [join(here, 'node_modules/vite/bin/vite.js'), 'dev', '--host', '127.0.0.1', '--strictPort', '--port', String(APP)], {
   cwd: here,
   env: {
-    ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, DATABASE_URL: isQuiet ? `memory:${folder}/app` : 'memory', FARM_CODE: '', CAMERA: 'cam-1', CLAUDE_SEES_BARN: '',
+    ...process.env, RECEIVER_URL: `http://127.0.0.1:${http}`, RECEIVER_KEY: KEY, DATABASE_URL: isQuiet ? `memory:${folder}/app` : 'memory', FARM_CODE: '', CAMERA: 'cam-1', CLAUDE_SEES_BARN: 'yes',
     ANTHROPIC_API_KEY: 'made-up', CLAUDE_STAND_IN: standInsUrl, // never the one without the other: then the app would ask the real Claude
     VAPID_PUBLIC_KEY: pair.public, VAPID_PRIVATE_KEY: pair.private, PUSH_STAND_IN: standInsUrl, LAMB_ALERTS: isQuiet ? '' : 'yes', PUSHOVER_TOKEN: 'made-up', PUSHOVER_USER: 'made-up', PUSHOVER_STAND_IN: standInsUrl, VITE_STAND_IN: standInsUrl,
   },
@@ -208,7 +203,7 @@ async function invite(host: string) {
 /* A camera to set up on the receiver's page. The page sends a password only to an address on a home network, so the camera needs this machine's own. */
 const home = Object.values(networkInterfaces()).flat().find((at) => at?.family === 'IPv4' && /^(10|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(at.address))?.address
 let sentAt = 0 // while this camera sends, the other one doesn't: the page looks at the time between pictures
-const camera = home ? await startCamera('lam', 0, false, { host: home, picture: () => { sentAt = Date.now(); return picture() } }) : undefined
+const camera = home ? await startCamera('lam', 0, false, { host: home, picture: () => { sentAt = Date.now(); return picture(lambs) } }) : undefined
 async function cameraLink() {
   const answer = await fetch(`http://127.0.0.1:${http}/cameras/cam-1/pass`, { method: 'POST', headers: { authorization: `Bearer ${KEY}` }, body: JSON.stringify({ host: '127.0.0.1', app: `http://127.0.0.1:${APP}` }) })
   return `http://127.0.0.1:${http}/kamera#${((await answer.json()) as { pass: string }).pass}.spor`
@@ -235,6 +230,7 @@ ${camera ? `Set up a camera: ${await cameraLink()}
 Press Enter here, and a lamb is born. Ctrl+C stops it all.${isQuiet ? ' It is only noted: lamb alerts are off.' : ''}
 Type s and Enter, and what looks for lambs stops answering. Type u, and it can't tell. Either gives an alert after a minute. Type a, and it answers again.
 Type p and Enter, and no alert gets through. Type it once more, and they do.
+«Natta» has a drawn night behind it, with a film${isQuiet ? ', and a silent note to answer' : ''}.
 An alert about a limit: start a lambing under «Fødsler», and move its start 1 h 49 min back, in two goes. It comes within two minutes.
 (Without a keyboard: curl -X POST ${standInsUrl}/lamb, or /claude/silent, /claude/unsure, /claude/answers, /push/down and /push/up)
 `)

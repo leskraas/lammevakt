@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { act, newest, type Act, type Picture, type UnderWay } from './api'
+import { act, newest, sayOfNote, type Act, type Picture, type UnderWay } from './api'
 import { reading } from './clock'
 import { LIGHT, shine } from './EdgeLight'
 import { stepName, type Born, type Shown } from './lambing'
@@ -139,6 +139,18 @@ export async function logSaid({ action, at, name, lambs }: Log & { at: number })
 }
 /** The sheet was closed before the answer came, and nothing was logged. */
 export const notLogged = (again: () => void) => tell({ text: 'Det du skrev, er ikke logget.', again: () => { tell(undefined); again() } })
+
+/** What a person says of a silent note (`null` takes the answer back). False when it is not stored. */
+export async function answerNote(key: string, isRight: boolean | null) {
+  try {
+    hear(await unhurried(sayOfNote({ data: { key, isRight }, signal: AbortSignal.timeout(ACT_PATIENCE) })))
+    if (isRight) shine(LIGHT.stored) // a lamb is logged
+    lambingsChanged()
+    return true
+  } catch {
+    return false
+  }
+}
 
 /** Gives a step another time. «Angre» gives it the one it had, also when that lay between two pictures. */
 export function setTime({ steps }: Born, i: number, at: number) {

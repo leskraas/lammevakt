@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { day } from './api'
 import { PATIENCE } from './times'
 
@@ -52,3 +52,17 @@ export function useNight(shown: boolean) {
 
   return { seen, silent, ask }
 }
+
+/** How many hours of pictures «Alle bildene» shows at first, and how many more each tap brings. */
+export const HOURS = 4
+/** The ten minutes that were opened from there, and where on the screen they stood. */
+export type Opened = { ten: string; top?: number }
+/** What the pages of the night share: the day's pictures and gaps, and where the farmer was in «Alle bildene». */
+type Shared = ReturnType<typeof useNight> & {
+  hours: number
+  setHours: (hours: number) => void
+  last: RefObject<Opened | undefined>
+  opened: (tapped: { picture: { receivedAt: number }; top?: number } | undefined, ten: string) => void
+}
+export const NightPages = createContext<Shared | undefined>(undefined)
+export const useNightPages = () => useContext(NightPages)!

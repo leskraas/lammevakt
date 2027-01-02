@@ -145,6 +145,34 @@ export async function undo() {
   tell()
 }
 
+/** A mark made on this visit that was removed on «Merkinger», by the id it had. */
+const removed = new Map<number, Mark>()
+/** «Fjern» on «Merkinger» has taken a mark away, or «Angre» there has put it back: the strokes and the buttons elsewhere follow. */
+export function listChanged({ id, kind, at }: { id: number; kind: Kind; at: number }, isBack: boolean) {
+  const isIt = (one: Pick<Mark, 'kind' | 'at'>) => one.kind === kind && one.at === at
+  if (isBack) {
+    takenBack = takenBack.filter((one) => !isIt(one))
+    const mine = removed.get(id)
+    if (mine) {
+      mine.undone = false
+      all.push(mine)
+      removed.delete(id)
+    }
+  } else {
+    takenBack = [...takenBack, { kind, at }]
+    const mine = all.find((one) => one.id === id)
+    if (mine) {
+      mine.undone = true // the same picture can be marked anew
+      all = all.filter((one) => one !== mine)
+      removed.set(id, mine)
+    }
+    batch = batch.filter((one) => one !== mine)
+    if (kept === mine) kept = undefined
+  }
+  if (kind === 'lamb') lambingsChanged()
+  tell()
+}
+
 /** Ends when no mark is on its way to be stored or taken back, whatever the answers were, and fails when `signal` gives up the wait. */
 export const marksAnswered = (signal: AbortSignal) =>
   Promise.race([

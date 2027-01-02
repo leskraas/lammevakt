@@ -271,9 +271,20 @@ export async function findMark(camera: string, by: { kind: Kind; at: number; key
   return mark as (Mark & { key: string | null }) | undefined
 }
 
-/** Removes one mark. One that is already gone is no error, so it is safe to send twice. */
+const WHOLE_MARK = 'id, camera, kind, at, made_at, person_id, key'
+/** Removes one mark, and keeps it for «Angre». One that is already gone is no error, so it is safe to send twice. */
 export async function dropMark(camera: string, id: number) {
-  await change('The mark is not removed', database(), 'delete from mark where id = $1 and camera = $2', [id, camera], isBehind)
+  await change('The mark is not removed', withTable(), `with gone as (delete from mark where id = $1 and camera = $2 returning ${WHOLE_MARK}) insert into undone_mark (${WHOLE_MARK}) select ${WHOLE_MARK} from gone`, [id, camera])
+}
+
+/** A mark that has been removed, or nothing when it is there, or never was. */
+export async function findRemoved(camera: string, id: number) {
+  const [mark] = await read('The mark is not read', 'select kind, key from undone_mark where id = $1 and camera = $2', [id, camera])
+  return mark as { kind: Kind; key: string | null } | undefined
+}
+/** Puts a removed mark back as it was: who made it, when, and its id. One of the same moment that has come since is the same mark. */
+export async function putBackMark(camera: string, id: number) {
+  await change('The mark is not put back', withTable(), `with back as (delete from undone_mark where id = $1 and camera = $2 returning ${WHOLE_MARK}) insert into mark (${WHOLE_MARK}) overriding system value select ${WHOLE_MARK} from back on conflict do nothing`, [id, camera])
 }
 
 /** Stores a phone, or finds the one with that address and gives it the keys it has now. */

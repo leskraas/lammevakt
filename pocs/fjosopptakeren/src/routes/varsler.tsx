@@ -12,6 +12,7 @@ import { AlertChoices, AlertsMore, ChoicesWait, type Choice } from '../screens/A
 import { perNight } from '../silentTest'
 import { PATIENCE, timeOf } from '../times'
 import { useAlerts } from '../useAlerts'
+import { Words } from '../Words'
 import { toTitle } from '../usePassOn'
 
 export const Route = createFileRoute('/varsler')({ component: Alerts, head: () => ({ meta: [{ title: 'Varsler, Lammevakt' }] }) })
@@ -28,6 +29,7 @@ function Alerts() {
   const [looking, setLooking] = useState<Looking | null>(null)
   const [turning, setTurning] = useState<'working' | 'dismissed' | 'failed'>()
   const [test, setTest] = useState<Test>()
+  const [isNew, setNew] = useState(false) // they were turned on here, just now
   const mine = useRef<string>(undefined) // the last test, for an answer that comes late
   const slip = useMarkSlip()
 
@@ -63,6 +65,7 @@ function Alerts() {
       setTurning(said === 'dismissed' ? said : undefined)
       if (said !== 'on') return // blocked: the page reads the phone again below
       shine(LIGHT.alertsOn)
+      setNew(true)
       sendOne()
     } catch {
       setTurning('failed')
@@ -72,6 +75,7 @@ function Alerts() {
   function stop() {
     mine.current = undefined
     setTest(undefined)
+    setNew(false)
     turnOff().then(toTitle)
   }
 
@@ -98,7 +102,7 @@ function Alerts() {
     </>}>
       <div className="lv-body">
         {on === undefined ? <h1 className="lv-say" tabIndex={-1}>Varsler</h1> : <>
-          <h1 className="lv-say" tabIndex={-1}>{!on ? 'Varsler er av.' : isSet ? 'Varsler er på.' : 'Varsler kommer ikke ennå.'}</h1>
+          <h1 className="lv-say" tabIndex={-1}>{!on ? 'Varsler er av.' : isSet ? <Words key={`${isNew}`} isStill={!isNew}>Varsler er på.</Words> : 'Varsler kommer ikke ennå.'}</h1>
           <p className="lv-muted">
             {isAble && !isSet ? 'Lammevakt varsler ikke ennå når bildene stopper. Maskinen som tar imot bildene, må settes opp først.'
               : on ? undefined

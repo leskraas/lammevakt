@@ -3,13 +3,14 @@ import { lookAtPicture, mayLook } from './claude.server'
 import { setResponseHeader } from '@tanstack/react-start/server'
 import type { Who } from './door.server'
 import { alertSettings, changeAlerts, type AlertSettings, type Switch } from './alertSettings.server'
-import { dropMark, findMark, forgetPhones, listMarks, storeMark, storePhone } from './db.server'
+import { dropMark, findMark, findRemoved, forgetPhones, listMarks, putBackMark, storeMark, storePhone } from './db.server'
 import { accessOf } from './access.server'
 import { answerNote, runAction, toTold } from './actions.server'
 import { lambAlertsAreOn, sendTest } from './alerts.server'
 import { keyPair } from './keyPair.server'
 import { countSeason, findBorn, listBorn } from './births.server'
-import { joined, seenBy, toldOf, type Copied, type Inputs, type Shown } from './lambing'
+import { joined, seenBy, toldOf, type Born, type Copied, type Inputs, type Shown } from './lambing'
+import { picturesAround, readNight } from './night.server'
 import { numbers, type Day } from './numbers'
 import { emergencyIsOn, ring } from './pushover.server'
 import { askCamera, farmCamera, helperPageUrl, receiverHost, toTime } from './receiver.server'
@@ -180,6 +181,33 @@ export const removeMark = createServerFn({ method: 'POST' })
     return id
   })
   .handler(({ data, context }) => takeBack(data, accessIn(context.who)))
+
+/** «Angre» for a mark that was removed, and for the lamb it had logged. Safe to send twice. */
+export const returnMark = createServerFn({ method: 'POST' })
+  .validator((id: number) => {
+    if (!isId(id)) throw new Error('Not a mark')
+    return id
+  })
+  .handler(async ({ data: id, context }) => {
+    const mark = await findRemoved(farmCamera(), id)
+    if (mark?.key && mark.kind === 'lamb') await runAction('put_back', { access: accessOf(context.who) }, { key: mark.key })
+    await putBackMark(farmCamera(), id) // one without a lamb
+  })
+
+/** What has happened since the night began, for «Natta». */
+export const night = createServerFn().handler(readNight)
+
+/** What the pictures are around: a mark, a step of a lambing, or what the camera saw. */
+export type Around = { mark: number } | { lambing: number; step: number } | { sighting: string }
+/** `kind`: of a mark. `born` and `i`: the lambing, and which of its steps, when its time can be changed. */
+export type About = { at: number; kind?: Kind; name?: string; of?: string; born?: Born; i?: number }
+/** A moment with every picture from ten minutes before it to ten minutes after, in the order received. `about` is null when it is gone, and `pictures` when they could not be fetched. */
+export const around = createServerFn()
+  .validator((asked: Around) => {
+    if (!('mark' in asked ? isId(asked.mark) : 'step' in asked ? isId(asked.step) && isId(asked.lambing) : /^[\da-f-]{36}$/.test(asked.sighting))) throw new Error('Not a moment')
+    return asked
+  })
+  .handler(({ data }): Promise<{ about: About | null; now: number; pictures: Picture[] | null }> => picturesAround(data))
 
 /** What a person may do with a lambing from the page. */
 export type Act = { [Name in keyof Inputs]: { action: Name; input: Inputs[Name] } }[keyof Inputs]

@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { reached, type Reached, type Sight } from './api'
+import { LIGHT, shine } from './EdgeLight'
 import { Frame } from './Frame'
 import { useMarkSlip } from './MarkButtons'
 import { NoPicture, Picture, PictureWaits, tick } from './parts'
@@ -9,6 +10,7 @@ import { clockTime, clockTimeWithSeconds } from './times'
 import { useNewest } from './useNewest'
 import { useSight } from './useSight'
 import type { Page } from './way'
+import { Words } from './Words'
 
 /** By the receiver's reason: what stands on top, before the time, and what went wrong. */
 const NOT_STORED: Record<string, [string, string]> = {
@@ -55,7 +57,7 @@ type Props = {
   untilLogin?: ReactNode
   /** Takes the focus from a button that goes. */
   onGone: () => void
-  /** Only on «Koble til kamera»: a new picture also gets what Claude sees in it. */
+  /** Only on «Koble til kamera»: a new picture takes over the page, with what Claude sees in it. */
   looks?: boolean
 }
 
@@ -71,6 +73,13 @@ export function Live({ back, right, head, foot, untilLogin, onGone, looks }: Pro
   const { isLooking, sight, isRejected, reject } = useSight(looks && isNew && said?.mayLook ? picture : undefined)
   const seen = shown?.old ? null : sight // «Jeg ser» is about now
   const [sees, outside] = seen ? sentences(seen) : []
+
+  // The light is for the first one only: another comes every few seconds.
+  useEffect(() => { if (isNew) shine(looks && said?.mayLook ? LIGHT.looking : LIGHT.firstPicture) }, [isNew])
+  const hasCome = looks && isNew && state === 'seeing', words = sees ? 'sees' : 'come'
+  const answered = useRef(new Set<string>()) // each of the two sentences comes word by word once
+  const isSaid = answered.current.has(words)
+  useEffect(() => { if (hasCome) answered.current.add(words) }, [hasCome, words])
 
   const isKnown = isRecent && !noAnswer
   let heading: string, fact = '', wrong = ''
@@ -100,6 +109,23 @@ export function Live({ back, right, head, foot, untilLogin, onGone, looks }: Pro
     fact = 'Venter på et nytt bilde'
   }
 
+  if (hasCome) {
+    const title = `${sees ?? heading}.`, { ewes } = seen ?? {}
+    return (
+      <Frame back={back} right={right} behind={shown?.copy} dim={!!shown?.old} foot={<>{slip}{foot(isNew)}</>}>
+        {shown && <Picture {...shown} />}
+        <div className="lv-body">
+          <h1 className="lv-say" tabIndex={-1} id="sees"><Words key={words} isStill={isSaid}>{title}</Words></h1>
+          <p className="heard" role="status">{title}</p>
+          <p className="lv-muted" role="status">{outside ? `${outside}. ` : isLooking ? 'Ser etter dyr. ' : isRejected ? 'Se selv. ' : ''}Ser du hele bingen?</p>
+          <ul className="lv-glass lv-rows">
+            <li className="lv-row"><span><b>{picture.isFirst ? 'Første bilde' : 'Nytt bilde'}</b><small>{clockTimeWithSeconds(picture.receivedAt, age)}{typeof ewes === 'number' && ewes > 0 && `, med ${ewes === 1 ? 'ett' : NUMBERS[ewes] ?? ewes} dyr`}</small></span>{tick}</li>
+          </ul>
+          {seen && seen.ewes !== 'unsure' && <NotRight onTap={reject} onGone={onGone} />}
+        </div>
+      </Frame>
+    )
+  }
   return (
     <Frame back={back} right={right} behind={shown?.copy} dim={!!shown?.old} foot={<>{slip}{foot(isNew)}</>}>
       {shown ? <Picture {...shown} /> : state === 'waiting' ? <NoPicture>Ingen bilder ennå</NoPicture> : state === 'silent' ? <NoPicture /> : <PictureWaits />}
@@ -116,15 +142,6 @@ export function Live({ back, right, head, foot, untilLogin, onGone, looks }: Pro
           <Row isKnown={isKnown} done={!!(said?.loggedInAt || said?.picture)} time={said?.loggedInAt ? time(said.loggedInAt) : ''}>Kameraet har logget inn</Row>
           <Row isKnown={isKnown} done={!!said?.picture} time={said?.picture ? time(said.picture.receivedAt) : ''}>Bilde er kommet</Row>
         </ul>
-        {looks && (
-          <div role="status" id="sees">
-            {isLooking && <p className="lv-muted">Ser etter dyr</p>}
-            {sees && <p><b>{sees}</b></p>}
-            {outside && <p>{outside}</p>}
-            {isRejected && <p>Se selv: Er hele bingen i bildet?</p>}
-          </div>
-        )}
-        {looks && isNew && said?.mayLook && seen && seen.ewes !== 'unsure' && <NotRight onTap={reject} onGone={onGone} />}
       </div>
     </Frame>
   )

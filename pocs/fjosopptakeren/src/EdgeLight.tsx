@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 
 /** How long the light round the screen is on, in milliseconds. Never over 5 seconds. */
-export const LIGHT = { lamb: 4_600, alertsOn: 3_000, stored: 2_400 }
+export const LIGHT = { lamb: 4_600, alertsOn: 3_000, stored: 2_400, firstPicture: 3_000, looking: 4_600 }
 
 /** Northern light along the edge of the screen. It fades in and out by itself, takes no taps and says nothing the words don't. */
 export const EdgeLight = ({ ms }: { ms: number }) => (

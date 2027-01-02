@@ -42,7 +42,7 @@ export function Example({ onLeave, done }: Props) {
     </>
   )
   return (
-    <FootNote.Provider value={isLast ? undefined : 'Lammevakt leter ikke etter lam ennå.'}>
+    <FootNote.Provider value={isLast ? undefined : 'Lammevakt ser etter lam. Pressveer og vannblære logger dere selv.'}>
       <div className="lv-fill ex-night">
         <Stage id={`${step}`} move={move}>
           {'alert' in moment

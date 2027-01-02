@@ -46,8 +46,8 @@ export const askCamera = <T>(path: string, read: (answer: Response) => Promise<T
 export const helperPageUrl = () => {
   const told = { host: URL.parse(process.env.RECEIVER_URL ?? '')?.hostname, app: getRequestUrl({ xForwardedProto: true }).origin }
   return askReceiver(`/cameras/${farmCamera()}/pass`, async (answer) => {
-    const { address, pass } = await answer.json()
-    return `http://${address}/kamera#${pass}`
+    const { address, pass } = await answer.json(), { hostname, host } = new URL(process.env.RECEIVER_URL!)
+    return `http://${address === hostname ? host : address}/kamera#${pass}` // by the same address, as on a developer's machine, the port is the same too
   }, 'POST', told)
 }
 
