@@ -27,7 +27,6 @@ from unittest.mock import patch
 from receiver.ftp import RateLimit
 from receiver.passes import Passes
 from receiver.store import Store
-from receiver.tries import CodeTries
 from receiver.watch import Watch
 
 ROOT = Path(__file__).parent.parent
@@ -142,7 +141,7 @@ class ReceiverTest(unittest.TestCase):
     def test_1_a_camera_that_has_sent_nothing_has_no_picture_yet(self):
         self.start()
         status, _, body = self.ask("/cameras/cam-1/newest")
-        self.assertEqual((status, body), (200, b'{"camera": "cam-1", "picture": null, "alertMinutes": null, "underWay": {"number": -1, "lambings": []}}'))
+        self.assertEqual((status, body), (200, b'{"camera": "cam-1", "picture": null, "alertMinutes": null, "underWay": {"number": -1, "lambings": []}, "looking": {"on": false}}'))
 
     def test_2_a_camera_without_an_account_is_unknown(self):
         self.start()
@@ -191,7 +190,7 @@ class ReceiverTest(unittest.TestCase):
     def test_4_without_the_key_every_address_gives_the_same_401(self):
         self.start()
         paths = ("/", "/cameras/cam-1/newest", "/cameras/cam-9/newest", "/cameras/cam-1/day", "/cameras/cam-1/week",
-                 "/cameras/cam-1/setup", "/cameras/cam-1/pictures/a", "/code/right", "/code/wrong", "/kamera.html",
+                 "/cameras/cam-1/setup", "/cameras/cam-1/pictures/a", "/kamera.html",
                  "/kamera/", "/cameras/cam-1/pass", "/cameras/cam-9/pass")
         wrong = (None, "", "Bearer", "Bearer wrong", KEY)
         answers = {self.ask(path, sent, method)
@@ -547,39 +546,6 @@ class ReceiverTest(unittest.TestCase):
         self.assertLess(abs(datetime.now(UTC) - datetime.fromisoformat(answer["now"])), timedelta(seconds=5))
         return answer["first"], answer["pictures"]
 
-    def test_26_ten_wrong_codes_in_ten_minutes_refuse_every_try_for_ten_more(self):
-        tries = CodeTries()
-        start = datetime(2027, 4, 7, 1, 0, tzinfo=UTC)
-        with patch("receiver.tries.datetime") as clock, self.assertLogs() as log:
-            def take(second, right=False):
-                clock.now.return_value = start + timedelta(seconds=second)
-                return tries.take(right)
-
-            self.assertEqual(take(0), ("wrong", None))
-            for _ in range(9):  # the first no longer counts
-                self.assertEqual(take(600), ("wrong", None))
-            self.assertEqual(take(601, right=True), ("in", None))
-            refused = ("refused", datetime(2027, 4, 7, 1, 21, 40, tzinfo=UTC))
-            self.assertEqual(take(700), refused)
-            self.assertEqual([take(1299), take(1299, right=True)], [refused, refused])
-            self.assertEqual([take(1300), take(1300, right=True)], [("wrong", None), ("in", None)])
-        self.assertEqual(len(log.output), 1)
-
-    def test_27_many_tries_at_once_do_not_slip_past(self):
-        self.start(  # slow to count, so that tries that don't wait for each other would meet
-            "import datetime, time, receiver.tries\n"
-            "class Slow(datetime.datetime):\n"
-            "    def __sub__(self, other): time.sleep(0.01); return super().__sub__(other)\n"
-            "receiver.tries.datetime = Slow"
-        )
-        self.assertEqual(self.ask("/code/maybe", method="POST")[0], 404)
-        self.assertEqual(self.ask("/code/right", method="POST")[2], b'{"answer": "in", "until": null}')
-        with ThreadPoolExecutor(20) as pool:
-            answers = [json.loads(answer[2])["answer"] for answer in
-                       pool.map(lambda _: self.ask("/code/wrong", method="POST"), range(20))]
-        self.assertEqual((answers.count("wrong"), answers.count("refused")), (9, 11))
-        self.assertIn(b'"refused"', self.ask("/code/right", method="POST")[2])
-
     def test_28_the_day_gives_each_gap_over_ten_minutes_counted_from_every_picture(self):
         self.start(CLOCK_STOPPED)
         cameras = {
@@ -748,7 +714,7 @@ class ReceiverTest(unittest.TestCase):
         self.assertEqual(setup["picturesAt"], [self.newest()["receivedAt"]], "when it came, and nothing else of it")
 
         picture = f"/cameras/cam-1/pictures/{self.newest()['id']}"
-        for path in (picture, "/cameras/cam-1/newest", "/cameras/cam-1/setup", "/cameras/cam-1/day", "/code/right"):
+        for path in (picture, "/cameras/cam-1/newest", "/cameras/cam-1/setup", "/cameras/cam-1/day"):
             for method in ("GET", "POST"):
                 self.assertEqual(self.ask(path, name, method)[0], 401, path)
         self.assertEqual(self.ask("/cameras/cam-2/pass", name, "POST")[0], 401)
@@ -894,7 +860,7 @@ class ReceiverTest(unittest.TestCase):
             return len(asked)
 
         settings = SimpleNamespace(app="https://app.example.no", key=KEY, minutes=10, cameras={"cam-1": PASSWORD})
-        with patch("receiver.store.datetime", clock), patch("receiver.watch.ask_app", ask), \
+        with patch("receiver.store.datetime", clock), patch("receiver.app.ask_app", ask), \
                 patch("receiver.watch.time.monotonic", lambda: ticks[0]), self.assertLogs(level="INFO") as log:
             store = Store(self.folder / "data", settings.cameras)
             watch = Watch(settings, store)

@@ -7,9 +7,11 @@ import sys
 import urllib.error
 import urllib.request
 from http.client import HTTPException
+from typing import NamedTuple
 from urllib.parse import urlsplit
 
 TIMEOUT = 15  # seconds: the app may have to wake its database
+OFTEN, SELDOM = 30, 15 * 60  # seconds between the tries to tell the app something
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -41,6 +43,38 @@ def ask_app(app, key, path, body=None):
     )
     with urllib.request.build_opener(_NoRedirect).open(request, timeout=TIMEOUT) as answer:
         return json.load(answer)
+
+
+class Said(NamedTuple):
+    """What became of telling the app something. `why` is None when the app has taken it."""
+
+    why: str | None
+    answer: dict = {}
+    is_hopeless: bool = False  # it says so every time, until somebody changes a setting
+
+
+def _is_other_camera(error):
+    """An app from before what it is told answers 404 too, but not with this."""
+    try:
+        with error:
+            return error.code == 404 and json.load(error) == {"error": "unknown camera"}
+    except (OSError, HTTPException, ValueError):
+        return False
+
+
+def tell(settings, path, body, yes="told"):
+    """Tells the app once. It has taken it when its answer has `yes` as true: until then it is for the caller to tell it again."""
+    try:
+        answer = ask_app(settings.app, settings.key, path, body)
+    except urllib.error.HTTPError as error:
+        if _is_other_camera(error):
+            return Said("the app shows another camera", is_hopeless=True)
+        return Said(f"the app answered {error.code}")
+    except (OSError, HTTPException, ValueError) as error:  # ValueError: it is not JSON
+        return Said(f"no answer: {type(error).__name__} {getattr(error, 'reason', '')}".strip())
+    if not isinstance(answer, dict):
+        return Said("the answer is not the app's")
+    return Said(None if answer.get(yes) is True else "the answer is not the app's", answer)
 
 
 def refusal(app, key):

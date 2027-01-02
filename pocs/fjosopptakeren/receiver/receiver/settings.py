@@ -31,6 +31,7 @@ class Settings:
     app: str | None  # None: no alerts are sent
     minutes: int  # without a picture, before an alert
     look: Look | None  # None: no picture is sent to a model
+    dollars_a_day: float  # the most the looking may cost, also while it is off
 
 
 def _filled(value):
@@ -143,6 +144,7 @@ def load(path):
     _, http_address = _section(raw, "http", 8080)
     passive_address, passive_ports = _passive(ftp)
     app, minutes = _alerts(raw.get("alerts", {}))
+    look = raw.get("look", {})
     return Settings(
         key=raw["key"],
         cameras=cameras,
@@ -153,5 +155,6 @@ def load(path):
         passive_ports=passive_ports,
         app=app,
         minutes=minutes,
-        look=_look(raw.get("look", {})),
+        look=_look(look),
+        dollars_a_day=look.get("dollars_a_day", 1),
     )

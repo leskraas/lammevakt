@@ -1,31 +1,18 @@
-import json
 import logging
 import sqlite3
 import time
-import urllib.error
 from datetime import UTC, datetime, timedelta
-from http.client import HTTPException
 
-from .app import ask_app
+from .app import OFTEN, SELDOM, tell
 from .store import Gap, as_text
 
 START = 60  # seconds before the first look, so that a camera that sends has had time to do it
 LOOK = 10  # seconds between the looks
-OFTEN, SELDOM = 30, 15 * 60  # seconds between the tries, in the first hour and after it: the app asks its database each time
-HOUR, DAY = timedelta(hours=1), timedelta(days=1)
+HOUR, DAY = timedelta(hours=1), timedelta(days=1)  # it tries often in the first hour: the app asks its database each time
 
 
 def _between(start, end):
     return datetime.fromisoformat(end) - datetime.fromisoformat(start)
-
-
-def _is_other_camera(error):
-    """An app from before its alerts answers 404 too, but not with this."""
-    try:
-        with error:
-            return error.code == 404 and json.load(error) == {"error": "unknown camera"}
-    except (OSError, HTTPException, ValueError):
-        return False
 
 
 class Watch:
@@ -107,19 +94,9 @@ class Watch:
             logging.info("alert asked for %s", about)
         elif started + LOOK / 2 < self._next_try[camera]:
             return
-        wait = OFTEN if for_long < HOUR else SELDOM
-        try:
-            answer = ask_app(self._settings.app, self._settings.key, "/varsel",
-                             {"camera": camera, "from": gap.start, "to": gap.end, "minutes": self._settings.minutes})
-            why = None if isinstance(answer, dict) and answer.get("told") is True else "the answer is not the app's"
-        except urllib.error.HTTPError as error:
-            why = f"the app answered {error.code}"
-            if _is_other_camera(error):  # it says so every time, until the camera is changed in its settings
-                why, wait = "the app shows another camera", SELDOM
-        except (OSError, HTTPException, ValueError) as error:  # ValueError: it is not JSON
-            why = f"no answer: {type(error).__name__} {getattr(error, 'reason', '')}".strip()
-        self._next_try[camera] = started + wait
-        if why:
-            return logging.warning("alert not taken %s: %s", about, why)
+        said = tell(self._settings, "/varsel", {"camera": camera, "from": gap.start, "to": gap.end, "minutes": self._settings.minutes})
+        self._next_try[camera] = started + (OFTEN if for_long < HOUR and not said.is_hopeless else SELDOM)
+        if said.why:
+            return logging.warning("alert not taken %s: %s", about, said.why)
         logging.info("alert taken %s", about)
         self._keep(camera, gap._replace(told=True))

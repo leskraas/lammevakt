@@ -235,14 +235,6 @@ curl -H "Authorization: Bearer $KEY" http://127.0.0.1:8080/cameras/cam-1/newest
 `POST /cameras/cam-1/pass` with `{"host": "<the receiver's name>", "app": "<the app's address>"}` gives `{"address": "…", "pass": "…"}`,
 `400` without both of them, or `409` without a `passive_address`. For 15 minutes, or until a restart, the pass opens `GET /kamera/pass`: the upload account and its logins.
 
-After a try of the farm's code an app from before #201 sends `POST /code/right` or `POST /code/wrong`, never the code itself:
-
-| Answer | Means |
-| --- | --- |
-| `200 {"answer": "in", "until": null}` | let the phone in |
-| `200 {"answer": "wrong", "until": null}` | it was wrong, and has been counted |
-| `200 {"answer": "refused", "until": "2027-04-07T01:22:20.000Z"}` | too many wrong ones: no code is taken before `until` |
-
 ### Alerts
 
 With `app` under `[alerts]` in its settings the receiver watches for silence (`receiver/receiver/watch.py`): a minute after it starts, and then every

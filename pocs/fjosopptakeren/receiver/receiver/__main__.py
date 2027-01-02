@@ -5,8 +5,8 @@ import threading
 
 from .access import Access
 from .ftp import ftp_server
-from .lambings import Lambings
-from .look import Looking
+from .lambings import Clock, Lambings
+from .look import Looking, Looks
 from .progress import Progress
 from .settings import load
 from .store import Store
@@ -24,8 +24,9 @@ def main():
         access = Access(settings.data)
         lambings = Lambings(settings.data)
         watch = Watch(settings, store)
-        looking = Looking(settings, store) if settings.look and settings.app else None
-        web = web_server(settings, store, progress, access, lambings)
+        looks = Looks(settings.data, is_on=bool(settings.look and settings.app))
+        looking = Looking(settings, store, looks) if settings.look and settings.app else None
+        web = web_server(settings, store, progress, access, lambings, looks)
         ftp = ftp_server(settings, store, progress)
     except (OSError, ValueError, sqlite3.Error) as error:
         sys.exit(f"receiver not started: {error}")
@@ -33,6 +34,7 @@ def main():
     logging.getLogger("pyftpdlib").setLevel(logging.WARNING)
     if settings.app:
         threading.Thread(target=watch.run, daemon=True).start()
+        threading.Thread(target=Clock(settings, lambings).run, daemon=True).start()
     else:
         logging.warning("no alerts are sent: write the app's address, app = \"https://...\", under [alerts] in the settings")
     if looking:
