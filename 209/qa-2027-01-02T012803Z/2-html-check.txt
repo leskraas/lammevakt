@@ -1,0 +1,34 @@
+html files 63 data-screen 182 data-to-state 25
+requests out of the page (all blocked): 0 []
+problems [["fodselsuret-kode.feil.html",0,0,["action=javascript:throw new Error('A React form was unexpectedly su"],51],["fodselsuret-kode.html",0,0,["action=javascript:throw new Error('React form unexpectedly submitte"],76],["fodselsuret.html",0,0,["action=javascript:throw new Error('A React form was unexpectedly su"],294],["fodselsuret.tom.html",0,0,["action=javascript:throw new Error('A React form was unexpectedly su"],102]]
+visible links/buttons that lead nowhere on a still page:
+bilder.html: Til 03:09 | Neste | Måtte hjelpe 03:10:12 | Lam født 03:10:12
+eks.steg-2.html: Stemmer ikke
+eks.steg-3.html: Stemmer ikke
+eks.steg-5.html: Ikke lam
+eks.steg-7.html: Ferdig
+fjoset-blind.html: Måtte hjelpe | Lam født nå
+fjoset.html: Måtte hjelpe
+fjoset.ingen-kontakt.html: Prøv igjen | Måtte hjelpe | Lam født nå
+fjoset.merket.html: Måtte hjelpe | Lam født nå
+fjoset.tom.html: Måtte hjelpe | Lam født nå
+fodselsuret-fodsel.ferdig.html: Angre «Ferdig» 02:22
+fodselsuret-fodsel.html: Endre tid, Fødsel i gang | Endre tid, Vannblære | Endre tid, Lam født, lam 1 | Lukk, Lam født, lam 2 | −5 min | −1 min | Lagre tid | Angre «Lam født» 05:54
+fodselsuret.html: Ferdig, Søye 2417 | Vannblære, Søye 2417 | Lam født, Søye 2417 | Ferdig, Binge 3 | Vannblære 04:47, Binge 3 | Lam født, 2 lam 05:54, Binge 3 | Fødsel i gang
+fodselsuret.tom.html: Fødsel i gang
+folk-inviter.html: Send lenke i stedet
+folk.fjernet.html: Fjern: Per
+folk.html: Fjern: Per
+kamera-leter.funnet.html: Skriv adressen | Kopier svaret
+kamera-leter.ikke-funnet.html: Let igjen | Kopier svaret
+kamera-passord.html: Kopier svaret
+kamera-pc.steg-1.html: Kopier Preset
+kamera-pc.steg-2.html: Kopier FTP server | Kopier Port | Kopier Mode | Kopier Username | Kopier Password
+kamera-pc.steg-3.html: Kopier Sensitivity | Kopier Trigger interval | Kopier Snap interval
+kamera-pc.steg-4.html: 5 sek | 10 sek | 15 sek | 30 sek | Kopier Manual snap quality | Kopier Pictures save to | Kopier Capture interval
+kamera-ser.html: Kopier svaret
+kamera-ser.logget-inn.html: Venter | Kopier svaret
+natta.html: Vis fire timer til
+pc-ny.html: Kopier adressen
+slipp-inn.html: Nei
+varsler.paa.html: Prøv varselet

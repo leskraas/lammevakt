@@ -1,0 +1,12 @@
+### main, round 1: --repeat-each 6 --workers 2 (load 1.37)
+  2 failed
+  4 passed (14.9s)
+### main, round 2: --repeat-each 6 --workers 2 (load 1.35)
+  4 failed
+  2 passed (13.4s)
+### head, round 1: --repeat-each 6 --workers 2 (load 1.85)
+  5 failed
+  1 passed (12.4s)
+### head, round 2: --repeat-each 6 --workers 2 (load 2.02)
+  3 failed
+  3 passed (13.5s)

@@ -1,0 +1,4 @@
+after all runs of screens.sh: processes still running (zombies left out) and TCP ports listening
+live: 0
+listening: [2024, 37949, 44627]
+git status of the clean clone:

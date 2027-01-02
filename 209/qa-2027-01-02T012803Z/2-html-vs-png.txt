@@ -1,0 +1,16 @@
+saved page against its picture, worst first (share of pixels that differ):
+0.0109 kamera-ser.logget-inn 
+0.0101 kamera-ser.full 
+0.0021 natta.full 
+0.0018 fjoset.merket 
+0.0018 fjoset.full 
+0.0016 kamera-pc.full 
+0.0015 kamera-status.full 
+0.0015 kamera-pc.steg-5 
+0.0015 kamera-koble.full 
+0.0011 eks.steg-7 
+0.0010 eks.steg-8 
+0.0009 eks.steg-5 
+0.0009 bilder.full 
+0.0006 eks.full 
+0.0006 eks.steg-3 

@@ -1,0 +1,1 @@
+scripts/check-pocs.sh fodselsuret nytt-lam exit 0 after 293s

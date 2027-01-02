@@ -1,0 +1,32 @@
+### PR head 85e0057d041521607db9acd306283dd3c1c7efda: e2e/access.spec.ts:385, alone, 6 times
+  ✘  1 e2e/access.spec.ts:385:1 › without a name a phone with the farm’s code sees the barn for an hour, and decides nothing about who is in (2.9s)
+  ✘  2 e2e/access.spec.ts:385:1 › without a name a phone with the farm’s code sees the barn for an hour, and decides nothing about who is in (2.9s)
+  ✘  3 e2e/access.spec.ts:385:1 › without a name a phone with the farm’s code sees the barn for an hour, and decides nothing about who is in (2.9s)
+  ✘  4 e2e/access.spec.ts:385:1 › without a name a phone with the farm’s code sees the barn for an hour, and decides nothing about who is in (3.0s)
+  ✘  5 e2e/access.spec.ts:385:1 › without a name a phone with the farm’s code sees the barn for an hour, and decides nothing about who is in (2.9s)
+  ✘  6 e2e/access.spec.ts:385:1 › without a name a phone with the farm’s code sees the barn for an hour, and decides nothing about who is in (2.8s)
+    - Expected  - 1
+    + Received  + 0
+        "GET",
+    > 408 |   expect(theirs.map(({ method }) => method).sort(), 'invite, ask who waits, let in, the list, remove').toEqual(['GET', 'POST', 'POST', 'POST', 'POST'])
+    - Expected  - 2
+    + Received  + 0
+    -   "GET",
+    > 408 |   expect(theirs.map(({ method }) => method).sort(), 'invite, ask who waits, let in, the list, remove').toEqual(['GET', 'POST', 'POST', 'POST', 'POST'])
+    - Expected  - 1
+    + Received  + 0
+        "GET",
+    > 408 |   expect(theirs.map(({ method }) => method).sort(), 'invite, ask who waits, let in, the list, remove').toEqual(['GET', 'POST', 'POST', 'POST', 'POST'])
+    - Expected  - 1
+    + Received  + 0
+        "GET",
+    > 408 |   expect(theirs.map(({ method }) => method).sort(), 'invite, ask who waits, let in, the list, remove').toEqual(['GET', 'POST', 'POST', 'POST', 'POST'])
+    - Expected  - 1
+    + Received  + 0
+        "GET",
+    > 408 |   expect(theirs.map(({ method }) => method).sort(), 'invite, ask who waits, let in, the list, remove').toEqual(['GET', 'POST', 'POST', 'POST', 'POST'])
+    - Expected  - 1
+    + Received  + 0
+        "GET",
+    > 408 |   expect(theirs.map(({ method }) => method).sort(), 'invite, ask who waits, let in, the list, remove').toEqual(['GET', 'POST', 'POST', 'POST', 'POST'])
+  6 failed

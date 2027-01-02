@@ -1,0 +1,13 @@
+== SIGTERM to the script's pid only, 20 s into the pictures
+live while running: 60
+script exit 1 after 0s
+live after: 0
+== SIGINT to the script's pid only, 20 s into the pictures -- discard: a background job of this shell ignores SIGINT, so the signal never arrived; see the Ctrl-C run below
+live while running: 60
+script exit 0 after 46s
+live after: 0
+== SIGINT to the process group (Ctrl-C), 20 s into the pictures
+live while running: 60
+script exit 1 after 0.3s
+live after: 0
+

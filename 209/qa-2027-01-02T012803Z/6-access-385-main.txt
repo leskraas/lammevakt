@@ -1,0 +1,16 @@
+### origin/main 7933337b954f37941d461e673bd540c505514a1c, clean clone: pnpm exec playwright test e2e/access.spec.ts:385 --repeat-each 3 --workers 1
+  ✓  1 e2e/access.spec.ts:385:1 › without a name a phone with the farm’s code sees the barn for an hour, and decides nothing about who is in (3.7s)
+  ✓  2 e2e/access.spec.ts:385:1 › without a name a phone with the farm’s code sees the barn for an hour, and decides nothing about who is in (3.9s)
+  ✘  3 e2e/access.spec.ts:385:1 › without a name a phone with the farm’s code sees the barn for an hour, and decides nothing about who is in (2.4s)
+    Error: invite, ask who waits, let in, the list, remove
+    - Expected  - 1
+    + Received  + 0
+    -   "GET",
+        "POST",
+        "POST",
+        "POST",
+        "POST",
+        at /tmp/claude-0/s/739560442316/scratchpad/run/qa209-main/pocs/fjosopptakeren/e2e/access.spec.ts:408:104
+    Error Context: test-results/access-without-a-name-a-ph-fccb0-des-nothing-about-who-is-in-repeat2/error-context.md
+  1 failed
+  2 passed (12.2s)

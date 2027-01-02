@@ -1,0 +1,339 @@
+screens.json has 29 screens. PNG: 63 mobile, 63 desktop. HTML: 63. Every PNG is 390 or 1440 wide.
+routes in the two apps' routers that draw a page: /inn / /natta /natta/$ten /merkinger /tall /garden /kameraet /kamera /kamera/pc /varsler /folk /folk/inviter /folk/pc /slipp-inn /se-en-natt; Fødselsuret / /fodsel/$id /ferdige; the receiver's /kamera. All are in screens.json.
+[
+  {
+    "id": "velkommen",
+    "title": "Velkommen",
+    "route": "/inn"
+  },
+  {
+    "id": "lenke-brukt",
+    "title": "Lenka er brukt",
+    "route": "/inn"
+  },
+  {
+    "id": "bare-navn",
+    "title": "Alt inne med gårdens kode",
+    "route": "/inn"
+  },
+  {
+    "id": "alt-med",
+    "title": "Er du alt med?",
+    "route": "/inn"
+  },
+  {
+    "id": "hjem",
+    "title": "Hjem-skjermen",
+    "route": "/inn"
+  },
+  {
+    "id": "ute",
+    "title": "Ikke med lenger",
+    "route": "/inn"
+  },
+  {
+    "id": "fjoset",
+    "title": "Fjøset",
+    "route": "/"
+  },
+  {
+    "id": "fjoset-blind",
+    "title": "Ser ikke fjøset",
+    "route": "/"
+  },
+  {
+    "id": "natta",
+    "title": "Natta",
+    "route": "/natta"
+  },
+  {
+    "id": "bilder",
+    "title": "Bilde for bilde",
+    "route": "/natta/$ten"
+  },
+  {
+    "id": "merkinger",
+    "title": "Merkinger",
+    "route": "/merkinger"
+  },
+  {
+    "id": "tall",
+    "title": "Tall for 7 dager",
+    "route": "/tall"
+  },
+  {
+    "id": "garden",
+    "title": "Gården",
+    "route": "/garden"
+  },
+  {
+    "id": "kamera-status",
+    "title": "Kameraet",
+    "route": "/kameraet"
+  },
+  {
+    "id": "kamera-koble",
+    "title": "Koble til kamera",
+    "route": "/kamera"
+  },
+  {
+    "id": "kamera-pc",
+    "title": "Bruk en PC",
+    "route": "/kamera/pc"
+  },
+  {
+    "id": "kamera-leter",
+    "title": "Finn kameraet",
+    "route": "/kamera på mottakeren"
+  },
+  {
+    "id": "kamera-passord",
+    "title": "Passordet til kameraet",
+    "route": "/kamera på mottakeren"
+  },
+  {
+    "id": "kamera-ser",
+    "title": "Bilde fra kameraet",
+    "route": "/kamera på mottakeren"
+  },
+  {
+    "id": "varsler",
+    "title": "Varsler",
+    "route": "/varsler"
+  },
+  {
+    "id": "folk",
+    "title": "Hvem er med",
+    "route": "/folk"
+  },
+  {
+    "id": "folk-inviter",
+    "title": "Inviter noen",
+    "route": "/folk/inviter"
+  },
+  {
+    "id": "pc-ny",
+    "title": "PC eller ny telefon",
+    "route": "/folk/pc"
+  },
+  {
+    "id": "slipp-inn",
+    "title": "Slipp inn",
+    "route": "/slipp-inn"
+  },
+  {
+    "id": "eks",
+    "title": "Se en natt",
+    "route": "/se-en-natt"
+  },
+  {
+    "id": "fodselsuret",
+    "title": "Fødselsuret: i gang",
+    "route": "Fødselsuret /"
+  },
+  {
+    "id": "fodselsuret-kode",
+    "title": "Fødselsuret: gårdskoden",
+    "route": "Fødselsuret /"
+  },
+  {
+    "id": "fodselsuret-fodsel",
+    "title": "Fødselsuret: én fødsel",
+    "route": "Fødselsuret /fodsel/$id"
+  },
+  {
+    "id": "fodselsuret-ferdige",
+    "title": "Fødselsuret: ferdige",
+    "route": "Fødselsuret /ferdige"
+  }
+]
+alt-med.full.desktop.png
+alt-med.full.mobile.png
+alt-med.html
+alt-med.tall.desktop.png
+alt-med.tall.html
+alt-med.tall.mobile.png
+bare-navn.full.desktop.png
+bare-navn.full.mobile.png
+bare-navn.html
+bilder.full.desktop.png
+bilder.full.mobile.png
+bilder.html
+eks.full.desktop.png
+eks.full.mobile.png
+eks.html
+eks.steg-2.desktop.png
+eks.steg-2.html
+eks.steg-2.mobile.png
+eks.steg-3.desktop.png
+eks.steg-3.html
+eks.steg-3.mobile.png
+eks.steg-4.desktop.png
+eks.steg-4.html
+eks.steg-4.mobile.png
+eks.steg-5.desktop.png
+eks.steg-5.html
+eks.steg-5.mobile.png
+eks.steg-6.desktop.png
+eks.steg-6.html
+eks.steg-6.mobile.png
+eks.steg-7.desktop.png
+eks.steg-7.html
+eks.steg-7.mobile.png
+eks.steg-8.desktop.png
+eks.steg-8.html
+eks.steg-8.mobile.png
+fjoset-blind.full.desktop.png
+fjoset-blind.full.mobile.png
+fjoset-blind.html
+fjoset.full.desktop.png
+fjoset.full.mobile.png
+fjoset.html
+fjoset.ingen-kontakt.desktop.png
+fjoset.ingen-kontakt.html
+fjoset.ingen-kontakt.mobile.png
+fjoset.merket.desktop.png
+fjoset.merket.html
+fjoset.merket.mobile.png
+fjoset.tom.desktop.png
+fjoset.tom.html
+fjoset.tom.mobile.png
+fodselsuret-ferdige.full.desktop.png
+fodselsuret-ferdige.full.mobile.png
+fodselsuret-ferdige.html
+fodselsuret-ferdige.tom.desktop.png
+fodselsuret-ferdige.tom.html
+fodselsuret-ferdige.tom.mobile.png
+fodselsuret-fodsel.ferdig.desktop.png
+fodselsuret-fodsel.ferdig.html
+fodselsuret-fodsel.ferdig.mobile.png
+fodselsuret-fodsel.full.desktop.png
+fodselsuret-fodsel.full.mobile.png
+fodselsuret-fodsel.html
+fodselsuret-kode.feil.desktop.png
+fodselsuret-kode.feil.html
+fodselsuret-kode.feil.mobile.png
+fodselsuret-kode.full.desktop.png
+fodselsuret-kode.full.mobile.png
+fodselsuret-kode.html
+fodselsuret.full.desktop.png
+fodselsuret.full.mobile.png
+fodselsuret.html
+fodselsuret.tom.desktop.png
+fodselsuret.tom.html
+fodselsuret.tom.mobile.png
+folk-inviter.full.desktop.png
+folk-inviter.full.mobile.png
+folk-inviter.html
+folk.fjernet.desktop.png
+folk.fjernet.html
+folk.fjernet.mobile.png
+folk.full.desktop.png
+folk.full.mobile.png
+folk.html
+garden.full.desktop.png
+garden.full.mobile.png
+garden.html
+hjem.full.desktop.png
+hjem.full.mobile.png
+hjem.html
+kamera-koble.full.desktop.png
+kamera-koble.full.mobile.png
+kamera-koble.html
+kamera-koble.tom.desktop.png
+kamera-koble.tom.html
+kamera-koble.tom.mobile.png
+kamera-leter.full.desktop.png
+kamera-leter.full.mobile.png
+kamera-leter.funnet.desktop.png
+kamera-leter.funnet.html
+kamera-leter.funnet.mobile.png
+kamera-leter.html
+kamera-leter.ikke-funnet.desktop.png
+kamera-leter.ikke-funnet.html
+kamera-leter.ikke-funnet.mobile.png
+kamera-passord.full.desktop.png
+kamera-passord.full.mobile.png
+kamera-passord.html
+kamera-pc.full.desktop.png
+kamera-pc.full.mobile.png
+kamera-pc.html
+kamera-pc.steg-1.desktop.png
+kamera-pc.steg-1.html
+kamera-pc.steg-1.mobile.png
+kamera-pc.steg-2.desktop.png
+kamera-pc.steg-2.html
+kamera-pc.steg-2.mobile.png
+kamera-pc.steg-3.desktop.png
+kamera-pc.steg-3.html
+kamera-pc.steg-3.mobile.png
+kamera-pc.steg-4.desktop.png
+kamera-pc.steg-4.html
+kamera-pc.steg-4.mobile.png
+kamera-pc.steg-5.desktop.png
+kamera-pc.steg-5.html
+kamera-pc.steg-5.mobile.png
+kamera-ser.full.desktop.png
+kamera-ser.full.mobile.png
+kamera-ser.html
+kamera-ser.logget-inn.desktop.png
+kamera-ser.logget-inn.html
+kamera-ser.logget-inn.mobile.png
+kamera-status.full.desktop.png
+kamera-status.full.mobile.png
+kamera-status.html
+kamera-status.ingen-bilder.desktop.png
+kamera-status.ingen-bilder.html
+kamera-status.ingen-bilder.mobile.png
+kamera-status.tom.desktop.png
+kamera-status.tom.html
+kamera-status.tom.mobile.png
+lenke-brukt.full.desktop.png
+lenke-brukt.full.mobile.png
+lenke-brukt.html
+merkinger.full.desktop.png
+merkinger.full.mobile.png
+merkinger.html
+merkinger.tom.desktop.png
+merkinger.tom.html
+merkinger.tom.mobile.png
+natta.full.desktop.png
+natta.full.mobile.png
+natta.html
+natta.tom.desktop.png
+natta.tom.html
+natta.tom.mobile.png
+pc-ny.full.desktop.png
+pc-ny.full.mobile.png
+pc-ny.html
+screens.json
+slipp-inn.full.desktop.png
+slipp-inn.full.mobile.png
+slipp-inn.html
+tall.full.desktop.png
+tall.full.mobile.png
+tall.html
+tall.tom.desktop.png
+tall.tom.html
+tall.tom.mobile.png
+ute.full.desktop.png
+ute.full.mobile.png
+ute.html
+varsler.full.desktop.png
+varsler.full.mobile.png
+varsler.html
+varsler.paa.desktop.png
+varsler.paa.html
+varsler.paa.mobile.png
+varsler.sperret.desktop.png
+varsler.sperret.html
+varsler.sperret.mobile.png
+velkommen.full.desktop.png
+velkommen.full.mobile.png
+velkommen.html
+velkommen.invitert.desktop.png
+velkommen.invitert.html
+velkommen.invitert.mobile.png
+velkommen.ny.desktop.png
+velkommen.ny.html
+velkommen.ny.mobile.png

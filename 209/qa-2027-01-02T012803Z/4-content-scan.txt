@@ -1,0 +1,9 @@
+## strings searched in every .html and screens.json (data: URIs removed first)
+key/token words : none
+e-mail : none
+machine path : none
+ip : {'192.168.8.50:88': 10, '192.168.50.1': 6, '192.168.50.20:88': 6}
+local port : none
+43-char secret (invitation shape) : none
+http url : none
+passwords : {'made-up': 1}
