@@ -179,6 +179,22 @@ button.lv-slip, a.lv-slip { transition: transform .45s var(--spring); } button.l
 @keyframes lv-shine { 0%, 100% { opacity: 0; } 20%, 80% { opacity: 1; } }
 @keyframes lv-turn { to { transform: rotate(360deg); } }
 
+/* A sheet over the page: a dialog of the browser's own. */
+.lv-over-page { position: fixed; z-index: 10; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: inherit; } .lv-over-page::backdrop { background: none; }
+.lv-scrim { position: absolute; inset: 0; background: #0009; opacity: 0; }
+.lv-sheet { position: absolute; inset: auto 0 0; max-width: 600px; max-height: 100%; margin: 0 auto; padding: 0 16px calc(20px + env(safe-area-inset-bottom)); border-radius: 30px 30px 0 0; background: #1a2023; box-shadow: inset 0 1px 0 #ffffff47, 0 60px 0 #1a2023; line-height: 1.4; outline: none; overflow: hidden auto; overscroll-behavior: contain; }
+.lv-handle { margin: 0 -16px; padding: 2px 0 4px; cursor: grab; touch-action: none; }
+.lv-grab { display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: #ffffff55; border-block: 12px solid #0000; box-sizing: content-box; background-clip: padding-box; }
+.lv-sheet label { display: block; font-weight: 600; } .lv-sheet .lv-field { margin-top: 8px; font-weight: 400; } .lv-form { display: grid; gap: 12px; }
+
+/* The births: the time of a step, their rows, and the bars of the season */
+.lv-when { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 8px; } .lv-when .lv-field { margin: 0 !important; padding: 0 10px; text-align: center; } .lv-when [aria-invalid=true] { border: 2px solid var(--text); } .lv-when .lv-btn { padding-inline: 6px; }
+.lv-much { flex: none !important; } .lv-named { align-items: flex-start; font-size: inherit; } .lv-named .lv-say { flex: 1; min-width: min(100%, 180px); overflow-wrap: anywhere; } .lv-named .lv-word { margin-top: -8px; }
+.lv-times time { flex: none; min-width: 48px; color: var(--muted); } .lv-wide-times .lv-times:first-of-type time { min-width: 108px; } .lv-times .lv-word { min-height: 48px; }
+.lv-may { margin-top: 8px; }
+.lv-bars { display: flex; gap: 8px; margin-top: 12px; } .lv-bars > span { flex: 1; min-width: 0; display: grid; grid-template-rows: 104px auto; gap: 8px; align-items: end; text-align: center; } .lv-bars i { min-height: 1px; border-radius: 7px 7px 3px 3px; background: var(--run); }
+.lv-page .lv-bars small { min-height: 1.3em; font-size: 13px; white-space: nowrap; } .lv-bars.lv-many { gap: 2px; } .lv-many i { border-radius: 2px 2px 0 0; } .lv-many small { display: flex; justify-content: center; width: 0; justify-self: center; }
+
 /* A low screen: the picture gives way, still whole, so the number is there without scrolling */
 @media (max-height: 760px) and (max-width: 600px) and (min-width: 281px) and (orientation: portrait) {
   .lv-page .lv-shot { height: min(56.25vw, max(140px, 100dvh - 502px)); aspect-ratio: auto; } .lv-lambing .lv-shot { height: min(56.25vw, max(140px, 100dvh - 502px)); }
@@ -190,8 +206,9 @@ button.lv-slip, a.lv-slip { transition: transform .45s var(--spring); } button.l
   :is(.lv-lambing, .lv-page:has(.lv-far)) .lv-shot .lv-img { width: auto; max-width: 100%; margin-inline: auto; -webkit-mask: linear-gradient(#0000, #000 7%, #000 92%, #0000), linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); -webkit-mask-composite: source-in; mask: linear-gradient(#0000, #000 7%, #000 92%, #0000) intersect, linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); } }
 
 /* 320 px, and 390 px with the text at 200 %: then the page scrolls as one, and only the tabs stay */
-@media (max-width: 350px) { .lv-page :is(.lv-head, .lv-body, .lv-foot) { padding-inline: 12px; } .lv-who { flex-wrap: wrap; } .lv-two .lv-btn { padding-inline: 8px; } .lv-page .lv-strip { padding-inline: 14px; } .lv-body > .lv-pair { min-height: 42px; align-content: flex-start; } }
+@media (max-width: 350px) { .lv-when { grid-template-columns: 1fr 1fr; } .lv-when .lv-field { grid-column: 1 / -1; } .lv-page :is(.lv-head, .lv-body, .lv-foot) { padding-inline: 12px; } .lv-who { flex-wrap: wrap; } .lv-two .lv-btn { padding-inline: 8px; } .lv-page .lv-strip { padding-inline: 14px; } .lv-body > .lv-pair { min-height: 42px; align-content: flex-start; } }
 @media (max-width: 280px) {
+  .lv-times .lv-row { flex-wrap: wrap; } .lv-times time { min-width: 100% !important; } .lv-sheet { padding-inline: 12px; }
   .lv-page { overflow: hidden auto; } .lv-page > .lv-main-part { flex: 1 0 auto; overflow: visible; -webkit-mask: none; mask: none; } .lv-page > :not(.lv-tabs) { overflow-wrap: anywhere; hyphens: auto; }
   .lv-head { flex-wrap: wrap; } .lv-chip { white-space: normal !important; }
   .lv-two, .lv-limit { grid-template-columns: minmax(0, 1fr); } .lv-limit { grid-template-columns: 2fr 1fr; }

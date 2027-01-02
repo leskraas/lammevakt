@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { lambsNow } from '../lambing'
 import { clockOf, useLambings, useLambingSlip } from '../lambings'
 import { MarkButtons, useMarkSlip } from '../MarkButtons'
 import { sendWaiting, useMarks } from '../marks'
@@ -20,7 +21,8 @@ function Page() {
   const alerts = useAlerts()
   const slip = useMarkSlip(ask)
   const lambingSlip = useLambingSlip()
-  const [lambing] = useLambings(seen.said?.underWay)
+  const lambings = useLambings(seen.said?.underWay)
+  const [lambing] = lambings
   const status = statusOf(seen)
   const isSet = seen.said?.alertMinutes !== null // the receiver's word, once it has given it
   // The alert's id is when the gap began. It is known from the phone itself, so «Fjøset» asks nobody for it.
@@ -41,7 +43,7 @@ function Page() {
       again={<Retry ask={() => { sendWaiting(); return ask() }} onGone={toTitle} />}
       noAlertsOn={alerts.on === false || (alerts.on && !isSet) ? alerts.device : undefined}
       isOn={alerts.on}
-      marks={<MarkButtons now={now} />}
+      marks={<MarkButtons now={now} lambs={lambsNow(lambings, now())} />}
     />
   )
 }

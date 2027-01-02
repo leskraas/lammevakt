@@ -2,12 +2,13 @@ import { createServerFn } from '@tanstack/react-start'
 import { lookAtPicture, mayLook } from './claude.server'
 import { setResponseHeader } from '@tanstack/react-start/server'
 import type { Who } from './door.server'
-import { dropMark, forgetPhones, listMarks, storeMark, storePhone } from './db.server'
+import { dropMark, findMark, forgetPhones, listMarks, storeMark, storePhone } from './db.server'
 import { accessOf } from './access.server'
 import { runAction, toTold } from './actions.server'
 import { sendTest } from './alerts.server'
 import { keyPair } from './keyPair.server'
-import { seenBy, type Copied, type Inputs, type Shown } from './lambing'
+import { countSeason, findBorn, listBorn } from './births.server'
+import { joined, seenBy, type Copied, type Inputs, type Shown } from './lambing'
 import { numbers, type Day } from './numbers'
 import { askCamera, farmCamera, helperPageUrl, receiverHost, toTime } from './receiver.server'
 import { isTen } from './times'
@@ -132,37 +133,63 @@ const accessIn = (who: Who | undefined) => (who && 'access' in who ? who.access 
 
 const isId = (id: number) => Number.isInteger(id) && id >= 1 && id < 2 ** 31
 
-/** Stores a mark on the farm's camera, and gives it as the database holds it. The same kind and moment again is the same mark. `insteadOf`: the id of one that «Angre» is taking back, which goes first. Safe to send twice. */
+/** Takes back a mark, and with it the lamb it logged. */
+async function takeBack(id: number, access: number | undefined) {
+  const mark = await findMark(farmCamera(), { id })
+  if (mark?.key && mark.kind === 'lamb') await runAction('take_back', { access: accessOf(access === undefined ? undefined : { access }) }, { key: mark.key })
+  await dropMark(farmCamera(), id) // one without a lamb
+}
+
+/**
+ * Stores a mark on the farm's camera, and gives it as the database holds it. A mark for a lamb logs the lamb too, when the phone has a name to log it in, and
+ * `joined` then says where: «Lam 2 på Binge 3». The same kind and moment again is the same mark. `key`: this tap's own. An open page from before sends
+ * none, and its mark is a mark only. `insteadOf`: the id of one that «Angre» is taking back, which goes first. Safe to send twice.
+ */
 export const saveMark = createServerFn({ method: 'POST' })
-  .validator(({ kind, at, insteadOf }: { kind: Kind; at: number; insteadOf?: number }) => {
+  .validator(({ kind, at, key, insteadOf }: { kind: Kind; at: number; key?: string; insteadOf?: number }) => {
     if (!KINDS.includes(kind) || !Number.isInteger(at) || at <= 0 || at >= Date.UTC(10_000, 0) || (insteadOf !== undefined && !isId(insteadOf))) throw new Error('Not a mark')
-    return { kind, at, insteadOf }
+    return { kind, at, key, insteadOf }
   })
-  .handler(async ({ data, context }): Promise<Mark> => {
-    if (data.insteadOf) await dropMark(farmCamera(), data.insteadOf)
-    return storeMark(farmCamera(), data.kind, data.at, accessIn(context.who))
+  .handler(async ({ data: { kind, at, key, insteadOf }, context }): Promise<Mark & { joined?: string }> => {
+    const access = accessIn(context.who)
+    if (insteadOf) await takeBack(insteadOf, access)
+    if (kind !== 'lamb' || !key || access === undefined) return storeMark(farmCamera(), kind, at, access)
+    const state = await runAction('lamb', { access }, { key, at })
+    const { key: _, ...mark } = (await findMark(farmCamera(), { kind, at, key }))!
+    return { ...mark, joined: joined(state, key) }
   })
 
 /** Every mark on the farm's camera, the newest moment first. */
 export const allMarks = createServerFn().handler((): Promise<Mark[]> => listMarks(farmCamera()))
 
-/** Takes back one mark on the farm's camera. One that is already gone counts as taken back. */
+/** Takes back one mark on the farm's camera, and the lamb it logged. One that is already gone counts as taken back. */
 export const removeMark = createServerFn({ method: 'POST' })
   .validator((id: number) => {
     if (!isId(id)) throw new Error('Not a mark')
     return id
   })
-  .handler(({ data }) => dropMark(farmCamera(), data))
+  .handler(({ data, context }) => takeBack(data, accessIn(context.who)))
 
 /** What a person may do with a lambing from the page. */
 export type Act = { [Name in keyof Inputs]: { action: Name; input: Inputs[Name] } }[keyof Inputs]
 
-/** Runs one action on the lambings as the person who asks (ADR 0005), and gives them as they are then. Safe to send twice. */
+/** Every lambing, the last one to begin first, for «Fødsler». */
+export const births = createServerFn().handler(listBorn)
+/** One lambing with its alerts, or null. */
+export const birth = createServerFn().validator((id: number) => {
+  if (!isId(id)) throw new Error('Not a lambing')
+  return id
+}).handler(({ data }) => findBorn(data))
+/** The numbers of the season. */
+export const season = createServerFn().handler(countSeason)
+
+/** Runs one action on the lambings as the person who asks (ADR 0005), and gives them as they are then. `lambing`: the one that now has the action's key. Safe to send twice. */
 export const act = createServerFn({ method: 'POST' })
   .validator((asked: Act) => asked) // `runAction` checks it
-  .handler(async ({ data: { action, input }, context }): Promise<UnderWay> => {
-    const access = accessOf(context.who)
-    return toTold(await runAction(action, { access }, input), access)
+  .handler(async ({ data: { action, input }, context }): Promise<UnderWay & { lambing?: number }> => {
+    const access = accessOf(context.who), state = await runAction(action, { access }, input)
+    const lambing = 'key' in input ? state.lambings.find(({ steps }) => steps.some(({ key }) => key === input.key))?.id : undefined
+    return { ...toTold(state, access), lambing }
   })
 
 /** What a phone needs to turn alerts on. */

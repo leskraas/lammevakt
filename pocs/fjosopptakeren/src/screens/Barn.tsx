@@ -57,9 +57,10 @@ export function Barn({ status, picture, hours, lambing, slip, again, noAlertsOn,
   )
 }
 
-const LambingRow = ({ id, name, clock }: { id: number; name: string; clock?: Reading }) => (
+/** One lambing under way: its name, its clock and how close the limit is. */
+export const LambingRow = ({ id, name, clock }: { id: number; name: string; clock?: Reading }) => (
   <Way className="lv-slip" to={`/lamming/${id}`}>
-    {clock ? <span className={clock.past ? 'lv-over' : undefined}>{name}: {clock.minutes} min {clock.words}<Limit {...clock} thin /></span> : <span>{name}</span>}
+    {clock ? <span className={clock.past ? 'lv-over' : undefined}>{name}: {clock.long.replaceAll(' ', '\u00a0')} {clock.words}<Limit {...clock} thin /></span> : <span>{name}</span>}
     {chevronRight}
   </Way>
 )
