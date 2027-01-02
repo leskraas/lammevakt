@@ -101,7 +101,7 @@ stops what it starts. It fails when a screen is not taken.
   the same each time, and the apps have names instead of ports. Run it twice and compare with `cmp` after a change. Another Chromium or other fonts give other bytes.
 - Since the clock stands still, what waits for it never comes: Fødselsuret takes no tap for 600 ms after its list changed, so open the link's address instead.
 - The text «made-up» as a password and the QR codes are made for the run, and open nothing.
-- To take some of them while you work, after a build: `SCREENS=<folder> pnpm exec playwright test --config screens.config.ts -g Fødselsuret`, in `pocs/fjosopptakeren`.
+- To take some of them while you work, after a build: `SCREENS_FOLDER=<folder> pnpm exec playwright test --config screens.config.ts -g Fødselsuret`, in `pocs/fjosopptakeren`.
   It takes the others away from the folder, and ends with «Not taken».
 
 ## Cleanup

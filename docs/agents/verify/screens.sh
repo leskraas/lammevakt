@@ -5,8 +5,8 @@
 # screens is in pocs/fjosopptakeren/screens/screens.ts. What it does is in docs/agents/verify/README.md, "The picture script".
 set -euo pipefail
 mkdir -p "${1:?Give the folder the pictures go to}"
-SCREENS="$(cd "$1" && pwd)"
-export SCREENS
+SCREENS_FOLDER="$(cd "$1" && pwd)"
+export SCREENS_FOLDER
 cd "$(dirname "$0")/../../../pocs"
 for app in fjosopptakeren fodselsuret; do
   pnpm --dir "$app" install --frozen-lockfile
@@ -20,6 +20,6 @@ node -e 'process.exit(require("fs").existsSync(require("@playwright/test").chrom
 LEFT=$((390 - SECONDS))
 [ "$LEFT" -gt 0 ] || { echo "The install and the builds took $SECONDS seconds, so there is no time left for the pictures" >&2; exit 1; }
 # It does the same when it is interrupted, so a stop goes on to it.
-node node_modules/@playwright/test/cli.js test --config screens.config.ts --global-timeout "${LEFT}000" & PICTURES=$!
-trap 'kill -INT $PICTURES; wait $PICTURES || true; exit 1' INT TERM
-wait $PICTURES
+node node_modules/@playwright/test/cli.js test --config screens.config.ts --global-timeout "${LEFT}000" & RUN=$!
+trap 'kill -INT $RUN; wait $RUN || true; exit 1' INT TERM
+wait $RUN

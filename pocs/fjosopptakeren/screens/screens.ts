@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path'
 import { chromium, devices, expect, type Browser, type BrowserContext, type Page } from '@playwright/test'
 
 /** Where the pictures go. `docs/agents/verify/screens.sh` gives it. */
-const FOLDER = resolve(process.env.SCREENS ?? 'test-results/screens')
+const FOLDER = resolve(process.env.SCREENS_FOLDER ?? 'test-results/screens')
 /** The moment every picture is taken in, unless its state needs a later one. */
 export const NOW = '2027-04-07T06:12:20+02:00'
 /** `mobile` is an iPhone as the farmer has, and `desktop` a PC with a mouse. */
