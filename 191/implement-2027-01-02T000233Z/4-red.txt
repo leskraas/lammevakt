@@ -1,0 +1,5 @@
+Broken: a saved page keeps what is typed in a password field. What the search for secrets finds in the pages:
+      1 kamera-ser.html:value="made-up"
+      1 kamera-ser.logget-inn.html:value="made-up"
+Restored, in run 1:
+(end)

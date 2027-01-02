@@ -1,0 +1,23 @@
+Broken: the app's server draws by lot as a real one. Run: the whole walk, compared with run 1
+  8 passed (1.2m)
+clean1/folk-inviter.full.desktop.png red3/folk-inviter.full.desktop.png differ: char 113, line 3
+clean1/folk-inviter.full.mobile.png red3/folk-inviter.full.mobile.png differ: char 109, line 4
+clean1/folk-inviter.html red3/folk-inviter.html differ: char 29364, line 3
+clean1/hjem.full.desktop.png red3/hjem.full.desktop.png differ: char 46, line 3
+clean1/hjem.full.mobile.png red3/hjem.full.mobile.png differ: char 47, line 3
+clean1/hjem.html red3/hjem.html differ: char 28807, line 3
+clean1/kamera-leter.funnet.html red3/kamera-leter.funnet.html differ: char 7919, line 107
+clean1/kamera-leter.html red3/kamera-leter.html differ: char 7864, line 107
+clean1/kamera-leter.ikke-funnet.html red3/kamera-leter.ikke-funnet.html differ: char 7880, line 107
+clean1/kamera-passord.html red3/kamera-passord.html differ: char 7890, line 107
+clean1/kamera-ser.html red3/kamera-ser.html differ: char 7900, line 107
+clean1/kamera-ser.logget-inn.html red3/kamera-ser.logget-inn.html differ: char 7900, line 107
+clean1/pc-ny.full.desktop.png red3/pc-ny.full.desktop.png differ: char 14321, line 36
+clean1/pc-ny.full.mobile.png red3/pc-ny.full.mobile.png differ: char 47, line 3
+clean1/pc-ny.html red3/pc-ny.html differ: char 29070, line 3
+clean1/pc-ny.tall.desktop.png red3/pc-ny.tall.desktop.png differ: char 53, line 3
+clean1/pc-ny.tall.html red3/pc-ny.tall.html differ: char 28788, line 3
+clean1/pc-ny.tall.mobile.png red3/pc-ny.tall.mobile.png differ: char 47, line 3
+clean1/slipp-inn.full.desktop.png red3/slipp-inn.full.desktop.png differ: char 47, line 3
+clean1/slipp-inn.full.mobile.png red3/slipp-inn.full.mobile.png differ: char 49, line 3
+clean1/slipp-inn.html red3/slipp-inn.html differ: char 28774, line 3

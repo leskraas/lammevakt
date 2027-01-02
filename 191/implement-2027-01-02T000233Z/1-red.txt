@@ -1,0 +1,5 @@
+Broken: Fødselsuret's server is not stopped. Run: the script’s Playwright walk of Fødselsuret alone, then what is left running
+  ✓  1 screens/fodselsuret.spec.ts:42:3 › Fødselsuret, mobile (8.4s)
+  1 passed (9.0s)
+Sl   /opt/node22/bin/node .output/server/index.mjs
+Sl   /opt/node22/bin/node .output/server/index.mjs

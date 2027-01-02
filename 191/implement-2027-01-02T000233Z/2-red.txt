@@ -1,0 +1,4 @@
+Broken: «Tall for 7 dager» is not taken. Run: bash docs/agents/verify/screens.sh
+Error: Not taken: tall.full.mobile.png, tall.full.desktop.png, tall.html
+  8 passed (1.2m)
+exit 1

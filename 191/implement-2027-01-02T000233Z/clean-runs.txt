@@ -1,0 +1,10 @@
+clean checkout of 20e8987
+run 1: exit 0 after 74 s, 190 files
+run 2: exit 0 after 77 s, 190 files
+run 3: exit 0 after 77 s, 190 files
+cmp of run 1 with runs 2 and 3: a line above this one is a file that differs
+git status: 0 changed files
+mobile 63 pictures, widths {390}
+desktop 63 pictures, widths {1440}
+29 screens; 63 pages
+left running: 0

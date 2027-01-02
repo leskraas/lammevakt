@@ -1,0 +1,147 @@
+[
+  {
+    "id": "velkommen",
+    "title": "Velkommen",
+    "route": "/inn"
+  },
+  {
+    "id": "lenke-brukt",
+    "title": "Lenka er brukt",
+    "route": "/inn"
+  },
+  {
+    "id": "bare-navn",
+    "title": "Alt inne med gårdens kode",
+    "route": "/inn"
+  },
+  {
+    "id": "pc-ny",
+    "title": "Er du alt med?",
+    "route": "/inn"
+  },
+  {
+    "id": "hjem",
+    "title": "Hjem-skjermen",
+    "route": "/inn"
+  },
+  {
+    "id": "ute",
+    "title": "Ikke med lenger",
+    "route": "/inn"
+  },
+  {
+    "id": "fjoset",
+    "title": "Fjøset",
+    "route": "/"
+  },
+  {
+    "id": "fjoset-blind",
+    "title": "Ser ikke fjøset",
+    "route": "/"
+  },
+  {
+    "id": "natta",
+    "title": "Natta",
+    "route": "/natta"
+  },
+  {
+    "id": "bilder",
+    "title": "Bilde for bilde",
+    "route": "/natta/$ten"
+  },
+  {
+    "id": "merkinger",
+    "title": "Merkinger",
+    "route": "/merkinger"
+  },
+  {
+    "id": "tall",
+    "title": "Tall for 7 dager",
+    "route": "/tall"
+  },
+  {
+    "id": "garden",
+    "title": "Gården",
+    "route": "/garden"
+  },
+  {
+    "id": "kamera-status",
+    "title": "Kameraet",
+    "route": "/kameraet"
+  },
+  {
+    "id": "kamera-koble",
+    "title": "Koble til kamera",
+    "route": "/kamera"
+  },
+  {
+    "id": "kamera-pc",
+    "title": "Bruk en PC",
+    "route": "/kamera/pc"
+  },
+  {
+    "id": "kamera-leter",
+    "title": "Finn kameraet",
+    "route": "/kamera på mottakeren"
+  },
+  {
+    "id": "kamera-passord",
+    "title": "Passordet til kameraet",
+    "route": "/kamera på mottakeren"
+  },
+  {
+    "id": "kamera-ser",
+    "title": "Bilde fra kameraet",
+    "route": "/kamera på mottakeren"
+  },
+  {
+    "id": "varsler",
+    "title": "Varsler",
+    "route": "/varsler"
+  },
+  {
+    "id": "folk",
+    "title": "Hvem er med",
+    "route": "/folk"
+  },
+  {
+    "id": "folk-inviter",
+    "title": "Inviter noen",
+    "route": "/folk/inviter"
+  },
+  {
+    "id": "folk-pc",
+    "title": "PC eller ny telefon",
+    "route": "/folk/pc"
+  },
+  {
+    "id": "slipp-inn",
+    "title": "Slipp inn",
+    "route": "/slipp-inn"
+  },
+  {
+    "id": "eks",
+    "title": "Se en natt",
+    "route": "/se-en-natt"
+  },
+  {
+    "id": "fodselsuret-kode",
+    "title": "Fødselsuret: gårdskoden",
+    "route": "Fødselsuret /"
+  },
+  {
+    "id": "fodselsuret",
+    "title": "Fødselsuret: i gang",
+    "route": "Fødselsuret /"
+  },
+  {
+    "id": "fodselsuret-fodsel",
+    "title": "Fødselsuret: én fødsel",
+    "route": "Fødselsuret /fodsel/$id"
+  },
+  {
+    "id": "fodselsuret-ferdige",
+    "title": "Fødselsuret: ferdige",
+    "route": "Fødselsuret /ferdige"
+  }
+]
